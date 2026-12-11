@@ -1,68 +1,21 @@
-import React from 'react';
+import { dispatchMentionNotifications } from './message-actions/dispatch-mention-notifications';
+import { useMessageCrud } from './message-actions/use-message-crud';
+import { useMessageMedia } from './message-actions/use-message-media';
+import { useMessageSchedule } from './message-actions/use-message-schedule';
+import type { UseMessageActionsOptions } from './message-actions/types';
 import { toast } from 'sonner';
-import confetti from 'canvas-confetti';
-import {
-  checkTextRateLimit,
-  recordTextMessage,
-  validateTextMessage,
-} from '@/features/chat-input';
+import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/features/chat-input';
 import { isEncryptedMessage, getDecryptedCachedText } from '@/shared/crypto/e2ee';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { colonyApi } from '../chat-api';
-import type {
-  ColonyChannel,
-  Colony,
-  ColonyMember,
-  ColonyMessage,
-  ColonyRole,
-  DiscordPollAnswer,
-  DiscordPollData,
-} from '@/chat/chat-types';
-import type {
-  DiscordEmoji,
-  DiscordSticker,
-  DiscordGifItem,
-} from '../anticeil-media-data';
-import { notificationsApi } from '@/features/notifications/api/notifications-api';
-import { giftsApi } from '@/features/billing/api/gifts-api';
-import { subscriptionsApi } from '@/features/billing/api/subscriptions-api';
+import type { ColonyMessage, ColonyRole } from '@/chat/chat-types';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
-import {
-  formatPlanIdr,
-  getPaidPlanById,
-  hasSuperReactionAccess,
-} from '@/features/billing/lib/plan-entitlements';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/types';
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
 
-export interface UseMessageActionsOptions {
-  currentUser: any;
-  activeChannel: ColonyChannel | null;
-  activeColony?: Colony | null;
-  members: ColonyMember[];
-  allFriends?: any[];
-  inputText: string;
-  setInputText: React.Dispatch<React.SetStateAction<string>>;
-  stagedAttachment: any;
-  setStagedAttachment: (att: any) => void;
-  stagedAttachments?: any[];
-  setStagedAttachments?: React.Dispatch<React.SetStateAction<any[]>>;
-  messagesMap: Record<string, ColonyMessage[]>;
-  setMessagesMap: React.Dispatch<React.SetStateAction<Record<string, ColonyMessage[]>>>;
-  setPinnedMessages: React.Dispatch<React.SetStateAction<ColonyMessage[]>>;
-  setIsMediaPickerOpen: (open: boolean) => void;
-  setIsGiftModalOpen: (open: boolean) => void;
-  setIsPinnedPopoverOpen: (open: boolean) => void;
-  setAuthFeatureInfo: (info: { title: string; desc: string }) => void;
-  setIsAuthRequiredOpen: (open: boolean) => void;
-  replyingToMessage?: ColonyMessage | null;
-  setReplyingToMessage?: React.Dispatch<React.SetStateAction<ColonyMessage | null>>;
-  createCalendarEvent: (event: any) => Promise<any>;
-  t: (key: string, params?: Record<string, any>) => string;
-}
-
-export function useMessageActions({
+export function useMessageActions(options: UseMessageActionsOptions) {
+  const {
   currentUser,
   activeChannel,
   activeColony,
@@ -74,19 +27,17 @@ export function useMessageActions({
   setStagedAttachment,
   stagedAttachments = [],
   setStagedAttachments,
-  messagesMap,
   setMessagesMap,
-  setPinnedMessages,
-  setIsMediaPickerOpen,
-  setIsGiftModalOpen,
-  setIsPinnedPopoverOpen,
   setAuthFeatureInfo,
   setIsAuthRequiredOpen,
   replyingToMessage,
   setReplyingToMessage,
-  createCalendarEvent,
   t,
-}: UseMessageActionsOptions) {
+} = options;
+
+  const { handleScheduleMessage, handleCreatePoll } = useMessageSchedule(options);
+  const { handleSendSticker, handleSendGif, handleSendGift, handleSelectEmoji } = useMessageMedia(options);
+  const { handleEditMessage, handleDeleteMessage, handleToggleReaction, handleTogglePin, handleJumpToMessage } = useMessageCrud(options);
   // Send message
   const handleSendMessage = async (customContent?: string, customAttachment?: any) => {
     if (!currentUser) {
@@ -252,88 +203,17 @@ export function useMessageActions({
         };
       });
 
-      // ── Process @Mentions for Notifications ──
-      try {
-        const textToScan = trimmedContent;
-        if (textToScan && textToScan.includes('@')) {
-          const recipientIds = new Set<string>();
-
-          // 1. @everyone or @here
-          if (/@everyone\b/i.test(textToScan)) {
-            members.forEach((m) => {
-              if (m.id !== currentUserId) recipientIds.add(m.id);
-            });
-          } else if (/@here\b/i.test(textToScan)) {
-            members.forEach((m) => {
-              if (m.id !== currentUserId && (m.status === 'online' || m.status === 'idle')) {
-                recipientIds.add(m.id);
-              }
-            });
-          }
-
-          // 2. Mention by candidate member or friend username, name, or email
-          const candidateUsers = [...members, ...(allFriends || [])];
-          candidateUsers.forEach((m) => {
-            const cleanName = m.name?.trim().replace(/\s+/g, ' ');
-            const rawUsername = m.username?.replace(/^@/, '').trim();
-            const emailPrefix = m.email?.split('@')[0]?.trim();
-
-            if (rawUsername && new RegExp(`@${rawUsername}\\b`, 'i').test(textToScan)) {
-              if (m.id !== currentUserId && m.email !== currentUser?.email && rawUsername !== currentUser?.username?.replace(/^@/, '').trim()) {
-                recipientIds.add(m.id);
-              }
-            } else if (cleanName && new RegExp(`@${cleanName}\\b`, 'i').test(textToScan)) {
-              if (m.id !== currentUserId && m.email !== currentUser?.email && m.name !== currentUserName) {
-                recipientIds.add(m.id);
-              }
-            } else if (emailPrefix && new RegExp(`@${emailPrefix}\\b`, 'i').test(textToScan)) {
-              if (m.id !== currentUserId && m.email !== currentUser?.email) {
-                recipientIds.add(m.id);
-              }
-            }
-          });
-
-          // 3. Mention by role
-          const colonyRoles = (activeColony as any)?.roles || [];
-          colonyRoles.forEach((r: any) => {
-            const roleName = r.name?.replace(/^@/, '').trim();
-            if (roleName && new RegExp(`@${roleName}\\b`, 'i').test(textToScan)) {
-              members.forEach((m) => {
-                if (m.role?.toLowerCase() === roleName.toLowerCase() || (m as any).roleId === r.id) {
-                  if (m.id !== currentUserId && m.email !== currentUser?.email) {
-                    recipientIds.add(m.id);
-                  }
-                }
-              });
-            }
-          });
-
-          // Ensure sender is never included as a notification recipient
-          recipientIds.delete(currentUserId);
-          if (currentUser?.id) recipientIds.delete(currentUser.id);
-
-          if (recipientIds.size > 0) {
-            const targetUserIds = Array.from(recipientIds);
-            await notificationsApi.createNotification({
-              actorId: currentUserId,
-              actorName: currentUserName,
-              actorAvatar: currentUser?.imageUrl || null,
-              type: 'mention',
-              title: `@${currentUserName} menyebut Anda di #${activeChannel.name}`,
-              summary: trimmedContent,
-              messageId: saved.id,
-              channelId: activeChannel.id,
-              channelName: activeChannel.name,
-              colonyId: activeColony?.id,
-              hubName: activeColony?.name,
-              targetUserIds,
-            });
-            window.dispatchEvent(new CustomEvent('anticeil_notification_updated'));
-          }
-        }
-      } catch (notifErr) {
-        console.warn('Failed to dispatch mention notification:', notifErr);
-      }
+      await dispatchMentionNotifications({
+        text: trimmedContent,
+        members,
+        allFriends,
+        activeColony,
+        activeChannel,
+        savedMessageId: saved.id,
+        currentUser,
+        currentUserId,
+        currentUserName,
+      });
 
       // ── Bot Slash Command Handling (Enforce Installed Apps Only) ──
       if (trimmedContent.startsWith('/')) {
@@ -541,495 +421,8 @@ export function useMessageActions({
     }
   };
 
-  // Schedule Message connected directly to PostgreSQL Calendar Database
-  const handleScheduleMessage = async (scheduledDate: Date, customText?: string) => {
-    if (!currentUser) {
-      setAuthFeatureInfo({
-        title: t('Pesan Terjadwal'),
-        desc: t('Masuk ke Anticeil untuk menjadwalkan pesan.'),
-      });
-      setIsAuthRequiredOpen(true);
-      return;
-    }
-    const textToSend = (customText || inputText).trim();
-    if (!textToSend) {
-      toast.error(t('Tulis pesan terlebih dahulu untuk dijadwalkan'));
-      return;
-    }
 
-    try {
-      await createCalendarEvent({
-        title: `Scheduled: ${textToSend.slice(0, 30)}`,
-        description: textToSend,
-        type: 'task',
-        startTime: scheduledDate.toISOString(),
-        colonyId: activeColony?.id,
-        hubName: activeColony?.name,
-        channelId: activeChannel?.id,
-        channelName: activeChannel?.name,
-        status: 'scheduled',
-      });
-      toast.success(
-        `${t('Pesan dijadwalkan untuk')} ${scheduledDate.toLocaleString(undefined, {
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}`,
-      );
-      setInputText('');
-    } catch (err) {
-      console.error('Failed to schedule message:', err);
-      toast.error(t('Gagal menjadwalkan pesan ke database kalender'));
-    }
-  };
 
-  // Discord-style Poll Creator
-  const handleCreatePoll = async (
-    question: string,
-    options: any[],
-    allowMultiple: boolean = false,
-    durationHours: number = 24,
-  ) => {
-    if (!currentUser) {
-      setAuthFeatureInfo({
-        title: t('Buat Polling'),
-        desc: t('Masuk ke Anticeil untuk membuat polling.'),
-      });
-      setIsAuthRequiredOpen(true);
-      return;
-    }
-    if (!activeChannel) return;
-    const cleanQuestion = question.trim();
-    if (!cleanQuestion) return;
-
-    const answers: DiscordPollAnswer[] = options.map((opt, i) => {
-      const isObj = typeof opt === 'object' && opt !== null;
-      return {
-        id: i + 1,
-        text: isObj ? (opt.text || `Option ${i + 1}`) : String(opt),
-        emoji: isObj ? opt.emoji : undefined,
-        votes: [],
-      };
-    });
-
-    const pollData: DiscordPollData = {
-      question: cleanQuestion,
-      answers,
-      allowMultiselect: Boolean(allowMultiple),
-      durationHours,
-      expiresAt: new Date(Date.now() + durationHours * 3600 * 1000).toISOString(),
-    };
-
-    const newMsg: Partial<ColonyMessage> = {
-      content: '',
-      attachments: [
-        {
-          type: 'poll',
-          url: '',
-          name: cleanQuestion,
-          pollData,
-        },
-      ],
-      poll: pollData,
-    };
-
-    try {
-      const sent = await colonyApi.sendMessage(activeChannel.id, newMsg);
-      if (sent) {
-        setMessagesMap((prev) => {
-          const list = prev[activeChannel.id] || [];
-          if (list.some((m) => m.id === sent.id)) return prev;
-          return {
-            ...prev,
-            [activeChannel.id]: [...list, sent],
-          };
-        });
-      }
-      toast.success(t('Poll berhasil dibuat!'));
-    } catch {
-      toast.error(t('Gagal membuat poll'));
-    }
-  };
-
-  // Fullstack Discord Sticker sender (direct message attachment)
-  const handleSendSticker = async (sticker: DiscordSticker) => {
-    if (!activeChannel) return;
-    const rateCheck = checkTextRateLimit();
-    if (!rateCheck.allowed) {
-      toast.error(rateCheck.reason || 'Terlalu cepat mengirim pesan. Harap tunggu sebentar.');
-      return;
-    }
-    recordTextMessage();
-    setIsMediaPickerOpen(false);
-    const currentUserId = currentUser?.id || 'anon-user';
-    const currentUserName =
-      `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
-      currentUser?.email?.split('@')[0] ||
-      'Pengguna Anticeil';
-
-    const myMemberInfo = members.find((m) => m.id === currentUserId || m.email === currentUser?.email);
-    let myRole: ColonyRole = myMemberInfo?.role || 'member';
-    if (activeColony?.role === 'owner') myRole = 'owner';
-    else if (activeColony?.role === 'admin') myRole = 'admin';
-
-    const payload: Partial<ColonyMessage> = {
-      channelId: activeChannel.id,
-      senderId: currentUserId,
-      senderName: currentUserName,
-      senderEmail: currentUser?.email || 'user@anticeil.com',
-      senderAvatar: currentUser?.imageUrl ?? null,
-      senderRole: myRole,
-      content: '',
-      attachments: [
-        {
-          type: 'sticker',
-          url: sticker.url,
-          name: sticker.name,
-        },
-      ],
-    };
-
-    try {
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
-      setMessagesMap((prev) => {
-        const list = prev[activeChannel.id] || [];
-        if (list.some((m) => m.id === saved.id)) return prev;
-        return { ...prev, [activeChannel.id]: [...list, saved] };
-      });
-    } catch (err) {
-      console.error('Failed to send sticker', err);
-    }
-  };
-
-  // Fullstack Discord GIF sender (direct animated GIF attachment)
-  const handleSendGif = async (gif: DiscordGifItem) => {
-    if (!activeChannel) return;
-    const rateCheck = checkTextRateLimit();
-    if (!rateCheck.allowed) {
-      toast.error(rateCheck.reason || 'Terlalu cepat mengirim pesan. Harap tunggu sebentar.');
-      return;
-    }
-    recordTextMessage();
-    setIsMediaPickerOpen(false);
-    const currentUserId = currentUser?.id || 'anon-user';
-    const currentUserName =
-      `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
-      currentUser?.email?.split('@')[0] ||
-      'Pengguna Anticeil';
-
-    const myMemberInfo = members.find((m) => m.id === currentUserId || m.email === currentUser?.email);
-    let myRole: ColonyRole = myMemberInfo?.role || 'member';
-    if (activeColony?.role === 'owner') myRole = 'owner';
-    else if (activeColony?.role === 'admin') myRole = 'admin';
-
-    const payload: Partial<ColonyMessage> = {
-      channelId: activeChannel.id,
-      senderId: currentUserId,
-      senderName: currentUserName,
-      senderEmail: currentUser?.email || 'user@anticeil.com',
-      senderAvatar: currentUser?.imageUrl ?? null,
-      senderRole: myRole,
-      content: '',
-      attachments: [
-        {
-          type: 'gif',
-          url: gif.url,
-          name: gif.title,
-        },
-      ],
-    };
-
-    try {
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
-      setMessagesMap((prev) => {
-        const list = prev[activeChannel.id] || [];
-        if (list.some((m) => m.id === saved.id)) return prev;
-        return { ...prev, [activeChannel.id]: [...list, saved] };
-      });
-    } catch (err) {
-      console.error('Failed to send GIF', err);
-    }
-  };
-
-  // Fullstack Discord Nitro Gift sender via Midtrans Sandbox payment
-  const handleSendGift = async (tier: 'nectar' | 'pollen' | 'royal' | 'nitro' | 'nitro_basic') => {
-    if (!activeChannel) return;
-    setIsGiftModalOpen(false);
-    const isRoyal = tier === 'royal';
-    const isNectar = tier === 'nectar' || tier === 'nitro';
-    const currentUserId = currentUser?.id || 'anon-user';
-    const currentUserName =
-      `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
-      currentUser?.email?.split('@')[0] ||
-      'Pengguna Anticeil';
-
-    const myMemberInfo = members.find((m) => m.id === currentUserId || m.email === currentUser?.email);
-    let myRole: ColonyRole = myMemberInfo?.role || 'member';
-    if (activeColony?.role === 'owner') myRole = 'owner';
-    else if (activeColony?.role === 'admin') myRole = 'admin';
-
-    const planDef = getPaidPlanById(isRoyal ? 'royal' : isNectar ? 'nectar' : 'pollen');
-    const giftTitle = planDef.giftTitle;
-    const giftName = `Anticeil ${planDef.giftInventoryName}`;
-    const giftPrice = formatPlanIdr(planDef.monthlyPriceIdr);
-
-    const proceedPostMessage = async (voucherCode?: string, gatewayName = 'Anticeil Pay') => {
-      const payload: Partial<ColonyMessage> = {
-        channelId: activeChannel.id,
-        senderId: currentUserId,
-        senderName: currentUserName,
-        senderEmail: currentUser?.email || 'user@anticeil.com',
-        senderAvatar: currentUser?.imageUrl ?? null,
-        senderRole: myRole,
-        content: `🎁 Hadiah Anticeil ${giftTitle} untuk kamu! ${voucherCode ? `(Kode Voucher: **${voucherCode}**)` : ''}`,
-        attachments: [
-          {
-            type: 'gift',
-            url: isRoyal
-              ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/crown.svg'
-              : isNectar
-              ? 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/sparkles.svg'
-              : '',
-            name: giftName,
-            giftData: {
-              tier,
-              price: giftPrice,
-              claimed: false,
-              code: voucherCode,
-            },
-          },
-        ],
-      };
-
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
-      setMessagesMap((prev) => {
-        const list = prev[activeChannel.id] || [];
-        if (list.some((m) => m.id === saved.id)) return prev;
-        return { ...prev, [activeChannel.id]: [...list, saved] };
-      });
-      confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
-      toast.success(t('Hadiah {{name}} berhasil dibayar via {{gateway}} dan terkirim! 🎉', { name: giftTitle, gateway: gatewayName }));
-    };
-
-    try {
-      await subscriptionsApi.runGatewayCheckout({
-        mayarPayload: { isGift: true, giftType: tier },
-        createMidtransToken: () => giftsApi.createGiftToken(tier as any),
-        verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengirim hadiah.'),
-        verifyLoadingMessage: t('Memverifikasi pembayaran...'),
-        pendingMessage: t('Menunggu pembayaran diselesaikan...'),
-        errorMessage: t('Pembayaran gagal atau dibatalkan.'),
-        onVerified: async (verifyRes, gateway) => {
-          await proceedPostMessage(verifyRes?.code, gateway === 'Mayar' ? 'Mayar' : 'Anticeil Pay');
-        },
-      });
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal memproses pembayaran'));
-      console.error('Failed to send gift checkout', err);
-    }
-  };
-
-  // Fullstack Emoji inserter / handler
-  const handleSelectEmoji = (emoji: DiscordEmoji) => {
-    if (emoji.url.length <= 4 && !emoji.url.startsWith('http')) {
-      setInputText((prev) => prev + emoji.url);
-    } else {
-      setInputText((prev) => (prev ? `${prev} ${emoji.code} ` : `${emoji.code} `));
-    }
-  };
-
-  // Edit message (Message CRUD)
-  const handleEditMessage = async (msgId: string, newContent: string) => {
-    if (!activeChannel) return;
-    const trimmed = newContent.trim();
-    if (!trimmed) return;
-    const prevSnapshot = messagesMap[activeChannel.id] || [];
-    const editedAt = new Date().toISOString();
-    setMessagesMap((prev) => {
-      const list = prev[activeChannel.id] || [];
-      return {
-        ...prev,
-        [activeChannel.id]: list.map((m) =>
-          m.id === msgId ? { ...m, content: trimmed, editedAt } : m,
-        ),
-      };
-    });
-    try {
-      await colonyApi.editMessage(msgId, trimmed, activeChannel.id);
-    } catch (err: any) {
-      setMessagesMap((prev) => ({
-        ...prev,
-        [activeChannel.id]: prevSnapshot,
-      }));
-      toast.error(err?.message || t('Gagal mengedit pesan.'));
-    }
-  };
-
-  // Delete message (Message CRUD)
-  const handleDeleteMessage = async (msgId: string, scope: 'me' | 'everyone' = 'everyone') => {
-    if (!activeChannel) return;
-    const prevSnapshot = messagesMap[activeChannel.id] || [];
-    setMessagesMap((prev) => {
-      const list = prev[activeChannel.id] || [];
-      return {
-        ...prev,
-        [activeChannel.id]: list.filter((m) => m.id !== msgId),
-      };
-    });
-    try {
-      await colonyApi.deleteMessage(msgId, scope);
-    } catch (err: any) {
-      setMessagesMap((prev) => ({
-        ...prev,
-        [activeChannel.id]: prevSnapshot,
-      }));
-      toast.error(err?.message || t('Gagal menghapus pesan.'));
-    }
-  };
-
-  // Toggle reaction
-  const handleToggleReaction = async (
-    msgId: string,
-    emoji: string,
-    opts?: { isSuper?: boolean },
-  ) => {
-    if (!currentUser) {
-      setAuthFeatureInfo({
-        title: t('Reaksi Pesan'),
-        desc: t('Masuk ke Anticeil untuk memberikan reaksi emoji pada pesan.'),
-      });
-      setIsAuthRequiredOpen(true);
-      return;
-    }
-    const isSuper = Boolean(opts?.isSuper);
-    if (isSuper && !hasSuperReactionAccess()) {
-      toast.info(t('Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise.'));
-      window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
-      return;
-    }
-    if (!activeChannel) return;
-    const currentUserId = currentUser?.id || 'me';
-    const prevSnapshot = messagesMap[activeChannel.id] || [];
-
-    setMessagesMap((prev) => {
-      const list = prev[activeChannel.id] || [];
-      const updatedList = list.map((msg) => {
-        if (msg.id !== msgId) return msg;
-        if (isSuper) {
-          const superReactions = { ...(msg.superReactions || {}) };
-          const userList = superReactions[emoji] || [];
-          if (userList.includes(currentUserId)) {
-            superReactions[emoji] = userList.filter((id) => id !== currentUserId);
-            if (superReactions[emoji].length === 0) delete superReactions[emoji];
-          } else {
-            superReactions[emoji] = [...userList, currentUserId];
-          }
-          return { ...msg, superReactions };
-        }
-        const reactions = { ...(msg.reactions || {}) };
-        const userList = reactions[emoji] || [];
-        if (userList.includes(currentUserId)) {
-          reactions[emoji] = userList.filter((id) => id !== currentUserId);
-          if (reactions[emoji].length === 0) delete reactions[emoji];
-        } else {
-          reactions[emoji] = [...userList, currentUserId];
-        }
-        return { ...msg, reactions };
-      });
-      return {
-        ...prev,
-        [activeChannel.id]: updatedList,
-      };
-    });
-
-    try {
-      await colonyApi.toggleReaction(msgId, emoji, currentUserId, isSuper);
-    } catch (err: any) {
-      setMessagesMap((prev) => ({
-        ...prev,
-        [activeChannel.id]: prevSnapshot,
-      }));
-      if (err?.message) toast.error(err.message);
-    }
-  };
-
-  // Toggle Pin Message Handler
-  const handleTogglePin = async (msgId: string) => {
-    if (!activeChannel) return;
-    try {
-      const updated = await colonyApi.togglePinMessage(
-        msgId,
-        activeChannel.id,
-        currentUser?.firstName || currentUser?.email || 'You',
-      );
-
-      // Update message in messagesMap
-      setMessagesMap((prev) => {
-        const list = prev[activeChannel.id] || [];
-        return {
-          ...prev,
-          [activeChannel.id]: list.map((m) =>
-            m.id === msgId
-              ? {
-                  ...m,
-                  isPinned: updated.isPinned,
-                  pinnedAt: updated.pinnedAt,
-                  pinnedBy: updated.pinnedBy,
-                }
-              : m,
-          ),
-        };
-      });
-
-      // Update pinnedMessages list
-      setPinnedMessages((prev) => {
-        if (updated.isPinned) {
-          const target = (messagesMap[activeChannel.id] || []).find((m) => m.id === msgId);
-          if (target) {
-            return [
-              {
-                ...target,
-                isPinned: true,
-                pinnedAt: updated.pinnedAt,
-                pinnedBy: updated.pinnedBy,
-              },
-              ...prev.filter((m) => m.id !== msgId),
-            ];
-          }
-          return prev;
-        } else {
-          return prev.filter((m) => m.id !== msgId);
-        }
-      });
-
-      if (updated.isPinned) {
-        toast.success(t('Pesan disematkan ke saluran ini 📌'));
-      } else {
-        toast.info(t('Pesan dilepas dari sematan saluran'));
-      }
-    } catch (err) {
-      console.error('Failed to toggle pin', err);
-      toast.error(t('Gagal mengubah status sematan pesan'));
-    }
-  };
-
-  // Jump to Message in chat
-  const handleJumpToMessage = (msgId: string) => {
-    setIsPinnedPopoverOpen(false);
-    const el = document.getElementById(`msg-${msgId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('bg-primary/20', 'transition-colors', 'duration-500');
-      setTimeout(() => {
-        el.classList.remove('bg-primary/20');
-      }, 2500);
-    } else {
-      toast.info('Pesan berada di riwayat percakapan sebelumnya');
-    }
-  };
 
   // Voice Note Send
   const handleSendVoiceNote = async (blob: Blob, durationSeconds: number) => {
@@ -1087,3 +480,5 @@ export function useMessageActions({
     handleJumpToMessage,
   };
 }
+
+export type { UseMessageActionsOptions } from './message-actions/types';
