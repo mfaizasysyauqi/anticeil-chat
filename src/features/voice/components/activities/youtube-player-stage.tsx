@@ -1,28 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Play,
   ChevronRight,
   Maximize2,
   Minimize2,
-  ListVideo,
-  Search,
   Settings,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { Socket } from 'socket.io-client';
 import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
 import type { ColonyChannel } from '@/chat/chat-types';
 import type { YouTubeVideoItem } from './hooks/use-youtube-player';
-import { YouTubePlaylistView } from './youtube-playlist-view';
 import { useTranslation } from '@/core/i18n';
-import {
-  SPEED_OPTIONS,
-  QUALITY_OPTIONS,
-  CAPTION_OPTIONS,
-} from './youtube-player-stage-options';
 import { YouTubePlayerSettingsDialog } from './youtube-player-settings-dialog';
 import { YouTubeExpandedPlaylistPanel } from './youtube-expanded-playlist-panel';
+import { useYouTubePlayerSettings } from './hooks/use-youtube-player-settings';
+import { YouTubePlayerStagePlaylistPanel } from './youtube-player-stage-playlist-panel';
 
 export interface YouTubePlayerStageProps {
   channel: ColonyChannel;
@@ -76,81 +69,23 @@ export function YouTubePlayerStage({
   socket,
 }: YouTubePlayerStageProps) {
   const { t } = useTranslation();
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activeSettingsTab, setActiveSettingsTab] = useState<'main' | 'quality' | 'speed' | 'captions'>('main');
-  const [currentQuality, setCurrentQuality] = useState<string>('hd1080');
-  const [currentSpeed, setCurrentSpeed] = useState<number>(1);
-  const [currentCaption, setCurrentCaption] = useState<string>('off');
-
-  const getQualityLabel = (opt?: (typeof QUALITY_OPTIONS)[number]) =>
-    opt ? (opt.value === 'auto' ? t('Otomatis') : opt.label) : '';
-  const getSpeedLabel = (opt?: (typeof SPEED_OPTIONS)[number]) =>
-    opt ? (opt.value === 1 ? t('Normal (1x)') : opt.label) : '';
-
-  const handleSelectQuality = (val: string) => {
-    setCurrentQuality(val);
-    try {
-      playerRef?.current?.setPlaybackQuality?.(val);
-    } catch (e) {}
-    const opt = QUALITY_OPTIONS.find((o) => o.value === val);
-    toast.success(
-      t('Kualitas video diatur ke {{quality}}', {
-        quality: getQualityLabel(opt) || val,
-      }),
-    );
-    setActiveSettingsTab('main');
-  };
-
-  const handleSelectSpeed = (val: number) => {
-    setCurrentSpeed(val);
-    try {
-      playerRef?.current?.setPlaybackRate?.(val);
-    } catch (e) {}
-    if (canEdit && socket) {
-      socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-        channelId: channel.id,
-        action: 'YOUTUBE_RATE_CHANGE',
-        payload: { rate: val },
-      });
-    }
-    const opt = SPEED_OPTIONS.find((o) => o.value === val);
-    toast.success(
-      t('Kecepatan putar diatur ke {{speed}}', {
-        speed: getSpeedLabel(opt) || `${val}x`,
-      }),
-    );
-    setActiveSettingsTab('main');
-  };
-
-  const handleSelectCaption = (val: string) => {
-    setCurrentCaption(val);
-    try {
-      if (val === 'off') {
-        playerRef?.current?.unloadModule?.('captions');
-      } else {
-        playerRef?.current?.loadModule?.('captions');
-        playerRef?.current?.setOption?.('captions', 'track', { languageCode: val });
-      }
-    } catch (e) {}
-    const opt = CAPTION_OPTIONS.find((o) => o.value === val);
-    toast.success(
-      t('Teks subtitel diatur ke {{caption}}', {
-        caption: opt ? t(opt.label) : val,
-      }),
-    );
-    setActiveSettingsTab('main');
-  };
-
-  const currentQualityLabel =
-    getQualityLabel(QUALITY_OPTIONS.find((o) => o.value === currentQuality)) || '1080p';
-  const currentSpeedLabel =
-    currentSpeed === 1
-      ? t('Normal')
-      : getSpeedLabel(SPEED_OPTIONS.find((o) => o.value === currentSpeed)) || `${currentSpeed}x`;
-  const currentCaptionOption = CAPTION_OPTIONS.find((o) => o.value === currentCaption);
-  const currentCaptionLabel = currentCaptionOption
-    ? t(currentCaptionOption.label)
-    : t('Tidak aktif');
+  const {
+    isSettingsOpen,
+    setIsSettingsOpen,
+    activeSettingsTab,
+    setActiveSettingsTab,
+    currentQuality,
+    currentSpeed,
+    currentCaption,
+    currentQualityLabel,
+    currentSpeedLabel,
+    currentCaptionLabel,
+    getQualityLabel,
+    getSpeedLabel,
+    handleSelectQuality,
+    handleSelectSpeed,
+    handleSelectCaption,
+  } = useYouTubePlayerSettings({ channel, canEdit, socket, playerRef });
 
   return (
     <div
@@ -308,69 +243,22 @@ export function YouTubePlayerStage({
       </div>
 
       {!isExpandedVideo && (
-        <div className="md:hidden flex items-center border border-border bg-card/60 p-1 rounded-xl shrink-0 gap-1">
-          <button
-            type="button"
-            onClick={() => setMobileTab('browse')}
-            className={cn(
-              'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer',
-              mobileTab === 'browse'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-muted',
-            )}
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span>{t('Pilih Video')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab('playlist')}
-            className={cn(
-              'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer',
-              mobileTab === 'playlist'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-muted',
-            )}
-          >
-            <ListVideo className="w-3.5 h-3.5" />
-            <span>{t('Playlist ({{count}})', { count: ytPlaylist.length || 1 })}</span>
-          </button>
-        </div>
-      )}
-
-      {!isExpandedVideo && (
-        <div
-          className={cn(
-            'flex-col gap-3',
-            mobileTab === 'playlist' ? 'flex flex-1 min-h-0' : 'hidden md:flex md:flex-1 md:min-h-0',
-          )}
-        >
-          <div className="flex items-center justify-between shrink-0">
-            <div>
-              <h3 className="text-sm font-bold text-foreground">{t('Daftar Putar')}</h3>
-              <p className="text-2xs text-muted-foreground">
-                {t('{{count}} video dalam antrean', { count: ytPlaylist.length })}
-              </p>
-            </div>
-            {renderHostPopover('left')}
-          </div>
-
-          <div className="flex-1 space-y-2 overflow-y-auto custom-scrollbar pr-1">
-            <YouTubePlaylistView
-              playlist={ytPlaylist}
-              activeVideoId={activeVideoId}
-              currentUserName={currentUserName}
-              currentUser={currentUser}
-              participants={participants}
-              ytVideos={ytVideos}
-              canEdit={canEdit}
-              onPlayVideo={onPlayPlaylistItem}
-              onReorderPlaylist={onReorderPlaylist}
-              onRemoveItem={onRemovePlaylistItem}
-              onPlayNext={onPlayNext}
-            />
-          </div>
-        </div>
+        <YouTubePlayerStagePlaylistPanel
+          mobileTab={mobileTab}
+          setMobileTab={setMobileTab}
+          activeVideoId={activeVideoId}
+          ytPlaylist={ytPlaylist}
+          currentUserName={currentUserName}
+          currentUser={currentUser}
+          participants={participants}
+          ytVideos={ytVideos}
+          canEdit={canEdit}
+          onPlayPlaylistItem={onPlayPlaylistItem}
+          onReorderPlaylist={onReorderPlaylist}
+          onRemovePlaylistItem={onRemovePlaylistItem}
+          onPlayNext={onPlayNext}
+          renderHostPopover={renderHostPopover}
+        />
       )}
     </div>
   );

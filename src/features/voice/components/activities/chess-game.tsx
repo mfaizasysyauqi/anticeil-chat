@@ -1,19 +1,16 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Socket } from 'socket.io-client';
-import { Chess, Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import confetti from 'canvas-confetti';
-import { ChessSidebarPanel, type PlayerSeat } from './chess-sidebar-panel';
-import { toast } from 'sonner';
+import { ChessSidebarPanel } from './chess-sidebar-panel';
 import { ColonyChannel } from '@/chat/chat-types';
-import { useTranslation } from '@/core/i18n';
-import { useChessBoardDimension } from './chess/use-chess-board-dimension';
 import { useChessSocketSync } from './chess/use-chess-socket-sync';
 import { useChessBot } from './chess/use-chess-bot';
 import { useCapturedPieces } from './chess/use-captured-pieces';
 import { useChessPlayerLabels } from './chess/use-chess-player-labels';
 import { ChessTopPlayerBar, ChessBottomPlayerBar } from './chess/chess-player-bars';
 import { ChessMobileControls } from './chess/chess-mobile-controls';
+import { useChessGameState } from './chess/use-chess-game-state';
+import { useChessGameMoves } from './chess/use-chess-game-moves';
+import { useChessGameControls } from './chess/use-chess-game-controls';
 
 export interface ChessGameProps {
   channel: ColonyChannel;
@@ -29,32 +26,37 @@ export function ChessGame({
   currentUserName,
   currentUser,
 }: ChessGameProps) {
-  const { t } = useTranslation();
-  const [game, setGame] = useState(() => new Chess());
-  const [gameFen, setGameFen] = useState(game.fen());
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [gameMode, setGameMode] = useState<'pvp' | 'vs-bot'>('vs-bot');
-  const [botDifficulty, setBotDifficulty] = useState<'easy' | 'medium' | 'hard'>('medium');
-  const [isBotThinking, setIsBotThinking] = useState(false);
-  const [moveHistory, setMoveHistory] = useState<string[]>([]);
-
-  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
-
-  const [whitePlayer, setWhitePlayer] = useState<PlayerSeat | null>(null);
-  const [blackPlayer, setBlackPlayer] = useState<PlayerSeat | null>(null);
-  const [isFreePlay, setIsFreePlay] = useState(true);
-
-  const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
-
-  const myId = currentUser?.id || currentUserName || 'local-player';
-  const myName = currentUserName || currentUser?.firstName || t('Pemain');
-
-  const moveHistoryEndRef = useRef<HTMLDivElement>(null);
-  const { boardWrapperRef, boardDimension } = useChessBoardDimension();
-
-  useEffect(() => {
-    moveHistoryEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [moveHistory]);
+  const {
+    game,
+    setGame,
+    gameFen,
+    setGameFen,
+    orientation,
+    setOrientation,
+    gameMode,
+    setGameMode,
+    botDifficulty,
+    setBotDifficulty,
+    isBotThinking,
+    setIsBotThinking,
+    moveHistory,
+    setMoveHistory,
+    selectedSquare,
+    setSelectedSquare,
+    whitePlayer,
+    setWhitePlayer,
+    blackPlayer,
+    setBlackPlayer,
+    isFreePlay,
+    setIsFreePlay,
+    isHistoryExpanded,
+    setIsHistoryExpanded,
+    myId,
+    myName,
+    moveHistoryEndRef,
+    boardWrapperRef,
+    boardDimension,
+  } = useChessGameState({ currentUserName, currentUser });
 
   useChessSocketSync({
     socket,
@@ -94,268 +96,53 @@ export function ChessGame({
     setIsBotThinking,
   });
 
-  const makeAMove = useCallback(
-    (move: { from: Square; to: Square; promotion?: string }) => {
-      try {
-        const gameCopy = new Chess(game.fen());
-        const result = gameCopy.move(move);
+  const {
+    onDrop,
+    handleSquareClick,
+    handlePieceClick,
+    canDragPiece,
+  } = useChessGameMoves({
+    game,
+    gameMode,
+    botColor,
+    playerColor,
+    isFreePlay,
+    isBotThinking,
+    whitePlayer,
+    blackPlayer,
+    myId,
+    myName,
+    selectedSquare,
+    setSelectedSquare,
+    setGame,
+    setGameFen,
+    setMoveHistory,
+    socket,
+    channelId: channel.id,
+  });
 
-        if (!result) return false;
-
-        setGame(gameCopy);
-        setGameFen(gameCopy.fen());
-        const newHistory = gameCopy.history();
-        setMoveHistory(newHistory);
-        setSelectedSquare(null);
-
-        if (gameCopy.isCheckmate()) {
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-          toast.success(t('🎉 Skakmat! Anda menang!'));
-        }
-
-        if (gameMode === 'pvp') {
-          socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-            channelId: channel.id,
-            action: 'CHESS_MOVE',
-            payload: {
-              fen: gameCopy.fen(),
-              move,
-              history: newHistory,
-              playerName: myName,
-              turn: gameCopy.turn(),
-            },
-          });
-        }
-
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [game, gameMode, socket, channel.id, myName],
-  );
-
-  const onSelectOrMoveSquare = useCallback(
-    (square: Square) => {
-      if (isBotThinking || game.isGameOver()) return;
-
-      if (gameMode === 'vs-bot' && game.turn() === botColor) return;
-
-      if (gameMode === 'pvp' && !isFreePlay) {
-        if (game.turn() === 'w' && whitePlayer && whitePlayer.id !== myId) return;
-        if (game.turn() === 'b' && blackPlayer && blackPlayer.id !== myId) return;
-      }
-
-      const pieceOnSquare = game.get(square);
-
-      if (!selectedSquare) {
-        if (pieceOnSquare && pieceOnSquare.color === game.turn()) {
-          if (gameMode === 'vs-bot' && pieceOnSquare.color !== playerColor) return;
-          setSelectedSquare(square);
-        }
-        return;
-      }
-
-      if (selectedSquare === square) {
-        setSelectedSquare(null);
-        return;
-      }
-
-      if (pieceOnSquare && pieceOnSquare.color === game.turn()) {
-        setSelectedSquare(square);
-        return;
-      }
-
-      const validMoves = game.moves({ square: selectedSquare, verbose: true });
-      const isValid = validMoves.some((m) => m.to === square);
-
-      if (isValid) {
-        makeAMove({
-          from: selectedSquare,
-          to: square,
-          promotion: 'q',
-        });
-      }
-
-      setSelectedSquare(null);
-    },
-    [
-      isBotThinking,
-      game,
-      gameMode,
-      botColor,
-      playerColor,
-      isFreePlay,
-      whitePlayer,
-      blackPlayer,
-      myId,
-      selectedSquare,
-      makeAMove,
-    ],
-  );
-
-  const handleSquareClick = useCallback(
-    (args: any) => {
-      const sq = (typeof args === 'string' ? args : args?.square) as Square;
-      if (sq) onSelectOrMoveSquare(sq);
-    },
-    [onSelectOrMoveSquare],
-  );
-
-  const handlePieceClick = useCallback(
-    (args: any) => {
-      const sq = (typeof args === 'string' ? args : args?.square) as Square;
-      if (sq) onSelectOrMoveSquare(sq);
-    },
-    [onSelectOrMoveSquare],
-  );
-
-  const canDragPiece = useCallback(
-    (args: any) => {
-      if (isBotThinking || game.isGameOver()) return false;
-
-      let pieceCode = '';
-      if (typeof args === 'string') {
-        pieceCode = args;
-      } else if (args?.piece) {
-        pieceCode = typeof args.piece === 'string' ? args.piece : args.piece.pieceType || '';
-      } else if (args?.pieceType) {
-        pieceCode = args.pieceType;
-      }
-
-      const pieceColor = pieceCode[0]?.toLowerCase() === 'w' ? 'w' : 'b';
-
-      if (pieceColor !== game.turn()) return false;
-
-      if (gameMode === 'vs-bot' && pieceColor !== playerColor) return false;
-
-      if (gameMode === 'pvp' && !isFreePlay) {
-        if (pieceColor === 'w' && whitePlayer && whitePlayer.id !== myId) return false;
-        if (pieceColor === 'b' && blackPlayer && blackPlayer.id !== myId) return false;
-      }
-
-      return true;
-    },
-    [game, isBotThinking, gameMode, playerColor, isFreePlay, whitePlayer, blackPlayer, myId],
-  );
-
-  const onDrop = (arg1: any, arg2?: any) => {
-    if (isBotThinking) return false;
-
-    const sourceSquare = (typeof arg1 === 'string' ? arg1 : arg1?.sourceSquare) as Square;
-    const targetSquare = (typeof arg2 === 'string' ? arg2 : arg1?.targetSquare) as Square;
-
-    if (!sourceSquare || !targetSquare) return false;
-    if (gameMode === 'vs-bot' && game.turn() === botColor) return false;
-
-    const success = makeAMove({
-      from: sourceSquare,
-      to: targetSquare,
-      promotion: 'q',
-    });
-
-    if (success) {
-      setSelectedSquare(null);
-      return true;
-    }
-    return false;
-  };
-
-  const squareStyles = useMemo(() => {
-    const styles: Record<string, React.CSSProperties> = {};
-
-    if (selectedSquare) {
-      styles[selectedSquare] = {
-        backgroundColor: 'hsl(var(--warning) / 0.45)',
-        boxShadow: 'inset 0 0 0 2px hsl(var(--warning))',
-      };
-
-      const validMoves = game.moves({ square: selectedSquare, verbose: true });
-      for (const m of validMoves) {
-        const isTargetOccupied = !!game.get(m.to as Square);
-        styles[m.to] = {
-          background: isTargetOccupied
-            ? 'radial-gradient(circle, hsl(var(--destructive) / 0.65) 80%, transparent 80%)'
-            : 'radial-gradient(circle, hsl(var(--foreground) / 0.45) 24%, transparent 24%)',
-          borderRadius: '50%',
-          cursor: 'pointer',
-        };
-      }
-    }
-
-    return styles;
-  }, [selectedSquare, game]);
-
-  const resetGame = () => {
-    const newGame = new Chess();
-    setGame(newGame);
-    setGameFen(newGame.fen());
-    setMoveHistory([]);
-    setSelectedSquare(null);
-    if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-        channelId: channel.id,
-        action: 'CHESS_RESET',
-        payload: {},
-      });
-    }
-    toast.success(t('Papan catur diatur ulang.'));
-  };
-
-  const undoMove = () => {
-    const gameCopy = new Chess(game.fen());
-    if (gameMode === 'vs-bot') {
-      gameCopy.undo();
-      gameCopy.undo();
-    } else {
-      gameCopy.undo();
-    }
-    setGame(gameCopy);
-    setGameFen(gameCopy.fen());
-    setSelectedSquare(null);
-    const updatedHistory = gameCopy.history();
-    setMoveHistory(updatedHistory);
-
-    if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-        channelId: channel.id,
-        action: 'CHESS_UNDO',
-        payload: {
-          fen: gameCopy.fen(),
-          history: updatedHistory,
-        },
-      });
-    }
-  };
-
-  const claimSeat = (role: 'white' | 'black') => {
-    const player: PlayerSeat = {
-      id: myId,
-      name: myName,
-      avatar: currentUser?.imageUrl || null,
-    };
-
-    if (role === 'white') {
-      setWhitePlayer(player);
-      setOrientation('white');
-    } else {
-      setBlackPlayer(player);
-      setOrientation('black');
-    }
-
-    if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-        channelId: channel.id,
-        action: 'CHESS_CLAIM_ROLE',
-        payload: { role, player },
-      });
-    }
-    toast.success(
-      t('Anda bermain sebagai {{color}}', {
-        color: role === 'white' ? t('Putih') : t('Hitam'),
-      }),
-    );
-  };
+  const {
+    squareStyles,
+    resetGame,
+    undoMove,
+    claimSeat,
+  } = useChessGameControls({
+    game,
+    gameMode,
+    socket,
+    channelId: channel.id,
+    selectedSquare,
+    setGame,
+    setGameFen,
+    setMoveHistory,
+    setSelectedSquare,
+    myId,
+    myName,
+    currentUser,
+    setWhitePlayer,
+    setBlackPlayer,
+    setOrientation,
+  });
 
   const capturedPieces = useCapturedPieces(game);
 

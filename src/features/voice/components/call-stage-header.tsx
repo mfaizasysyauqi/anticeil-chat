@@ -1,0 +1,92 @@
+import type { ColonyChannel } from '@/chat/chat-types';
+import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { ActivityAppBar } from '@/features/apps/components/activity-app-bar';
+import { VoiceStageHeader } from './voice-stage-header';
+import type { DiscordAppDefinition } from '../data/voice-activities';
+import type { useCallWebRTC } from '../hooks/use-call-webrtc';
+
+export interface CallStageHeaderProps {
+  channel: ColonyChannel;
+  isTheaterMode: boolean;
+  stageAppId: string | null;
+  stageActiveApp: DiscordAppDefinition | null;
+  isChatOpen?: boolean;
+  onToggleChat?: () => void;
+  onOpenMobileChannels?: () => void;
+  isStandaloneChannel: boolean;
+  currentUser: {
+    id?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    imageUrl?: string | null;
+  } | null | undefined;
+  currentUserName: string;
+  socketId: string | undefined;
+  onToggleActivity?: (open?: boolean) => void;
+  setIsTheaterMode: (mode: boolean) => void;
+  handleStopActivity: () => void;
+  onEndCall: () => void;
+  handleExecuteCopyCallLink: () => void;
+  call: ReturnType<typeof useCallWebRTC>;
+}
+
+export function CallStageHeader({
+  channel,
+  isTheaterMode,
+  stageAppId,
+  stageActiveApp,
+  isChatOpen,
+  onToggleChat,
+  onOpenMobileChannels,
+  isStandaloneChannel,
+  currentUser,
+  currentUserName,
+  socketId,
+  onToggleActivity,
+  setIsTheaterMode,
+  handleStopActivity,
+  onEndCall,
+  handleExecuteCopyCallLink,
+  call,
+}: CallStageHeaderProps) {
+  const { participants, isVoiceE2eeActive, voiceTransportMode, voiceVerificationCode } = call;
+
+  return (
+    <>
+      {!isTheaterMode && stageAppId !== null && stageActiveApp ? (
+        <ActivityAppBar
+          app={stageActiveApp}
+          onClose={() => {
+            handleStopActivity();
+            if (channel.type !== 'voice') {
+              onEndCall();
+            }
+          }}
+          onToggleTheaterMode={() => setIsTheaterMode(true)}
+          onCopyLink={handleExecuteCopyCallLink}
+          isChatOpen={isChatOpen}
+          onToggleChat={onToggleChat}
+          onOpenMobileChannels={onOpenMobileChannels}
+          horizontalPadding={CHANNEL_HORIZONTAL_PADDING}
+        />
+      ) : !isTheaterMode && channel.type === 'voice' ? (
+        <VoiceStageHeader
+          channel={channel}
+          isStandaloneChannel={isStandaloneChannel}
+          isVoiceE2eeActive={isVoiceE2eeActive}
+          voiceTransportMode={voiceTransportMode}
+          voiceVerificationCode={voiceVerificationCode}
+          participants={participants}
+          currentUser={currentUser}
+          currentUserName={currentUserName}
+          socketId={socketId}
+          isChatOpen={isChatOpen}
+          onToggleChat={onToggleChat}
+          onToggleActivity={onToggleActivity}
+          onOpenMobileChannels={onOpenMobileChannels}
+        />
+      ) : null}
+    </>
+  );
+}

@@ -1,0 +1,120 @@
+import { Share2, Music, Users, Hand } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { cn } from '@/shared/utils';
+import { toast } from 'sonner';
+import { useTranslation } from '@/core/i18n';
+import { VOICE_BOTTOM_BAR_STYLES } from '../../constants';
+import type { StageControlDockProps } from './stage-control-dock';
+
+export type StageControlDockToolsProps = Pick<
+  StageControlDockProps,
+  | 'isScreenSharing'
+  | 'isMusicPlaying'
+  | 'isHandRaised'
+  | 'userRole'
+  | 'channel'
+  | 'currentUser'
+  | 'socket'
+  | 'setUserRole'
+  | 'handleToggleScreenShare'
+  | 'toggleMusic'
+  | 'handleToggleHandRaise'
+>;
+
+export function StageControlDockTools({
+  isScreenSharing,
+  isMusicPlaying,
+  isHandRaised,
+  userRole,
+  channel,
+  currentUser,
+  socket,
+  setUserRole,
+  handleToggleScreenShare,
+  toggleMusic,
+  handleToggleHandRaise,
+}: StageControlDockToolsProps) {
+  const { t } = useTranslation();
+
+  return (
+    <>
+      {/* Share Screen */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={handleToggleScreenShare}
+            className={cn(
+              VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
+              'hidden md:flex',
+              isScreenSharing && 'text-primary bg-primary/20',
+            )}
+          >
+            <Share2 className="w-5 h-5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="text-xs font-semibold">
+          {isScreenSharing ? t('Hentikan Berbagi Layar') : t('Bagikan Layar')}
+        </TooltipContent>
+      </Tooltip>
+
+      {/* Ambient Music Button */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={toggleMusic}
+            className={cn(
+              VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
+              'hidden md:flex',
+              isMusicPlaying
+                ? 'bg-success-solid text-success-foreground hover:bg-success-solid/90'
+                : 'text-foreground hover:bg-muted/60',
+            )}
+          >
+            <Music className="w-5 h-5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="text-xs font-semibold">
+          {isMusicPlaying ? t('Mute Music') : t('Unmute Music')}
+        </TooltipContent>
+      </Tooltip>
+
+      {/* Leave the Stage / Raise Hand */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={() => {
+              if (userRole === 'speaker' || userRole === 'moderator') {
+                toast.info(t('Anda turun dari panggung ke audiens'));
+                setUserRole('audience');
+                socket?.emit('COMMUNITY_STAGE_EVENT', {
+                  channelId: channel.id,
+                  action: 'STAGE_SPEAKER_DEMOTE',
+                  userId: currentUser?.id,
+                });
+              } else {
+                handleToggleHandRaise();
+              }
+            }}
+            className={cn(VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON, 'hidden sm:flex')}
+          >
+            {userRole === 'moderator' || userRole === 'speaker' ? (
+              <Users className="w-5 h-5" />
+            ) : (
+              <Hand className={cn('w-5 h-5', isHandRaised && 'text-warning-text')} />
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="text-xs font-semibold">
+          {userRole === 'moderator' || userRole === 'speaker'
+            ? t('Leave the Stage')
+            : isHandRaised
+            ? t('Batal Angkat Tangan')
+            : t('Request to Speak')}
+        </TooltipContent>
+      </Tooltip>
+    </>
+  );
+}
