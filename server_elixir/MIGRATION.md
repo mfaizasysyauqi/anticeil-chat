@@ -17,8 +17,9 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | auth | ✅ selesai | `Features.Auth.Service`, `AuthController` |
 | users (profile/identity/security) | ✅ selesai | `UsersController`, `Identity.*`, `Profile.Data` |
 | chat (translation) | ✅ selesai | `Features.Chat.Translation.*`, `TranslationController` |
-| community (boost ledger + moderation permission + channel access) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
-| community (rute lengkap + engine) | ⏳ belum | |
+| community (boost ledger, moderation permission, channel access, audit log) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*`, `Features.Community.Audit` |
+| community (account standing, authorized apps, pause invites, domain verify, member profile) | 🚧 sebagian | `CommunityAccountController`, `CommunityInvitesController` |
+| community (rute lengkap lainnya + engine realtime) | ⏳ belum | |
 | billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |

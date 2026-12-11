@@ -45,6 +45,9 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
     post("/me/family/reports", FamilyController, :create_report)
     post("/me/family/digest/send", FamilyController, :send_digest)
+    get("/me/standing", CommunityAccountController, :standing)
+    get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
+    delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
   end
 
   scope "/api/v1/users", AnticeilChatApiWeb do
@@ -80,6 +83,9 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
     post("/me/family/reports", FamilyController, :create_report)
     post("/me/family/digest/send", FamilyController, :send_digest)
+    get("/me/standing", CommunityAccountController, :standing)
+    get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
+    delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
   end
 
   scope "/v1/connectors/github", AnticeilChatApiWeb do
@@ -314,6 +320,40 @@ defmodule AnticeilChatApiWeb.Router do
     pipe_through(:api)
 
     post("/parse-cv", CopilotController, :parse_cv)
+  end
+
+  scope "/v1/colony/colonies", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_get)
+    post("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_post)
+    post("/:id/verify-domain", CommunityInvitesController, :verify_domain)
+    get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
+    put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
+  end
+
+  scope "/api/v1/colony/colonies", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_get)
+    post("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_post)
+    post("/:id/verify-domain", CommunityInvitesController, :verify_domain)
+    get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
+    put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
+  end
+
+  scope "/v1/colonies", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
+    put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
+  end
+
+  scope "/api/v1/colonies", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
+    put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
   scope "/v1/authn", AnticeilChatApiWeb do
