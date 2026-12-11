@@ -46,6 +46,94 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     Kv.set("colony_#{name}_kv", data)
   end
 
+  def list_threads_kv(channel_id, search \\ nil) do
+    list = Kv.get("colony_threads_#{channel_id}", [])
+    items = if is_list(list), do: list, else: []
+
+    if search in [nil, ""] do
+      items
+    else
+      query = String.downcase(to_string(search))
+
+      Enum.filter(items, fn thread ->
+        String.contains?(
+          String.downcase(to_string(thread["name"] || thread["title"] || "")),
+          query
+        )
+      end)
+    end
+  end
+
+  def create_thread_kv(channel_id, thread, initial_message \\ nil) do
+    key = "colony_threads_#{channel_id}"
+    list = Kv.get(key, [])
+    list = if is_list(list), do: list, else: []
+
+    Kv.set(key, [thread | Enum.reject(list, &(&1["id"] == thread["id"]))])
+
+    if initial_message not in [nil, ""] do
+      append_thread_message_kv(thread["id"], %{
+        "id" => "msg_#{System.system_time(:millisecond)}_init",
+        "channelId" => thread["id"],
+        "senderId" => thread["creatorId"] || "user",
+        "senderName" => thread["creatorName"] || "Anggota",
+        "senderAvatar" => thread["creatorAvatar"] || nil,
+        "content" => initial_message,
+        "createdAt" => thread["createdAt"] || AnticeilChatApi.Core.Time.now_iso()
+      })
+    end
+
+    :ok
+  end
+
+  def list_thread_messages_kv(thread_id) do
+    case Kv.get("colony_thread_msgs_#{thread_id}", []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def append_thread_message_kv(thread_id, msg, channel_id \\ nil) do
+    message_key = "colony_thread_msgs_#{thread_id}"
+    list = Kv.get(message_key, [])
+    list = if is_list(list), do: list, else: []
+    Kv.set(message_key, list ++ [msg])
+
+    if channel_id not in [nil, ""] do
+      thread_key = "colony_threads_#{channel_id}"
+      threads = Kv.get(thread_key, [])
+
+      if is_list(threads) do
+        Kv.set(
+          thread_key,
+          Enum.map(threads, fn thread ->
+            if is_map(thread) and thread["id"] == thread_id do
+              thread
+              |> Map.put("messageCount", to_count(thread["messageCount"]) + 1)
+              |> Map.put("lastMessageAt", msg["createdAt"] || msg[:createdAt])
+            else
+              thread
+            end
+          end)
+        )
+      end
+    end
+
+    :ok
+  end
+
+  defp to_count(value) when is_integer(value), do: value
+  defp to_count(value) when is_float(value), do: trunc(value)
+
+  defp to_count(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, _} -> int
+      :error -> 0
+    end
+  end
+
+  defp to_count(_), do: 0
+
   defp merge_map(key, value) do
     if is_map(value) do
       State.update(key, fn existing ->

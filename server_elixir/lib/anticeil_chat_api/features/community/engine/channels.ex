@@ -793,6 +793,91 @@ defmodule AnticeilChatApi.Features.Community.Engine.Channels do
     end
   end
 
+  def delete_channel_permission(caller_id, channel_id, target_id) do
+    Bootstrap.ensure_tables()
+    meta = resolve_channel_meta(channel_id)
+
+    with :ok <- authorize_channel_management(caller_id, meta) do
+      {hub_id, channel_name} =
+        case Db.query(
+               "SELECT hub_id, name, permission_overwrites FROM anticeil_community_channels WHERE id = $1",
+               [
+                 channel_id
+               ]
+             ) do
+          {:ok, [row | _]} ->
+            current =
+              case row["permission_overwrites"] do
+                raw when is_binary(raw) ->
+                  case Jason.decode(raw) do
+                    {:ok, decoded} when is_list(decoded) -> decoded
+                    _ -> []
+                  end
+
+                raw when is_list(raw) ->
+                  raw
+
+                _ ->
+                  []
+              end
+
+            next = Enum.reject(current, &(is_map(&1) and &1["id"] == target_id))
+
+            Db.query(
+              "UPDATE anticeil_community_channels SET permission_overwrites = $1, updated_at = NOW() WHERE id = $2",
+              [Jason.encode!(next), channel_id]
+            )
+
+            {row["hub_id"] || "anticeil", row["name"] || channel_id}
+
+          _ ->
+            {"anticeil", channel_id}
+        end
+
+      {hub_id, channel_name} =
+        case Enum.find(
+               State.get(:memory_channels) || [],
+               &(is_map(&1) and &1["id"] == channel_id)
+             ) do
+          nil ->
+            {hub_id, channel_name}
+
+          channel ->
+            current =
+              if is_list(channel["permissionOverwrites"]),
+                do: channel["permissionOverwrites"],
+                else: []
+
+            next = Enum.reject(current, &(is_map(&1) and &1["id"] == target_id))
+
+            State.update(:memory_channels, fn list ->
+              Enum.map(list, fn item ->
+                if is_map(item) and item["id"] == channel_id,
+                  do: Map.put(item, "permissionOverwrites", next),
+                  else: item
+              end)
+            end)
+
+            {channel["hubId"] || hub_id, channel["name"] || channel_name}
+        end
+
+      Audit.record_colony_audit_log(%{
+        hubId: hub_id,
+        action: "CHANNEL_PERMISSION_DELETE",
+        targetName: "##{channel_name}",
+        targetId: target_id,
+        details: %{"targetId" => target_id}
+      })
+
+      Realtime.emit_global("COMMUNITY_CHANNEL_PERMISSIONS_UPDATED", %{
+        channelId: channel_id,
+        deletedTargetId: target_id
+      })
+
+      {:ok, %{success: true, channelId: channel_id, targetId: target_id}}
+    end
+  end
+
   defp authorize_channel_management(caller_id, %{hubId: hub_id}) when hub_id not in [nil, ""] do
     case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "manage_colony") do
       {:ok, _} -> :ok
