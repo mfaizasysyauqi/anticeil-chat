@@ -19,18 +19,14 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | chat (translation) | ✅ selesai | `Features.Chat.Translation.*`, `TranslationController` |
 | community (boost ledger + moderation permission + channel access) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
 | community (rute lengkap + engine) | ⏳ belum | |
-| billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
-| billing (tables + dew balance) | 🚧 sebagian | `Features.Billing.{Tables,Dew}` |
-| billing (subscriptions, credits, payment methods, transactions list) | 🚧 sebagian | `Features.Billing.{State,Gateway,Mayar}`, `BillingController` |
-| billing (checkout, order fulfillment, Mayar/Midtrans webhooks, gifts) | ⏳ belum | |
-| badges | ⏳ belum | |
+| billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |
 | connectors | ✅ selesai | `Features.Connectors.Github`, `ConnectorsController` |
 | overlay | ✅ selesai | `Features.Overlay.Repository`, `OverlayController` |
 | copilot | ⏳ belum | |
 | family | ✅ selesai | `Features.Family.*`, `FamilyController` |
-| media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` | |
+| media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` |
 | voice (atlas voice, STT/TTS/dub/interview, LiveKit token) | ✅ selesai | `Features.Voice.*`, `VoiceController` |
 | socket.io realtime | ⏳ belum | |
 
@@ -58,3 +54,4 @@ mix deps.compile bcrypt_elixir --force
 NIF hasil build Windows harus bernama `bcrypt_nif.dll` di
 `_build/<env>/lib/bcrypt_elixir/priv/` (Erlang di Windows me-load `.dll`).
 Di Linux/Docker build standar `make` menghasilkan `.so` dan tidak butuh langkah ini.
+
