@@ -154,9 +154,7 @@ defmodule AnticeilChatApi.Realtime.Session do
   defp handle_packet(_packet, state), do: state
 
   defp connect_socket(state, rest) do
-    AnticeilChatApi.Features.Community.Engine.Schema.ensure_schema()
-    AnticeilChatApi.Features.Community.Engine.Schema.ensure_core_schema()
-    AnticeilChatApi.Features.Community.Engine.Schema.ensure_extended_schema()
+    AnticeilChatApi.Features.Community.Engine.Bootstrap.ensure_tables()
 
     auth =
       case Jason.decode(rest) do

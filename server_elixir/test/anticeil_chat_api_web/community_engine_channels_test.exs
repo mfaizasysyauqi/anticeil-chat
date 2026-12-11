@@ -1,0 +1,205 @@
+defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
+  use AnticeilChatApi.DbCase, async: false
+
+  @moduletag :db
+
+  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Channels, Migrations, State}
+
+  setup do
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_hubs (
+      id VARCHAR(128) PRIMARY KEY,
+      name VARCHAR,
+      description TEXT,
+      icon_type VARCHAR DEFAULT 'code',
+      initials VARCHAR DEFAULT 'SV',
+      invite_code VARCHAR,
+      custom_invite_vanity VARCHAR,
+      color VARCHAR DEFAULT 'bg-indigo-600',
+      tags TEXT DEFAULT '[]',
+      emojis TEXT DEFAULT '[]',
+      platform_id VARCHAR(128),
+      boosts_count INT DEFAULT 0,
+      boost_tier INT DEFAULT 0,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_invites CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_invites (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      code VARCHAR,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_channels (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      name VARCHAR,
+      description TEXT,
+      category VARCHAR,
+      platform_id VARCHAR(128),
+      type VARCHAR DEFAULT 'text',
+      is_private BOOLEAN DEFAULT FALSE,
+      is_direct_message BOOLEAN DEFAULT FALSE,
+      permission_overwrites TEXT DEFAULT '[]',
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_audit_log (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      action VARCHAR,
+      actor_name VARCHAR,
+      target_name VARCHAR,
+      details TEXT,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_notifications (
+      id VARCHAR(128) PRIMARY KEY,
+      user_id VARCHAR(128),
+      actor_name VARCHAR,
+      title VARCHAR,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!(
+      "TRUNCATE anticeil_community_hubs, anticeil_community_invites, anticeil_community_channels, anticeil_community_audit_log, anticeil_notifications CASCADE"
+    )
+
+    State.put(:db_ready, false)
+    :ok
+  end
+
+  test "channel rows map types, overwrites and optional fields" do
+    row = %{
+      "id" => "ch_voice_1",
+      "name" => "Obrolan",
+      "hub_id" => "hub_1",
+      "type" => "text",
+      "is_private" => false,
+      "permission_overwrites" =>
+        Jason.encode!([%{"id" => "role_1", "allow" => ["VIEW_CHANNEL"]}]),
+      "slowmode" => 5
+    }
+
+    formatted = Channels.format_channel_row(row)
+    assert formatted["type"] == "voice"
+    assert formatted["hubId"] == "hub_1"
+    assert formatted["colonyId"] == "hub_1"
+    assert formatted["slowmode"] == 5
+    assert formatted["permissionOverwrites"] == [%{"id" => "role_1", "allow" => ["VIEW_CHANNEL"]}]
+    assert formatted["defaultAutoArchiveDuration"] == 1440
+    refute Map.has_key?(formatted, "avatar")
+
+    override = Channels.format_channel_row(row, "forum")
+    assert override["type"] == "forum"
+
+    with_avatar =
+      Channels.format_channel_row(%{
+        "id" => "ch_2",
+        "name" => "kanban-board",
+        "type" => "text",
+        "avatar_url" => "https://x/a.png",
+        "user_limit" => "10",
+        "bitrate" => "64000"
+      })
+
+    assert with_avatar["type"] == "kanban"
+    assert with_avatar["avatar"] == "https://x/a.png"
+    assert with_avatar["iconUrl"] == "https://x/a.png"
+    assert with_avatar["userLimit"] == 10
+    assert with_avatar["bitrate"] == 64000
+  end
+
+  test "migrations seed the anticeil hub, dedupe invite codes and seed channels" do
+    Migrations.ensure_tables_migrations()
+
+    Repo.query!("DROP INDEX IF EXISTS idx_community_hubs_invite_code_uniq")
+    Repo.query!("DROP INDEX IF EXISTS idx_community_hubs_vanity_uniq")
+    Repo.query!("DROP INDEX IF EXISTS idx_community_invites_code_uniq")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, invite_code, custom_invite_vanity) VALUES ($1, $2, $3, $4)|,
+      ["hub_a", "Hub A", "dupcode", "vanitydup"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, invite_code, custom_invite_vanity) VALUES ($1, $2, $3, $4)|,
+      ["hub_b", "Hub B", "dupcode", "vanitydup"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_invites (id, hub_id, code) VALUES ($1, $2, $3)|,
+      ["inv_1", "hub_a", "ANTICEIL"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_invites (id, hub_id, code) VALUES ($1, $2, $3)|,
+      ["inv_2", "hub_a", "dupcode"]
+    )
+
+    Migrations.ensure_tables_migrations()
+
+    assert State.get(:db_ready) == true
+
+    {:ok, %{rows: hub_rows}} =
+      Repo.query(
+        "SELECT id, invite_code, custom_invite_vanity FROM anticeil_community_hubs ORDER BY id"
+      )
+
+    anticeil = Enum.find(hub_rows, &(List.first(&1) == "anticeil"))
+    assert anticeil != nil
+
+    codes =
+      hub_rows
+      |> Enum.reject(&(List.first(&1) == "anticeil"))
+      |> Enum.map(fn [_, code, vanity] ->
+        {String.downcase(to_string(code)), String.downcase(to_string(vanity))}
+      end)
+
+    assert codes |> Enum.map(&elem(&1, 0)) |> Enum.uniq() |> length() == 2
+    assert Enum.count(codes, fn {_code, vanity} -> vanity == "vanitydup" end) == 1
+
+    {:ok, %{rows: invite_rows}} =
+      Repo.query("SELECT code FROM anticeil_community_invites ORDER BY id")
+
+    invite_codes = Enum.map(invite_rows, fn [code] -> String.downcase(to_string(code)) end)
+    assert "anticeil" not in invite_codes
+    assert length(Enum.uniq(invite_codes)) == length(invite_codes)
+
+    {:ok, %{rows: channel_rows}} =
+      Repo.query("SELECT hub_id, type FROM anticeil_community_channels")
+
+    hub_a_types =
+      channel_rows |> Enum.filter(&(List.first(&1) == "hub_a")) |> Enum.map(&List.last/1)
+
+    assert "voice" in hub_a_types
+    assert "forum" in hub_a_types
+  end
+
+  test "bootstrap marks the database ready" do
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name) VALUES ($1, $2)|,
+      ["hub_boot", "Boot Hub"]
+    )
+
+    assert Bootstrap.ensure_tables() == :ok
+    assert State.get(:db_ready) == true
+  end
+end

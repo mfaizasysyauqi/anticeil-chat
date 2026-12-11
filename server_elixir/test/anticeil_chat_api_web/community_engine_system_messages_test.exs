@@ -147,6 +147,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineSystemMessagesTest do
   end
 
   test "kv hydration fills empty engine stores" do
+    :persistent_term.erase({KvParity, :core_hydrated})
     State.put(:memory_hubs, [])
     State.put(:memory_messages, %{})
 
