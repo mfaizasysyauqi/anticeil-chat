@@ -22,11 +22,11 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
 | billing (order/checkout/mayar/midtrans) | ⏳ belum | |
 | badges | ⏳ belum | |
-| connectors | ⏳ belum | |
+| connectors | ✅ selesai | `Features.Connectors.Github`, `ConnectorsController` |
+| overlay | ✅ selesai | `Features.Overlay.Repository`, `OverlayController` |
 | copilot | ⏳ belum | |
 | family | ⏳ belum | |
 | media (upload/retention) | ⏳ belum | |
-| overlay | ⏳ belum | |
 | voice | ⏳ belum | |
 | socket.io realtime | ⏳ belum | |
 

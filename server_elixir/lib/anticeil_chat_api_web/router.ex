@@ -27,6 +27,8 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
+    get("/me/overlay/reports", OverlayController, :index)
+    post("/me/overlay/reports", OverlayController, :create)
   end
 
   scope "/api/v1/users", AnticeilChatApiWeb do
@@ -44,6 +46,30 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
+    get("/me/overlay/reports", OverlayController, :index)
+    post("/me/overlay/reports", OverlayController, :create)
+  end
+
+  scope "/v1/connectors/github", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/status", ConnectorsController, :status)
+    post("/authorize-init", ConnectorsController, :authorize_init)
+    get("/authorize", ConnectorsController, :authorize)
+    get("/callback", ConnectorsController, :callback)
+    delete("/", ConnectorsController, :disconnect)
+    post("/mcp", ConnectorsController, :mcp)
+  end
+
+  scope "/api/v1/connectors/github", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/status", ConnectorsController, :status)
+    post("/authorize-init", ConnectorsController, :authorize_init)
+    get("/authorize", ConnectorsController, :authorize)
+    get("/callback", ConnectorsController, :callback)
+    delete("/", ConnectorsController, :disconnect)
+    post("/mcp", ConnectorsController, :mcp)
   end
 
   scope "/v1/chat", AnticeilChatApiWeb do
