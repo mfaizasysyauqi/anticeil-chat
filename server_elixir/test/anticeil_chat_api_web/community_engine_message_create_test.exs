@@ -87,7 +87,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
     assert message["channelId"] == "ch_mc"
 
     [[count]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE id = $1", [message["id"]]).rows
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE id = $1", [
+        message["id"]
+      ]).rows
 
     assert count == 1
 
@@ -105,11 +107,15 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
     assert {:error, 400, _} = MessageCreate.create_message(owner["id"], "ch_mc_limit", %{})
 
     assert {:error, 400, _} =
-             MessageCreate.create_message(owner["id"], "ch_mc_limit", %{"content" => String.duplicate("a", 2001)})
+             MessageCreate.create_message(owner["id"], "ch_mc_limit", %{
+               "content" => String.duplicate("a", 2001)
+             })
 
     for index <- 1..5 do
       assert {:ok, _} =
-               MessageCreate.create_message(owner["id"], "ch_mc_limit", %{"content" => "pesan #{index}"})
+               MessageCreate.create_message(owner["id"], "ch_mc_limit", %{
+                 "content" => "pesan #{index}"
+               })
     end
 
     assert {:error, 429, _} =
@@ -123,7 +129,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
     channel_id = "dm-#{peer["id"]}-#{sender["id"]}"
 
     assert {:queued, payload} =
-             MessageCreate.create_message(sender["id"], channel_id, %{"content" => "Halo, kenalan yuk"})
+             MessageCreate.create_message(sender["id"], channel_id, %{
+               "content" => "Halo, kenalan yuk"
+             })
 
     assert payload["queuedAsMessageRequest"] == true
     assert is_binary(payload["requestId"])
@@ -152,7 +160,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
       request(:get, "/v1/users/me", nil, member["token"]) |> json_body() |> Map.fetch!("username")
 
     assert {:ok, message} =
-             MessageCreate.create_message(owner["id"], "ch_mc_mention", %{"content" => "@#{username} tolong cek"})
+             MessageCreate.create_message(owner["id"], "ch_mc_mention", %{
+               "content" => "@#{username} tolong cek"
+             })
 
     assert message["content"] =~ username
 

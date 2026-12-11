@@ -499,4 +499,3 @@ defmodule AnticeilChatApi.Features.Community.Engine.MessageCreate do
   defp to_int(value) when is_float(value), do: trunc(value)
   defp to_int(_), do: 0
 end
-
