@@ -85,7 +85,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_channel_notifications CASCADE"
+      "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_community_server_sounds, anticeil_channel_notifications CASCADE"
     )
 
     State.put(:db_ready, true)
@@ -223,5 +223,88 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
 
     stickers = EmojisStickers.get_hub_stickers(hub_id)
     assert Enum.any?(stickers, &(&1["name"] == "Party"))
+  end
+
+  test "emojis and stickers can be updated and deleted" do
+    owner = sign_up("emoji-edit-owner@example.com")
+    hub_id = "hub_emoji_edit"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      [hub_id, owner["id"], "Emoji Edit Hub"]
+    )
+
+    {:ok, emoji} =
+      EmojisStickers.create_hub_emoji(owner["id"], hub_id, %{
+        "name" => "rocket",
+        "url" => "https://x/r.png"
+      })
+
+    {:ok, updated_emoji} =
+      EmojisStickers.update_hub_emoji(owner["id"], hub_id, emoji["id"], %{"name" => "Rocket Baru"})
+
+    assert updated_emoji["name"] == "rocketbaru"
+    assert updated_emoji["code"] == ":rocketbaru:"
+
+    assert {:error, 400, _} =
+             EmojisStickers.update_hub_emoji(owner["id"], hub_id, emoji["id"], %{"name" => "!!!"})
+
+    {:ok, _deleted_emoji} = EmojisStickers.delete_hub_emoji(owner["id"], hub_id, emoji["id"])
+
+    assert EmojisStickers.get_hub_emojis(hub_id) == []
+
+    {:ok, sticker} =
+      EmojisStickers.create_hub_sticker(owner["id"], hub_id, %{
+        "name" => "Party",
+        "url" => "https://x/p.png"
+      })
+
+    {:ok, updated_sticker} =
+      EmojisStickers.update_hub_sticker(owner["id"], hub_id, sticker["id"], %{
+        "name" => "Sticker Baru",
+        "tags" => ["x"]
+      })
+
+    assert updated_sticker["name"] == "Sticker Baru"
+    assert updated_sticker["tags"] == ["x"]
+
+    {:ok, _deleted_sticker} =
+      EmojisStickers.delete_hub_sticker(owner["id"], hub_id, sticker["id"])
+
+    assert EmojisStickers.get_hub_stickers(hub_id) == []
+  end
+
+  test "hub sounds use defaults then persist created and updated sounds" do
+    owner = sign_up("sound-owner@example.com")
+    hub_id = "hub_sound"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      [hub_id, owner["id"], "Sound Hub"]
+    )
+
+    defaults = EmojisStickers.get_hub_sounds(hub_id)
+    assert length(defaults) == 5
+    assert Enum.all?(defaults, &(&1["hubId"] == hub_id))
+
+    {:ok, sound} =
+      EmojisStickers.create_hub_sound(owner["id"], hub_id, %{
+        "name" => "Ding Besar",
+        "emoji" => "🔔",
+        "volume" => 0.5
+      })
+
+    assert sound["name"] == "Ding Besar"
+
+    sounds = EmojisStickers.get_hub_sounds(hub_id)
+    assert Enum.any?(sounds, &(&1["name"] == "Ding Besar"))
+
+    {:ok, updated} =
+      EmojisStickers.update_hub_sound(owner["id"], hub_id, sound["id"], %{"name" => "Ding Kecil"})
+
+    assert updated["name"] == "Ding Kecil"
+
+    assert {:error, 400, _} =
+             EmojisStickers.update_hub_sound(owner["id"], hub_id, sound["id"], %{"name" => "  "})
   end
 end
