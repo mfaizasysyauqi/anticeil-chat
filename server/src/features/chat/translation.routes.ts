@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { requireAuthUserId } from '../../infrastructure/db';
+import { requireAuthUserId } from '../../core/infrastructure/db';
 import {
   assertColonyModerationPermission,
   getModerationRuntimeContext,

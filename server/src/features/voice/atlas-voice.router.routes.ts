@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import { getServerFallbackAiTarget } from './atlas-voice.ai';
 import { registerAtlasVoiceDubRoutes } from './atlas-voice.router.dub';
 import { registerAtlasVoiceInterviewRoutes } from './atlas-voice.router.interview';

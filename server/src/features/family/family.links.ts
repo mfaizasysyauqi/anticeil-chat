@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { ensureFamilyTables } from './family.profile';
 import { FamilyLinkRecord, normalizeSafeguards, normalizeScreenTime, normalizeSpendingCap } from './family.types';
 

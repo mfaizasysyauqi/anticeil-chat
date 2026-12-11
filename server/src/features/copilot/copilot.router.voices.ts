@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { buildCopilotEntitlementState } from './copilot-entitlement.service';
 
 export function registerCopilotVoicesRoutes(app: FastifyInstance, prefix: string): void {

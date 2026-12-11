@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { getReqUserId } from '../../infrastructure/db';
+import { getReqUserId } from '../../core/infrastructure/db';
 import {
   createSharedSafetyReport,
   formatFamilyStateForUser,

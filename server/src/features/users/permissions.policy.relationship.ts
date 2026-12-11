@@ -1,4 +1,4 @@
-import { kvGet } from '../../infrastructure/db';
+import { kvGet } from '../../core/infrastructure/db';
 import { kvGetFriends, kvIsDmAccepted } from './permissions.friends-kv';
 import { PolicyEvalContext } from './permissions.types';
 

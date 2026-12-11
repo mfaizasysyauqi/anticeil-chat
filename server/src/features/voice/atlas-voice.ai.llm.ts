@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import { HttpUpstreamError } from './atlas-voice.types';
 import { resolveSafeAiEndpointBase } from './atlas-voice.ai.endpoint';
 import { getServerFallbackAiTarget, PROVIDER_DEFAULT_BASES } from './atlas-voice.ai.providers';

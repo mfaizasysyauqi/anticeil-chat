@@ -1,4 +1,4 @@
-import { kvGet } from '../../infrastructure/db';
+import { kvGet } from '../../core/infrastructure/db';
 import { classifyMessageSensitivity } from '../users/permissions.service';
 import { emitColonySafetyIncident } from './moderation.automod.incident';
 import { EXPLICIT_URL_OR_NAME_PATTERN } from './moderation.automod.patterns';

@@ -1,5 +1,5 @@
-import { env } from '../../config/env';
-import { kvGet } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { kvGet } from '../../core/infrastructure/db';
 import { getSubscriptionPlanMeta, loadUserDewBalance } from '../billing/order.service';
 import { BADGE_DEFINITIONS, EvaluatedUserBadge, UserBadgesSummary } from './badges.definitions';
 import { fetchBoostSummary, fetchGiftsSummary, fetchSubscriptionSummary, fetchUserAccountMeta } from './badges.sources';

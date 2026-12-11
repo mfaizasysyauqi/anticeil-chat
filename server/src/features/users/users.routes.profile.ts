@@ -5,7 +5,7 @@ import {
   getReqUserId,
   requireAuthUserId,
   sharedMemoryKv,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { ensureCoreAuthTables } from '../auth/auth.service';
 import { getIdentityChangeStatus } from './identity-change.service';
 import { fetchUserById, fetchUsersList } from './users.routes.data';

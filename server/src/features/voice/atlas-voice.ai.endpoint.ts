@@ -1,4 +1,4 @@
-import { assertSafeExternalHttpUrl } from '../../infrastructure/db';
+import { assertSafeExternalHttpUrl } from '../../core/infrastructure/db';
 import { HttpUpstreamError } from './atlas-voice.types';
 
 export async function resolveSafeAiEndpointBase(

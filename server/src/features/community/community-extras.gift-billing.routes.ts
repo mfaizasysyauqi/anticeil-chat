@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import { getDbUserProfile, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
+import { getDbUserProfile, getReqUserId, kvGet, kvSet } from '../../core/infrastructure/db';
 import {
   creditPaidDew,
   creditShopItemPurchase,

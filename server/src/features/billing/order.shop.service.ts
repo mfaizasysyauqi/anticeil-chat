@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export interface BuiltinShopMeta {
   id: string;

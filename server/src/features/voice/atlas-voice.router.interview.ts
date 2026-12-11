@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import { kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { callServerLlm } from './atlas-voice.ai';
 import { insertInterviewEntry, listInterviewEntries, removeInterviewEntry } from './atlas-voice.data';
 import {

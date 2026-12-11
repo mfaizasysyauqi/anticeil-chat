@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import type { FastifyPluginAsync } from 'fastify';
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import {
   dbQuery,
   decodePrincipalFromHeader,
@@ -12,7 +12,7 @@ import {
   kvSet,
   requireAuthUserId,
   signPrincipalToken,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import {
   ensureCoreAuthTables,
   exchangeGithubCode,

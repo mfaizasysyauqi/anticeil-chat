@@ -1,5 +1,5 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 const { runEnterpriseDomainCapture } = require("../../auth/auth.service");
 
 function registerChunk046(app, __engineCtx) {

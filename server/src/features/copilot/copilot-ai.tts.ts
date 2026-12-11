@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
 import { KOKORO_TO_OPENAI_VOICE_MAP, resolveVoicePlaybackParams } from './copilot-ai.shared';
 

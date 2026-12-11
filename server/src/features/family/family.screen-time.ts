@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { listFamilyLinksForUser } from './family.links';
 import { SETTLED_STATUSES } from './family.shared';
 import { ActiveTeenRestrictions, DEFAULT_SAFEGUARDS, FamilySafeguardsConfig } from './family.types';

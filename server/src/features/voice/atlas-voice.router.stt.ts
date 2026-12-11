@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { env } from '../../config/env';
-import { requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { requireAuthUserId } from '../../core/infrastructure/db';
 import { GROQ_CHAT_BASE, OPENAI_CHAT_BASE, resolveSafeAiEndpointBase } from './atlas-voice.ai';
 import { sendErrorReply } from './atlas-voice.router.errors';
 

@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import { getChannelNameSync } from './integrations.runtime';
 
 export function formatWebhookRecord(row: any, extras: { colonyName?: string; colonyIcon?: string | null; channelName?: string } = {}) {

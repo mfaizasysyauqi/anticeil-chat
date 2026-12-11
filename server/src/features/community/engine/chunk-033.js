@@ -1,5 +1,5 @@
 "use strict";
-const { verifiedGetReqUserId, isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { verifiedGetReqUserId, isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 const { assertColonyModerationPermission, verifyChannelAccess } = require(".././moderation.service");
 const { buildRealOfflineStatsAndInsights } = require(".././kv-parity.service");
 

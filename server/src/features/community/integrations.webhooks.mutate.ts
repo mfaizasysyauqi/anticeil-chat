@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../core/infrastructure/db';
 import { audit, emitSocket, getChannelNameSync, getReadyDb } from './integrations.runtime';
 import { findWebhookRecord } from './integrations.webhooks.query';
 import { formatWebhookRecord, syncWebhookKv } from './integrations.webhooks.shared';

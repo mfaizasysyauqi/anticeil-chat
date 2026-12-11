@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
-import { env } from './config/env';
-import { attachSocketServer } from './infrastructure/socket';
-import { verifyAndHydrateRequestPrincipal } from './infrastructure/db';
+import { env } from './core/config/env';
+import { attachSocketServer } from './core/infrastructure/socket';
+import { verifyAndHydrateRequestPrincipal } from './core/infrastructure/db';
 import { ensureCoreAuthTables } from './features/auth/auth.service';
 import { authRoutes } from './features/auth/auth.routes';
 import { billingRoutes } from './features/billing/billing.routes';

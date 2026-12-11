@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export async function getTemplateKv(codeOrHubId: string, byHub = false): Promise<any | null> {
   const all = await kvGet<any[]>('colony_templates_kv', []);

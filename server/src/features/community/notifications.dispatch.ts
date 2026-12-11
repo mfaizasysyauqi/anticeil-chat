@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import { shouldDeliverNotification } from './notification-preferences.service';
 import { isAnonId, VALID_ID } from './notifications-audit.shared';
 import { NotificationItemRecord } from './notifications.records';

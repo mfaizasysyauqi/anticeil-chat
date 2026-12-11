@@ -1,4 +1,4 @@
-import { dbQuery, kvGet } from '../../infrastructure/db';
+import { dbQuery, kvGet } from '../../core/infrastructure/db';
 import { nowIsoFallback, parseDurationToSeconds, resolveUserSummaryById } from './family.utils';
 
 export async function loadNewFriends(targetMemberId: string, sinceIso: string) {

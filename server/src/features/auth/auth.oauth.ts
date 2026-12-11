@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { env } from '../../config/env';
-import { dbQuery, kvGet, signPrincipalToken } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { dbQuery, kvGet, signPrincipalToken } from '../../core/infrastructure/db';
 import { ensureIdentityChangeTables, isUsernameReservedOrTaken } from '../users/identity-change.service';
 
 

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, getDbUserProfile, kvGet } from '../../infrastructure/db';
+import { dbQuery, getDbUserProfile, kvGet } from '../../core/infrastructure/db';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { registerDual } from './community-extras.shared';
 

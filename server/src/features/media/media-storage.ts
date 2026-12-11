@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 export function isS3Configured(): boolean {
   return Boolean(

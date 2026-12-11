@@ -1,5 +1,5 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 const { getEffectiveUserPlan } = require("../../billing/order.service");
 const { syncMediaPauseStates } = require("../../media/retention.service");
 const { buildHubUpdateChanges } = require(".././notifications-audit.service");

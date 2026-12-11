@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export async function listApplicationsKv(hubId: string): Promise<any[]> {
   const list = await kvGet<any[]>(`colony_apps_requests_${hubId}`, []);

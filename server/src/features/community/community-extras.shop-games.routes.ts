@@ -6,7 +6,7 @@ import {
   kvGet,
   kvSet,
   requireAuthUserId,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { recordBadgeTelemetry } from '../badges/badges.service';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { registerDual } from './community-extras.shared';

@@ -1,4 +1,4 @@
-import { sharedMemoryKv } from '../../infrastructure/db';
+import { sharedMemoryKv } from '../../core/infrastructure/db';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import { isAnonId } from './notifications-audit.shared';
 import { dispatchUserNotifications } from './notifications.dispatch';

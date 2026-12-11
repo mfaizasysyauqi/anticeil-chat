@@ -1,5 +1,5 @@
 "use strict";
-const { env } = require("../../../config/env");
+const { env } = require("../../../core/config/env");
 const { persistCoreStoreKv } = require(".././kv-parity.service");
 
 function registerChunk017(app, __engineCtx) {

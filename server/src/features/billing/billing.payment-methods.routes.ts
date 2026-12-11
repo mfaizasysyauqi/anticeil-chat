@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { dbQuery, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { ensureBillingTables } from './order.service';
 import { loadUserPaymentMethods } from './billing.state.service';
 import { maskAccountDetails } from './billing.gateway';

@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import { DEFAULT_ELEVENLABS_VOICE_ID, HttpUpstreamError } from './atlas-voice.types';
 import { OPENAI_CHAT_BASE } from './atlas-voice.ai.providers';
 

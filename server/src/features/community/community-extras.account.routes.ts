@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { dbQuery, getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { registerDual } from './community-extras.shared';
 
 export function registerAccountRoutes(app: FastifyInstance) {

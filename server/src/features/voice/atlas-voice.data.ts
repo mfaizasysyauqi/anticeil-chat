@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyPluginAsync } from 'fastify';
-import { env } from '../../config/env';
-import { assertSafeExternalHttpUrl, dbQuery, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { assertSafeExternalHttpUrl, dbQuery, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { ensureAtlasVoiceTables } from './atlas-voice.tables';
 import { AtlasDubEntry, AtlasInterviewEntry } from './atlas-voice.types';
 

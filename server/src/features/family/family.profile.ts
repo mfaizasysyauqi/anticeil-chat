@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { isFamilyTablesReady, markFamilyTablesReady } from './family.shared';
 import { FamilyProfileRecord } from './family.types';
 import { generatePairCode } from './family.shared';

@@ -10,7 +10,7 @@ import {
   resolveAllowedRedirectUrl,
   verifyJwtToken,
   verifyPrincipalActive,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { mayarService } from '../billing/mayar.service';
 import {
   ensureCopilotTables,

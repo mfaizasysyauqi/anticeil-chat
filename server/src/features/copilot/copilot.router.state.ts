@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { buildCopilotEntitlementState } from './copilot-entitlement.service';
 import { getCachedUserCv, parseAndCacheUserCv, type ParsedCvSummary } from './cv-parser.service';
 

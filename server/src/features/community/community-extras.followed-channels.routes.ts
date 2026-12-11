@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { requireAuthUserId } from '../../infrastructure/db';
+import { requireAuthUserId } from '../../core/infrastructure/db';
 import { registerDual } from './community-extras.shared';
 import {
   followAnnouncementChannel,

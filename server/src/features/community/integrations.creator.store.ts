@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import { emitSocket, getCommunityRuntimeContext, getReadyDb, parseJsonSafe } from './integrations.runtime';
 
 export async function getHubIntegrationsRecord(hubId: string): Promise<Record<string, any>> {

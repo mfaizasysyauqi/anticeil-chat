@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export async function listServerInvitesKv(userId: string): Promise<any[]> {
   const all = await kvGet<any[]>('colony_server_invites_kv', []);

@@ -1,4 +1,4 @@
-import { assertSafeExternalHttpUrl } from '../../infrastructure/db';
+import { assertSafeExternalHttpUrl } from '../../core/infrastructure/db';
 import type { CreatorProvider } from './integrations.runtime';
 
 export async function verifyCreatorChannelPublic(

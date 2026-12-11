@@ -6,7 +6,7 @@ import {
   getReqUserId,
   invalidatePrincipalCache,
   signPrincipalToken,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { generateApId } from '../auth/auth.service';
 
 export function registerUserSecurityRoutes(app: FastifyInstance, prefix: string): void {

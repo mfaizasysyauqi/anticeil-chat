@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { env } from '../../config/env';
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { getEffectiveUserPlan, type SubscriptionPlanMeta } from '../billing/order.service';
 import { computeBoostTier, getColonyBoostStatus } from '../community/boost-reset.service';
 

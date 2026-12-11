@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet, sharedMemoryKv } from '../../core/infrastructure/db';
 import { isPublicFollowableSourceChannel } from './integrations.follows';
 import {
   dbOnline,

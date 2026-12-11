@@ -1,5 +1,5 @@
 "use strict";
-const { sharedKvGet, sharedKvSet } = require("../../../infrastructure/db");
+const { sharedKvGet, sharedKvSet } = require("../../../core/infrastructure/db");
 const { BUILTIN_SHOP_CATALOG, loadUserDewBalance } = require("../../billing/order.service");
 
 function registerChunk042(app, __engineCtx) {

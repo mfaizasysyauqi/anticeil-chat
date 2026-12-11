@@ -103,5 +103,11 @@ Pending full migration: apps, atlas-agent, badges, billing, calls, calendar, cha
 
 - `tsc --noEmit` frontend: exit 0.
 - `tsc -p server/tsconfig.json --noEmit`: exit 0.
-- `scripts/audit-structure.cjs`: 1,565 files scanned, **0 over 500 lines**, **0 over 350 lines**.
+- `scripts/audit-structure.cjs`: **0 files over 500 lines**, **0 over 350 lines**.
+- `scripts/audit-cycles.cjs`: **0 circular dependencies**.
+- `scripts/audit-domain-purity.cjs`: **0 purity violations** (99 domain files).
 - Engine runtime harness: 1,918/1,918 identical route registrations.
+
+### Backend layers
+
+Server `core/` now holds `config/` and `infrastructure/` (db + socket); `features/` holds the 12 domain folders with their bounded modules and thin barrels. Moving each server feature into `domain/data/presentation` (routes to `presentation/routes`, DB-facing services to `data/repositories`, pure logic to `domain/usecases`) is the remaining structural step, tracked in the ledger above.

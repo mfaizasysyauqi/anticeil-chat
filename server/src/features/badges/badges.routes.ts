@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { getReqUserId } from '../../infrastructure/db';
+import { getReqUserId } from '../../core/infrastructure/db';
 import { getUserPrivacyAndActivitySettings } from '../users/permissions.service';
 import {
   getUserBadgesSummary,

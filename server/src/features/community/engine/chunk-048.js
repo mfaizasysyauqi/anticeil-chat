@@ -1,5 +1,5 @@
 "use strict";
-const { env } = require("../../../config/env");
+const { env } = require("../../../core/config/env");
 const { getActiveMemberTimeout, verifyChannelAccess } = require(".././moderation.service");
 
 function registerChunk048(app, __engineCtx) {

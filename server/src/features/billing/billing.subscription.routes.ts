@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { creditCopilotDewSeconds } from '../copilot/copilot-entitlement.service';
 import { NECTAR_REWARD_CHOICES, SUBSCRIPTION_PLANS, creditShopItemPurchase, loadUserDewBalance, type UserDewBalance } from './order.service';
 import { loadUserSubscription, persistUserSubscriptionState } from './billing.state.service';

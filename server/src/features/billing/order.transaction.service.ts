@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { ensureBillingTables } from './order.tables.service';
 
 export async function recordBillingTransaction(tx: {

@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
-import { env } from '../../config/env';
-import { getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { exchangeGitHubOAuthCode, runGitHubMcpAction } from './github.service';
 
 function escapeHtmlText(value: string): string {

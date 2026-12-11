@@ -1,4 +1,4 @@
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 import { evaluateBoostReset, type BoostLedgerRecord, type BoostScheduleTranche } from './boost-reset.schedule';
 import { mapBoosterRow } from './boost-reset.ledger.mapping';
 

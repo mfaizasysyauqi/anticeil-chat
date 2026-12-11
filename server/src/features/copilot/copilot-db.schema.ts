@@ -1,4 +1,4 @@
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 import { DEFAULT_KOKORO_PRESETS } from './copilot-db.presets';
 import { isCopilotTablesEnsured, markCopilotTablesEnsured } from './copilot-db.state';
 

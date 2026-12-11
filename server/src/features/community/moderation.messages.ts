@@ -1,4 +1,4 @@
-import { kvGet } from '../../infrastructure/db';
+import { kvGet } from '../../core/infrastructure/db';
 import { isUserBannedFromHub } from './moderation.members';
 import { loadColonySafetyContext } from './moderation.safety';
 import type { ModerationRuntimeCtx } from './moderation.runtime';

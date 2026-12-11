@@ -1,5 +1,5 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 
 function registerChunk056(app, __engineCtx) {
 function attachCallEngineToSocket(socket) {

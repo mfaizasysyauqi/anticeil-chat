@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import { verifyCreatorChannelPublic } from './integrations.creator';
 import { getCommunityRuntimeContext, getReadyDb } from './integrations.runtime';
 

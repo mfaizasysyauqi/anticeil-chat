@@ -1,6 +1,6 @@
 "use strict";
-const { env } = require("../../../config/env");
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { env } = require("../../../core/config/env");
+const { isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 const { syncMediaPauseStates } = require("../../media/retention.service");
 const { addCalendarMonthsUTC, recordBoostGrant, syncExpiredColonyBoosts, getColonyBoostStatus } = require(".././boost-reset.service");
 const { resolveActorIdentity } = require(".././notifications-audit.service");

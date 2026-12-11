@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import { fulfillBillingOrder, recordBillingTransaction, resolveOrderPricingAndMeta, updateBillingTransactionStatus } from './order.service';
 import { checkMidtransOrderStatus, getMidtransConfig, inferOrderFlags } from './billing.gateway';
 

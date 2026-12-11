@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import { isAnonId, VALID_ID } from './notifications-audit.shared';
 import { mapNotificationRow, NotificationItemRecord } from './notifications.records';
 

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { getReqUserId } from '../../infrastructure/db';
+import { getReqUserId } from '../../core/infrastructure/db';
 import {
   checkUsernameAvailability,
   updateMyDisplayName,

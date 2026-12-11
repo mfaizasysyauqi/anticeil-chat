@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 export async function exchangeGitHubOAuthCode(code: string, redirectUri?: string) {
   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {

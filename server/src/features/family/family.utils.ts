@@ -1,4 +1,4 @@
-import { dbQuery, getDbUserProfile, kvGet } from '../../infrastructure/db';
+import { dbQuery, getDbUserProfile, kvGet } from '../../core/infrastructure/db';
 import { ensureFamilyTables } from './family.profile';
 import { ResolvedUserSummary } from './family.types';
 

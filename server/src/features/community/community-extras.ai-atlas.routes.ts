@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { env } from '../../config/env';
-import { getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { getReqUserId, kvGet, kvSet, requireAuthUserId } from '../../core/infrastructure/db';
 import {
   getDailyAiCreditsLimitForPlan,
   getEffectiveUserPlan,

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyRequest } from 'fastify';
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 export interface MayarPaymentInput {
   name: string;

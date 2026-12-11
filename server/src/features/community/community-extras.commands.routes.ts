@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { getDbUserProfile, kvGet, requireAuthUserId } from '../../infrastructure/db';
+import { getDbUserProfile, kvGet, requireAuthUserId } from '../../core/infrastructure/db';
 import { registerDual } from './community-extras.shared';
 import {
   assertColonyModerationPermission,

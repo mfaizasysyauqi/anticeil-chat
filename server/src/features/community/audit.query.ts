@@ -1,4 +1,4 @@
-import { kvGet } from '../../infrastructure/db';
+import { kvGet } from '../../core/infrastructure/db';
 import { parseJsonSafe } from './notifications-audit.shared';
 
 export async function queryColonyAuditLogs(params: {

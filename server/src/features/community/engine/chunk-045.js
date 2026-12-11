@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const { env } = require("../../../config/env");
+const { env } = require("../../../core/config/env");
 
 function registerChunk045(app, __engineCtx) {
 const BUILTIN_ACTIVITY_META = {

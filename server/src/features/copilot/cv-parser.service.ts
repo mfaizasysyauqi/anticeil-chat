@@ -1,6 +1,6 @@
 import zlib from 'zlib';
-import { env } from '../../config/env';
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export interface ParsedCvSummary {
   headline: string;

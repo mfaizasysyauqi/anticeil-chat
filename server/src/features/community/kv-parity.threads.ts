@@ -1,4 +1,4 @@
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export async function listThreadsKv(channelId: string, search?: string): Promise<any[]> {
   const list = await kvGet<any[]>(`colony_threads_${channelId}`, []);

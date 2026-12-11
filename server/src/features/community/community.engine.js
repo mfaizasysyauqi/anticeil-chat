@@ -3,7 +3,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { env } = require("../../config/env");
+const { env } = require("../../core/config/env");
 const {
     getDbAdapter,
     sharedMemoryKv,
@@ -13,7 +13,7 @@ const {
     decodePrincipalFromHeader: verifiedDecodePrincipal,
     isOfficialPlatformAdmin,
     assertSafeExternalHttpUrl,
-} = require("../../infrastructure/db");
+} = require("../../core/infrastructure/db");
 const {
     BUILTIN_SHOP_CATALOG,
     isDewOnlyShopItem,

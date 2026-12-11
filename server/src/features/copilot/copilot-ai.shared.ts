@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 export interface CopilotSttResult {
   text: string;

@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { dbQuery, getReqUserId, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, getReqUserId, kvGet, kvSet } from '../../core/infrastructure/db';
 
 export interface OverlayReportRecord {
   id: string;

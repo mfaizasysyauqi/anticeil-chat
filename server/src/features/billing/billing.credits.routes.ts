@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { dbQuery, requireAuthUserId } from '../../infrastructure/db';
+import { dbQuery, requireAuthUserId } from '../../core/infrastructure/db';
 import { SUBSCRIPTION_PLANS, creditSubscriptionDewBonus, getSubscriptionPlanMeta } from './order.service';
 import { loadUserCredits, loadUserSubscription, persistUserSubscriptionState, saveUserCredit } from './billing.state.service';
 import type { SubscriptionCreditRow } from './billing.types';

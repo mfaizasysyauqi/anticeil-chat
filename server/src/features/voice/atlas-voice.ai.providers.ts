@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 export const GROQ_CHAT_BASE = 'https://api.groq.com/openai/v1';
 

@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { isUsernameReservedOrTaken, listActiveHoldsForOwner } from './identity.holds';
 import { ensureIdentityChangeTables } from './identity.tables';
 import { IDENTITY_COOLDOWN_MS, IdentityChangeStatus, ResolvedIdentityRow, UserIdentityMetaKv } from './identity.types';

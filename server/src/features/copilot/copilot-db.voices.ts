@@ -1,4 +1,4 @@
-import { dbQuery, kvGet } from '../../infrastructure/db';
+import { dbQuery, kvGet } from '../../core/infrastructure/db';
 import { DEFAULT_KOKORO_PRESETS } from './copilot-db.presets';
 import { ensureCopilotTables } from './copilot-db.schema';
 import { CopilotPlanTier, VoiceProfileProvider, VoiceProfileRecord } from './copilot-db.types';

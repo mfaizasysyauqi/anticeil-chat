@@ -1,4 +1,4 @@
-import { kvGet, sharedMemoryKv } from '../../infrastructure/db';
+import { kvGet, sharedMemoryKv } from '../../core/infrastructure/db';
 import { getChannelNameSync, getColonyMetaSync, getReadyDb } from './integrations.runtime';
 import { formatWebhookRecord } from './integrations.webhooks.shared';
 

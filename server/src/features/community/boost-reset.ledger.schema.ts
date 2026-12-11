@@ -1,4 +1,4 @@
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 import { getBoostSchemaPromise, setBoostSchemaPromise } from './boost-reset.ledger.state';
 
 export async function ensureBoostLedgerSchema(): Promise<void> {

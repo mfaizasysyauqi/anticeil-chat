@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { env } from '../../config/env';
-import { kvGet, kvSet, sharedMemoryKv } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { kvGet, kvSet, sharedMemoryKv } from '../../core/infrastructure/db';
 import { dispatchUserNotifications } from './notifications-audit.service';
 import { emitColonySafetyIncident } from './moderation.automod';
 import { loadColonySafetyContext } from './moderation.safety';

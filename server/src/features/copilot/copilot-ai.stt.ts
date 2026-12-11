@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
 import { CopilotSttResult, OMNIROUTE_STT_MODEL, sanitizeGroqLang } from './copilot-ai.shared';
 

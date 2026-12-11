@@ -1,4 +1,4 @@
-import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
+import { dbQuery, kvGet, kvSet } from '../../core/infrastructure/db';
 import { ensureIdentityChangeTables } from './identity.tables';
 import { UsernameHoldEntry } from './identity.types';
 import { normalizeUsernameInput } from './identity.utils';

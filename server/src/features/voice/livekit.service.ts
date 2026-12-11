@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { env } from '../../config/env';
+import { env } from '../../core/config/env';
 
 class LiveKitService {
   isConfigured(): boolean {

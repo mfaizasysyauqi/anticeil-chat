@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 import { syncExpiredColonyBoosts } from '../community/boost-reset.service';
 import {
   deleteStoredMediaObject,

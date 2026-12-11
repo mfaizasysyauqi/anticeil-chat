@@ -6,7 +6,7 @@ import {
   kvSet,
   requireAuthUserId,
   resolveAllowedRedirectUrl,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { mayarService } from '../billing/mayar.service';
 import { buildCopilotEntitlementState, COPILOT_DEW_PACKS, creditCopilotDewSeconds } from './copilot-entitlement.service';
 

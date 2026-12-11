@@ -1,6 +1,6 @@
 "use strict";
 const crypto = require("crypto");
-const { getDbAdapter, sharedMemoryKv } = require("../../../infrastructure/db");
+const { getDbAdapter, sharedMemoryKv } = require("../../../core/infrastructure/db");
 const { evaluateBoostReset } = require(".././boost-reset.service");
 
 function registerChunk003(app, __engineCtx) {

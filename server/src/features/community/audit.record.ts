@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 
 export async function recordColonyAuditLog(params: {
   ds: any;

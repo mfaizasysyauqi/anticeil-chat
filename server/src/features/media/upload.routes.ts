@@ -2,8 +2,8 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import type { FastifyPluginAsync } from 'fastify';
-import { env } from '../../config/env';
-import { dbQuery, getReqUserId, requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { dbQuery, getReqUserId, requireAuthUserId } from '../../core/infrastructure/db';
 import { getEffectiveUserPlan, getMaxUploadBytesForPlan } from '../billing/order.plans.service';
 import {
   getActivePauseMaps,

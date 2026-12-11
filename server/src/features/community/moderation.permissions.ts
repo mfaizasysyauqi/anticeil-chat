@@ -1,4 +1,4 @@
-import { getReqUserId, kvGet } from '../../infrastructure/db';
+import { getReqUserId, kvGet } from '../../core/infrastructure/db';
 import { loadColonySafetyContext } from './moderation.safety';
 import type { ModerationRuntimeCtx } from './moderation.runtime';
 

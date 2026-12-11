@@ -1,5 +1,5 @@
 "use strict";
-const { isOfficialPlatformAdmin } = require("../../../infrastructure/db");
+const { isOfficialPlatformAdmin } = require("../../../core/infrastructure/db");
 const { syncMediaPauseStates } = require("../../media/retention.service");
 const { maybeSyncExpiredBoostsThrottled } = require(".././boost-reset.service");
 const { registerCommunityRuntimeContext } = require(".././integrations.service");

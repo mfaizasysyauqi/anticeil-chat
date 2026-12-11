@@ -1,4 +1,4 @@
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 
 let billingTablesReady: Promise<void> | null = null;
 let billingTablesRetryAfter = 0;

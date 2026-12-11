@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyPluginAsync } from 'fastify';
-import { env } from '../../config/env';
-import { requireAuthUserId } from '../../infrastructure/db';
+import { env } from '../../core/config/env';
+import { requireAuthUserId } from '../../core/infrastructure/db';
 import {
   getActiveMemberTimeout,
   getModerationRuntimeContext,

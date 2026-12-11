@@ -1,4 +1,4 @@
-import { dbQuery } from '../../infrastructure/db';
+import { dbQuery } from '../../core/infrastructure/db';
 
 function fallbackUsername(email?: string | null, id?: string): string {
   const prefix = String(email || '')

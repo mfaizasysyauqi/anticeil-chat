@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { kvGet, kvSet } from '../../infrastructure/db';
+import { kvGet, kvSet } from '../../core/infrastructure/db';
 import {
   getDailyAiCreditsLimitForPlan,
   getEffectiveUserPlan,

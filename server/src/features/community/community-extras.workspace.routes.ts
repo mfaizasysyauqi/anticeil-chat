@@ -6,7 +6,7 @@ import {
   kvGet,
   kvSet,
   requireAuthUserId,
-} from '../../infrastructure/db';
+} from '../../core/infrastructure/db';
 import { registerDual } from './community-extras.shared';
 import {
   assertColonyModerationPermission,

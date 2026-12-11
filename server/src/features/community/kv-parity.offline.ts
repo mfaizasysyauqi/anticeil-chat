@@ -1,4 +1,4 @@
-import { kvGet, sharedMemoryKv } from '../../infrastructure/db';
+import { kvGet, sharedMemoryKv } from '../../core/infrastructure/db';
 
 export async function buildOfflineUserRecord(userId: string): Promise<any> {
   const prof = await kvGet<any>(`user_profile_kv_${userId}`, null);
