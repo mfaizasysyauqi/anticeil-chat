@@ -44,6 +44,12 @@ defmodule AnticeilChatApi.Core.Jwt do
 
   def verify(_), do: nil
 
+  def sign_raw(payload) do
+    header = %{"alg" => "HS256", "typ" => "JWT"}
+    signing_input = encode_segment(header) <> "." <> encode_segment(payload)
+    signing_input <> "." <> Base.url_encode64(hmac(signing_input), padding: false)
+  end
+
   defp valid_expiry?(%{"exp" => exp}) when is_number(exp) do
     exp > System.system_time(:second)
   end

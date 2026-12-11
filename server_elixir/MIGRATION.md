@@ -17,7 +17,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | auth | ✅ selesai | `Features.Auth.Service`, `AuthController` |
 | users (profile/identity/security) | ✅ selesai | `UsersController`, `Identity.*`, `Profile.Data` |
 | chat (translation) | ✅ selesai | `Features.Chat.Translation.*`, `TranslationController` |
-| community (boost ledger + moderation permission) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
+| community (boost ledger + moderation permission + channel access) | 🚧 sebagian | `Features.Community.Boost.*`, `Features.Community.Moderation.*` |
 | community (rute lengkap + engine) | ⏳ belum | |
 | billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
 | billing (tables + dew balance) | 🚧 sebagian | `Features.Billing.{Tables,Dew}` |
@@ -30,7 +30,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | copilot | ⏳ belum | |
 | family | ⏳ belum | |
 | media (upload/retention) | ✅ selesai | `Features.Media.*`, `MediaController` | |
-| voice | ⏳ belum | |
+| voice (atlas voice, STT/TTS/dub/interview, LiveKit token) | ✅ selesai | `Features.Voice.*`, `VoiceController` |
 | socket.io realtime | ⏳ belum | |
 
 ## Menjalankan

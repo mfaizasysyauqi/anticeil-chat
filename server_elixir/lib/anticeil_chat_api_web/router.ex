@@ -88,6 +88,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/media/retention-status", MediaController, :retention_status)
     post("/upload", MediaController, :upload)
     get("/media/:s3Key", MediaController, :media)
+    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/api/v1/community", AnticeilChatApiWeb do
@@ -96,6 +97,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/media/retention-status", MediaController, :retention_status)
     post("/upload", MediaController, :upload)
     get("/media/:s3Key", MediaController, :media)
+    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/v1/colony", AnticeilChatApiWeb do
@@ -104,6 +106,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/media/retention-status", MediaController, :retention_status)
     post("/upload", MediaController, :upload)
     get("/media/:s3Key", MediaController, :media)
+    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/api/v1/colony", AnticeilChatApiWeb do
@@ -112,6 +115,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/media/retention-status", MediaController, :retention_status)
     post("/upload", MediaController, :upload)
     get("/media/:s3Key", MediaController, :media)
+    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/v1/chat", AnticeilChatApiWeb do
@@ -146,6 +150,42 @@ defmodule AnticeilChatApiWeb.Router do
       TranslationController,
       :toggle_auto_translate
     )
+  end
+
+  scope "/v1/atlas-voice", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/capabilities", VoiceController, :capabilities)
+    post("/transcribe", VoiceController, :transcribe)
+    post("/tts", VoiceController, :tts)
+    get("/dub/state", VoiceController, :dub_state)
+    put("/dub/preferences", VoiceController, :dub_update_preferences)
+    post("/dub/translate", VoiceController, :dub_translate)
+    delete("/dub/entries/:id", VoiceController, :dub_delete_entry)
+    delete("/dub/entries", VoiceController, :dub_clear_entries)
+    get("/interview/state", VoiceController, :interview_state)
+    put("/interview/context", VoiceController, :interview_update_context)
+    post("/interview/answer", VoiceController, :interview_answer)
+    delete("/interview/entries/:id", VoiceController, :interview_delete_entry)
+    delete("/interview/entries", VoiceController, :interview_clear_entries)
+  end
+
+  scope "/api/v1/atlas-voice", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/capabilities", VoiceController, :capabilities)
+    post("/transcribe", VoiceController, :transcribe)
+    post("/tts", VoiceController, :tts)
+    get("/dub/state", VoiceController, :dub_state)
+    put("/dub/preferences", VoiceController, :dub_update_preferences)
+    post("/dub/translate", VoiceController, :dub_translate)
+    delete("/dub/entries/:id", VoiceController, :dub_delete_entry)
+    delete("/dub/entries", VoiceController, :dub_clear_entries)
+    get("/interview/state", VoiceController, :interview_state)
+    put("/interview/context", VoiceController, :interview_update_context)
+    post("/interview/answer", VoiceController, :interview_answer)
+    delete("/interview/entries/:id", VoiceController, :interview_delete_entry)
+    delete("/interview/entries", VoiceController, :interview_clear_entries)
   end
 
   scope "/v1/authn", AnticeilChatApiWeb do
