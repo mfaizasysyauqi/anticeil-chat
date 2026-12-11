@@ -124,6 +124,14 @@ defmodule AnticeilChatApi.Realtime.Session do
     {:noreply, deliver(state, "42" <> Jason.encode!([event, payload]))}
   end
 
+  def handle_info({:realtime_event_from, sender_sid, event, payload}, state) do
+    if sender_sid == state.sid do
+      {:noreply, state}
+    else
+      {:noreply, deliver(state, "42" <> Jason.encode!([event, payload]))}
+    end
+  end
+
   def handle_info(_message, state), do: {:noreply, state}
 
   defp open_packet(sid, upgrades) do
@@ -208,13 +216,25 @@ defmodule AnticeilChatApi.Realtime.Session do
         data = List.first(args)
         {state, replies} = Handlers.handle_event(event, data, state)
 
-        Enum.reduce(replies, state, fn {reply_event, payload}, acc ->
-          deliver(acc, "42" <> Jason.encode!([reply_event, payload]))
+        Enum.reduce(replies, state, fn
+          {:join_room, room}, acc ->
+            join_room_local(acc, room)
+
+          {reply_event, payload}, acc ->
+            deliver(acc, "42" <> Jason.encode!([reply_event, payload]))
         end)
 
       _ ->
         state
     end
+  end
+
+  defp join_room_local(state, room) do
+    unless MapSet.member?(state.rooms, room) do
+      Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+    end
+
+    %{state | rooms: MapSet.put(state.rooms, room)}
   end
 
   defp upgrade_transport(state) do

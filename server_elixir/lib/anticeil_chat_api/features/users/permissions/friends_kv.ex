@@ -1,0 +1,55 @@
+defmodule AnticeilChatApi.Features.Users.Permissions.FriendsKv do
+  alias AnticeilChatApi.Core.Kv
+
+  @kv_dm_accepted_key "community_dm_accepted_channels_v1"
+
+  def kv_get_friends(user_id) do
+    case Kv.get("community_friends_#{user_id}", []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def kv_is_dm_accepted(channel_id) do
+    case Kv.get(@kv_dm_accepted_key, %{}) do
+      %{} = map -> map[channel_id] == true
+      _ -> false
+    end
+  end
+
+  def kv_mark_dm_accepted(channel_id) do
+    map =
+      case Kv.get(@kv_dm_accepted_key, %{}) do
+        %{} = map -> map
+        _ -> %{}
+      end
+
+    Kv.set(@kv_dm_accepted_key, Map.put(map, channel_id, true))
+  end
+
+  def extract_dm_peer_id(channel_id, sender_id \\ nil) do
+    channel_id = to_string(channel_id || "")
+    sender_id = sender_id && to_string(sender_id)
+
+    if not (String.starts_with?(channel_id, "dm-") or String.starts_with?(channel_id, "dm_")) do
+      nil
+    else
+      separator = if String.starts_with?(channel_id, "dm_"), do: "_", else: "-"
+      rest = String.slice(channel_id, 3..-1//1)
+
+      cond do
+        rest in [nil, ""] or rest == sender_id ->
+          nil
+
+        sender_id != nil and String.starts_with?(rest, "#{sender_id}#{separator}") ->
+          String.slice(rest, (String.length(sender_id) + 1)..-1//1)
+
+        sender_id != nil and String.ends_with?(rest, "#{separator}#{sender_id}") ->
+          String.slice(rest, 0, String.length(rest) - String.length(sender_id) - 1)
+
+        true ->
+          rest
+      end
+    end
+  end
+end

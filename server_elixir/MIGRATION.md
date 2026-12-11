@@ -28,7 +28,7 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (notifications preferences + dispatch) | 🚧 sebagian | `Features.Community.Notifications.*` |
 | community (slash commands, soundboard, shop gifts, enterprise inquiry) | 🚧 sebagian | `CommunityCommandsController`, `CommunityGiftController` |
 | community (shop catalog admin, games, activity, widget, activity feed, delete notifications) | 🚧 sebagian | `CommunityShopGamesController`, `CommunityWidgetController` |
-| community engine realtime (~774KB JS) | ⏳ belum | |
+| community engine realtime (~774KB JS, 56 chunk) | 🚧 sebagian (chunk-001: call activity YouTube/chess/join policy) | `Features.Community.Engine.CallActivities` |
 | billing (plans, tables, dew, subscriptions, credits, payment methods, transactions, checkout, fulfillment, Mayar/Midtrans, gifts) | ✅ selesai | `Features.Billing.*`, `BillingController`, `BillingGatewayController`, `GiftsController` |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |

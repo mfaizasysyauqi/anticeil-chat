@@ -9,6 +9,14 @@ defmodule AnticeilChatApi.Realtime do
     )
   end
 
+  def broadcast_from(sender_sid, room, event, payload) do
+    Phoenix.PubSub.broadcast(
+      AnticeilChatApi.PubSub,
+      "realtime:room:#{room}",
+      {:realtime_event_from, sender_sid, event, payload}
+    )
+  end
+
   def emit_to_user(user_id, event, payload), do: broadcast("user:#{user_id}", event, payload)
 
   def emit_to_project(project_id, event, payload),
