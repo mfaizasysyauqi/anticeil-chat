@@ -1,16 +1,13 @@
 import React from 'react';
-import { Folder, FolderOpen } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
-import { CountBadge } from '@/shared/ui/badge';
-import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/features/colonies/domain/entities/colony';
 import { RailFriendItem } from './rail-friend-item';
 import { ColonyNotificationsDialog } from './colony-notifications-dialog';
-import { ColonyAvatar, ServerIcon } from './colony-icon';
+import { ServerIcon } from './colony-icon';
 import { MiniRailTopButtons } from './mini-rail-top-buttons';
 import { MiniRailSwitcher } from './mini-rail-switcher';
 import { RailServerItem } from './rail-server-item';
+import { MiniRailFolderItem } from './mini-rail-folder-item';
 import { useMiniRail } from '../hooks/use-mini-rail';
 
 export type { RailFolder } from '../hooks/use-rail-folders';
@@ -236,166 +233,27 @@ export function MiniRail({
               : renderRailServerItem(entry.item);
           }
 
-          const folder = entry.folder;
-          const items = entry.items;
-          const isAnyChildActive = items.some((it) =>
-            isFriendsMode
-              ? activeChannelId === `dm-${it.id}` ||
-                activeChannelId === it.id ||
-                (Boolean(activeChannelId?.startsWith('dm-')) && Boolean(activeChannelId?.includes(it.id)))
-              : currentActiveId === it.id,
-          );
-          const folderUnread = getFolderUnreadBadge(folder.itemIds);
-          const folderTooltipText = folder.name?.trim() || items.map((it) => it.name).join(', ');
-
-          if (!folder.expanded) {
-            return (
-              <div
-                key={folder.id}
-                className="relative group w-full flex items-center justify-center"
-                onDragOver={(e) => {
-                  if (!draggedItemId || folder.itemIds.includes(draggedItemId)) return;
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (dragOverFolderId !== folder.id) setDragOverFolderId(folder.id);
-                }}
-                onDragLeave={() => {
-                  if (dragOverFolderId === folder.id) setDragOverFolderId(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (!draggedItemId) return;
-                  handleDropOnFolder(draggedItemId, folder.id, draggedFromFolderId);
-                }}
-              >
-                <span
-                  className={cn(
-                    'absolute left-0 w-[4px] bg-foreground rounded-r-full transition-all duration-200',
-                    isAnyChildActive
-                      ? 'h-10'
-                      : folderUnread
-                      ? 'h-2 group-hover:h-5'
-                      : 'h-0 group-hover:h-3.5 opacity-80',
-                  )}
-                />
-
-                {renderFolderRenameControls(
-                  folder,
-                  <Tooltip delayDuration={150}>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        onClick={() => toggleFolderExpanded(folder.id)}
-                        onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
-                        className={cn(
-                          'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
-                          dragOverFolderId === folder.id
-                            ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/20 scale-105 shadow-md'
-                            : isAnyChildActive
-                            ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
-                            : 'bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
-                        )}
-                      >
-                        {items.length > 0 ? (
-                          <div className="grid grid-cols-2 grid-rows-2 gap-[3px] p-[5px] w-full h-full">
-                            {items.slice(0, 4).map((child: any) =>
-                              isFriendsMode ? (
-                                <div
-                                  key={child.id}
-                                  className="w-full h-full rounded-full bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
-                                >
-                                  {child.imageUrl ? (
-                                    <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
-                                  ) : (
-                                    <span>{(child.name || 'F').slice(0, 1).toUpperCase()}</span>
-                                  )}
-                                </div>
-                              ) : (
-                                <ColonyAvatar
-                                  key={child.id}
-                                  hub={child}
-                                  size="sm"
-                                  className="w-full h-full rounded-[4px] text-[8px]"
-                                />
-                              ),
-                            )}
-                          </div>
-                        ) : (
-                          <Folder className="size-5 fill-primary text-primary transition-transform duration-200 group-hover:scale-110" />
-                        )}
-
-                        <CountBadge count={folderUnread} placement="corner" className="animate-in zoom-in-75" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
-                      <div>
-                        <div className="font-bold line-clamp-3">{folderTooltipText}</div>
-                        {folderUnread && (
-                          <div className="text-xss text-destructive-text">{folderUnread} {t('Belum dibaca')}</div>
-                        )}
-                        <div className="text-xss text-muted-foreground mt-0.5">
-                          {t('Klik untuk membuka, klik kanan untuk membongkar')}
-                        </div>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>,
-                )}
-              </div>
-            );
-          }
-
           return (
-            <div
-              key={folder.id}
-              className={cn(
-                'w-12 py-1.5 px-0.5 rounded-[14px] bg-transparent border border-border flex flex-col items-center gap-2 transition-all duration-200 animate-in fade-in zoom-in-95',
-                dragOverFolderId === folder.id && 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/10',
-              )}
-              onDragOver={(e) => {
-                if (!draggedItemId || folder.itemIds.includes(draggedItemId)) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                if (dragOverFolderId !== folder.id) setDragOverFolderId(folder.id);
-              }}
-              onDragLeave={() => {
-                if (dragOverFolderId === folder.id) setDragOverFolderId(null);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (!draggedItemId) return;
-                handleDropOnFolder(draggedItemId, folder.id, draggedFromFolderId);
-              }}
-            >
-              {renderFolderRenameControls(
-                folder,
-                <Tooltip delayDuration={150}>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => toggleFolderExpanded(folder.id)}
-                      onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
-                      className="relative size-10 rounded-[14px] flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
-                    >
-                      <FolderOpen className="size-5 fill-primary/40 text-primary transition-transform duration-200 hover:scale-110" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-                    <div>
-                      <div className="font-bold">{folder.name || t('Folder')}</div>
-                      <div className="text-xss text-muted-foreground">
-                        {t('Klik untuk menutup folder, klik kanan untuk membongkar')}
-                      </div>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>,
-              )}
-
-              {items.map((it) =>
-                isFriendsMode
-                  ? <RailFriendItem key={it.id} f={it} parentFolderId={folder.id} {...railFriendItemProps} />
-                  : renderRailServerItem(it, folder.id),
-              )}
-            </div>
+            <MiniRailFolderItem
+              key={entry.folder.id}
+              folder={entry.folder}
+              items={entry.items}
+              isFriendsMode={isFriendsMode}
+              activeChannelId={activeChannelId}
+              currentActiveId={currentActiveId}
+              getFolderUnreadBadge={getFolderUnreadBadge}
+              renderFolderRenameControls={renderFolderRenameControls}
+              toggleFolderExpanded={toggleFolderExpanded}
+              handleDissolveFolder={handleDissolveFolder}
+              draggedItemId={draggedItemId}
+              draggedFromFolderId={draggedFromFolderId}
+              dragOverFolderId={dragOverFolderId}
+              setDragOverFolderId={setDragOverFolderId}
+              handleDropOnFolder={handleDropOnFolder}
+              renderRailServerItem={renderRailServerItem}
+              railFriendItemProps={railFriendItemProps}
+              t={t}
+            />
           );
         })}
       </div>

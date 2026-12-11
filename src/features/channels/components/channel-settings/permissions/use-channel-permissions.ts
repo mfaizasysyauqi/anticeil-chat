@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react';
-import { toast } from 'sonner';
 import { channelsApi } from '../../../api/channels-api';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import type {
@@ -15,6 +14,7 @@ import {
   APPS_PERMISSIONS,
   type PermissionCategory,
 } from './permission-definitions';
+import { useChannelPermissionActions } from './use-channel-permission-actions';
 
 interface UseChannelPermissionsParams {
   channel: ColonyChannel;
@@ -141,153 +141,6 @@ export function useChannelPermissions({
     return 'inherit';
   };
 
-  const handleSetPermission = (permKey: string, nextState: 'allow' | 'deny' | 'inherit') => {
-    const nextAllow = activeOverwrite.allow.filter((k) => k !== permKey);
-    const nextDeny = activeOverwrite.deny.filter((k) => k !== permKey);
-
-    if (nextState === 'allow') nextAllow.push(permKey);
-    if (nextState === 'deny') nextDeny.push(permKey);
-
-    const updatedOverwrite: ChannelPermissionOverwrite = {
-      ...activeOverwrite,
-      allow: nextAllow,
-      deny: nextDeny,
-    };
-
-    const nextOverwrites = [
-      ...overwrites.filter((o) => o.id !== selectedTargetId),
-      updatedOverwrite,
-    ];
-
-    setOverwrites(nextOverwrites);
-
-    if (selectedTargetId === '@everyone' && permKey === 'VIEW_CHANNEL') {
-      if (nextState === 'deny') {
-        setIsPrivate(true);
-      } else if (nextState === 'allow') {
-        setIsPrivate(false);
-      }
-    }
-  };
-
-  const handleTogglePrivate = (checked: boolean) => {
-    setIsPrivate(checked);
-
-    const everyoneOw = overwrites.find((o) => o.id === '@everyone') || {
-      id: '@everyone',
-      type: 'role' as const,
-      name: '@everyone',
-      allow: [],
-      deny: isAnnouncement ? ['SEND_MESSAGES'] : [],
-    };
-
-    let updatedEveryone: ChannelPermissionOverwrite;
-    if (checked) {
-      updatedEveryone = {
-        ...everyoneOw,
-        allow: everyoneOw.allow.filter((k) => k !== 'VIEW_CHANNEL'),
-        deny: Array.from(new Set([...everyoneOw.deny, 'VIEW_CHANNEL', ...(isAnnouncement ? ['SEND_MESSAGES'] : [])])),
-      };
-    } else {
-      updatedEveryone = {
-        ...everyoneOw,
-        allow: Array.from(new Set([...everyoneOw.allow, 'VIEW_CHANNEL'])),
-        deny: Array.from(
-          new Set([
-            ...everyoneOw.deny.filter((k) => k !== 'VIEW_CHANNEL'),
-            ...(isAnnouncement && !everyoneOw.allow.includes('SEND_MESSAGES') ? ['SEND_MESSAGES'] : []),
-          ]),
-        ),
-      };
-    }
-
-    setOverwrites([
-      ...overwrites.filter((o) => o.id !== '@everyone'),
-      updatedEveryone,
-    ]);
-  };
-
-  const handleSavePermissions = async () => {
-    setIsSaving(true);
-    try {
-      for (const ow of overwrites) {
-        await channelsApi.updateChannelPermission(channel.id, ow);
-      }
-
-      await onUpdateChannel?.(channel.id, {
-        permissionOverwrites: overwrites,
-        isPrivate,
-      });
-
-      setSavedOverwrites(overwrites);
-      setSavedIsPrivate(isPrivate);
-      toast.success(t('Pengaturan izin channel berhasil disimpan!'));
-    } catch (err) {
-      console.error(err);
-      toast.error(t('Gagal menyimpan izin channel.'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleResetPermissions = () => {
-    setOverwrites(savedOverwrites);
-    setIsPrivate(savedIsPrivate);
-    toast.info(t('Perubahan izin dibatalkan.'));
-  };
-
-  const handleAddOverwrite = (targetId: string, type: 'role' | 'member', name: string) => {
-    if (overwrites.some((o) => o.id === targetId)) {
-      setSelectedTargetId(targetId);
-      setIsAddTargetOpen(false);
-      return;
-    }
-
-    const newOverwrite: ChannelPermissionOverwrite = {
-      id: targetId,
-      type,
-      name,
-      allow: ['VIEW_CHANNEL'],
-      deny: [],
-    };
-
-    const nextOverwrites = [...overwrites, newOverwrite];
-    setOverwrites(nextOverwrites);
-    setSelectedTargetId(targetId);
-    setIsAddTargetOpen(false);
-  };
-
-  const handleDeleteOverwrite = async (targetId: string) => {
-    if (targetId === '@everyone') {
-      const resetOverwrite: ChannelPermissionOverwrite = {
-        id: '@everyone',
-        type: 'role',
-        name: '@everyone',
-        allow: isPrivate ? [] : ['VIEW_CHANNEL'],
-        deny: Array.from(
-          new Set([
-            ...(isPrivate ? ['VIEW_CHANNEL'] : []),
-            ...(isAnnouncement ? ['SEND_MESSAGES'] : []),
-          ]),
-        ),
-      };
-      const nextOverwrites = [
-        ...overwrites.filter((o) => o.id !== '@everyone'),
-        resetOverwrite,
-      ];
-      setOverwrites(nextOverwrites);
-      return;
-    }
-
-    const nextOverwrites = overwrites.filter((o) => o.id !== targetId);
-    setOverwrites(nextOverwrites);
-    setSelectedTargetId('@everyone');
-
-    try {
-      await channelsApi.deleteChannelPermission(channel.id, targetId);
-    } catch {}
-  };
-
   const categories: PermissionCategory[] = useMemo(() => {
     const textOrVoiceCategory: PermissionCategory = isVoice
       ? {
@@ -345,7 +198,28 @@ export function useChannelPermissions({
       .filter((cat) => cat.permissions.length > 0);
   }, [categories, searchQuery]);
 
+  const actions = useChannelPermissionActions({
+    channel,
+    onUpdateChannel,
+    t,
+    overwrites,
+    setOverwrites,
+    isPrivate,
+    setIsPrivate,
+    savedOverwrites,
+    setSavedOverwrites,
+    savedIsPrivate,
+    setSavedIsPrivate,
+    isAnnouncement,
+    activeOverwrite,
+    selectedTargetId,
+    setSelectedTargetId,
+    setIsAddTargetOpen,
+    setIsSaving,
+  });
+
   return {
+    ...actions,
     isPrivate,
     overwrites,
     colonyRoles,
@@ -364,11 +238,5 @@ export function useChannelPermissions({
     activeOverwrite,
     filteredCategories,
     getPermissionState,
-    handleSetPermission,
-    handleTogglePrivate,
-    handleSavePermissions,
-    handleResetPermissions,
-    handleAddOverwrite,
-    handleDeleteOverwrite,
   };
 }

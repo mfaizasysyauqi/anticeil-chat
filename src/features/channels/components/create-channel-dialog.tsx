@@ -1,15 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Hash,
-  Volume2,
-  MessagesSquare,
-  Smile,
-  Lock,
-  Columns3,
-  Megaphone,
   Podcast,
-  Shield,
-  Search,
 } from 'lucide-react';
 import {
   Dialog,
@@ -20,21 +11,13 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/shared/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/ui/select';
 import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import { Switch } from '@/shared/ui/switch';
-import { Checkbox } from '@/shared/ui/checkbox';
 import { cn } from '@/shared/utils';
 import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import type { Colony, ColonyChannelType, CommunityCustomRole } from '@/chat/chat-types';
 import type { ColonyCategory } from '../api/categories-api';
+import { CreateChannelDetails } from './create-channel-details';
+import { CreateChannelStageModerators } from './create-channel-stage-moderators';
 
 export interface CreateChannelDialogProps {
   open: boolean;
@@ -85,45 +68,6 @@ export function CreateChannelDialog({
     }
   }, [open]);
 
-  const channelTypes = [
-    {
-      type: 'text' as const,
-      icon: Hash,
-      title: t('Text'),
-      description: t('Send messages, images, GIFs, emoji, opinions, and puns'),
-    },
-    {
-      type: 'voice' as const,
-      icon: Volume2,
-      title: t('Voice'),
-      description: t('Hang out together with voice, video, and screen share'),
-    },
-    {
-      type: 'forum' as const,
-      icon: MessagesSquare,
-      title: t('Forum'),
-      description: t('Create a space for organized discussions'),
-    },
-    {
-      type: 'kanban' as const,
-      icon: Columns3,
-      title: t('Kanban'),
-      description: t('Manage tasks, workflows, and project progress together'),
-    },
-    {
-      type: 'announcement' as const,
-      icon: Megaphone,
-      title: t('Announcement'),
-      description: t('Important updates for people in and out of the colony'),
-    },
-    {
-      type: 'stage' as const,
-      icon: Podcast,
-      title: t('Stage'),
-      description: t('Host events, panels, and Q&As for an audience'),
-    },
-  ];
-
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (newChannelType === 'stage' && stageStep === 1) {
@@ -132,10 +76,6 @@ export function CreateChannelDialog({
     }
     onCreateChannelSubmit(e, newChannelType === 'stage' ? selectedModRoles : undefined);
   };
-
-  const filteredRoles = roles.filter((r) =>
-    r.name.toLowerCase().includes(modSearch.toLowerCase()),
-  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -163,210 +103,30 @@ export function CreateChannelDialog({
           {/* Body */}
           {stageStep === 1 ? (
             <DialogBody className="space-y-3.5 py-2">
-              {/* 1. CHANNEL TYPE */}
-              <div>
-                <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
-                  {t('CHANNEL TYPE')}
-                </label>
-                <div className="space-y-1.5">
-                  {channelTypes.map(({ type, icon: Icon, title, description }) => {
-                    const isSelected = newChannelType === type;
-                    return (
-                      <div
-                        key={type}
-                        onClick={() => setNewChannelType(type)}
-                        className={cn(
-                          'flex items-center gap-2.5 p-2 sm:p-2.5 rounded-xl cursor-pointer transition-all border select-none',
-                          isSelected
-                            ? 'bg-primary/10 border-primary text-foreground ring-1 ring-primary/40'
-                            : 'bg-muted/40 border-border/50 hover:bg-muted/70 hover:border-border text-muted-foreground',
-                        )}
-                      >
-                        {/* Radio dot */}
-                        <div
-                          className={cn(
-                            'w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
-                            isSelected
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-muted-foreground/40',
-                          )}
-                        >
-                          {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />}
-                        </div>
-
-                        <Icon
-                          className={cn(
-                            'w-4 h-4 shrink-0 transition-colors',
-                            isSelected ? 'text-primary' : 'text-muted-foreground',
-                          )}
-                        />
-
-                        <div className="flex-1 min-w-0">
-                          <div
-                            className={cn(
-                              'text-xs font-semibold leading-tight',
-                              isSelected ? 'text-foreground' : 'text-foreground/90',
-                            )}
-                          >
-                            {title}
-                          </div>
-                          <div className="text-2xs text-muted-foreground leading-tight truncate">
-                            {description}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 1.5 CATEGORY SELECTION */}
-              <div>
-                <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
-                  {t('KATEGORI')}
-                </label>
-                <Select
-                  value={targetCategoryId || 'none'}
-                  onValueChange={(val) => setTargetCategoryId?.(val === 'none' ? '' : val)}
-                >
-                  <SelectTrigger className="w-full bg-muted/40 hover:bg-muted/60 border border-border text-foreground rounded-lg h-9 px-3 text-xs focus:ring-1 focus:ring-primary shadow-xs">
-                    <SelectValue placeholder={t('Tanpa Kategori (Uncategorized)')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-card border-border text-foreground shadow-2xl rounded-xl z-[60]">
-                    <SelectItem value="none" className="text-xs focus:bg-accent focus:text-accent-foreground cursor-pointer">
-                      {t('Tanpa Kategori (Uncategorized)')}
-                    </SelectItem>
-                    {(categories || []).map((cat) => (
-                      <SelectItem
-                        key={cat.id}
-                        value={cat.id}
-                        className="text-xs focus:bg-accent focus:text-accent-foreground cursor-pointer"
-                      >
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 2. CHANNEL NAME */}
-              <div>
-                <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
-                  {t('CHANNEL NAME')}
-                </label>
-                <div className="relative">
-                  <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-                    {newChannelType === 'text' && <Hash className="w-3.5 h-3.5" />}
-                    {newChannelType === 'voice' && <Volume2 className="w-3.5 h-3.5" />}
-                    {newChannelType === 'forum' && <MessagesSquare className="w-3.5 h-3.5" />}
-                    {newChannelType === 'kanban' && <Columns3 className="w-3.5 h-3.5" />}
-                    {newChannelType === 'announcement' && <Megaphone className="w-3.5 h-3.5" />}
-                    {newChannelType === 'stage' && <Podcast className="w-3.5 h-3.5" />}
-                  </div>
-                  <Input
-                    value={newChannelName}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setNewChannelName(newChannelType === 'voice' ? val : val.toLowerCase().replace(/\s+/g, '-'));
-                    }}
-                    placeholder={newChannelType === 'stage' ? 'new-stage' : t('new-channel')}
-                    className="pl-8 pr-8 bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground rounded-lg h-9 text-xs focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary"
-                    required
-                  />
-                  <Smile className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* 3. PRIVATE CHANNEL SWITCH */}
-              <div className="pt-2 border-t border-border/40">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-start gap-2">
-                    <Lock className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        {t('Private Channel')}
-                      </div>
-                      <p className="text-2xs text-muted-foreground leading-tight">
-                        {t('Only selected members and roles will be able to view this channel.')}
-                      </p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={newChannelIsPrivate}
-                    onCheckedChange={setNewChannelIsPrivate}
-                    className="data-[state=checked]:bg-primary"
-                  />
-                </div>
-              </div>
+              <CreateChannelDetails
+                newChannelCategory={newChannelCategory}
+                newChannelType={newChannelType}
+                setNewChannelType={setNewChannelType}
+                newChannelName={newChannelName}
+                setNewChannelName={setNewChannelName}
+                newChannelIsPrivate={newChannelIsPrivate}
+                setNewChannelIsPrivate={setNewChannelIsPrivate}
+                categories={categories}
+                targetCategoryId={targetCategoryId}
+                setTargetCategoryId={setTargetCategoryId}
+                t={t}
+              />
             </DialogBody>
           ) : (
             <DialogBody className="space-y-4 py-2">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t(
-                  "Stage moderators are Speakers who can add and remove other Speakers. They can also start the Stage event. Stage moderators don't have to be mods of the colony.",
-                )}
-              </p>
-
-              {/* Search Box */}
-              <div className="space-y-1">
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={modSearch}
-                    onChange={(e) => setModSearch(e.target.value)}
-                    placeholder={t('mis. Moderators, @wumpus')}
-                    className="pl-8.5 bg-muted/40 border-border text-xs h-9 rounded-lg"
-                  />
-                </div>
-                <span className="text-xss text-muted-foreground block">
-                  {t('Add individual members by starting with @, or type a role name')}
-                </span>
-              </div>
-
-              {/* Roles List */}
-              <div className="space-y-2 pt-1">
-                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
-                  {t('Roles')}
-                </span>
-                <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
-                  {filteredRoles.length === 0 ? (
-                    <div className="p-3 rounded-xl border border-dashed border-border text-center text-2xs text-muted-foreground">
-                      {t('Belum ada peran tambahan di colony ini. Anda dapat melewati langkah ini.')}
-                    </div>
-                  ) : filteredRoles.map((role) => {
-                    const isChecked = selectedModRoles.includes(role.id);
-                    return (
-                      <div
-                        key={role.id}
-                        onClick={() => {
-                          setSelectedModRoles((prev) =>
-                            isChecked ? prev.filter((id) => id !== role.id) : [...prev, role.id],
-                          );
-                        }}
-                        className="flex items-center justify-between p-2 rounded-xl border border-border/50 bg-muted/30 hover:bg-muted/60 transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Checkbox
-                            checked={isChecked}
-                            onCheckedChange={() => {
-                              setSelectedModRoles((prev) =>
-                                isChecked ? prev.filter((id) => id !== role.id) : [...prev, role.id],
-                              );
-                            }}
-                          />
-                          <Shield className="w-3.5 h-3.5 text-primary shrink-0" />
-                          <span className="text-xs font-semibold text-foreground">
-                            {role.name}
-                          </span>
-                        </div>
-                        <span className="text-xss font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted">
-                          {t('Role')}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <CreateChannelStageModerators
+                roles={roles}
+                modSearch={modSearch}
+                setModSearch={setModSearch}
+                selectedModRoles={selectedModRoles}
+                setSelectedModRoles={setSelectedModRoles}
+                t={t}
+              />
             </DialogBody>
           )}
 
