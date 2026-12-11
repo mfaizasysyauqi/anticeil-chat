@@ -20,10 +20,7 @@ import {
   generateApId,
   provisionAndIssueSession,
 } from '../../data/repositories/auth.service';
-
-function sha256Hex(value: string): string {
-  return crypto.createHash('sha256').update(value).digest('hex');
-}
+import { sha256Hex } from '../../domain/usecases/sha256-hex';
 
 function constantTimeHexMatch(a: string, b: string): boolean {
   if (!a || !b || a.length !== b.length) return false;

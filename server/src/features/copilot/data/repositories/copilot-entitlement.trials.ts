@@ -23,14 +23,7 @@ import {
   type UserCopilotWalletRecord,
   type VoiceProfileRecord,
 } from './copilot-db';
-
-
-interface DeviceTrialRecord {
-  deviceHash: string;
-  firstUserId: string;
-  trialSecondsUsed: number;
-  cooldownUntil: string | null;
-}
+import type { DeviceTrialRecord } from '../../domain/entities/copilot-device-trial.types';
 
 export async function getDeviceTrialRecord(deviceHash: string): Promise<DeviceTrialRecord | null> {
   await ensureCopilotTables();

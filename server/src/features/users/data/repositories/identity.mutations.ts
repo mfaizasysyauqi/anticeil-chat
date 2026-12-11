@@ -3,7 +3,8 @@ import { isUsernameReservedOrTaken, listActiveHoldsForOwner, loadHoldsMapKv, loa
 import { getIdentityChangeStatus, resolveIdentityRecord } from './identity.resolution';
 import { ensureIdentityChangeTables } from './identity.tables';
 import { IDENTITY_COOLDOWN_MS, IdentityChangeStatus, UserIdentityMetaKv } from '../../domain/entities/identity.types';
-import { formatRemainingCooldown, normalizeFullNameInput, normalizeUsernameInput, splitFullName } from './identity.utils';
+import { formatRemainingCooldown } from '../../domain/usecases/format-remaining-cooldown';
+import { normalizeFullNameInput, normalizeUsernameInput, splitFullName } from './identity.utils';
 
 export async function updateMyUsername(
   userId: string,

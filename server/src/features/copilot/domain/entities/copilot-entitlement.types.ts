@@ -1,29 +1,4 @@
-import crypto from 'crypto';
-import { env } from '../../../../core/config/env';
-import { dbQuery, getDbUserProfile, kvGet, kvSet } from '../../../../core/infrastructure/db';
-import {
-  creditPaidDew,
-  getEffectiveUserPlan,
-  loadUserDewBalance,
-  setPaidDewFromWalletSeconds,
-  spendPaidDew,
-} from '../../../billing/data/repositories/order.service';
-import {
-  DEFAULT_KOKORO_PRESETS,
-  ensureCopilotTables,
-  getCopilotSession,
-  getWalletFromStore,
-  listVoiceProfilesForUser,
-  saveWalletToStore,
-  upsertCopilotSession,
-  type CopilotMode,
-  type CopilotPlanTier,
-  type CopilotSessionRecord,
-  type CopilotTargetApp,
-  type UserCopilotWalletRecord,
-  type VoiceProfileRecord,
-} from '../../data/repositories/copilot-db';
-
+import type { CopilotPlanTier, UserCopilotWalletRecord, VoiceProfileRecord } from './copilot-db.types';
 
 export interface DewTopupPackMeta {
   id: string;

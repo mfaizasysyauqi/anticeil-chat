@@ -155,3 +155,171 @@ export interface FamilyProfileRecord {
   familyEmailsEnabled: boolean;
   lastDigestSentAt: string | null;
 }
+
+export interface FamilyProfileSettingsPatch {
+  familyTabEnabled?: boolean;
+  familyEmailsEnabled?: boolean;
+}
+
+export interface FamilyNotificationInput {
+  userId: string;
+  actorId: string;
+  actorName: string;
+  actorAvatar?: string | null;
+  type: string;
+  title: string;
+  summary: string;
+}
+
+export interface FamilyConnectionEntry {
+  id: string;
+  targetUserId: string;
+  name: string;
+  username: string;
+  avatarUrl: string | null;
+  role: 'teen' | 'guardian';
+  pairedAt: string;
+  pairedAtIso: string;
+  screenTime: FamilyScreenTimeConfig;
+  spendingCap: FamilySpendingCapConfig;
+  safeguards: FamilySafeguardsConfig;
+  monthlySpentIdr: number;
+  usedMinutesToday: number;
+}
+
+export interface FamilyPendingRequestEntry {
+  id: string;
+  partnerId: string;
+  name: string;
+  username: string;
+  avatarUrl: string | null;
+  requestedRole: 'teen' | 'guardian';
+  initiatedByMe: boolean;
+  createdAt: string;
+}
+
+export interface FamilyCenterState {
+  myInviteCode: string;
+  familyTabEnabled: boolean;
+  familyEmailsEnabled: boolean;
+  lastDigestSentAt: string | null;
+  teens: FamilyConnectionEntry[];
+  guardians: FamilyConnectionEntry[];
+  connections: FamilyConnectionEntry[];
+  pendingIncoming: FamilyPendingRequestEntry[];
+  pendingOutgoing: FamilyPendingRequestEntry[];
+  activeRestrictions: ActiveTeenRestrictions;
+}
+
+export interface FamilySpendingCapCheck {
+  allowed: boolean;
+  capIdr?: number;
+  spentIdr?: number;
+  remainingIdr?: number;
+  message?: string;
+}
+
+export interface FamilyConnectionInitInput {
+  callerId: string;
+  username?: string;
+  inviteCode?: string;
+  role: 'teen' | 'guardian';
+  io?: unknown;
+}
+
+export interface FamilyConnectionResult {
+  ok: boolean;
+  status?: number;
+  error?: string;
+  link?: FamilyLinkRecord;
+  autoAccepted?: boolean;
+}
+
+export interface FamilyRequestRespondInput {
+  callerId: string;
+  linkId: string;
+  action: 'accept' | 'decline' | 'cancel';
+  io?: unknown;
+}
+
+export interface FamilyConnectionRemoveInput {
+  callerId: string;
+  connectionId: string;
+  io?: unknown;
+}
+
+export interface FamilyTeenControlsInput {
+  guardianId: string;
+  teenId: string;
+  screenTime?: Partial<FamilyScreenTimeConfig>;
+  spendingCap?: Partial<FamilySpendingCapConfig>;
+  safeguards?: Partial<FamilySafeguardsConfig>;
+  io?: unknown;
+}
+
+export interface FamilySafetyReportInput {
+  teenId: string;
+  category: string;
+  targetSummary: string;
+  reason: string;
+  shareWithGuardian: boolean;
+  io?: unknown;
+}
+
+export interface FamilyMemberActivityQuery {
+  callerId: string;
+  targetMemberId: string;
+  days?: number;
+}
+
+export interface FamilyMemberActivityTotals {
+  newFriendsCount: number;
+  activeColoniesCount: number;
+  messagedOrCalledCount: number;
+  voiceVideoMinutes: number;
+  dmVoiceMinutes: number;
+  colonyVoiceMinutes: number;
+  totalCallsCount: number;
+  totalPurchasesCount: number;
+  totalSpentIdr: number;
+  monthlySpentIdr: number;
+  giftsReceivedCount: number;
+  sharedReportsCount: number;
+}
+
+export interface FamilyMemberActivityControls {
+  linkId: string;
+  screenTime: FamilyScreenTimeConfig;
+  spendingCap: FamilySpendingCapConfig;
+  safeguards: FamilySafeguardsConfig;
+}
+
+export interface FamilyMemberActivityResult {
+  ok: boolean;
+  status?: number;
+  error?: string;
+  member?: ResolvedUserSummary;
+  days?: number;
+  sinceIso?: string;
+  isGuardianView?: boolean;
+  transparentNotice?: string;
+  controls?: FamilyMemberActivityControls | null;
+  activeRestrictions?: ActiveTeenRestrictions;
+  totals?: FamilyMemberActivityTotals;
+  newFriends?: unknown[];
+  colonies?: unknown[];
+  messagedOrCalled?: unknown[];
+  purchases?: unknown[];
+  giftsReceived?: unknown[];
+  sharedReports?: FamilySharedReport[];
+}
+
+export interface FamilyWeeklyDigestResult {
+  success: boolean;
+  sentAt: string;
+  recipientEmail: string | null;
+  emailDispatched: boolean;
+  familyEmailsEnabled: boolean;
+  subject: string;
+  summaries: unknown[];
+}

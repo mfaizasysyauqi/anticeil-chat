@@ -1,5 +1,5 @@
 import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
-import { ApplicantDubAiResult, callOmniRouteChat } from './copilot-ai.shared';
+import { ApplicantDubAiResult, WarmupTurnResult, callOmniRouteChat } from './copilot-ai.shared';
 import { translateApplicantSpeech } from './copilot-ai.interview';
 import { synthesizeKokoroSpeech } from './copilot-ai.tts';
 
@@ -49,13 +49,7 @@ export async function generateWarmupTurn(params: {
   cvContextSummary?: string;
   language?: 'id' | 'en';
   turnIndex?: number;
-}): Promise<{
-  feedback: string;
-  nextQuestion: string;
-  translatedQuestionId: string;
-  latencyMs: number;
-  error?: string;
-}> {
+}): Promise<WarmupTurnResult> {
   const startedAt = Date.now();
   const langLabel = params.language === 'id' ? 'Indonesian' : 'English';
   const result = await callOmniRouteChat({

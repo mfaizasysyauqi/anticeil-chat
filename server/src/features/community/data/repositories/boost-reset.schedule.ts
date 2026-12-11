@@ -1,3 +1,8 @@
+import { addCalendarMonthsUTC } from '../../domain/usecases/add-calendar-months-utc';
+import { computeBoostTier } from '../../domain/usecases/compute-boost-tier';
+
+export { addCalendarMonthsUTC, computeBoostTier };
+
 export type BoostGrantSource = 'manual' | 'subscription' | 'purchase' | 'gift' | 'legacy';
 export type BoostGrantStatus = 'active' | 'expired' | 'revoked';
 
@@ -41,48 +46,6 @@ export interface HubBoostStatusSummary {
   nextResetAt: string | null;
   activeBoosts: BoostLedgerRecord[];
   schedule: BoostScheduleTranche[];
-}
-
-export function computeBoostTier(boostsCount: number): number {
-  const count = Math.max(0, Number(boostsCount) || 0);
-  if (count >= 14) return 3;
-  if (count >= 7) return 2;
-  if (count >= 2) return 1;
-  return 0;
-}
-
-function daysInUTCMonth(year: number, zeroBasedMonth: number): number {
-  return new Date(Date.UTC(year, zeroBasedMonth + 1, 0)).getUTCDate();
-}
-
-/**
- * Adds whole calendar months in UTC while preserving the original billing day
- * (e.g. Nov 15 -> Dec 15, Nov 20 -> Dec 20) and clamping shorter months
- * (e.g. Jan 31 -> Feb 28/29 instead of overflowing into March).
- */
-export function addCalendarMonthsUTC(from: Date | string, months = 1): Date {
-  const base = from instanceof Date ? new Date(from.getTime()) : new Date(from);
-  if (Number.isNaN(base.getTime())) {
-    return addCalendarMonthsUTC(new Date(), months);
-  }
-  const origDay = base.getUTCDate();
-  const totalMonths = base.getUTCFullYear() * 12 + base.getUTCMonth() + months;
-  const targetYear = Math.floor(totalMonths / 12);
-  const targetMonth = ((totalMonths % 12) + 12) % 12;
-  const maxDay = daysInUTCMonth(targetYear, targetMonth);
-  const clampedDay = Math.min(origDay, maxDay);
-
-  return new Date(
-    Date.UTC(
-      targetYear,
-      targetMonth,
-      clampedDay,
-      base.getUTCHours(),
-      base.getUTCMinutes(),
-      base.getUTCSeconds(),
-      base.getUTCMilliseconds()
-    )
-  );
 }
 
 /**

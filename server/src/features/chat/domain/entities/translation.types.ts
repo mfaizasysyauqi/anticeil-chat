@@ -1,10 +1,3 @@
-import crypto from 'crypto';
-import { env } from '../../../../core/config/env';
-import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
-import { getEffectiveUserPlan, type SubscriptionPlanMeta } from '../../../billing/data/repositories/order.service';
-import { computeBoostTier, getColonyBoostStatus } from '../../../community/data/repositories/boost-reset.service';
-
-
 export type SupportedTranslateLang =
   | 'id'
   | 'en'
@@ -35,8 +28,10 @@ export interface TranslateOutputItem {
   provider: 'cache' | 'groq' | 'skip' | 'fallback';
 }
 
+export type TranslationPlanId = 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+
 export interface TranslationStatusPayload {
-  plan: SubscriptionPlanMeta['planId'];
+  plan: TranslationPlanId;
   manualQuotaLimit: number | null;
   manualUsedToday: number;
   manualRemaining: number | null;
@@ -70,4 +65,37 @@ export class TranslateEntitlementError extends Error {
     this.code = code;
     this.details = details;
   }
+}
+
+export interface TranslateChatMessagesParams {
+  userId: string;
+  targetLang?: string;
+  scope: TranslationScope;
+  mode: TranslationMode;
+  colonyId?: string;
+  channelId?: string;
+  isE2ee?: boolean;
+  items: TranslateInputItem[];
+}
+
+export interface TranslateQuotaSummary {
+  plan: TranslationPlanId;
+  usedToday: number;
+  limit: number | null;
+  remaining: number | null;
+}
+
+export interface TranslateChatMessagesResult {
+  targetLang: SupportedTranslateLang;
+  translations: TranslateOutputItem[];
+  quota: TranslateQuotaSummary;
+}
+
+export interface ToggleColonyAutoTranslateResult {
+  ok: boolean;
+  error?: string;
+  statusCode?: number;
+  colonyBoostTier: number;
+  enabledChannels: string[];
+  maxChannels: number | null;
 }

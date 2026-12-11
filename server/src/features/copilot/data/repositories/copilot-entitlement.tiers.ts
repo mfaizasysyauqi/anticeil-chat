@@ -1,54 +1,10 @@
-import crypto from 'crypto';
 import { env } from '../../../../core/config/env';
-import { dbQuery, getDbUserProfile, kvGet, kvSet } from '../../../../core/infrastructure/db';
-import {
-  creditPaidDew,
-  getEffectiveUserPlan,
-  loadUserDewBalance,
-  setPaidDewFromWalletSeconds,
-  spendPaidDew,
-} from '../../../billing/data/repositories/order.service';
-import {
-  DEFAULT_KOKORO_PRESETS,
-  ensureCopilotTables,
-  getCopilotSession,
-  getWalletFromStore,
-  listVoiceProfilesForUser,
-  saveWalletToStore,
-  upsertCopilotSession,
-  type CopilotMode,
-  type CopilotPlanTier,
-  type CopilotSessionRecord,
-  type CopilotTargetApp,
-  type UserCopilotWalletRecord,
-  type VoiceProfileRecord,
-} from './copilot-db';
-import { TIER_RANK } from '../../domain/entities/copilot-entitlement.types';
+import { kvGet, kvSet } from '../../../../core/infrastructure/db';
 
-export function mapSubscriptionToCopilotTier(planId?: string | null): CopilotPlanTier {
-  const clean = String(planId || '').toLowerCase();
-  if (clean === 'royal_enterprise' || clean === 'royal') return 'royal';
-  if (clean === 'nectar_boost' || clean === 'nectar') return 'nectar';
-  if (clean === 'nectar_basic' || clean === 'pollen') return 'pollen';
-  return 'free';
-}
-
-export function normalizeDeviceHash(raw?: string | null): string | null {
-  const clean = String(raw || '').trim();
-  if (!clean) return null;
-  if (/^[a-f0-9]{64}$/i.test(clean)) return clean.toLowerCase();
-  return crypto.createHash('sha256').update(clean).digest('hex');
-}
-
-export function getDewRatePerMinute(mode: CopilotMode): number {
-  if (mode === 'warm_up') return 0;
-  if (mode === 'interview') return 0.5;
-  return 1.0; // live_dub & full_assist
-}
-
-export function hasTierAccess(userTier: CopilotPlanTier, requiredTier: CopilotPlanTier): boolean {
-  return TIER_RANK[userTier] >= TIER_RANK[requiredTier];
-}
+export { mapSubscriptionToCopilotTier } from '../../domain/usecases/map-subscription-to-copilot-tier';
+export { normalizeDeviceHash } from '../../domain/usecases/normalize-device-hash';
+export { getDewRatePerMinute } from '../../domain/usecases/get-dew-rate-per-minute';
+export { hasTierAccess } from '../../domain/usecases/has-tier-access';
 
 export function getNextUtcMidnightIso(): string {
   const d = new Date();

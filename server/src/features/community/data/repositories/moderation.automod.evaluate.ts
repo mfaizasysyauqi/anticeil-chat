@@ -1,5 +1,6 @@
 import { getActiveMemberTimeout } from './moderation.members';
-import { loadColonySafetyContext, normalizeSafetySettings } from './moderation.safety';
+import { loadColonySafetyContext } from './moderation.safety';
+import { normalizeSafetySettings } from '../../domain/usecases/normalize-safety-settings';
 import { runContentAutomodChecks } from './moderation.automod.checks-content';
 import { runRateAutomodChecks } from './moderation.automod.checks-rate';
 import type { AutomodBlockResult } from '../../domain/entities/moderation.automod.types';

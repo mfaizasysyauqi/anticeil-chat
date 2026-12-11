@@ -1,5 +1,6 @@
 import { dbQuery, kvGet } from '../../../../core/infrastructure/db';
-import { nowIsoFallback, parseDurationToSeconds, resolveUserSummaryById } from './family.utils';
+import { nowIsoFallback, resolveUserSummaryById } from './family.utils';
+import { parseDurationToSeconds } from '../../domain/usecases/parse-duration-to-seconds';
 
 export async function loadNewFriends(targetMemberId: string, sinceIso: string) {
   let newFriends: any[] = [];

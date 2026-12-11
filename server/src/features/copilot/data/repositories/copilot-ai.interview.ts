@@ -1,5 +1,6 @@
 import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
-import { callOmniRouteChat, InterviewTurnAiResult, sanitizeGroqLang } from './copilot-ai.shared';
+import { callOmniRouteChat, InterviewTurnAiResult } from './copilot-ai.shared';
+import { sanitizeGroqLang } from '../../domain/usecases/sanitize-groq-lang';
 
 export async function processInterviewerTurn(params: {
   questionText: string;

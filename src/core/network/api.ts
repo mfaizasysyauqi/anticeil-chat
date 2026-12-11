@@ -1,3 +1,5 @@
+import { ApiError } from '@/core/errors';
+
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||
   (typeof window !== 'undefined' ? window.location.origin : '');
@@ -39,11 +41,10 @@ export const api = {
     });
     const parsed = (await res.json().catch(() => ({}))) as any;
     if (!res.ok) {
-      const err = new Error(parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal') as Error & {
-        status?: number;
-      };
-      err.status = res.status;
-      throw err;
+      throw new ApiError({
+        message: parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal',
+        status: res.status,
+      });
     }
     return parsed as T;
   },

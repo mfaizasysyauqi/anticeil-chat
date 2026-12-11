@@ -1,3 +1,6 @@
+export { formatPaymentMethodLabel } from '../../domain/usecases/format-payment-method-label';
+export { resolveTxCategory } from '../../domain/usecases/resolve-transaction-category';
+
 export function getMidtransConfig() {
   const serverKey = (process.env.AP_MIDTRANS_SERVER_KEY || process.env.MIDTRANS_SERVER_KEY || '').trim();
   const clientKey =
@@ -7,25 +10,6 @@ export function getMidtransConfig() {
   return { serverKey, clientKey, isProduction };
 }
 
-export function formatPaymentMethodLabel(paymentType?: string | null, gateway?: string | null): string {
-  const raw = String(paymentType || '').trim();
-  const lower = raw.toLowerCase();
-  if (!raw || lower === 'manual') {
-    if (gateway === 'mayar') return 'Mayar Checkout';
-    if (gateway === 'midtrans') return 'Midtrans Snap';
-    return 'Menunggu Pemilihan Metode';
-  }
-  if (lower === 'mayar') return 'Mayar (QRIS / E-Wallet / VA)';
-  if (lower === 'midtrans') return 'Midtrans Snap';
-  if (lower === 'qris') return 'QRIS';
-  if (lower === 'gopay') return 'GoPay';
-  if (lower === 'shopeepay') return 'ShopeePay';
-  if (lower === 'bank_transfer' || lower === 'echannel') return 'Virtual Account Bank';
-  if (lower === 'credit_card') return 'Kartu Kredit / Debit';
-  if (lower === 'cstore') return 'Gerai Retail';
-  return raw;
-}
-
 export function resolveGatewayName(gateway?: string | null, snapToken?: string | null, paymentType?: string | null): string {
   const g = String(gateway || '').toLowerCase();
   const tok = String(snapToken || '').toLowerCase();
@@ -33,16 +17,6 @@ export function resolveGatewayName(gateway?: string | null, snapToken?: string |
   if (g === 'mayar' || tok.startsWith('mayar_') || pt === 'mayar') return 'Mayar Payment Gateway';
   if (g === 'midtrans' || tok.length > 0 || pt === 'midtrans') return 'Midtrans Snap Gateway';
   return 'Anticeil Billing';
-}
-
-export function resolveTxCategory(planId?: string | null, description?: string | null, id?: string | null): string {
-  const p = String(planId || '').toLowerCase();
-  const d = String(description || '').toLowerCase();
-  const oid = String(id || '').toUpperCase();
-  if (oid.includes('-BST-') || p === 'colony_boost' || d.includes('boost')) return 'boost';
-  if (oid.includes('-GFT-') || p.startsWith('gift_') || d.includes('hadiah') || d.includes('gift')) return 'gift';
-  if (oid.includes('-SHP-') || p.startsWith('shop_')) return 'shop';
-  return 'subscription';
 }
 
 export function maskAccountDetails(type: 'e-wallet' | 'card' | 'bank_transfer', provider: string, rawAccount: string): {

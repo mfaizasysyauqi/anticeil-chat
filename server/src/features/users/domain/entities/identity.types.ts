@@ -1,6 +1,3 @@
-import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
-
-
 export const IDENTITY_COOLDOWN_DAYS = 14;
 
 export const IDENTITY_COOLDOWN_MS = IDENTITY_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;

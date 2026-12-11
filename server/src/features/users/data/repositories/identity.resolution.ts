@@ -2,7 +2,8 @@ import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { isUsernameReservedOrTaken, listActiveHoldsForOwner } from './identity.holds';
 import { ensureIdentityChangeTables } from './identity.tables';
 import { IDENTITY_COOLDOWN_MS, IdentityChangeStatus, ResolvedIdentityRow, UserIdentityMetaKv } from '../../domain/entities/identity.types';
-import { formatRemainingCooldown, normalizeFullNameInput, normalizeUsernameInput, splitFullName } from './identity.utils';
+import { formatRemainingCooldown } from '../../domain/usecases/format-remaining-cooldown';
+import { normalizeFullNameInput, normalizeUsernameInput, splitFullName } from './identity.utils';
 
 export async function resolveIdentityRecord(userId: string): Promise<ResolvedIdentityRow> {
   const dbReady = await ensureIdentityChangeTables();

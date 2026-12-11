@@ -1,45 +1,7 @@
 import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { clampUserSettingsWithFamilySafeguards } from '../../../family/data/repositories/family.service';
-
-
-export interface KvFriendRecord {
-  id: string;
-  name: string;
-  username: string | null;
-  avatar: string | null;
-  email?: string | null;
-  status?: string;
-  createdAt?: string;
-}
-
-export interface KvFriendRequestRecord {
-  id: string;
-  senderId: string;
-  senderName: string;
-  senderUsername: string | null;
-  senderAvatar: string | null;
-  receiverId: string;
-  receiverName: string;
-  receiverUsername?: string | null;
-  receiverAvatar?: string | null;
-  note?: string | null;
-  status: string;
-  createdAt: string;
-}
-
-export interface KvMessageRequestRecord {
-  id: string;
-  receiverId: string;
-  senderId: string;
-  senderName: string;
-  senderUsername: string | null;
-  senderAvatar: string | null;
-  initialMessage: string;
-  isSpam: boolean;
-  mutualServers: number;
-  channelId?: string;
-  createdAt: string;
-}
+import type { KvFriendRecord, KvFriendRequestRecord, KvMessageRequestRecord } from '../../domain/entities/permissions.types';
+export type { KvFriendRecord, KvFriendRequestRecord, KvMessageRequestRecord } from '../../domain/entities/permissions.types';
 
 const KV_FRIEND_REQS_KEY = 'community_friend_requests_v1';
 

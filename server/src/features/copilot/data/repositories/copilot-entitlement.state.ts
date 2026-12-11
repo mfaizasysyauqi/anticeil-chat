@@ -23,7 +23,9 @@ import {
   type UserCopilotWalletRecord,
   type VoiceProfileRecord,
 } from './copilot-db';
-import { getCircuitBreakerStatus, getDewRatePerMinute, hasTierAccess } from './copilot-entitlement.tiers';
+import { getCircuitBreakerStatus } from './copilot-entitlement.tiers';
+import { getDewRatePerMinute } from '../../domain/usecases/get-dew-rate-per-minute';
+import { hasTierAccess } from '../../domain/usecases/has-tier-access';
 import { saveDeviceTrialRecord } from './copilot-entitlement.trials';
 import { COPILOT_DEW_PACKS, CopilotEntitlementState, TRIAL_COOLDOWN_MS } from '../../domain/entities/copilot-entitlement.types';
 import { getOrSyncUserCopilotWallet } from './copilot-entitlement.wallet';

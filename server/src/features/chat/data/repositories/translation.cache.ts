@@ -5,6 +5,10 @@ import { getEffectiveUserPlan, type SubscriptionPlanMeta } from '../../../billin
 import { computeBoostTier, getColonyBoostStatus } from '../../../community/data/repositories/boost-reset.service';
 import { MEMORY_CACHE_LIMIT } from './translation.constants';
 import { ServerCacheRecord, SupportedTranslateLang } from '../../domain/entities/translation.types';
+import { isTriviallyUntranslatable } from '../../domain/usecases/is-trivially-untranslatable';
+import { normalizeTextForHash } from '../../domain/usecases/normalize-text-for-hash';
+
+export { isTriviallyUntranslatable, normalizeTextForHash };
 
 const publicTranslationMemoryCache = new Map<string, ServerCacheRecord>();
 
@@ -39,25 +43,11 @@ export function normalizeTargetLanguage(raw?: string | null): SupportedTranslate
   return 'id';
 }
 
-export function normalizeTextForHash(text: string): string {
-  return String(text || '').trim().replace(/\s+/g, ' ');
-}
-
 export function computeTranslationHash(text: string, targetLang: SupportedTranslateLang): string {
   return crypto
     .createHash('sha256')
     .update(`${targetLang}::${normalizeTextForHash(text)}`)
     .digest('hex');
-}
-
-export function isTriviallyUntranslatable(text: string): boolean {
-  const trimmed = normalizeTextForHash(text);
-  if (!trimmed || trimmed.length < 2) return true;
-  if (/^(https?:\/\/\S+|www\.\S+)$/i.test(trimmed)) return true;
-  if (/^(<@[!&]?\d+>\s*)+$/.test(trimmed)) return true;
-  if (/^[\p{P}\p{S}\d\s]+$/u.test(trimmed)) return true;
-  if (/^```[\s\S]*```$/.test(trimmed)) return true;
-  return false;
 }
 
 function setMemoryCacheEntry(hash: string, entry: ServerCacheRecord): void {

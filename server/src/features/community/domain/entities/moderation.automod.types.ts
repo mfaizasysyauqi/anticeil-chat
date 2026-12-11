@@ -1,5 +1,5 @@
-import type { ModerationRuntimeCtx } from '../../data/repositories/moderation.runtime';
-import type { normalizeSafetySettings } from '../../data/repositories/moderation.safety';
+import type { ModerationRuntimeCtx } from './moderation-runtime.types';
+import type { normalizeSafetySettings } from '../usecases/normalize-safety-settings';
 
 export type AutomodBlockResult = {
   allowed: false;

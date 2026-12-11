@@ -1,7 +1,3 @@
-import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
-import { clampUserSettingsWithFamilySafeguards } from '../../../family/data/repositories/family.service';
-
-
 export type SensitiveFilterLevel = 'show' | 'blur' | 'block';
 
 export type ContentSensitivityKind = 'mature' | 'graphic';
@@ -128,4 +124,43 @@ export interface PolicyEvalContext {
   memoryHubs?: Array<{ id: string; ownerId?: string }>;
   memoryChannels?: Array<{ id: string; isDirectMessage?: boolean; dmUserId?: string }>;
   memoryMessages?: Record<string, Array<{ senderId?: string }>>;
+}
+
+export interface KvFriendRecord {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar: string | null;
+  email?: string | null;
+  status?: string;
+  createdAt?: string;
+}
+
+export interface KvFriendRequestRecord {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderUsername: string | null;
+  senderAvatar: string | null;
+  receiverId: string;
+  receiverName: string;
+  receiverUsername?: string | null;
+  receiverAvatar?: string | null;
+  note?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface KvMessageRequestRecord {
+  id: string;
+  receiverId: string;
+  senderId: string;
+  senderName: string;
+  senderUsername: string | null;
+  senderAvatar: string | null;
+  initialMessage: string;
+  isSpam: boolean;
+  mutualServers: number;
+  channelId?: string;
+  createdAt: string;
 }

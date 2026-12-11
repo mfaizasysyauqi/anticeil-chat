@@ -1,6 +1,7 @@
 import { env } from '../../../../core/config/env';
 import { recordCopilotApiSpendUsd } from './copilot-entitlement.service';
-import { CopilotSttResult, OMNIROUTE_STT_MODEL, sanitizeGroqLang } from './copilot-ai.shared';
+import { CopilotSttResult, OMNIROUTE_STT_MODEL } from './copilot-ai.shared';
+import { sanitizeGroqLang } from '../../domain/usecases/sanitize-groq-lang';
 
 export async function transcribeCopilotAudio(params: {
   audioBase64: string;

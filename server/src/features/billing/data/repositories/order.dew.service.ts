@@ -1,22 +1,8 @@
 import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { PLAN_DEW_REWARDS } from './order.plans.service';
+import type { DewSeasonInfo, UserDewBalance } from '../../domain/entities/billing.types';
 
-export interface DewSeasonInfo {
-  seasonKey: string;
-  seasonLabel: string;
-  seasonEndsAt: string;
-}
-
-export interface UserDewBalance {
-  dew: number;
-  orbs: number;
-  paidDew: number;
-  seasonalDew: number;
-  seasonKey: string;
-  seasonLabel: string;
-  seasonEndsAt: string;
-  currencyCode: string;
-}
+export type { DewSeasonInfo, UserDewBalance } from '../../domain/entities/billing.types';
 
 const dewBalanceLocks = new Map<string, Promise<unknown>>();
 

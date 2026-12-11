@@ -1,8 +1,10 @@
 import { env } from '../../../../core/config/env';
 import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { ensureBillingTables, getSubscriptionPlanMeta, loadUserDewBalance } from '../../../billing/data/repositories/order.service';
-import { BadgeRarity, StoredBadgeStats } from './badges.definitions';
+import { StoredBadgeStats } from './badges.definitions';
 import { ensureBadgesSchema } from './badges.schema';
+
+export { computeRarityForTier } from '../../domain/usecases/compute-rarity-for-tier';
 
 function parseJsonArray(val: unknown): string[] {
   if (Array.isArray(val)) return val.map((x) => String(x)).filter(Boolean);
@@ -133,16 +135,6 @@ export function addMonthsToIso(baseIso: string | null, monthsToAdd: number): str
   const target = new Date(safe.getTime());
   target.setUTCMonth(target.getUTCMonth() + monthsToAdd);
   return target.toISOString();
-}
-
-export function computeRarityForTier(tierIndex: number, totalTiers: number): BadgeRarity {
-  if (totalTiers <= 0) return 'common';
-  const ratio = tierIndex / Math.max(1, totalTiers - 1);
-  if (ratio >= 0.85) return 'legendary';
-  if (ratio >= 0.6) return 'epic';
-  if (ratio >= 0.35) return 'rare';
-  if (ratio >= 0.15) return 'uncommon';
-  return 'common';
 }
 
 export function formatShortDate(iso: string | null): string {

@@ -1,5 +1,6 @@
 import { dbQuery } from '../../../../core/infrastructure/db';
-import { addCalendarMonthsUTC, type BoostGrantSource, type BoostLedgerRecord, type HubBoostStatusSummary } from './boost-reset.schedule';
+import { addCalendarMonthsUTC } from '../../domain/usecases/add-calendar-months-utc';
+import { type BoostGrantSource, type BoostLedgerRecord, type HubBoostStatusSummary } from './boost-reset.schedule';
 import { ensureBoostLedgerSchema } from './boost-reset.ledger.schema';
 import { recomputeHubBoostSummary } from './boost-reset.ledger.summary';
 

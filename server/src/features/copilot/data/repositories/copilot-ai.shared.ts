@@ -1,30 +1,12 @@
 import { env } from '../../../../core/config/env';
 
-export interface CopilotSttResult {
-  text: string;
-  provider: 'omniroute_whisper' | 'unavailable';
-  latencyMs: number;
-  error?: string;
-}
-
-export interface InterviewTurnAiResult {
-  originalQuestion: string;
-  translatedQuestionId: string;
-  bullets: string[];
-  latencyMs: number;
-  model: string;
-  error?: string;
-}
-
-export interface ApplicantDubAiResult {
-  sourceText: string;
-  translatedText: string;
-  audioBase64?: string;
-  audioMimeType?: string;
-  ttsProvider: 'kokoro_82m' | 'openai_tts' | 'browser_fallback';
-  fallbackToBrowser: boolean;
-  latencyMs: number;
-}
+export type {
+  CopilotSttResult,
+  InterviewTurnAiResult,
+  ApplicantDubAiResult,
+  WarmupTurnResult,
+} from '../../domain/entities/copilot-ai.types';
+export { sanitizeGroqLang } from '../../domain/usecases/sanitize-groq-lang';
 
 export const KOKORO_TO_OPENAI_VOICE_MAP: Record<string, string> = {
   af_heart: 'nova',
@@ -48,12 +30,6 @@ export function resolveVoicePlaybackParams(embeddingRef?: string): { voiceRef: s
   const voiceRef = baseVoiceRaw && KOKORO_TO_OPENAI_VOICE_MAP[baseVoiceRaw] ? baseVoiceRaw : 'bm_daniel';
   const speed = styleRaw === 'warm' ? 0.94 : styleRaw === 'crisp' ? 1.06 : 1.0;
   return { voiceRef, speed };
-}
-
-export function sanitizeGroqLang(lang?: string): string | undefined {
-  const clean = String(lang || '').trim();
-  if (!clean || clean === 'auto') return undefined;
-  return clean.split('-')[0].toLowerCase();
 }
 
 export const OMNIROUTE_STT_MODEL = 'groq/whisper-large-v3-turbo';

@@ -23,7 +23,9 @@ import {
   type UserCopilotWalletRecord,
   type VoiceProfileRecord,
 } from './copilot-db';
-import { getNextUtcMidnightIso, mapSubscriptionToCopilotTier, normalizeDeviceHash } from './copilot-entitlement.tiers';
+import { getNextUtcMidnightIso } from './copilot-entitlement.tiers';
+import { mapSubscriptionToCopilotTier } from '../../domain/usecases/map-subscription-to-copilot-tier';
+import { normalizeDeviceHash } from '../../domain/usecases/normalize-device-hash';
 import { getDeviceTrialRecord, saveDeviceTrialRecord } from './copilot-entitlement.trials';
 
 export async function getOrSyncUserCopilotWallet(

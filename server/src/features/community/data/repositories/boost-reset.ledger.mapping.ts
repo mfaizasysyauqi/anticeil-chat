@@ -1,9 +1,9 @@
 import {
-  addCalendarMonthsUTC,
   type BoostGrantSource,
   type BoostGrantStatus,
   type BoostLedgerRecord,
 } from './boost-reset.schedule';
+import { addCalendarMonthsUTC } from '../../domain/usecases/add-calendar-months-utc';
 
 export function mapBoosterRow(r: any): BoostLedgerRecord {
   const startedAtDate = r.started_at ? new Date(r.started_at) : r.created_at ? new Date(r.created_at) : new Date();

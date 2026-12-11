@@ -1,5 +1,6 @@
 import { BadgeDefinitionMeta, BadgeTierMeta, EvaluatedUserBadge } from './badges.definitions';
-import { computeRarityForTier, formatShortDate } from './badges.utils';
+import { computeRarityForTier } from '../../domain/usecases/compute-rarity-for-tier';
+import { formatShortDate } from './badges.utils';
 
 export function createBadgeEvaluators(params: {
   hiddenSet: Set<string>;

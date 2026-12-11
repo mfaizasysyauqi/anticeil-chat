@@ -1,18 +1,9 @@
 import zlib from 'zlib';
 import { env } from '../../../../core/config/env';
 import { kvGet, kvSet } from '../../../../core/infrastructure/db';
+import type { ParsedCvSummary } from '../../domain/entities/copilot-cv.types';
 
-export interface ParsedCvSummary {
-  headline: string;
-  skills: string[];
-  roles: string[];
-  projects: string[];
-  metrics: string[];
-  summaryText: string;
-  rawExcerpt: string;
-  fileName?: string;
-  updatedAt: string;
-}
+export type { ParsedCvSummary } from '../../domain/entities/copilot-cv.types';
 
 function cleanExtractedText(input: string): string {
   let stripped = '';

@@ -10,6 +10,7 @@ import {
   DEFAULT_DUB_PREFS,
   LANG_LABELS,
 } from '../../data/repositories/atlas-voice.types';
+import { mergeDubPreferences } from '../../domain/usecases/merge-dub-preferences';
 import { sendErrorReply } from './atlas-voice.router.errors';
 
 export function registerAtlasVoiceDubRoutes(app: FastifyInstance, dp: string): void {
@@ -32,20 +33,7 @@ export function registerAtlasVoiceDubRoutes(app: FastifyInstance, dp: string): v
     if (!userId) return;
     const body = ((req as any).body || {}) as Partial<AtlasDubPreferences>;
     const existing = await kvGet<AtlasDubPreferences>(`atlas_live_dub_prefs_${userId}`, DEFAULT_DUB_PREFS);
-    const next: AtlasDubPreferences = {
-      ...DEFAULT_DUB_PREFS,
-      ...(existing || {}),
-      ...(typeof body.sourceLang === 'string' && body.sourceLang ? { sourceLang: body.sourceLang } : {}),
-      ...(typeof body.targetLang === 'string' && body.targetLang ? { targetLang: body.targetLang } : {}),
-      ...(typeof body.autoDubEnabled === 'boolean' ? { autoDubEnabled: body.autoDubEnabled } : {}),
-      ...(typeof body.autoVadEnabled === 'boolean' ? { autoVadEnabled: body.autoVadEnabled } : {}),
-      ...(typeof body.broadcastToCall === 'boolean' ? { broadcastToCall: body.broadcastToCall } : {}),
-      ...(typeof body.listenToPeers === 'boolean' ? { listenToPeers: body.listenToPeers } : {}),
-      ...(body.ttsEngine === 'browser' || body.ttsEngine === 'openai' || body.ttsEngine === 'elevenlabs'
-        ? { ttsEngine: body.ttsEngine }
-        : {}),
-      ...(typeof body.elevenLabsKey === 'string' ? { elevenLabsKey: body.elevenLabsKey.trim() } : {}),
-    };
+    const next = mergeDubPreferences({ existing, patch: body });
     await kvSet(`atlas_live_dub_prefs_${userId}`, next);
     return next;
   });

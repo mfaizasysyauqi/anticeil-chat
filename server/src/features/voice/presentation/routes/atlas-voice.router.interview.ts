@@ -8,6 +8,9 @@ import {
   AtlasInterviewEntry,
   DEFAULT_INTERVIEW_CONTEXT,
 } from '../../data/repositories/atlas-voice.types';
+import { buildInterviewPrompt } from '../../domain/usecases/build-interview-prompt';
+import { formatRecentInterviewHistory } from '../../domain/usecases/format-recent-interview-history';
+import { mergeInterviewContext } from '../../domain/usecases/merge-interview-context';
 import { sendErrorReply } from './atlas-voice.router.errors';
 
 export function registerAtlasVoiceInterviewRoutes(app: FastifyInstance, dp: string): void {
@@ -30,13 +33,7 @@ export function registerAtlasVoiceInterviewRoutes(app: FastifyInstance, dp: stri
     if (!userId) return;
     const body = ((req as any).body || {}) as Partial<AtlasInterviewContext>;
     const existing = await kvGet<AtlasInterviewContext>(`atlas_interview_context_${userId}`, DEFAULT_INTERVIEW_CONTEXT);
-    const next: AtlasInterviewContext = {
-      ...DEFAULT_INTERVIEW_CONTEXT,
-      ...(existing || {}),
-      ...(typeof body.roleTitle === 'string' ? { roleTitle: body.roleTitle.slice(0, 200) } : {}),
-      ...(typeof body.candidateBio === 'string' ? { candidateBio: body.candidateBio.slice(0, 8000) } : {}),
-      ...(body.speechLang === 'en-US' || body.speechLang === 'id-ID' ? { speechLang: body.speechLang } : {}),
-    };
+    const next = mergeInterviewContext({ existing, patch: body });
     await kvSet(`atlas_interview_context_${userId}`, next);
     return next;
   });
@@ -73,27 +70,9 @@ export function registerAtlasVoiceInterviewRoutes(app: FastifyInstance, dp: stri
     const channelId = String(body.channelId || 'standalone').trim() || 'standalone';
     const replyLang = body.speechLang === 'en-US' ? 'English' : 'Indonesian (Bahasa Indonesia)';
 
-    const historyContext = Array.isArray(body.recentHistory)
-      ? body.recentHistory
-          .slice(0, 4)
-          .reverse()
-          .map((h) => `Q (${h.speaker || 'Interviewer'}): ${h.question}\nA: ${String(h.answer || '').slice(0, 500)}`)
-          .join('\n---\n')
-      : '';
+    const historyContext = formatRecentInterviewHistory(body.recentHistory);
 
-    const prompt = [
-      `Target Language: ${replyLang} (match the language of the interviewer's question if different).`,
-      roleTitle ? `Target Role: ${roleTitle}` : '',
-      candidateBio ? `Candidate Background / CV / JD:\n${candidateBio}` : '',
-      historyContext ? `Previous Interview Context:\n${historyContext}` : '',
-      `Detected Speaker: ${speaker}`,
-      'Format:',
-      '1. **Poin Inti** (2-3 concise scannable bullets)',
-      '2. **Draft Jawaban Siap Ucap** (natural spoken answer; use STAR method for behavioral questions, concrete metrics/architecture for technical questions)',
-      `Current Question / Context: "${question}"`,
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+    const prompt = buildInterviewPrompt({ replyLang, roleTitle, candidateBio, historyContext, speaker, question });
 
     try {
       const answer = await callServerLlm({

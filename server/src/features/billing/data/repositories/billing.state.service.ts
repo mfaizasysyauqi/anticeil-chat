@@ -1,7 +1,9 @@
 import { dbQuery, getDbUserProfile, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { syncMediaPauseStates } from '../../../media/data/repositories/retention.service';
 import { ensureBillingTables, getSubscriptionPlanMeta, NECTAR_REWARD_CHOICES, SUBSCRIPTION_PLANS } from './order.service';
-import { formatPaymentMethodLabel, resolveGatewayName, resolveTxCategory } from './billing.gateway';
+import { resolveGatewayName } from './billing.gateway';
+import { formatPaymentMethodLabel } from '../../domain/usecases/format-payment-method-label';
+import { resolveTxCategory } from '../../domain/usecases/resolve-transaction-category';
 import type { PaymentMethodRow, SubscriptionCreditRow } from '../../domain/entities/billing.types';
 
 export async function loadUserCredits(userId: string): Promise<SubscriptionCreditRow[]> {

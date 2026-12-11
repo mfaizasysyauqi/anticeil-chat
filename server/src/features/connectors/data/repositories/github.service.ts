@@ -1,4 +1,5 @@
 import { env } from '../../../../core/config/env';
+import { sanitizeGitHubRepoPath } from '../../domain/usecases/sanitize-github-repo-path';
 
 export async function exchangeGitHubOAuthCode(code: string, redirectUri?: string) {
   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
@@ -46,18 +47,6 @@ function assertSafeGitHubSegment(value: string, fieldName: string): string {
     throw Object.assign(new Error(`Parameter ${fieldName} tidak valid.`), { statusCode: 400 });
   }
   return encodeURIComponent(clean);
-}
-
-function sanitizeGitHubRepoPath(rawPath?: string): string {
-  const clean = String(rawPath || '').trim().replace(/^\/+/, '');
-  if (!clean) return '';
-  const segments = clean.split('/').filter(Boolean);
-  for (const seg of segments) {
-    if (seg === '.' || seg === '..' || seg.includes('\\') || seg.includes('\0')) {
-      throw Object.assign(new Error('Parameter path tidak valid.'), { statusCode: 400 });
-    }
-  }
-  return segments.map((seg) => encodeURIComponent(seg)).join('/');
 }
 
 export async function runGitHubMcpAction(

@@ -2,7 +2,8 @@ import { dbQuery, kvGet, kvSet } from '../../../../core/infrastructure/db';
 import { listFamilyLinksForUser } from './family.links';
 import { SETTLED_STATUSES } from './family.shared';
 import { ActiveTeenRestrictions, DEFAULT_SAFEGUARDS, FamilySafeguardsConfig } from '../../domain/entities/family.types';
-import { getDatePartsInTimezone, isTimeInBedtimeWindow, resolveUserSummaryById } from './family.utils';
+import { getDatePartsInTimezone, resolveUserSummaryById } from './family.utils';
+import { isTimeInBedtimeWindow } from '../../domain/usecases/is-time-in-bedtime-window';
 
 export async function getTeenMonthlySpendIdr(teenId: string): Promise<number> {
   let dbSum = 0;
