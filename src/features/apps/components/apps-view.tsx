@@ -1,12 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Rocket, Gamepad2, Tv, Sparkles, Flame } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Gamepad2, Tv, Sparkles, Flame } from 'lucide-react';
 import { ResponsiveSearchBar } from '@/components/ui/responsive-search-bar';
 import { TopBarTabButton } from '@/components/ui/top-bar-tab-button';
-import { EmptyState } from '@/components/ui/empty';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING, SURFACE_STYLES, PageSectionHeader } from '@/lib/layout-constants';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { cn } from '@/lib/utils';
 import { resolveCssVarHex } from '@/lib/color-utils';
 import {
@@ -24,9 +22,10 @@ import { AppDetailView } from './app-detail-view';
 import { SidebarNavToggle } from '@/components/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n';
 import { uploadMediaToR2 } from '@/lib/upload';
-import { ActivityCard, resolveValidAppIcon } from './activity-card';
+import { resolveValidAppIcon } from './activity-card';
 import { RecentAppsStrip } from './recent-apps-strip';
 import { DeveloperAppsSection } from './developer-apps-section';
+import { ExploreAppsSection } from './explore-apps-section';
 import { AppFormModal, EMPTY_APP_FORM, type AppFormState } from './app-form-modal';
 
 export interface AppsViewProps {
@@ -51,7 +50,6 @@ export interface AppsViewProps {
 }
 
 import {
-  ACTIVITY_SECTIONS,
   CATEGORY_TABS,
   MY_APPS_STORAGE_KEY,
   RECENT_APPS_STORAGE_KEY,
@@ -642,15 +640,6 @@ export function AppsView({
     }
   };
 
-  const visibleSections = useMemo(() => {
-    return ACTIVITY_SECTIONS.filter((section) => {
-      if (activeCategory !== 'all' && activeCategory !== section.id) {
-        return false;
-      }
-      return true;
-    });
-  }, [activeCategory]);
-
   // If user launched an activity standalone from this main AppsView page:
   if (standaloneApp) {
     return (
@@ -867,59 +856,13 @@ export function AppsView({
           />
         ) : (
           /* Normal Explore Sections */
-          filteredApps.length === 0 ? (
-            <EmptyState
-              icon={<Rocket className="w-8 h-8 stroke-[1.8] text-primary/80" />}
-              title={t('Tidak Ada Aktivitas Ditemukan')}
-              description={
-                searchQuery
-                  ? t('Tidak ada aktivitas yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })
-                  : t('Belum ada aktivitas yang tersedia di kategori ini.')
-              }
-              action={
-                searchQuery ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setSearchQuery('')}
-                    className="h-8 px-4 text-xs font-semibold cursor-pointer"
-                  >
-                    {t('Reset Pencarian')}
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            visibleSections.map((section) => {
-              const SectionIcon = section.icon;
-              const sectionApps = filteredApps.filter((app) => app.category === section.id);
-
-              if (sectionApps.length === 0) return null;
-
-              return (
-                <div key={section.id} className="space-y-3">
-                  {/* Standardized Section Header */}
-                  <PageSectionHeader
-                    icon={SectionIcon}
-                    title={t(section.title)}
-                    count={sectionApps.length}
-                    description={t(section.description)}
-                  />
-
-                  {/* Grid: 4 columns in desktop (xl:grid-cols-4), 2 in tablet and mobile (grid-cols-2) */}
-                  <div className={SURFACE_STYLES.CARD_GRID}>
-                    {sectionApps.map((app) => (
-                      <ActivityCard
-                        key={app.id}
-                        app={app}
-                        onOpenDetail={handleOpenDetail}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })
-          )
+          <ExploreAppsSection
+            filteredApps={filteredApps}
+            activeCategory={activeCategory}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            handleOpenDetail={handleOpenDetail}
+          />
         )}
         </div>
       </ScrollArea>
