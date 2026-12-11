@@ -6,7 +6,11 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubAccessTest do
   alias AnticeilChatApi.Features.Community.Engine.HubAccess
 
   setup do
-    for table <- ["anticeil_community_hubs", "anticeil_community_members", "anticeil_community_applications"] do
+    for table <- [
+          "anticeil_community_hubs",
+          "anticeil_community_members",
+          "anticeil_community_applications"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -122,10 +126,13 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubAccessTest do
     assert {:ok, %{success: true}} = HubAccess.approve_application(owner["id"], hub_id, app_id)
 
     [[member_count]] =
-      Repo.query!("SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2", [
-        hub_id,
-        applicant["id"]
-      ]).rows
+      Repo.query!(
+        "SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+        [
+          hub_id,
+          applicant["id"]
+        ]
+      ).rows
 
     assert member_count == 1
 
@@ -160,4 +167,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubAccessTest do
     )
   end
 end
-
