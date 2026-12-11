@@ -3,7 +3,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Calendar, MessageRequests, Notifications, State}
+  alias AnticeilChatApi.Features.Community.Engine.{
+    Assignments,
+    Calendar,
+    CallLogs,
+    MessageRequests,
+    Notifications,
+    State
+  }
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_notifications CASCADE")
@@ -81,6 +88,72 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
     )
 
     State.put(:db_ready, true)
+
+    Repo.query!("DROP TABLE IF EXISTS anticeil_assignments CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_assignments (
+      id VARCHAR(128) PRIMARY KEY,
+      user_id VARCHAR(128) NOT NULL,
+      title VARCHAR(256) NOT NULL,
+      description TEXT DEFAULT '',
+      column_id VARCHAR(64) DEFAULT 'todo',
+      channel_id VARCHAR(128) DEFAULT 'kanban-dev',
+      channel_name VARCHAR(128) DEFAULT 'tugas-tim',
+      hub_id VARCHAR(128) DEFAULT 'anticeil',
+      hub_name VARCHAR(128) DEFAULT 'Anticeil Official',
+      assignee_id VARCHAR(128),
+      assignee_name VARCHAR(256),
+      assignee_avatar TEXT,
+      priority VARCHAR(32) DEFAULT 'medium',
+      due_date VARCHAR(64),
+      tags TEXT DEFAULT '[]',
+      completed_at TIMESTAMP WITH TIME ZONE,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("DROP TABLE IF EXISTS anticeil_call_logs CASCADE")
+
+    Repo.query!("""
+    CREATE TABLE anticeil_call_logs (
+      id VARCHAR(128) PRIMARY KEY,
+      user_id VARCHAR(128) NOT NULL,
+      peer_id VARCHAR(128) NOT NULL,
+      peer_name VARCHAR(256) NOT NULL,
+      peer_avatar TEXT,
+      type VARCHAR(32) DEFAULT 'incoming',
+      is_video BOOLEAN DEFAULT FALSE,
+      duration VARCHAR(64),
+      timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      colony_id VARCHAR(128),
+      hub_name VARCHAR(256),
+      hub_icon TEXT,
+      is_dm BOOLEAN DEFAULT TRUE
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_channels (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      name VARCHAR,
+      is_direct_message BOOLEAN DEFAULT FALSE
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
+      id VARCHAR(128) PRIMARY KEY
+    )
+    """)
+
+    Repo.query!(
+      "TRUNCATE anticeil_assignments, anticeil_call_logs, anticeil_community_channels, anticeil_community_hubs CASCADE"
+    )
+
     :ok
   end
 
@@ -125,7 +198,8 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
       ["req_spam", "receiver_1", "sender_2", "Sender 2", "Spam"]
     )
 
-    assert {:ok, %{success: true, id: "req_ignore"}} = MessageRequests.ignore_message_request("req_ignore")
+    assert {:ok, %{success: true, id: "req_ignore"}} =
+             MessageRequests.ignore_message_request("req_ignore")
 
     [[remaining]] =
       Repo.query!("SELECT COUNT(*) FROM anticeil_message_requests WHERE id = $1", [
@@ -165,6 +239,74 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
 
     kv_events = AnticeilChatApi.Core.Kv.get("colony_calendar_kv", [])
     assert Enum.any?(kv_events, &(&1["id"] == event["id"]))
+
+    assert {:ok, %{success: true}} =
+             Calendar.update_event(user["id"], event["id"], %{"title" => "Rapat Baru"})
+
+    [[updated_title]] =
+      Repo.query!("SELECT title FROM anticeil_calendar_events WHERE id = $1", [event["id"]]).rows
+
+    assert updated_title == "Rapat Baru"
+
+    assert {:ok, %{success: true}} = Calendar.delete_event(user["id"], event["id"])
+    assert {:ok, []} = Calendar.get_events(user["id"])
+  end
+
+  test "assignments are created, listed, updated and deleted" do
+    user = sign_up("assign-user@example.com")
+
+    Repo.query!(~s|INSERT INTO anticeil_community_hubs (id) VALUES ($1)|, ["hub_assign"])
+    Repo.query!(~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|, [
+      "ch_assign",
+      "hub_assign",
+      "kanban"
+    ])
+
+    assert {:error, 400, _} = Assignments.create_assignment(user["id"], %{})
+
+    assert {:ok, assignment} =
+             Assignments.create_assignment(user["id"], %{
+               "title" => "Tugas A",
+               "hubId" => "hub_assign",
+               "channelId" => "ch_assign",
+               "tags" => ["urgent"]
+             })
+
+    assert assignment["title"] == "Tugas A"
+    assert assignment["tags"] == ["urgent"]
+
+    assert {:ok, listed} = Assignments.get_assignments(user["id"], %{"hubId" => "hub_assign"})
+    assert length(listed) == 1
+    assert hd(listed)["id"] == assignment["id"]
+
+    assert {:ok, updated} =
+             Assignments.update_assignment(user["id"], assignment["id"], %{"columnId" => "done"})
+
+    assert updated.completedAt != nil
+
+    assert {:ok, %{success: true}} = Assignments.delete_assignment(user["id"], assignment["id"])
+    assert {:ok, []} = Assignments.get_assignments(user["id"], %{"hubId" => "hub_assign"})
+  end
+
+  test "call logs are created, listed and deleted" do
+    user = sign_up("call-user@example.com")
+    peer = sign_up("call-peer@example.com")
+
+    assert {:ok, %{success: true, id: log_id}} =
+             CallLogs.create_call_log(user["id"], %{
+               "peerId" => peer["id"],
+               "peerName" => "Peer",
+               "type" => "outgoing",
+               "isVideo" => true,
+               "duration" => "00:05:00"
+             })
+
+    assert {:ok, logs} = CallLogs.get_call_logs(user["id"])
+    assert Enum.any?(logs, &(&1["id"] == log_id))
+    assert Enum.find(logs, &(&1["id"] == log_id))["isVideo"] == true
+
+    assert {:ok, %{success: true}} = CallLogs.delete_call_log(user["id"], log_id)
+    assert {:ok, []} = CallLogs.get_call_logs(user["id"])
   end
 end
 

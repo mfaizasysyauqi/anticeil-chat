@@ -105,6 +105,90 @@ defmodule AnticeilChatApi.Features.Community.Engine.Calendar do
     end
   end
 
+  def update_event(caller_id, event_id, body) do
+    Bootstrap.ensure_tables()
+
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED"}}
+    else
+      Db.query(
+        """
+        UPDATE anticeil_calendar_events
+        SET title = COALESCE($1, title),
+            description = COALESCE($2, description),
+            type = COALESCE($3, type),
+            start_time = COALESCE($4, start_time),
+            end_time = COALESCE($5, end_time),
+            status = COALESCE($6, status),
+            channel_id = COALESCE($7, channel_id),
+            channel_name = COALESCE($8, channel_name),
+            hub_id = COALESCE($9, hub_id),
+            hub_name = COALESCE($10, hub_name)
+        WHERE id = $11 AND user_id = $12
+        """,
+        [
+          body["title"],
+          body["description"],
+          body["type"],
+          to_db_time(body["startTime"]),
+          to_db_time(body["endTime"]),
+          body["status"],
+          body["channelId"],
+          body["channelName"],
+          body["hubId"],
+          body["hubName"],
+          event_id,
+          caller_id
+        ]
+      )
+
+      KvParity.upsert_collection_kv(
+        "colony_calendar_kv",
+        %{"id" => event_id}
+        |> then(&if(body["title"], do: Map.put(&1, "title", body["title"]), else: &1))
+        |> then(
+          &if(Map.has_key?(body, "description"),
+            do: Map.put(&1, "description", body["description"]),
+            else: &1
+          )
+        )
+        |> then(&if(body["type"], do: Map.put(&1, "type", body["type"]), else: &1))
+        |> then(&if(body["startTime"], do: Map.put(&1, "startTime", body["startTime"]), else: &1))
+        |> then(
+          &if(Map.has_key?(body, "endTime"),
+            do: Map.put(&1, "endTime", body["endTime"]),
+            else: &1
+          )
+        )
+        |> then(&if(body["status"], do: Map.put(&1, "status", body["status"]), else: &1))
+        |> then(&if(body["channelId"], do: Map.put(&1, "channelId", body["channelId"]), else: &1))
+        |> then(
+          &if(body["channelName"], do: Map.put(&1, "channelName", body["channelName"]), else: &1)
+        )
+        |> then(&if(body["hubId"], do: Map.put(&1, "hubId", body["hubId"]), else: &1))
+        |> then(&if(body["hubName"], do: Map.put(&1, "hubName", body["hubName"]), else: &1))
+      )
+
+      {:ok, %{success: true, id: event_id}}
+    end
+  end
+
+  def delete_event(caller_id, event_id) do
+    Bootstrap.ensure_tables()
+
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED"}}
+    else
+      Db.query("DELETE FROM anticeil_calendar_events WHERE id = $1 AND user_id = $2", [
+        event_id,
+        caller_id
+      ])
+
+      KvParity.delete_collection_kv("colony_calendar_kv", event_id)
+      {:ok, %{success: true, id: event_id}}
+    end
+  end
+
   defp map_event(r) do
     %{
       "id" => r["id"],

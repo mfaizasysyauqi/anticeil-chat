@@ -311,6 +311,14 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     Kv.set(name, [item | Enum.reject(list, &((&1["id"] || &1[:id]) == id))])
   end
 
+  def delete_collection_kv(name, id) do
+    next =
+      list_collection_kv(name)
+      |> Enum.reject(fn item -> is_map(item) and (item["id"] || item[:id]) == id end)
+
+    Kv.set(name, next)
+  end
+
   defp merge_map(key, value) do
     if is_map(value) do
       State.update(key, fn existing ->

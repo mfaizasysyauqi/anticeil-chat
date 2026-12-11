@@ -370,4 +370,3 @@ defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
   defp parse_target_ids(value, _user_id) when is_list(value), do: value
   defp parse_target_ids(_, user_id), do: if(user_id, do: [user_id], else: [])
 end
-

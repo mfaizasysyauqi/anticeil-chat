@@ -185,4 +185,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineUnreadMembersTest do
     assert Enum.find(with_project, &(&1["id"] == user_a["id"]))["projectRole"] == "Admin"
   end
 end
-
