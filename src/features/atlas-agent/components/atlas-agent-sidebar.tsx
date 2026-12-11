@@ -1,39 +1,19 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { Sparkles, Plus, Search, X, PanelLeftClose, LayoutGrid } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n';
-import { toast } from 'sonner';
 import type { AiSession, AtlasProject } from '../types';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
-import { ProjectItem, SessionItem } from './atlas-agent-sidebar-items';
+import { ProjectItem } from './atlas-agent-sidebar-items';
 import {
   AtlasSidebarProjectChatsDialog,
   AtlasSidebarProjectsDialog,
 } from './atlas-agent-sidebar-dialogs';
-
-const PINNED_PROJECTS_STORAGE_KEY = 'anticeil_atlas_pinned_projects';
-const SESSION_PROJECTS_STORAGE_KEY = 'anticeil_atlas_session_projects';
-const MAX_PINNED_PROJECTS = 3;
-const MAX_SIDEBAR_PROJECTS = 5;
-
-function getProjectTimestamp(project: AtlasProject, fallbackIndex: number): number {
-  const anyProj = project as any;
-  if (anyProj.updatedAt) {
-    const t = new Date(anyProj.updatedAt).getTime();
-    if (!Number.isNaN(t)) return t;
-  }
-  if (anyProj.createdAt) {
-    const t = new Date(anyProj.createdAt).getTime();
-    if (!Number.isNaN(t)) return t;
-  }
-  const match = /^proj_(\d+)/.exec(project.id);
-  if (match) {
-    const parsed = Number(match[1]);
-    if (!Number.isNaN(parsed)) return parsed;
-  }
-  return -fallbackIndex;
-}
+import { MAX_PINNED_PROJECTS } from './atlas-agent-sidebar-constants';
+import { useAtlasSidebarProjects } from './use-atlas-sidebar-projects';
+import { useAtlasSidebarSessions } from './use-atlas-sidebar-sessions';
+import { AtlasAgentSidebarSessionSection } from './atlas-agent-sidebar-session-section';
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];
@@ -89,133 +69,27 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const onToggleCollapseSidebar = props.onToggleCollapseSidebar;
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [isAllProjectsOpen, setIsAllProjectsOpen] = useState(false);
-  const [modalProjectSearch, setModalProjectSearch] = useState('');
   const [projectModalTarget, setProjectModalTarget] = useState<AtlasProject | null>(null);
-  const [pinnedProjectIds, setPinnedProjectIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(PINNED_PROJECTS_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.slice(0, MAX_PINNED_PROJECTS) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [sessionProjectMap, setSessionProjectMap] = useState<Record<string, string>>(() => {
-    try {
-      const raw = localStorage.getItem(SESSION_PROJECTS_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch {
-      return {};
-    }
-  });
 
-  const handleAssignSessionProject = (sessionId: string, projectId: string | null) => {
-    setSessionProjectMap((prev) => {
-      const next = { ...prev };
-      if (projectId) {
-        next[sessionId] = projectId;
-      } else {
-        delete next[sessionId];
-      }
-      try {
-        localStorage.setItem(SESSION_PROJECTS_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-    if (projectId) {
-      const proj = projects.find((p) => p.id === projectId);
-      toast.success(t('Percakapan dimasukkan ke proyek "{{name}}"', { name: proj?.name || 'Proyek' }));
-    } else {
-      toast.info(t('Percakapan dikeluarkan dari proyek'));
-    }
-  };
+  const {
+    pinnedProjectIds,
+    isAllProjectsOpen,
+    setIsAllProjectsOpen,
+    modalProjectSearch,
+    setModalProjectSearch,
+    orderedProjects,
+    filteredProjects,
+    visibleSidebarProjects,
+    modalFilteredProjects,
+    handleTogglePinProject,
+  } = useAtlasSidebarProjects({ projects, searchQuery, t });
 
-  useEffect(() => {
-    const validIds = new Set(projects.map((p) => p.id));
-    setPinnedProjectIds((prev) => {
-      const filtered = prev.filter((id) => validIds.has(id)).slice(0, MAX_PINNED_PROJECTS);
-      if (filtered.length !== prev.length) {
-        try {
-          localStorage.setItem(PINNED_PROJECTS_STORAGE_KEY, JSON.stringify(filtered));
-        } catch {}
-        return filtered;
-      }
-      return prev;
-    });
-  }, [projects]);
-
-  const handleTogglePinProject = (projectId: string) => {
-    setPinnedProjectIds((prev) => {
-      const isAlreadyPinned = prev.includes(projectId);
-      if (!isAlreadyPinned && prev.length >= MAX_PINNED_PROJECTS) {
-        toast.error(t('Maksimal 3 proyek yang dapat disematkan'));
-        return prev;
-      }
-      const next = isAlreadyPinned
-        ? prev.filter((id) => id !== projectId)
-        : [...prev, projectId];
-      try {
-        localStorage.setItem(PINNED_PROJECTS_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const filteredSessions = sessions.filter((s) => {
-    const title = typeof s?.title === 'string' ? s.title : '';
-    const query = searchQuery.toLowerCase();
-    return (
-      title.toLowerCase().includes(query) ||
-      (Array.isArray(s?.messages) &&
-        s.messages.some((m) => typeof m?.content === 'string' && m.content.toLowerCase().includes(query)))
-    );
-  });
-
-  const pinnedSessions = filteredSessions.filter((s) => s.isPinned);
-  const regularSessions = filteredSessions.filter((s) => !s.isPinned);
-
-  const orderedProjects = useMemo(() => {
-    const withTs = projects.map((proj, idx) => ({
-      proj,
-      ts: getProjectTimestamp(proj, idx),
-    }));
-    const pinnedSet = new Set(pinnedProjectIds);
-    const pinned = pinnedProjectIds
-      .map((id) => projects.find((p) => p.id === id))
-      .filter((p): p is AtlasProject => Boolean(p));
-    const unpinned = withTs
-      .filter(({ proj }) => !pinnedSet.has(proj.id))
-      .sort((a, b) => b.ts - a.ts)
-      .map(({ proj }) => proj);
-    return [...pinned, ...unpinned];
-  }, [projects, pinnedProjectIds]);
-
-  const filteredProjects = useMemo(() => {
-    const query = searchQuery.toLowerCase();
-    if (!query) return orderedProjects;
-    return orderedProjects.filter(
-      (p) =>
-        p.name.toLowerCase().includes(query) ||
-        (p.description && p.description.toLowerCase().includes(query)),
-    );
-  }, [orderedProjects, searchQuery]);
-
-  const visibleSidebarProjects = useMemo(
-    () => filteredProjects.slice(0, MAX_SIDEBAR_PROJECTS),
-    [filteredProjects],
-  );
-
-  const modalFilteredProjects = useMemo(() => {
-    const q = modalProjectSearch.trim().toLowerCase();
-    if (!q) return orderedProjects;
-    return orderedProjects.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.description && p.description.toLowerCase().includes(q)),
-    );
-  }, [orderedProjects, modalProjectSearch]);
+  const {
+    sessionProjectMap,
+    handleAssignSessionProject,
+    pinnedSessions,
+    regularSessions,
+  } = useAtlasSidebarSessions({ sessions, searchQuery, projects, t });
 
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-sidebar select-none overflow-hidden">
@@ -331,81 +205,20 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
           </div>
         )}
 
-        {pinnedSessions.length > 0 && (
-          <div className="mb-2">
-            <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
-              {t('Disematkan')}
-            </span>
-            <div className="space-y-0.5 mt-1">
-              {pinnedSessions.map((session) => (
-                <SessionItem
-                  key={session.id}
-                  session={session}
-                  isActive={session.id === activeSessionId}
-                  projects={orderedProjects}
-                  assignedProjectId={session.projectId || sessionProjectMap[session.id] || null}
-                  onSelect={() => onSelectSession(session.id)}
-                  onRename={(newTitle) => onRenameSession(session.id, newTitle)}
-                  onDelete={() => onDeleteSession(session.id)}
-                  onTogglePin={() => onTogglePinSession(session.id)}
-                  onAssignProject={(projId) => handleAssignSessionProject(session.id, projId)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div>
-          <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
-            {t('Riwayat Percakapan ({{count}})', { count: regularSessions.length })}
-          </span>
-
-          {regularSessions.length === 0 && pinnedSessions.length === 0 ? (
-            <div className="py-6 px-3 flex flex-col items-center text-center animate-in fade-in duration-200">
-              <div className="relative w-28 h-36 flex items-center justify-center mb-2 group">
-                <img
-                  src="/atlas-standing.png"
-                  alt={t('Atlas Mascot')}
-                  className="size-full object-contain filter drop-shadow-[0_8px_16px_rgba(37,99,235,0.25)] transition-transform duration-300 group-hover:scale-105"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/atlas-mascot.png';
-                  }}
-                />
-              </div>
-              <p className="text-xs font-semibold text-foreground mb-1">
-                {t('Belum Ada Riwayat')}
-              </p>
-              <p className="text-2xs text-muted-foreground mb-3 max-w-[180px] leading-relaxed">
-                {t('Belum ada riwayat perintah AI.')}
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleCreateNewClick}
-                className="text-xs h-7 gap-1 cursor-pointer"
-              >
-                <Plus className="w-3 h-3" /> {t('Buat Obrolan')}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-0.5 mt-1">
-              {regularSessions.map((session) => (
-                <SessionItem
-                  key={session.id}
-                  session={session}
-                  isActive={session.id === activeSessionId}
-                  projects={orderedProjects}
-                  assignedProjectId={session.projectId || sessionProjectMap[session.id] || null}
-                  onSelect={() => onSelectSession(session.id)}
-                  onRename={(newTitle) => onRenameSession(session.id, newTitle)}
-                  onDelete={() => onDeleteSession(session.id)}
-                  onTogglePin={() => onTogglePinSession(session.id)}
-                  onAssignProject={(projId) => handleAssignSessionProject(session.id, projId)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <AtlasAgentSidebarSessionSection
+          pinnedSessions={pinnedSessions}
+          regularSessions={regularSessions}
+          activeSessionId={activeSessionId}
+          orderedProjects={orderedProjects}
+          sessionProjectMap={sessionProjectMap}
+          onSelectSession={onSelectSession}
+          onRenameSession={onRenameSession}
+          onDeleteSession={onDeleteSession}
+          onTogglePinSession={onTogglePinSession}
+          onAssignSessionProject={handleAssignSessionProject}
+          onCreateNew={handleCreateNewClick}
+          t={t}
+        />
       </div>
 
       <AtlasSidebarProjectsDialog

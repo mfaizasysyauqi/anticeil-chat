@@ -1,202 +1,17 @@
 import React, { useMemo } from 'react';
-import { cn, sanitizeHref } from '@/shared/utils';
+import { cn } from '@/shared/utils';
 import type { AiArtifact } from '../types';
 import { parseArtifactsFromMessage } from '../utils/artifact-parser';
 import { ArtifactCard } from './artifact-card';
 import { CodeBlock } from './ai-markdown-code-block';
-
-
-function isPotentialTableRow(line: string): boolean {
-  const trimmed = line.trim();
-  return trimmed.includes('|') && !trimmed.startsWith('```');
-}
-
-function isTableSeparator(line: string): boolean {
-  const trimmed = line.trim();
-  if (!trimmed.includes('|') || !trimmed.includes('-')) return false;
-  let s = trimmed;
-  if (s.startsWith('|')) s = s.slice(1);
-  if (s.endsWith('|')) s = s.slice(0, -1);
-  const parts = s.split('|');
-  return parts.length >= 1 && parts.every((p) => /^[\s:-]+$/.test(p) && p.includes('-'));
-}
-
-function splitTableCells(rowLine: string): string[] {
-  let trimmed = rowLine.trim();
-  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
-  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
-
-  const cells: string[] = [];
-  let current = '';
-  let escaped = false;
-
-  for (let i = 0; i < trimmed.length; i++) {
-    const char = trimmed[i];
-    if (char === '\\' && !escaped) {
-      escaped = true;
-    } else if (char === '|' && !escaped) {
-      cells.push(current.trim());
-      current = '';
-    } else {
-      if (escaped) {
-        current += '\\';
-        escaped = false;
-      }
-      current += char;
-    }
-  }
-  cells.push(current.trim());
-  return cells;
-}
-
-function getColumnAlignments(separatorLine: string): Array<'left' | 'center' | 'right'> {
-  const cells = splitTableCells(separatorLine);
-  return cells.map((cell) => {
-    const trimmed = cell.trim();
-    const starts = trimmed.startsWith(':');
-    const ends = trimmed.endsWith(':');
-    if (starts && ends) return 'center';
-    if (ends) return 'right';
-    return 'left';
-  });
-}
-
-function renderInlineMarkdown(text: string): React.ReactNode[] {
-  if (!text) return [];
-
-  const parts: React.ReactNode[] = [];
-  const regex =
-    /(<br\s*\/?>|<strong>[\s\S]*?<\/strong>|<b>[\s\S]*?<\/b>|<em>[\s\S]*?<\/em>|<i>[\s\S]*?<\/i>|<code>[\s\S]*?<\/code>|\*\*.*?\*\*|~~.*?~~|`.*?`|\[.*?\]\(.*?\)|\*.*?\*|@[a-zA-Z0-9_]+|#[a-zA-Z0-9_-]+|https?:\/\/[^\s]+)/gi;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.substring(lastIndex, match.index));
-    }
-    const token = match[0];
-
-    if (/^<br\s*\/?>$/i.test(token)) {
-      parts.push(<br key={`br-${match.index}`} />);
-    } else if (/^<strong>([\s\S]*?)<\/strong>$/i.test(token) || /^<b>([\s\S]*?)<\/b>$/i.test(token)) {
-      const inner = token.replace(/^<(?:strong|b)>/i, '').replace(/<\/(?:strong|b)>$/i, '');
-      parts.push(
-        <strong key={`str-${match.index}`} className="font-bold text-foreground">
-          {renderInlineMarkdown(inner)}
-        </strong>
-      );
-    } else if (/^<em>([\s\S]*?)<\/em>$/i.test(token) || /^<i>([\s\S]*?)<\/i>$/i.test(token)) {
-      const inner = token.replace(/^<(?:em|i)>/i, '').replace(/<\/(?:em|i)>$/i, '');
-      parts.push(
-        <em key={`em-${match.index}`} className="italic text-foreground/90">
-          {renderInlineMarkdown(inner)}
-        </em>
-      );
-    } else if (/^<code>([\s\S]*?)<\/code>$/i.test(token)) {
-      const inner = token.replace(/^<code>/i, '').replace(/<\/code>$/i, '');
-      parts.push(
-        <code
-          key={`code-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-2xs text-primary border border-border/40 inline-block align-baseline font-medium"
-        >
-          {inner}
-        </code>
-      );
-    } else if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
-      parts.push(
-        <strong key={`b-${match.index}`} className="font-bold text-foreground">
-          {token.slice(2, -2)}
-        </strong>
-      );
-    } else if (token.startsWith('~~') && token.endsWith('~~') && token.length > 4) {
-      parts.push(
-        <del key={`del-${match.index}`} className="line-through text-muted-foreground">
-          {token.slice(2, -2)}
-        </del>
-      );
-    } else if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
-      parts.push(
-        <code
-          key={`c-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted font-mono text-2xs text-primary border border-border/40 inline-block align-baseline font-medium"
-        >
-          {token.slice(1, -1)}
-        </code>
-      );
-    } else if (token.startsWith('[') && token.includes('](') && token.endsWith(')')) {
-      const splitIdx = token.indexOf('](');
-      const label = token.slice(1, splitIdx);
-      const url = token.slice(splitIdx + 2, -1);
-      const safeHref = sanitizeHref(url);
-      if (safeHref) {
-        parts.push(
-          <a
-            key={`a-${match.index}`}
-            href={safeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline underline-offset-2 hover:opacity-80 font-medium"
-          >
-            {label}
-          </a>
-        );
-      } else {
-        parts.push(label);
-      }
-    } else if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
-      parts.push(
-        <em key={`i-${match.index}`} className="italic text-foreground/90">
-          {token.slice(1, -1)}
-        </em>
-      );
-    } else if (token.startsWith('@') && token.length > 1) {
-      parts.push(
-        <span
-          key={`mention-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-primary/15 text-primary font-medium text-2xs inline-flex items-center align-baseline hover:bg-primary/25 transition-colors"
-        >
-          {token}
-        </span>
-      );
-    } else if (token.startsWith('#') && token.length > 1 && !token.includes(' ')) {
-      parts.push(
-        <span
-          key={`channel-${match.index}`}
-          className="px-1.5 py-0.5 rounded-md bg-muted text-foreground/90 font-medium text-2xs inline-flex items-center align-baseline border border-border/40"
-        >
-          {token}
-        </span>
-      );
-    } else if (token.startsWith('http')) {
-      const safeTokenHref = sanitizeHref(token);
-      if (safeTokenHref) {
-        parts.push(
-          <a
-            key={`url-${match.index}`}
-            href={safeTokenHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline underline-offset-2 hover:opacity-80"
-          >
-            {token}
-          </a>
-        );
-      } else {
-        parts.push(token);
-      }
-    } else {
-      parts.push(token);
-    }
-
-    lastIndex = regex.lastIndex;
-  }
-
-  if (lastIndex < text.length) {
-    parts.push(text.substring(lastIndex));
-  }
-
-  return parts;
-}
+import { renderInlineMarkdown } from './ai-markdown-inline';
+import {
+  getColumnAlignments,
+  isPotentialTableRow,
+  isTableSeparator,
+  MarkdownTable,
+  splitTableCells,
+} from './ai-markdown-table';
 
 export interface AiMarkdownProps {
   content: string;
@@ -311,50 +126,12 @@ export function AiMarkdown({
       i = j - 1; // Advance loop to end of table
 
       blocks.push(
-        <div
+        <MarkdownTable
           key={`table-${i}`}
-          className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-surface-elevated shadow-xs custom-scrollbar"
-        >
-          <table className="w-full text-xs text-left border-collapse min-w-[340px]">
-            <thead>
-              <tr className="border-b border-border/80 bg-muted/60">
-                {headers.map((h, idx) => (
-                  <th
-                    key={`th-${idx}`}
-                    className={cn(
-                      'px-3.5 py-2.5 font-bold text-foreground text-xs select-none',
-                      alignments[idx] === 'center' && 'text-center',
-                      alignments[idx] === 'right' && 'text-right'
-                    )}
-                  >
-                    {renderInlineMarkdown(h)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40">
-              {rows.map((row, rIdx) => (
-                <tr
-                  key={`tr-${rIdx}`}
-                  className="transition-colors hover:bg-muted/20 even:bg-muted/10"
-                >
-                  {row.map((cell, cIdx) => (
-                    <td
-                      key={`td-${rIdx}-${cIdx}`}
-                      className={cn(
-                        'px-3.5 py-2.5 align-top text-foreground/90 leading-relaxed text-xs break-words',
-                        alignments[cIdx] === 'center' && 'text-center',
-                        alignments[cIdx] === 'right' && 'text-right'
-                      )}
-                    >
-                      {renderInlineMarkdown(cell)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          headers={headers}
+          alignments={alignments}
+          rows={rows}
+        />
       );
       continue;
     }

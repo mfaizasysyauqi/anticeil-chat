@@ -1,10 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
-import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import type {
-  AiMessage,
-  AiSession,
   AtlasProject,
 } from '../types';
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
@@ -12,7 +9,6 @@ import { useTranslation } from '@/core/i18n';
 import { useAtlasToolExecution } from '../hooks/use-atlas-tool-execution';
 import { useArtifactPanelResize } from '../hooks/use-artifact-panel-resize';
 import { useAutoResizeTextarea } from '../hooks/use-auto-resize-textarea';
-import { ArtifactPanel } from './artifact-panel';
 import { AtlasAgentOverlays } from './atlas-agent-overlays';
 import { useLatestArtifact } from '../hooks/use-latest-artifact';
 import { collectRecentFiles } from '../utils/collect-recent-files';
@@ -25,38 +21,12 @@ import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan
 import { AtlasAgentHeader } from './atlas-agent-header';
 import { useOptionalAtlasAgentContext } from '../context/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
-import { AtlasAgentChatFeed } from './atlas-agent-chat-feed';
-import { AtlasAgentCommandDock } from './atlas-agent-command-dock';
 import { useAtlasWorkspaceSync } from '../hooks/use-atlas-workspace-sync';
 import { useAtlasAiCreditsEvents } from '../hooks/use-atlas-ai-credits-events';
 import { useAtlasSendMessage } from '../hooks/use-atlas-send-message';
 import { buildAtlasSystemContext } from '../utils/build-atlas-system-context';
-
-export interface AtlasAgentViewProps {
-  sessions?: AiSession[];
-  activeSessionId?: string | null;
-  onCreateNewSession?: (title?: string) => Promise<AiSession | null> | AiSession | null;
-  onUpdateSessionMessages?: (sessionId: string, messages: AiMessage[]) => void;
-  onClearSessionMessages?: (sessionId: string) => void;
-  onDeleteSession?: (sessionId: string) => void;
-  onRenameSession?: (sessionId: string, newTitle: string) => void | Promise<void>;
-  onTogglePinSession?: (sessionId: string) => void | Promise<void>;
-  colonies: any[];
-  channels: any[];
-  members: any[];
-  friends: any;
-  currentUser?: any;
-  onOpenSidebar?: () => void;
-  horizontalPadding?: string;
-  onLaunchActivity?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
-  onLaunchStandalone?: (appId: string) => void;
-  onOpenApps?: () => void;
-  onSendMessageToChannel?: (channelId: string, content: string) => Promise<any> | any;
-  onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
-  onNavigateToChannel?: (colonyId: string, channelId: string) => void;
-  onNavigateToDM?: (memberId: string) => void;
-  requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-}
+import { AtlasAgentWorkspace } from './atlas-agent-workspace';
+import type { AtlasAgentViewProps } from './atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
   const { t } = useTranslation();
@@ -271,73 +241,45 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
       />
 
-      <div ref={workspaceRef} className="flex flex-1 min-h-0 w-full overflow-hidden relative">
-        <div
-          className={cn(
-            'flex flex-col min-h-0 min-w-0 bg-background overflow-hidden',
-            !isResizingArtifact && 'transition-all duration-150',
-            activeArtifact
-              ? 'hidden md:flex border-r border-border/80'
-              : 'flex-1 w-full',
-            activeArtifact && (artifactWidth ? 'flex-1' : 'md:basis-1/2 md:w-1/2 md:flex-1')
-          )}
-        >
-          <AtlasAgentChatFeed
-            messages={messages}
-            isLoading={isLoading}
-            messagesEndRef={messagesEndRef}
-            currentUser={currentUser}
-            handleExecuteTool={handleExecuteTool}
-            updateToolCallStatus={updateToolCallStatus}
-            setActiveArtifact={setActiveArtifact}
-            activeArtifact={activeArtifact}
-            onSendPrompt={handleSendMessage}
-            horizontalPadding={horizontalPadding}
-            t={t}
-          />
-
-          <AtlasAgentCommandDock
-            inputPrompt={inputPrompt}
-            setInputPrompt={setInputPrompt}
-            attachedFiles={attachedFiles}
-            activeProjectId={activeProjectId}
-            projects={projects}
-            setActiveProjectId={setActiveProjectId}
-            activeSkills={activeSkills}
-            setActiveSkills={setActiveSkills}
-            availableModels={availableModels}
-            selectedModel={selectedModel}
-            onSelectModel={handleSelectModel}
-            isLoading={isLoading}
-            onSubmit={() => handleSendMessage()}
-            onFileSelect={handleFileSelect}
-            onRemoveFile={handleRemoveFile}
-            fileInputRef={fileInputRef}
-            textareaRef={textareaRef}
-            onOpenManageModal={setManageModalSection}
-            onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
-            onCreateProject={() => setIsCreateProjectOpen(true)}
-            recentFiles={recentFiles}
-            currentUser={currentUser}
-            requireAuth={requireAuth}
-            horizontalPadding={horizontalPadding}
-            t={t}
-          />
-        </div>
-
-        {activeArtifact && (
-          <ArtifactPanel
-            artifact={activeArtifact}
-            artifactWidth={artifactWidth}
-            isResizingArtifact={isResizingArtifact}
-            isMobile={isMobile}
-            onClose={() => setActiveArtifact(null)}
-            onResizeStart={handleArtifactResizeStart}
-            onResizeReset={handleArtifactResizeReset}
-            t={t}
-          />
-        )}
-      </div>
+      <AtlasAgentWorkspace
+        workspaceRef={workspaceRef}
+        isResizingArtifact={isResizingArtifact}
+        activeArtifact={activeArtifact}
+        artifactWidth={artifactWidth}
+        isMobile={isMobile}
+        setActiveArtifact={setActiveArtifact}
+        messages={messages}
+        isLoading={isLoading}
+        messagesEndRef={messagesEndRef}
+        currentUser={currentUser}
+        handleExecuteTool={handleExecuteTool}
+        updateToolCallStatus={updateToolCallStatus}
+        handleSendMessage={handleSendMessage}
+        horizontalPadding={horizontalPadding}
+        t={t}
+        inputPrompt={inputPrompt}
+        setInputPrompt={setInputPrompt}
+        attachedFiles={attachedFiles}
+        activeProjectId={activeProjectId}
+        projects={projects}
+        setActiveProjectId={setActiveProjectId}
+        activeSkills={activeSkills}
+        setActiveSkills={setActiveSkills}
+        availableModels={availableModels}
+        selectedModel={selectedModel}
+        handleSelectModel={handleSelectModel}
+        fileInputRef={fileInputRef}
+        textareaRef={textareaRef}
+        setManageModalSection={setManageModalSection}
+        setIsCreditsDialogOpen={setIsCreditsDialogOpen}
+        setIsCreateProjectOpen={setIsCreateProjectOpen}
+        recentFiles={recentFiles}
+        requireAuth={requireAuth}
+        handleFileSelect={handleFileSelect}
+        handleRemoveFile={handleRemoveFile}
+        handleArtifactResizeStart={handleArtifactResizeStart}
+        handleArtifactResizeReset={handleArtifactResizeReset}
+      />
 
       <AtlasAgentOverlays
         isCreditsDialogOpen={isCreditsDialogOpen}
@@ -368,3 +310,4 @@ export default AtlasAgentView;
 
 export const AiCommandCenterView = AtlasAgentView;
 export type AiCommandCenterViewProps = AtlasAgentViewProps;
+export type { AtlasAgentViewProps };
