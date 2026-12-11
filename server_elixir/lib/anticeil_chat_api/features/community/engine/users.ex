@@ -54,6 +54,21 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
     end
   end
 
+  def user_exists?(user_id) do
+    case Db.query(
+           """
+           SELECT 1 FROM "user" u
+           LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+           WHERE u.id = $1 OR ui.id = $1 OR LOWER(ui.email) = LOWER($1)
+           LIMIT 1
+           """,
+           [user_id]
+         ) do
+      {:ok, [_ | _]} -> true
+      _ -> false
+    end
+  end
+
   def get_profile(user_id) do
     sql = """
     SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", ui.username, p.avatar_url, p.widgets

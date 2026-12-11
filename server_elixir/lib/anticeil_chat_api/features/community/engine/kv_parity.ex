@@ -231,6 +231,54 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
     end)
   end
 
+  def get_blocked_users_kv(user_id) do
+    case Kv.get("community_blocked_#{user_id}", []) do
+      list when is_list(list) -> Enum.map(list, &to_string/1)
+      _ -> []
+    end
+  end
+
+  def set_blocked_user_kv(user_id, target_id, blocked) do
+    current = get_blocked_users_kv(user_id)
+
+    next =
+      if blocked,
+        do: Enum.uniq([to_string(target_id) | current]),
+        else: Enum.reject(current, &(&1 == to_string(target_id)))
+
+    Kv.set("community_blocked_#{user_id}", next)
+  end
+
+  def list_server_invites_kv(user_id) do
+    case Kv.get("server_invites_#{user_id}", []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def add_server_invite_kv(invite) do
+    recipient = invite["recipientId"] || invite[:recipientId]
+    key = "server_invites_#{recipient}"
+    existing = list_server_invites_kv(recipient)
+    Kv.set(key, [invite | Enum.reject(existing, &(&1["id"] == invite["id"]))])
+  end
+
+  def build_offline_user_record(user_id) do
+    profile =
+      case Kv.get("user_profile_kv_#{user_id}", %{}) do
+        %{} = map -> map
+        _ -> %{}
+      end
+
+    %{
+      "id" => user_id,
+      "name" => profile["displayName"] || profile["name"] || user_id,
+      "username" => profile["username"],
+      "avatar" => profile["avatarUrl"],
+      "email" => profile["email"]
+    }
+  end
+
   def remove_friend_pair_kv(ids_a, ids_b) do
     Enum.each(ids_a ++ ids_b, fn uid ->
       list = Kv.get("community_friends_#{uid}", [])

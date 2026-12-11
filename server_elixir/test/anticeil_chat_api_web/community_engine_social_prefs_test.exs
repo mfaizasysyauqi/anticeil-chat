@@ -6,7 +6,12 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
   alias AnticeilChatApi.Features.Community.Engine.SocialPrefs
 
   setup do
-    for table <- ["anticeil_friends", "anticeil_friend_requests", "anticeil_community_hubs", "anticeil_community_members"] do
+    for table <- [
+          "anticeil_friends",
+          "anticeil_friend_requests",
+          "anticeil_community_hubs",
+          "anticeil_community_members"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -77,7 +82,8 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
     [[request_count]] = Repo.query!("SELECT COUNT(*) FROM anticeil_friend_requests").rows
     assert request_count == 0
 
-    for {index, {uid, fid}} <- Enum.with_index([{user_a["id"], user_b["id"]}, {user_b["id"], user_a["id"]}]) do
+    for {index, {uid, fid}} <-
+          Enum.with_index([{user_a["id"], user_b["id"]}, {user_b["id"], user_a["id"]}]) do
       Repo.query!(
         ~s|INSERT INTO anticeil_friends (id, user_id, friend_id) VALUES ($1, $2, $3)|,
         ["friend_del_#{index}", uid, fid]
@@ -118,7 +124,10 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
     assert prefs["muted"] == %{}
 
     assert {:ok, %{prefs: archived}} =
-             SocialPrefs.update_chat_prefs_action(user["id"], %{"targetId" => "ch_1", "action" => "archive"})
+             SocialPrefs.update_chat_prefs_action(user["id"], %{
+               "targetId" => "ch_1",
+               "action" => "archive"
+             })
 
     assert archived["archivedIds"] == ["ch_1"]
 
@@ -133,14 +142,25 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
     assert is_integer(muted["muted"]["ch_1"]["until"])
 
     assert {:ok, %{prefs: unmuted}} =
-             SocialPrefs.update_chat_prefs_action(user["id"], %{"targetId" => "ch_1", "action" => "unmute"})
+             SocialPrefs.update_chat_prefs_action(user["id"], %{
+               "targetId" => "ch_1",
+               "action" => "unmute"
+             })
 
     assert unmuted["muted"] == %{}
 
     assert {:error, 400, _} =
-             SocialPrefs.update_chat_prefs_action(user["id"], %{"targetId" => "ch_1", "action" => "nope"})
+             SocialPrefs.update_chat_prefs_action(user["id"], %{
+               "targetId" => "ch_1",
+               "action" => "nope"
+             })
 
-    assert {:ok, %{list: list}} = SocialPrefs.create_chat_list(user["id"], %{"name" => "Tim", "itemIds" => ["a", "a", "b"]})
+    assert {:ok, %{list: list}} =
+             SocialPrefs.create_chat_list(user["id"], %{
+               "name" => "Tim",
+               "itemIds" => ["a", "a", "b"]
+             })
+
     assert list["itemIds"] == ["a", "b"]
 
     assert {:ok, %{prefs: updated}} =
@@ -158,11 +178,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
     user_c = sign_up("mutual-c@example.com")
     hub_id = "hub_mutual"
 
-    Repo.query!(~s|INSERT INTO anticeil_community_hubs (id, name, initials) VALUES ($1, $2, $3)|, [
-      hub_id,
-      "Mutual Hub",
-      "MU"
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, initials) VALUES ($1, $2, $3)|,
+      [
+        hub_id,
+        "Mutual Hub",
+        "MU"
+      ]
+    )
 
     Repo.query!(
       ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|,
@@ -181,4 +204,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialPrefsTest do
     assert {:ok, []} = SocialPrefs.get_mutual_colonies(user_a["id"], user_c["id"])
   end
 end
-
