@@ -1,73 +1,43 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
-import { SmallDialog } from '@/shared/ui/small-dialog';
-import { VoiceNoteRecorder } from './voice-note-recorder';
 import { SlashCommandAutocomplete } from './slash-command-autocomplete';
 import { MentionAutocomplete } from './mention-autocomplete';
 import { useMentionAutocomplete } from '../hooks/use-mention-autocomplete';
 import { useColonyTimeout } from '../hooks/use-colony-timeout';
-import { CreatePollModal } from './create-poll-modal';
-import { CustomScheduleModal } from './custom-schedule-modal';
 import { ChatInputReplyBanner } from './chat-input-reply-banner';
 import { ChatInputAttachmentStrip } from './chat-input-attachment-strip';
 import { ChatInputOverlimitBanner } from './chat-input-overlimit-banner';
-import { ChatInputPlusMenu } from './chat-input-plus-menu';
 import type { ChatInputBarProps } from './chat-input-types';
-import { ChatInputTextarea } from './chat-input-textarea';
-import { ChatInputActions } from './chat-input-actions';
 import { cn } from '@/shared/utils';
 import { LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
 import { getCurrentMaxMessageChars } from '../utils/text-limit';
-import { processFilesBatch } from '../utils/attachment';
 import { useTranslation } from '@/core/i18n';
+import { useChatInputAttachments } from '../hooks/use-chat-input-attachments';
+import { ChatInputComposer } from './chat-input-composer';
+import { ChatInputBarDialogs } from './chat-input-bar-dialogs';
 
-export function ChatInputBar({
-  activeChannel,
-  activeColony,
-  members = [],
-  roles = [],
-  currentUser,
-  channelPaddingClass = 'px-4 lg:px-6',
-  stagedAttachment,
-  setStagedAttachment,
-  stagedAttachments = [],
-  setStagedAttachments,
-  inputText,
-  setInputText,
-  onSendMessage,
-  onSendVoiceNote,
-  onFileSelect,
-  onOpenGiftModal,
-  onOpenSubscriptionModal,
-  onOpenCreateThreadModal,
-  onScheduleMessage,
-  onSubmitPoll,
-  isMediaPickerOpen,
-  setIsMediaPickerOpen,
-  activeMediaTab,
-  setActiveMediaTab,
-  mediaSearchQuery,
-  setMediaSearchQuery,
-  selectedGifCategory,
-  setSelectedGifCategory,
-  serverDbEmojis,
-  serverDbStickers,
-  onSelectEmoji,
-  onSendSticker,
-  onSendGif,
-  onOpenQuickAddEmoji,
-  onOpenQuickAddSticker,
-  isTemplatePopoverOpen,
-  setIsTemplatePopoverOpen,
-  replyingTo,
-  onCancelReply,
-  appsSearchQuery,
-  setAppsSearchQuery,
-  onLaunchActivity,
-  hideGifsAndStickers = false,
-  requireAuth,
-  t,
-}: ChatInputBarProps) {
+export function ChatInputBar(props: ChatInputBarProps) {
+  const {
+    activeChannel,
+    activeColony,
+    members = [],
+    roles = [],
+    currentUser,
+    channelPaddingClass = 'px-4 lg:px-6',
+    stagedAttachment,
+    setStagedAttachment,
+    stagedAttachments = [],
+    setStagedAttachments,
+    inputText,
+    setInputText,
+    onOpenGiftModal,
+    onOpenSubscriptionModal,
+    onScheduleMessage,
+    onSubmitPoll,
+    replyingTo,
+    onCancelReply,
+    t,
+  } = props;
   const { t: tx } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -79,17 +49,15 @@ export function ChatInputBar({
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
 
   const { myTimeoutUntil } = useColonyTimeout({ activeColony, currentUser });
+  const mention = useMentionAutocomplete({ inputText, setInputText, textareaRef, members, roles, t });
   const {
     isMentionOpen,
-    setIsMentionOpen,
     mentionQuery,
     mentionSelectedIndex,
     setMentionSelectedIndex,
-    filteredMentionItems,
-    updateMentionState,
     handleSelectMention,
     handleOpenMentionDirectly,
-  } = useMentionAutocomplete({ inputText, setInputText, textareaRef, members, roles, t });
+  } = mention;
 
   const [, setSubscriptionTick] = useState(0);
   useEffect(() => {
@@ -100,121 +68,26 @@ export function ChatInputBar({
 
   const maxMessageChars = getCurrentMaxMessageChars();
 
-  const [isTooManyUploadsOpen, setIsTooManyUploadsOpen] = useState(false);
-  const [isDraggingOver, setIsDraggingOver] = useState(false);
-  const [editingAttachmentIdx, setEditingAttachmentIdx] = useState<number | null>(null);
-  const [editingAttachmentName, setEditingAttachmentName] = useState<string>('');
-
-  const attachmentsList = stagedAttachments && stagedAttachments.length > 0
-    ? stagedAttachments
-    : stagedAttachment
-    ? [stagedAttachment]
-    : [];
-
-  useEffect(() => {
-    const handleLimitEvent = () => setIsTooManyUploadsOpen(true);
-    window.addEventListener('anticeil_too_many_uploads', handleLimitEvent);
-    return () => window.removeEventListener('anticeil_too_many_uploads', handleLimitEvent);
-  }, []);
-
-  const removeAttachment = (index: number) => {
-    if (setStagedAttachments) {
-      setStagedAttachments((prev) => prev.filter((_, i) => i !== index));
-    }
-    if (index === 0 && setStagedAttachment) {
-      setStagedAttachment(null);
-    }
-    if (editingAttachmentIdx === index) {
-      setEditingAttachmentIdx(null);
-    }
-  };
-
-  const toggleSpoiler = (index: number) => {
-    if (setStagedAttachments) {
-      setStagedAttachments((prev) =>
-        prev.map((item, i) => (i === index ? { ...item, isSpoiler: !item.isSpoiler } : item))
-      );
-    }
-  };
-
-  const saveRename = (index: number) => {
-    const trimmed = editingAttachmentName.trim();
-    if (trimmed && setStagedAttachments) {
-      setStagedAttachments((prev) =>
-        prev.map((item, i) => (i === index ? { ...item, name: trimmed } : item))
-      );
-    }
-    setEditingAttachmentIdx(null);
-  };
-
-  const getRetentionOptions = () => {
-    const isDmChannel = Boolean(
-      activeChannel?.category === 'DIRECT MESSAGES' ||
-        activeChannel?.id?.startsWith('dm-') ||
-        activeChannel?.id?.startsWith('gdm-'),
-    );
-    return {
-      scope: (isDmChannel || !activeColony?.id || activeColony.id === 'anticeil'
-        ? 'personal'
-        : 'colony') as 'personal' | 'colony',
-      colonyId: activeColony?.id,
-      channelId: activeChannel?.id,
-    };
-  };
-
-  const handlePaste = (e: React.ClipboardEvent) => {
-    const files = e.clipboardData?.files;
-    if (files && files.length > 0) {
-      e.preventDefault();
-      processFilesBatch(
-        files,
-        attachmentsList.length,
-        (newAtt) => {
-          if (setStagedAttachments) {
-            setStagedAttachments((prev) => [...prev, newAtt]);
-          } else {
-            setStagedAttachment(newAtt);
-          }
-        },
-        () => setIsTooManyUploadsOpen(true),
-        { colonyBoostTier: activeColony?.boostTier || 0, retention: getRetentionOptions() }
-      );
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingOver(false);
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      processFilesBatch(
-        files,
-        attachmentsList.length,
-        (newAtt) => {
-          if (setStagedAttachments) {
-            setStagedAttachments((prev) => [...prev, newAtt]);
-          } else {
-            setStagedAttachment(newAtt);
-          }
-        },
-        () => setIsTooManyUploadsOpen(true),
-        { colonyBoostTier: activeColony?.boostTier || 0, retention: getRetentionOptions() }
-      );
-    }
-  };
+  const attachmentState = useChatInputAttachments({
+    activeChannel,
+    activeColony,
+    stagedAttachment,
+    setStagedAttachment,
+    stagedAttachments,
+    setStagedAttachments,
+  });
+  const {
+    attachmentsList,
+    isTooManyUploadsOpen,
+    setIsTooManyUploadsOpen,
+    editingAttachmentIdx,
+    setEditingAttachmentIdx,
+    editingAttachmentName,
+    setEditingAttachmentName,
+    removeAttachment,
+    toggleSpoiler,
+    saveRename,
+  } = attachmentState;
 
   const handleOpenSubscription = () => {
     if (onOpenSubscriptionModal) {
@@ -323,113 +196,27 @@ export function ChatInputBar({
       )}
 
       {/* Voice Note Recorder Mode or Textarea Input Box */}
-      {isRecordingVoice ? (
-        <VoiceNoteRecorder
-          onSendVoiceNote={(blob, duration) => {
-            setIsRecordingVoice(false);
-            onSendVoiceNote?.(blob, duration);
-          }}
-          onCancel={() => setIsRecordingVoice(false)}
-        />
-      ) : (
-        <div
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={cn(
-            'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-[12px] bg-muted/70 dark:bg-card border transition-all shadow-xs px-3 py-2',
-            isDraggingOver
-              ? 'border-primary ring-2 ring-primary/40 bg-primary/5'
-              : 'border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
-          )}
-        >
-          <input
-            type="file"
-            multiple
-            ref={fileInputRef}
-            onChange={onFileSelect}
-            accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.json,.xlsx,.pptx,.md,.rtf,.zip,.rar,.7z"
-            className="hidden"
-          />
-
-        <ChatInputPlusMenu
-          open={isPlusMenuOpen}
-          onOpenChange={setIsPlusMenuOpen}
-          currentUser={currentUser}
-          requireAuth={requireAuth}
-          fileInputRef={fileInputRef}
-          activeChannel={activeChannel}
-          onStartVoiceNote={() => setIsRecordingVoice(true)}
-          onOpenCreateThreadModal={onOpenCreateThreadModal}
-          onOpenPoll={() => setIsPollModalOpen(true)}
-          onOpenApps={() => setTimeout(() => setIsTemplatePopoverOpen(true), 50)}
-          onOpenMention={handleOpenMentionDirectly}
-          onQuickSchedule={handleQuickSchedule}
-          onOpenCustomSchedule={() => setIsCustomScheduleOpen(true)}
-          t={t}
-        />
-
-        <ChatInputTextarea
-          textareaRef={textareaRef}
-          inputText={inputText}
-          setInputText={setInputText}
-          maxMessageChars={maxMessageChars}
-          onPaste={handlePaste}
-          currentUser={currentUser}
-          requireAuth={requireAuth}
-          updateMentionState={updateMentionState}
-          isSlashOpen={isSlashOpen}
-          setIsSlashOpen={setIsSlashOpen}
-          setSlashSelectedIndex={setSlashSelectedIndex}
-          isMentionOpen={isMentionOpen}
-          setIsMentionOpen={setIsMentionOpen}
-          filteredMentionItems={filteredMentionItems}
-          mentionSelectedIndex={mentionSelectedIndex}
-          setMentionSelectedIndex={setMentionSelectedIndex}
-          handleSelectMention={handleSelectMention}
-          onSendMessage={onSendMessage}
-          myTimeoutUntil={myTimeoutUntil}
-          activeChannel={activeChannel}
-          tx={tx}
-          t={t}
-        />
-
-        {/* Right Action Icons: Negative Counter (Discord style on overlimit), Gift, GIF, Sticker, Emoji, Apps & Send */}
-        <ChatInputActions
-          inputText={inputText}
-          maxMessageChars={maxMessageChars}
-          attachmentsCount={attachmentsList.length}
-          activeChannel={activeChannel}
-          activeColony={activeColony}
-          currentUser={currentUser}
-          requireAuth={requireAuth}
-          onOpenGiftModal={onOpenGiftModal}
-          onSendMessage={onSendMessage}
-          isMediaPickerOpen={isMediaPickerOpen}
-          setIsMediaPickerOpen={setIsMediaPickerOpen}
-          activeMediaTab={activeMediaTab}
-          setActiveMediaTab={setActiveMediaTab}
-          mediaSearchQuery={mediaSearchQuery}
-          setMediaSearchQuery={setMediaSearchQuery}
-          selectedGifCategory={selectedGifCategory}
-          setSelectedGifCategory={setSelectedGifCategory}
-          serverDbEmojis={serverDbEmojis}
-          serverDbStickers={serverDbStickers}
-          onSelectEmoji={onSelectEmoji}
-          onSendSticker={onSendSticker}
-          onSendGif={onSendGif}
-          onOpenQuickAddEmoji={onOpenQuickAddEmoji}
-          onOpenQuickAddSticker={onOpenQuickAddSticker}
-          hideGifsAndStickers={hideGifsAndStickers}
-          isTemplatePopoverOpen={isTemplatePopoverOpen}
-          setIsTemplatePopoverOpen={setIsTemplatePopoverOpen}
-          appsSearchQuery={appsSearchQuery}
-          setAppsSearchQuery={setAppsSearchQuery}
-          onLaunchActivity={onLaunchActivity}
-          t={t}
-        />
-      </div>
-      )}
+      <ChatInputComposer
+        {...props}
+        mention={mention}
+        attachmentState={attachmentState}
+        isRecordingVoice={isRecordingVoice}
+        setIsRecordingVoice={setIsRecordingVoice}
+        fileInputRef={fileInputRef}
+        textareaRef={textareaRef}
+        isPlusMenuOpen={isPlusMenuOpen}
+        setIsPlusMenuOpen={setIsPlusMenuOpen}
+        isSlashOpen={isSlashOpen}
+        setIsSlashOpen={setIsSlashOpen}
+        setSlashSelectedIndex={setSlashSelectedIndex}
+        maxMessageChars={maxMessageChars}
+        myTimeoutUntil={myTimeoutUntil}
+        tx={tx}
+        handleQuickSchedule={handleQuickSchedule}
+        setIsPollModalOpen={setIsPollModalOpen}
+        setIsCustomScheduleOpen={setIsCustomScheduleOpen}
+        handleOpenMentionDirectly={handleOpenMentionDirectly}
+      />
 
       {inputText.length > maxMessageChars && (
         <ChatInputOverlimitBanner
@@ -439,41 +226,17 @@ export function ChatInputBar({
         />
       )}
 
-      {/* Create Poll Dialog (Discord Style) */}
-      <CreatePollModal
-        open={isPollModalOpen}
-        onOpenChange={setIsPollModalOpen}
-        onSubmitPoll={(question, options, allowMultiple, durationHours) => {
-          onSubmitPoll?.(question, options, allowMultiple, durationHours);
-        }}
-        onSchedulePoll={() => {
-          setIsPollModalOpen(false);
-          setIsCustomScheduleOpen(true);
-        }}
-      />
-
-      {/* Custom Schedule Dialog (connected to calendar DB) */}
-      <CustomScheduleModal
-        open={isCustomScheduleOpen}
-        onOpenChange={setIsCustomScheduleOpen}
-        currentText={inputText}
-        onSchedule={async (date, text) => {
-          await onScheduleMessage?.(date, text);
-        }}
-      />
-
-      {/* Discord-style Too Many Uploads Dialog (Image 1) */}
-      <SmallDialog
-        open={isTooManyUploadsOpen}
-        onOpenChange={setIsTooManyUploadsOpen}
-        onClose={() => setIsTooManyUploadsOpen(false)}
-        title={t('Too many uploads!')}
-        description={t('You can only upload 10 files at a time!')}
-        confirmLabel={t('Got It')}
-        hideCancel={true}
-        variant="default"
-        onConfirm={() => setIsTooManyUploadsOpen(false)}
-        showCloseButton={true}
+      <ChatInputBarDialogs
+        isPollModalOpen={isPollModalOpen}
+        setIsPollModalOpen={setIsPollModalOpen}
+        onSubmitPoll={onSubmitPoll}
+        inputText={inputText}
+        isCustomScheduleOpen={isCustomScheduleOpen}
+        setIsCustomScheduleOpen={setIsCustomScheduleOpen}
+        onScheduleMessage={onScheduleMessage}
+        isTooManyUploadsOpen={isTooManyUploadsOpen}
+        setIsTooManyUploadsOpen={setIsTooManyUploadsOpen}
+        t={t}
       />
     </div>
   );

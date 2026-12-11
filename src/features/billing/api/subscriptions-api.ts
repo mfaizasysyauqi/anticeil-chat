@@ -3,112 +3,27 @@ import { translate as t } from '@/core/i18n';
 import { api } from '@/core/network/api';
 import { sanitizeHref } from '@/shared/utils';
 import { syncSubscriptionCache } from '../lib/plan-entitlements';
+
+import type {
+  SubscriptionCredit,
+  NectarRewardChoiceOption,
+  UserSubscription,
+  MidtransTokenResponse,
+  MidtransVerifyResponse,
+  MayarCheckoutResponse,
+} from './subscriptions-types';
+import { DEFAULT_MIDTRANS_CLIENT_KEY } from './midtrans';
 
-export interface SubscriptionCredit {
-  id: string;
-  planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise' | string;
-  planName: string;
-  durationDays: number;
-  remainingDays: number;
-  source: string;
-  sourceCode?: string | null;
-  status: 'available' | 'consumed' | 'expired';
-  redeemedAt?: string | null;
-  createdAt: string;
-}
-
-export interface NectarRewardChoiceOption {
-  id: 'extra_dew_80' | 'extra_dew_150' | 'extra_boost_1' | 'gold_bee_frame' | string;
-  title: string;
-  description: string;
-  badge: string;
-}
-
-export interface RewardChoiceState {
-  eligible: boolean;
-  claimedChoiceId: string | null;
-  claimedAt: string | null;
-  periodKey: string;
-  choices: NectarRewardChoiceOption[];
-}
-
-export interface UserSubscription {
-  planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
-  planName: string;
-  status: 'active' | 'canceled' | 'past_due' | 'none';
-  renewsAt?: string;
-  billingCycle?: 'month' | 'year';
-  cancelAtPeriodEnd?: boolean;
-  canceledAt?: string | null;
-  boostSlots: number;
-  perks: string[];
-  credits?: SubscriptionCredit[];
-  rewardChoice?: RewardChoiceState;
-}
-
-export interface MidtransTokenResponse {
-  snapToken: string;
-  redirectUrl?: string;
-  orderId: string;
-  clientKey: string;
-}
-
-export interface MidtransVerifyResponse {
-  success: boolean;
-  status: string;
-  plan?: string;
-  code?: string;
-  gift?: any;
-  boostSlots?: number;
-  dewGranted?: number;
-  newBalance?: {
-    dew: number;
-    orbs?: number;
-    currencyCode?: string;
-  };
-  message?: string;
-}
-
-export interface MayarCheckoutResponse {
-  configured: boolean;
-  paymentId?: string;
-  paymentUrl: string;
-  orderId: string;
-  error?: string;
-}
-
-export const DEFAULT_MIDTRANS_CLIENT_KEY =
-  (import.meta.env.VITE_MIDTRANS_CLIENT_KEY as string) ||
-  ((import.meta.env as any).AP_MIDTRANS_CLIENT_KEY as string) ||
-  'Mid-client-yRBpRaqmL0lFDRLN';
-
-export const loadMidtransSnap = (clientKey?: string, isProduction?: boolean): Promise<void> => {
-  return new Promise((resolve) => {
-    if ((window as any).snap) {
-      resolve();
-      return;
-    }
-    const resolvedKey = clientKey || DEFAULT_MIDTRANS_CLIENT_KEY;
-    const isProd =
-      isProduction ??
-      (import.meta.env.VITE_MIDTRANS_IS_PRODUCTION === 'true' ||
-        (import.meta.env as any).AP_MIDTRANS_IS_PRODUCTION === 'true');
-    const src = isProd
-      ? 'https://app.midtrans.com/snap/snap.js'
-      : 'https://app.sandbox.midtrans.com/snap/snap.js';
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) {
-      existing.addEventListener('load', () => resolve());
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = src;
-    script.setAttribute('data-client-key', resolvedKey);
-    script.onload = () => resolve();
-    script.onerror = () => resolve();
-    document.head.appendChild(script);
-  });
-};
+export type {
+  SubscriptionCredit,
+  NectarRewardChoiceOption,
+  RewardChoiceState,
+  UserSubscription,
+  MidtransTokenResponse,
+  MidtransVerifyResponse,
+  MayarCheckoutResponse,
+} from './subscriptions-types';
+export { DEFAULT_MIDTRANS_CLIENT_KEY, loadMidtransSnap } from './midtrans';
 
 export const subscriptionsApi = {
   createMayarCheckout: async (payload: {

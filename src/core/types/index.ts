@@ -98,273 +98,43 @@ export function resolveChannelType(channel?: Partial<ColonyChannel> | null): Col
   }
   return 'text';
 }
-
-export type DiscordPollAnswer = {
-  id: number | string;
-  text: string;
-  emoji?: string;
-  votes?: string[]; // userIds who voted for this option
-};
-
-export type DiscordPollData = {
-  question: string;
-  answers: DiscordPollAnswer[];
-  allowMultiselect?: boolean;
-  durationHours?: number;
-  expiresAt?: string; // ISO string
-  closed?: boolean;
-};
-
-export type ColonyAttachment = {
-  type: 'image' | 'video' | 'audio' | 'voice-note' | 'file' | 'template' | 'sticker' | 'gif' | 'gift' | 'activity' | 'poll' | 'system_event';
-  url: string;
-  name: string;
-  size?: string;
-  duration?: number;
-  s3Key?: string;
-  uploadedAt?: string;
-  retentionPaused?: boolean;
-  expiresAt?: string | null;
-  expired?: boolean;
-  expiredAt?: string;
-  systemData?: {
-    kind: 'welcome' | 'boost' | 'tips';
-    colonyId?: string;
-    colonyName?: string;
-    replyWelcomeSticker?: boolean;
-    targetUserId?: string;
-    targetUserName?: string;
-    targetUserAvatar?: string | null;
-    boostsCount?: number;
-    boostTier?: number;
-    tips?: Array<{ id: string; label: string }>;
-  };
-  templateData?: {
-    name: string;
-    description: string;
-    pieceCount: number;
-    price?: string;
-    flowJson?: string;
-  };
-  giftData?: {
-    tier: 'nectar' | 'pollen' | 'royal' | 'nitro' | 'nitro_basic';
-    price: string;
-    claimed?: boolean;
-    code?: string;
-  };
-  activityData?: {
-    appId: string;
-    name: string;
-    developer?: string;
-    description?: string;
-    icon?: string;
-    iconBg?: string;
-    bannerGradient?: string;
-    startedBy?: string;
-    startedById?: string;
-    startedByAvatar?: string | null;
-    channelId?: string;
-    channelName?: string;
-  };
-  pollData?: DiscordPollData;
-};
-
-export type ColonyMessageReply = {
-  id: string;
-  senderId: string;
-  senderName: string;
-  senderUsername?: string | null;
-  content: string;
-  senderAvatar?: string | null;
-};
-
-export type ColonyMessage = {
-  replyTo?: ColonyMessageReply | null;
-  id: string;
-  channelId: string;
-  senderId: string;
-  senderName: string;
-  senderEmail: string;
-  senderAvatar?: string | null;
-  senderRole: ColonyRole;
-  content: string;
-  createdAt: string;
-  editedAt?: string | null;
-  attachments?: ColonyAttachment[];
-  poll?: DiscordPollData;
-  reactions?: Record<string, string[]>; // emoji: [userId, ...]
-  superReactions?: Record<string, string[]>; // super emoji: [userId, ...]
-  isPinned?: boolean;
-  pinnedAt?: string | null;
-  pinnedBy?: string | null;
-  threadId?: string | null;
-  crosspostSource?: {
-    sourceChannelId: string;
-    sourceChannelName: string;
-    sourceColonyId: string;
-    sourceColonyName: string;
-    originalMessageId?: string;
-    originalSenderName?: string;
-  } | null;
-};
-
-export type ColonyChannelNotificationLevel = 'default' | 'all' | 'mentions' | 'nothing';
-
-export type ColonyChannelNotification = {
-  id?: string;
-  channelId: string;
-  userId: string;
-  level: ColonyChannelNotificationLevel;
-  isMuted: boolean;
-  mutedUntil?: string | null;
-};
-
-export type ColonyThread = {
-  id: string;
-  channelId: string;
-  name: string;
-  creatorId: string;
-  creatorName: string;
-  creatorAvatar?: string | null;
-  messageCount: number;
-  lastMessageAt: string;
-  createdAt?: string;
-  created?: string;
-  updated?: string;
-  updatedAt?: string;
-};
-
-export type ColonyMember = {
-  id: string;
-  name: string;
-  email: string;
-  username?: string | null;
-  avatar?: string | null;
-  role: ColonyRole;
-  roleLabel?: string;
-  platformRole?: string;
-  projectRole?: string | null;
-  isBooster?: boolean;
-  subscriptionPlan?: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
-  status: 'online' | 'idle' | 'offline';
-  customStatus?: string;
-  bio?: string;
-  activity?: string;
-  joinedAt?: string;
-  accountCreatedAt?: string;
-  joinMethod?: string;
-  nickname?: string;
-};
-
-export type ColonyAuditEntry = {
-  id: string;
-  colonyId: string;
-  hubId?: string;
-  action: string;
-  actorId?: string | null;
-  actorName: string;
-  actorAvatar?: string | null;
-  targetId?: string | null;
-  targetName?: string;
-  details?: Record<string, any> | string;
-  createdAt: string;
-};
-
-export type ColonyInvite = {
-  id: string;
-  colonyId: string;
-  hubId?: string;
-  code: string;
-  inviterId?: string | null;
-  inviterName?: string;
-  channelId?: string | null;
-  uses: number;
-  maxUses?: number;
-  expiresAt?: string | null;
-  createdAt: string;
-};
-
-export type ColonyInvitePreview = {
-  valid: boolean;
-  code: string;
-  kind?: 'primary' | 'custom' | 'vanity';
-  colony?: Colony;
-  inviterName?: string;
-  uses?: number;
-  maxUses?: number;
-  expiresAt?: string | null;
-  isPaused?: boolean;
-  alreadyMember?: boolean;
-  isBanned?: boolean;
-  errorCode?: string | null;
-  message?: string | null;
-};
-
-export type ColonyBan = {
-  id: string;
-  colonyId: string;
-  userId: string;
-  userName: string;
-  userEmail?: string;
-  reason: string;
-  bannedByName?: string;
-  deleteMessageDays?: number;
-  deletedMessagesCount?: number;
-  createdAt: string;
-};
-
-export type ColonyTimeout = {
-  hubId: string;
-  userId: string;
-  until: string;
-  reason?: string;
-  moderatorId?: string;
-  moderatorName?: string;
-  updatedAt?: string;
-};
-
-export type ColonyModReport = {
-  id: string;
-  messageId: string;
-  channelId: string;
-  hubId: string;
-  reporterId: string;
-  reporterName?: string;
-  senderId?: string;
-  senderName?: string;
-  reason: string;
-  contentSnapshot?: string;
-  status: 'open' | 'resolved' | 'dismissed';
-  resolvedBy?: string;
-  resolvedByName?: string;
-  resolvedAt?: string;
-  deletedMessage?: boolean;
-  createdAt: string;
-};
-
-export type ColonyCustomRole = {
-  id: string;
-  colonyId: string;
-  name: string;
-  color: string;
-  permissions: string[];
-  memberCount?: number;
-  position?: number;
-  icon?: string | null;
-  style?: string;
-  hoist?: boolean;
-  mentionable?: boolean;
-  requirements?: Array<{ id: string; platform: string; condition: string }>;
-};
-
-export type ColonyStats = {
-  totalMessages: number;
-  totalChannels: number;
-  totalMembers: number;
-  totalBots: number;
-  botMessages: number;
-  channelActivity: Array<{ channelId: string; channelName: string; messageCount: number }>;
-};
+
+export type {
+  DiscordPollAnswer,
+  DiscordPollData,
+  ColonyAttachment,
+  ColonyMessageReply,
+  ColonyMessage,
+  ColonyChannelNotificationLevel,
+  ColonyChannelNotification,
+  ColonyThread,
+} from './messages';
+export type {
+  ColonyMember,
+  ColonyAuditEntry,
+  ColonyInvite,
+  ColonyInvitePreview,
+  ColonyBan,
+  ColonyTimeout,
+  ColonyModReport,
+  ColonyCustomRole,
+  ColonyStats,
+} from './members';
+import type {
+  ColonyAttachment,
+  ColonyChannelNotification,
+  ColonyChannelNotificationLevel,
+  ColonyMessage,
+  ColonyThread,
+} from './messages';
+import type {
+  ColonyAuditEntry,
+  ColonyBan,
+  ColonyCustomRole,
+  ColonyInvite,
+  ColonyMember,
+  ColonyStats,
+} from './members';
 
 import type {
   Colony,
