@@ -134,6 +134,30 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
 
   defp to_count(_), do: 0
 
+  def list_offline_users(_prefix \\ "", limit \\ 200) do
+    Kv.entries()
+    |> Enum.filter(fn {key, _} -> String.starts_with?(key, "user_profile_kv_") end)
+    |> Enum.take(limit)
+    |> Enum.map(fn {key, profile} ->
+      uid = String.replace_prefix(key, "user_profile_kv_", "")
+      profile = if is_map(profile), do: profile, else: %{}
+
+      %{
+        "id" => uid,
+        "name" => profile["displayName"] || profile["name"] || uid,
+        "email" => profile["email"] || "",
+        "avatar" => profile["avatarUrl"] || nil,
+        "role" => "member",
+        "roleLabel" => "Anggota Platform",
+        "platformRole" => nil,
+        "projectRole" => nil,
+        "isBooster" => false,
+        "subscriptionPlan" => "free",
+        "status" => "offline"
+      }
+    end)
+  end
+
   defp merge_map(key, value) do
     if is_map(value) do
       State.update(key, fn existing ->
