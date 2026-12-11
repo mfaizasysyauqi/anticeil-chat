@@ -15,6 +15,7 @@ export interface RailFriendItem {
   name?: string;
   username?: string | null;
   imageUrl?: string | null;
+  avatar?: string | null;
   status?: string;
   unreadCount?: number;
 }
