@@ -10,8 +10,12 @@ defmodule AnticeilChatApi.Features.Community.Automod.State do
   def get_rate(key), do: GenServer.call(__MODULE__, {:get_rate, key})
   def put_rate(key, value), do: GenServer.call(__MODULE__, {:put_rate, key, value})
 
+  def check_message_rate(key, now) do
+    GenServer.call(__MODULE__, {:message_rate, key, now})
+  end
+
   @impl true
-  def init(_opts), do: {:ok, %{repeated: %{}, rate: %{}}}
+  def init(_opts), do: {:ok, %{repeated: %{}, rate: %{}, message_rate: %{}}}
 
   @impl true
   def handle_call({:get_repeated, key}, _from, state) do
@@ -28,5 +32,15 @@ defmodule AnticeilChatApi.Features.Community.Automod.State do
 
   def handle_call({:put_rate, key, value}, _from, state) do
     {:reply, :ok, %{state | rate: Map.put(state.rate, key, value)}}
+  end
+
+  def handle_call({:message_rate, key, now}, _from, state) do
+    times = Map.get(state.message_rate, key, []) |> Enum.filter(&(now - &1 < 5000))
+
+    if length(times) >= 5 do
+      {:reply, :limited, %{state | message_rate: Map.put(state.message_rate, key, times)}}
+    else
+      {:reply, :ok, %{state | message_rate: Map.put(state.message_rate, key, [now | times])}}
+    end
   end
 end

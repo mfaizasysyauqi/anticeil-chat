@@ -17,6 +17,15 @@ defmodule AnticeilChatApi.Features.Users.Permissions.FriendsKv do
     end
   end
 
+  def kv_get_message_requests do
+    case Kv.get("community_message_requests_v1", []) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  def kv_save_message_requests(items), do: Kv.set("community_message_requests_v1", items)
+
   def kv_mark_dm_accepted(channel_id) do
     map =
       case Kv.get(@kv_dm_accepted_key, %{}) do
