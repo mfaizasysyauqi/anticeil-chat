@@ -187,6 +187,26 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
 
   defp to_count(_), do: 0
 
+  def build_offline_colony_members(hub_id) do
+    kv_members = Kv.get("colony_members_kv", %{})
+    members = if is_map(kv_members), do: kv_members[hub_id] || %{}, else: %{}
+
+    Enum.map(members, fn {uid, role} ->
+      profile = Kv.get("user_profile_kv_#{uid}", %{})
+      profile = if is_map(profile), do: profile, else: %{}
+
+      %{
+        "id" => uid,
+        "name" => profile["displayName"] || profile["name"] || uid,
+        "role" => role,
+        "roleLabel" => nil,
+        "avatar" => profile["avatarUrl"],
+        "email" => profile["email"] || "",
+        "status" => "offline"
+      }
+    end)
+  end
+
   def list_offline_users(_prefix \\ "", limit \\ 200) do
     Kv.entries()
     |> Enum.filter(fn {key, _} -> String.starts_with?(key, "user_profile_kv_") end)

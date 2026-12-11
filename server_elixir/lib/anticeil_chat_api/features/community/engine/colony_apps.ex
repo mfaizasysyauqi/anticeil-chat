@@ -303,6 +303,157 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
     AnticeilChatApi.Core.Kv.set(key, next)
   end
 
+  def update_app_permissions(caller_id, hub_id, app_id, body) do
+    Bootstrap.ensure_tables()
+
+    case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "manage_colony") do
+      {:error, error} ->
+        {:error, error.status, %{error: error.error, message: error.message}}
+
+      {:ok, _} ->
+        permissions = body["permissions"]
+        allowed_channels = body["allowedChannels"]
+        enabled = body["enabled"]
+        settings = body["settings"]
+
+        Db.query(
+          """
+          UPDATE anticeil_colony_apps
+          SET permissions = CASE WHEN $1::text IS NOT NULL THEN $1 ELSE permissions END,
+              allowed_channels = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE allowed_channels END,
+              enabled = COALESCE($3, enabled),
+              settings = CASE WHEN $4::text IS NOT NULL THEN $4 ELSE settings END,
+              updated_at = NOW()
+          WHERE hub_id = $5 AND app_id = $6
+          """,
+          [
+            if(permissions, do: Jason.encode!(permissions), else: nil),
+            if(allowed_channels, do: Jason.encode!(allowed_channels), else: nil),
+            if(is_boolean(enabled), do: enabled, else: nil),
+            if(settings, do: Jason.encode!(settings), else: nil),
+            hub_id,
+            app_id
+          ]
+        )
+
+        sync_installed_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings)
+        sync_kv(hub_id, app_id, permissions, allowed_channels, enabled, settings)
+
+        AnticeilChatApi.Features.Community.Audit.action(
+          caller_id,
+          hub_id,
+          "APP_PERMISSIONS_UPDATED",
+          app_id,
+          %{
+            "_targetId" => app_id,
+            "permissions" => permissions,
+            "allowedChannels" => allowed_channels,
+            "enabled" => enabled
+          }
+        )
+
+        Realtime.emit_global("COLONY_APP_UPDATED", %{
+          "hubId" => hub_id,
+          "appId" => app_id,
+          "permissions" => permissions,
+          "allowedChannels" => allowed_channels,
+          "enabled" => enabled
+        })
+
+        Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
+
+        {:ok,
+         %{
+           success: true,
+           appId: app_id,
+           permissions: permissions,
+           allowedChannels: allowed_channels,
+           enabled: enabled
+         }}
+    end
+  end
+
+  defp sync_installed_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings) do
+    case Db.query("SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [
+           hub_id
+         ]) do
+      {:ok, [row | _]} ->
+        case parse_json(row["installed_apps"], []) do
+          list when is_list(list) ->
+            updated =
+              Enum.map(list, fn app ->
+                if is_map(app) and app["id"] == app_id do
+                  app
+                  |> then(
+                    &if(permissions != nil, do: Map.put(&1, "permissions", permissions), else: &1)
+                  )
+                  |> then(
+                    &if(allowed_channels != nil,
+                      do: Map.put(&1, "allowedChannels", allowed_channels),
+                      else: &1
+                    )
+                  )
+                  |> then(&if(enabled != nil, do: Map.put(&1, "enabled", enabled), else: &1))
+                  |> then(&if(settings != nil, do: Map.put(&1, "settings", settings), else: &1))
+                else
+                  app
+                end
+              end)
+
+            Db.query(
+              "UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2",
+              [
+                Jason.encode!(updated),
+                hub_id
+              ]
+            )
+
+            State.update(:memory_hubs, fn hubs ->
+              Enum.map(hubs || [], fn hub ->
+                if is_map(hub) and hub["id"] == hub_id,
+                  do: Map.put(hub, "installedApps", updated),
+                  else: hub
+              end)
+            end)
+
+          _ ->
+            :ok
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  defp sync_kv(hub_id, app_id, permissions, allowed_channels, enabled, settings) do
+    key = "colony_apps_#{hub_id}"
+    existing = AnticeilChatApi.Core.Kv.get(key, [])
+
+    if is_list(existing) do
+      AnticeilChatApi.Core.Kv.set(
+        key,
+        Enum.map(existing, fn app ->
+          if is_map(app) and app["id"] == app_id do
+            app
+            |> then(
+              &if(permissions != nil, do: Map.put(&1, "permissions", permissions), else: &1)
+            )
+            |> then(
+              &if(allowed_channels != nil,
+                do: Map.put(&1, "allowedChannels", allowed_channels),
+                else: &1
+              )
+            )
+            |> then(&if(enabled != nil, do: Map.put(&1, "enabled", enabled), else: &1))
+            |> then(&if(settings != nil, do: Map.put(&1, "settings", settings), else: &1))
+          else
+            app
+          end
+        end)
+      )
+    end
+  end
+
   defp caller_name(caller_id) do
     case AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id) do
       %{"name" => name} when name not in [nil, ""] -> name

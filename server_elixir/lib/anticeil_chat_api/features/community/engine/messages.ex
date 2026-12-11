@@ -37,12 +37,22 @@ defmodule AnticeilChatApi.Features.Community.Engine.Messages do
                      "SELECT access_settings FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
                      [hub_id]
                    ) do
-                {:ok, [row | _]} -> parse_json(row["access_settings"], %{})
-                _ -> %{}
+                {:ok, [row | _]} ->
+                  case parse_json(row["access_settings"], %{}) do
+                    %{} = map -> map
+                    _ -> %{}
+                  end
+
+                _ ->
+                  %{}
               end
 
             if access_settings["ageRestricted"] == true do
-              permissions = Settings.get_user_privacy_and_activity_settings(caller_id).permissions
+              permissions =
+                case Settings.get_user_privacy_and_activity_settings(caller_id).permissions do
+                  %{} = perms -> perms
+                  _ -> %{}
+                end
 
               if permissions.allowAgeRestrictedIos != true do
                 {:error, 403,
