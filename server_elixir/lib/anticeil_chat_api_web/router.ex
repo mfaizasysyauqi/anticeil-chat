@@ -210,6 +210,40 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/interview/entries", VoiceController, :interview_clear_entries)
   end
 
+  scope "/v1/billing", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/subscriptions", BillingController, :get_subscription)
+    post("/subscriptions", BillingController, :create_subscription)
+    post("/subscriptions/cancel", BillingController, :cancel_subscription)
+    post("/subscriptions/resume", BillingController, :resume_subscription)
+    post("/subscriptions/reward-choice", BillingController, :reward_choice)
+    get("/credits", BillingController, :credits)
+    post("/credits/:id/apply", BillingController, :apply_credit)
+    get("/payment-methods", BillingController, :payment_methods)
+    post("/payment-methods", BillingController, :create_payment_method)
+    patch("/payment-methods/:id", BillingController, :update_payment_method)
+    delete("/payment-methods/:id", BillingController, :delete_payment_method)
+    get("/transactions", BillingController, :transactions)
+  end
+
+  scope "/api/v1/billing", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/subscriptions", BillingController, :get_subscription)
+    post("/subscriptions", BillingController, :create_subscription)
+    post("/subscriptions/cancel", BillingController, :cancel_subscription)
+    post("/subscriptions/resume", BillingController, :resume_subscription)
+    post("/subscriptions/reward-choice", BillingController, :reward_choice)
+    get("/credits", BillingController, :credits)
+    post("/credits/:id/apply", BillingController, :apply_credit)
+    get("/payment-methods", BillingController, :payment_methods)
+    post("/payment-methods", BillingController, :create_payment_method)
+    patch("/payment-methods/:id", BillingController, :update_payment_method)
+    delete("/payment-methods/:id", BillingController, :delete_payment_method)
+    get("/transactions", BillingController, :transactions)
+  end
+
   scope "/v1/authn", AnticeilChatApiWeb do
     pipe_through(:api)
 

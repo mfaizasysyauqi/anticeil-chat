@@ -8,7 +8,9 @@ defmodule AnticeilChatApi.Features.Overlay.Repository do
     if :persistent_term.get(@schema_key, false) do
       :ok
     else
-      if System.monotonic_time(:millisecond) < :persistent_term.get(@retry_key, 0) do
+      retry_after = :persistent_term.get(@retry_key, nil)
+
+      if is_integer(retry_after) and System.monotonic_time(:millisecond) < retry_after do
         :ok
       else
         case Db.exec_script("""

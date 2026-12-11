@@ -21,7 +21,8 @@ Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
 | community (rute lengkap + engine) | ⏳ belum | |
 | billing (plans) | 🚧 sebagian | `Features.Billing.Plans` |
 | billing (tables + dew balance) | 🚧 sebagian | `Features.Billing.{Tables,Dew}` |
-| billing (order/checkout/mayar/midtrans) | ⏳ belum | |
+| billing (subscriptions, credits, payment methods, transactions list) | 🚧 sebagian | `Features.Billing.{State,Gateway,Mayar}`, `BillingController` |
+| billing (checkout, order fulfillment, Mayar/Midtrans webhooks, gifts) | ⏳ belum | |
 | badges | ⏳ belum | |
 | badges | ✅ selesai | `Features.Badges.*`, `BadgesController` |
 | users (privacy/permissions settings) | 🚧 sebagian | `Features.Users.Permissions.*` |

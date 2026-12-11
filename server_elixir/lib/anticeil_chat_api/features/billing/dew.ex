@@ -1,5 +1,6 @@
 defmodule AnticeilChatApi.Features.Billing.Dew do
   alias AnticeilChatApi.Core.{Kv, Time}
+  alias AnticeilChatApi.Features.Billing.Plans
 
   def get_current_dew_season(now_ms \\ System.system_time(:millisecond)) do
     wib = DateTime.from_unix!(now_ms + 7 * 3_600_000, :millisecond)
@@ -27,6 +28,143 @@ defmodule AnticeilChatApi.Features.Billing.Dew do
     :global.trans({{:dew_balance, user_id}, self()}, fn ->
       read_or_migrate_dew_balance(user_id)
     end)
+  end
+
+  def credit_paid_dew(user_id, amount) do
+    safe_add = max(0, to_amount(amount))
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      season = get_current_dew_season()
+      current = read_or_migrate_dew_balance(user_id)
+
+      if safe_add <= 0 do
+        current
+      else
+        persist_dew_balance(
+          user_id,
+          current.paidDew + safe_add,
+          current.seasonalDew,
+          season,
+          current.currencyCode,
+          true
+        )
+      end
+    end)
+  end
+
+  def credit_seasonal_dew(user_id, amount) do
+    safe_add = max(0, to_amount(amount))
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      season = get_current_dew_season()
+      current = read_or_migrate_dew_balance(user_id)
+
+      if safe_add <= 0 do
+        current
+      else
+        persist_dew_balance(
+          user_id,
+          current.paidDew,
+          current.seasonalDew + safe_add,
+          season,
+          current.currencyCode,
+          false
+        )
+      end
+    end)
+  end
+
+  def spend_shop_dew(user_id, cost) do
+    safe_cost = round_dew(cost)
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      season = get_current_dew_season()
+      current = read_or_migrate_dew_balance(user_id)
+
+      if safe_cost <= 0 or current.dew < safe_cost do
+        %{ok: false, balance: current, seasonalUsed: 0, paidUsed: 0}
+      else
+        seasonal_used = round_dew(min(current.seasonalDew, safe_cost))
+        paid_used = round_dew(safe_cost - seasonal_used)
+
+        next_balance =
+          persist_dew_balance(
+            user_id,
+            current.paidDew - paid_used,
+            current.seasonalDew - seasonal_used,
+            season,
+            current.currencyCode,
+            paid_used > 0
+          )
+
+        %{ok: true, balance: next_balance, seasonalUsed: seasonal_used, paidUsed: paid_used}
+      end
+    end)
+  end
+
+  def spend_paid_dew(user_id, cost) do
+    safe_cost = round_dew(cost)
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      season = get_current_dew_season()
+      current = read_or_migrate_dew_balance(user_id)
+
+      if safe_cost <= 0 or current.paidDew < safe_cost do
+        %{
+          ok: false,
+          balance: current,
+          seasonalDewOnly: current.seasonalDew > 0 and current.paidDew < safe_cost
+        }
+      else
+        next_balance =
+          persist_dew_balance(
+            user_id,
+            current.paidDew - safe_cost,
+            current.seasonalDew,
+            season,
+            current.currencyCode,
+            true
+          )
+
+        %{ok: true, balance: next_balance, seasonalDewOnly: false}
+      end
+    end)
+  end
+
+  def credit_subscription_dew_bonus(target_user_id, plan_id, order_id) do
+    bonus = Map.get(Plans.plan_dew_rewards(), plan_id, 0)
+
+    if bonus <= 0 or target_user_id in [nil, "", "me", "default-user"] do
+      %{dewGranted: 0}
+    else
+      idempotency_key = "mayar_dew_credited_#{order_id}"
+
+      case Kv.get(idempotency_key, nil) do
+        %{} = already ->
+          %{
+            dewGranted: already["dewGranted"] || 0,
+            newBalance: load_user_dew_balance(target_user_id)
+          }
+
+        _ ->
+          new_balance = credit_paid_dew(target_user_id, bonus)
+
+          Kv.set(idempotency_key, %{
+            "dewGranted" => bonus,
+            "planId" => plan_id,
+            "creditedAt" => Time.now_iso()
+          })
+
+          %{dewGranted: bonus, newBalance: new_balance}
+      end
+    end
+  end
+
+  defp to_amount(value) do
+    case to_number(value) do
+      :invalid -> 0
+      number -> number
+    end
   end
 
   defp read_or_migrate_dew_balance(user_id) do
