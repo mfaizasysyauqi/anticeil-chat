@@ -3,7 +3,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.DiscoverTemplates
+  alias AnticeilChatApi.Features.Community.Engine.{DiscoverTemplates, HubCreate}
 
   setup do
     for table <- [
@@ -110,6 +110,55 @@ defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
       "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_channels, anticeil_community_roles, anticeil_colony_templates, anticeil_community_audit_log CASCADE"
     )
 
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings JSONB|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128)|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_direct_message BOOLEAN DEFAULT FALSE|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128)|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS role_label VARCHAR|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS platform_id VARCHAR(128)|
+    )
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_messages (
+      id VARCHAR(128) PRIMARY KEY,
+      channel_id VARCHAR(128),
+      sender_id VARCHAR(128),
+      sender_name VARCHAR,
+      sender_email VARCHAR,
+      sender_avatar TEXT,
+      sender_role VARCHAR,
+      content TEXT,
+      attachments JSONB,
+      reactions JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      reply_to TEXT
+    )
+    """)
+
+    Repo.query!("TRUNCATE anticeil_community_messages CASCADE")
+
+    AnticeilChatApi.Features.Community.Engine.State.put(:db_ready, true)
+
     :ok
   end
 
@@ -209,5 +258,89 @@ defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
 
     assert {:ok, %{success: true}} = DiscoverTemplates.delete_template(owner["id"], "hub_tpl")
     assert DiscoverTemplates.get_template(result.code) == nil
+  end
+
+  test "creating a hub provisions channels, member, engagement and system tips" do
+    user = sign_up("hub-create@example.com")
+
+    assert {:ok, 201, hub} =
+             HubCreate.create_hub(user["id"], %{"name" => "Hub Baru", "isPublic" => true})
+
+    assert String.starts_with?(hub["id"], "hub_")
+    assert String.length(hub["inviteCode"]) == 8
+    assert hub["initials"] == "HU"
+    assert hub["defaultChannel"]["name"] == "general"
+    assert hub["engagementSettings"]["systemChannelId"] == hub["defaultChannel"]["id"]
+
+    [[hub_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_hubs WHERE id = $1", [hub["id"]]).rows
+
+    assert hub_count == 1
+
+    [[channel_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_channels WHERE hub_id = $1", [
+        hub["id"]
+      ]).rows
+
+    assert channel_count == 2
+
+    [[member_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1", [hub["id"]]).rows
+
+    assert member_count == 1
+
+    hub_kv = AnticeilChatApi.Core.Kv.get("colony_hubs_kv", [])
+    assert Enum.any?(hub_kv, &(&1["id"] == hub["id"]))
+
+    messages = AnticeilChatApi.Core.Kv.get("colony_messages_kv", %{})
+    assert length(messages[hub["defaultChannel"]["id"]]) == 1
+    assert hd(messages[hub["defaultChannel"]["id"]])["senderRole"] == "system"
+
+    assert {:error, 400, _} = HubCreate.create_hub(user["id"], %{})
+  end
+
+  test "using a template creates a new hub with blueprint channels" do
+    owner = sign_up("template-user-owner@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      ["hub_template_src", owner["id"], "Template Source"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, category) VALUES ($1, $2, $3, $4)|,
+      ["ch_tpl_src", "hub_template_src", "pengumuman", "INFORMATION"]
+    )
+
+    {:ok, template} =
+      DiscoverTemplates.create_or_sync_template(owner["id"], "hub_template_src", %{
+        "name" => "Blueprint"
+      })
+
+    consumer = sign_up("template-consumer@example.com")
+
+    assert {:ok, 201, new_hub} =
+             HubCreate.use_template(consumer["id"], template.code, %{"name" => "Hasil Template"})
+
+    assert new_hub["name"] == "Hasil Template"
+    assert new_hub["role"] == "owner"
+    assert length(new_hub["channels"]) == 1
+    assert hd(new_hub["channels"])["name"] == "pengumuman"
+
+    [[member_count]] =
+      Repo.query!(
+        "SELECT COUNT(*) FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+        [
+          new_hub["id"],
+          consumer["id"]
+        ]
+      ).rows
+
+    assert member_count == 1
+
+    refreshed = DiscoverTemplates.get_template(template.code)
+    assert refreshed["usageCount"] == 1
+
+    assert {:error, 404, _} = HubCreate.use_template(consumer["id"], "template-tidak-ada", %{})
   end
 end
