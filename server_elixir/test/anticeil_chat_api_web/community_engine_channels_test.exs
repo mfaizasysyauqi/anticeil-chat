@@ -12,6 +12,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
     CREATE TABLE anticeil_community_hubs (
       id VARCHAR(128) PRIMARY KEY,
       name VARCHAR,
+      owner_id VARCHAR(128),
       description TEXT,
       icon_type VARCHAR DEFAULT 'code',
       initials VARCHAR DEFAULT 'SV',
@@ -51,6 +52,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
       type VARCHAR DEFAULT 'text',
       is_private BOOLEAN DEFAULT FALSE,
       is_direct_message BOOLEAN DEFAULT FALSE,
+      category_id VARCHAR(128),
+      category_name VARCHAR(128),
+      slowmode INT DEFAULT 0,
+      content_visibility VARCHAR DEFAULT 'default',
+      is_announcement BOOLEAN DEFAULT FALSE,
+      default_auto_archive_duration INT DEFAULT 1440,
+      user_limit INT DEFAULT 0,
+      bitrate INT DEFAULT 64000,
       permission_overwrites TEXT DEFAULT '[]',
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
@@ -191,6 +200,80 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
 
     assert "voice" in hub_a_types
     assert "forum" in hub_a_types
+  end
+
+  test "get channels seeds defaults, dedupes and clamps limits" do
+    State.put(:db_ready, true)
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name) VALUES ($1, $2)|,
+      ["hub_seed", "Seed Hub"]
+    )
+
+    channels = Channels.get_channels("hub_seed")
+    assert Enum.any?(channels, &(&1["type"] == "text" and &1["name"] == "general"))
+    assert Enum.any?(channels, &(&1["type"] == "voice"))
+
+    [[count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_channels WHERE hub_id = $1", [
+        "hub_seed"
+      ]).rows
+
+    assert count == 2
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, type) VALUES ($1, $2, $3, $4)|,
+      ["dup_general", "hub_seed", "general", "text"]
+    )
+
+    deduped = Channels.get_channels("hub_seed")
+    assert Enum.count(deduped, &(&1["name"] == "general")) == 1
+
+    assert Channels.clamp_channel_user_limit("voice", 50) == 25
+    assert Channels.clamp_channel_user_limit("stage", 200) == 100
+    assert Channels.clamp_channel_user_limit("text", 50) == 50
+    assert Channels.clamp_channel_user_limit("voice", 0) == 0
+    assert Channels.clamp_channel_user_limit("voice", nil) == nil
+  end
+
+  test "create channel requires manage_colony and persists to DB and KV" do
+    State.put(:db_ready, true)
+    owner = sign_up("channel-owner@example.com")
+    outsider = sign_up("channel-outsider@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ["hub_create", "Create Hub", owner["id"]]
+    )
+
+    assert {:error, 403, _} =
+             Channels.create_channel(outsider["id"], %{"name" => "nope", "hubId" => "hub_create"})
+
+    assert {:error, 400, %{message: "Channel name is required"}} =
+             Channels.create_channel(owner["id"], %{"hubId" => "hub_create"})
+
+    assert {:ok, channel} =
+             Channels.create_channel(owner["id"], %{
+               "name" => "My Channel!",
+               "hubId" => "hub_create",
+               "type" => "text",
+               "userLimit" => 50
+             })
+
+    assert channel["name"] == "my-channel"
+    assert channel["hubId"] == "hub_create"
+    assert channel["userLimit"] == 50
+    assert channel["isDirectMessage"] == false
+
+    [[count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_channels WHERE id = $1", [
+        channel["id"]
+      ]).rows
+
+    assert count == 1
+
+    kv_channels = AnticeilChatApi.Core.Kv.get("colony_channels_kv", [])
+    assert Enum.any?(kv_channels, &(&1["id"] == channel["id"]))
   end
 
   test "bootstrap marks the database ready" do
