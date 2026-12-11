@@ -48,7 +48,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
 
   def get_profile(user_id) do
     sql = """
-    SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", ui.username, p.avatar_url
+    SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", ui.username, p.avatar_url, p.widgets
     FROM "user" u
     LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
     LEFT JOIN anticeil_user_profiles p ON (p.user_id = u.id OR p.user_id = ui.id)
@@ -64,12 +64,55 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
           |> Enum.join(" ")
           |> String.trim()
 
+        avatar = row["avatar_url"] || row["imageUrl"] || nil
+
+        avatar =
+          if avatar &&
+               (String.contains?(avatar, "logo.png") or String.contains?(avatar, "logo.svg") or
+                  String.contains?(avatar, "brand-assets")),
+             do: nil,
+             else: avatar
+
+        widgets =
+          case row["widgets"] do
+            value when is_binary(value) ->
+              case Jason.decode(value) do
+                {:ok, decoded} when is_map(decoded) -> decoded
+                _ -> %{}
+              end
+
+            value when is_map(value) ->
+              value
+
+            _ ->
+              %{}
+          end
+
+        email = row["email"]
+
+        username =
+          row["username"] ||
+            (email &&
+               email
+               |> String.split("@")
+               |> List.first()
+               |> String.downcase()
+               |> String.replace(~r/[^a-z0-9_]/, ""))
+
         %{
           "id" => row["id"],
-          "name" => if(full_name == "", do: row["email"] || user_id, else: full_name),
-          "username" => row["username"],
-          "email" => row["email"],
-          "avatarUrl" => row["avatar_url"] || row["imageUrl"]
+          "name" =>
+            if(full_name == "",
+              do: (email && email |> String.split("@") |> List.first()) || user_id,
+              else: full_name
+            ),
+          "username" => username,
+          "email" => email,
+          "avatar" => avatar,
+          "avatarUrl" => avatar,
+          "displayNameStyle" => widgets["displayNameStyle"] || "default",
+          "avatarDecoration" => widgets["avatarDecoration"] || "none",
+          "nameplate" => widgets["nameplate"] || "none"
         }
 
       _ ->
@@ -80,7 +123,11 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
               "name" => user_id,
               "username" => nil,
               "email" => nil,
-              "avatarUrl" => nil
+              "avatar" => nil,
+              "avatarUrl" => nil,
+              "displayNameStyle" => "default",
+              "avatarDecoration" => "none",
+              "nameplate" => "none"
             }
 
           profile ->
@@ -89,7 +136,11 @@ defmodule AnticeilChatApi.Features.Community.Engine.Users do
               "name" => profile.name || user_id,
               "username" => nil,
               "email" => profile.email,
-              "avatarUrl" => nil
+              "avatar" => nil,
+              "avatarUrl" => nil,
+              "displayNameStyle" => "default",
+              "avatarDecoration" => "none",
+              "nameplate" => "none"
             }
         end
     end

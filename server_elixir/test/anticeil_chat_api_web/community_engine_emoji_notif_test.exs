@@ -88,6 +88,19 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
       "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_community_server_sounds, anticeil_channel_notifications CASCADE"
     )
 
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
+      id VARCHAR(128) PRIMARY KEY,
+      owner_id VARCHAR(128),
+      name VARCHAR,
+      engagement_settings JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!(~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS engagement_settings JSONB|)
+    Repo.query!(~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128)|)
+
     State.put(:db_ready, true)
     State.put(:memory_messages, %{})
     State.put(:memory_emojis, %{})
