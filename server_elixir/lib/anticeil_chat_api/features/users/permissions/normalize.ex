@@ -33,14 +33,14 @@ defmodule AnticeilChatApi.Features.Users.Permissions.Normalize do
         if(Types.get_field(p, :contentFilterTab) == "graphic", do: "graphic", else: "mature"),
       contentFilterSettings: %{
         mature: %{
-          friends: normalize_filter_level(mature_in[:friends], "show"),
-          others: normalize_filter_level(mature_in[:others], "block"),
-          server: normalize_filter_level(mature_in[:server], "show")
+          friends: normalize_filter_level(Types.get_field(mature_in, :friends), "show"),
+          others: normalize_filter_level(Types.get_field(mature_in, :others), "block"),
+          server: normalize_filter_level(Types.get_field(mature_in, :server), "show")
         },
         graphic: %{
-          friends: normalize_filter_level(graphic_in[:friends], "show"),
-          others: normalize_filter_level(graphic_in[:others], "block"),
-          server: normalize_filter_level(graphic_in[:server], "show")
+          friends: normalize_filter_level(Types.get_field(graphic_in, :friends), "show"),
+          others: normalize_filter_level(Types.get_field(graphic_in, :others), "block"),
+          server: normalize_filter_level(Types.get_field(graphic_in, :server), "show")
         }
       },
       allowAgeRestrictedCommands: !!Types.get_field(p, :allowAgeRestrictedCommands),
