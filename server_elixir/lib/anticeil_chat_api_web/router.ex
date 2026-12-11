@@ -1,0 +1,96 @@
+defmodule AnticeilChatApiWeb.Router do
+  use AnticeilChatApiWeb, :router
+
+  pipeline :api do
+    plug(:accepts, ["json"])
+  end
+
+  scope "/", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/api/v1/chat-api/health", HealthController, :show)
+    get("/v1/chat-api/health", HealthController, :show)
+  end
+
+  scope "/v1/users", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/me", UsersController, :me)
+    get("/", UsersController, :index)
+    get("/username-availability", UsersController, :username_availability)
+    patch("/me/username", UsersController, :update_username)
+    post("/me/username", UsersController, :update_username)
+    patch("/me/display-name", UsersController, :update_display_name)
+    post("/me/display-name", UsersController, :update_display_name)
+    post("/me/password", UsersController, :update_password)
+    patch("/me/email", UsersController, :update_email)
+    post("/me/email", UsersController, :update_email)
+    post("/me/disable", UsersController, :disable)
+    delete("/me", UsersController, :delete_me)
+  end
+
+  scope "/api/v1/users", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/me", UsersController, :me)
+    get("/", UsersController, :index)
+    get("/username-availability", UsersController, :username_availability)
+    patch("/me/username", UsersController, :update_username)
+    post("/me/username", UsersController, :update_username)
+    patch("/me/display-name", UsersController, :update_display_name)
+    post("/me/display-name", UsersController, :update_display_name)
+    post("/me/password", UsersController, :update_password)
+    patch("/me/email", UsersController, :update_email)
+    post("/me/email", UsersController, :update_email)
+    post("/me/disable", UsersController, :disable)
+    delete("/me", UsersController, :delete_me)
+  end
+
+  scope "/v1/authn", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/federated/login", AuthController, :federated_login)
+    post("/federated/claim", AuthController, :federated_claim)
+    post("/sign-in", AuthController, :sign_in)
+    post("/sign-up", AuthController, :sign_up)
+    post("/qr/ticket", AuthController, :qr_ticket)
+    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
+    post("/qr/authorize", AuthController, :qr_authorize)
+  end
+
+  scope "/api/v1/authn", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/federated/login", AuthController, :federated_login)
+    post("/federated/claim", AuthController, :federated_claim)
+    post("/sign-in", AuthController, :sign_in)
+    post("/sign-up", AuthController, :sign_up)
+    post("/qr/ticket", AuthController, :qr_ticket)
+    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
+    post("/qr/authorize", AuthController, :qr_authorize)
+  end
+
+  scope "/v1/authentication", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/federated/login", AuthController, :federated_login)
+    post("/federated/claim", AuthController, :federated_claim)
+    post("/sign-in", AuthController, :sign_in)
+    post("/sign-up", AuthController, :sign_up)
+    post("/qr/ticket", AuthController, :qr_ticket)
+    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
+    post("/qr/authorize", AuthController, :qr_authorize)
+  end
+
+  scope "/api/v1/authentication", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/federated/login", AuthController, :federated_login)
+    post("/federated/claim", AuthController, :federated_claim)
+    post("/sign-in", AuthController, :sign_in)
+    post("/sign-up", AuthController, :sign_up)
+    post("/qr/ticket", AuthController, :qr_ticket)
+    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
+    post("/qr/authorize", AuthController, :qr_authorize)
+  end
+end

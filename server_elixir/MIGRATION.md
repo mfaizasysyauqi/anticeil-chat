@@ -1,0 +1,54 @@
+# Migrasi backend anticeil-chat: Node.js → Elixir
+
+Backend Node.js asli tetap disimpan sebagai referensi di `server/` dan di branch
+`backup/nodejs-backend` (tag `nodejs-backend-final`) pada repo anticeil-chat.
+
+Project Elixir ada di `server_elixir/` (Phoenix + Ecto/Postgrex).
+
+## Status per fitur
+
+| Fitur Node (`server/src/features/...`) | Status Elixir | Modul / Controller |
+| --- | --- | --- |
+| core config/env | ✅ selesai | `AnticeilChatApi.Config.Env` |
+| core db pool/query | ✅ selesai | `AnticeilChatApi.Repo`, `Core.Db` |
+| core auth/JWT/principal | ✅ selesai | `Core.Jwt`, `Core.Principal`, `Plugs.Auth` |
+| core kv store | ✅ selesai | `Core.Kv` |
+| core SSRF guard | ✅ selesai | `Core.Net` |
+| auth | ✅ selesai | `Features.Auth.Service`, `AuthController` |
+| users (profile/identity/security) | ✅ selesai | `UsersController`, `Identity.*`, `Profile.Data` |
+| chat (translation) | ⏳ belum | |
+| community | ⏳ belum | |
+| billing | ⏳ belum | |
+| badges | ⏳ belum | |
+| connectors | ⏳ belum | |
+| copilot | ⏳ belum | |
+| family | ⏳ belum | |
+| media (upload/retention) | ⏳ belum | |
+| overlay | ⏳ belum | |
+| voice | ⏳ belum | |
+| socket.io realtime | ⏳ belum | |
+
+## Menjalankan
+
+```powershell
+cd server_elixir
+mix deps.get
+mix compile
+$env:DATABASE_URL='postgresql://user:pass@127.0.0.1:5432/anticeil_chat_migration_test'
+mix test
+```
+
+Test integrasi otomatis dilewati bila `DATABASE_URL` tidak di-set.
+
+## Catatan Windows (dev)
+
+`bcrypt_elixir` butuh compiler C. Di mesin ini dipakai Strawberry gcc + mingw32-make:
+
+```powershell
+$env:MAKE='mingw32-make'; $env:CC='gcc'
+mix deps.compile bcrypt_elixir --force
+```
+
+NIF hasil build Windows harus bernama `bcrypt_nif.dll` di
+`_build/<env>/lib/bcrypt_elixir/priv/` (Erlang di Windows me-load `.dll`).
+Di Linux/Docker build standar `make` menghasilkan `.so` dan tidak butuh langkah ini.
