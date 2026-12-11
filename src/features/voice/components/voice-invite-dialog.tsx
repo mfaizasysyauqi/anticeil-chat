@@ -145,7 +145,7 @@ export function VoiceInviteDialog({
               readOnly
               value={finalCallInviteUrl}
               onClick={(e) => (e.target as HTMLInputElement).select()}
-              className="h-9 text-xs font-mono select-all bg-muted/50 border-input focus-visible:ring-1"
+              className="h-9 text-xs font-mono select-all bg-muted/50 border-input-border focus-visible:ring-1"
             />
             <Button
               type="button"

@@ -4,23 +4,23 @@ import { useTranslation } from '@/core/i18n';
 import { getActiveUserId, connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/lib/github-oauth';
 import type { AtlasAgentContextValue } from '../context/atlas-agent-context';
 import type { AtlasProject } from '../types';
-import { AiCreditsDialog } from './ai-credits-dialog';
-import { AtlasAddonsDialogs } from './atlas-prompt-addons';
+import { AiCreditsPanel } from './ai-credits-dialog';
+import { AtlasAddonsDialogs, type AtlasAddonsSection } from './atlas-prompt-addons';
 
 type GithubAccount = { login?: string | null; avatarUrl?: string | null };
 
 export interface AtlasAgentOverlaysProps {
   isCreditsDialogOpen: boolean;
   setIsCreditsDialogOpen: (open: boolean) => void;
-  creditsStatus: ComponentProps<typeof AiCreditsDialog>['status'];
+  creditsStatus: ComponentProps<typeof AiCreditsPanel>['status'];
   isCreateProjectOpen: boolean;
   setIsCreateProjectOpen: (open: boolean) => void;
   contextValue: AtlasAgentContextValue | null;
   projects: AtlasProject[];
   setLocalProjects: Dispatch<SetStateAction<AtlasProject[]>>;
   setActiveProjectId: (id: string | null) => void;
-  manageModalSection: 'connectors' | null;
-  setManageModalSection: (section: 'connectors' | null) => void;
+  manageModalSection: AtlasAddonsSection | null;
+  setManageModalSection: (section: AtlasAddonsSection | null) => void;
   connectedApps: string[];
   setConnectedApps: (apps: string[]) => void;
   connectingAppId: string | null;
@@ -104,22 +104,24 @@ export function AtlasAgentOverlays({
 
   return (
     <>
-      <AiCreditsDialog
-        open={isCreditsDialogOpen}
-        onOpenChange={setIsCreditsDialogOpen}
-        status={creditsStatus}
-      />
-
       <AtlasAddonsDialogs
         isCreateProjectOpen={isCreateProjectOpen}
         onCloseCreateProject={() => setIsCreateProjectOpen(false)}
         onCreateProject={handleCreateProject}
-        manageModalSection={manageModalSection}
+        manageModalSection={isCreditsDialogOpen ? 'ai-credits' : manageModalSection}
         connectedApps={connectedApps}
         connectingAppId={connectingAppId}
         githubAccount={githubAccount}
+        creditsStatus={creditsStatus}
+        onSelectSection={(section) => {
+          setIsCreditsDialogOpen(section === 'ai-credits');
+          setManageModalSection(section);
+        }}
         onToggleConnector={handleToggleConnector}
-        onCloseManageModal={() => setManageModalSection(null)}
+        onCloseManageModal={() => {
+          setIsCreditsDialogOpen(false);
+          setManageModalSection(null);
+        }}
       />
     </>
   );

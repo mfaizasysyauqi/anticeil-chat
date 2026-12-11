@@ -267,8 +267,6 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
           let activityIcon = 'app';
           if (appId === 'watch-together' || appId === 'youtube') {
             activityIcon = 'youtube';
-          } else if (appId === 'tradingview') {
-            activityIcon = 'tradingview';
           } else if (appId === 'whiteboard') {
             activityIcon = 'whiteboard';
           } else if (appId === 'chess') {

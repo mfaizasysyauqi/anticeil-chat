@@ -275,12 +275,8 @@ export function AppDetailView({
             <div
               className={cn(
                 'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
-                currentApp.id === 'tradingview'
-                  ? 'bg-brand-tradingview-surface border border-info/30 text-brand-tradingview'
-                  : (currentApp.iconBg || 'bg-primary'),
-                currentApp.id === 'tradingview'
-                  ? 'text-brand-tradingview'
-                  : (currentApp.iconColor || 'text-primary-foreground')
+                currentApp.iconBg || 'bg-primary',
+                currentApp.iconColor || 'text-primary-foreground'
               )}
             >
               <AppIcon className="w-full h-full object-contain" />
@@ -758,7 +754,7 @@ export function AppDetailView({
                   <select
                     value={editForm.category}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value as any }))}
-                    className="w-full h-9 rounded-md border border-input bg-background/80 px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
+                    className="w-full h-9 rounded-md border border-input-border bg-background/80 px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground"
                   >
                     <option value="entertainment">{t('Hiburan')}</option>
                     <option value="game">{t('Game')}</option>
@@ -802,7 +798,7 @@ export function AppDetailView({
                   value={editForm.description}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
                   placeholder={t('Deskripsi singkat yang tampil di kartu aplikasi...')}
-                  className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
+                  className="w-full rounded-md border border-input-border bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
                 />
               </div>
 
@@ -813,7 +809,7 @@ export function AppDetailView({
                   value={editForm.overviewLong}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, overviewLong: e.target.value }))}
                   placeholder={t('Penjelasan detail apa itu aplikasi ini...')}
-                  className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
+                  className="w-full rounded-md border border-input-border bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
                 />
               </div>
 
@@ -824,7 +820,7 @@ export function AppDetailView({
                   value={editForm.howToPlay}
                   onChange={(e) => setEditForm((prev) => ({ ...prev, howToPlay: e.target.value }))}
                   placeholder={t('Panduan cara menggunakan atau bermain...')}
-                  className="w-full rounded-md border border-input bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
+                  className="w-full rounded-md border border-input-border bg-background/80 px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground resize-none"
                 />
               </div>
 

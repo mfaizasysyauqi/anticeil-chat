@@ -15,7 +15,7 @@ import { type Colony } from '@/lib/colony';
 import { friendsApi } from '@/features/friends/api/friends-api';
 import { toast } from 'sonner';
 import { deriveRailFriends } from '../utils/derive-rail-friends';
-import { formatUnreadBadge, sumServerUnread } from '../utils/rail-utils';
+import { formatUnreadBadge, resolveUnreadCount, sumServerUnread } from '../utils/rail-utils';
 import { useRailFolders } from '../hooks/use-rail-folders';
 import { RailFriendItem } from './rail-friend-item';
 import { ColonyNotificationsDialog } from './colony-notifications-dialog';
@@ -186,7 +186,6 @@ export function MiniRail({
     return acc + n;
   }, 0);
   const anticeilBase = Number(unreadCounts?.['anticeil']) || 0;
-
   const [showUnreadBadges, setShowUnreadBadges] = useState<boolean>(
     () => getCachedNotificationSettings().enableUnreadBadges !== false,
   );
@@ -216,8 +215,9 @@ export function MiniRail({
   };
 
   // Logo Anticeil: total notifications + unread DMs + pending requests (Discord style)
+  const anticeilUnread = Math.max(anticeilBase, dmUnreadTotal);
   const mainUnread = showUnreadBadges
-    ? formatUnreadBadge(anticeilBase + dmUnreadTotal + pendingTotal)
+    ? formatUnreadBadge(anticeilUnread + pendingTotal)
     : null;
 
   // Switcher badges: total colony chats vs total DM chats + pending requests
@@ -292,7 +292,7 @@ export function MiniRail({
   const renderRailServerItem = (srv: Colony, parentFolderId?: string) => {
     const isActive = currentActiveId === srv.id;
     const serverUnread = showUnreadBadges
-      ? formatUnreadBadge(unreadCounts?.[srv.id] ?? srv.unreadCount)
+      ? formatUnreadBadge(resolveUnreadCount(unreadCounts, srv.id, srv.unreadCount))
       : null;
     const colPref = loadColonyNotifCache(srv.id);
     const isColonyMuted = Boolean(
@@ -384,6 +384,9 @@ export function MiniRail({
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
             <div>
               <div>{srv.name}</div>
+              {serverUnread && (
+                <div className="text-xss text-destructive-text">{serverUnread} {t('Belum dibaca')}</div>
+              )}
               <div className="text-xss text-muted-foreground">
                 {isColonyMuted ? t('Dibisukan · ') : ''}
                 {t('Klik kanan: Pengaturan Notifikasi')}
@@ -463,7 +466,10 @@ export function MiniRail({
               })()}
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {t('Hub Fitur')}
+              <div>{t('Hub Fitur')}</div>
+              {mainUnread && (
+                <div className="text-xss text-destructive-text">{mainUnread} {t('Belum dibaca')}</div>
+              )}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -572,7 +578,12 @@ export function MiniRail({
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
-              {isFriendsMode ? t('Mode: Teman (Klik untuk Mode Colony)') : t('Mode: Colony (Klik untuk Mode Teman)')}
+              <div>{isFriendsMode ? t('Mode: Teman (Klik untuk Mode Colony)') : t('Mode: Colony (Klik untuk Mode Teman)')}</div>
+              {(isFriendsMode ? friendModeBadge : serverModeBadge) && (
+                <div className="text-xss text-destructive-text">
+                  {isFriendsMode ? friendModeBadge : serverModeBadge} {t('Belum dibaca')}
+                </div>
+              )}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -706,6 +717,9 @@ export function MiniRail({
                     <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs max-w-[220px]">
                       <div>
                         <div className="font-bold line-clamp-3">{folderTooltipText}</div>
+                        {folderUnread && (
+                          <div className="text-xss text-destructive-text">{folderUnread} {t('Belum dibaca')}</div>
+                        )}
                         <div className="text-xss text-muted-foreground mt-0.5">
                           {t('Klik untuk membuka, klik kanan untuk membongkar')}
                         </div>

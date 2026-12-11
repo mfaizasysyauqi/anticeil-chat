@@ -5,7 +5,6 @@ import { YouTubeWatchTogether } from './youtube-watch-together';
 import { WhiteboardCanvas } from './whiteboard-canvas';
 import { ChessGame } from './chess-game';
 import { ScreenShareView } from './screen-share-view';
-import { TradingViewChart } from './tradingview-chart';
 import { AnticeilPlatformStage } from './anticeil-platform-stage';
 import { AtlasCopilotStage } from './atlas-copilot-stage';
 import { ColonyAppStage } from './colony-app-stage';
@@ -84,16 +83,6 @@ export function ActivityStage({
         />
       )}
 
-      {(activeAppId === 'tradingview' || activeAppId === 'charting') && (
-        <TradingViewChart
-          channel={channel}
-          socket={socket}
-          currentUserName={currentUserName}
-          currentUser={currentUser}
-          participants={participants}
-        />
-      )}
-
       {(activeAppId === 'anticeil-flow' || activeAppId === 'flow' || activeAppId === 'anticeil-platform' || activeAppId === 'platform') && (
         <AnticeilPlatformStage
           channel={channel}
@@ -120,8 +109,6 @@ export function ActivityStage({
         activeAppId !== 'chess' &&
         activeAppId !== 'anticeil-chess' &&
         activeAppId !== 'screenshare' &&
-        activeAppId !== 'tradingview' &&
-        activeAppId !== 'charting' &&
         activeAppId !== 'anticeil-flow' &&
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&

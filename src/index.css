@@ -100,6 +100,7 @@ body {
   --color-sidebar-progress: var(--sidebar-progress);
 
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -253,8 +254,6 @@ body {
   --color-brand-whatsapp: var(--brand-whatsapp);
   --color-brand-telegram: var(--brand-telegram);
   --color-brand-github: var(--brand-github);
-  --color-brand-tradingview: var(--brand-tradingview);
-  --color-brand-tradingview-surface: var(--brand-tradingview-surface);
   --color-profile-default-banner: var(--profile-default-banner);
 
   --color-muted: var(--muted);
@@ -600,8 +599,9 @@ body {
 
     --border: #cbd5e1;
     --input: #f4f4f5;
+    --input-border: #7b8794;
 
-    --ring: rgba(2, 111, 228, 0.4);
+    --ring: hsl(var(--primary));
     --radius: 0.5rem;
 
     --backdrop: rgba(15, 23, 42, 0.55);
@@ -657,8 +657,6 @@ body {
     --brand-ms-green: #7fba00;
     --brand-ms-blue: #00a4ef;
     --brand-ms-yellow: #ffb900;
-    --brand-tradingview: #2962ff;
-    --brand-tradingview-surface: #1e222d;
     --profile-default-banner: #5c4d44;
 
     /* Success — Emerald (monotonic 50..950) */
@@ -674,7 +672,7 @@ body {
     --success-900: 164 86% 17%;
     --success-950: 166 92% 10%;
     --success: var(--success-500);
-    --success-solid: var(--success-600);
+    --success-solid: var(--success-700);
     --success-text: var(--success-700);
     --success-foreground: 0 0% 100%;
 
@@ -708,7 +706,7 @@ body {
     --warning-900: 22 78% 26%;
     --warning-950: 21 77% 15%;
     --warning: var(--warning-500);
-    --warning-solid: var(--warning-600);
+    --warning-solid: var(--warning-700);
     --warning-text: var(--warning-700);
     --warning-foreground: 0 0% 100%;
 
@@ -725,7 +723,7 @@ body {
     --info-900: 202 80% 24%;
     --info-950: 204 80% 16%;
     --info: var(--info-500);
-    --info-solid: var(--info-600);
+    --info-solid: var(--info-700);
     --info-text: var(--info-700);
     --info-foreground: 0 0% 100%;
 
@@ -738,15 +736,15 @@ body {
 
     /* Currency & Tier accents (light-calibrated AA contrast) */
     --currency-dew: 189 94% 38%;
-    --currency-dew-text: 192 91% 32%;
+    --currency-dew-text: 192 91% 27%;
     --currency-dew-foreground: 0 0% 100%;
 
     --currency-dew-paid: 43 96% 46%;
-    --currency-dew-paid-text: 32 95% 37%;
+    --currency-dew-paid-text: 32 95% 31%;
     --currency-dew-paid-foreground: 0 0% 0%;
 
     --tier-pollen: 45 93% 47%;
-    --tier-pollen-text: 32 95% 38%;
+    --tier-pollen-text: 32 95% 31%;
     --tier-pollen-foreground: 0 0% 0%;
 
     --tier-nectar: 251 56% 45%;
@@ -757,7 +755,7 @@ body {
     --tier-nectar-foreground: 0 0% 100%;
 
     --tier-royal: 43 96% 46%;
-    --tier-royal-text: 32 95% 37%;
+    --tier-royal-text: 32 95% 31%;
     --tier-royal-foreground: 0 0% 0%;
 
     /* Category accents (light-calibrated) */
@@ -774,15 +772,15 @@ body {
     --accent-pink-foreground: 0 0% 100%;
 
     --accent-cyan: 189 94% 40%;
-    --accent-cyan-text: 192 91% 32%;
+    --accent-cyan-text: 192 91% 27%;
     --accent-cyan-foreground: 0 0% 100%;
 
     --accent-orange: 25 95% 50%;
-    --accent-orange-text: 21 90% 40%;
+    --accent-orange-text: 21 90% 35%;
     --accent-orange-foreground: 0 0% 100%;
 
     --accent-teal: 173 80% 36%;
-    --accent-teal-text: 175 84% 28%;
+    --accent-teal-text: 175 84% 24%;
     --accent-teal-foreground: 0 0% 100%;
 
     --add-button-shadow: 0px 0px 0px 6px hsl(var(--primary-100));
@@ -801,7 +799,7 @@ body {
     --sidebar-accent: #f4f4f5;
     --sidebar-accent-foreground: #18181b;
     --sidebar-border: #cbd5e1;
-    --sidebar-ring: rgba(2, 111, 228, 0.4);
+    --sidebar-ring: hsl(var(--primary));
     --sidebar-progress: 0 0% 50%;
     --builder-background: #fbfbfb;
     --builder-background-pattern: #b2b2b2;
@@ -837,7 +835,7 @@ body {
     --code-lang-text: var(--brand-cyan);
 
     --primary-100: 211 98% 20%;
-    --primary: 211 98% 48%;
+    --primary: 211 98% 45%;
     --primary-300: 211 98% 65%;
     --primary-foreground: 0 0% 100%;
 
@@ -845,22 +843,22 @@ body {
     --brand-gold: #10b981;
 
     --success: 160 84% 39%;
-    --success-solid: 161 94% 30%;
+    --success-solid: 164 86% 24%;
     --success-text: var(--success-400);
     --success-foreground: 0 0% 100%;
 
-    --destructive: 350 89% 60%;
+    --destructive: 350 89% 52%;
     --destructive-solid: 347 77% 50%;
     --destructive-text: var(--destructive-400);
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 0 0% 0%;
 
     --warning: 38 92% 50%;
-    --warning-solid: 32 95% 44%;
+    --warning-solid: 26 90% 34%;
     --warning-text: var(--warning-400);
     --warning-foreground: 0 0% 100%;
 
     --info: 199 89% 48%;
-    --info-solid: 200 98% 39%;
+    --info-solid: 201 96% 28%;
     --info-text: var(--info-400);
     --info-foreground: 0 0% 100%;
 
@@ -919,8 +917,9 @@ body {
 
     --border: rgba(255, 255, 255, 0.16);
     --input: #111214;
+    --input-border: #6b7280;
 
-    --ring: rgba(2, 111, 228, 0.45);
+    --ring: hsl(var(--primary));
     --radius: 0.5rem;
 
     --add-button-shadow: 0 0 0 6px hsl(var(--primary-100) / 0.4);
@@ -938,7 +937,7 @@ body {
     --sidebar-accent: #111214;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: rgba(255, 255, 255, 0.06);
-    --sidebar-ring: rgba(2, 111, 228, 0.45);
+    --sidebar-ring: hsl(var(--primary));
     --sidebar-progress: 210 15% 55%;
     --builder-background: #171717;
     --builder-background-pattern: rgba(255, 255, 255, 0.10);

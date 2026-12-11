@@ -6,7 +6,7 @@ export interface AppVisualInfo {
   name: string;
   bg: string;
   gradient: string;
-  type: 'youtube' | 'tradingview' | 'whiteboard' | 'chess' | 'screenshare' | 'platform' | 'wordle' | 'default';
+  type: 'youtube' | 'whiteboard' | 'chess' | 'screenshare' | 'platform' | 'wordle' | 'default';
 }
 
 export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): AppVisualInfo {
@@ -17,14 +17,6 @@ export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): A
       bg: 'bg-qr-bg',
       gradient: 'from-destructive-solid via-destructive-800 via-70% to-destructive-950 border-destructive/35',
       type: 'youtube',
-    };
-  }
-  if (raw.includes('tradingview') || raw.includes('trading') || raw.includes('chart') || raw.includes('📈')) {
-    return {
-      name: 'TradingView Charts',
-      bg: 'bg-brand-tradingview-surface',
-      gradient: 'from-brand-tradingview-surface via-info-900/75 via-70% to-info-950 border-info/30',
-      type: 'tradingview',
     };
   }
   if (raw.includes('whiteboard') || raw.includes('jamspace') || raw.includes('🎨')) {
@@ -81,13 +73,6 @@ export function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | '
 
   if (type === 'youtube') {
     return <YouTubeIcon className={ytClass} />;
-  }
-  if (type === 'tradingview') {
-  return (
-      <svg className={cn(iconClass, 'text-brand-tradingview fill-current')} viewBox="0 0 24 24">
-        <path d="M15.865 8.279a2.452 2.452 0 1 1-4.904 0a2.452 2.452 0 0 1 4.904 0M9.75 6H0v4.904h4.846v7.269H9.75Zm8.596 0H24l-5.106 12.173H13.24z" />
-      </svg>
-    );
   }
   if (type === 'whiteboard') {
     return <Palette className={cn(iconClass, 'text-info-foreground')} />;

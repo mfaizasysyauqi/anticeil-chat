@@ -428,36 +428,6 @@ Artifacts mendukung preview interaktif, inspeksi kode, serta unduh langsung.`,
   }
 
   if (
-    prompt.includes('tradingview') ||
-    prompt.includes('trading') ||
-    prompt.includes('chart') ||
-    prompt.includes('crypto')
-  ) {
-    toolCalls.push({
-      id: `call_${Date.now()}_app`,
-      type: 'function',
-      function: {
-        name: 'launch_application',
-        arguments: JSON.stringify({
-          appId: 'tradingview',
-          appName: 'TradingView Charts',
-          mode: 'standalone',
-        }),
-      },
-      parsedArgs: {
-        appId: 'tradingview',
-        appName: 'TradingView Charts',
-        mode: 'standalone',
-      },
-      status: 'pending',
-    });
-    return {
-      replyText: 'Siap! Meluncurkan **TradingView Charts** dalam mode standalone.',
-      toolCalls,
-    };
-  }
-
-  if (
     prompt.includes('anticeil flow') ||
     prompt.includes('anticeil platform') ||
     prompt.includes('platform') ||

@@ -65,7 +65,7 @@ export function AppAssetInput({
           placeholder="https://..."
           className="bg-background text-xs flex-1"
         />
-        <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
+        <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input-border bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
           <Upload className="w-3.5 h-3.5" />
           <span>{isUploading ? '...' : t('Upload')}</span>
           <input
@@ -154,7 +154,7 @@ export function AppFormModal({
               <select
                 value={form.category}
                 onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value as any }))}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
+                className="w-full h-9 rounded-md border border-input-border bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
               >
                 <option value="productivity">{t('Utilitas & Produktivitas')}</option>
                 <option value="game">{t('Game')}</option>
@@ -167,7 +167,7 @@ export function AppFormModal({
               <select
                 value={form.visibility}
                 onChange={(e) => setForm((prev) => ({ ...prev, visibility: e.target.value as any }))}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
+                className="w-full h-9 rounded-md border border-input-border bg-background px-3 py-1 text-xs text-foreground focus:outline-none cursor-pointer"
               >
                 <option value="private">{t('Private (Hanya Anda)')}</option>
                 <option value="public">{t('Public (Bisa Dicari)')}</option>

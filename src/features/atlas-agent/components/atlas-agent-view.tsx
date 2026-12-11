@@ -19,7 +19,7 @@ import type {
   AiSession,
   AiSystemContext,
 } from '../types';
-import { ATLAS_AI_GATEWAY_LABEL, getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
+import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '../services/ai-storage';
 import { useTranslation } from '@/core/i18n';
 import { executeAtlasAgentCommand } from '../services/atlas-agent-service';
 import { api } from '@/lib/api';
@@ -169,7 +169,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
-  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | null>(null);
+  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | 'ai-credits' | 'dew' | null>(null);
   const manageModalSection = contextValue ? contextValue.manageModalSection : localManageModalSection;
   const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
@@ -784,7 +784,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
                     <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
-                      {ATLAS_AI_GATEWAY_LABEL} ({availableModels.length})
+                      {t('Model')} ({availableModels.length})
                     </DropdownMenuLabel>
                     {availableModels.length === 0 ? (
                       <div className="px-2 py-3 text-xs text-muted-foreground">

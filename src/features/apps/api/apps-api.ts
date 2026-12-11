@@ -4,7 +4,6 @@ import {
   ANTICEIL_APPS,
   type VoiceAppDefinition,
   YouTubeIcon,
-  TradingViewIcon,
 } from '@/features/voice/data/voice-activities';
 import { AnticeilLogo } from '@/components/ui/anticeil-logo';
 import {
@@ -22,8 +21,6 @@ const ICON_MAP: Record<string, any> = {
   YouTubeIcon,
   youtube: YouTubeIcon,
   'watch-together': YouTubeIcon,
-  TradingViewIcon,
-  tradingview: TradingViewIcon,
   Crown,
   chess: Crown,
   Palette,

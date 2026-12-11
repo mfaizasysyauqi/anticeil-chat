@@ -4,7 +4,7 @@ import { CountBadge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { GroupDmAvatar } from './colony-icon';
-import { formatUnreadBadge } from '../utils/rail-utils';
+import { formatUnreadBadge, hasHydratedUnreadCounts } from '../utils/rail-utils';
 import type { RailFriendItem as RailFriendEntry } from '../utils/derive-rail-friends';
 import { useTranslation } from '@/core/i18n';
 
@@ -51,7 +51,11 @@ export function RailFriendItem({
       activeChannelId === f.id ||
       (Boolean(activeChannelId?.startsWith('dm-')) && Boolean(activeChannelId?.includes(f.id)));
     const friendUnread = showUnreadBadges
-      ? formatUnreadBadge(unreadCounts?.[f.id] ?? unreadCounts?.[`dm-${f.id}`] ?? f.unreadCount)
+      ? formatUnreadBadge(
+          unreadCounts?.[f.id] ??
+            unreadCounts?.[`dm-${f.id}`] ??
+            (hasHydratedUnreadCounts(unreadCounts) ? 0 : f.unreadCount),
+        )
       : null;
     const hasProfileImage = Boolean(f.imageUrl || f.avatar);
     const isBeingDragged = draggedItemId === f.id;
@@ -177,6 +181,9 @@ export function RailFriendItem({
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
             <div>
               <div className="font-bold">{f.name}</div>
+              {friendUnread && (
+                <div className="text-xss text-destructive-text">{friendUnread} {t('Belum dibaca')}</div>
+              )}
               <div className="text-xss text-muted-foreground capitalize">
                 {f.isGroupDm ? t('Group DM') : t(f.status || 'Offline')}
               </div>

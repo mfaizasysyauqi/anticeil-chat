@@ -5,6 +5,7 @@ import { UserBottomDock } from '@/features/profile';
 import { FriendsView } from '@/features/friends';
 import { ColonyMembersSidebar } from '@/features/members';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/lib/layout-constants';
+import { resolveUnreadCount } from '@/features/colonies/utils/rail-utils';
 import { toast } from 'sonner';
 import { colonyApi } from '../chat-api';
 import { saveStoredColonies } from '../chat-defaults';
@@ -25,7 +26,6 @@ export interface MiniRailWrapperProps {
   messageRequestsCount?: number;
   activeChannelId: string;
   homeView?: any;
-  setUnreadCounts: React.Dispatch<React.SetStateAction<Record<string, number | string>>>;
   setActiveColonyId: (id: string) => void;
   setActiveChannelId: (id: string) => void;
   setHomeView?: (view: any) => void;
@@ -59,7 +59,6 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
   pendingFriendsCount = 0,
   messageRequestsCount = 0,
   activeChannelId,
-  setUnreadCounts,
   setActiveColonyId,
   setActiveChannelId,
   setHomeView,
@@ -103,9 +102,6 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
           navigate?.('/ai');
           return;
         }
-        if (id !== 'anticeil') {
-          setUnreadCounts((prev) => ({ ...prev, [id]: 0 }));
-        }
         if (id !== 'anticeil' && !currentUser) {
           setAuthFeatureInfo({
             title: t('Akses Colony'),
@@ -146,12 +142,6 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
       members={members}
       activeChannelId={activeChannelId}
       onSelectFriend={(f) => {
-        setUnreadCounts((prev) => ({
-          ...prev,
-          [f.id]: 0,
-          [`dm-${f.id}`]: 0,
-          ...(f.dmChannelId ? { [f.dmChannelId]: 0 } : {}),
-        }));
         if (f.dmChannelId) {
           setActiveColonyId('anticeil');
           setActiveChannelId(f.dmChannelId);
@@ -305,7 +295,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       coloniesUnreadCount={(colonies || [])
         .filter((c) => c.id !== 'anticeil')
         .reduce((acc, c) => {
-          const val = unreadCounts?.[c.id] ?? (c as any).unreadCount ?? 0;
+          const val = resolveUnreadCount(unreadCounts, c.id, (c as any).unreadCount) ?? 0;
           const n = typeof val === 'string' ? parseInt(val, 10) || 0 : val;
           return acc + n;
         }, 0)}

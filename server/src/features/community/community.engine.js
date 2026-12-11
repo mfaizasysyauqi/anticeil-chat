@@ -11304,12 +11304,6 @@ async function setupCommunityApi(app) {
             svg: '/images/apps/watch-together-banner.svg',
             png: '/images/apps/watch-together-banner.png',
         },
-        tradingview: {
-            title: 'TradingView Charts — Anticeil Chat',
-            description: 'Grafik pasar finansial & kripto realtime langsung di Anticeil Chat.',
-            svg: '/images/apps/tradingview-banner.svg',
-            png: '/images/apps/tradingview-banner.png',
-        },
         chess: {
             title: 'Anticeil Chess — Anticeil Chat',
             description: 'Main catur multiplayer bersama lawan Bot atau teman di Anticeil Chat.',

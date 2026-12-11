@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
 interface UseChatViewModesOptions {
@@ -107,20 +107,12 @@ export function useChatViewModes({
     };
   }, []);
 
+  const unreadNotifCountRef = useRef(unreadNotifCount);
   useEffect(() => {
-    setUnreadCounts((prev) => {
-      if (prev.anticeil === unreadNotifCount) return prev;
-      return { ...prev, anticeil: unreadNotifCount };
-    });
+    if (unreadNotifCountRef.current === unreadNotifCount) return;
+    unreadNotifCountRef.current = unreadNotifCount;
+    window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
   }, [unreadNotifCount]);
-
-  useEffect(() => {
-    if (!activeChannel?.id) return;
-    setUnreadCounts((prev) => {
-      if (!prev[activeChannel.id]) return prev;
-      return { ...prev, [activeChannel.id]: 0 };
-    });
-  }, [activeChannel?.id]);
 
   const handleToggleRailMode = () => {
     setRailMode((prev) => {

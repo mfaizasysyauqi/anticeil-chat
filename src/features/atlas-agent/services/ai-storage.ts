@@ -15,13 +15,12 @@ export const DEFAULT_STANDARD_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
 export const DEFAULT_AI_PROVIDER: AiProviderId = 'openrouter';
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const ATLAS_AI_PROXY_PATH = '/v1/atlas/ai/chat';
-export const ATLAS_AI_GATEWAY_LABEL = 'OmniRoute';
 
 export const STANDARD_AI_MODELS: AiModelOption[] = [
   {
     id: 'openrouter/meta/muse-ember-1.1:free',
     name: 'Muse Ember 1.1',
-    desc: 'Model OmniRoute untuk percakapan dan tool call',
+    desc: 'Model AI untuk percakapan dan tool call',
     provider: 'openrouter',
   },
 ];

@@ -11,6 +11,19 @@ export function formatUnreadBadge(count: number | string | undefined): string | 
   return String(count);
 }
 
+export function hasHydratedUnreadCounts(counts?: Record<string, number | string>): boolean {
+  return Boolean(counts && Object.prototype.hasOwnProperty.call(counts, 'anticeil'));
+}
+
+export function resolveUnreadCount(
+  counts: Record<string, number | string> | undefined,
+  key: string,
+  fallback?: number | string,
+): number | string | undefined {
+  if (hasHydratedUnreadCounts(counts)) return counts?.[key] ?? 0;
+  return fallback;
+}
+
 export function sumServerUnread(
   counts: Record<string, number | string> | undefined,
   servers: Colony[],
@@ -18,7 +31,7 @@ export function sumServerUnread(
   if (!counts) return null;
   let total = 0;
   for (const srv of servers) {
-    const v = counts[srv.id];
+    const v = resolveUnreadCount(counts, srv.id, srv.unreadCount);
     if (!v) continue;
     const n = typeof v === 'string' ? parseInt(v, 10) || 0 : v;
     total += n;

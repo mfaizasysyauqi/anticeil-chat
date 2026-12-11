@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, FilePlus2, Folder, FolderPlus, FileText, Search, Plug, Check, AlertTriangle } from 'lucide-react';
+import { Plus, FilePlus2, Folder, FolderPlus, FileText, Search, Plug, Check, AlertTriangle, Zap, Droplet } from 'lucide-react';
 import { PlatformLogo } from '@/features/user-settings/components/platform-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,10 +16,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SmallDialog } from '@/components/ui/small-dialog';
 import { TwoPaneSettingsDialog, type SettingsNavGroup } from '@/components/ui/two-pane-settings-dialog';
+import { DewTopupPanel } from '@/components/ui/dew-topup-dialog';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import type { AtlasProject } from '../types';
+import { AiCreditsPanel } from './ai-credits-dialog';
+import type { AiCreditsStatus } from '../services/ai-credits-service';
 
 export type { AtlasProject };
 
@@ -197,12 +200,16 @@ export function AtlasPromptPlusMenu({
   );
 }
 
+export type AtlasAddonsSection = 'connectors' | 'ai-credits' | 'dew';
+
 export interface AtlasAddonsDialogsProps {
   isCreateProjectOpen: boolean;
   onCloseCreateProject: () => void;
   onCreateProject: (name: string, description: string) => void;
-  manageModalSection: 'connectors' | null;
+  manageModalSection: AtlasAddonsSection | null;
   onCloseManageModal: () => void;
+  onSelectSection?: (section: AtlasAddonsSection) => void;
+  creditsStatus?: AiCreditsStatus;
   connectedApps: string[];
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
@@ -215,6 +222,8 @@ export function AtlasAddonsDialogs({
   onCreateProject,
   manageModalSection,
   onCloseManageModal,
+  onSelectSection,
+  creditsStatus,
   connectedApps,
   connectingAppId,
   githubAccount,
@@ -225,6 +234,7 @@ export function AtlasAddonsDialogs({
   const [projectDesc, setProjectDesc] = useState('');
   const [appSearch, setAppSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Developer'>('Semua');
+  const activeSection: AtlasAddonsSection = manageModalSection ?? 'connectors';
 
   const navGroups: SettingsNavGroup[] = [
     {
@@ -240,6 +250,21 @@ export function AtlasAddonsDialogs({
               {connectedApps.length}
             </Badge>
           ) : undefined,
+        },
+        {
+          id: 'ai-credits',
+          label: t('Kredit AI & Saldo Dew'),
+          icon: <Zap className="w-4 h-4 shrink-0" />,
+          badge: creditsStatus && !creditsStatus.isUnlimited ? (
+            <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
+              {creditsStatus.remainingToday}
+            </Badge>
+          ) : undefined,
+        },
+        {
+          id: 'dew',
+          label: t('Isi Saldo Dew'),
+          icon: <Droplet className="w-4 h-4 shrink-0" />,
         },
       ],
     },
@@ -312,12 +337,13 @@ export function AtlasAddonsDialogs({
             onCloseManageModal();
           }
         }}
-        title={t('Connect Apps')}
+        title={t('Atlas Add-Ons')}
         groups={navGroups}
-        activeSection="connectors"
-        onSectionChange={() => {}}
+        activeSection={activeSection}
+        onSectionChange={(section) => onSelectSection?.(section as AtlasAddonsSection)}
         initialMobileView="detail"
       >
+        {activeSection === 'connectors' && (
         <div className="space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -404,6 +430,15 @@ export function AtlasAddonsDialogs({
               })}
             </div>
           </div>
+        )}
+
+        {activeSection === 'ai-credits' && (
+          <AiCreditsPanel status={creditsStatus} onTopUp={() => onSelectSection?.('dew')} />
+        )}
+
+        {activeSection === 'dew' && (
+          <DewTopupPanel active={activeSection === 'dew'} />
+        )}
       </TwoPaneSettingsDialog>
     </>
   );

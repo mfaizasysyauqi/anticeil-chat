@@ -24,6 +24,7 @@ import { useChatNavigation } from './use-chat-navigation';
 import { useChatMembers } from './use-chat-members';
 import { useChatInitLoader } from './use-chat-init-loader';
 import { useChatViewModes } from './use-chat-view-modes';
+import { useUnreadCountsSync } from './use-unread-counts-sync';
 import { useSocket } from '@/providers/socket-provider';
 import { useVoiceCallState } from '@/features/voice';
 import { clearChannelWatchCache } from '@/features/voice/components/activities/hooks/use-youtube-player';
@@ -280,6 +281,14 @@ export function useColonyPageState(): ChatPageContentProps {
     setActiveColonyId,
     setActiveChannelId,
     t,
+  });
+
+  useUnreadCountsSync({
+    socket,
+    currentUser,
+    activeChannel,
+    channels,
+    setUnreadCounts,
   });
 
   const activeDmUsername = useMemo(() => {

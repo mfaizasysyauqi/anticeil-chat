@@ -68,11 +68,6 @@ const APP_TAG_OVERRIDES: Record<string, { tag: string; tagColor: string; iconBg?
     iconBg: 'bg-info/10 border-info/20 text-info-text',
     query: 'whiteboard',
   },
-  tradingview: {
-    tag: 'Charts',
-    tagColor: 'bg-info/15 text-info-text border-info/25',
-    iconBg: 'bg-brand-tradingview-surface border-info/30 text-brand-tradingview',
-  },
   chess: {
     tag: 'Game',
     tagColor: 'bg-warning/15 text-warning-text border-warning/25',

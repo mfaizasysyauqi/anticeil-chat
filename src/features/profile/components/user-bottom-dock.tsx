@@ -58,20 +58,6 @@ function getAppBrand(appId: string | null | undefined) {
     };
   }
 
-  if (raw === 'tradingview' || raw === 'trading-view' || raw === 'charting' || raw.includes('trading')) {
-    return {
-      id: 'tradingview',
-      title: 'TradingView Charts',
-      renderIcon: () => (
-        <div className="w-8 h-8 rounded-lg bg-brand-tradingview-surface border border-info/30 flex items-center justify-center shrink-0 shadow-xs">
-          <svg className="w-4.5 h-4.5 text-brand-tradingview fill-current" viewBox="0 0 24 24">
-            <path d="M15.865 8.279a2.452 2.452 0 1 1-4.904 0a2.452 2.452 0 0 1 4.904 0M9.75 6H0v4.904h4.846v7.269H9.75Zm8.596 0H24l-5.106 12.173H13.24z" />
-          </svg>
-        </div>
-      ),
-    };
-  }
-
   if (raw === 'whiteboard' || raw === 'jamspace' || raw.includes('whiteboard') || raw.includes('jamspace')) {
     return {
       id: 'whiteboard',

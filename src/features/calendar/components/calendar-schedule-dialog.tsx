@@ -211,7 +211,7 @@ export function CalendarScheduleDialog({
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 placeholder={t('Tuliskan topik agenda meeting yang akan dibahas...')}
-                className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none min-h-[80px]"
+                className="w-full rounded-md border border-input-border bg-background p-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none min-h-[80px]"
               />
             </div>
           </div>

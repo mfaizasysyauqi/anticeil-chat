@@ -161,7 +161,7 @@ export function useChatInitLoader({
               api.get<any>(`/v1/colony/unread-counts?userId=${encodeURIComponent(effectiveUser.id)}`)
                 .then((res) => {
                   if (mounted && res?.unreadCounts) {
-                    setUnreadCounts((prev) => ({ ...prev, ...res.unreadCounts }));
+                    setUnreadCounts(res.unreadCounts);
                   }
                 })
                 .catch(() => {})
@@ -713,11 +713,4 @@ export function useChatInitLoader({
       mounted = false;
     };
   }, [activeColonyId]);
-
-  // 6. Mark channel read when opened
-  useEffect(() => {
-    if (activeChannelId && currentUser?.id) {
-      colonyApi.markChannelRead(activeChannelId, currentUser.id);
-    }
-  }, [activeChannelId, currentUser?.id]);
 }

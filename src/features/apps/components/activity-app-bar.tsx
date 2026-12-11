@@ -111,12 +111,8 @@ export function ActivityAppBar({
           <div
             className={cn(
               'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
-              app.id === 'tradingview'
-                ? 'bg-brand-tradingview-surface border border-info/30 text-brand-tradingview'
-                : (app.iconBg || 'bg-primary'),
-              app.id === 'tradingview'
-                ? 'text-brand-tradingview'
-                : ((app as any).iconColor || 'text-primary-foreground')
+              app.iconBg || 'bg-primary',
+              (app as any).iconColor || 'text-primary-foreground'
             )}
           >
             <AppIcon className="w-full h-full object-contain" />
