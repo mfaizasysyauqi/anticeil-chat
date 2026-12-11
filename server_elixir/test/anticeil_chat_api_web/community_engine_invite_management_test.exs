@@ -105,11 +105,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineInviteManagementTest do
       ["mem_res_member", hub_id, member["id"]]
     )
 
-    Repo.query!(~s|INSERT INTO anticeil_community_bans (id, hub_id, user_id) VALUES ($1, $2, $3)|, [
-      "ban_res",
-      hub_id,
-      banned["id"]
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_bans (id, hub_id, user_id) VALUES ($1, $2, $3)|,
+      [
+        "ban_res",
+        hub_id,
+        banned["id"]
+      ]
+    )
 
     assert {:ok, guest} = InviteManagement.resolve_invite("RESOLVE1", banned["id"])
     assert guest.valid == false
@@ -182,5 +185,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineInviteManagementTest do
     assert stored_code == new_code
   end
 end
-
-
