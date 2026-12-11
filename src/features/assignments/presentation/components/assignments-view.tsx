@@ -6,7 +6,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/lib/layout-constants';
-import type { AssignmentItem, AssignmentTab } from '../types';
+import type { AssignmentItem, AssignmentTab } from '@/features/assignments/domain/entities/assignment';
 import type { Colony } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';

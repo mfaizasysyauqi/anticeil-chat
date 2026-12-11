@@ -11,7 +11,7 @@ import {
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { Colony } from '@/chat/chat-types';
-import type { AssignmentTab } from '../types';
+import type { AssignmentTab } from '@/features/assignments/domain/entities/assignment';
 
 export interface AssignmentsToolbarProps {
   activeTab: AssignmentTab;

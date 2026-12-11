@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { ColonyChannel, Colony } from '@/chat/chat-types';
-import { assignmentsApi } from '@/features/assignments/api/assignments-api';
+import { assignmentsApi } from '@/features/assignments';
 import type { KanbanCard, KanbanPriority } from '../types';
 
 export interface UseKanbanCardsParams {

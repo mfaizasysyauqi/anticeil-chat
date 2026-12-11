@@ -9,7 +9,7 @@ import { useTranslation } from '@/core/i18n';
 import { InlineFetchError } from '@/shared/components/custom/inline-fetch-error';
 import { CommunityAvatar } from '@/features/chat/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/components/display-name-text';
-import type { NotificationItem, NotificationsTab } from '../types';
+import type { NotificationItem, NotificationsTab } from '@/features/notifications/domain/entities/notification';
 
 function formatNotificationDate(dateStr?: string) {
   if (!dateStr) return '';

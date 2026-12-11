@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
-import type { AssignmentItem } from '../types';
+import type { AssignmentItem } from '../../domain/entities/assignment';
 
-export const assignmentsApi = {
+export const assignmentsDatasource = {
   getAssignments: async (channelId?: string, colonyId?: string): Promise<AssignmentItem[]> => {
     try {
       const params = new URLSearchParams();

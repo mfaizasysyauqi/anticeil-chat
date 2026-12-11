@@ -1,16 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
-import type { NotificationItem, NotificationsTab } from '../types';
-import { notificationsApi } from '../api/notifications-api';
-
-function belongsToUser(n: NotificationItem, resolvedUserId?: string): boolean {
-  if (!resolvedUserId) return false;
-  if (n.actorId && n.actorId === resolvedUserId) return false;
-  const targets = n.targetUserIds || (n.targetUserId ? [n.targetUserId] : []);
-  if (targets.length > 0) return targets.includes(resolvedUserId);
-  return true;
-}
+import type { NotificationItem, NotificationsTab } from '@/features/notifications/domain/entities/notification';
+import { belongsToUser, countUnread } from '@/features/notifications/domain/usecases/notification-visibility';
+import { notificationsApi } from '@/features/notifications/data/repositories/notifications-repository';
 
 export function useNotifications(initialData: NotificationItem[] = [], userId?: string) {
   const resolvedUserId = userId || (() => {
@@ -36,7 +29,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     try {
       const data = await notificationsApi.getNotifications(resolvedUserId);
       if (Array.isArray(data)) {
-        setNotifications(data.filter((n) => belongsToUser(n, resolvedUserId)));
+        setNotifications(data.filter((n) => belongsToUser({ notification: n, resolvedUserId })));
         setLoadError(false);
       }
     } catch {
@@ -51,7 +44,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     const handleUpdate = () => fetchNotifications();
     const handleCreated = (e: Event) => {
       const item = (e as CustomEvent<NotificationItem>).detail;
-      if (!item?.id || !belongsToUser(item, resolvedUserId)) return;
+      if (!item?.id || !belongsToUser({ notification: item, resolvedUserId })) return;
       setNotifications((prev) => (prev.some((n) => n.id === item.id) ? prev : [item, ...prev]));
     };
     const handleReadEvt = (e: Event) => {
@@ -119,10 +112,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     }
   };
 
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.isRead).length,
-    [notifications],
-  );
+  const unreadCount = useMemo(() => countUnread(notifications), [notifications]);
 
   return {
     notifications,
