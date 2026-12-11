@@ -1,4 +1,4 @@
-import type { ColonyRole } from './index';
+import type { ColonyRole } from './roles';
 
 export type DiscordPollAnswer = {
   id: number | string;

@@ -6,7 +6,7 @@ import { friendsApi } from '@/features/friends';
 import { DEFAULT_COLONIES, DUMMY_COLONY_IDS, saveStoredColonies, getDmChannelId, loadStoredDmChannels, saveStoredDmChannels, getClosedDmIds, setClosedDmId } from '../chat-defaults';
 import { authenticationSession } from './chat-init.shared';
 import { SERVER_UNREAD_COUNTS_ENABLED } from './chat-init.shared';
-import type { UseChatInitLoaderProps } from './use-chat-init-loader';
+import type { UseChatInitLoaderProps } from './chat-init-loader-types';
 
 export function useChatHydration(props: UseChatInitLoaderProps) {
   const { currentUser, activeColonyId, setChannels, setMembers, setColonies, setActiveColonyId, setActiveChannelId, setActiveCallChannelId, setIsCallPiP, setSelectedActivityAppId, setIsActivityOpen, setSubscriptionPlan, setUnreadCounts } = props;

@@ -4,7 +4,7 @@ import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { VOICE_BOTTOM_BAR_STYLES } from '../../constants';
-import type { StageControlDockProps } from './stage-control-dock';
+import type { StageControlDockProps } from './stage-control-dock-types';
 
 export type StageControlDockToolsProps = Pick<
   StageControlDockProps,

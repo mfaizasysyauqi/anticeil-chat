@@ -19,7 +19,7 @@ import type { ColonySound } from '@/chat/chat-types';
 import { useTranslation } from '@/core/i18n';
 import { CallSoundboardPopover } from './call-soundboard-popover';
 import { CallControlsOptionsMenu } from './call-controls-options-menu';
-import type { CallControlsBarProps } from './call-controls-bar';
+import type { CallControlsBarProps } from './call-controls-bar-types';
 import { CallControlsBarSideButtons } from './call-controls-bar-side-buttons';
 import { CallControlsBarInvite } from './call-controls-bar-invite';
 

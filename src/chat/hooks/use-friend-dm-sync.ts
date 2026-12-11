@@ -3,7 +3,7 @@ import { translate as t } from '@/core/i18n';
 import { friendsApi } from '@/features/friends';
 import { getDmChannelId, saveStoredDmChannels, getClosedDmIds } from '../chat-defaults';
 import { authenticationSession } from './chat-init.shared';
-import type { UseChatInitLoaderProps } from './use-chat-init-loader';
+import type { UseChatInitLoaderProps } from './chat-init-loader-types';
 
 export function useFriendDmSync(props: UseChatInitLoaderProps) {
   const { currentUser, setChannels, setActiveChannelId } = props;

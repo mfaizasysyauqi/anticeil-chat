@@ -1,3 +1,7 @@
+import type { SettingsNavGroup } from './two-pane-settings-types';
+export type { SettingsNavGroup } from './two-pane-settings-types';
+import type { SettingsNavItem } from './two-pane-settings-types';
+export type { SettingsNavItem } from './two-pane-settings-types';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { ChevronLeft, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
@@ -8,23 +12,6 @@ import { LAYOUT_DIALOG_SPACING } from '@/lib/layout-constants';
 import { TwoPaneSaveBarPortalContext } from '@/shared/ui/floating-save-bar';
 import { TwoPaneSettingsSidebar } from './two-pane-settings-sidebar';
 import { useSettingsScrollSpy } from './use-settings-scroll-spy';
-
-export interface SettingsNavItem {
-  id: string;
-  label: string;
-  icon?: React.ReactNode;
-  badge?: React.ReactNode;
-  isDanger?: boolean;
-  onClick?: () => void;
-  /** Sub-items shown as indented scroll-spy nav (Discord "Data & Privacy" style) */
-  subItems?: { id: string; label: string }[];
-}
-
-export interface SettingsNavGroup {
-  key?: string;
-  title?: string;
-  items: SettingsNavItem[];
-}
 
 export interface TwoPaneSettingsDialogProps {
   open: boolean;

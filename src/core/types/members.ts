@@ -1,5 +1,5 @@
 import type { Colony } from '@/features/colonies/domain/entities/colony';
-import type { ColonyRole } from './index';
+import type { ColonyRole } from './roles';
 
 export type ColonyMember = {
   id: string;

@@ -5,7 +5,7 @@ import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
-import type { ActivityServerItem } from './activity-privacy-subtab';
+import type { ActivityServerItem } from './activity-privacy-types';
 
 interface ActivityColonyListSectionProps {
   shareServerScope: 'all' | 'small' | 'none';

@@ -4,9 +4,9 @@ import { syncExpiredColonyBoosts } from '../community/boost-reset.service';
 import {
   deleteStoredMediaObject,
   extractS3KeyFromMediaRef,
-} from './upload.routes';
+} from './media-storage';
 import { CHAT_MEDIA_TYPES, MEDIA_RETENTION_SECONDS } from './retention.constants';
-import { ensureMediaRetentionTable, getActivePauseMaps } from './retention.runtime';
+import { ensureMediaRetentionTable, getActivePauseMaps } from './retention.state';
 
 function computeAttachmentMeta(
   row: {

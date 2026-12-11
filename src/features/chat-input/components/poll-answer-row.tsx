@@ -6,7 +6,7 @@ import {
 } from '@/shared/ui/popover';
 import { Smile, Trash2 } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
-import type { PollAnswerDraft } from './create-poll-modal';
+import type { PollAnswerDraft } from './poll-types';
 
 const COMMON_EMOJIS = ['👍', '👎', '❤️', '🔥', '🎉', '😂', '✨', '🚀', '💡', '🍕', '☕', '✅', '❌', '💯', '🤔', '👀', '🎮', '🎵'];
 

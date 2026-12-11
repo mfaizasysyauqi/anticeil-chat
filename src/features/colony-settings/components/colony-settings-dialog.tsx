@@ -1,3 +1,5 @@
+import type { ColonySettingsSection } from '../colony-settings-types';
+export type { ColonySettingsSection } from '../colony-settings-types';
 import { useState, useEffect } from 'react';
 import { Trash2, LogOut } from 'lucide-react';
 import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
@@ -20,30 +22,7 @@ import type {
 import { ColonySettingsTabContent } from './colony-settings-tab-content';
 import { ColonySettingsBanDialog } from './colony-settings-ban-dialog';
 
-export type ColonySettingsSection =
-  | 'profile'
-  | 'colony-tag'
-  | 'engagement'
-  | 'boost'
-  | 'enterprise-sso'
-  | 'emoji'
-  | 'stickers'
-  | 'soundboard'
-  | 'members'
-  | 'roles'
-  | 'invites'
-  | 'access'
-  | 'integrations'
-  | 'app-directory'
-  | 'safety-setup'
-  | 'audit-log'
-  | 'bans'
-  | 'community-overview'
-  | 'onboarding'
-  | 'server-insights'
-  | 'server-template'
-  | 'delete-server'
-  | 'delete';
+
 
 interface ColonySettingsDialogProps {
   isOpen: boolean;

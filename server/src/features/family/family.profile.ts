@@ -1,7 +1,7 @@
 import { dbQuery, kvGet, kvSet } from '../../infrastructure/db';
 import { isFamilyTablesReady, markFamilyTablesReady } from './family.shared';
 import { FamilyProfileRecord } from './family.types';
-import { generatePairCode } from './family.utils';
+import { generatePairCode } from './family.shared';
 
 export async function ensureFamilyTables(): Promise<boolean> {
   if (isFamilyTablesReady()) return true;

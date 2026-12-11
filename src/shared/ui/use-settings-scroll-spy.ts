@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import type { SettingsNavItem } from './two-pane-settings-dialog';
+import type { SettingsNavItem } from './two-pane-settings-types';
 
 export interface UseSettingsScrollSpyParams {
   activeItem: SettingsNavItem | null;

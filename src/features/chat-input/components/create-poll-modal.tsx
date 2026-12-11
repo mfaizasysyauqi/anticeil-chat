@@ -1,3 +1,5 @@
+import type { PollAnswerDraft } from './poll-types';
+export type { PollAnswerDraft } from './poll-types';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import {
@@ -13,12 +15,6 @@ import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { PollAnswerRow } from './poll-answer-row';
-
-export interface PollAnswerDraft {
-  id: number;
-  text: string;
-  emoji?: string;
-}
 
 export interface CreatePollModalProps {
   open: boolean;

@@ -1,3 +1,5 @@
+import type { OwnedAnimatedItem } from './select-image-types';
+export type { OwnedAnimatedItem } from './select-image-types';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ArrowLeft, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -7,12 +9,6 @@ import { profileApi } from '../api/profile-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import { SelectImagePickerTab } from './select-image-picker-tab';
 import { SelectImageGifTab } from './select-image-gif-tab';
-
-export interface OwnedAnimatedItem {
-  id: string;
-  name: string;
-  imageUrl: string;
-}
 
 export interface SelectImageDialogProps {
   open: boolean;

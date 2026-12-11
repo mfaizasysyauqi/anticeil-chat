@@ -1,3 +1,6 @@
+export type { ActivityColonyItem } from './activity-privacy-types';
+import type { ActivityServerItem } from './activity-privacy-types';
+export type { ActivityServerItem } from './activity-privacy-types';
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -12,17 +15,9 @@ import { gamesAppsApi, type RegisteredGame } from '../../../api/games-apps-api';
 import { ActivityShareSection } from './activity-share-section';
 import { ActivityJoiningSection } from './activity-joining-section';
 
-export interface ActivityColonyItem {
-  id: string;
-  name: string;
-  members: number;
-  avatarFallback: string;
-  iconUrl?: string;
-  color?: string;
-  isPrimary?: boolean;
-}
 
-export type ActivityServerItem = ActivityColonyItem;
+
+
 
 export interface ActivityPrivacySubtabProps {
   activeSection?: string;

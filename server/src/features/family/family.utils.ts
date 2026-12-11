@@ -2,14 +2,7 @@ import { dbQuery, getDbUserProfile, kvGet } from '../../infrastructure/db';
 import { ensureFamilyTables } from './family.profile';
 import { ResolvedUserSummary } from './family.types';
 
-export function generatePairCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let out = '';
-  for (let i = 0; i < 6; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return `ATC-${out}`;
-}
+
 
 export function getDatePartsInTimezone(date: Date, timezone: string): { dayKey: string; weekday: number; hhmm: string } {
   try {
