@@ -45,6 +45,10 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
     post("/me/family/reports", FamilyController, :create_report)
     post("/me/family/digest/send", FamilyController, :send_digest)
+    get("/me/ai-credits", CommunityAiController, :ai_credits)
+    post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
+    get("/me/atlas-workspace", CommunityAiController, :get_workspace)
+    put("/me/atlas-workspace", CommunityAiController, :put_workspace)
     get("/me/standing", CommunityAccountController, :standing)
     get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
     delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
@@ -83,6 +87,10 @@ defmodule AnticeilChatApiWeb.Router do
     post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
     post("/me/family/reports", FamilyController, :create_report)
     post("/me/family/digest/send", FamilyController, :send_digest)
+    get("/me/ai-credits", CommunityAiController, :ai_credits)
+    post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
+    get("/me/atlas-workspace", CommunityAiController, :get_workspace)
+    put("/me/atlas-workspace", CommunityAiController, :put_workspace)
     get("/me/standing", CommunityAccountController, :standing)
     get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
     delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
@@ -374,6 +382,8 @@ defmodule AnticeilChatApiWeb.Router do
       CommunityMessagesController,
       :resolve_report
     )
+
+    post("/atlas/ai/chat", CommunityAiController, :atlas_chat)
   end
 
   scope "/api/v1", AnticeilChatApiWeb do
@@ -394,6 +404,8 @@ defmodule AnticeilChatApiWeb.Router do
       CommunityMessagesController,
       :resolve_report
     )
+
+    post("/atlas/ai/chat", CommunityAiController, :atlas_chat)
   end
 
   scope "/v1", AnticeilChatApiWeb do
