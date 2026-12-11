@@ -10,6 +10,8 @@ defmodule AnticeilChatApiWeb.Router do
 
     get("/api/v1/chat-api/health", HealthController, :show)
     get("/v1/chat-api/health", HealthController, :show)
+    get("/api/guilds/:id/widget.json", CommunityWidgetController, :widget_json)
+    get("/widget", CommunityWidgetController, :widget_html)
   end
 
   scope "/v1/users", AnticeilChatApiWeb do
@@ -437,6 +439,28 @@ defmodule AnticeilChatApiWeb.Router do
     post("/community/shop/gift", CommunityGiftController, :send_shop_gift)
     post("/colony/shop/gift", CommunityGiftController, :send_shop_gift)
     post("/billing/enterprise-inquiry", CommunityGiftController, :enterprise_inquiry)
+    put("/community/shop/items/:itemId", CommunityShopGamesController, :update_shop_item)
+    get("/community/games", CommunityShopGamesController, :games_index)
+    post("/community/games", CommunityShopGamesController, :create_game)
+    put("/community/games/:id", CommunityShopGamesController, :update_game)
+    delete("/community/games/:id", CommunityShopGamesController, :delete_game)
+    get("/community/activity", CommunityShopGamesController, :get_activity)
+    put("/community/activity", CommunityShopGamesController, :put_activity)
+
+    delete(
+      "/community/message-requests/:id",
+      CommunityShopGamesController,
+      :delete_message_request
+    )
+
+    delete("/community/notifications/:id", CommunityShopGamesController, :delete_notification)
+    delete("/notifications/:id", CommunityShopGamesController, :delete_notification)
+    delete("/community/notifications", CommunityShopGamesController, :clear_notifications)
+    delete("/notifications", CommunityShopGamesController, :clear_notifications)
+    get("/colonies/:id/widget.json", CommunityWidgetController, :widget_json)
+    get("/colony/colonies/:id/widget.json", CommunityWidgetController, :widget_json)
+    get("/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
+    get("/colony/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
   end
 
   scope "/api/v1", AnticeilChatApiWeb do
@@ -512,6 +536,28 @@ defmodule AnticeilChatApiWeb.Router do
     post("/community/shop/gift", CommunityGiftController, :send_shop_gift)
     post("/colony/shop/gift", CommunityGiftController, :send_shop_gift)
     post("/billing/enterprise-inquiry", CommunityGiftController, :enterprise_inquiry)
+    put("/community/shop/items/:itemId", CommunityShopGamesController, :update_shop_item)
+    get("/community/games", CommunityShopGamesController, :games_index)
+    post("/community/games", CommunityShopGamesController, :create_game)
+    put("/community/games/:id", CommunityShopGamesController, :update_game)
+    delete("/community/games/:id", CommunityShopGamesController, :delete_game)
+    get("/community/activity", CommunityShopGamesController, :get_activity)
+    put("/community/activity", CommunityShopGamesController, :put_activity)
+
+    delete(
+      "/community/message-requests/:id",
+      CommunityShopGamesController,
+      :delete_message_request
+    )
+
+    delete("/community/notifications/:id", CommunityShopGamesController, :delete_notification)
+    delete("/notifications/:id", CommunityShopGamesController, :delete_notification)
+    delete("/community/notifications", CommunityShopGamesController, :clear_notifications)
+    delete("/notifications", CommunityShopGamesController, :clear_notifications)
+    get("/colonies/:id/widget.json", CommunityWidgetController, :widget_json)
+    get("/colony/colonies/:id/widget.json", CommunityWidgetController, :widget_json)
+    get("/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
+    get("/colony/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
   end
 
   scope "/v1", AnticeilChatApiWeb do

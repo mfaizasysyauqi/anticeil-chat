@@ -17,6 +17,19 @@ defmodule AnticeilChatApi.Core.Users do
     end
   end
 
+  def is_official_platform_admin?(user_id) do
+    clean = user_id |> to_string() |> String.trim()
+
+    if clean in ["", "me", "default-user"] do
+      false
+    else
+      case get_db_user_profile(clean) do
+        nil -> false
+        profile -> AnticeilChatApi.Config.Env.is_official_platform_admin_email(profile.email)
+      end
+    end
+  end
+
   def get_db_user_profile(user_id) do
     if user_id in [nil, "", "me", "default-user"] do
       nil
