@@ -1,3 +1,3 @@
-export * from './api/billing-api';
-export * from './api/gifts-api';
-export * from './api/subscriptions-api';
+export * from '@/features/billing/data/datasources/billing-api';
+export * from '@/features/billing/data/datasources/gifts-api';
+export * from '@/features/billing/data/datasources/subscriptions-api';
