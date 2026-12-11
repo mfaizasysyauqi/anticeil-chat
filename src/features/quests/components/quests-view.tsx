@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { QuestCard } from './quest-card';
+import { QuestFilterPanel } from './quest-filter-panel';
 import { Check, Sparkles, ChevronDown, ArrowRight, Flame, Award, Clock, Play, Plus, Pencil, Trash2, Loader2, UploadCloud } from 'lucide-react';
 import { uploadMediaToR2 } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
@@ -60,27 +61,6 @@ export function QuestsView({
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [showOnlyHighReward, setShowOnlyHighReward] = useState(false);
   const [showOnlyFeatured, setShowOnlyFeatured] = useState(false);
-
-  const QUEST_CATEGORY_OPTIONS = useMemo(
-    () => [
-      { id: 'all', label: t('Semua Kategori') },
-      { id: 'game', label: t('Game & Rekreasi') },
-      { id: 'activity', label: t('Aktivitas Video') },
-      { id: 'social', label: t('Komunitas & Chat') },
-      { id: 'profile', label: t('Profil & Kustomisasi') },
-    ],
-    [t]
-  );
-
-  const QUEST_STATUS_OPTIONS = useMemo(
-    () => [
-      { id: 'all', label: t('Semua Status') },
-      { id: 'not_started', label: t('Tersedia / Belum Diambil') },
-      { id: 'in_progress', label: t('Sedang Berjalan') },
-      { id: 'completed', label: t('Siap Diklaim') },
-    ],
-    [t]
-  );
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -495,127 +475,18 @@ export function QuestsView({
   );
 
   // Discord-style 1:1 Right Filter Panel Renderer for Quests
-  const renderFilterContent = () => {
-    return (
-      <div className="space-y-6">
-        {/* 1. Kategori Quest */}
-        <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-            {t('Kategori Quest')}
-          </h4>
-          <div className="space-y-1.5">
-            {QUEST_CATEGORY_OPTIONS.map((opt) => {
-              const isSelected = filterCategory === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilterCategory(opt.id)}
-                  className="flex items-center gap-2.5 text-xs font-medium text-foreground/90 hover:text-foreground cursor-pointer group select-none text-left w-full py-0.5"
-                >
-                  <div
-                    className={cn(
-                      'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
-                      isSelected
-                        ? 'bg-primary border-primary text-primary-foreground'
-                        : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
-                    )}
-                  >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
-                  <span className="truncate">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 2. Status Quest */}
-        <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-            {t('Status Quest')}
-          </h4>
-          <div className="space-y-1.5">
-            {QUEST_STATUS_OPTIONS.map((opt) => {
-              const isSelected = filterStatus === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilterStatus(opt.id)}
-                  className="flex items-center gap-2.5 text-xs font-medium text-foreground/90 hover:text-foreground cursor-pointer group select-none text-left w-full py-0.5"
-                >
-                  <div
-                    className={cn(
-                      'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
-                      isSelected
-                        ? 'bg-primary border-primary text-primary-foreground'
-                        : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
-                    )}
-                  >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
-                  <span className="truncate">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 3. Tampilkan Hanya */}
-        <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-            {t('Tampilkan Hanya')}
-          </h4>
-          <div className="space-y-1.5">
-            {/* Hadiah Dew Tinggi */}
-            <button
-              type="button"
-              onClick={() => setShowOnlyHighReward(!showOnlyHighReward)}
-              className="flex items-center gap-2.5 text-xs font-medium text-foreground/90 hover:text-foreground cursor-pointer group select-none text-left w-full py-0.5"
-            >
-              <div
-                className={cn(
-                  'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
-                  showOnlyHighReward
-                    ? 'bg-primary border-primary text-primary-foreground'
-                    : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
-                )}
-              >
-                {showOnlyHighReward && <Check className="w-3 h-3 stroke-[3]" />}
-              </div>
-              <span className="truncate flex items-center gap-1.5">
-                <span>{t('Hadiah Dew Tinggi (≥ 75)')}</span>
-                <span>💧</span>
-              </span>
-            </button>
-
-            {/* Quest Unggulan */}
-            <button
-              type="button"
-              onClick={() => setShowOnlyFeatured(!showOnlyFeatured)}
-              className="flex items-center gap-2.5 text-xs font-medium text-foreground/90 hover:text-foreground cursor-pointer group select-none text-left w-full py-0.5"
-            >
-              <div
-                className={cn(
-                  'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
-                  showOnlyFeatured
-                    ? 'bg-primary border-primary text-primary-foreground'
-                    : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
-                )}
-              >
-                {showOnlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
-              </div>
-              <span className="truncate flex items-center gap-1.5">
-                <span>{t('Quest Unggulan')}</span>
-                <span>⭐</span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const renderFilterContent = () => (
+    <QuestFilterPanel
+      filterCategory={filterCategory}
+      filterStatus={filterStatus}
+      showOnlyFeatured={showOnlyFeatured}
+      showOnlyHighReward={showOnlyHighReward}
+      setFilterCategory={setFilterCategory}
+      setFilterStatus={setFilterStatus}
+      setShowOnlyFeatured={setShowOnlyFeatured}
+      setShowOnlyHighReward={setShowOnlyHighReward}
+    />
+  );
 
   const heroQuest = quests[0] || null;
 
