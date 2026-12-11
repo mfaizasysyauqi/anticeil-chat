@@ -74,7 +74,22 @@ No behavior change allowed: public exports, props, routes, translation keys and 
 
 ## 6. Progress log
 
-- i18n dictionaries split into 20 bounded modules per locale (identical entry sequence verified against git HEAD).
+### Layer migration ledger (frontend)
+
+| Feature | domain | data | presentation | Notes |
+| --- | --- | --- | --- | --- |
+| webhooks | yes | yes | yes | full exemplar |
+| notifications | yes | yes | yes | compatibility shims at `types.ts`, `api/` |
+| assignments | yes | yes | yes | old folders removed |
+| threads | yes | yes | yes | old folders removed |
+| auth | partial | yes | - | `github-oauth` datasource |
+| voice | partial | yes | - | `speech-adapter` datasource |
+| colonies | yes | - | - | `domain/entities/colony.ts` |
+| copilot | - | - | yes | components moved |
+
+Pending full migration: apps, atlas-agent, badges, billing, calls, calendar, channels, chat, chat-input, colony-settings, events, friends, gifts, inbox, kanban, media, members, message-requests, onboarding, overlay, profile, quests, shop, user-settings.
+
+- i18n dictionaries split into bounded modules (24 per locale, max 302 lines; identical entry sequence verified against git HEAD).
 - Foundation moved: `core/network`, `core/providers`, `core/theme/design-tokens`; `shared/ui`, `shared/utils`, `shared/crypto`, `shared/media`, `shared/native`; `src/lib` retired.
 - First full clean-architecture feature: `features/webhooks` (`domain/entities`, `domain/repositories`, pure `domain/usecases`, `data/datasources`, `data/repositories`, `presentation/components`).
 - Server services split into bounded modules with thin barrels: family, badges, users/permissions, users/identity-change, voice/atlas-voice, copilot (routes + entitlements), chat/translation, media/retention, auth, billing (routes + order), community (integrations, moderation, boost-reset, notifications/audit, extras routes).
