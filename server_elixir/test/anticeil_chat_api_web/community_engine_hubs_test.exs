@@ -56,6 +56,47 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
       "TRUNCATE anticeil_community_hubs, anticeil_community_invites, anticeil_community_channels CASCADE"
     )
 
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_friends (
+      id VARCHAR(128) PRIMARY KEY,
+      user_id VARCHAR(128),
+      friend_id VARCHAR(128),
+      status VARCHAR(32) DEFAULT 'accepted',
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_members (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      user_id VARCHAR(128),
+      role VARCHAR(32),
+      joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_audit_log (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      action VARCHAR,
+      actor_id VARCHAR(128),
+      actor_name VARCHAR,
+      actor_avatar VARCHAR,
+      target_id VARCHAR(128),
+      target_name VARCHAR,
+      details JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!(
+      "TRUNCATE anticeil_friends, anticeil_community_members, anticeil_community_audit_log CASCADE"
+    )
+
+    AnticeilChatApi.Features.Community.Engine.State.put(:memory_hubs, [])
+
     :ok
   end
 
@@ -165,5 +206,76 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
     assert custom.kind == "custom"
     assert custom.invite["code"] == "custom9"
     assert custom.hub["id"] == "hub_inv"
+  end
+
+  test "hub listing returns owned hubs, defaults for outsiders and all hubs for admins" do
+    owner = sign_up("hubs-owner@example.com")
+    outsider = sign_up("hubs-outsider@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      ["hub_list", owner["id"], "List Hub"]
+    )
+
+    owned = Hubs.get_hubs(owner["id"], nil)
+    hub = Enum.find(owned, &(&1["id"] == "hub_list"))
+    assert hub != nil
+    assert hub["role"] == "owner"
+    assert hub["membersCount"] >= 1
+
+    outsider_hubs = Hubs.get_hubs(outsider["id"], nil)
+    assert Enum.map(outsider_hubs, & &1["id"]) == ["anticeil"]
+
+    previous = System.get_env("PLATFORM_ADMIN_EMAILS")
+
+    System.put_env("PLATFORM_ADMIN_EMAILS", "hubs-owner@example.com")
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("PLATFORM_ADMIN_EMAILS", previous),
+        else: System.delete_env("PLATFORM_ADMIN_EMAILS")
+    end)
+
+    all_hubs = Hubs.get_hubs(owner["id"], nil, true)
+    assert Enum.any?(all_hubs, &(&1["id"] == "hub_list"))
+  end
+
+  test "accepted friends, display names and audit actions resolve" do
+    user = sign_up("engine-user@example.com")
+    friend = sign_up("engine-friend@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, status) VALUES ($1, $2, $3, $4, 'accepted')|,
+      ["fr_1", user["id"], friend["id"], "Engine Friend"]
+    )
+
+    assert friend["id"] in AnticeilChatApi.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
+             user["id"]
+           )
+
+    AnticeilChatApi.Core.Kv.set("friends", [%{"friendId" => "kv_friend", "ownerId" => user["id"]}])
+
+    assert "kv_friend" in AnticeilChatApi.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
+             user["id"]
+           )
+
+    assert AnticeilChatApi.Features.Community.Engine.Users.resolve_member_display_name(user["id"]) ==
+             "engine-user Tester"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      ["hub_audit", user["id"], "Audit Hub"]
+    )
+
+    AnticeilChatApi.Features.Community.Audit.action(user["id"], "hub_audit", "TEST_ACTION", "", %{
+      "foo" => "bar"
+    })
+
+    [[target_name]] =
+      Repo.query!("SELECT target_name FROM anticeil_community_audit_log WHERE hub_id = $1", [
+        "hub_audit"
+      ]).rows
+
+    assert target_name == "Audit Hub"
   end
 end

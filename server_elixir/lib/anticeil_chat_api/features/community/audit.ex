@@ -1,6 +1,37 @@
 defmodule AnticeilChatApi.Features.Community.Audit do
   alias AnticeilChatApi.Core.{Db, Kv, Time}
 
+  def action(caller_id, hub_id, action, target_name \\ "", details \\ %{}) do
+    actor_name =
+      case AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id) do
+        %{"name" => name} when name not in [nil, ""] -> name
+        _ -> caller_id
+      end
+
+    resolved_target =
+      if target_name in [nil, "", hub_id] do
+        AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name
+      else
+        target_name
+      end
+
+    target_id =
+      cond do
+        is_binary(target_name) and target_name != resolved_target -> target_name
+        true -> details["_targetId"] || nil
+      end
+
+    record_colony_audit_log(%{
+      hubId: hub_id,
+      action: action,
+      actorId: caller_id,
+      actorName: actor_name,
+      targetId: target_id,
+      targetName: resolved_target,
+      details: details
+    })
+  end
+
   def record_colony_audit_log(params) do
     hub_id = params[:hubId]
     action = params[:action]

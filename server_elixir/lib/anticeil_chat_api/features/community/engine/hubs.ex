@@ -1,5 +1,6 @@
 defmodule AnticeilChatApi.Features.Community.Engine.Hubs do
   alias AnticeilChatApi.Core.{Db, Kv}
+  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
 
   @default_hub_engagement %{
     "sendWelcomeMessage" => true,
@@ -24,6 +25,174 @@ defmodule AnticeilChatApi.Features.Community.Engine.Hubs do
 
   def default_hub_engagement, do: @default_hub_engagement
   def welcome_system_templates, do: @welcome_system_templates
+
+  def get_hubs(user_id, platform_id, wants_all \\ false) do
+    Bootstrap.ensure_tables()
+
+    is_all = wants_all and AnticeilChatApi.Core.Users.is_official_platform_admin?(user_id)
+
+    equivalent_ids =
+      if not is_all and user_id not in [nil, "", "default-user"] do
+        AnticeilChatApi.Features.Community.Engine.Users.resolve_equivalent_user_ids(user_id)
+      else
+        []
+      end
+
+    try do
+      AnticeilChatApi.Features.Community.Boost.Ledger.maybe_sync_expired_boosts_throttled(
+        on_tier_changed: fn colony_id, _previous, _next ->
+          AnticeilChatApi.Features.Media.Retention.Attachments.sync_media_pause_states(%{
+            colonyId: colony_id
+          })
+        end
+      )
+    rescue
+      _ -> :ok
+    end
+
+    count_sub =
+      "(SELECT COUNT(DISTINCT mc.user_id)::int FROM anticeil_community_members mc WHERE mc.hub_id = h.id) as members_count"
+
+    {query, params} =
+      cond do
+        is_all ->
+          {"SELECT h.*, #{count_sub} FROM anticeil_community_hubs h ORDER BY h.created_at ASC",
+           []}
+
+        equivalent_ids != [] ->
+          {"""
+           SELECT h.*,
+               #{count_sub},
+               CASE
+                   WHEN h.owner_id = ANY($1::varchar[]) THEN 'owner'
+                   WHEN my_m.role IS NOT NULL THEN my_m.role
+                   ELSE 'member'
+               END as user_role
+           FROM anticeil_community_hubs h
+           LEFT JOIN LATERAL (
+               SELECT m.role
+               FROM anticeil_community_members m
+               WHERE m.hub_id = h.id AND m.user_id = ANY($1::varchar[])
+               ORDER BY CASE WHEN m.role = 'owner' THEN 0 WHEN m.role = 'admin' THEN 1 ELSE 2 END
+               LIMIT 1
+           ) my_m ON true
+           WHERE h.id = 'anticeil'
+              OR h.owner_id = ANY($1::varchar[])
+              OR my_m.role IS NOT NULL
+           ORDER BY h.created_at ASC
+           """, [equivalent_ids]}
+
+        true ->
+          {"SELECT h.*, #{count_sub} FROM anticeil_community_hubs h WHERE h.id = 'anticeil' ORDER BY h.created_at ASC",
+           []}
+      end
+
+    _ = platform_id
+
+    db_mapped =
+      case Db.query(query, params) do
+        {:ok, rows} when rows != [] ->
+          eq_set = MapSet.new(Enum.map(equivalent_ids, &to_string/1))
+
+          mapped =
+            Enum.map(rows, fn r ->
+              real_count =
+                if to_int(r["members_count"]) > 0,
+                  do: to_int(r["members_count"]),
+                  else: if(r["owner_id"], do: 1, else: 0)
+
+              is_owner = r["owner_id"] != nil and MapSet.member?(eq_set, to_string(r["owner_id"]))
+
+              resolved_role =
+                r["user_role"] ||
+                  if(is_owner,
+                    do: "owner",
+                    else: if(r["id"] == "anticeil", do: "owner", else: "member")
+                  )
+
+              format_hub_summary(r, real_count, resolved_role)
+            end)
+
+          if equivalent_ids != [] and State.get(:memory_hubs) != [] do
+            seen_ids = MapSet.new(Enum.map(mapped, & &1["id"]))
+
+            Enum.reduce(State.get(:memory_hubs), mapped, fn h, acc ->
+              if is_map(h) and not MapSet.member?(seen_ids, h["id"]) do
+                is_mem_match =
+                  is_all or
+                    Enum.any?(equivalent_ids, fn uid ->
+                      h["ownerId"] == uid or (is_list(h["members"]) and uid in h["members"]) or
+                        get_in(State.get(:memory_hub_members) || %{}, [h["id"], uid]) not in [
+                          nil,
+                          false
+                        ]
+                    end)
+
+                if is_mem_match, do: acc ++ [h], else: acc
+              else
+                acc
+              end
+            end)
+          else
+            mapped
+          end
+
+        _ ->
+          nil
+      end
+
+    case db_mapped do
+      nil ->
+        memory_hubs = State.get(:memory_hubs) || []
+
+        cond do
+          memory_hubs != [] ->
+            condition = fn h ->
+              cond do
+                is_all ->
+                  true
+
+                equivalent_ids != [] ->
+                  h["id"] == "anticeil" or
+                    Enum.any?(equivalent_ids, fn uid ->
+                      h["ownerId"] == uid or (is_list(h["members"]) and uid in h["members"]) or
+                        get_in(State.get(:memory_hub_members) || %{}, [h["id"], uid]) not in [
+                          nil,
+                          false
+                        ]
+                    end)
+
+                true ->
+                  h["id"] == "anticeil"
+              end
+            end
+
+            Enum.filter(memory_hubs, condition)
+
+          true ->
+            [default_anticeil_hub()]
+        end
+
+      mapped ->
+        mapped
+    end
+  end
+
+  defp default_anticeil_hub do
+    %{
+      "id" => "anticeil",
+      "name" => "Pesan Langsung",
+      "iconType" => "logo",
+      "initials" => "DM",
+      "description" => "Saluran pesan langsung untuk obrolan pribadi dengan rekan tim.",
+      "role" => "owner",
+      "color" => "bg-indigo-600",
+      "tags" => ["komunitas", "anticeil"],
+      "emojis" => [%{"id" => "1", "name" => "rocket", "char" => "🚀"}],
+      "boostsCount" => 0,
+      "boostTier" => 0
+    }
+  end
 
   def format_hub_summary(h, members_count \\ 1, role \\ "member") when is_map(h) do
     is_public =

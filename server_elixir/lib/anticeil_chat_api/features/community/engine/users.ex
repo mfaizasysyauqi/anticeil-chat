@@ -1,5 +1,50 @@
 defmodule AnticeilChatApi.Features.Community.Engine.Users do
-  alias AnticeilChatApi.Core.{Db, Users}
+  alias AnticeilChatApi.Core.{Db, Kv, Users}
+
+  def resolve_equivalent_user_ids(user_id) do
+    if user_id in [nil, "", "default-user"] do
+      []
+    else
+      case Db.query(
+             """
+             SELECT u.id AS user_id, ui.id AS identity_id
+             FROM "user" u
+             LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+             WHERE u.id = $1 OR ui.id = $1
+             LIMIT 1
+             """,
+             [user_id]
+           ) do
+        {:ok, [row | _]} ->
+          [row["user_id"], row["identity_id"], user_id]
+          |> Enum.reject(&is_nil/1)
+          |> Enum.uniq()
+
+        _ ->
+          [user_id]
+      end
+    end
+  end
+
+  def resolve_member_display_name(target_user_id) do
+    if target_user_id in [nil, ""] do
+      "Anggota"
+    else
+      profile = get_profile(target_user_id)
+      kv_profile = Kv.get("user_profile_kv_#{target_user_id}", nil)
+
+      cond do
+        profile["name"] not in [nil, ""] ->
+          profile["name"]
+
+        is_map(kv_profile) and (kv_profile["displayName"] || kv_profile["name"]) ->
+          kv_profile["displayName"] || kv_profile["name"]
+
+        true ->
+          target_user_id
+      end
+    end
+  end
 
   def get_profile(user_id) do
     sql = """
