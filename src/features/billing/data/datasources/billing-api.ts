@@ -1,58 +1,17 @@
 import { api } from '@/core/network/api';
+import type {
+  CreatePaymentMethodPayload,
+  PaymentMethodItem,
+  TransactionItem,
+  VerifyTransactionResponse,
+} from '@/features/billing/domain/entities/index';
 
-export interface PaymentMethodItem {
-  id: string;
-  name: string;
-  type: 'e-wallet' | 'card' | 'bank_transfer';
-  provider?: string | null;
-  details: string;
-  last4?: string | null;
-  isDefault: boolean;
-  createdAt: string;
-}
-
-export interface CreatePaymentMethodPayload {
-  type: 'e-wallet' | 'card' | 'bank_transfer';
-  provider: string;
-  accountNumber: string;
-  name?: string;
-  isDefault?: boolean;
-}
-
-export interface TransactionItem {
-  id: string;
-  planId?: string;
-  description: string;
-  amount: number;
-  currency: string;
-  status: 'settlement' | 'pending' | 'failed' | 'canceled';
-  date: string;
-  updatedAt?: string;
-  paymentMethod: string;
-  rawPaymentType?: string | null;
-  gateway?: string;
-  category?: 'subscription' | 'boost' | 'gift' | 'shop' | string;
-  paymentUrl?: string | null;
-  snapToken?: string | null;
-  invoiceNumber?: string;
-  customerName?: string;
-  customerEmail?: string | null;
-}
-
-export interface VerifyTransactionResponse {
-  success: boolean;
-  status: string;
-  plan?: string;
-  code?: string;
-  boostSlots?: number;
-  dewGranted?: number;
-  newBalance?: {
-    dew: number;
-    orbs?: number;
-    currencyCode?: string;
-  };
-  message?: string;
-}
+export type {
+  CreatePaymentMethodPayload,
+  PaymentMethodItem,
+  TransactionItem,
+  VerifyTransactionResponse,
+} from '@/features/billing/domain/entities/index';
 
 export const billingApi = {
   getPaymentMethods: async (): Promise<PaymentMethodItem[]> => {

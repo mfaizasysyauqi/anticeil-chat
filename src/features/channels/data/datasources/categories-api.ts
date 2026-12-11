@@ -1,11 +1,7 @@
 import { api } from '@/core/network/api';
+import type { ColonyCategory } from '@/features/channels/domain/entities/channel-category';
 
-export interface ColonyCategory {
-  id: string;
-  colonyId: string;
-  name: string;
-  isDefault?: boolean;
-}
+export type { ColonyCategory };
 
 const STORAGE_KEY_CATEGORIES = 'anticeil_colony_categories_v1';
 const STORAGE_KEY_DELETED = 'anticeil_deleted_categories_v1';

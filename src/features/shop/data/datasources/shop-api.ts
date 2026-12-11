@@ -3,60 +3,21 @@ import { translate as t } from '@/core/i18n/index';
 import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
 import { BLENDER_COSMETIC_MEDIA, EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
+import type {
+  ShopBalance,
+  ShopCollection,
+  ShopFeaturedResponse,
+  ShopItem,
+} from '../../domain/entities/shop';
+import { filterShopItems } from '../../domain/usecases/filter-shop-items';
 
-export interface ShopItem {
-  id: string;
-  name: string;
-  collection: string;
-  category: 'avatar_decoration' | 'profile_effect' | 'profile_frame' | 'nameplate' | 'bundle' | 'theme' | 'profile_banner' | 'animated_avatar' | string;
-  description: string;
-  priceIdr: number;
-  priceDew: number;
-  allowDew?: boolean;
-  paidOnly?: boolean;
-  priceOrbs?: number;
-  discountPercent?: number;
-  bannerUrl?: string;
-  previewIcon?: string;
-  gifUrl?: string;
-  badge?: string;
-  animatedUrl?: string;
-  webpUrl?: string;
-  staticFrameSrc?: string;
-  staticImageUrl?: string;
-  videoUrl?: string;
-  itemTypes?: string[];
-  featured?: boolean;
-  purchasedAt?: string;
-  transactionId?: string;
-}
-
-export interface ShopCollection {
-  id: string;
-  name: string;
-  tagline: string;
-  subtitle: string;
-  bannerUrl: string;
-  actionLabel: string;
-  items: ShopItem[];
-}
-
-export interface ShopFeaturedResponse {
-  heroCollection: ShopCollection;
-  collections: ShopCollection[];
-  featuredItems: ShopItem[];
-}
-
-export interface ShopBalance {
-  dew: number;
-  orbs?: number;
-  paidDew?: number;
-  seasonalDew?: number;
-  seasonKey?: string;
-  seasonLabel?: string;
-  seasonEndsAt?: string;
-  currencyCode: string;
-}
+export type {
+  ShopBalance,
+  ShopCollection,
+  ShopFeaturedResponse,
+  ShopItem,
+} from '../../domain/entities/shop';
+export { isShopGifItem } from '../../domain/usecases/is-shop-gif-item';
 
 function spreadBlenderUrls(id: string) {
   const m = BLENDER_COSMETIC_MEDIA[id];
@@ -133,41 +94,6 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
   }),
 ];
 
-export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
-  if (!item) return false;
-  const asset = (
-    item.animatedUrl ||
-    item.gifUrl ||
-    item.webpUrl ||
-    (item as any).bannerUrl ||
-    item.previewIcon ||
-    item.videoUrl ||
-    ''
-  )
-    .trim()
-    .toLowerCase();
-  if (!asset) return false;
-  if (
-    asset.startsWith('data:image/gif') ||
-    asset.startsWith('data:image/apng') ||
-    asset.startsWith('data:image/png') ||
-    asset.startsWith('data:image/webp') ||
-    asset.startsWith('data:video/webm') ||
-    asset.startsWith('data:video/mp4')
-  ) {
-    return true;
-  }
-  const clean = asset.split('?')[0].split('#')[0];
-  return (
-    clean.endsWith('.gif') ||
-    clean.endsWith('.apng') ||
-    clean.endsWith('.png') ||
-    clean.endsWith('.webp') ||
-    clean.endsWith('.webm') ||
-    clean.endsWith('.mp4')
-  );
-}
-
 export const FALLBACK_HERO_COLLECTION: ShopCollection = {
   id: 'anticeil_originals',
   name: 'Anticeil Originals Collection',
@@ -191,20 +117,7 @@ export const shopApi = {
       }
     } catch {}
 
-    let merged = [...FALLBACK_SHOP_ITEMS];
-    if (category && category !== 'all') {
-      merged = merged.filter((i) => i.category === category);
-    }
-    if (query) {
-      const q = query.toLowerCase();
-      merged = merged.filter(
-        (i) =>
-          i.name?.toLowerCase().includes(q) ||
-          i.collection?.toLowerCase().includes(q) ||
-          i.description?.toLowerCase().includes(q),
-      );
-    }
-    return merged;
+    return filterShopItems({ items: FALLBACK_SHOP_ITEMS, category, query });
   },
 
   async getFeatured(): Promise<ShopFeaturedResponse | null> {

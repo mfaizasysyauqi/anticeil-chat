@@ -1,5 +1,6 @@
 import { api } from '@/core/network/api';
 import { loadStoredMessages, saveStoredMessages } from '@/features/chat/data/chat-defaults';
+import { mergeDirectMessages } from '@/features/chat/domain/usecases/merge-direct-messages';
 import type { ColonyMessage, DiscordPollData } from '@/features/chat/domain/entities/chat-types';
 import type { DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
 import { ANTICEIL_GIF_ITEMS } from '@/features/chat/domain/entities/anticeil-media-data';
@@ -24,19 +25,7 @@ export const messagesApi = {
           );
         }
         const results = await Promise.all(reqs.map((p) => p.catch(() => [])));
-        const allMsgs: ColonyMessage[] = [];
-        const seen = new Set<string>();
-        results.forEach((res) => {
-          if (Array.isArray(res)) {
-            res.forEach((m) => {
-              if (m && m.id && !seen.has(m.id)) {
-                seen.add(m.id);
-                allMsgs.push(m);
-              }
-            });
-          }
-        });
-        allMsgs.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        const allMsgs = mergeDirectMessages(results);
         if (!isOlderPage) {
           const stored = loadStoredMessages();
           stored[channelId] = allMsgs;

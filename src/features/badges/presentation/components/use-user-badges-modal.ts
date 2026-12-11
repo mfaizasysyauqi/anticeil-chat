@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { useUserBadges } from '@/features/badges/presentation/hooks/use-user-badges';
 import { badgesApi } from '@/features/badges/data/datasources/badges-api';
+import { mergeBadgeOrder } from '@/features/badges/domain/usecases/merge-badge-order';
 import type { BadgeId, UserBadgeItem } from '@/features/badges/domain/entities/index';
 
 export interface UseUserBadgesModalParams {
@@ -40,11 +41,12 @@ export function useUserBadgesModal({
   );
 
   const draftOrder = useMemo(() => {
-    if (draftOrderState) return draftOrderState;
     const unlockedIds = unlockedBadges.map((b) => b.id as string);
-    const saved = (summary?.stats.badgeOrder || []).filter((id) => unlockedIds.includes(id));
-    const rest = unlockedIds.filter((id) => !saved.includes(id));
-    return [...saved, ...rest];
+    return mergeBadgeOrder({
+      unlockedIds,
+      savedOrder: summary?.stats.badgeOrder || [],
+      draftOrder: draftOrderState,
+    });
   }, [draftOrderState, unlockedBadges, summary?.stats.badgeOrder]);
 
   useEffect(() => {

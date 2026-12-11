@@ -1,64 +1,23 @@
 import { api } from '@/core/network/api';
 import { DEFAULT_GROQ_API_KEY } from '@/features/atlas-agent/services/ai-storage';
+import {
+  BackendOfflineError,
+  type AtlasDubEntry,
+  type AtlasDubPreferences,
+  type AtlasInterviewContext,
+  type AtlasInterviewEntry,
+  type AtlasVoiceCapabilities,
+} from '../../domain/entities/atlas-voice';
 
-export interface AtlasDubEntry {
-  id: string;
-  userId?: string;
-  channelId?: string;
-  sourceLang: string;
-  targetLang: string;
-  sourceText: string;
-  translatedText: string;
-  speakerName?: string;
-  speakerId?: string;
-  ttsEngine?: string;
-  audioBase64?: string;
-  audioMimeType?: string;
-  isRemote?: boolean;
-  createdAt: string;
-}
-
-export interface AtlasDubPreferences {
-  sourceLang: string;
-  targetLang: string;
-  autoDubEnabled: boolean;
-  autoVadEnabled: boolean;
-  broadcastToCall: boolean;
-  listenToPeers: boolean;
-  ttsEngine: 'browser' | 'openai' | 'elevenlabs';
-  elevenLabsKey?: string;
-}
-
-export interface AtlasInterviewEntry {
-  id: string;
-  userId?: string;
-  channelId?: string;
-  speaker: 'Interviewer' | 'Kandidat';
-  question: string;
-  answer: string;
-  roleTitle?: string;
-  createdAt: string;
-}
-
-export interface AtlasInterviewContext {
-  roleTitle: string;
-  candidateBio: string;
-  speechLang: 'id-ID' | 'en-US';
-}
-
-export interface AtlasVoiceCapabilities {
-  groqSttConfigured: boolean;
-  openaiSttConfigured: boolean;
-  serverLlmConfigured: boolean;
-  elevenLabsConfigured: boolean;
-}
-
-export class BackendOfflineError extends Error {
-  constructor(message = 'Backend API tidak tersedia') {
-    super(message);
-    this.name = 'BackendOfflineError';
-  }
-}
+export type {
+  AtlasDubEntry,
+  AtlasDubPreferences,
+  AtlasInterviewContext,
+  AtlasInterviewEntry,
+  AtlasVoiceCapabilities,
+} from '../../domain/entities/atlas-voice';
+export { BackendOfflineError } from '../../domain/entities/atlas-voice';
+export { isBackendUnavailableError } from '../../domain/usecases/is-backend-unavailable-error';
 
 function assertObjectResponse<T extends Record<string, any>>(res: unknown): T {
   // Vite dev proxy returns `[]` on ECONNREFUSED when backend is offline
@@ -66,17 +25,6 @@ function assertObjectResponse<T extends Record<string, any>>(res: unknown): T {
     throw new BackendOfflineError();
   }
   return res as T;
-}
-
-export function isBackendUnavailableError(err: unknown): boolean {
-  if (err instanceof BackendOfflineError) return true;
-  const msg = String((err as any)?.message || '').toLowerCase();
-  return (
-    msg.includes('failed to fetch') ||
-    msg.includes('networkerror') ||
-    msg.includes('not found') ||
-    msg.includes('404')
-  );
 }
 
 export const atlasVoiceApi = {

@@ -14,3 +14,5 @@ export * from '@/features/voice/presentation/hooks/use-voice-settings';
 export * from '@/features/voice/presentation/hooks/use-voice-call-state';
 export * from '@/features/voice/presentation/components/audio-device-menu';
 export * from '@/features/voice/presentation/components/voice-video-settings-modal';
+export * from '@/features/voice/domain/repositories/voice-repository';
+export { voiceRepository } from '@/features/voice/data/repositories/voice-repository';

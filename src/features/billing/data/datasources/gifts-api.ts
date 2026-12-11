@@ -5,28 +5,10 @@ import {
   DEFAULT_MIDTRANS_CLIENT_KEY,
   type SubscriptionCredit,
 } from '@/features/billing/data/datasources/subscriptions-api';
+import type { GiftItem, GiftsResponse } from '@/features/billing/domain/entities/index';
 import { emitBadgesUpdated } from '@/features/badges/index';
 export { loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY };
-
-export interface GiftItem {
-  id: string;
-  code: string;
-  type: 'nectar_basic' | 'nectar_boost' | 'nectar_1m' | 'nectar_1y' | 'boost_1m' | 'royal_enterprise' | string;
-  title: string;
-  senderUserId?: string;
-  senderName?: string;
-  recipientEmail?: string;
-  recipientUserId?: string;
-  redeemed: boolean;
-  redeemedAt?: string;
-  orderId?: string;
-  createdAt: string;
-}
-
-export interface GiftsResponse {
-  gifts: GiftItem[];
-  giftingCount: number;
-}
+export type { GiftItem, GiftsResponse } from '@/features/billing/domain/entities/index';
 
 declare global {
   interface Window {

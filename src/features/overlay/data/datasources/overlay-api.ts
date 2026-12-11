@@ -1,15 +1,7 @@
 import { api } from '@/core/network/api';
+import type { OverlayReportItem } from '../../domain/entities/overlay';
 
-export interface OverlayReportItem {
-  id: string;
-  userId: string;
-  category: string;
-  title: string;
-  description: string;
-  diagnostics: Record<string, unknown>;
-  status: string;
-  createdAt: string;
-}
+export type { OverlayReportItem } from '../../domain/entities/overlay';
 
 export const OVERLAY_COMMAND_EVENT = 'anticeil_overlay_command';
 

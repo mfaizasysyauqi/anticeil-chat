@@ -9,3 +9,5 @@ export * from '@/features/friends/presentation/components/friends-header';
 export * from '@/features/friends/presentation/components/friends-view';
 export * from '@/features/friends/presentation/hooks/use-friends-manager';
 export * from '@/features/friends/data/datasources/friends-api';
+export * from '@/features/friends/domain/repositories/friends-repository';
+export { friendsRepository } from '@/features/friends/data/repositories/friends-repository';

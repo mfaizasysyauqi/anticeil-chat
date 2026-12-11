@@ -5,6 +5,8 @@ import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
 import { assignmentsApi } from '@/features/assignments/index';
 import type { KanbanCard, KanbanPriority } from '@/features/kanban/domain/entities/index';
+import { filterKanbanCards } from '@/features/kanban/domain/usecases/filter-kanban-cards';
+import { resolveKanbanColumnMove } from '@/features/kanban/domain/usecases/resolve-kanban-column-move';
 
 export interface UseKanbanCardsParams {
   activeChannel: ColonyChannel;
@@ -90,25 +92,16 @@ export function useKanbanCards({
     return () => window.removeEventListener('anticeil_kanban_updated', onUpdated);
   }, [fetchCards, activeChannel.id]);
 
-  const filteredCards = cards.filter((card) => {
-    const matchesSearch =
-      card.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (card.description && card.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (card.tags && card.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())));
-    const matchesPriority = priorityFilter === 'all' || card.priority === priorityFilter;
-    return matchesSearch && matchesPriority;
-  });
+  const filteredCards = filterKanbanCards({ cards, searchQuery, priorityFilter });
 
   const handleMoveCard = async (cardId: string, direction: 'left' | 'right') => {
-    const colOrder = ['todo', 'in_progress', 'review', 'done'];
     const targetCard = cards.find((c) => c.id === cardId);
     if (!targetCard) return;
 
-    const currentIndex = colOrder.indexOf(targetCard.columnId);
-    const nextIndex = direction === 'right' ? currentIndex + 1 : currentIndex - 1;
-    if (nextIndex < 0 || nextIndex >= colOrder.length) return;
-    const newCol = colOrder[nextIndex];
-    const completedAt = newCol === 'done' ? dayjs().toISOString() : undefined;
+    const move = resolveKanbanColumnMove({ card: targetCard, direction });
+    if (!move) return;
+    const newCol = move.columnId;
+    const completedAt = move.isDone ? dayjs().toISOString() : undefined;
 
     const updated = cards.map((c) =>
       c.id === cardId ? { ...c, columnId: newCol, completedAt } : c

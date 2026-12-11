@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import type { MessageRequestItem, MessageRequestsTab } from '@/features/message-requests/domain/entities/index';
-import { messageRequestsApi } from '@/features/message-requests/data/datasources/message-requests-api';
+import { summarizeMessageRequests } from '@/features/message-requests/domain/usecases/summarize-message-requests';
+import { messageRequestsRepository } from '@/features/message-requests/data/repositories/message-requests-repository';
 
 export function useMessageRequests(initialData: MessageRequestItem[] = []) {
   const [requests, setRequests] = useState<MessageRequestItem[]>(initialData);
@@ -12,7 +13,7 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
   const fetchRequests = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await messageRequestsApi.getMessageRequests();
+      const data = await messageRequestsRepository.getMessageRequests();
       if (Array.isArray(data)) {
         setRequests(data);
       }
@@ -39,7 +40,7 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
   const handleAccept = async (item: MessageRequestItem) => {
     setRequests((prev) => prev.filter((r) => r.id !== item.id));
     try {
-      await messageRequestsApi.acceptMessageRequest(item.id);
+      await messageRequestsRepository.acceptMessageRequest(item.id);
       toast.success(t('Permintaan pesan dari {{name}} diterima.', { name: item.name }));
     } catch {
       toast.error(t('Gagal menerima permintaan pesan.'));
@@ -49,7 +50,7 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
   const handleIgnore = async (item: MessageRequestItem) => {
     setRequests((prev) => prev.filter((r) => r.id !== item.id));
     try {
-      await messageRequestsApi.ignoreMessageRequest(item.id);
+      await messageRequestsRepository.ignoreMessageRequest(item.id);
       toast(t('Permintaan pesan diabaikan.'));
     } catch {
       // Ignored
@@ -61,15 +62,17 @@ export function useMessageRequests(initialData: MessageRequestItem[] = []) {
       prev.map((r) => (r.id === item.id ? { ...r, isSpam: true } : r)),
     );
     try {
-      await messageRequestsApi.spamMessageRequest(item.id);
+      await messageRequestsRepository.spamMessageRequest(item.id);
       toast(t('Pengguna ditandai sebagai spam.'));
     } catch {
       // Ignored
     }
   };
 
-  const pendingCount = useMemo(() => requests.filter((r) => !r.isSpam).length, [requests]);
-  const spamCount = useMemo(() => requests.filter((r) => r.isSpam).length, [requests]);
+  const { pendingCount, spamCount } = useMemo(
+    () => summarizeMessageRequests(requests),
+    [requests],
+  );
 
   return {
     requests,

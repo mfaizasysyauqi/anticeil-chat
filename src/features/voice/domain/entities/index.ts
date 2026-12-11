@@ -10,4 +10,5 @@ export interface CallParticipant {
   stream?: MediaStream;
 }
 
-export type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+export * from './atlas-voice';
+export * from './speech';

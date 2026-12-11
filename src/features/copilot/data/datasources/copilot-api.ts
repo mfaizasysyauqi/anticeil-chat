@@ -1,86 +1,22 @@
 import { api } from '@/core/network/api';
+import type {
+  CopilotEntitlementStateDto,
+  CopilotMode,
+  CopilotSessionDto,
+  CopilotTargetApp,
+  ParsedCvSummary,
+} from '../../domain/entities/index';
 
-export type CopilotPlanTier = 'free' | 'pollen' | 'nectar' | 'royal';
-export type CopilotMode = 'warm_up' | 'interview' | 'live_dub' | 'full_assist';
-export type CopilotTargetApp = 'colony_voice' | 'google_meet' | 'zoom' | 'discord';
-
-export interface ParsedCvSummary {
-  headline: string;
-  skills: string[];
-  roles: string[];
-  projects: string[];
-  metrics: string[];
-  summaryText: string;
-  rawExcerpt: string;
-  fileName?: string;
-  updatedAt: string;
-}
-
-export interface VoiceProfileDto {
-  id: string;
-  name: string;
-  provider: 'kokoro_preset' | 'custom_clone';
-  requiredTier: CopilotPlanTier;
-  embeddingRef: string;
-  ownerUserId: string | null;
-  language?: string;
-  description?: string;
-  unlocked: boolean;
-}
-
-export interface DewTopupPackDto {
-  id: string;
-  name: string;
-  dewAmount: number;
-  priceIdr: number;
-  finalPriceIdr: number;
-  tagline: string;
-}
-
-export interface CopilotEntitlementStateDto {
-  ok?: boolean;
-  wallet: {
-    userId: string;
-    dewBalanceSeconds: number;
-    warmupSecondsUsedToday: number;
-    warmupResetAt: string;
-    planTier: CopilotPlanTier;
-    deviceHash: string | null;
-    trialSecondsUsed: number;
-    trialCooldownUntil: string | null;
-    updatedAt: string;
-  };
-  dewMinutesRemaining: number;
-  seasonalDewBalance?: number;
-  seasonKey?: string;
-  seasonLabel?: string;
-  seasonEndsAt?: string;
-  warmupDailyLimitSeconds: number | null;
-  warmupSecondsRemaining: number | null;
-  freeTrialLimitSeconds: number;
-  freeTrialRemainingSeconds: number;
-  ssoEnabled: boolean;
-  customCloneMaxSlots: number;
-  customCloneUsedSlots: number;
-  paygDiscountPct: number;
-  voices: VoiceProfileDto[];
-  circuitBreaker: { tripped: boolean; spentUsdToday: number; capUsd: number };
-  topupPacks: DewTopupPackDto[];
-  accountVerified: boolean;
-  cvProfile?: ParsedCvSummary | null;
-}
-
-export interface CopilotSessionDto {
-  id: string;
-  userId: string;
-  mode: CopilotMode;
-  targetApp: CopilotTargetApp;
-  cvContextSummary: string;
-  durationSeconds: number;
-  dewDeducted: number;
-  status: string;
-  createdAt: string;
-}
+export type {
+  CopilotEntitlementStateDto,
+  CopilotMode,
+  CopilotPlanTier,
+  CopilotSessionDto,
+  CopilotTargetApp,
+  DewTopupPackDto,
+  ParsedCvSummary,
+  VoiceProfileDto,
+} from '../../domain/entities/index';
 
 function assertObj<T extends Record<string, any>>(res: unknown): T {
   if (!res || Array.isArray(res) || typeof res !== 'object') {

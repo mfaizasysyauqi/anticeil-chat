@@ -2,6 +2,9 @@ import { api } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils/index';
 import { clearFriendCache } from '@/features/chat/data/chat-defaults';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
+import { deduplicateUsers } from '../../domain/usecases/deduplicate-users';
+
+export { deduplicateUsers } from '../../domain/usecases/deduplicate-users';
 
 function resolveCurrentUserId(userId?: string): string | undefined {
   if (userId && userId !== 'me') return userId;
@@ -19,26 +22,6 @@ function resolveCurrentUserId(userId?: string): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-export function deduplicateUsers(users: FriendMember[]): FriendMember[] {
-  const seenIds = new Set<string>();
-  const seenEmails = new Set<string>();
-  const seenUsernames = new Set<string>();
-  const result: FriendMember[] = [];
-  for (const u of users) {
-    if (!u || !u.id) continue;
-    const normEmail = u.email ? u.email.toLowerCase().trim() : '';
-    const normUsername = u.username ? u.username.toLowerCase().trim() : '';
-    if (seenIds.has(u.id)) continue;
-    if (normEmail && seenEmails.has(normEmail)) continue;
-    if (normUsername && seenUsernames.has(normUsername)) continue;
-    seenIds.add(u.id);
-    if (normEmail) seenEmails.add(normEmail);
-    if (normUsername) seenUsernames.add(normUsername);
-    result.push(u);
-  }
-  return result;
 }
 
 export const friendsApi = {

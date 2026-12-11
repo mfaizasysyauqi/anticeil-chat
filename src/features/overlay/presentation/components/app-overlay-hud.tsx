@@ -5,7 +5,7 @@ import { gamesAppsApi, type LiveActivityPresence, type RegisteredGame } from '@/
 import { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
 import { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
 import { useOverlayRealtimeEvents } from '@/features/overlay/presentation/hooks/use-overlay-realtime-events';
-import { desktopOverlayBridge } from '@/features/overlay/data/datasources/overlay-api';
+import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 import { OverlayActivityWidget } from '@/features/overlay/presentation/components/overlay-activity-widget';
 import { OverlayChatWidget } from '@/features/overlay/presentation/components/overlay-chat-widget';
 import { OverlayEditToolbar } from '@/features/overlay/presentation/components/overlay-edit-toolbar';
@@ -62,7 +62,7 @@ export function AppOverlayController({
 
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const peerShareStateRef = useRef<Record<string, boolean>>({});
-  const isDesktop = desktopOverlayBridge.isDesktopRuntime();
+  const isDesktop = overlayRepository.isDesktopRuntime();
 
   const overlayActive = isLoggedIn && isOverlayAllowed;
 
@@ -80,7 +80,7 @@ export function AppOverlayController({
         overlay.alwaysOnTopDesktop &&
         (isUnlocked || (overlay.isVoiceWidgetPinned && activeCallChannelId)),
     );
-    void desktopOverlayBridge.setAlwaysOnTop(shouldPinWindow);
+    void overlayRepository.setAlwaysOnTop(shouldPinWindow);
   }, [isDesktop, overlayActive, overlay.alwaysOnTopDesktop, overlay.isVoiceWidgetPinned, isUnlocked, activeCallChannelId]);
 
   useOverlayKeybinds({

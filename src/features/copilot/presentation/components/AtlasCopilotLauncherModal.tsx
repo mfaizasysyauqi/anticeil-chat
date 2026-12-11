@@ -15,7 +15,8 @@ import { AtlasCopilotLauncherHeader } from './atlas-copilot-launcher-header';
 import { AtlasCopilotPresetSelector } from './atlas-copilot-preset-selector';
 import { AtlasCopilotVoiceDialog } from './atlas-copilot-voice-dialog';
 import { AtlasCopilotVoiceSelector } from './atlas-copilot-voice-selector';
-import { DEFAULT_FALLBACK_VOICES, resolveVoiceMeta } from './atlas-copilot-voice-utils';
+import { resolveVoiceMeta } from '@/features/copilot/domain/usecases/resolve-voice-meta';
+import { DEFAULT_FALLBACK_VOICES } from './atlas-copilot-voice-utils';
 
 export interface AtlasCopilotLauncherModalProps {
   state: CopilotEntitlementStateDto | null;

@@ -1,6 +1,24 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import { setUserDisplayNameStyle } from '@/features/profile/data/display-name-styles';
+import type { ColonyUserProfile, UserProfileData } from '../../domain/entities/profile';
+import { hasProfileContent } from '../../domain/usecases/has-profile-content';
+import { resolveProfileDisplayNameStyle } from '../../domain/usecases/resolve-profile-display-name-style';
+
+export type {
+  ActivityData,
+  ColonyUserProfile,
+  CustomNoteWidget,
+  FavoriteGameWidget,
+  FeaturedColonyWidget,
+  InterestsWidget,
+  SocialLinkItem,
+  SocialLinksWidget,
+  UserProfileConnectionItem,
+  UserProfileData,
+  UserProfileWidgets,
+  WishlistItem,
+} from '../../domain/entities/profile';
 
 function getCurrentUserIdFromStorage(): string | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -13,132 +31,6 @@ function getCurrentUserIdFromStorage(): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-export interface FavoriteGameWidget {
-  title: string;
-  accountName: string;
-  region: string;
-  bannerUrl?: string;
-  stats?: Array<{ label: string; value: string }>;
-}
-
-export interface WishlistItem {
-  id: string;
-  title: string;
-  category?: string;
-  icon?: string;
-  previewUrl?: string;
-}
-
-export interface CustomNoteWidget {
-  title: string;
-  content: string;
-  emoji?: string;
-}
-
-export interface InterestsWidget {
-  title: string;
-  tags: string[];
-}
-
-export interface SocialLinkItem {
-  id: string;
-  label: string;
-  url: string;
-  icon?: string;
-}
-
-export interface SocialLinksWidget {
-  title: string;
-  links: SocialLinkItem[];
-}
-
-export interface FeaturedColonyWidget {
-  colonyId: string;
-  colonyName: string;
-  icon?: string;
-  role?: string;
-}
-
-export interface ActivityData {
-  title: string;
-  subtitle: string;
-  timeAgo?: string;
-  icon?: string;
-  type?: string;
-}
-
-export interface UserProfileWidgets {
-  customNote?: CustomNoteWidget | null;
-  interests?: InterestsWidget | null;
-  socialLinks?: SocialLinksWidget | null;
-  featuredColony?: FeaturedColonyWidget | null;
-  favoriteGame?: FavoriteGameWidget | null;
-  gamesILike?: string[];
-  wishlist?: WishlistItem[];
-  activity?: ActivityData | null;
-  showActivity?: boolean;
-  showConnections?: boolean;
-  dismissedSuggested?: boolean;
-  nameplate?: string;
-  profileFrame?: string;
-  profileEffect?: string;
-  profileTheme?: string;
-  avatarDecoration?: string;
-  displayNameStyle?: string;
-  customCosmeticUrls?: Record<string, string>;
-  equippedBannerId?: string;
-  equippedAvatarId?: string;
-}
-
-export interface UserProfileConnectionItem {
-  id?: string | null;
-  platformId: string;
-  platformName: string;
-  icon?: string | null;
-  accountName?: string | null;
-  displayName?: string | null;
-  profileUrl?: string | null;
-  verified?: boolean;
-  displayOnProfile?: boolean;
-}
-
-export interface UserProfileData {
-  displayName?: string;
-  username?: string;
-  bio: string;
-  pronouns: string;
-  bannerColor: string;
-  bannerUrl?: string | null;
-  avatarUrl?: string | null;
-  avatarDecoration?: string | null;
-  statusThought: string;
-  phoneNumber?: string;
-  theme?: string;
-  nameplate?: string;
-  profileEffect?: string;
-  profileFrame?: string;
-  displayNameStyle?: string;
-  customStatus?: string;
-  presence?: string;
-  hideEmail?: boolean;
-  restrictedByPrivacy?: boolean;
-  connections?: UserProfileConnectionItem[];
-  currentActivity?: ActivityData | null;
-  createdAt?: string;
-  widgets?: UserProfileWidgets;
-  recentAvatars?: string[];
-  recentBanners?: string[];
-}
-
-export interface ColonyUserProfile {
-  colonyId: string;
-  nickname: string;
-  avatarUrl?: string | null;
-  bannerUrl?: string | null;
-  bannerColor?: string;
-  bio?: string;
 }
 
 const PROFILE_STORAGE_KEY = 'anticeil_user_profile';
@@ -178,9 +70,9 @@ export const profileApi = {
       const endpoint = userId ? `/v1/users/${userId}/profile` : '/v1/users/me/profile';
       const data = await api.get<UserProfileData>(endpoint);
       // Process response if it has any meaningful data (including displayNameStyle)
-      if (data && (data.bio !== undefined || data.bannerColor || data.statusThought !== undefined || data.displayNameStyle || data.widgets?.displayNameStyle)) {
+      if (data && hasProfileContent(data)) {
         const resolvedUid = userId || getCurrentUserIdFromStorage();
-        const styleVal = data.displayNameStyle || data.widgets?.displayNameStyle;
+        const styleVal = resolveProfileDisplayNameStyle(data);
         if (resolvedUid && styleVal) setUserDisplayNameStyle(resolvedUid, styleVal);
         if (!userId) localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(data));
         return data;
@@ -188,7 +80,7 @@ export const profileApi = {
       // Even if the condition above fails, return the data if it exists (for other users' profiles)
       if (data && userId) {
         const resolvedUid = userId;
-        const styleVal = data.displayNameStyle || data.widgets?.displayNameStyle;
+        const styleVal = resolveProfileDisplayNameStyle(data);
         if (resolvedUid && styleVal) setUserDisplayNameStyle(resolvedUid, styleVal);
         return data;
       }
@@ -215,7 +107,7 @@ export const profileApi = {
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
       const myUid = getCurrentUserIdFromStorage();
-      const styleVal = updated.displayNameStyle || updated.widgets?.displayNameStyle;
+      const styleVal = resolveProfileDisplayNameStyle(updated);
       if (myUid && styleVal) setUserDisplayNameStyle(myUid, styleVal);
     } catch {}
 
@@ -224,7 +116,7 @@ export const profileApi = {
       if (res && (res.bio !== undefined || res.bannerColor)) {
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(res));
         const myUid = getCurrentUserIdFromStorage();
-        const styleVal = res.displayNameStyle || res.widgets?.displayNameStyle;
+        const styleVal = resolveProfileDisplayNameStyle(res);
         if (myUid && styleVal) setUserDisplayNameStyle(myUid, styleVal);
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('anticeil_profile_updated', { detail: res }));

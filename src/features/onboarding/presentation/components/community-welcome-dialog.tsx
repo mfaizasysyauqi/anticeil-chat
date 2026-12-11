@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { resolveStartingChannelIds } from '@/features/onboarding/domain/usecases/resolve-starting-channel-ids';
+import { toggleOnboardingAnswer } from '@/features/onboarding/domain/usecases/toggle-onboarding-answer';
 
 interface CommunityWelcomeDialogProps {
   isOpen: boolean;
@@ -33,7 +35,10 @@ export function CommunityWelcomeDialog({
     onboarding.welcomeMessage ||
     t('Selamat datang di {{colony}}! Kami senang Anda bisa bergabung dengan komunitas kami. Silakan pilih minat dan baca aturan untuk memulai obrolan.', { colony: activeColony.name });
 
-  const startingChannelIds = onboarding.defaultChannelIds || channels.slice(0, 3).map((c) => c.id);
+  const startingChannelIds = resolveStartingChannelIds({
+    defaultChannelIds: onboarding.defaultChannelIds,
+    channels,
+  });
   const startingChannels = channels.filter((c) => startingChannelIds.includes(c.id));
 
   const questions = onboarding.questions || [
@@ -69,10 +74,7 @@ export function CommunityWelcomeDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toggleOption = (questionId: string, optionId: string) => {
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [questionId]: prev[questionId] === optionId ? '' : optionId,
-    }));
+    setSelectedAnswers((prev) => toggleOnboardingAnswer(prev, questionId, optionId));
   };
 
   const handleFinish = async () => {

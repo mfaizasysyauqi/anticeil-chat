@@ -10,6 +10,7 @@ import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { TEXT_STYLES } from '@/core/theme/design-tokens';
 import type { CallLogItem, CallsTab } from '@/features/calls/domain/entities/index';
+import { filterCallLogs } from '@/features/calls/domain/usecases/filter-call-logs';
 import type { FriendMember } from '@/features/friends/index';
 import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import { useTranslation } from '@/core/i18n/index';
@@ -46,17 +47,10 @@ export function CallsView({
   const [filterDate, setFilterDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredCalls = useMemo(() => {
-    return calls.filter((c) => {
-      const matchesSearch =
-        c.peerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (c.hubName && c.hubName.toLowerCase().includes(searchQuery.toLowerCase()));
-      if (!matchesSearch) return false;
-      if (activeTab === 'missed' && c.type !== 'missed') return false;
-      if (filterDate && dayjs(c.timestamp).format('YYYY-MM-DD') !== filterDate) return false;
-      return true;
-    });
-  }, [calls, searchQuery, activeTab, filterDate]);
+  const filteredCalls = useMemo(
+    () => filterCallLogs({ calls, searchQuery, activeTab, filterDate }),
+    [calls, searchQuery, activeTab, filterDate],
+  );
 
   const missedCount = useMemo(() => calls.filter((c) => c.type === 'missed').length, [calls]);
 

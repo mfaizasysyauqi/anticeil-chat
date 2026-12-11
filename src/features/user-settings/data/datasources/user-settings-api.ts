@@ -1,4 +1,5 @@
 import { api } from '@/core/network/api';
+import { hasDraftChanges } from '@/features/user-settings/domain/usecases/has-draft-changes';
 import { mergePartialSettingsPatch, mergeUserSettings } from '@/features/user-settings/data/datasources/user-settings-merge';
 import {
   EXTRA_DRAFT_KEYS,
@@ -50,18 +51,7 @@ export const userSettingsApi = {
 
   isDraftDirty: (): boolean => {
     if (!draftSessionActive || !draftBaseline) return false;
-    const current = captureDraftSnapshot();
-    return (
-      current.settingsJson !== draftBaseline.settingsJson ||
-      current.colorTheme !== draftBaseline.colorTheme ||
-      current.customThemeConfig !== draftBaseline.customThemeConfig ||
-      current.appIcon !== draftBaseline.appIcon ||
-      current.themeMode !== draftBaseline.themeMode ||
-      current.locale !== draftBaseline.locale ||
-      current.timeFormat !== draftBaseline.timeFormat ||
-      current.voiceSettings !== draftBaseline.voiceSettings ||
-      current.voiceE2ee !== draftBaseline.voiceE2ee
-    );
+    return hasDraftChanges({ current: captureDraftSnapshot(), baseline: draftBaseline });
   },
 
   commitDraftSession: async (): Promise<UserSettings> => {

@@ -22,6 +22,7 @@ import { useTranslation } from '@/core/i18n/index';
 import type { QuestItem } from '@/features/quests/data/datasources/quests-api';
 import { useQuestsData } from '@/features/quests/presentation/hooks/use-quests-data';
 import { useQuestsAdmin } from '@/features/quests/presentation/hooks/use-quests-admin';
+import { filterQuests } from '@/features/quests/domain/usecases/filter-quests';
 import { QuestsHeroBanner } from '@/features/quests/presentation/components/quests-hero-banner';
 import { QuestsClaimedList } from '@/features/quests/presentation/components/quests-claimed-list';
 
@@ -100,36 +101,19 @@ export function QuestsView({
     handleDeleteQuest,
   } = useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests });
 
-  const filteredQuests = useMemo(() => {
-    let list = [...quests];
-    if (filterCategory !== 'all') {
-      list = list.filter((q) => q.category === filterCategory);
-    }
-    if (filterStatus !== 'all') {
-      list = list.filter((q) => (q.status || 'not_started') === filterStatus);
-    }
-    if (showOnlyHighReward) {
-      list = list.filter((q) => (q.rewardDew || 0) >= 75);
-    }
-    if (showOnlyFeatured) {
-      list = list.filter((q) => Boolean(q.badge));
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.subtitle.toLowerCase().includes(q) ||
-          item.promoter.toLowerCase().includes(q)
-      );
-    }
-    if (sortBy === 'reward_desc') {
-      list.sort((a, b) => b.rewardDew - a.rewardDew);
-    } else if (sortBy === 'alphabetical') {
-      list.sort((a, b) => a.title.localeCompare(b.title));
-    }
-    return list;
-  }, [quests, filterCategory, filterStatus, showOnlyHighReward, showOnlyFeatured, sortBy, searchQuery]);
+  const filteredQuests = useMemo(
+    () =>
+      filterQuests({
+        quests,
+        filterCategory,
+        filterStatus,
+        showOnlyHighReward,
+        showOnlyFeatured,
+        searchQuery,
+        sortBy,
+      }),
+    [quests, filterCategory, filterStatus, showOnlyHighReward, showOnlyFeatured, sortBy, searchQuery],
+  );
 
   const acceptedCount = useMemo(() => {
     return quests.filter((q) => q.status === 'in_progress' || q.status === 'completed').length;

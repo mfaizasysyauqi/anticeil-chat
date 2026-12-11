@@ -1,4 +1,5 @@
 import { api } from '@/core/network/api';
+import { resolveChannelOverwrites } from '@/features/channels/domain/usecases/resolve-channel-overwrites';
 import { loadStoredChannels, saveStoredChannels } from '@/features/chat/data/chat-defaults';
 import {
   ColonyChannel,
@@ -59,19 +60,11 @@ export const channelsApi = {
   }): Promise<ColonyChannel> {
     const isAnnouncement = Boolean(payload.isAnnouncement || payload.type === 'announcement');
     const customOverwrites = Array.isArray(payload.permissionOverwrites) ? payload.permissionOverwrites : [];
-    const defaultOverwrites: ChannelPermissionOverwrite[] = customOverwrites.length > 0
-      ? customOverwrites
-      : isAnnouncement
-      ? [
-          {
-            id: '@everyone',
-            type: 'role',
-            name: '@everyone',
-            allow: payload.isPrivate ? [] : ['VIEW_CHANNEL'],
-            deny: payload.isPrivate ? ['VIEW_CHANNEL', 'SEND_MESSAGES'] : ['SEND_MESSAGES'],
-          },
-        ]
-      : [];
+    const defaultOverwrites = resolveChannelOverwrites({
+      isAnnouncement,
+      isPrivate: payload.isPrivate,
+      customOverwrites,
+    });
 
     try {
       const targetColonyId = payload.colonyId || 'anticeil';

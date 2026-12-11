@@ -9,6 +9,10 @@ import { useNotifications, type NotificationItem } from '@/features/notification
 import { useCallLogs, type CallLogItem } from '@/features/calls/index';
 import { useCalendarEvents, type CalendarEvent } from '@/features/calendar/index';
 import { useAssignments, type AssignmentItem } from '@/features/assignments/index';
+import { countUnreadNotifications } from '@/features/inbox/domain/usecases/count-unread-notifications';
+import { countUnreadMentions } from '@/features/inbox/domain/usecases/count-unread-mentions';
+import { filterCallLogs } from '@/features/inbox/domain/usecases/filter-call-logs';
+import { isTaskCompleted } from '@/features/inbox/domain/usecases/is-task-completed';
 import type { Colony } from '@/features/chat/domain/entities/chat-types';
 import type { FriendMember } from '@/features/friends/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -103,16 +107,15 @@ export function InboxPopover({
   const calendarEvents = propCalendarEvents ?? internalCalendar.events;
   const assignments = propAssignments ?? internalAssignments.assignments;
 
-  const unreadCount = propUnreadCount ?? notifications.filter((n) => !n.isRead).length;
+  const unreadCount = propUnreadCount ?? countUnreadNotifications(notifications);
   const mentionsCount = useMemo(
-    () => notifications.filter((n) => n.type === 'mention' && !n.isRead).length,
+    () => countUnreadMentions(notifications),
     [notifications]
   );
   const missedCallsCount = useMemo(
-    () => callLogs.filter((c) => c.type === 'missed').length,
+    () => filterCallLogs(callLogs, 'missed').length,
     [callLogs]
   );
-  const isTaskCompleted = (a: AssignmentItem) => a.columnId === 'done' || Boolean(a.completedAt);
 
   const pendingTasksCount = useMemo(
     () => assignments.filter((a) => !isTaskCompleted(a)).length,
@@ -132,10 +135,7 @@ export function InboxPopover({
   );
 
   const filteredCalls = useMemo(() => {
-    if (callsFilter === 'missed') {
-      return callLogs.filter((c) => c.type === 'missed');
-    }
-    return callLogs;
+    return filterCallLogs(callLogs, callsFilter);
   }, [callLogs, callsFilter]);
 
   const handleItemJump = (item: any) => {

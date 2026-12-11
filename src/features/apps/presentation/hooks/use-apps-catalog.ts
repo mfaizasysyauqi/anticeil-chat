@@ -3,6 +3,7 @@ import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities'
 import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
 import { webhooksApi, type ColonyWebhook } from '@/features/webhooks/index';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
+import { resolveRecentApps } from '@/features/apps/domain/usecases/resolve-recent-apps';
 import { MAX_RECENT_APPS } from '@/features/apps/presentation/components/apps-view-data';
 
 export interface UseAppsCatalogParams {
@@ -104,20 +105,10 @@ export function useAppsCatalog({
     return [...appList, ...newCustom];
   }, [appList, myApps]);
 
-  const recentApps = useMemo(() => {
-    const list: VoiceAppDefinition[] = [];
-    for (const rawId of recentAppIds.slice(0, MAX_RECENT_APPS)) {
-      const id =
-        rawId === 'anticeil-platform' || rawId === 'platform' || rawId === 'flow'
-          ? 'anticeil-flow'
-          : rawId;
-      const found = appList.find((a) => a.id === id);
-      if (found && !list.some((item) => item.id === found.id)) {
-        list.push(found);
-      }
-    }
-    return list.slice(0, MAX_RECENT_APPS);
-  }, [recentAppIds, appList]);
+  const recentApps = useMemo(
+    () => resolveRecentApps({ recentAppIds, apps: appList, limit: MAX_RECENT_APPS }),
+    [recentAppIds, appList],
+  );
 
   const filteredMyWebhooks = useMemo(() => {
     if (!searchQuery.trim()) return myColonyWebhooks;

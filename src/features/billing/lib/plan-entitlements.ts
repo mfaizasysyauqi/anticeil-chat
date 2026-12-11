@@ -1,4 +1,9 @@
-export type SubscriptionPlanId = 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
+import { normalizePlanId } from '@/features/billing/domain/usecases/normalize-plan-id';
+import type { SubscriptionPlanId } from '@/features/billing/domain/entities/index';
+
+export { normalizePlanId };
+export type { SubscriptionPlanId };
+
 export type ThemeAccessTier = 'free' | 'pollen' | 'nectar' | 'royal';
 
 export function canUseThemeTier(
@@ -117,14 +122,6 @@ export const POLLEN_TIER_LIMIT = 50 * 1024 * 1024;
 export const BOOST_LV3_LIMIT = 100 * 1024 * 1024;
 export const NECTAR_TIER_LIMIT = 1024 * 1024 * 1024; // 1 GB
 export const ROYAL_TIER_LIMIT = Number.MAX_SAFE_INTEGER;
-
-export function normalizePlanId(raw?: string | null): SubscriptionPlanId {
-  const val = String(raw || '').toLowerCase().trim();
-  if (val === 'royal_enterprise' || val === 'royal') return 'royal_enterprise';
-  if (val === 'nectar_boost' || val === 'nectar' || val === 'nectar_1y') return 'nectar_boost';
-  if (val === 'nectar_basic' || val === 'pollen' || val === 'pollen_1m') return 'nectar_basic';
-  return 'free';
-}
 
 export function isSubscriptionEntitled(sub?: CachedSubscriptionSnapshot | null): boolean {
   if (!sub) return false;

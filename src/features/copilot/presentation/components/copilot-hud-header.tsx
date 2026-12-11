@@ -3,6 +3,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
+import { formatCopilotCountdown } from '@/features/copilot/domain/usecases/format-copilot-countdown';
 import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
 
 interface CopilotHudHeaderProps {
@@ -21,14 +22,6 @@ interface CopilotHudHeaderProps {
   onOpenLauncher: () => void;
   onOpenTopup?: () => void;
   onClose?: () => void;
-}
-
-function fmtCountdown(sec: number | null | undefined): string {
-  if (sec === null || sec === undefined) return '∞';
-  const clamped = Math.max(0, Math.floor(sec));
-  const m = Math.floor(clamped / 60);
-  const s = clamped % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 export function CopilotHudHeader({
@@ -83,11 +76,11 @@ export function CopilotHudHeader({
               title={t('Sisa kuota harian Warm-up')}
             >
               <Sparkles className="w-3 h-3" />
-              <span>{warmupSecondsRemaining === null ? '∞' : fmtCountdown(warmupSecondsRemaining)}</span>
+              <span>{warmupSecondsRemaining === null ? '∞' : formatCopilotCountdown(warmupSecondsRemaining)}</span>
             </div>
           ) : isTrialSession && dewMinutesRemaining <= 0 ? (
             <div className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-xss font-bold text-amber-300">
-              {t('Trial')} {fmtCountdown(freeTrialRemainingSeconds)}
+              {t('Trial')} {formatCopilotCountdown(freeTrialRemainingSeconds)}
             </div>
           ) : (
             <button

@@ -13,6 +13,7 @@ import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
 import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
 import { EventCreateWizard } from '@/features/events/presentation/components/event-create-wizard';
+import { filterColonyEvents } from '@/features/events/domain/usecases/filter-colony-events';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface ColonyEventsModalProps {
@@ -69,11 +70,7 @@ export function ColonyEventsModal({
 
 
 
-  // Filter server specific events
-  const serverEvents = events.filter((ev) => {
-    if (!activeColony) return true;
-    return ev.colonyId === activeColony.id || (ev.hubName && ev.hubName.toLowerCase() === activeColony.name.toLowerCase());
-  });
+  const serverEvents = filterColonyEvents(events, activeColony);
 
   const voiceChannels = channels.filter(
     (c) => (c.colonyId === activeColony?.id || !c.colonyId) && c.type === 'voice'

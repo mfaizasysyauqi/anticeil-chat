@@ -1,5 +1,6 @@
 import { api } from '@/core/network/api';
 import type { AiSession, AiMessage } from '@/features/atlas-agent/domain/entities/index';
+import { deriveSessionTitle } from '@/features/atlas-agent/domain/usecases/derive-session-title';
 import {
   getStoredSessions,
   saveStoredSessions,
@@ -79,10 +80,7 @@ export const atlasAgentApi = {
     const existing = stored.find((s) => s.id === sessionId);
 
     if (existing && (existing.title === 'Percakapan Baru' || !existing.title) && messages.length > 0) {
-      const firstUserMsg = messages.find((m) => m.role === 'user');
-      if (firstUserMsg) {
-        newTitle = firstUserMsg.content.slice(0, 36) + (firstUserMsg.content.length > 36 ? '...' : '');
-      }
+      newTitle = deriveSessionTitle(messages);
     }
 
     await api.put(`/v1/atlas-agent/sessions/${sessionId}/messages`, {

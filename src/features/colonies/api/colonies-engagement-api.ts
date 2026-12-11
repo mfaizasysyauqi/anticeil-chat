@@ -4,7 +4,8 @@ import { loadStoredChannels, loadStoredColonies, saveStoredColonies, loadStoredM
 import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/features/chat/domain/entities/chat-types';
 import { membersApi } from '@/features/members/data/datasources/members-api';
 import { recordAudit } from './colonies-audit';
-import { extractInviteCode, getCurrentAuthUser, inviteRequest } from './colonies-api-helpers';
+import { extractInviteCode } from '../domain/usecases/extract-invite-code';
+import { getCurrentAuthUser, inviteRequest } from './colonies-api-helpers';
 
 export const coloniesEngagementApi = {
   // ── Engagement / Stats ────────────────────────────────────────────────

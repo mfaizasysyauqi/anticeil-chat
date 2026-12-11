@@ -5,6 +5,8 @@ import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { hasCrossColonyEmojiAccess } from '@/features/billing/lib/plan-entitlements';
+import { mergeServerEmojis } from '@/features/media/domain/usecases/merge-server-emojis';
+import { resolveEmojiCode } from '@/features/media/domain/usecases/resolve-emoji-code';
 
 interface UseMediaModalsOptions {
   activeColony: Colony | undefined;
@@ -53,15 +55,13 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
         ]);
         if (mounted) {
           const canCross = hasCrossColonyEmojiAccess() || usable.crossColonyUnlocked;
-          const activeList = emojis || [];
-          const seenIds = new Set(activeList.map((e) => e.id || e.code));
-          const merged = canCross
-            ? [
-                ...activeList,
-                ...usable.emojis.filter((e) => !seenIds.has(e.id || e.code)),
-              ]
-            : activeList;
-          setServerDbEmojis(merged);
+          setServerDbEmojis(
+            mergeServerEmojis({
+              activeEmojis: emojis,
+              usableEmojis: usable.emojis,
+              canCrossColony: canCross,
+            }),
+          );
           setServerDbStickers(stickers || []);
         }
       } catch (err) {
@@ -80,7 +80,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
     if (!activeColony?.id || !quickEmojiName.trim() || !quickEmojiUrl.trim()) return;
     try {
       setIsSubmittingServerMedia(true);
-      const code = quickEmojiCode.trim() || `:${quickEmojiName.trim().toLowerCase().replace(/[^a-z0-9_]/g, '')}:`;
+      const code = resolveEmojiCode({ explicitCode: quickEmojiCode, name: quickEmojiName });
       const created = await colonyApi.addServerEmoji(activeColony.id, {
         name: quickEmojiName.trim(),
         code,

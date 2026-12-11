@@ -1,11 +1,14 @@
+export * from '@/features/overlay/domain/entities/overlay';
+export * from '@/features/overlay/domain/repositories/overlay-repository';
+export * from '@/features/overlay/domain/usecases/resolve-overlay-widget-position';
 export {
   OVERLAY_COMMAND_EVENT,
   desktopOverlayBridge,
   dispatchOverlayCommand,
   overlayApi,
   type OverlayCommandDetail,
-  type OverlayReportItem,
 } from '@/features/overlay/data/datasources/overlay-api';
+export { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 export { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
 export {
   AppOverlayController,

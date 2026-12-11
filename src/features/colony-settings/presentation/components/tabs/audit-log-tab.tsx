@@ -8,7 +8,7 @@ import type { Colony, CommunityAuditEntry, ColonyMember } from '@/features/chat/
 import { toast } from 'sonner';
 import { AuditLogToolbar } from '@/features/colony-settings/presentation/components/tabs/audit-log/audit-log-toolbar';
 import { AuditLogEntryRow } from '@/features/colony-settings/presentation/components/tabs/audit-log/audit-log-entry-row';
-import { resolveActionDescriptor } from '@/features/colony-settings/presentation/components/tabs/audit-log/audit-action-meta';
+import { resolveActionDescriptor } from '@/features/colony-settings/domain/usecases/resolve-audit-action-descriptor';
 
 interface AuditLogTabProps {
   activeColony: Colony;

@@ -1,9 +1,6 @@
 import type { Colony, ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
 
-export interface OverlayWidgetPosition {
-  x: number;
-  y: number;
-}
+export type { OverlayWidgetPosition } from '@/features/overlay/domain/entities/overlay';
 
 export interface LiveCallParticipantInfo {
   socketId?: string;

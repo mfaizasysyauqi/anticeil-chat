@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { desktopOverlayBridge } from '@/features/overlay/data/datasources/overlay-api';
+import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 import type { OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
 import type { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
 import type { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
@@ -46,7 +46,7 @@ export function useOverlayNotifications({
       setNotifications((prev) => [notif, ...prev].slice(0, 4));
 
       if (isDesktop && typeof document !== 'undefined' && !document.hasFocus()) {
-        void desktopOverlayBridge.sendNativeNotification(notif.title, notif.body);
+        void overlayRepository.sendNativeNotification(notif.title, notif.body);
       }
 
       window.setTimeout(() => {

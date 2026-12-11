@@ -8,6 +8,7 @@ import type {
   OverlayNotificationItem,
   OverlayWidgetPosition,
 } from '@/features/overlay/presentation/components/overlay-hud-types';
+import { resolveOverlayWidgetPosition } from '@/features/overlay/domain/usecases/resolve-overlay-widget-position';
 
 export interface UseOverlayHudViewModelParams {
   overlay: ReturnType<typeof useOverlaySettings>['overlay'];
@@ -126,13 +127,11 @@ export function useOverlayHudViewModel({
     [callParticipants],
   );
 
-  const getPos = (id: string) => {
-    const saved = overlay.widgetPositions?.[id];
-    if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
-      return saved;
-    }
-    return DEFAULT_POSITIONS[id] || { x: 24, y: 80 };
-  };
+  const getPos = (id: string) =>
+    resolveOverlayWidgetPosition({
+      widgetId: id,
+      savedPositions: overlay.widgetPositions,
+    });
 
   const handleSaveWidgetPosition = (widgetId: string, pos: OverlayWidgetPosition) => {
     updateOverlay({
@@ -203,12 +202,3 @@ export function useOverlayHudViewModel({
     handleDismissNotification,
   };
 }
-
-const DEFAULT_POSITIONS: Record<string, OverlayWidgetPosition> = {
-  voice: { x: 20, y: 76 },
-  quickActions: { x: 20, y: 318 },
-  chat: { x: 300, y: 76 },
-  activity: { x: 300, y: 354 },
-  video: { x: 632, y: 76 },
-  streams: { x: 632, y: 244 },
-};

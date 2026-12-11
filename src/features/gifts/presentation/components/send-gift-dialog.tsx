@@ -12,6 +12,7 @@ import {
   PAID_PLAN_CATALOG,
 } from '@/features/billing/lib/plan-entitlements';
 import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
+import { resolveGiftCtaLabelKey } from '@/features/gifts/domain/usecases/resolve-gift-cta-label-key';
 
 export interface SendGiftDialogProps {
   open: boolean;
@@ -81,12 +82,7 @@ export function SendGiftDialog({
           {/* 3-Column Gift Cards styled consistently with the landing page */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
             {PAID_PLAN_CATALOG.map((plan) => {
-              const ctaLabel =
-                plan.id === 'royal_enterprise'
-                  ? t('Kirim Hadiah Royal Enterprise')
-                  : plan.id === 'nectar_boost'
-                    ? t('Kirim Hadiah Nectar')
-                    : t('Kirim Hadiah Pollen');
+              const ctaLabel = t(resolveGiftCtaLabelKey(plan.id));
 
               return (
                 <PlanTierCard
