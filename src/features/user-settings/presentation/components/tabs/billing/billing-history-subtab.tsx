@@ -9,7 +9,7 @@ import {
   type PaymentMethodItem,
   type TransactionItem,
 } from '@/features/billing/data/datasources/billing-api';
-import { shopApi } from '@/features/shop/data/datasources/shop-api';
+import { shopApi } from '@/shared/api/shop/shop-api';
 import { billingHistoryUtils } from '@/features/user-settings/presentation/components/tabs/billing/billing-history-utils';
 import { BillingPaymentMethodsSection } from '@/features/user-settings/presentation/components/tabs/billing/billing-payment-methods-section';
 import { BillingTransactionsSection } from '@/features/user-settings/presentation/components/tabs/billing/billing-transactions-section';

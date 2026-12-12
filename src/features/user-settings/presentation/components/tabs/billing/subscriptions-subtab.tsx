@@ -9,7 +9,7 @@ import {
   type UserSubscription,
 } from '@/features/billing/data/datasources/subscriptions-api';
 import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
-import { shopApi } from '@/features/shop/data/datasources/shop-api';
+import { shopApi } from '@/shared/api/shop/shop-api';
 import { SubscriptionCurrentCard } from '@/features/user-settings/presentation/components/tabs/billing/subscription-current-card';
 import { SubscriptionCreditsSection } from '@/features/user-settings/presentation/components/tabs/billing/subscription-credits-section';
 import { SubscriptionCancelDialog } from '@/features/user-settings/presentation/components/tabs/billing/subscription-cancel-dialog';

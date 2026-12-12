@@ -1,7 +1,7 @@
 import { Lock, Sparkles } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 
 interface ChangeProfileCosmeticTileProps {

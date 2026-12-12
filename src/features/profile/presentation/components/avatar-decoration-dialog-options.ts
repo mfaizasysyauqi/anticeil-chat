@@ -1,5 +1,5 @@
-import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import { AVATAR_DECORATIONS_LIST } from '@/shared/contracts/profile/avatar-decorations';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export type DecorationItem = Omit<ShopItem, 'description'> & { description?: string };
 

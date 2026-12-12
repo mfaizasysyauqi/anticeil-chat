@@ -1,23 +1,23 @@
 import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n/index';
-import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
-import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
+import { AVATAR_DECORATIONS_LIST } from '@/shared/contracts/profile/avatar-decorations';
+import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { BLENDER_COSMETIC_MEDIA, EFFECT_OPTIONS, FRAME_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import type {
   ShopBalance,
   ShopCollection,
   ShopFeaturedResponse,
   ShopItem,
-} from '../../domain/entities/shop';
-import { filterShopItems } from '../../domain/usecases/filter-shop-items';
+} from '@/shared/contracts/shop/shop';
+import { filterShopItems } from '@/shared/contracts/shop/filter-shop-items';
 
 export type {
   ShopBalance,
   ShopCollection,
   ShopFeaturedResponse,
   ShopItem,
-} from '../../domain/entities/shop';
-export { isShopGifItem } from '../../domain/usecases/is-shop-gif-item';
+} from '@/shared/contracts/shop/shop';
+export { isShopGifItem } from '@/shared/contracts/shop/is-shop-gif-item';
 
 function spreadBlenderUrls(id: string) {
   const m = BLENDER_COSMETIC_MEDIA[id];

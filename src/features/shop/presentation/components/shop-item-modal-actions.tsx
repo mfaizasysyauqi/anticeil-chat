@@ -14,7 +14,7 @@ import { openBadgesModal } from '@/features/badges/index';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { FriendMember } from '@/features/friends/index';
-import type { ShopItem, ShopBalance } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';
 import { ShopItemGiftPanel } from '@/features/shop/presentation/components/shop-item-gift-panel';
 import { ShopItemDewNotice } from '@/features/shop/presentation/components/shop-item-dew-notice';
 

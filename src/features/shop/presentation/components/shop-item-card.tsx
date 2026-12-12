@@ -9,7 +9,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { ShopItemCardArtwork } from '@/features/shop/presentation/components/shop-item-card-artwork';
 
 export interface ShopItemCardProps {

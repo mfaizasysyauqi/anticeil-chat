@@ -3,7 +3,7 @@ import { Heart, X, Droplet } from 'lucide-react';
 import { ShopEmptyState } from '@/features/shop/presentation/components/shop-empty-state';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRenderer } from '@/features/profile/index';
 

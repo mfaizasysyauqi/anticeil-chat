@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 import type { ShopExtraMediaSlot } from '@/features/shop/data/shop-form-defaults';
 import { useShopTabs } from '@/features/shop/presentation/hooks/use-shop-tabs';
 import { useShopData } from '@/features/shop/presentation/hooks/use-shop-data';

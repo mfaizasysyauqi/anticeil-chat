@@ -9,7 +9,7 @@ import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-consta
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export interface ShopItemCardArtworkProps {
   item: ShopItem;

@@ -9,8 +9,8 @@ import {
   isShopVideoFile,
   extractStaticFrameFile,
 } from '@/shared/utils/upload';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { shopApi } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
+import { shopApi } from '@/shared/api/shop/shop-api';
 import {
   DEFAULT_PRODUCT_FORM,
   EMPTY_EXTRA_MEDIA_FILES,

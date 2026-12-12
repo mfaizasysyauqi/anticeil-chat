@@ -1,7 +1,7 @@
 import { Sparkles, Droplet, Droplets, ArrowRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopCollection } from '@/features/shop/data/datasources/shop-api';
+import type { ShopCollection } from '@/shared/api/shop/shop-api';
 
 export interface ShopCollectionHeroProps {
   heroCollection: ShopCollection | null;

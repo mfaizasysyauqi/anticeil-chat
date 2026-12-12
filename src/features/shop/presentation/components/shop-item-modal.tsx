@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { useUserBadges } from '@/features/badges/index';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem, ShopBalance } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';
 import { ShopItemPreview } from '@/features/shop/presentation/components/shop-item-preview';
 import { ShopItemPricing } from '@/features/shop/presentation/components/shop-item-pricing';
 import { ShopItemModalActions } from '@/features/shop/presentation/components/shop-item-modal-actions';

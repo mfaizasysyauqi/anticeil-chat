@@ -1,4 +1,4 @@
-import type { ShopBalance, ShopFeaturedResponse, ShopItem } from '../entities/shop';
+import type { ShopBalance, ShopFeaturedResponse, ShopItem } from './shop';
 
 export interface ShopRepository {
   getItems: (category?: string, query?: string) => Promise<ShopItem[]>;

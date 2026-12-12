@@ -11,7 +11,7 @@ import type { UserProfileData } from '@/features/profile/data/datasources/profil
 import { UserBadgeStrip } from '@/features/badges/index';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export interface ShopItemProfilePreviewProps {
   item: ShopItem;

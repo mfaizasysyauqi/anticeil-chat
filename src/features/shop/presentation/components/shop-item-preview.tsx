@@ -9,7 +9,7 @@ import type { UserProfileData } from '@/features/profile/data/datasources/profil
 import { BadgeArtwork, UserBadgeStrip } from '@/features/badges/index';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { ShopItemProfilePreview } from '@/features/shop/presentation/components/shop-item-profile-preview';
 
 export interface ShopItemPreviewProps {

@@ -1,4 +1,4 @@
-import type { ShopItem } from '../entities/shop';
+import type { ShopItem } from './shop';
 
 interface FilterShopItemsParams {
   items: ShopItem[];

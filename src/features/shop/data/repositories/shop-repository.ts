@@ -1,5 +1,5 @@
-import { shopApi } from '../datasources/shop-api';
-import type { ShopRepository } from '../../domain/repositories/shop-repository';
+import { shopApi } from '@/shared/api/shop/shop-api';
+import type { ShopRepository } from '@/shared/contracts/shop/shop-repository';
 
 export const shopRepository: ShopRepository = {
   getItems: (category, query) => shopApi.getItems(category, query),

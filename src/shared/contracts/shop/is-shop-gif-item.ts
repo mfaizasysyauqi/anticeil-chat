@@ -1,4 +1,4 @@
-import type { ShopItem } from '../entities/shop';
+import type { ShopItem } from './shop';
 
 export function isShopGifItem(item: Partial<ShopItem> | null | undefined): boolean {
   if (!item) return false;
