@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
-import { useChatPrefs } from '@/features/chat/data/datasources/chat-prefs-api';
+import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { ScrollArea } from '@/shared/ui/scroll-area';

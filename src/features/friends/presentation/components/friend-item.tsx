@@ -8,7 +8,7 @@ import {
   type ChatPrefs,
   type ChatPrefsAction,
   type MuteDuration,
-} from '@/features/chat/data/datasources/chat-prefs-api';
+} from '@/shared/hooks/chat-prefs-api';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import type { FriendMember } from '@/features/friends/domain/entities/index';

@@ -34,7 +34,7 @@ import {
   type ChatPrefs,
   type ChatPrefsAction,
   type MuteDuration,
-} from '@/features/chat/data/datasources/chat-prefs-api';
+} from '@/shared/hooks/chat-prefs-api';
 import { cn } from '@/shared/utils';
 
 export interface ChatItemContextMenuProps {

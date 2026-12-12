@@ -14,7 +14,7 @@ import {
 } from '@/shared/ui/rail-folder-section';
 import { FriendItem } from '@/features/friends/presentation/components/friend-item';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/features/chat/data/datasources/chat-prefs-api';
+import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/shared/hooks/chat-prefs-api';
 import type { FriendMember, FriendsTab } from '@/features/friends/domain/entities/index';
 
 interface FriendsListProps {
