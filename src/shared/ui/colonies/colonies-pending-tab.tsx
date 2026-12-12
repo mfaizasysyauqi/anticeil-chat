@@ -4,7 +4,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { formatUsername } from '@/shared/utils';
-import type { ColoniesViewModel } from '../hooks/use-colonies-view';
+import type { ColoniesViewModel } from '@/shared/hooks/colonies/use-colonies-view';
 
 export interface ColoniesPendingTabProps {
   model: ColoniesViewModel;

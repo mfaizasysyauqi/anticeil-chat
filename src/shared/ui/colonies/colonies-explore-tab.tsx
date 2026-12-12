@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
-import { ColonyCard } from './colony-card';
+import { ColonyCard } from '@/shared/ui/colonies/colony-card';
 import type { Colony } from '@/core/types';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';

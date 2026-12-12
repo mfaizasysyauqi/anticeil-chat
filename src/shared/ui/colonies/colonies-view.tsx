@@ -12,10 +12,10 @@ import { toast } from 'sonner';
 import type { Colony } from '@/core/types';
 import { ChatListFilterBar } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
-import { ColoniesExploreTab } from './colonies-explore-tab';
-import { ColoniesJoinedTab } from './colonies-joined-tab';
-import { ColoniesPendingTab } from './colonies-pending-tab';
-import { useColoniesView } from '../hooks/use-colonies-view';
+import { ColoniesExploreTab } from '@/shared/ui/colonies/colonies-explore-tab';
+import { ColoniesJoinedTab } from '@/shared/ui/colonies/colonies-joined-tab';
+import { ColoniesPendingTab } from '@/shared/ui/colonies/colonies-pending-tab';
+import { useColoniesView } from '@/shared/hooks/colonies/use-colonies-view';
 
 export interface ColoniesViewProps {
   colonies?: Colony[];

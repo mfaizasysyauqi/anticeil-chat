@@ -1,7 +1,7 @@
 import type { Colony } from '@/core/types';
-import { useColoniesData } from './use-colonies-data';
-import { useColoniesFilters } from './use-colonies-filters';
-import { useColoniesActions } from './use-colonies-actions';
+import { useColoniesData } from '@/shared/hooks/colonies/use-colonies-data';
+import { useColoniesFilters } from '@/shared/hooks/colonies/use-colonies-filters';
+import { useColoniesActions } from '@/shared/hooks/colonies/use-colonies-actions';
 
 export interface UseColoniesViewParams {
   colonies?: Colony[];

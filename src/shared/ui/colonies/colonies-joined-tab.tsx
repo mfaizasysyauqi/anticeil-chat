@@ -9,8 +9,8 @@ import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import type { Colony } from '@/core/types';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';
-import { ColonyCard } from './colony-card';
-import type { ColoniesViewModel } from '../hooks/use-colonies-view';
+import { ColonyCard } from '@/shared/ui/colonies/colony-card';
+import type { ColoniesViewModel } from '@/shared/hooks/colonies/use-colonies-view';
 
 export interface ColoniesJoinedTabProps {
   model: ColoniesViewModel;

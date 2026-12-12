@@ -6,7 +6,7 @@ export * from '@/shared/ui/colonies/delete-colony-dialog';
 export * from '@/shared/ui/colonies/leave-colony-dialog';
 export * from './components/colony-invite-dialog';
 export * from '@/shared/ui/colonies/invite-preview-dialog';
-export * from './components/colonies-view';
+export * from '@/shared/ui/colonies/colonies-view';
 export * from '@/shared/hooks/colonies/use-colony-modals';
 export * from '@/shared/api/colonies/colonies-api';
 
@@ -17,5 +17,5 @@ export { CreateOrJoinColonyDialog as CreateOrJoinServerDialog } from '@/shared/u
 export { EditColonyDialog as EditServerDialog } from '@/shared/ui/colonies/edit-colony-dialog';
 export { DeleteColonyDialog as DeleteServerDialog } from '@/shared/ui/colonies/delete-colony-dialog';
 export { ColonyInviteDialog as ServerInviteDialog } from './components/colony-invite-dialog';
-export { ColoniesView as ServersView } from './components/colonies-view';
+export { ColoniesView as ServersView } from '@/shared/ui/colonies/colonies-view';
 export { useColonyModals as useServerModals } from '@/shared/hooks/colonies/use-colony-modals';
