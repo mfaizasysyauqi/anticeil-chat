@@ -108,4 +108,39 @@ defmodule AnticeilChatApi.Features.Community.Engine.Sessions do
   end
 
   defp random_hex(bytes), do: :crypto.strong_rand_bytes(bytes) |> Base.encode16(case: :lower)
+
+  def delete_session(caller_id, session_id) do
+    if caller_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      key = "user_sessions_#{caller_id}"
+
+      current =
+        case Kv.get(key, []) do
+          list when is_list(list) -> list
+          _ -> []
+        end
+
+      filtered = Enum.reject(current, &(is_map(&1) and &1["id"] == session_id))
+      Kv.set(key, filtered)
+      {:ok, %{success: true}}
+    end
+  end
+
+  def revoke_other_sessions(caller_id) do
+    if caller_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      key = "user_sessions_#{caller_id}"
+
+      current =
+        case Kv.get(key, []) do
+          list when is_list(list) -> list
+          _ -> []
+        end
+
+      Kv.set(key, Enum.filter(current, &(is_map(&1) and &1["isCurrent"] == true)))
+      {:ok, %{success: true}}
+    end
+  end
 end

@@ -77,4 +77,71 @@ defmodule AnticeilChatApiWeb.TwoFactorSessionsTest do
 
     assert {:error, 401, _} = Sessions.get_user_sessions(nil, %{})
   end
+
+  test "two-factor setup, enable, backup codes and disable lifecycle" do
+    user = sign_up("twofa-user@example.com")
+
+    assert TwoFactor.get_status(user["id"]).isEnabled == false
+
+    assert {:error, 400, _} = TwoFactor.enable(user["id"], "123456")
+
+    assert {:ok, %{secret: secret, otpauthUrl: otpauth}} = TwoFactor.setup(user["id"], user["email"])
+    assert otpauth =~ "otpauth://totp/Anticeil:"
+    assert otpauth =~ "secret=#{secret}"
+
+    key = TwoFactor.decode_base32_secret(secret)
+    step = div(System.system_time(:millisecond), 30_000)
+    digest = :crypto.mac(:hmac, :sha, key, <<step::big-64>>)
+    offset = :binary.last(digest) |> Bitwise.band(0x0F)
+
+    bin =
+      Bitwise.band(:binary.at(digest, offset), 0x7F) * 16_777_216 +
+        :binary.at(digest, offset + 1) * 65_536 +
+        :binary.at(digest, offset + 2) * 256 +
+        :binary.at(digest, offset + 3)
+
+    code = bin |> rem(1_000_000) |> Integer.to_string() |> String.pad_leading(6, "0")
+
+    assert {:error, 400, %{error: "INVALID_TOTP_CODE"}} = TwoFactor.enable(user["id"], "000000")
+    assert {:ok, enabled} = TwoFactor.enable(user["id"], code)
+    assert enabled.isEnabled == true
+    assert length(enabled.backupCodes) == 8
+
+    status = TwoFactor.get_status(user["id"])
+    assert status.isEnabled == true
+    assert status.hasBackupCodes == true
+    assert status.backupCodesRemaining == 8
+
+    assert {:ok, %{backupCodes: codes}} = TwoFactor.get_backup_codes(user["id"])
+    assert length(codes) == 8
+
+    assert {:ok, %{backupCodes: regenerated}} = TwoFactor.regenerate_backup_codes(user["id"])
+    assert length(regenerated) == 8
+    assert regenerated != codes
+
+    assert {:ok, %{isEnabled: false}} = TwoFactor.disable(user["id"])
+    assert TwoFactor.get_status(user["id"]).isEnabled == false
+    assert {:error, 400, _} = TwoFactor.get_backup_codes(user["id"])
+  end
+
+  test "sessions can be deleted individually or revoked except the current one" do
+    user = sign_up("sessions-revoke@example.com")
+    key = "user_sessions_#{user["id"]}"
+
+    AnticeilChatApi.Core.Kv.set(key, [
+      %{"id" => "sess_current", "isCurrent" => true},
+      %{"id" => "sess_other", "isCurrent" => false}
+    ])
+
+    assert {:ok, %{success: true}} = Sessions.delete_session(user["id"], "sess_other")
+    assert Enum.map(AnticeilChatApi.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
+
+    AnticeilChatApi.Core.Kv.set(key, [
+      %{"id" => "sess_current", "isCurrent" => true},
+      %{"id" => "sess_other2", "isCurrent" => false}
+    ])
+
+    assert {:ok, %{success: true}} = Sessions.revoke_other_sessions(user["id"])
+    assert Enum.map(AnticeilChatApi.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
+  end
 end

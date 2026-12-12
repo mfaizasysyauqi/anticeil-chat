@@ -1,4 +1,6 @@
 defmodule AnticeilChatApi.Features.Users.TwoFactor do
+  alias AnticeilChatApi.Core.{Kv, Time}
+
   @alphabet ~c"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 
   def generate_base32_secret(length \\ 16) do
@@ -74,4 +76,194 @@ defmodule AnticeilChatApi.Features.Users.TwoFactor do
       "#{encode.(Enum.take(bytes, 4))}-#{encode.(Enum.drop(bytes, 4))}"
     end
   end
+
+  def get_status(user_id) do
+    if user_id in [nil, "", "default-user", "me"] do
+      %{isEnabled: false, enabledAt: nil, hasBackupCodes: false, backupCodesRemaining: 0}
+    else
+      raw = Kv.get("user_2fa_status_#{user_id}", nil)
+      raw = if is_map(raw), do: raw, else: %{}
+
+      %{
+        isEnabled: raw["isEnabled"] == true,
+        enabledAt: raw["enabledAt"],
+        hasBackupCodes:
+          if(is_list(raw["backupCodes"]),
+            do: raw["backupCodes"] != [],
+            else: raw["hasBackupCodes"] == true
+          ),
+        backupCodesRemaining:
+          if(is_list(raw["backupCodes"]),
+            do: length(raw["backupCodes"]),
+            else: to_int(raw["backupCodesRemaining"])
+          )
+      }
+    end
+  end
+
+  def setup(user_id, email \\ nil) do
+    if user_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Silakan login terlebih dahulu untuk mengatur 2FA."}}
+    else
+      clean_email =
+        (email || "user@anticeil.com")
+        |> to_string()
+        |> String.trim()
+        |> String.replace(~r/\s+/, "")
+
+      secret = generate_base32_secret(16)
+      existing = Kv.get("user_2fa_status_#{user_id}", %{})
+      existing = if is_map(existing), do: existing, else: %{}
+
+      Kv.set(
+        "user_2fa_status_#{user_id}",
+        existing
+        |> Map.put("pendingSecret", secret)
+        |> Map.put("pendingCreatedAt", Time.now_iso())
+      )
+
+      otpauth =
+        "otpauth://totp/Anticeil:#{URI.encode_www_form(clean_email)}?secret=#{secret}&issuer=Anticeil&algorithm=SHA1&digits=6&period=30"
+
+      {:ok, %{secret: secret, otpauthUrl: otpauth}}
+    end
+  end
+
+  def enable(user_id, code) do
+    if user_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      existing = Kv.get("user_2fa_status_#{user_id}", %{})
+      existing = if is_map(existing), do: existing, else: %{}
+      secret = existing["pendingSecret"] |> to_string() |> String.trim() |> String.upcase()
+      code = code |> to_string() |> String.replace(~r/\s+/, "")
+
+      cond do
+        secret == "" ->
+          {:error, 400,
+           %{
+             error: "TOTP_SECRET_MISSING",
+             message: "Sesi setup 2FA tidak ditemukan. Ulangi setup 2FA."
+           }}
+
+        not verify_totp_code(secret, code, 1) ->
+          {:error, 400,
+           %{
+             error: "INVALID_TOTP_CODE",
+             message: "Kode TOTP 6 digit tidak valid atau sudah kedaluwarsa."
+           }}
+
+        true ->
+          backup_codes = generate_secure_backup_codes(8)
+
+          state = %{
+            "isEnabled" => true,
+            "secret" => secret,
+            "enabledAt" => Time.now_iso(),
+            "hasBackupCodes" => true,
+            "backupCodesRemaining" => length(backup_codes),
+            "backupCodes" => backup_codes
+          }
+
+          Kv.set("user_2fa_status_#{user_id}", state)
+
+          {:ok,
+           %{
+             success: true,
+             isEnabled: true,
+             enabledAt: state["enabledAt"],
+             hasBackupCodes: true,
+             backupCodesRemaining: length(backup_codes),
+             backupCodes: backup_codes
+           }}
+      end
+    end
+  end
+
+  def disable(user_id) do
+    if user_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      Kv.set("user_2fa_status_#{user_id}", %{
+        "isEnabled" => false,
+        "enabledAt" => nil,
+        "hasBackupCodes" => false,
+        "backupCodesRemaining" => 0,
+        "backupCodes" => []
+      })
+
+      {:ok,
+       %{
+         success: true,
+         isEnabled: false,
+         enabledAt: nil,
+         hasBackupCodes: false,
+         backupCodesRemaining: 0
+       }}
+    end
+  end
+
+  def get_backup_codes(user_id) do
+    if user_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      existing = Kv.get("user_2fa_status_#{user_id}", nil)
+      existing = if is_map(existing), do: existing, else: %{}
+
+      if existing["isEnabled"] != true do
+        {:error, 400,
+         %{error: "TWO_FACTOR_NOT_ENABLED", message: "2FA belum aktif pada akun ini."}}
+      else
+        {:ok,
+         %{
+           backupCodes:
+             if(is_list(existing["backupCodes"]), do: existing["backupCodes"], else: [])
+         }}
+      end
+    end
+  end
+
+  def regenerate_backup_codes(user_id) do
+    if user_id in [nil, "", "default-user", "me"] do
+      {:error, 401, %{message: "Unauthorized"}}
+    else
+      existing = Kv.get("user_2fa_status_#{user_id}", nil)
+      existing = if is_map(existing), do: existing, else: %{}
+
+      if existing["isEnabled"] != true do
+        {:error, 400,
+         %{
+           error: "TWO_FACTOR_NOT_ENABLED",
+           message: "Aktifkan 2FA terlebih dahulu sebelum membuat kode cadangan."
+         }}
+      else
+        backup_codes = generate_secure_backup_codes(8)
+
+        next =
+          existing
+          |> Map.put("hasBackupCodes", true)
+          |> Map.put("backupCodesRemaining", length(backup_codes))
+          |> Map.put("backupCodesUpdatedAt", Time.now_iso())
+          |> Map.put("backupCodes", backup_codes)
+
+        Kv.set("user_2fa_status_#{user_id}", next)
+
+        {:ok,
+         %{success: true, backupCodes: backup_codes, backupCodesRemaining: length(backup_codes)}}
+      end
+    end
+  end
+
+  defp to_int(nil), do: 0
+  defp to_int(value) when is_integer(value), do: value
+  defp to_int(value) when is_float(value), do: trunc(value)
+
+  defp to_int(value) when is_binary(value),
+    do:
+      (case Integer.parse(value) do
+         {int, _} -> int
+         :error -> 0
+       end)
+
+  defp to_int(_), do: 0
 end
