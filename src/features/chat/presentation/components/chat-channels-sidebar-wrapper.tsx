@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChannelsSidebar } from '@/features/channels/index';;
-import { resolveUnreadCount } from '@/features/colonies/utils/rail-utils';
+import { resolveUnreadCount } from '@/shared/utils/rail-utils';
 import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
