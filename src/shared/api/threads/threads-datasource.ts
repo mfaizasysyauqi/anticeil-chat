@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import type { ColonyMessage, ColonyThread } from '@/core/types';
-import type { CreateThreadInput } from '../../domain/repositories/threads-repository';
+import type { CreateThreadInput } from '@/shared/contracts/threads/threads-repository';
 
 export const threadsDatasource = {
   getThreads: (channelId: string, search?: string) =>

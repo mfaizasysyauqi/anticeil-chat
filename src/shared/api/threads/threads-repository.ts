@@ -1,12 +1,12 @@
-import { threadsDatasource } from '../datasources/threads-datasource';
+import { threadsDatasource } from '@/shared/api/threads/threads-datasource';
 import {
   filterThreadsByName,
   patchThread,
   removeThread,
   upsertThread,
   upsertThreadMessage,
-} from '../../domain/usecases/thread-collection';
-import type { ThreadsRepository } from '../../domain/repositories/threads-repository';
+} from '@/shared/contracts/threads/thread-collection';
+import type { ThreadsRepository } from '@/shared/contracts/threads/threads-repository';
 import type { ColonyMessage, ColonyThread } from '@/core/types';
 
 function readThreadCache(channelId: string): ColonyThread[] | null {
@@ -109,3 +109,4 @@ export const threadsApi: ThreadsRepository = {
     return { success: true, id: threadId };
   },
 };
+
