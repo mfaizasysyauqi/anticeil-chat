@@ -5,7 +5,7 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
 
   alias Anticeil.Features.Community.Data.Repositories.CommunityRepository
   alias Anticeil.Features.Community.Domain.Entities.Colony
-  alias Anticeil.Features.Community.Domain.UseCases.GetColony
+  alias Anticeil.Features.Community.Domain.UseCases.{GetColony, ListUserColonies, SetMemberRole}
 
   setup do
     Repo.query!("""
@@ -47,7 +47,7 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
     user = sign_up("community-ca@example.com")
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET name = $2, owner_id = $3|,
       [
         "hub_ca",
         "CA Hub",
@@ -59,13 +59,19 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
     assert colony.name == "CA Hub"
 
     assert {:error, :not_found} = GetColony.execute("hub_tidak_ada")
+
+    assert {:ok, colonies} = ListUserColonies.execute(user["id"])
+    assert Enum.any?(colonies, &(&1.id == "hub_ca"))
+
+    assert :ok = SetMemberRole.execute("hub_ca", user["id"], "admin")
+    assert {:error, :invalid_role} = SetMemberRole.execute("hub_ca", user["id"], "god")
   end
 
   test "community data repository implements the behaviour" do
     user = sign_up("community-ca-repo@example.com")
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET name = $2, owner_id = $3|,
       [
         "hub_ca_repo",
         "Repo Hub",
@@ -80,3 +86,5 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
     assert is_list(CommunityRepository.list_members("hub_ca_repo"))
   end
 end
+
+
