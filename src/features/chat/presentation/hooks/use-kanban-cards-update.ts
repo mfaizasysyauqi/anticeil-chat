@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { KanbanCard } from '@/features/kanban/index';
+import type { KanbanCard } from '@/shared/contracts/kanban/index';;
 import type { ColonyChannel } from '@/core/types';
 
 export function useKanbanCardsUpdate(activeChannel: ColonyChannel | null) {

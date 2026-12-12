@@ -1,6 +1,6 @@
 import type React from 'react';
 import { NavigateFunction } from 'react-router-dom';
-import type { KanbanCard } from '@/features/kanban/index';
+import type { KanbanCard } from '@/shared/contracts/kanban/index';;
 import {
   ColonyChannel,
   Colony,
