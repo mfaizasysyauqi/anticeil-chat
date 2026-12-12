@@ -9,7 +9,7 @@ import { Card } from '@/shared/ui/card';
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyAttachment } from '@/core/types';
 import { cn } from '@/shared/utils/index';
-import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
+import { formatPlanIdr, getPaidPlanById } from '@/shared/contracts/billing/plan-entitlements';
 
 type Translate = (key: string, params?: Record<string, any>) => string;
 

@@ -11,7 +11,7 @@ import {
   getEffectivePlanId,
   PAID_PLAN_CATALOG,
   type PaidPlanId,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 import { shopApi } from '@/shared/api/shop/shop-api';
 import { SendGiftDialog } from '@/features/gifts/index';
 import { NectarHeroBanner } from '@/features/user-settings/presentation/components/tabs/billing/nectar-hero-banner';

@@ -4,7 +4,7 @@ import type { DiscordEmoji, DiscordSticker } from '@/shared/contracts/media/anti
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import { hasCrossColonyEmojiAccess } from '@/features/billing/lib/plan-entitlements';
+import { hasCrossColonyEmojiAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { mergeServerEmojis } from '@/features/media/domain/usecases/merge-server-emojis';
 import { resolveEmojiCode } from '@/features/media/domain/usecases/resolve-emoji-code';
 

@@ -5,10 +5,10 @@ import {
   DEFAULT_MIDTRANS_CLIENT_KEY,
   type SubscriptionCredit,
 } from '@/features/billing/data/datasources/subscriptions-api';
-import type { GiftItem, GiftsResponse } from '@/features/billing/domain/entities/index';
+import type { GiftItem, GiftsResponse } from '@/shared/contracts/billing/index';
 import { emitBadgesUpdated } from '@/features/badges/index';
 export { loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY };
-export type { GiftItem, GiftsResponse } from '@/features/billing/domain/entities/index';
+export type { GiftItem, GiftsResponse } from '@/shared/contracts/billing/index';
 
 declare global {
   interface Window {

@@ -10,7 +10,7 @@ import { cn } from '@/shared/utils/index';
 import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
 import { resolveGiftCtaLabelKey } from '@/features/gifts/domain/usecases/resolve-gift-cta-label-key';
 

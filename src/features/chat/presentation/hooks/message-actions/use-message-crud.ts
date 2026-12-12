@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
-import { hasSuperReactionAccess } from '@/features/billing/lib/plan-entitlements';
+import { hasSuperReactionAccess } from '@/shared/contracts/billing/plan-entitlements';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 
 export function useMessageCrud(options: UseMessageActionsOptions) {

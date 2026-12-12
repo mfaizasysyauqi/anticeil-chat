@@ -2,8 +2,9 @@ import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { api } from '@/core/network/api';
 import { sanitizeHref } from '@/shared/utils/index';
-import { syncSubscriptionCache } from '@/features/billing/lib/plan-entitlements';
-
+import { syncSubscriptionCache } from '@/shared/contracts/billing/plan-entitlements';
+
+
 import type {
   SubscriptionCredit,
   NectarRewardChoiceOption,

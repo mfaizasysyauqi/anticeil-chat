@@ -9,7 +9,7 @@
  */
 
 import { api } from '@/core/network/api';
-import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
 
 export interface PlanCreditsConfig {
   dailyCredits: number;

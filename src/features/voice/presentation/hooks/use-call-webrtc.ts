@@ -6,7 +6,7 @@ import {
   createProcessedAudioStream,
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
-} from '@/features/voice/utils/voice-media-pipeline';
+} from '@/shared/utils/voice-media-pipeline';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';

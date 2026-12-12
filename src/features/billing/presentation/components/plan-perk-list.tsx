@@ -5,7 +5,7 @@ import type {
   PaidPlanDefinition,
   PaidPlanId,
   PlanPerkSpec,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 
 const TIER_CHECK_CLASS: Record<PaidPlanId, string> = {
   nectar_basic: 'text-info-text',

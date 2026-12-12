@@ -17,7 +17,7 @@ import {
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '@/features/atlas-agent/services/ai-credits-service';
-import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
+import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import { AtlasAgentHeader } from '@/features/atlas-agent/presentation/components/atlas-agent-header';
 import { useOptionalAtlasAgentContext } from '@/features/atlas-agent/presentation/context/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';

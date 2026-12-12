@@ -7,7 +7,7 @@ import {
   acquireCameraStream,
   createVideoBackgroundStream,
   type VideoBackgroundHandle,
-} from '@/features/voice/utils/voice-media-pipeline';
+} from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 
 export interface CreateVideoToggleParams {

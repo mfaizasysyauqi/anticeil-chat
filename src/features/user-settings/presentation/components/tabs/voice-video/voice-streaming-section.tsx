@@ -10,7 +10,7 @@ import {
   hasHighFpsStreamAccess,
   hasHighResStreamAccess,
   resolveEffectiveStreamQuality,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 import type {
   StreamFpsType,
   StreamResolutionType,

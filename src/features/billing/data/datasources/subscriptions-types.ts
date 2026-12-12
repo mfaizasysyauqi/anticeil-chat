@@ -1,1 +1,1 @@
-export * from '@/features/billing/domain/entities/index';
+export * from '@/shared/contracts/billing/index';

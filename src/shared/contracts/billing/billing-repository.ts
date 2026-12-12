@@ -13,7 +13,7 @@ import type {
   TransactionItem,
   UserSubscription,
   VerifyTransactionResponse,
-} from '../entities/index';
+} from './index';
 
 export type GiftTokenType =
   | 'nectar_basic'

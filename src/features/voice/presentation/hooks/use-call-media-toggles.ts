@@ -8,7 +8,7 @@ import {
   createProcessedAudioStream,
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
-} from '@/features/voice/utils/voice-media-pipeline';
+} from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
 import { createVideoToggle } from '@/features/voice/presentation/hooks/call-media-video-toggle';

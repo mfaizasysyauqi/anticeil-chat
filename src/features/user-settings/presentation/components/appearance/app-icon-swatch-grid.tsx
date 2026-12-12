@@ -4,7 +4,7 @@ import {
   type AppIconDefinition,
   AnticeilAppIcon,
 } from '@/features/user-settings/utils/app-icon-definitions';
-import { canUseThemeTier } from '@/features/billing/lib/plan-entitlements';
+import { canUseThemeTier } from '@/shared/contracts/billing/plan-entitlements';
 
 export interface AppIconSwatchGridProps {
   icons: AppIconDefinition[];

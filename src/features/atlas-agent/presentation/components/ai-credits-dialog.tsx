@@ -12,7 +12,7 @@ import {
 import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 
 export interface AiCreditsPanelProps {
   status?: AiCreditsStatus;

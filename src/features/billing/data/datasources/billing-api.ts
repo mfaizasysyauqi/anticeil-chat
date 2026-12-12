@@ -4,14 +4,14 @@ import type {
   PaymentMethodItem,
   TransactionItem,
   VerifyTransactionResponse,
-} from '@/features/billing/domain/entities/index';
+} from '@/shared/contracts/billing/index';
 
 export type {
   CreatePaymentMethodPayload,
   PaymentMethodItem,
   TransactionItem,
   VerifyTransactionResponse,
-} from '@/features/billing/domain/entities/index';
+} from '@/shared/contracts/billing/index';
 
 export const billingApi = {
   getPaymentMethods: async (): Promise<PaymentMethodItem[]> => {

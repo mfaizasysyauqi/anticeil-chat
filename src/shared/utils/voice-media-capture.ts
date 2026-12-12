@@ -1,5 +1,5 @@
 import type { VoiceSettingsState } from '@/shared/contracts/voice/voice-settings';
-import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
+import { resolveEffectiveStreamQuality } from '@/shared/contracts/billing/plan-entitlements';
 
 export function buildAudioCaptureConstraints(
   vs: Partial<VoiceSettingsState>,

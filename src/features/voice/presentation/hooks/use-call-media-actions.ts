@@ -11,10 +11,10 @@ import {
   acquireCameraStream,
   createVideoBackgroundStream,
   type VideoBackgroundHandle,
-} from '@/features/voice/utils/voice-media-pipeline';
+} from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
-import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
+import { resolveEffectiveStreamQuality } from '@/shared/contracts/billing/plan-entitlements';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export interface UseCallMediaActionsOptions {

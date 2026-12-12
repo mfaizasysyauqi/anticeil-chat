@@ -11,7 +11,7 @@ import {
   getEffectivePlanId,
   getEffectiveUploadLimitBytes,
   type SubscriptionPlanId,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 
 export { FREE_TIER_LIMIT, POLLEN_TIER_LIMIT, NECTAR_TIER_LIMIT, ROYAL_TIER_LIMIT, BOOST_LV3_LIMIT };
 

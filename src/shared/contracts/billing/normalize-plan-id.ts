@@ -1,4 +1,4 @@
-import type { SubscriptionPlanId } from '@/features/billing/domain/entities/index';
+import type { SubscriptionPlanId } from '@/shared/contracts/billing/index';
 
 export function normalizePlanId(raw?: string | null): SubscriptionPlanId {
   const val = String(raw || '').toLowerCase().trim();

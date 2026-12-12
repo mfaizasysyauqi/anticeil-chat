@@ -1,6 +1,6 @@
 import { Crown, CheckCircle2 } from 'lucide-react';
 import { SettingsBadge, SettingsButton, SettingsCard } from '@/shared/ui/settings-ui';
-import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
+import { formatPlanIdr, getPaidPlanById } from '@/shared/contracts/billing/plan-entitlements';
 
 interface EnterpriseSsoTierBannerProps {
   isRoyal: boolean;

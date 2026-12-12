@@ -4,12 +4,12 @@ import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import {
   subscriptionsApi,
   type UserSubscription,
 } from '@/features/billing/data/datasources/subscriptions-api';
-import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
+import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
 import { emitBadgesUpdated } from '@/features/badges/index';
 import type { Colony } from '@/core/types';
 import { BOOST_PACKS, type BoostPack } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-packs';

@@ -5,7 +5,7 @@ import {
   type ColorThemeDefinition,
   CUSTOM_THEME_ID,
 } from '@/features/user-settings/utils/color-theme-definitions';
-import { canUseThemeTier } from '@/features/billing/lib/plan-entitlements';
+import { canUseThemeTier } from '@/shared/contracts/billing/plan-entitlements';
 
 export interface ColorThemeSwatchGridProps {
   themes: ColorThemeDefinition[];

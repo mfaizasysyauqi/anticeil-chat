@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { Colony, ColonyChannel, ColonyMessage } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { getEffectivePlanId, hasDmAutoTranslateAccess } from '@/features/billing/lib/plan-entitlements';
+import { getEffectivePlanId, hasDmAutoTranslateAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { openUpgradeSubscription } from '@/features/atlas-agent/services/ai-credits-service';
 import {
   fetchTranslationStatus,

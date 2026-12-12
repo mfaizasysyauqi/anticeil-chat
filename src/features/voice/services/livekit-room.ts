@@ -9,9 +9,9 @@ import {
 } from 'livekit-client';
 import { api } from '@/core/network/api';
 import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
-import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
+import { resolveEffectiveStreamQuality } from '@/shared/contracts/billing/plan-entitlements';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
-import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';
+import { buildAudioCaptureConstraints } from '@/shared/utils/voice-media-pipeline';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export interface ConnectLiveKitOptions {
@@ -238,3 +238,4 @@ export async function connectLivekitRoom(options: ConnectLiveKitOptions): Promis
   refresh();
   return room;
 }
+

@@ -11,7 +11,7 @@ import {
   createVideoBackgroundStream,
   VIDEO_BACKGROUND_PRESETS,
   type VideoBackgroundHandle,
-} from '@/features/voice/utils/voice-media-pipeline';
+} from '@/shared/utils/voice-media-pipeline';
 
 export interface VoiceCameraSectionProps {
   settings: VoiceSettingsState;

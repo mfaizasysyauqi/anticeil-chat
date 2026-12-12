@@ -19,7 +19,7 @@ import {
 import { AppIconSwatchGrid } from '@/features/user-settings/presentation/components/appearance/app-icon-swatch-grid';
 import { ColorThemeSwatchGrid } from '@/features/user-settings/presentation/components/appearance/color-theme-swatch-grid';
 import { CustomThemeEditor } from '@/features/user-settings/presentation/components/appearance/custom-theme-editor';
-import { canUseThemeTier, hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import { canUseThemeTier, hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
 
 export type PreviewPanelMode = 'theme' | 'custom_theme' | 'icon';
 

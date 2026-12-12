@@ -7,7 +7,7 @@ import {
   PAID_PLAN_CATALOG,
   type PaidPlanId,
   type SubscriptionPlanId,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
 
 interface NectarPlanGridProps {

@@ -6,7 +6,7 @@ import {
   formatPlanIdr,
   getPaidPlanById,
   PAID_PLAN_CATALOG,
-} from '@/features/billing/lib/plan-entitlements';
+} from '@/shared/contracts/billing/plan-entitlements';
 
 type GiftOptionId =
   | 'nectar_basic'

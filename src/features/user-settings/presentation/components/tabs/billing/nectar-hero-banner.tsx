@@ -2,7 +2,7 @@ import { Zap, Gift, Sparkles, Heart } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { formatPlanIdr, PAID_PLAN_CATALOG } from '@/features/billing/lib/plan-entitlements';
+import { formatPlanIdr, PAID_PLAN_CATALOG } from '@/shared/contracts/billing/plan-entitlements';
 
 interface NectarHeroBannerProps {
   isNectarWishlisted: boolean;

@@ -10,7 +10,7 @@ import {
   syncAiCreditsFromServer,
   type AiCreditsStatus,
 } from '@/features/atlas-agent/services/ai-credits-service';
-import { hasProAiModelAccess, isProAiModelId } from '@/features/billing/lib/plan-entitlements';
+import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 
 export function useAtlasSendMessage({
   currentUser,

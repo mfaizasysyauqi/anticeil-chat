@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
-import { buildDisplayCaptureConstraints } from '@/features/voice/utils/voice-media-pipeline';
+import { buildDisplayCaptureConstraints } from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
 
 export interface CreateScreenShareToggleParams {

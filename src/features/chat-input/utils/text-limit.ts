@@ -1,4 +1,4 @@
-import { getEffectivePlanId, normalizePlanId } from '@/features/billing/lib/plan-entitlements';
+import { getEffectivePlanId, normalizePlanId } from '@/shared/contracts/billing/plan-entitlements';
 
 export const MAX_MESSAGE_CHARS_DEFAULT = 2000;
 export const MAX_MESSAGE_CHARS_NECTAR = 4000;

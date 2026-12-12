@@ -7,7 +7,7 @@ import type { ColonyMessage, ColonyRole } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
 import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';
-import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
+import { formatPlanIdr, getPaidPlanById } from '@/shared/contracts/billing/plan-entitlements';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 
 export function useMessageMedia(options: UseMessageActionsOptions) {
