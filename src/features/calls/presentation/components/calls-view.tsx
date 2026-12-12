@@ -11,7 +11,7 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACI
 import { TEXT_STYLES } from '@/core/theme/design-tokens';
 import type { CallLogItem, CallsTab } from '@/shared/contracts/calls/index';
 import { filterCallLogs } from '@/shared/contracts/calls/filter-call-logs';
-import type { FriendMember } from '@/features/friends/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';;
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CallsSpeedDial } from '@/features/calls/presentation/components/calls-speed-dial';
