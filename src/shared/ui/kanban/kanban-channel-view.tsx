@@ -9,7 +9,7 @@ import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { KanbanCardDialog } from '@/shared/ui/kanban/kanban-card-dialog.tsx';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n/index';
-import { useKanbanCards } from '@/features/kanban/presentation/components/use-kanban-cards';
+import { useKanbanCards } from '@/shared/hooks/kanban/use-kanban-cards';
 import { KanbanColumn } from '@/shared/ui/kanban/kanban-column.tsx';
 
 export interface KanbanChannelViewProps {
