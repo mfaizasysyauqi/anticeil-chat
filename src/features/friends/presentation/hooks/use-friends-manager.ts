@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import type { ColonyMember, ColonyChannel } from '@/core/types';
 import type { FriendMember, FriendRequest, FriendsTab } from '@/shared/contracts/friends/index';
 import { friendsApi } from '@/shared/api/friends/friends-api';
-import { clearFriendCache } from '@/features/chat/data/chat-defaults';
+import { clearFriendCache } from '@/shared/storage/friends-storage';
 import { useFriendsManagerData } from '@/features/friends/presentation/hooks/use-friends-manager-data';
 
 export interface UseFriendsManagerOptions {
@@ -306,3 +306,4 @@ export function useFriendsManager({
     refetch: fetchFriendRequests,
   };
 }
+
