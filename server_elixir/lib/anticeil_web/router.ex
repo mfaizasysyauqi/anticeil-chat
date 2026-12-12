@@ -8,8 +8,10 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
+  alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
+  require Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   require Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
 
@@ -46,17 +48,7 @@ defmodule AnticeilWeb.Router do
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
     BadgeRoutes.routes()
-    get("/me/family", FamilyController, :state)
-    post("/me/family/invite-code/regenerate", FamilyController, :regenerate_invite_code)
-    post("/me/family/connect", FamilyController, :connect)
-    post("/me/family/requests/:linkId/respond", FamilyController, :respond)
-    put("/me/family/settings", FamilyController, :update_settings)
-    delete("/me/family/connections/:connectionId", FamilyController, :remove_connection)
-    get("/me/family/activity/:memberId", FamilyController, :activity)
-    put("/me/family/controls/:teenId", FamilyController, :controls)
-    post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
-    post("/me/family/reports", FamilyController, :create_report)
-    post("/me/family/digest/send", FamilyController, :send_digest)
+    FamilyRoutes.routes()
     get("/me/ai-credits", CommunityAiController, :ai_credits)
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
@@ -82,17 +74,7 @@ defmodule AnticeilWeb.Router do
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
     BadgeRoutes.routes()
-    get("/me/family", FamilyController, :state)
-    post("/me/family/invite-code/regenerate", FamilyController, :regenerate_invite_code)
-    post("/me/family/connect", FamilyController, :connect)
-    post("/me/family/requests/:linkId/respond", FamilyController, :respond)
-    put("/me/family/settings", FamilyController, :update_settings)
-    delete("/me/family/connections/:connectionId", FamilyController, :remove_connection)
-    get("/me/family/activity/:memberId", FamilyController, :activity)
-    put("/me/family/controls/:teenId", FamilyController, :controls)
-    post("/me/family/screen-time/ping", FamilyController, :screen_time_ping)
-    post("/me/family/reports", FamilyController, :create_report)
-    post("/me/family/digest/send", FamilyController, :send_digest)
+    FamilyRoutes.routes()
     get("/me/ai-credits", CommunityAiController, :ai_credits)
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
