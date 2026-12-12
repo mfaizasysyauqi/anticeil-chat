@@ -6,7 +6,11 @@ defmodule AnticeilChatApiWeb.CommunityEngineDispatchTest do
   alias AnticeilChatApi.Features.Community.Engine.State
 
   setup do
-    for table <- ["anticeil_community_channels", "anticeil_community_messages", "anticeil_message_hides"] do
+    for table <- [
+          "anticeil_community_channels",
+          "anticeil_community_messages",
+          "anticeil_message_hides"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -94,17 +98,23 @@ defmodule AnticeilChatApiWeb.CommunityEngineDispatchTest do
     hub_id = "hub_dispatch"
     channel_id = "ch_dispatch"
 
-    Repo.query!(~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|, [
-      hub_id,
-      "Dispatch Hub",
-      owner["id"]
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      [
+        hub_id,
+        "Dispatch Hub",
+        owner["id"]
+      ]
+    )
 
-    Repo.query!(~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|, [
-      channel_id,
-      hub_id,
-      "umum"
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
+      [
+        channel_id,
+        hub_id,
+        "umum"
+      ]
+    )
 
     Repo.query!(
       ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'owner')|,
@@ -156,9 +166,15 @@ defmodule AnticeilChatApiWeb.CommunityEngineDispatchTest do
     assert deleted.status == 200
     assert json_body(deleted)["success"] == true
 
+    shop = request(:get, "/v1/shop/items")
+    assert shop.status == 200
+    assert is_list(json_body(shop))
+
+    quests = request(:get, "/v1/quests")
+    assert quests.status == 200
+
     not_found = request(:get, "/v1/tidak/ada")
     assert not_found.status == 404
     assert json_body(not_found)["error"] == "NOT_FOUND"
   end
 end
-

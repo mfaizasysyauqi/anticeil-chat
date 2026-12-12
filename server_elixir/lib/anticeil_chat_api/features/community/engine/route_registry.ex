@@ -52,7 +52,123 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
     {:post, ["hubs", ":hubId", "sounds", ":soundId", "play"], :play_hub_sound},
     {:post, ["hubs", ":hubId", "soundboard", "play"], :play_hub_sound},
     {:get, ["gifs", "search"], :search_gifs},
-    {:get, ["gifs", "trending"], :search_gifs}
+    {:get, ["gifs", "trending"], :search_gifs},
+    {:get, ["colonies", "discover"], :discover_colonies},
+    {:get, ["hubs", "discover"], :discover_colonies},
+    {:get, ["colonies", ":hubId", "webhooks"], :get_colony_webhooks},
+    {:post, ["colonies", ":hubId", "webhooks"], :create_colony_webhook},
+    {:put, ["colonies", ":hubId", "webhooks", ":webhookId"], :update_colony_webhook},
+    {:post, ["colonies", ":hubId", "webhooks", ":webhookId", "regenerate-token"],
+     :regenerate_webhook_token},
+    {:delete, ["colonies", ":hubId", "webhooks", ":webhookId"], :delete_colony_webhook},
+    {:get, ["hubs", ":hubId", "webhooks"], :get_colony_webhooks},
+    {:post, ["hubs", ":hubId", "webhooks"], :create_colony_webhook},
+    {:put, ["hubs", ":hubId", "webhooks", ":webhookId"], :update_colony_webhook},
+    {:post, ["hubs", ":hubId", "webhooks", ":webhookId", "regenerate-token"],
+     :regenerate_webhook_token},
+    {:delete, ["hubs", ":hubId", "webhooks", ":webhookId"], :delete_colony_webhook},
+    {:get, ["colonies", ":hubId", "onboarding"], :get_onboarding},
+    {:put, ["colonies", ":hubId", "onboarding"], :update_onboarding},
+    {:post, ["colonies", ":hubId", "onboarding", "complete"], :complete_onboarding},
+    {:get, ["hubs", ":hubId", "onboarding"], :get_onboarding},
+    {:put, ["hubs", ":hubId", "onboarding"], :update_onboarding},
+    {:post, ["hubs", ":hubId", "onboarding", "complete"], :complete_onboarding},
+    {:get, ["templates", ":code"], :get_template},
+    {:post, ["templates", ":code", "use"], :use_template},
+    {:post, ["colonies", ":hubId", "template"], :sync_template},
+    {:delete, ["colonies", ":hubId", "template"], :delete_template},
+    {:post, ["hubs", ":hubId", "template"], :sync_template},
+    {:delete, ["hubs", ":hubId", "template"], :delete_template},
+    {:get, ["colonies", ":hubId", "safety"], :get_safety},
+    {:put, ["colonies", ":hubId", "safety"], :update_safety},
+    {:post, ["colonies", ":hubId", "safety", "test"], :test_automod},
+    {:get, ["colonies", ":hubId", "safety", "incidents"], :safety_incidents},
+    {:get, ["hubs", ":hubId", "safety"], :get_safety},
+    {:put, ["hubs", ":hubId", "safety"], :update_safety},
+    {:post, ["hubs", ":hubId", "safety", "test"], :test_automod},
+    {:get, ["hubs", ":hubId", "safety", "incidents"], :safety_incidents},
+    {:get, ["colonies", ":hubId", "tag"], :get_tag},
+    {:put, ["colonies", ":hubId", "tag"], :update_tag},
+    {:get, ["hubs", ":hubId", "tag"], :get_tag},
+    {:put, ["hubs", ":hubId", "tag"], :update_tag},
+    {:get, ["colonies", ":hubId", "access"], :get_access},
+    {:put, ["colonies", ":hubId", "access"], :update_access},
+    {:get, ["hubs", ":hubId", "access"], :get_access},
+    {:put, ["hubs", ":hubId", "access"], :update_access},
+    {:get, ["colonies", ":hubId", "applications"], :get_applications},
+    {:post, ["colonies", ":hubId", "applications"], :create_application},
+    {:post, ["colonies", ":hubId", "applications", ":appId", "approve"], :approve_application},
+    {:post, ["colonies", ":hubId", "applications", ":appId", "reject"], :reject_application},
+    {:get, ["hubs", ":hubId", "applications"], :get_applications},
+    {:post, ["hubs", ":hubId", "applications"], :create_application},
+    {:post, ["hubs", ":hubId", "applications", ":appId", "approve"], :approve_application},
+    {:post, ["hubs", ":hubId", "applications", ":appId", "reject"], :reject_application},
+    {:get, ["colony-invitations"], :get_server_invitations},
+    {:post, ["colonies", ":hubId", "invite-user"], :invite_user_to_hub},
+    {:post, ["colony-invitations", ":id", "accept"], :accept_server_invitation},
+    {:post, ["colony-invitations", ":id", "reject"], :reject_server_invitation},
+    {:get, ["colonies", ":hubId", "apps"], :get_colony_apps},
+    {:post, ["colonies", ":hubId", "apps", ":appId", "install"], :install_colony_app},
+    {:delete, ["colonies", ":hubId", "apps", ":appId"], :uninstall_colony_app},
+    {:put, ["colonies", ":hubId", "apps", ":appId", "permissions"],
+     :update_colony_app_permissions},
+    {:get, ["hubs", ":hubId", "apps"], :get_colony_apps},
+    {:post, ["hubs", ":hubId", "apps", ":appId", "install"], :install_colony_app},
+    {:delete, ["hubs", ":hubId", "apps", ":appId"], :uninstall_colony_app},
+    {:put, ["hubs", ":hubId", "apps", ":appId", "permissions"], :update_colony_app_permissions},
+    {:get, ["notifications"], :get_notifications},
+    {:put, ["notifications", ":id", "read"], :mark_notification_read},
+    {:put, ["notifications", "read-all"], :mark_all_notifications_read},
+    {:post, ["notifications"], :create_notification_route},
+    {:post, ["notifications", "activity"], :notification_activity},
+    {:get, ["calendar", "events"], :get_calendar_events},
+    {:post, ["calendar", "events"], :create_calendar_event},
+    {:put, ["calendar", "events", ":id"], :update_calendar_event},
+    {:delete, ["calendar", "events", ":id"], :delete_calendar_event},
+    {:get, ["assignments"], :get_assignments},
+    {:post, ["assignments"], :create_assignment},
+    {:put, ["assignments", ":id"], :update_assignment},
+    {:delete, ["assignments", ":id"], :delete_assignment},
+    {:get, ["calls", "logs"], :get_call_logs},
+    {:post, ["calls", "logs"], :create_call_log},
+    {:delete, ["calls", "logs", ":id"], :delete_call_log},
+    {:get, ["channels", ":channelId", "call"], :get_call_room},
+    {:get, ["webhook"], :webhook_doc},
+    {:post, ["webhook"], :bot_webhook},
+    {:post, ["bot", "message"], :bot_webhook},
+    {:post, ["bot"], :bot_webhook},
+    {:get, ["shop", "items"], :shop_items},
+    {:post, ["shop", "items"], :create_shop_item},
+    {:delete, ["shop", "items", ":itemId"], :delete_shop_item},
+    {:get, ["shop", "featured"], :shop_featured},
+    {:post, ["shop", "featured"], :update_shop_featured},
+    {:get, ["shop", "balance"], :shop_balance},
+    {:post, ["shop", "topup"], :shop_topup},
+    {:post, ["shop", "purchase"], :shop_purchase},
+    {:get, ["shop", "inventory"], :shop_inventory},
+    {:get, ["shop", "wishlist"], :shop_wishlist},
+    {:post, ["shop", "wishlist", ":itemId"], :toggle_shop_wishlist},
+    {:post, ["shop", "equip"], :equip_shop_item},
+    {:get, ["colony", "categories"], :get_categories},
+    {:post, ["colony", "categories"], :create_category},
+    {:put, ["colony", "categories", ":id"], :update_category},
+    {:delete, ["colony", "categories", ":id"], :delete_category},
+    {:get, ["categories"], :get_categories},
+    {:post, ["categories"], :create_category},
+    {:put, ["categories", ":id"], :update_category},
+    {:delete, ["categories", ":id"], :delete_category},
+    {:get, ["apps"], :get_community_apps},
+    {:post, ["apps"], :create_community_app},
+    {:put, ["apps", ":id"], :update_community_app},
+    {:delete, ["apps", ":id"], :delete_community_app},
+    {:get, ["quests"], :get_quests},
+    {:post, ["quests"], :create_quest},
+    {:put, ["quests", ":id"], :update_quest},
+    {:delete, ["quests", ":id"], :delete_quest},
+    {:post, ["quests", "accept"], :accept_quest},
+    {:post, ["quests", "progress"], :progress_quest},
+    {:post, ["quests", "claim"], :claim_quest},
+    {:get, ["quests", "claimed"], :get_claimed_quests}
   ]
 
   def routes, do: @routes
@@ -238,7 +354,225 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       end,
       search_gifs: fn ctx ->
         AnticeilChatApi.Features.Community.Gifs.search_gifs(ctx.query["q"], ctx.query["limit"])
-      end
+      end,
+      discover_colonies: fn ctx ->
+        E.DiscoverTemplates.get_discover_colonies(ctx.query, ctx.user_id)
+      end,
+      get_colony_webhooks: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.list_colony_webhooks(ctx.params["hubId"])
+      end,
+      create_colony_webhook: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.create_colony_webhook(%{
+          colonyId: ctx.params["hubId"],
+          channelId: ctx.body["channelId"],
+          name: ctx.body["name"],
+          avatarUrl: ctx.body["avatarUrl"],
+          userId: ctx.user_id
+        })
+      end,
+      update_colony_webhook: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.update_colony_webhook(%{
+          colonyId: ctx.params["hubId"],
+          webhookId: ctx.params["webhookId"],
+          updates: %{
+            name: ctx.body["name"],
+            channelId: ctx.body["channelId"],
+            avatarUrl: ctx.body["avatarUrl"],
+            enabled: ctx.body["enabled"]
+          }
+        })
+      end,
+      regenerate_webhook_token: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.regenerate_webhook_token(%{
+          colonyId: ctx.params["hubId"],
+          webhookId: ctx.params["webhookId"]
+        })
+      end,
+      delete_colony_webhook: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.delete_colony_webhook(%{
+          colonyId: ctx.params["hubId"],
+          webhookId: ctx.params["webhookId"]
+        })
+      end,
+      get_onboarding: fn ctx -> E.HubSettings.get_onboarding(ctx.params["hubId"]) end,
+      update_onboarding: fn ctx ->
+        E.HubSettings.update_onboarding(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      complete_onboarding: fn ctx ->
+        E.HubSettings.complete_onboarding(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      get_template: fn ctx -> E.DiscoverTemplates.get_template(ctx.params["code"]) end,
+      use_template: fn ctx ->
+        E.HubCreate.use_template(ctx.user_id, ctx.params["code"], ctx.body)
+      end,
+      sync_template: fn ctx ->
+        E.DiscoverTemplates.create_or_sync_template(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      delete_template: fn ctx ->
+        E.DiscoverTemplates.delete_template(ctx.user_id, ctx.params["hubId"])
+      end,
+      get_safety: fn ctx -> E.HubSettings.get_safety(ctx.params["hubId"]) end,
+      update_safety: fn ctx ->
+        E.HubSettings.update_safety(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      test_automod: fn ctx ->
+        E.HubSettings.test_automod(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      safety_incidents: fn ctx -> E.HubSettings.get_safety_incidents(ctx.params["hubId"]) end,
+      get_tag: fn ctx -> E.HubSettings.get_tag(ctx.params["hubId"]) end,
+      update_tag: fn ctx ->
+        E.HubSettings.update_tag(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      get_access: fn ctx -> E.HubAccess.get_access(ctx.params["hubId"]) end,
+      update_access: fn ctx -> E.HubAccess.update_access(ctx.params["hubId"], ctx.body) end,
+      get_applications: fn ctx ->
+        E.HubAccess.get_applications(ctx.user_id, ctx.params["hubId"])
+      end,
+      create_application: fn ctx ->
+        E.HubAccess.create_application(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      approve_application: fn ctx ->
+        E.HubAccess.approve_application(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+      end,
+      reject_application: fn ctx ->
+        E.HubAccess.reject_application(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+      end,
+      get_server_invitations: fn ctx -> E.BlocksInvites.get_server_invitations(ctx.user_id) end,
+      invite_user_to_hub: fn ctx ->
+        E.BlocksInvites.invite_user_to_hub(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      accept_server_invitation: fn ctx ->
+        E.BlocksInvites.accept_server_invitation(ctx.user_id, ctx.params["id"])
+      end,
+      reject_server_invitation: fn ctx ->
+        E.BlocksInvites.reject_server_invitation(ctx.user_id, ctx.params["id"])
+      end,
+      get_colony_apps: fn ctx -> E.ColonyApps.get_apps(ctx.params["hubId"]) end,
+      install_colony_app: fn ctx ->
+        E.ColonyApps.install_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"], ctx.body)
+      end,
+      uninstall_colony_app: fn ctx ->
+        E.ColonyApps.uninstall_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+      end,
+      update_colony_app_permissions: fn ctx ->
+        E.ColonyApps.update_app_permissions(
+          ctx.user_id,
+          ctx.params["hubId"],
+          ctx.params["appId"],
+          ctx.body
+        )
+      end,
+      get_notifications: fn ctx -> E.Notifications.list_user_notifications(ctx.user_id) end,
+      mark_notification_read: fn ctx ->
+        E.Notifications.mark_notification_read(ctx.user_id, ctx.params["id"])
+      end,
+      mark_all_notifications_read: fn ctx ->
+        E.Notifications.mark_all_notifications_read(ctx.user_id)
+      end,
+      create_notification_route: fn ctx ->
+        E.Notifications.create_notification(ctx.user_id, ctx.body)
+      end,
+      notification_activity: fn ctx ->
+        E.Notifications.emit_notification_activity(ctx.user_id, ctx.body)
+      end,
+      get_calendar_events: fn ctx -> E.Calendar.get_events(ctx.user_id) end,
+      create_calendar_event: fn ctx -> E.Calendar.create_event(ctx.user_id, ctx.body) end,
+      update_calendar_event: fn ctx ->
+        E.Calendar.update_event(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      delete_calendar_event: fn ctx -> E.Calendar.delete_event(ctx.user_id, ctx.params["id"]) end,
+      get_assignments: fn ctx -> E.Assignments.get_assignments(ctx.user_id, ctx.query) end,
+      create_assignment: fn ctx -> E.Assignments.create_assignment(ctx.user_id, ctx.body) end,
+      update_assignment: fn ctx ->
+        E.Assignments.update_assignment(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      delete_assignment: fn ctx ->
+        E.Assignments.delete_assignment(ctx.user_id, ctx.params["id"])
+      end,
+      get_call_logs: fn ctx -> E.CallLogs.get_call_logs(ctx.user_id) end,
+      create_call_log: fn ctx -> E.CallLogs.create_call_log(ctx.user_id, ctx.body) end,
+      delete_call_log: fn ctx -> E.CallLogs.delete_call_log(ctx.user_id, ctx.params["id"]) end,
+      get_call_room: fn ctx ->
+        %{
+          "channelId" => ctx.params["channelId"],
+          "active" => false,
+          "participantCount" => 0,
+          "participants" => []
+        }
+      end,
+      webhook_doc: fn _ctx -> E.WebhookDoc.document() end,
+      bot_webhook: fn ctx ->
+        E.BotWebhook.ingest(ctx.user_id, ctx.query, ctx.body, ctx.headers)
+      end,
+      shop_items: fn ctx -> AnticeilChatApi.Features.Community.Shop.get_shop_items(ctx.query) end,
+      create_shop_item: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.create_shop_item(ctx.user_id, ctx.body)
+      end,
+      delete_shop_item: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.delete_shop_item(
+          ctx.user_id,
+          ctx.params["itemId"]
+        )
+      end,
+      shop_featured: fn _ctx -> AnticeilChatApi.Features.Community.Shop.get_shop_featured() end,
+      update_shop_featured: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.update_shop_featured(ctx.user_id, ctx.body)
+      end,
+      shop_balance: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.get_shop_balance(ctx.user_id)
+      end,
+      shop_topup: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.topup_shop_balance(ctx.user_id, ctx.body)
+      end,
+      shop_purchase: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.purchase_shop_item(ctx.user_id, ctx.body)
+      end,
+      shop_inventory: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.get_shop_inventory(ctx.user_id)
+      end,
+      shop_wishlist: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.get_shop_wishlist(ctx.user_id)
+      end,
+      toggle_shop_wishlist: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.toggle_shop_wishlist(
+          ctx.user_id,
+          ctx.params["itemId"],
+          ctx.body
+        )
+      end,
+      equip_shop_item: fn ctx ->
+        AnticeilChatApi.Features.Community.Shop.equip_item(ctx.user_id, ctx.body)
+      end,
+      get_categories: fn ctx -> E.ShopAdmin.get_categories(ctx.query["colonyId"] || "global") end,
+      create_category: fn ctx -> E.ShopAdmin.create_category(ctx.user_id, ctx.body) end,
+      update_category: fn ctx ->
+        E.ShopAdmin.update_category(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      delete_category: fn ctx ->
+        E.ShopAdmin.delete_category(
+          ctx.user_id,
+          ctx.params["id"],
+          ctx.query["colonyId"] || "global"
+        )
+      end,
+      get_community_apps: fn _ctx -> E.ShopAdmin.get_community_apps() end,
+      create_community_app: fn ctx -> E.ShopAdmin.create_community_app(ctx.user_id, ctx.body) end,
+      update_community_app: fn ctx ->
+        E.ShopAdmin.update_community_app(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      delete_community_app: fn ctx ->
+        E.ShopAdmin.delete_community_app(ctx.user_id, ctx.params["id"])
+      end,
+      get_quests: fn ctx -> E.Quests.get_quests(ctx.user_id) end,
+      create_quest: fn ctx -> E.Quests.create_quest(ctx.user_id, ctx.body) end,
+      update_quest: fn ctx -> E.Quests.update_quest(ctx.user_id, ctx.params["id"], ctx.body) end,
+      delete_quest: fn ctx -> E.Quests.delete_quest(ctx.user_id, ctx.params["id"]) end,
+      accept_quest: fn ctx -> E.Quests.accept_quest(ctx.user_id, ctx.body["questId"]) end,
+      progress_quest: fn ctx ->
+        E.Quests.progress_quest(ctx.user_id, ctx.body["questId"], ctx.body["amount"] || 1)
+      end,
+      claim_quest: fn ctx -> E.Quests.claim_quest(ctx.user_id, ctx.body["questId"]) end,
+      get_claimed_quests: fn ctx -> E.Quests.get_claimed_quests(ctx.user_id) end
     }
   end
 
