@@ -4,7 +4,7 @@ import { DisplayNameText } from '@/features/profile/presentation/components/disp
 import { RoleBadge } from '@/features/members/index';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment, ColonyMessage } from '@/core/types';
-import { DecryptedMessageText } from '@/features/chat/utils/format-message';
+import { DecryptedMessageText } from '@/shared/utils/format-message';
 import { renderAppIcon, type AppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

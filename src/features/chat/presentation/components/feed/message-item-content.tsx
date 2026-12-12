@@ -2,7 +2,7 @@ import React from 'react';
 import { Languages, Loader2, ShieldAlert } from 'lucide-react';
 import { isTriviallyUntranslatableText } from '@/shared/services/translation-service';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
-import { DecryptedMessageText } from '@/features/chat/utils/format-message';
+import { DecryptedMessageText } from '@/shared/utils/format-message';
 import type { ColonyMessage, DiscordPollData } from '@/core/types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

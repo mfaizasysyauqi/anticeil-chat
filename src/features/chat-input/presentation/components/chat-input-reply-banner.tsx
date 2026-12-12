@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { DecryptedMessageText } from '@/features/chat/utils/format-message';
+import { DecryptedMessageText } from '@/shared/utils/format-message';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 interface ReplyTarget {
