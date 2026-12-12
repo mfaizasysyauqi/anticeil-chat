@@ -4,9 +4,9 @@ import {
   mapColonyMemberRow,
   mapCommunityMemberRow,
   mapUserRow,
-} from '../../domain/usecases/member-mappers';
-import type { ColonyMember } from '../../domain/entities/member';
-import type { MembersRepository } from '../../domain/repositories/members-repository';
+} from '@/shared/contracts/members/member-mappers';
+import type { ColonyMember } from '@/shared/contracts/members/member';
+import type { MembersRepository } from '@/shared/contracts/members/members-repository';
 
 export const membersApi: MembersRepository = {
   async getMembers(_projectId?: string, colonyId?: string): Promise<ColonyMember[]> {

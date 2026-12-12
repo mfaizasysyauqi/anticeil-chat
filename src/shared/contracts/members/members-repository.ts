@@ -1,4 +1,4 @@
-import type { ColonyMember } from '../entities/member';
+import type { ColonyMember } from './member';
 
 export interface MembersRepository {
   getMembers: (_projectId?: string, colonyId?: string) => Promise<ColonyMember[]>;

@@ -1,4 +1,4 @@
-import type { ColonyMember } from '../entities/member';
+import type { ColonyMember } from './member';
 
 export function mapColonyMemberRow(u: any): ColonyMember {
   return {
