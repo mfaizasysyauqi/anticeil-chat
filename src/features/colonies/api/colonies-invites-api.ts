@@ -1,5 +1,5 @@
 import { loadStoredInvites, saveStoredInvites } from '@/features/colonies/data/colony-storage';
-import { loadStoredColonies, saveStoredColonies } from '@/features/chat/data/chat-defaults';;
+import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { ColonyInvite } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 import { recordAudit } from './colonies-audit';

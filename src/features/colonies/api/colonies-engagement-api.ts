@@ -1,6 +1,7 @@
 import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
-import { loadStoredChannels, loadStoredColonies, saveStoredColonies, loadStoredMessages } from '@/features/chat/data/chat-defaults';;
+import { loadStoredChannels, loadStoredMessages } from '@/shared/storage/chat-storage';
+import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/core/types';
 import { membersApi } from '@/shared/api/members/members-api';
 import { recordAudit } from './colonies-audit';
