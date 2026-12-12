@@ -6,7 +6,7 @@ import {
   ProfileCardBanner,
   ProfileCardSurface,
   ProfileNameplateStrip,
-} from '@/features/profile/presentation/components/profile-card';
+} from '@/shared/ui/profile-card';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
 import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges/index';
 

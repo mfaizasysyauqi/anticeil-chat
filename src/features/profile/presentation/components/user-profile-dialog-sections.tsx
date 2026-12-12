@@ -9,10 +9,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/shared/ui/dropdown-menu';
-import { ProfileSectionBox } from '@/features/profile/presentation/components/profile-card';
+import { ProfileSectionBox } from '@/shared/ui/profile-card';
 import { useTranslation } from '@/core/i18n/index';
 import { openBadgesModal } from '@/features/badges/index';
-import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { cn } from '@/shared/utils/index';
 import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 import type { UserProfileDialogModel } from '@/features/profile/presentation/components/use-user-profile-dialog';
@@ -326,3 +326,4 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
     </>
   );
 }
+

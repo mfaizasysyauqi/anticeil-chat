@@ -1,5 +1,5 @@
 import { Calendar, Mail } from 'lucide-react';
-import { ProfileSectionBox } from '@/features/profile/presentation/components/profile-card';
+import { ProfileSectionBox } from '@/shared/ui/profile-card';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/features/profile/presentation/components/profile-card';
+import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/shared/ui/profile-card';
 import type {
   ProfileDialogAnchor,
   UserProfileDialogMode,
