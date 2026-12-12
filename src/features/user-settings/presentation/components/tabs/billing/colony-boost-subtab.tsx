@@ -10,7 +10,7 @@ import {
   type UserSubscription,
 } from '@/shared/api/billing/subscriptions-api';
 import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
-import { emitBadgesUpdated } from '@/features/badges/index';
+import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import type { Colony } from '@/core/types';
 import { BOOST_PACKS, type BoostPack } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-packs';
 import { ColonyBoostPerkLevels } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-perk-levels';

@@ -6,7 +6,7 @@ import { Switch } from '@/shared/ui/switch';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { emitBadgesUpdated } from '@/features/badges/index';
+import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import {
   gamesAppsApi,
   type RegisteredGame,
