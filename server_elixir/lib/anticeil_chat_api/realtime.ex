@@ -17,6 +17,16 @@ defmodule AnticeilChatApi.Realtime do
     )
   end
 
+  def send_to_socket(socket_id, event, payload) do
+    case Sessions.lookup(socket_id) do
+      nil ->
+        :ok
+
+      pid ->
+        AnticeilChatApi.Realtime.Session.send_packet(pid, "42" <> Jason.encode!([event, payload]))
+    end
+  end
+
   def emit_to_user(user_id, event, payload), do: broadcast("user:#{user_id}", event, payload)
 
   def emit_to_project(project_id, event, payload),

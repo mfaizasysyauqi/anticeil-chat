@@ -1,5 +1,6 @@
 defmodule AnticeilChatApi.Realtime.Handlers do
-  alias AnticeilChatApi.Features.Community.Engine.CallActivities
+  alias AnticeilChatApi.Features.Community.Engine.{CallActivities, CallRooms, State}
+  alias AnticeilChatApi.Realtime
 
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do
     user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
@@ -11,6 +12,189 @@ defmodule AnticeilChatApi.Realtime.Handlers do
       )
 
     {state, replies}
+  end
+
+  def handle_event("COMMUNITY_CALL_JOIN", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"]
+    user = if is_map(data["user"]), do: data["user"], else: %{}
+    media = if is_map(data["mediaState"]), do: data["mediaState"], else: data
+
+    if channel_id in [nil, ""] or user["id"] in [nil, ""] do
+      {state, [{:ack, %{success: false, message: "Invalid payload"}}]}
+    else
+      case CallRooms.join(channel_id, state.sid, user, media, data["plan"]) do
+        {:ok, %{participants: others}} ->
+          {state,
+           [{:join_room, "call:#{channel_id}"}, {:ack, %{success: true, participants: others}}]}
+
+        {:error, payload} ->
+          {state, [{:ack, payload}]}
+      end
+    end
+  end
+
+  def handle_event("COMMUNITY_CALL_SIGNAL", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"]
+    signal = data["signal"]
+
+    if channel_id in [nil, ""] or signal == nil do
+      {state, []}
+    else
+      payload = %{
+        "channelId" => channel_id,
+        "fromSocketId" => state.sid,
+        "fromUserId" =>
+          if(is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil),
+        "signal" => signal
+      }
+
+      case data["targetSocketId"] do
+        target when target not in [nil, ""] ->
+          Realtime.send_to_socket(target, "COMMUNITY_CALL_SIGNAL", payload)
+
+        _ ->
+          Realtime.broadcast_from(
+            state.sid,
+            "call:#{channel_id}",
+            "COMMUNITY_CALL_SIGNAL",
+            payload
+          )
+      end
+
+      {state, []}
+    end
+  end
+
+  def handle_event("COMMUNITY_CALL_TOGGLE_MEDIA", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"]
+
+    participant =
+      if channel_id in [nil, ""],
+        do: nil,
+        else: CallRooms.toggle_media(channel_id, state.sid, data)
+
+    if participant do
+      Realtime.broadcast_from(
+        state.sid,
+        "call:#{channel_id}",
+        "COMMUNITY_CALL_PEER_MEDIA_UPDATED",
+        %{
+          "socketId" => state.sid,
+          "userId" => participant["userId"],
+          "hasVideo" => data["hasVideo"],
+          "hasAudio" => data["hasAudio"],
+          "isScreenSharing" => data["isScreenSharing"],
+          "isSpeaking" => data["isSpeaking"]
+        }
+      )
+    end
+
+    {state, []}
+  end
+
+  def handle_event("COMMUNITY_PRESENCE_UPDATE", data, state) do
+    data = if is_map(data), do: data, else: %{}
+
+    target_uid =
+      (is_map(state.user) && (state.user["id"] || state.user["sub"])) || data["userId"]
+
+    if target_uid not in [nil, "", "default-user"] do
+      State.set_user_presence_status(target_uid, data["status"], data["customText"])
+    end
+
+    {state, []}
+  end
+
+  def handle_event(event, data, state)
+      when event in ["COMMUNITY_CALL_LEAVE", "COMMUNITY_VOICE_CALL_LEAVE"] do
+    _ = data
+    handle_leave(state)
+  end
+
+  def handle_event("COMMUNITY_STAGE_EVENT", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"] |> to_string() |> String.trim()
+    sender_id = if is_map(state.user), do: state.user["id"] || state.user["sub"]
+    action = to_string(data["action"] || "")
+
+    allowed = [
+      "STAGE_START",
+      "STAGE_END",
+      "STAGE_TOPIC_CHANGE",
+      "STAGE_HAND_RAISE",
+      "STAGE_SPEAKER_PROMOTE",
+      "STAGE_SPEAKER_DEMOTE"
+    ]
+
+    if channel_id == "" or sender_id in [nil, ""] or action not in allowed do
+      {state, []}
+    else
+      can_moderate =
+        if action == "STAGE_HAND_RAISE" do
+          true
+        else
+          meta =
+            AnticeilChatApi.Features.Community.Engine.Channels.resolve_channel_meta(channel_id)
+
+          hub_id = meta && meta.hubId
+
+          cond do
+            hub_id in [nil, "", "anticeil"] ->
+              true
+
+            true ->
+              role =
+                case AnticeilChatApi.Core.Db.query(
+                       "SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1",
+                       [hub_id, sender_id]
+                     ) do
+                  {:ok, [row | _]} -> row["role"]
+                  _ -> nil
+                end
+
+              role in ["owner", "admin", "moderator"] or
+                AnticeilChatApi.Core.Users.is_official_platform_admin?(sender_id)
+          end
+        end
+
+      if can_moderate do
+        target_user_id =
+          if action in ["STAGE_SPEAKER_PROMOTE", "STAGE_SPEAKER_DEMOTE"],
+            do: to_string(data["userId"] || ""),
+            else: nil
+
+        relay =
+          %{
+            "channelId" => channel_id,
+            "action" => action,
+            "senderId" => sender_id,
+            "at" => AnticeilChatApi.Core.Time.now_iso()
+          }
+          |> then(fn map ->
+            if is_binary(data["topic"]),
+              do: Map.put(map, "topic", String.slice(data["topic"], 0, 200)),
+              else: map
+          end)
+          |> then(fn map ->
+            if action == "STAGE_HAND_RAISE",
+              do:
+                map
+                |> Map.put("userId", sender_id)
+                |> Map.put("isHandRaised", data["isHandRaised"] == true),
+              else: map
+          end)
+          |> then(fn map ->
+            if target_user_id != "", do: Map.put(map, "userId", target_user_id), else: map
+          end)
+
+        Realtime.emit_global("COMMUNITY_STAGE_EVENT", relay)
+      end
+
+      {state, []}
+    end
   end
 
   def handle_event(event, data, state) do
@@ -27,5 +211,22 @@ defmodule AnticeilChatApi.Realtime.Handlers do
       _ ->
         {state, []}
     end
+  end
+
+  defp handle_leave(state) do
+    left_routes =
+      case CallRooms.leave_all(state.sid) do
+        list when is_list(list) -> list
+        _ -> []
+      end
+
+    Enum.each(left_routes, fn {channel_id, _remaining} ->
+      Realtime.broadcast_from(state.sid, "call:#{channel_id}", "COMMUNITY_CALL_USER_LEFT", %{
+        "channelId" => channel_id,
+        "socketId" => state.sid
+      })
+    end)
+
+    {state, []}
   end
 end

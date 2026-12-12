@@ -172,7 +172,23 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
     {:get, ["users", "me", "profile"], :get_user_profile},
     {:put, ["users", "me", "profile"], :update_user_profile},
     {:get, ["users", ":userId", "profile"], :get_user_profile},
-    {:put, ["users", ":userId", "profile"], :update_user_profile}
+    {:put, ["users", ":userId", "profile"], :update_user_profile},
+    {:get, ["users", "display-name-styles"], :display_name_styles},
+    {:get, ["users", "me", "settings"], :get_user_settings},
+    {:put, ["users", "me", "settings"], :update_user_settings},
+    {:patch, ["users", "me", "settings"], :update_user_settings},
+    {:get, ["users", "@me", "settings"], :get_user_settings},
+    {:put, ["users", "@me", "settings"], :update_user_settings},
+    {:patch, ["users", "@me", "settings"], :update_user_settings},
+    {:get, ["users", ":userId", "settings"], :get_user_settings},
+    {:get, ["users", "me", "data-export"], :user_data_export},
+    {:get, ["users", "@me", "data-export"], :user_data_export},
+    {:get, ["users", "me", "presence"], :get_presence},
+    {:put, ["users", "me", "presence"], :update_presence},
+    {:post, ["users", "me", "presence"], :update_presence},
+    {:get, ["users", "@me", "presence"], :get_presence},
+    {:put, ["users", "@me", "presence"], :update_presence},
+    {:get, ["users", ":userId", "presence"], :get_presence}
   ]
 
   def routes, do: @routes
@@ -589,6 +605,44 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
           ctx.params["userId"],
           ctx.body
         )
+      end,
+      display_name_styles: fn _ctx -> E.DisplayStyles.get_display_name_styles() end,
+      get_user_settings: fn ctx ->
+        AnticeilChatApi.Features.Users.SettingsPayload.get_user_settings(
+          ctx.user_id,
+          ctx.params["userId"]
+        )
+      end,
+      update_user_settings: fn ctx ->
+        AnticeilChatApi.Features.Users.SettingsPayload.update_user_settings(
+          ctx.user_id,
+          ctx.params["userId"] || "me",
+          ctx.body
+        )
+      end,
+      user_data_export: fn ctx ->
+        case AnticeilChatApi.Features.Users.DataExport.export_user_data(ctx.user_id) do
+          {:ok, package, _filename} -> package
+          other -> other
+        end
+      end,
+      get_presence: fn ctx ->
+        target =
+          if ctx.params["userId"] in [nil, "", "me", "@me"],
+            do: ctx.user_id,
+            else: ctx.params["userId"]
+
+        E.State.get_user_presence(target, ctx.user_id)
+      end,
+      update_presence: fn ctx ->
+        result =
+          E.State.set_user_presence_status(
+            ctx.user_id,
+            ctx.body["status"] || ctx.body["presence"] || "online",
+            ctx.body["customText"]
+          )
+
+        %{success: true, result: result}
       end
     }
   end

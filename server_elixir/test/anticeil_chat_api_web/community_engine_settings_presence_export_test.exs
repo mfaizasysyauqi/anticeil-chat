@@ -87,5 +87,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineSettingsPresenceExportTest do
     assert sanitized["name"] == "Anticeil"
   end
 end
-
-

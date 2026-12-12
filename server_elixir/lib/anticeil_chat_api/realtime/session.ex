@@ -12,12 +12,13 @@ defmodule AnticeilChatApi.Realtime.Session do
 
   def handshake(pid), do: GenServer.call(pid, :handshake)
   def ws_init(pid), do: GenServer.call(pid, :ws_init)
-  def receive_packets(pid, payload), do: GenServer.call(pid, {:receive_packets, payload})
+  def receive_packets(pid, payload), do: GenServer.call(pid, {:receive_packets, payload}, 120_000)
   def take_packets(pid), do: GenServer.call(pid, :take_packets)
   def ws_attached(pid, ws_pid), do: GenServer.call(pid, {:ws_attached, ws_pid})
-  def ws_packets(pid, payload), do: GenServer.call(pid, {:ws_packets, payload})
+  def ws_packets(pid, payload), do: GenServer.call(pid, {:ws_packets, payload}, 120_000)
   def ws_closed(pid), do: GenServer.cast(pid, :ws_closed)
   def user(pid), do: GenServer.call(pid, :user)
+  def send_packet(pid, packet), do: GenServer.call(pid, {:send_packet, packet})
 
   @impl true
   def init(sid) do
@@ -100,6 +101,10 @@ defmodule AnticeilChatApi.Realtime.Session do
   end
 
   def handle_call(:user, _from, state), do: {:reply, state.user, state}
+
+  def handle_call({:send_packet, packet}, _from, state) do
+    {:reply, :ok, deliver(state, packet)}
+  end
 
   @impl true
   def handle_cast(:ws_closed, state) do
@@ -214,21 +219,46 @@ defmodule AnticeilChatApi.Realtime.Session do
   end
 
   defp handle_event_packet(state, rest) do
-    case Jason.decode(rest) do
+    {ack_id, json} = split_ack_id(rest)
+
+    case Jason.decode(json) do
       {:ok, [event | args]} when is_binary(event) ->
         data = List.first(args)
         {state, replies} = Handlers.handle_event(event, data, state)
 
-        Enum.reduce(replies, state, fn
-          {:join_room, room}, acc ->
-            join_room_local(acc, room)
+        ack_payload =
+          Enum.find_value(replies, fn
+            {:ack, payload} -> payload
+            _ -> nil
+          end)
 
-          {reply_event, payload}, acc ->
-            deliver(acc, "42" <> Jason.encode!([reply_event, payload]))
-        end)
+        state =
+          Enum.reduce(replies, state, fn
+            {:join_room, room}, acc ->
+              join_room_local(acc, room)
+
+            {:ack, _payload}, acc ->
+              acc
+
+            {reply_event, payload}, acc ->
+              deliver(acc, "42" <> Jason.encode!([reply_event, payload]))
+          end)
+
+        if ack_id do
+          deliver(state, "43#{ack_id}" <> Jason.encode!([ack_payload || %{}]))
+        else
+          state
+        end
 
       _ ->
         state
+    end
+  end
+
+  defp split_ack_id(rest) do
+    case Regex.run(~r/^(\d+)(.*)$/s, rest) do
+      [_, ack_id, json] -> {ack_id, json}
+      _ -> {nil, rest}
     end
   end
 
@@ -266,5 +296,16 @@ defmodule AnticeilChatApi.Realtime.Session do
       {{:value, packet}, rest} -> pop_all(rest, [packet | acc])
       {:empty, rest} -> {Enum.reverse(acc), rest}
     end
+  end
+
+  @impl true
+  def terminate(_reason, state) do
+    try do
+      AnticeilChatApi.Features.Community.Engine.CallRooms.leave_all(state.sid)
+    rescue
+      _ -> :ok
+    end
+
+    :ok
   end
 end
