@@ -134,7 +134,9 @@ defmodule AnticeilChatApiWeb.MediaIntegrationTest do
 
   test "retention sweep purges media whose ttl ran out" do
     session = sign_up("media-sweep@example.com")
-    key = "community/media/sweep_test_#{System.unique_integer([:positive])}.bin"
+
+    key =
+      "community/media/sweep_test_#{System.os_time(:microsecond)}_#{System.unique_integer([:positive])}.bin"
 
     Attachments.register_media_retention(%{
       s3Key: key,
@@ -144,7 +146,7 @@ defmodule AnticeilChatApiWeb.MediaIntegrationTest do
     })
 
     Repo.query!(
-      ~s|UPDATE anticeil_media_objects SET remaining_ttl_seconds = 0, last_ticked_at = NOW() WHERE s3_key = $1|,
+      ~s|UPDATE anticeil_media_objects SET remaining_ttl_seconds = 0, last_ticked_at = NOW(), deleted_at = NULL, expired_at = NULL, is_paused = FALSE WHERE s3_key = $1|,
       [key]
     )
 

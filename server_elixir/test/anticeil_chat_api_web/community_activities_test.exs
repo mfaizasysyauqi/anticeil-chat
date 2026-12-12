@@ -10,8 +10,13 @@ defmodule AnticeilChatApiWeb.CommunityActivitiesTest do
     assert Activities.to_og_raster_url("https://cdn.example/a.png") == "https://cdn.example/a.png"
     assert Activities.to_og_raster_url("data:image/png;base64,abc") == nil
     assert Activities.to_og_raster_url("https://cdn.example/a.svg") == nil
-    assert Activities.to_og_raster_url("/images/apps/anticeil-flow-banner.svg") == "/images/apps/anticeil-flow-banner.png"
-    assert Activities.to_og_raster_url("images/a.png", "https://app.anticeil.com") == "https://app.anticeil.com/images/a.png"
+
+    assert Activities.to_og_raster_url("/images/apps/anticeil-flow-banner.svg") ==
+             "/images/apps/anticeil-flow-banner.png"
+
+    assert Activities.to_og_raster_url("images/a.png", "https://app.anticeil.com") ==
+             "https://app.anticeil.com/images/a.png"
+
     assert Activities.to_og_raster_url(nil) == nil
   end
 
@@ -68,7 +73,10 @@ defmodule AnticeilChatApiWeb.CommunityActivitiesTest do
     assert created["serverCount"] == "0 Colony"
 
     assert {:ok, _updated} =
-             Activities.create_catalog_item(user["id"], %{"id" => "tool_x", "title" => "Tool X v2"})
+             Activities.create_catalog_item(user["id"], %{
+               "id" => "tool_x",
+               "title" => "Tool X v2"
+             })
 
     stored = Kv.get("community_activities_catalog", [])
     assert length(Enum.filter(stored, &(&1["id"] == "tool_x"))) == 1
@@ -84,5 +92,3 @@ defmodule AnticeilChatApiWeb.CommunityActivitiesTest do
     assert html =~ "https://app.anticeil.com/activities?app=chess"
   end
 end
-
-

@@ -192,6 +192,88 @@ defmodule AnticeilChatApi.Features.Community.Activities do
     end
   end
 
+  def update_catalog_item(caller_id, id, body) do
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED"}}
+    else
+      list = Kv.get("community_activities_catalog", [])
+      list = if is_list(list), do: list, else: []
+      index = Enum.find_index(list, &(is_map(&1) and &1["id"] == id))
+      existing = if index, do: Enum.at(list, index), else: nil
+
+      is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+
+      is_creator =
+        existing != nil and existing["creatorId"] not in [nil, ""] and
+          to_string(existing["creatorId"]) == caller_id
+
+      if not is_admin and not is_creator do
+        {:error, 403,
+         %{
+           error:
+             "Akses ditolak: Hanya pemilik aplikasi atau akun resmi yang diizinkan mengedit metadata aplikasi."
+         }}
+      else
+        clean =
+          Map.drop(body, [
+            "userEmail",
+            "creatorId",
+            "creatorEmail",
+            "developer",
+            "serverCount",
+            "colonyCount"
+          ])
+
+        count = AnticeilChatApi.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(id)
+
+        if index == nil do
+          new_app =
+            clean
+            |> Map.put("id", id)
+            |> Map.put("creatorId", caller_id)
+            |> Map.put("developer", (existing && existing["developer"]) || "Pengembang Anticeil")
+
+          Kv.set("community_activities_catalog", [new_app | list])
+
+          {:ok,
+           new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
+        else
+          updated = Map.merge(Enum.at(list, index), clean) |> Map.put("id", id)
+          Kv.set("community_activities_catalog", List.replace_at(list, index, updated))
+
+          {:ok,
+           updated |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
+        end
+      end
+    end
+  end
+
+  def delete_catalog_item(caller_id, id) do
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED"}}
+    else
+      list = Kv.get("community_activities_catalog", [])
+      list = if is_list(list), do: list, else: []
+      existing = Enum.find(list, &(is_map(&1) and &1["id"] == id))
+      is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+
+      is_creator =
+        existing != nil and existing["creatorId"] not in [nil, ""] and
+          to_string(existing["creatorId"]) == caller_id
+
+      if not is_admin and not is_creator do
+        {:error, 403, %{error: "FORBIDDEN", message: "Akses ditolak."}}
+      else
+        Kv.set(
+          "community_activities_catalog",
+          Enum.reject(list, &(is_map(&1) and &1["id"] == id))
+        )
+
+        {:ok, %{success: true, id: id}}
+      end
+    end
+  end
+
   def render_og_page(origin, path_and_query, app_id) do
     html_template = load_frontend_index_html(origin)
     meta = if app_id not in [nil, ""], do: resolve_og_app_meta(app_id, origin)
