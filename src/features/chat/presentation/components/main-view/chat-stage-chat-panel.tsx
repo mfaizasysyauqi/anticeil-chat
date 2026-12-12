@@ -1,7 +1,7 @@
 import type React from 'react';
 import { MessageSquare, X } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import { StageView } from '@/features/voice/index';
+import { StageView } from '@/shared/ui/voice/stage-view';
 import type { Colony } from '@/core/types';
 import { ChatChannelFeed, type ChatChannelFeedProps } from '@/features/chat/presentation/components/main-view/chat-channel-feed';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';

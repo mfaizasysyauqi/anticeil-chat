@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n/index';
 import { useTheme } from '@/core/theme/index';
 import { useSocket } from '@/core/providers/socket-provider';
-import { useVoiceCallState } from '@/features/voice/index';
+import { useVoiceCallState } from '@/shared/hooks/use-voice-call-state';
 import { DEFAULT_COLONIES } from '@/features/chat/data/chat-defaults';
 import type { ColonyAttachment, ColonyMessage } from '@/core/types';
 import { useColonyData } from '@/features/chat/presentation/hooks/use-colony-data';
