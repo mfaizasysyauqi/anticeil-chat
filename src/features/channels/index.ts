@@ -8,7 +8,7 @@ export * from '@/features/channels/presentation/components/create-group-dm-dialo
 export * from '@/features/channels/presentation/components/group-dm-members-sidebar';
 export * from '@/features/channels/presentation/components/channel-notification-dropdown';
 export * from '@/features/channels/presentation/components/channel-top-header-bar';
-export * from '@/features/channels/presentation/components/forum-channel-view';
+export * from '@/shared/ui/channels/forum-channel-view';
 export * from '@/features/channels/presentation/components/channels-sidebar';
 export * from '@/features/channels/presentation/components/home-channels-sidebar';
 export * from '@/features/channels/presentation/components/colony-channels-sidebar';

@@ -14,7 +14,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { renderFormattedMessage } from '@/shared/utils/format-message';;
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
-import type { ForumChannelViewProps } from '@/features/channels/presentation/components/forum-channel-view-types';
+import type { ForumChannelViewProps } from '@/shared/ui/channels/forum-channel-view-types';
 
 export function ForumThreadView({
   activeChannel,

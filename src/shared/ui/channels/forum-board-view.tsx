@@ -20,7 +20,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
-import type { ForumChannelViewProps } from '@/features/channels/presentation/components/forum-channel-view-types';
+import type { ForumChannelViewProps } from '@/shared/ui/channels/forum-channel-view-types';
 
 export function ForumBoardView({
   activeChannel,
