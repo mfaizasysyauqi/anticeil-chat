@@ -324,6 +324,79 @@ defmodule AnticeilChatApi.Features.Users.SettingsPayload do
     end
   end
 
+  def update_user_settings(caller_id, requested_id, incoming_settings) do
+    if caller_id in [nil, ""] do
+      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+    else
+      if requested_id not in [nil, "", "me", "@me", caller_id] do
+        {:error, 403, %{error: "FORBIDDEN", message: "Akses pengaturan pengguna lain ditolak."}}
+      else
+        incoming = if is_map(incoming_settings), do: incoming_settings, else: %{}
+
+        existing =
+          case Db.query(
+                 "SELECT settings FROM anticeil_user_settings WHERE user_id = $1 LIMIT 1",
+                 [caller_id]
+               ) do
+            {:ok, [row | _]} ->
+              case parse_json(row["settings"], nil) do
+                %{} = saved -> saved
+                _ -> %{}
+              end
+
+            _ ->
+              %{}
+          end
+
+        merged =
+          default_user_settings()
+          |> merge_user_settings_object(existing)
+          |> merge_user_settings_object(incoming)
+          |> Settings.sync_privacy_and_permissions(incoming)
+          |> normalize_voice_video_settings(incoming)
+          |> then(
+            &AnticeilChatApi.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
+              caller_id,
+              &1
+            )
+          )
+
+        Db.query(
+          """
+          INSERT INTO anticeil_user_settings (user_id, settings, updated_at)
+          VALUES ($1, $2::jsonb, NOW())
+          ON CONFLICT (user_id) DO UPDATE SET
+              settings = $2::jsonb,
+              updated_at = NOW()
+          """,
+          [caller_id, Jason.encode!(merged)]
+        )
+
+        kv_existing =
+          case Kv.get("user_settings_kv_#{caller_id}", %{}) do
+            %{} = saved -> saved
+            _ -> %{}
+          end
+
+        merged_kv =
+          default_user_settings()
+          |> merge_user_settings_object(kv_existing)
+          |> merge_user_settings_object(incoming)
+          |> Settings.sync_privacy_and_permissions(incoming)
+          |> normalize_voice_video_settings(incoming)
+          |> then(
+            &AnticeilChatApi.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
+              caller_id,
+              &1
+            )
+          )
+
+        Kv.set("user_settings_kv_#{caller_id}", merged_kv)
+        get_user_settings(caller_id)
+      end
+    end
+  end
+
   defp clamp_pct(value, fallback) do
     number = to_number(value)
 

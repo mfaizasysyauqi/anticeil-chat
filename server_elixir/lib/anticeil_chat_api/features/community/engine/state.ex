@@ -48,6 +48,17 @@ defmodule AnticeilChatApi.Features.Community.Engine.State do
     end
   end
 
+  def get_user_presence(target_user_id, viewer_user_id \\ nil) do
+    presence = get(:user_presence_map) || %{}
+    entry = is_map(presence) && presence[target_user_id]
+
+    %{
+      userId: target_user_id,
+      status: resolve_public_presence_status(target_user_id, viewer_user_id),
+      updatedAt: (is_map(entry) && entry["updatedAt"]) || nil
+    }
+  end
+
   def set_user_presence_status(user_id, raw_status, custom_text \\ nil) do
     if user_id in [nil, "", "default-user"] do
       nil
