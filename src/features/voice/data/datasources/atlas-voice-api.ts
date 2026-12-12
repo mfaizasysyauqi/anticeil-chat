@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import { DEFAULT_GROQ_API_KEY } from '@/features/atlas-agent/services/ai-storage';
+import { DEFAULT_GROQ_API_KEY } from '@/shared/api/atlas-agent/ai-storage';
 import {
   BackendOfflineError,
   type AtlasDubEntry,

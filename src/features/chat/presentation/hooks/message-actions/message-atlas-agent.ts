@@ -1,8 +1,8 @@
 
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
-import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
-import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
+import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
+import { getStoredAiConfig } from '@/shared/api/atlas-agent/ai-storage';
 import type { AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 
 export function runAtlasAgentMention({

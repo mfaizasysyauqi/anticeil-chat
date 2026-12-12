@@ -4,7 +4,7 @@ import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type {
   AtlasProject,
 } from '@/shared/contracts/atlas-agent/index';
-import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/features/atlas-agent/services/ai-storage';
+import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/shared/api/atlas-agent/ai-storage';
 import { useTranslation } from '@/core/i18n/index';
 import { useAtlasToolExecution } from '@/features/atlas-agent/presentation/hooks/use-atlas-tool-execution';
 import { useArtifactPanelResize } from '@/features/atlas-agent/presentation/hooks/use-artifact-panel-resize';

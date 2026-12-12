@@ -6,7 +6,7 @@ import {
   saveStoredSessions,
   getActiveSessionId,
   setActiveSessionId,
-} from '@/features/atlas-agent/services/ai-storage';
+} from '@/shared/api/atlas-agent/ai-storage';
 
 async function pushLocalSessionsToServer(local: AiSession[]): Promise<void> {
   await Promise.all(

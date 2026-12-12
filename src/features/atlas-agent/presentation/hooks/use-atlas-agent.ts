@@ -6,7 +6,7 @@ import {
   getStoredSessions,
   getActiveSessionId,
   setActiveSessionId as storeActiveSessionId,
-} from '@/features/atlas-agent/services/ai-storage';
+} from '@/shared/api/atlas-agent/ai-storage';
 import { atlasAgentApi } from '@/features/atlas-agent/data/datasources/atlas-agent-api';
 
 export function useAtlasAgent() {

@@ -1,4 +1,4 @@
-import { DEFAULT_GROQ_API_KEY, getStoredProviderKey } from '@/features/atlas-agent/services/ai-storage';
+import { DEFAULT_GROQ_API_KEY, getStoredProviderKey } from '@/shared/api/atlas-agent/ai-storage';
 import type { AiEngineConfig } from '@/shared/contracts/atlas-agent/index';
 import { atlasVoiceApi, isBackendUnavailableError } from '@/features/voice/data/datasources/atlas-voice-api';
 
