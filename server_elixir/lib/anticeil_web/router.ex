@@ -8,10 +8,12 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  alias Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  require Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   require Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   require Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
@@ -37,18 +39,7 @@ defmodule AnticeilWeb.Router do
   scope "/v1/users", AnticeilWeb do
     pipe_through(:api)
 
-    get("/me", UsersController, :me)
-    get("/", UsersController, :index)
-    get("/username-availability", UsersController, :username_availability)
-    patch("/me/username", UsersController, :update_username)
-    post("/me/username", UsersController, :update_username)
-    patch("/me/display-name", UsersController, :update_display_name)
-    post("/me/display-name", UsersController, :update_display_name)
-    post("/me/password", UsersController, :update_password)
-    patch("/me/email", UsersController, :update_email)
-    post("/me/email", UsersController, :update_email)
-    post("/me/disable", UsersController, :disable)
-    delete("/me", UsersController, :delete_me)
+    UsersRoutes.routes()
     BadgeRoutes.routes()
     FamilyRoutes.routes()
     get("/me/ai-credits", CommunityAiController, :ai_credits)
@@ -63,18 +54,7 @@ defmodule AnticeilWeb.Router do
   scope "/api/v1/users", AnticeilWeb do
     pipe_through(:api)
 
-    get("/me", UsersController, :me)
-    get("/", UsersController, :index)
-    get("/username-availability", UsersController, :username_availability)
-    patch("/me/username", UsersController, :update_username)
-    post("/me/username", UsersController, :update_username)
-    patch("/me/display-name", UsersController, :update_display_name)
-    post("/me/display-name", UsersController, :update_display_name)
-    post("/me/password", UsersController, :update_password)
-    patch("/me/email", UsersController, :update_email)
-    post("/me/email", UsersController, :update_email)
-    post("/me/disable", UsersController, :disable)
-    delete("/me", UsersController, :delete_me)
+    UsersRoutes.routes()
     BadgeRoutes.routes()
     FamilyRoutes.routes()
     get("/me/ai-credits", CommunityAiController, :ai_credits)
