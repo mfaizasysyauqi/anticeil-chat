@@ -4,7 +4,7 @@ import type {
   ColonyChannelNotification,
   ColonyChannelType,
 } from '@/core/types';
-import type { ColonyCategory } from '../entities/channel-category';
+import type { ColonyCategory } from './channel-category';
 
 export interface CreateChannelInput {
   name: string;

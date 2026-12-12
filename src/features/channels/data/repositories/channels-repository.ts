@@ -1,6 +1,6 @@
 import { categoriesApi } from '../datasources/categories-api';
 import { channelsApi } from '@/shared/api/channels/channels-api';
-import type { ChannelsRepository } from '../../domain/repositories/channels-repository';
+import type { ChannelsRepository } from '@/shared/contracts/channels/channels-repository';
 
 export const channelsRepository: ChannelsRepository = {
   getChannels: (colonyId) => channelsApi.getChannels(colonyId),
@@ -22,4 +22,5 @@ export const channelsRepository: ChannelsRepository = {
   updateCategory: (category) => categoriesApi.updateCategory(category),
   deleteCategory: (categoryId, colonyId) => categoriesApi.deleteCategory(categoryId, colonyId),
 };
+
 
