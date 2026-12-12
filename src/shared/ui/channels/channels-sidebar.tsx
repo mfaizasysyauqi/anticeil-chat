@@ -1,14 +1,14 @@
 import React from 'react';
 import { HomeChannelsSidebar } from '@/shared/ui/channels/home-channels-sidebar.tsx';
 import { ColonyChannelsSidebar } from '@/shared/ui/channels/colony-channels-sidebar';
-import { AtlasAgentSidebar } from '@/features/atlas-agent/index';
+import { AtlasAgentSidebar } from '@/shared/ui/atlas/atlas-agent-sidebar';
 import type {
   Colony,
   ColonyChannel,
   ColonyMember,
   ColonyChannelType,
 } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings/index';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 
 export interface ChannelsSidebarProps {

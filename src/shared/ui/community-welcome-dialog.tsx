@@ -8,8 +8,8 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
-import { resolveStartingChannelIds } from '@/features/onboarding/domain/usecases/resolve-starting-channel-ids';
-import { toggleOnboardingAnswer } from '@/features/onboarding/domain/usecases/toggle-onboarding-answer';
+import { resolveStartingChannelIds } from '@/shared/contracts/onboarding/resolve-starting-channel-ids';
+import { toggleOnboardingAnswer } from '@/shared/contracts/onboarding/toggle-onboarding-answer';
 
 interface CommunityWelcomeDialogProps {
   isOpen: boolean;

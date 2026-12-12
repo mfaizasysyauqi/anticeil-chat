@@ -11,8 +11,8 @@ import {
   AtlasSidebarProjectsDialog,
 } from '@/shared/ui/atlas/atlas-agent-sidebar-dialogs';
 import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
-import { useAtlasSidebarProjects } from '@/features/atlas-agent/presentation/components/use-atlas-sidebar-projects';
-import { useAtlasSidebarSessions } from '@/features/atlas-agent/presentation/components/use-atlas-sidebar-sessions';
+import { useAtlasSidebarProjects } from '@/shared/hooks/atlas/use-atlas-sidebar-projects';
+import { useAtlasSidebarSessions } from '@/shared/hooks/atlas/use-atlas-sidebar-sessions';
 import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
 
 export interface AtlasAgentSidebarProps {
