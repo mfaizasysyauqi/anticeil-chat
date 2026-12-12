@@ -18,18 +18,18 @@ import { countUnreadMentions } from '@/features/inbox/domain/usecases/count-unre
 import { filterCallLogs } from '@/features/inbox/domain/usecases/filter-call-logs';
 import { isTaskCompleted } from '@/features/inbox/domain/usecases/is-task-completed';
 import type { Colony } from '@/core/types';
-import type { FriendMember } from '@/features/friends/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import {
   InboxPopoverHeader,
   type InboxTab,
-} from '@/features/inbox/presentation/components/inbox-popover-header';
+} from '@/shared/ui/inbox/inbox-popover-header';
 import { InboxUnreadTab, InboxMentionsTab } from '@/features/inbox/presentation/components/inbox-notification-tabs';
 import { InboxCallsTab } from '@/features/inbox/presentation/components/inbox-calls-tab';
 import { InboxScheduledTab } from '@/features/inbox/presentation/components/inbox-scheduled-tab';
 
-export type { InboxTab } from '@/features/inbox/presentation/components/inbox-popover-header';
+export type { InboxTab } from '@/shared/ui/inbox/inbox-popover-header';
 
 export interface InboxPopoverProps {
   notifications?: NotificationItem[];
@@ -277,3 +277,4 @@ export function InboxPopover({
     </Popover>
   );
 }
+
