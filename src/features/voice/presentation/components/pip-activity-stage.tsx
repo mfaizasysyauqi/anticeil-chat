@@ -1,6 +1,6 @@
 import { ArrowLeft, LogOut } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
 import { ActivityMonitorGraphic } from '@/features/voice/presentation/components/pip-activity-monitor-graphic';

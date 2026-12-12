@@ -3,7 +3,7 @@ import { Search, Users, X, Check, Loader2 } from 'lucide-react';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';

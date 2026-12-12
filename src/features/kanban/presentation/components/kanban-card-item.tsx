@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import type { KanbanCard } from '@/features/kanban/domain/entities/index';
 
 export interface KanbanCardItemProps {

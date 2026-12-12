@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Settings, LogIn } from 'lucide-react';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { Button } from '@/shared/ui/button';
 import { cn, formatUsername } from '@/shared/utils/index';

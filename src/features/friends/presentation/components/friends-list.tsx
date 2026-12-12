@@ -5,7 +5,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import {
   useRailFolders,
   useRecentItemIds,

@@ -13,7 +13,7 @@ import {
 } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
 import { api } from '@/core/network/api';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import type { ColonyChannel } from '@/core/types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

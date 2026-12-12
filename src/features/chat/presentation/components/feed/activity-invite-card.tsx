@@ -1,7 +1,7 @@
 import confetti from 'canvas-confetti';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment } from '@/core/types';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { getAppVisualInfo, renderAppIcon } from '@/features/chat/presentation/components/feed/app-visual';
 
 export interface ActivityInviteCardProps {

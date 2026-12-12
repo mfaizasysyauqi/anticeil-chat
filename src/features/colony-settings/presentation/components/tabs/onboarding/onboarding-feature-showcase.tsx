@@ -4,7 +4,7 @@ import {
   SettingsCheckbox,
   SettingsChoiceCard,
 } from '@/shared/ui/settings-ui';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn } from '@/shared/utils/index';
 import type { ColonyChannel, ColonyOnboardingQuestion } from '@/core/types';
 

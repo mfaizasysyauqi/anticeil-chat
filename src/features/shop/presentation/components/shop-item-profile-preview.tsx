@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar, Smile } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/presentation/components/profile-cosmetic-overlay';

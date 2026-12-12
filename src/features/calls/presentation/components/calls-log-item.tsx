@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { CallLogItem } from '@/features/calls/domain/entities/index';

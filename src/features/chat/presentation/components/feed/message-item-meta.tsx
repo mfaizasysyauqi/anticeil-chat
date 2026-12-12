@@ -1,5 +1,5 @@
 import { Check, Bot, Sparkles, Pin, Radio } from 'lucide-react';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { RoleBadge } from '@/features/members/index';
 import { cn } from '@/shared/utils/index';

@@ -1,5 +1,5 @@
 import { Podcast, Calendar, Mic, ChevronRight } from 'lucide-react';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface StageWaitingViewProps {

@@ -13,7 +13,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { Input } from '@/shared/ui/input';
 import { toast } from 'sonner';
 import { formatUsername } from '@/shared/utils';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { buildInviteUrl } from '../api/colonies-api';
 import type { Colony, ColonyMember } from '@/core/types';

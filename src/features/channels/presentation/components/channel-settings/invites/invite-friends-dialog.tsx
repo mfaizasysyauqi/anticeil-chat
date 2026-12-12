@@ -19,7 +19,7 @@ import {
   SelectItem,
   SelectValue,
 } from '@/shared/ui/select';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import type { ColonyMember } from '@/core/types';
 

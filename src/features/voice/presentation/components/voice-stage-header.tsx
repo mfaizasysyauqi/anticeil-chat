@@ -1,7 +1,7 @@
 import { Volume2, MessageSquare, Menu, Sparkles, ShieldCheck, ShieldOff, Copy } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { toast } from 'sonner';

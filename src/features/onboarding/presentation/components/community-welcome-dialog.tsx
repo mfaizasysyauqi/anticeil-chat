@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Sparkles, Check, Hash, Volume2, ShieldCheck, ChevronRight, HelpCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogFooter } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';

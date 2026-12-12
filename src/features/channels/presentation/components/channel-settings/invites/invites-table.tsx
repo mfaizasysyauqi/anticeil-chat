@@ -10,7 +10,7 @@ import {
   SettingsTableCell,
   SettingsTableEmpty,
 } from '@/shared/ui/settings-ui';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import type { ColonyInvite } from '@/core/types';
 
 interface InvitesTableProps {

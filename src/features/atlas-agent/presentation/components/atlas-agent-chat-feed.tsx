@@ -6,7 +6,7 @@ import type { AiArtifact, AiMessage, AiToolCall } from '@/features/atlas-agent/d
 import { AiMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown';
 import { AiPromptCard, AI_COMMAND_PROMPTS } from '@/features/atlas-agent/presentation/components/ai-prompt-card';
 import { ToolExecutionCard } from '@/features/atlas-agent/presentation/components/tool-execution-card';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

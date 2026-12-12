@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { sanitizeHref } from '@/shared/utils/index';
 import type { Colony } from '@/core/types';

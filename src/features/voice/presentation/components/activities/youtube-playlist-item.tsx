@@ -1,7 +1,7 @@
 import React from 'react';
 import { Play, Equal, MoreHorizontal, Trash2, ListPlus, ArrowUp, ArrowDown } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,

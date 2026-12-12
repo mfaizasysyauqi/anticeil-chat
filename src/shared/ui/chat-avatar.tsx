@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
-import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
 import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
-import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
 import {
   Tooltip,
   TooltipContent,
@@ -67,13 +65,10 @@ export function ChatAvatar({
   tooltipText,
   variant,
   isActive = false,
-  avatarDecoration,
   avatarDecorationUrl,
-  decorationPlayMode = 'on-active',
-  profileFrame,
 }: ChatAvatarProps) {
   const [imageError, setImageError] = useState(false);
-  const [isAvatarHovered, setIsAvatarHovered] = useState(false);
+  const [, setIsAvatarHovered] = useState(false);
   const initials = getInitials(name);
   const gradient = getInitialsGradient(name);
 
@@ -139,7 +134,7 @@ export function ChatAvatar({
           'w-full h-full aspect-square overflow-hidden flex items-center justify-center',
           hasImage ? 'bg-sidebar-accent' : isActive ? 'bg-transparent' : 'bg-sidebar-accent',
           roundedClass,
-          getProfileFrameClassName(profileFrame, 'border', variant === 'squircle' ? 'squircle' : 'circle'),
+          '',
         )}
         style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px`, minHeight: `${size}px` }}
       >
@@ -178,12 +173,11 @@ export function ChatAvatar({
           </div>
         )}
       </div>
-      {((avatarDecoration && avatarDecoration !== 'none') || avatarDecorationUrl) && (
-        <AvatarDecorationRenderer
-          decorationId={avatarDecoration}
-          imageUrl={avatarDecorationUrl}
-          playMode={decorationPlayMode}
-          active={decorationPlayMode === 'on-active' ? isAvatarHovered : undefined}
+      {avatarDecorationUrl && (
+        <img
+          src={avatarDecorationUrl}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
         />
       )}
       {statusIndicator}

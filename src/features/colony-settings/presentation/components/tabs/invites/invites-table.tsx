@@ -17,7 +17,7 @@ import {
   SettingsTableCell,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import type { Colony, CommunityInvite } from '@/core/types';

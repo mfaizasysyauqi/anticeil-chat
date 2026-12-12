@@ -8,7 +8,7 @@ import {
   VideoOff,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
