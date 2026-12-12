@@ -7,7 +7,7 @@ import {
   loadStoredColonies,
   type ColonyInvitation,
 } from '@/shared/contracts/colonies/colony';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { useRailFolders, useRecentItemIds } from '@/shared/ui/rail-folder-section';
 
 interface UseColoniesDataParams {

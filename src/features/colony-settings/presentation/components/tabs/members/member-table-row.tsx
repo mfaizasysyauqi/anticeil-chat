@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { threadsApi as threadApi } from '@/features/threads/index';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatInitColonySync({
@@ -50,7 +52,7 @@ export function useChatInitColonySync({
 
     forumChannels.forEach(async (fc) => {
       try {
-        const ths = await colonyApi.getThreads(fc.id);
+        const ths = await threadApi.getThreads(fc.id);
         if (ths) {
           setThreadsMap((prev) => ({ ...prev, [fc.id]: ths }));
         }
@@ -68,7 +70,7 @@ export function useChatInitColonySync({
     const loadColonyChannels = async () => {
       try {
         const [res, colonyMembers] = await Promise.all([
-          colonyApi.getChannels(activeColonyId),
+          channelApi.getChannels(activeColonyId),
           colonyApi.getMembers(undefined, activeColonyId).catch(() => []),
         ]);
         if (mounted) {

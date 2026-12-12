@@ -1,4 +1,4 @@
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { ColonySettingsRepository } from '../../domain/repositories/colony-settings-repository';
 
 export const colonySettingsRepository: ColonySettingsRepository = {

@@ -1,7 +1,9 @@
 import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import type {
   ColonyChannel,
   ColonyMessage,
@@ -37,7 +39,7 @@ export function useChannelPinsNotifications({
       return;
     }
     let isMounted = true;
-    colonyApi.getPinnedMessages(activeChannel.id).then((pins) => {
+    messageApi.getPinnedMessages(activeChannel.id).then((pins) => {
       if (isMounted && Array.isArray(pins)) {
         setPinnedMessages(pins);
       }
@@ -112,7 +114,7 @@ export function useChannelPinsNotifications({
       }));
 
       try {
-        await colonyApi.updateChannelNotification(activeChannel.id, {
+        await channelApi.updateChannelNotification(activeChannel.id, {
           level: nextLevel,
           isMuted: nextMuted,
           mutedUntil: nextUntil,

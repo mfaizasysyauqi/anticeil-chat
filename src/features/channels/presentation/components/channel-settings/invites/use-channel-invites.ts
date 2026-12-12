@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
+import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyChannel, ColonyInvite, ColonyMember } from '@/core/types';
 
 interface UseChannelInvitesParams {

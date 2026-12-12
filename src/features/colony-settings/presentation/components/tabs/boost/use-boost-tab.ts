@@ -2,9 +2,9 @@ import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import confetti from 'canvas-confetti';
 import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony } from '@/core/types';
-import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
+import type { ColonyBoostStatus } from '@/shared/contracts/colonies/colony';
 
 interface UseBoostTabParams {
   activeColony: Colony;

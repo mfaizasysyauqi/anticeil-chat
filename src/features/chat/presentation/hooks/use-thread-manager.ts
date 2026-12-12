@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { threadsApi as threadApi } from '@/features/threads/index';
 import type {
   ColonyChannel,
   ColonyThread,
@@ -48,7 +49,7 @@ export function useThreadManager({
     let mounted = true;
     const loadThreadMsgs = async () => {
       try {
-        const msgs = await colonyApi.getThreadMessages(activeThread.id);
+        const msgs = await threadApi.getThreadMessages(activeThread.id);
         if (mounted && msgs) {
           setThreadMessages(msgs);
         }
@@ -121,7 +122,7 @@ export function useThreadManager({
   const handleCreateThread = async (name: string, initialMessage?: string) => {
     if (!activeChannel) return;
     try {
-      const created = await colonyApi.createThread(activeChannel.id, {
+      const created = await threadApi.createThread(activeChannel.id, {
         name,
         creatorName: currentUser?.firstName || currentUser?.email || 'You',
         creatorAvatar: currentUser?.imageUrl ?? null,
@@ -166,7 +167,7 @@ export function useThreadManager({
     setThreadMessages((prev) => [...prev, newMsg]);
 
     try {
-      const res = await colonyApi.sendThreadMessage(activeThread.id, activeChannel.id, {
+      const res = await threadApi.sendThreadMessage(activeThread.id, activeChannel.id, {
         content,
         senderName: currentUser?.firstName || currentUser?.email || 'You',
         senderAvatar: currentUser?.imageUrl ?? null,
@@ -215,7 +216,7 @@ export function useThreadManager({
     if (!activeChannel || !forumNewTitle.trim()) return;
     setIsSubmittingForumPost(true);
     try {
-      const created = await colonyApi.createThread(activeChannel.id, {
+      const created = await threadApi.createThread(activeChannel.id, {
         name: forumNewTitle.trim(),
         creatorName: currentUser?.firstName || currentUser?.email || 'You',
         creatorAvatar: currentUser?.imageUrl ?? null,

@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import type { Colony } from '@/core/types';
-import { chatApi, colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import {
   saveStoredColonyInvitations,
   loadStoredColonies,
@@ -76,7 +76,7 @@ export function useColoniesActions({
     if (!code) return;
     setIsJoiningByCode(true);
     try {
-      const joined = await chatApi.joinHub(code);
+      const joined = await colonyApi.joinHub(code);
       toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: joined.name }));
       setInviteCodeInput('');
       handleSelectColony(joined.id);

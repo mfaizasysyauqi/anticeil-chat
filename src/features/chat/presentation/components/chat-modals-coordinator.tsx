@@ -3,7 +3,7 @@ import { ColonyEventsModal } from '@/features/events/index';
 import { AddFriendDialog } from '@/features/friends/index';
 import { ChatDialogsPortal } from '@/features/chat/index';;
 import { UserProfileDialog } from '@/features/profile/index';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { ChatModalsCoordinatorProps } from '@/features/chat/presentation/components/chat-modals-coordinator-props';
 import { useProfilePopup } from '@/features/chat/presentation/components/use-profile-popup';

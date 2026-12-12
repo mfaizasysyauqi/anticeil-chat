@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { Zap, Gem, Loader2 } from 'lucide-react';
 import {
   SettingsPageHeader,
@@ -7,9 +8,9 @@ import {
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
 import type { Colony } from '@/core/types';
-import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
+import type { ColonyBoostStatus } from '@/shared/contracts/colonies/colony';
 import { BoostScheduleCard } from '@/features/colony-settings/presentation/components/tabs/boost/boost-schedule-card';
 import { BoostProgressPreview } from '@/features/colony-settings/presentation/components/tabs/boost/boost-progress-preview';
 import { BoostImageSection } from '@/features/colony-settings/presentation/components/tabs/boost/boost-image-section';

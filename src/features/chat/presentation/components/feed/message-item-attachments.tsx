@@ -2,7 +2,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Check, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyMessage } from '@/core/types';
 import { resolveMediaFilterDecision } from '@/features/user-settings/lib/permissions-evaluator';
 import type { PermissionsSettings, PrivacySettings } from '@/features/user-settings/data/datasources/user-settings-api';
@@ -78,7 +79,7 @@ export function MessageAttachments({
                         currentUser.name ||
                         currentUser.email?.split('@')[0] ||
                         'Anggota';
-                      await colonyApi.sendMessage(msg.channelId, {
+                      await messageApi.sendMessage(msg.channelId, {
                         content: `Selamat datang, ${sys.targetUserName || 'teman'}! 👋`,
                         senderId: currentUser.id,
                         senderName,

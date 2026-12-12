@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Colony } from '@/core/types';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { toast } from 'sonner';
 
 interface UseColonyInviteModalOptions {

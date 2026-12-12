@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { ColonyChannel, Colony } from '@/core/types';
 
 interface WebhookDialogProps {

@@ -6,7 +6,7 @@ import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
 import { buildColonyNavGroups } from '@/features/colony-settings/presentation/components/colony-settings-nav';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { ColonyIcon } from '@/features/colonies/components/colony-icon';;
 import type {
   Colony,

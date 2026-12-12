@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { SmallDialog } from '@/shared/ui/small-dialog';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { api } from '@/core/network/api';
 import { getSocket } from '@/core/providers/socket-provider';
 import { toast } from 'sonner';

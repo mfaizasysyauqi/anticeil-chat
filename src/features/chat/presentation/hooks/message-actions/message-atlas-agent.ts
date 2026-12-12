@@ -1,4 +1,5 @@
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
@@ -114,7 +115,7 @@ export function runAtlasAgentMention({
           },
         };
 
-        const botMsg = await colonyApi.sendMessage(activeChannel.id, botPayload);
+        const botMsg = await messageApi.sendMessage(activeChannel.id, botPayload);
         setMessagesMap((prev) => {
           const list = prev[activeChannel.id] || [];
           if (list.some((m) => m.id === botMsg.id)) return prev;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { Colony } from '@/core/types';
-import type { DiscordEmoji, DiscordSticker } from '@/features/chat/domain/entities/anticeil-media-data';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import type { DiscordEmoji, DiscordSticker } from '@/shared/contracts/media/anticeil-media-data';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { hasCrossColonyEmojiAccess } from '@/features/billing/lib/plan-entitlements';

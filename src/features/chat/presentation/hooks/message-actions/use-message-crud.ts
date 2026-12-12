@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import { hasSuperReactionAccess } from '@/features/billing/lib/plan-entitlements';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 
@@ -23,7 +24,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
       };
     });
     try {
-      await colonyApi.editMessage(msgId, trimmed, activeChannel.id);
+      await messageApi.editMessage(msgId, trimmed, activeChannel.id);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -45,7 +46,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
       };
     });
     try {
-      await colonyApi.deleteMessage(msgId, scope);
+      await messageApi.deleteMessage(msgId, scope);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -111,7 +112,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
     });
 
     try {
-      await colonyApi.toggleReaction(msgId, emoji, currentUserId, isSuper);
+      await messageApi.toggleReaction(msgId, emoji, currentUserId, isSuper);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -125,7 +126,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
   const handleTogglePin = async (msgId: string) => {
     if (!activeChannel) return;
     try {
-      const updated = await colonyApi.togglePinMessage(
+      const updated = await messageApi.togglePinMessage(
         msgId,
         activeChannel.id,
         currentUser?.firstName || currentUser?.email || 'You',

@@ -6,7 +6,7 @@ import {
   SettingsSectionTitle,
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import type {
   Colony,
   ColonyStats,

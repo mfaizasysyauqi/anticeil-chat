@@ -9,9 +9,10 @@ import {
   DiscordEmoji,
   DiscordSticker,
   DiscordGifItem,
-} from '@/features/chat/domain/entities/anticeil-media-data';
+} from '@/shared/contracts/media/anticeil-media-data';
 import type { Colony } from '@/core/types';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import { MediaPickerEmojiTab } from '@/features/chat-input/presentation/components/media-picker-emoji-tab';
 import { MediaPickerGifTab } from '@/features/chat-input/presentation/components/media-picker-gif-tab';
 import {
@@ -81,7 +82,7 @@ export function MediaPickerPopover({
     const timer = setTimeout(async () => {
       setIsLoadingGifs(true);
       try {
-        const results = await colonyApi.searchGifs(query, 30);
+        const results = await messageApi.searchGifs(query, 30);
         if (!cancelled) {
           setApiGifs(results && results.length > 0 ? results : []);
         }

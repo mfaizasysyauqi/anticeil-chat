@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyAttachment } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { formatPlanIdr, getPaidPlanById } from '@/features/billing/lib/plan-entitlements';
@@ -154,7 +155,7 @@ export function GiftAttachmentCard({
             onClaimed(true);
             confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
             toast.success(`🎉 ${t('Hadiah berhasil diklaim ke akun Anda!')}`);
-            await colonyApi.claimGift(
+            await messageApi.claimGift(
               messageId,
               currentUser?.firstName || currentUser?.name || 'User',
             );

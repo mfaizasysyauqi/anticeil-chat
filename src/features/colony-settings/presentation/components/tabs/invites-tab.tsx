@@ -19,8 +19,8 @@ import {
   DialogFooter,
 } from '@/shared/ui/dialog';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
+import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony, CommunityInvite } from '@/core/types';
 import { InvitesTable } from '@/features/colony-settings/presentation/components/tabs/invites/invites-table';
 

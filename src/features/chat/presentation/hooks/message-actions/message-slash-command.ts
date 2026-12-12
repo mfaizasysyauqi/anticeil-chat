@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 
 export async function runSlashCommand({
@@ -87,7 +88,7 @@ export async function runSlashCommand({
               content: saved.content,
             },
           };
-          const botMsg = await colonyApi.sendMessage(activeChannel.id, botPayload);
+          const botMsg = await messageApi.sendMessage(activeChannel.id, botPayload);
           setMessagesMap((prev) => {
             const list = prev[activeChannel.id] || [];
             if (list.some((m) => m.id === botMsg.id)) return prev;

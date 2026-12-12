@@ -1,7 +1,8 @@
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { checkTextRateLimit, recordTextMessage } from '@/features/chat-input/index';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyMessage, ColonyRole } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
@@ -51,7 +52,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
     };
 
     try {
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
+      const saved = await messageApi.sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;
@@ -101,7 +102,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
     };
 
     try {
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
+      const saved = await messageApi.sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;
@@ -162,7 +163,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
         ],
       };
 
-      const saved = await colonyApi.sendMessage(activeChannel.id, payload);
+      const saved = await messageApi.sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;

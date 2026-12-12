@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import { translate as t } from '@/core/i18n/index';
 import { subscriptionsApi } from '@/features/billing/index';
 import { friendsApi } from '@/features/friends/index';
@@ -38,7 +39,7 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
         const effectiveUser = currentUser || authenticationSession.getUser();
         const [channelsRes, membersRes, hubsRes, friendsRes, subRes] =
           await Promise.all([
-            colonyApi.getChannels(),
+            channelApi.getChannels(),
             colonyApi.getMembers(currentProjectId || undefined),
             colonyApi.getColonies(effectiveUser?.id),
             friendsApi.getFriends(effectiveUser?.id).catch(() => []),

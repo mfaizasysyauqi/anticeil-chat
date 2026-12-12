@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import { toast } from 'sonner';
@@ -62,17 +63,17 @@ export function useColonyCreateJoin({
       if (setMembers) setMembers([]);
       setActiveColonyId(createdHub.id);
 
-      let colonyChannels = await colonyApi.getChannels(createdHub.id);
+      let colonyChannels = await channelApi.getChannels(createdHub.id);
       if (!colonyChannels || colonyChannels.length === 0) {
         const [defaultCh, defaultVoice] = await Promise.all([
-          colonyApi.createChannel({
+          channelApi.createChannel({
             name: 'general',
             description: t('Saluran obrolan umum untuk colony {{colony}}', { colony: createdHub.name }),
             category: 'CHANNELS',
             colonyId: createdHub.id,
             type: 'text',
           }),
-          colonyApi.createChannel({
+          channelApi.createChannel({
             name: 'General',
             description: t('Saluran suara & video untuk colony {{colony}}', { colony: createdHub.name }),
             category: 'CHANNELS',
@@ -126,7 +127,7 @@ export function useColonyCreateJoin({
         saveStoredColonies(updatedHubs);
         setActiveColonyId(instantiatedHub.id);
 
-        const colonyChannels = await colonyApi.getChannels(instantiatedHub.id);
+        const colonyChannels = await channelApi.getChannels(instantiatedHub.id);
         if (colonyChannels && colonyChannels.length > 0) {
           setChannels((prev) => [...prev.filter((c) => c.colonyId !== instantiatedHub.id), ...colonyChannels]);
           setActiveChannelId(colonyChannels[0].id);
@@ -147,7 +148,7 @@ export function useColonyCreateJoin({
       setActiveColonyId(joinedHub.id);
 
       let targetChannelId: string | null = null;
-      const colonyChannels = await colonyApi.getChannels(joinedHub.id);
+      const colonyChannels = await channelApi.getChannels(joinedHub.id);
       if (colonyChannels && colonyChannels.length > 0) {
         setChannels((prev) => [...prev.filter((c) => c.colonyId !== joinedHub.id), ...colonyChannels]);
         const pathParts = window.location.pathname.split('/').filter(Boolean);

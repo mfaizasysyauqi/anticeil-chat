@@ -6,7 +6,8 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import { ActivityDestinationAppHeader } from '@/features/apps/presentation/components/activity-destination-app-header';
 import { ActivityDestinationServerPicker } from '@/features/apps/presentation/components/activity-destination-server-picker';
 import { ActivityDestinationDmPicker } from '@/features/apps/presentation/components/activity-destination-dm-picker';
@@ -74,7 +75,7 @@ export function ActivityDestinationDialog({
     if (!selectedColonyId || selectedColonyId === 'anticeil') return;
     const existing = channels.filter((c) => (c.colonyId || 'anticeil') === selectedColonyId);
     if (existing.length === 0) {
-      colonyApi.getChannels(selectedColonyId).then((res) => {
+      channelApi.getChannels(selectedColonyId).then((res) => {
         if (Array.isArray(res) && res.length > 0) {
           setExtraChannels((prev) => {
             const others = prev.filter((c) => (c.colonyId || 'anticeil') !== selectedColonyId);

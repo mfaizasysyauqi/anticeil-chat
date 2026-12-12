@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import { COLONY_LIMITS } from '@/core/types/index';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { toast } from 'sonner';
 
@@ -72,7 +73,7 @@ export function useChannelCreateModal({
         : undefined;
 
     try {
-      const created = await colonyApi.createChannel({
+      const created = await channelApi.createChannel({
         name: formattedName,
         description: newChannelDesc.trim(),
         category: newChannelCategory,

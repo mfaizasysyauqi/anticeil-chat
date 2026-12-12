@@ -2,7 +2,7 @@ import React from 'react';
 import { ChannelsSidebar } from '@/features/channels/index';
 import { resolveUnreadCount } from '@/features/colonies/utils/rail-utils';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { Colony, ColonyChannel } from '@/core/types';
 

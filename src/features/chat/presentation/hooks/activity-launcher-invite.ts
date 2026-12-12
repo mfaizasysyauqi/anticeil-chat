@@ -1,6 +1,7 @@
 import type React from 'react';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { Colony, ColonyChannel, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import type { resolveActivityApp } from '@/features/chat/presentation/hooks/activity-launcher-app';
 
@@ -120,7 +121,7 @@ export async function sendActivityInvite({
     };
 
     try {
-      const saved = await colonyApi.sendMessage(textChannelToSendId, {
+      const saved = await messageApi.sendMessage(textChannelToSendId, {
         ...payload,
         isGameInvite: true,
       } as any);

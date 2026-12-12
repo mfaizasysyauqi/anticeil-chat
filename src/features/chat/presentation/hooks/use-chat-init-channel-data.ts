@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { threadsApi as threadApi } from '@/features/threads/index';
 import { translate as t } from '@/core/i18n/index';
 import { autoDownloadChannelMedia } from '@/shared/media/media-vault';
 import { getDmChannelId, saveStoredDmChannels } from '@/features/chat/data/chat-defaults';
@@ -25,10 +28,10 @@ export function useChatInitChannelData({
     const loadChannelData = async () => {
       try {
         const [msgs, pins, notif, ths] = await Promise.all([
-          colonyApi.getMessages(activeChannelId),
-          colonyApi.getPinnedMessages(activeChannelId),
-          colonyApi.getChannelNotification(activeChannelId),
-          colonyApi.getThreads(activeChannelId),
+          messageApi.getMessages(activeChannelId),
+          messageApi.getPinnedMessages(activeChannelId),
+          channelApi.getChannelNotification(activeChannelId),
+          threadApi.getThreads(activeChannelId),
         ]);
         if (mounted) {
           if (msgs) {

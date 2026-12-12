@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyMessage, DiscordPollAnswer, DiscordPollData } from '@/core/types';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 
@@ -101,7 +102,7 @@ export function useMessageSchedule(options: UseMessageActionsOptions) {
     };
 
     try {
-      const sent = await colonyApi.sendMessage(activeChannel.id, newMsg);
+      const sent = await messageApi.sendMessage(activeChannel.id, newMsg);
       if (sent) {
         setMessagesMap((prev) => {
           const list = prev[activeChannel.id] || [];

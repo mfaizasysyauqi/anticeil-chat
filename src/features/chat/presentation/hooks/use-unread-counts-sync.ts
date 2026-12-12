@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { api } from '@/core/network/api';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import {
   clearChannelUnreadCounts,
@@ -55,7 +56,7 @@ export function useUnreadCountsSync({
     setUnreadCounts((prev) =>
       clearChannelUnreadCounts(prev, { channel: activeChannel || undefined, channelId, currentUserId }),
     );
-    colonyApi
+    channelApi
       .markChannelRead(channelId, currentUserId)
       .then(() => refreshUnreadCounts())
       .catch(() => undefined);
@@ -68,7 +69,7 @@ export function useUnreadCountsSync({
       if (!message?.channelId) return;
       if (String(message.senderId) === currentUserId) return;
       if (message.channelId === activeChannel?.id) {
-        colonyApi.markChannelRead(message.channelId, currentUserId).catch(() => undefined);
+        channelApi.markChannelRead(message.channelId, currentUserId).catch(() => undefined);
         return;
       }
       const channel = channels.find((item) => item.id === message.channelId);

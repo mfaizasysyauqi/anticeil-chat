@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
-import { colonyApi } from '@/features/chat/data/datasources/chat-api';
+
+import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
 import { toast } from 'sonner';
 
 interface UseChannelEditModalOptions {
@@ -42,7 +43,7 @@ export function useChannelEditModal({
   // Update Channel Settings (from Settings dialog)
   const handleUpdateChannelSettings = async (channelId: string, updates: Partial<ColonyChannel>) => {
     try {
-      const updated = await colonyApi.updateChannel(channelId, {
+      const updated = await channelApi.updateChannel(channelId, {
         name: updates.name,
         description: updates.description,
         type: updates.type,
@@ -90,7 +91,7 @@ export function useChannelEditModal({
             : c,
         ),
       );
-      await colonyApi.updateChannel(channelId, {
+      await channelApi.updateChannel(channelId, {
         categoryId: categoryId || undefined,
         categoryName: categoryName || undefined,
       });
@@ -120,7 +121,7 @@ export function useChannelEditModal({
     if (!channelToEdit || !editChannelName.trim()) return;
 
     try {
-      const updated = await colonyApi.updateChannel(channelToEdit.id, {
+      const updated = await channelApi.updateChannel(channelToEdit.id, {
         name: editChannelName.trim(),
         description: editChannelDesc.trim(),
         type: editChannelType,
@@ -147,7 +148,7 @@ export function useChannelEditModal({
     if (!channelToDelete) return;
     const id = channelToDelete.id;
     try {
-      await colonyApi.deleteChannel(id);
+      await channelApi.deleteChannel(id);
     } catch (err) {
       console.error('Failed to delete channel', err);
       toast.error(t('Gagal menghapus channel'));
