@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ColonyChannel } from '@/core/types';
-import { useChannelCreateModal } from '@/features/channels/presentation/hooks/use-channel-create-modal';
-import { useChannelEditModal } from '@/features/channels/presentation/hooks/use-channel-edit-modal';
+import { useChannelCreateModal } from '@/shared/hooks/channels/use-channel-create-modal';
+import { useChannelEditModal } from '@/shared/hooks/channels/use-channel-edit-modal';
 
 interface UseChannelModalsOptions {
   activeColonyId: string;
