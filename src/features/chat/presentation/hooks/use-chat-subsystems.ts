@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useCalendarEvents } from '@/shared/hooks/calendar/use-calendar-events';
-import { useAssignments } from '@/features/assignments/index';
-import { useCallLogs } from '@/features/calls/index';
+import { useAssignments } from '@/shared/hooks/assignments/use-assignments';;
+import { useCallLogs } from '@/shared/hooks/calls/use-call-logs';;
 import { useMessageRequests } from '@/shared/hooks/message-requests/use-message-requests';;
-import { useNotifications } from '@/features/notifications/index';
+import { useNotifications } from '@/shared/hooks/notifications/use-notifications';;
 import { useFriendsManager } from '@/shared/hooks/friends/use-friends-manager';
 
 export interface UseChatSubsystemsOptions {

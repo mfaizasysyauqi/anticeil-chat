@@ -1,6 +1,6 @@
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
-import { AssignmentsView } from '@/features/assignments/index';
-import { CallsView } from '@/features/calls/index';
+import { AssignmentsView } from '@/shared/ui/assignments/assignments-view';;
+import { CallsView } from '@/shared/ui/calls/calls-view';;
 import { AppsView } from '@/features/apps/index';
 import { ColoniesView } from '@/shared/ui/colonies/colonies-view';;
 import { ShopView } from '@/features/shop/index';
