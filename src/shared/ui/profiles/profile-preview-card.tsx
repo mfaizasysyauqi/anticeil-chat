@@ -8,11 +8,13 @@ import {
   ProfileNameplateStrip,
 } from '@/shared/ui/profile-card';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
-import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges/index';
+import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
+import { useUserBadges } from '@/shared/hooks/use-user-badges';
+import { openBadgesModal } from '@/shared/api/badges/badges-api';
 
 import type { UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
-import { ProfilePreviewActions } from '@/features/user-settings/presentation/components/tabs/profiles/profile-preview-actions';
-import { ProfilePreviewDetails } from '@/features/user-settings/presentation/components/tabs/profiles/profile-preview-details';
+import { ProfilePreviewActions } from '@/shared/ui/profiles/profile-preview-actions';
+import { ProfilePreviewDetails } from '@/shared/ui/profiles/profile-preview-details';
 
 export interface ProfilePreviewCardProps {
   currentUserName: string;
@@ -220,3 +222,4 @@ export function ProfilePreviewCard({
     </div>
   );
 }
+
