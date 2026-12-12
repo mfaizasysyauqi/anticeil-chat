@@ -13,9 +13,9 @@ import {
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { Colony } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings/index';
-import { SidebarColonyHeaderMenu } from '@/features/channels/presentation/components/sidebar/sidebar-colony-header-menu';
-import { SidebarColonyPrivacyDialog } from '@/features/channels/presentation/components/sidebar/sidebar-colony-privacy-dialog';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
+import { SidebarColonyHeaderMenu } from '@/shared/ui/channels/sidebar-colony-header-menu';
+import { SidebarColonyPrivacyDialog } from '@/shared/ui/channels/sidebar-colony-privacy-dialog';
 
 export interface SidebarColonyHeaderProps {
   activeColony: Colony | null;
@@ -187,3 +187,4 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
     </div>
   );
 };
+

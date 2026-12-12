@@ -1,7 +1,7 @@
 import { MessagesSquare, Lock } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
-import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/features/channels/presentation/components/sidebar/sidebar-channel-item-actions';
+import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/shared/ui/channels/sidebar/sidebar-channel-item-actions.tsx';
 
 interface SidebarChannelForumItemProps {
   channel: ColonyChannel;

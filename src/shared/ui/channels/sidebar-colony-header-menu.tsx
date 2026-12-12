@@ -24,7 +24,7 @@ import {
 import { toast } from 'sonner';
 import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings/index';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 
 interface SidebarColonyHeaderMenuProps {
   activeColony: Colony | null;
@@ -174,4 +174,5 @@ export function SidebarColonyHeaderMenu({
     </DropdownMenuContent>
   );
 }
+
 

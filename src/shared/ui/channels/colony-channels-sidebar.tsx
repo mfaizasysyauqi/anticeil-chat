@@ -17,10 +17,10 @@ import {
   SidebarChannelItem,
   SidebarCategoryGroup,
   SidebarEditCategoryDialog,
-} from '@/features/channels/presentation/components/sidebar/index';
-import { useColonyChannelsSidebar } from '@/features/channels/presentation/components/sidebar/use-colony-channels-sidebar';
-import { ColonySidebarUncategorizedSection } from '@/features/channels/presentation/components/sidebar/colony-sidebar-uncategorized-section';
-import { ColonySidebarContextMenu } from '@/features/channels/presentation/components/sidebar/colony-sidebar-context-menu';
+} from '@/shared/ui/channels/sidebar/index.ts';
+import { useColonyChannelsSidebar } from '@/shared/ui/channels/sidebar/use-colony-channels-sidebar.ts';
+import { ColonySidebarUncategorizedSection } from '@/shared/ui/channels/sidebar/colony-sidebar-uncategorized-section.tsx';
+import { ColonySidebarContextMenu } from '@/shared/ui/channels/sidebar/colony-sidebar-context-menu.tsx';
 
 export interface ColonyChannelsSidebarProps {
   activeColony: Colony | null;

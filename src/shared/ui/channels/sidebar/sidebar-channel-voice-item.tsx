@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
 import { COLONY_LIMITS } from '@/core/types/index';
 import type { ColonyChannel } from '@/core/types';
-import { SidebarChannelItemActions } from '@/features/channels/presentation/components/sidebar/sidebar-channel-item-actions';
+import { SidebarChannelItemActions } from '@/shared/ui/channels/sidebar/sidebar-channel-item-actions.tsx';
 
 interface SidebarChannelVoiceItemProps {
   channel: ColonyChannel;

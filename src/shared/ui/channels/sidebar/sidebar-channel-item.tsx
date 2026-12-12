@@ -8,9 +8,9 @@ import {
 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
-import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/features/channels/presentation/components/sidebar/sidebar-channel-item-actions';
-import { SidebarChannelVoiceItem } from '@/features/channels/presentation/components/sidebar/sidebar-channel-voice-item';
-import { SidebarChannelForumItem } from '@/features/channels/presentation/components/sidebar/sidebar-channel-forum-item';
+import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/shared/ui/channels/sidebar/sidebar-channel-item-actions.tsx';
+import { SidebarChannelVoiceItem } from '@/shared/ui/channels/sidebar/sidebar-channel-voice-item.tsx';
+import { SidebarChannelForumItem } from '@/shared/ui/channels/sidebar/sidebar-channel-forum-item.tsx';
 
 export interface SidebarChannelItemProps {
   channel: ColonyChannel;
