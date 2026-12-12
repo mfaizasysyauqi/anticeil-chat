@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { ColonyCategory } from '@/features/channels/domain/entities/channel-category';
+import type { ColonyCategory } from '@/shared/contracts/channels/channel-category';
 
 export type { ColonyCategory };
 
@@ -175,3 +175,4 @@ export const categoriesApi = {
       });
   },
 };
+

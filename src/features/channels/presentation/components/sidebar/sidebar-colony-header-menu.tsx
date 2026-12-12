@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
-import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
+import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
 
@@ -174,3 +174,4 @@ export function SidebarColonyHeaderMenu({
     </DropdownMenuContent>
   );
 }
+

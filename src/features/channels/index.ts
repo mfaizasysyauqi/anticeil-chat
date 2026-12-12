@@ -22,3 +22,4 @@ export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/features/chann
 
 export * from '@/features/channels/data/datasources/categories-api';
 export * from '@/features/channels/presentation/components/create-category-dialog';
+
