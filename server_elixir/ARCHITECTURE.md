@@ -1,8 +1,13 @@
 # Anticeil Elixir Backend - Architecture Migration Map (Step 1)
 
-Status: perencanaan. Dokumen ini memetakan backend hasil migrasi (saat ini
-`lib/anticeil_chat_api/...`) ke target **Feature-First Clean Architecture** di
-`lib/anticeil/` sesuai objective.
+Status: Langkah 1 & 2 selesai; Langkah 3 (migrasi per fitur) berjalan.
+
+Riwayat eksekusi:
+- Langkah 1: peta migrasi (commit 52f2c91cc4)
+- Langkah 2: fondasi `lib/anticeil/core/` + `lib/anticeil/shared/utils/`,
+  namespace `Anticeil` / `AnticeilWeb`, plug, error handler, telemetry
+  (commit f90a13561c, eeb02a5fa9, 76e7c6a141; full suite 267 passed)
+- Refactor SRP yang sudah selesai: `shop` (7 modul) dan `channels` (8 modul)
 
 ## 1. Kondisi saat ini (audit)
 
