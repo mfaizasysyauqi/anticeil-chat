@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
-import type { LiveActivityPresence, RegisteredGame } from '@/features/user-settings/data/datasources/games-apps-api';
+import type { LiveActivityPresence, RegisteredGame } from '@/shared/api/user-settings/games-apps-api';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';
 import type { OverlayWidgetPosition } from '@/features/overlay/presentation/components/overlay-hud-types';

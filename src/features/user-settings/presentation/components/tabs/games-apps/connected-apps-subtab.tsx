@@ -3,7 +3,7 @@ import {
   gamesAppsApi,
   type AuthorizedAppDetail,
   type UserConnectionItem,
-} from '@/features/user-settings/data/datasources/games-apps-api';
+} from '@/shared/api/user-settings/games-apps-api';
 import { ConnectedAppsConnections } from '@/features/user-settings/presentation/components/tabs/games-apps/connected-apps-connections';
 import { ConnectedAppsAuthorized } from '@/features/user-settings/presentation/components/tabs/games-apps/connected-apps-authorized';
 

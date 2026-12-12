@@ -8,7 +8,7 @@ import {
   gamesAppsApi,
   type LiveActivityPresence,
   type UserConnectionItem,
-} from '@/features/user-settings/data/datasources/games-apps-api';
+} from '@/shared/api/user-settings/games-apps-api';
 import { ProfileConnectorsSection } from '@/features/profile/presentation/components/profile-connectors-section';
 import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
 

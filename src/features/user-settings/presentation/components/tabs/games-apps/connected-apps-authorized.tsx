@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import {
   gamesAppsApi,
   type AuthorizedAppDetail,
-} from '@/features/user-settings/data/datasources/games-apps-api';
+} from '@/shared/api/user-settings/games-apps-api';
 
 interface ConnectedAppsAuthorizedProps {
   authorizedApps: AuthorizedAppDetail[];

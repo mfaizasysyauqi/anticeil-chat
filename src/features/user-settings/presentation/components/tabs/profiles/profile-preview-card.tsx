@@ -10,7 +10,7 @@ import {
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
 import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges/index';
 
-import type { UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';
+import type { UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 import { ProfilePreviewActions } from '@/features/user-settings/presentation/components/tabs/profiles/profile-preview-actions';
 import { ProfilePreviewDetails } from '@/features/user-settings/presentation/components/tabs/profiles/profile-preview-details';
 

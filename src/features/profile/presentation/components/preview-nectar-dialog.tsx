@@ -3,7 +3,7 @@ import { Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';
+import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { useTranslation } from '@/core/i18n/i18n-context';
 import type { ColonyChannel } from '@/core/types';
 

@@ -11,7 +11,7 @@ import { CallStage } from '@/features/voice/presentation/components/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
-import { ActivityAppBar } from '@/features/apps/presentation/components/activity-app-bar';
+import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
 
 export interface StandaloneAppStageProps {
   app: VoiceAppDefinition;

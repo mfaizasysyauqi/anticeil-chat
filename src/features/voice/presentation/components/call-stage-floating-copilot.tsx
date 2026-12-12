@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Sparkles, Minus, X } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
-import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { useTranslation } from '@/core/i18n/i18n-context';
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';

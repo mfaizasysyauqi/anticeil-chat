@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 import type { UseActivityLauncherOptions } from '@/features/chat/presentation/hooks/use-activity-launcher-types';
 import { resolveActivityApp } from '@/features/chat/presentation/hooks/activity-launcher-app';

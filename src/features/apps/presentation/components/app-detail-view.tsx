@@ -10,7 +10,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import { YouTubeBadgeIcon } from '@/features/apps/presentation/components/activity-app-bar';
+import { YouTubeBadgeIcon } from '@/shared/ui/activity-app-bar';
 import { LAYOUT_PAGE_SPACING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { useTranslation } from '@/core/i18n/index';

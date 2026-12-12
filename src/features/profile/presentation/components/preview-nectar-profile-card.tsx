@@ -1,7 +1,7 @@
 import type React from 'react';
 import { Calendar, Crown, Gamepad2, Shield, Zap } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { LiveActivityPresence, UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';
+import type { LiveActivityPresence, UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
 interface PreviewNectarProfileCardProps {

@@ -1,19 +1,12 @@
 import React from 'react';
-import { Gamepad2, Globe, Lock, ExternalLink, Sparkles, Tv } from 'lucide-react';
+import { resolveValidAppIcon } from '@/shared/utils/app-icons';
+import { Globe, Lock, ExternalLink } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
-export function resolveValidAppIcon(app: Partial<VoiceAppDefinition>): React.ElementType {
-  const icon = app.icon as any;
-  if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && '$$typeof' in icon)) {
-    return icon;
-  }
-  if (app.category === 'game') return Gamepad2;
-  if (app.category === 'entertainment') return Tv;
-  return Sparkles;
-}
+export { resolveValidAppIcon } from '@/shared/utils/app-icons';
 
 export function getAppCategoryLabel(category: string | undefined, t: (key: string, params?: Record<string, any>) => string) {
   if (category === 'productivity') return t('Utilitas & Produktivitas');

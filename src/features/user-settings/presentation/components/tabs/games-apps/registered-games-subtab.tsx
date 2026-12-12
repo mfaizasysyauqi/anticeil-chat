@@ -11,7 +11,7 @@ import {
   gamesAppsApi,
   type RegisteredGame,
   type LiveActivityPresence,
-} from '@/features/user-settings/data/datasources/games-apps-api';
+} from '@/shared/api/user-settings/games-apps-api';
 
 export type { RegisteredGame };
 

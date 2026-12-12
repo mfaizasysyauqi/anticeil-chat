@@ -4,14 +4,14 @@ export type { ActivityServerItem } from '@/features/user-settings/presentation/c
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
+import { loadStoredColonies } from '@/shared/contracts/colonies/colony';
 import { ActivityColonyListSection } from '@/features/user-settings/presentation/components/tabs/games-apps/activity-colony-list-section';
 import {
   userSettingsApi,
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   type ActivityPrivacySettings,
 } from '@/features/user-settings/data/datasources/user-settings-api';
-import { gamesAppsApi, type RegisteredGame } from '@/features/user-settings/data/datasources/games-apps-api';
+import { gamesAppsApi, type RegisteredGame } from '@/shared/api/user-settings/games-apps-api';
 import { ActivityShareSection } from '@/features/user-settings/presentation/components/tabs/games-apps/activity-share-section';
 import { ActivityJoiningSection } from '@/features/user-settings/presentation/components/tabs/games-apps/activity-joining-section';
 

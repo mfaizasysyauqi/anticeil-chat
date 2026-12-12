@@ -12,7 +12,7 @@ import { connectGitHubWithOAuth } from '@/features/auth/data/datasources/github-
 import {
   gamesAppsApi,
   type UserConnectionItem,
-} from '@/features/user-settings/data/datasources/games-apps-api';
+} from '@/shared/api/user-settings/games-apps-api';
 
 interface ConnectedAppsConnectionsProps {
   userConnections: UserConnectionItem[];
