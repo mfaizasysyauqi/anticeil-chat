@@ -1,7 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
-import { buildCalendarMonthDays } from '@/features/calendar/domain/usecases/build-calendar-month-days';
+import { buildCalendarMonthDays } from '@/shared/contracts/calendar/usecases/build-calendar-month-days.ts';
 
 export interface UseCalendarMonthDaysParams {
   currentDate: dayjs.Dayjs;

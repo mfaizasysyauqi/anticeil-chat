@@ -6,13 +6,13 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACI
 import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '@/shared/contracts/calendar/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { CalendarMonthGrid } from '@/features/calendar/presentation/components/calendar-month-grid';
-import { CalendarScheduleDialog } from '@/features/calendar/presentation/components/calendar-schedule-dialog';
-import { CalendarSelectedDayAgenda } from '@/features/calendar/presentation/components/calendar-selected-day-agenda';
-import { CalendarAgendaList } from '@/features/calendar/presentation/components/calendar-agenda-list';
-import { CalendarEditEventDialog } from '@/features/calendar/presentation/components/calendar-edit-event-dialog';
-import { CalendarViewHeader } from '@/features/calendar/presentation/components/calendar-view-header';
-import { useCalendarMonthDays } from '@/features/calendar/presentation/hooks/use-calendar-month-days';
+import { CalendarMonthGrid } from '@/shared/ui/calendar/calendar-month-grid.tsx';
+import { CalendarScheduleDialog } from '@/shared/ui/calendar/calendar-schedule-dialog.tsx';
+import { CalendarSelectedDayAgenda } from '@/shared/ui/calendar/calendar-selected-day-agenda.tsx';
+import { CalendarAgendaList } from '@/shared/ui/calendar/calendar-agenda-list.tsx';
+import { CalendarEditEventDialog } from '@/shared/ui/calendar/calendar-edit-event-dialog.tsx';
+import { CalendarViewHeader } from '@/shared/ui/calendar/calendar-view-header.tsx';
+import { useCalendarMonthDays } from '@/shared/hooks/calendar/use-calendar-month-days.ts';
 
 export interface CalendarViewProps {
   events: CalendarEvent[];

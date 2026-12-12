@@ -1,5 +1,5 @@
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { CalendarView } from '@/features/calendar/index';
+import { CalendarView } from '@/shared/ui/calendar/calendar-view';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function ChatHomeCalendarView({

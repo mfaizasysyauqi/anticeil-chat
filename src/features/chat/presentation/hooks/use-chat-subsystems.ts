@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useCalendarEvents } from '@/features/calendar/index';
+import { useCalendarEvents } from '@/shared/hooks/calendar/use-calendar-events';
 import { useAssignments } from '@/features/assignments/index';
 import { useCallLogs } from '@/features/calls/index';
 import { useMessageRequests } from '@/shared/hooks/message-requests/use-message-requests';;
