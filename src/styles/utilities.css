@@ -1,0 +1,398 @@
+    --sidebar-background: #ffffff;
+    --sidebar-foreground: #18181b;
+    --sidebar-primary: 211 98% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: #f4f4f5;
+    --sidebar-accent-foreground: #18181b;
+    --sidebar-border: #cbd5e1;
+    --sidebar-ring: hsl(var(--primary));
+    --sidebar-progress: 0 0% 50%;
+    --builder-background: #fbfbfb;
+    --builder-background-pattern: #b2b2b2;
+  }
+
+  .dark {
+    --color-scheme: dark;
+    --background: #000000;
+    --foreground: #dbdee1;
+    --popover: #000000;
+    --popover-foreground: #f4f4f5;
+    --card: #0b0b0e;
+    --card-foreground: #f2f3f5;
+    --surface-elevated: #121215;
+    --muted: #111214;
+    --muted-foreground: #949ba4;
+
+    --secondary: #24272c;
+    --secondary-foreground: #ffffff;
+
+    --accent: #1e1f22;
+    --accent-foreground: #ffffff;
+
+    --backdrop: rgba(0, 0, 0, 0.78);
+    --scrollbar-thumb: rgba(148, 155, 164, 0.35);
+    --scrollbar-thumb-hover: rgba(148, 155, 164, 0.72);
+    --scrollbar-thumb-active: rgba(148, 155, 164, 0.9);
+    --chess-board-light: #475569;
+    --chess-board-dark: #2e3846;
+    --code-bg: #090a0f;
+    --code-header-bg: #12131a;
+    --code-text: #a5f3fc;
+    --code-lang-text: var(--brand-cyan);
+
+    --primary-100: 211 98% 20%;
+    --primary: 211 98% 46.5%;
+    --primary-300: 211 98% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --brand-cyan: #2cfae6;
+    --brand-gold: #10b981;
+
+    --success: 160 84% 39%;
+    --success-solid: 164 86% 24%;
+    --success-text: var(--success-400);
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 350 89% 52%;
+    --destructive-solid: 347 77% 50%;
+    --destructive-text: var(--destructive-400);
+    --destructive-foreground: 0 0% 0%;
+
+    --warning: 38 92% 50%;
+    --warning-solid: 26 90% 34%;
+    --warning-text: var(--warning-400);
+    --warning-foreground: 0 0% 100%;
+
+    --info: 199 89% 48%;
+    --info-solid: 201 96% 28%;
+    --info-text: var(--info-400);
+    --info-foreground: 0 0% 100%;
+
+    --status-online: 145 63% 42%;
+    --status-idle: 38 92% 55%;
+    --status-dnd: 358 86% 60%;
+    --status-offline: 220 9% 55%;
+    --status-streaming: 263 85% 65%;
+
+    --currency-dew: 188 94% 48%;
+    --currency-dew-text: 188 95% 58%;
+    --currency-dew-foreground: 0 0% 0%;
+
+    --currency-dew-paid: 45 96% 58%;
+    --currency-dew-paid-text: 48 96% 65%;
+    --currency-dew-paid-foreground: 0 0% 0%;
+
+    --tier-pollen: 45 93% 56%;
+    --tier-pollen-text: 48 96% 62%;
+    --tier-pollen-foreground: 0 0% 0%;
+
+    --tier-nectar: 251 56% 45%;
+    --tier-nectar-mid: 235 86% 65%;
+    --tier-nectar-end: 260 72% 58%;
+    --tier-nectar-accent: 330 86% 68%;
+    --tier-nectar-text: 270 95% 75%;
+    --tier-nectar-foreground: 0 0% 100%;
+
+    --tier-royal: 45 96% 58%;
+    --tier-royal-text: 48 96% 65%;
+    --tier-royal-foreground: 0 0% 0%;
+
+    --accent-indigo: 239 84% 62%;
+    --accent-indigo-text: 234 89% 74%;
+    --accent-indigo-foreground: 0 0% 100%;
+
+    --accent-purple: 271 86% 65%;
+    --accent-purple-text: 270 95% 75%;
+    --accent-purple-foreground: 0 0% 100%;
+
+    --accent-pink: 330 81% 62%;
+    --accent-pink-text: 329 86% 70%;
+    --accent-pink-foreground: 0 0% 100%;
+
+    --accent-cyan: 188 94% 44%;
+    --accent-cyan-text: 187 92% 56%;
+    --accent-cyan-foreground: 0 0% 100%;
+
+    --accent-orange: 25 95% 55%;
+    --accent-orange-text: 27 96% 64%;
+    --accent-orange-foreground: 0 0% 100%;
+
+    --accent-teal: 172 66% 45%;
+    --accent-teal-text: 171 77% 60%;
+    --accent-teal-foreground: 0 0% 100%;
+
+    --border: rgba(255, 255, 255, 0.16);
+    --input: #111214;
+    --input-border: #6b7280;
+
+    --ring: hsl(var(--primary));
+    --radius: 0.5rem;
+
+    --add-button-shadow: 0 0 0 6px hsl(var(--primary-100) / 0.4);
+
+    --chart-1: 210 85% 60%;
+    --chart-2: 160 80% 55%;
+    --chart-3: 35 90% 60%;
+    --chart-4: 280 75% 70%;
+    --chart-5: 340 80% 65%;
+
+    --sidebar-background: #000000;
+    --sidebar-foreground: #dbdee1;
+    --sidebar-primary: 211 98% 46.5%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: #111214;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.06);
+    --sidebar-ring: hsl(var(--primary));
+    --sidebar-progress: 210 15% 55%;
+    --builder-background: #171717;
+    --builder-background-pattern: rgba(255, 255, 255, 0.10);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+
+  button:not([disabled]),
+  [role='button']:not([disabled]) {
+    cursor: pointer;
+  }
+
+  .dark img[src*='github.com/favicon'],
+  .dark img[src*='github.svg'],
+  .dark img[src*='pieces/github.'],
+  .dark img[src*='ollama.svg'],
+  .dark img[src*='ollama'] {
+    filter: invert(1) brightness(1.25) contrast(1.1);
+  }
+}
+
+
+@layer utilities {
+  .react-flow__panel.react-flow__attribution.bottom.right {
+    display: none;
+  }
+
+  .react-flow {
+    --xy-edge-stroke: color-mix(in srgb, var(--muted-foreground) 65%, transparent) !important;
+    --node-boxshadow-selected-default: 0 0 0 0 var(--border) !important;
+    --selection-border-default: 0px solid var(--border) !important;
+    --node-border-default: 0px solid var(--border) !important;
+    --xy-selection-border-default: 1px dotted hsl(var(--primary-300)) !important;
+    --xy-selection-background-color-default: hsl(
+      var(--primary-100) / 0.25
+    ) !important;
+    --xy-resize-background-color: transparent !important;
+    .react-flow__resize-control.handle {
+      border: 0 !important;
+    }
+  }
+
+  .dark .react-flow {
+    --xy-edge-stroke: color-mix(in srgb, var(--foreground) 35%, transparent) !important;
+  }
+
+  .react-flow__pane.selection,
+  .react-flow__nodesselection-rect {
+    cursor: default !important;
+  }
+
+  .react-flow__edge.selectable > path {
+    /* If necessary, add !important to the rule */
+    pointer-events: none !important;
+  }
+
+  /* This is a hack to fix the issue with the pointer events being set to none when the vaul drawer is open */
+  body {
+    pointer-events: auto !important;
+  }
+
+  [data-state='open'] {
+    --tw-enter-translate-y: initial !important;
+    --tw-enter-translate-x: initial !important;
+  }
+  [data-state='closed'] {
+    --tw-exit-translate-y: initial !important;
+    --tw-exit-translate-x: initial !important;
+  }
+
+  /* Restore slide animation for Sheet panels (overrides the broad reset above) */
+  [data-slot='sheet-content'][data-state='open'] {
+    --tw-enter-translate-x: 100% !important;
+  }
+  [data-slot='sheet-content'][data-state='closed'] {
+    --tw-exit-translate-x: 100% !important;
+  }
+
+  /* Left-anchored sheets must slide in from the left, not the default right */
+  [data-slot='sheet-content'][data-side='left'][data-state='open'] {
+    --tw-enter-translate-x: -100% !important;
+  }
+  [data-slot='sheet-content'][data-side='left'][data-state='closed'] {
+    --tw-exit-translate-x: -100% !important;
+  }
+}
+
+/* ── Dark mode global contrast patch ────────────────────────────────────────
+   Elements using low-opacity sidebar foreground tints need a floor in dark
+   mode so they pass WCAG AA (4.5:1) against the #141414 sidebar background.
+   All selectors are scoped to .dark so they don't affect light mode.
+   -------------------------------------------------------------------------- */
+.dark {
+  /* Raise sidebar icon/label opacity floors using theme tokens */
+  .text-sidebar-foreground\/70,
+  [class*='text-sidebar-foreground/70'] {
+    color: color-mix(in srgb, var(--sidebar-foreground) 85%, transparent) !important;
+  }
+
+  .text-sidebar-foreground\/80,
+  [class*='text-sidebar-foreground/80'] {
+    color: color-mix(in srgb, var(--sidebar-foreground) 90%, transparent) !important;
+  }
+
+  .text-sidebar-foreground\/50,
+  [class*='text-sidebar-foreground/50'] {
+    color: color-mix(in srgb, var(--sidebar-foreground) 68%, transparent) !important;
+  }
+
+  /* Tab inactive state contrast */
+  [role='tab']:not([data-state='active']),
+  [data-slot='tabs-trigger']:not([data-state='active']) {
+    color: var(--muted-foreground);
+  }
+
+
+  /* Template card save badge icon */
+  .text-success-500,
+  .text-success-600,
+  [class*='text-success-5'],
+  [class*='text-success-6'] {
+    color: hsl(var(--success-400));
+  }
+
+  /* Core piece icons (monochrome SVGs) in dark mode */
+  img[src*='new-core/empty-trigger'],
+  img[src*='new-core/loop'],
+  img[src*='new-core/router'],
+  img[src*='new-core/code.svg'],
+  img[src*='new-core/branch'] {
+    filter: brightness(2.6) saturate(1.5) contrast(1.2) !important;
+  }
+
+  /* Only pure black monochrome logos that need inversion to white in dark mode */
+  img[src*='pieces/github.'],
+  img[src*='pieces/openai.'],
+  img[src*='pieces/chatgpt.'],
+  img[src*='pieces/perplexity.'],
+  img[src*='pieces/typeform.'],
+  img[src*='pieces/notion.'],
+  img[src*='pieces/linear.'],
+  img[src*='pieces/threads.'],
+  img[src*='pieces/vercel.'],
+  img[src*='ollama.svg'],
+  img[src*='ollama'] {
+    filter: invert(1) brightness(1.25) contrast(1.1) !important;
+  }
+}
+
+@layer base {
+  body {
+    @apply font-sans;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.note-node,
+.note-drag-overlay {
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 100px;
+    border: 1px;
+  }
+}
+
+.note-node:focus-within:hover {
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 100px;
+    border: 1px;
+  }
+}
+
+.tiptap {
+  overflow-wrap: break-word;
+}
+
+.tiptap > :first-child {
+  margin-top: 0;
+}
+
+.tiptap ul {
+  list-style-type: disc;
+  list-style-position: outside;
+  padding-left: 1.5rem;
+  margin: 1.25rem 1rem 1.25rem 0.4rem;
+}
+
+.tiptap ol {
+  list-style-type: decimal;
+  list-style-position: outside;
+  padding-left: 1.5rem;
+  margin: 1.25rem 1rem 1.25rem 0.4rem;
+}
+
+.tiptap li p {
+  margin: 0.25em 0;
+}
+
+.tiptap h1,
+.tiptap h2,
+.tiptap h3,
+.tiptap h4,
+.tiptap h5,
+.tiptap h6 {
+  line-height: 1;
+  margin-top: 1rem;
+  text-wrap: pretty;
+}
+
+.tiptap h1 {
+  font-size: 1.4rem;
+}
+
+.tiptap h2 {
+  font-size: 1.2rem;
+}
+
+.tiptap h3 {
+  font-size: 1.1rem;
+}
+
+.tiptap h4,
+.tiptap h5,
+.tiptap h6 {
+  font-size: 1rem;
+}
