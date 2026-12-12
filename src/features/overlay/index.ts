@@ -1,4 +1,4 @@
-export * from '@/features/overlay/domain/entities/overlay';
+export * from '@/shared/contracts/overlay/overlay';
 export * from '@/features/overlay/domain/repositories/overlay-repository';
 export * from '@/features/overlay/domain/usecases/resolve-overlay-widget-position';
 export {
@@ -7,9 +7,9 @@ export {
   dispatchOverlayCommand,
   overlayApi,
   type OverlayCommandDetail,
-} from '@/features/overlay/data/datasources/overlay-api';
+} from '@/shared/api/overlay/overlay-api';
 export { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
-export { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
+export { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 export {
   AppOverlayController,
   type AppOverlayControllerProps,
@@ -20,4 +20,4 @@ export {
   formatKeyboardEventToKeybind,
   matchesKeybindEvent,
   parseKeybind,
-} from './utils/keybind-utils';
+} from '@/shared/utils/keybind-utils';

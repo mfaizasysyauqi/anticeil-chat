@@ -1,7 +1,7 @@
 import {
   desktopOverlayBridge,
   overlayApi,
-} from '../datasources/overlay-api';
+} from '@/shared/api/overlay/overlay-api';
 import type { OverlayRepository } from '../../domain/repositories/overlay-repository';
 
 export const overlayRepository: OverlayRepository = {
@@ -12,3 +12,4 @@ export const overlayRepository: OverlayRepository = {
   sendNativeNotification: (title, body) =>
     desktopOverlayBridge.sendNativeNotification(title, body),
 };
+

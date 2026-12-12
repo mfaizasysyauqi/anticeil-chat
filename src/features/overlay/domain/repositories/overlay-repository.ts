@@ -1,4 +1,4 @@
-import type { OverlayReportItem } from '../entities/overlay';
+import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';
 
 export interface SubmitOverlayReportInput {
   category: string;

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import type { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
-import type { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
+import type { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import type {
   AppOverlayControllerProps,
   LiveCallParticipantInfo,

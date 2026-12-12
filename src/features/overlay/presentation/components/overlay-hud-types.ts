@@ -1,6 +1,6 @@
 import type { Colony, ColonyChannel, ColonyMessage } from '@/core/types';
 
-export type { OverlayWidgetPosition } from '@/features/overlay/domain/entities/overlay';
+export type { OverlayWidgetPosition } from '@/shared/contracts/overlay/overlay';
 
 export interface LiveCallParticipantInfo {
   socketId?: string;

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { OVERLAY_COMMAND_EVENT, type OverlayCommandDetail } from '@/features/overlay/data/datasources/overlay-api';
-import { matchesKeybindEvent } from '@/features/overlay/utils/keybind-utils';
+import { OVERLAY_COMMAND_EVENT, type OverlayCommandDetail } from '@/shared/api/overlay/overlay-api';
+import { matchesKeybindEvent } from '@/shared/utils/keybind-utils';
 import type { AppOverlayControllerProps, OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
-import type { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
+import type { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 
 export interface UseOverlayKeybindsParams {
   overlayActive: boolean;

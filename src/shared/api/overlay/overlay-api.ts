@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
-import type { OverlayReportItem } from '../../domain/entities/overlay';
+import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';
 
-export type { OverlayReportItem } from '../../domain/entities/overlay';
+export type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';
 
 export const OVERLAY_COMMAND_EVENT = 'anticeil_overlay_command';
 

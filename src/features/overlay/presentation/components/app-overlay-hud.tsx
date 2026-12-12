@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from '@/core/i18n/index';
 import { gamesAppsApi, type LiveActivityPresence, type RegisteredGame } from '@/shared/api/user-settings/games-apps-api';
 import { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
-import { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
+import { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import { useOverlayRealtimeEvents } from '@/features/overlay/presentation/hooks/use-overlay-realtime-events';
 import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 import { OverlayActivityWidget } from '@/features/overlay/presentation/components/overlay-activity-widget';

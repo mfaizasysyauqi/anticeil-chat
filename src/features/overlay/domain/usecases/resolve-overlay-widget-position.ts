@@ -1,4 +1,4 @@
-import type { OverlayWidgetPosition } from '../entities/overlay';
+import type { OverlayWidgetPosition } from '@/shared/contracts/overlay/overlay';
 
 const DEFAULT_WIDGET_POSITIONS: Record<string, OverlayWidgetPosition> = {
   voice: { x: 20, y: 76 },
