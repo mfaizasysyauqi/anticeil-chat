@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Automod.State do
+defmodule Anticeil.Features.Community.Runtime.AutomodState do
   use GenServer
 
   def start_link(opts \\ []) do

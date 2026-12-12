@@ -7,7 +7,7 @@ defmodule Anticeil.Application do
       Anticeil.Repo,
       Anticeil.Core.Kv,
       Anticeil.Features.Chat.Runtime.MemoryCache,
-      Anticeil.Features.Community.Automod.State,
+      Anticeil.Features.Community.Runtime.AutomodState,
       Anticeil.Features.Community.Runtime.CallActivities,
       Anticeil.Features.Community.Runtime.CallRooms,
       Anticeil.Features.Community.Engine.State,
@@ -20,7 +20,7 @@ defmodule Anticeil.Application do
 
     children =
       if Application.get_env(:anticeil_chat_api, :start_media_retention, true) do
-        children ++ [Anticeil.Features.Media.Retention.Runtime]
+        children ++ [Anticeil.Features.Media.Runtime.Retention]
       else
         children
       end

@@ -4,7 +4,8 @@ defmodule AnticeilWeb.MediaIntegrationTest do
   @moduletag :db
 
   alias Anticeil.Features.Media.Storage
-  alias Anticeil.Features.Media.Retention.{Attachments, Runtime}
+  alias Anticeil.Features.Media.Retention.Attachments
+  alias Anticeil.Features.Media.Runtime.Retention, as: Runtime
 
   test "uploads a file, stores it locally and serves it back" do
     session = sign_up("media@example.com")

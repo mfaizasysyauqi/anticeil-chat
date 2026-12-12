@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Media.Retention.Attachments do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Media.{Constants, Storage}
-  alias Anticeil.Features.Media.Retention.{Runtime, State}
+  alias Anticeil.Features.Media.Retention.State
+  alias Anticeil.Features.Media.Runtime.Retention, as: Runtime
 
   def get_media_retention_info(s3_key) do
     if s3_key in [nil, ""] do

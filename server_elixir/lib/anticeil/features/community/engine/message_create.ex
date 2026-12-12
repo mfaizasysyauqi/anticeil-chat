@@ -35,7 +35,7 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
         max_chars = Plans.get_max_message_chars_for_plan(Plans.get_effective_user_plan(caller_id))
         {:error, 400, %{message: "Pesan terlalu panjang. Maksimal #{max_chars} karakter."}}
 
-      Anticeil.Features.Community.Automod.State.check_message_rate(
+      Anticeil.Features.Community.Runtime.AutomodState.check_message_rate(
         caller_id,
         System.system_time(:millisecond)
       ) == :limited ->

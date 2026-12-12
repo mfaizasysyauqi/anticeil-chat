@@ -123,4 +123,3 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     |> AnticeilWeb.Endpoint.call([])
   end
 end
-

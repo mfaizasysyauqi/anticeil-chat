@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Automod do
   alias Anticeil.Core.{Kv, Time}
-  alias Anticeil.Features.Community.{Audit, Automod.State}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Runtime.AutomodState, as: State
   alias Anticeil.Features.Community.Moderation.{Members, Safety}
   alias Anticeil.Features.Users.Permissions.Policy.Content
 

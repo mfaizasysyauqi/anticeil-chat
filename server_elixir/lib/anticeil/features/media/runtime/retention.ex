@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Media.Retention.Runtime do
+defmodule Anticeil.Features.Media.Runtime.Retention do
   use GenServer
 
   alias Anticeil.Core.{Db, Time}
