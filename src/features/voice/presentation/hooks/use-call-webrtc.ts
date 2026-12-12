@@ -15,7 +15,7 @@ import { useCallActivitySync } from '@/features/voice/presentation/hooks/use-cal
 import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/use-call-connection-lifecycle';
 import { useCallMediaActions } from '@/features/voice/presentation/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/features/voice/presentation/hooks/use-afk-voice-migration';
-import { useVoiceVerificationCode } from '@/features/voice/presentation/hooks/use-voice-verification-code';
+import { useVoiceVerificationCode } from '@/shared/hooks/use-voice-verification-code';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
 
 export interface UseCallWebRTCOptions {
