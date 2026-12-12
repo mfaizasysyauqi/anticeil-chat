@@ -11,14 +11,14 @@ export * from '@/shared/ui/channels/channel-top-header-bar';
 export * from '@/shared/ui/channels/forum-channel-view';
 export * from '@/shared/ui/channels/channels-sidebar';
 export * from '@/shared/ui/channels/home-channels-sidebar.tsx';
-export * from '@/features/channels/presentation/components/colony-channels-sidebar';
+export * from '@/shared/ui/channels/colony-channels-sidebar';
 export * from '@/shared/hooks/channels/use-resizable-sidebar';
 export * from '@/shared/hooks/channels/use-channel-modals';
 export * from '@/shared/hooks/channels/use-channel-pins-notifications';
 export * from '@/shared/api/channels/channels-api';
 
 // Backward compatibility alias
-export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/features/channels/presentation/components/colony-channels-sidebar';
+export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/shared/ui/channels/colony-channels-sidebar';
 
 export * from '@/shared/api/channels/categories-api.ts';
 export * from '@/features/channels/presentation/components/create-category-dialog';

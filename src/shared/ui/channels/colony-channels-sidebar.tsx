@@ -10,7 +10,7 @@ import {
   type ColonyChannel,
   type ColonyChannelType,
 } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings/index';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import { categoriesApi, type ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import {
   SidebarColonyHeader,
@@ -346,3 +346,4 @@ export function ColonyChannelsSidebar({
     </>
   );
 }
+

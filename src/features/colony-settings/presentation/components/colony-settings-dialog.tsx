@@ -1,5 +1,5 @@
-import type { ColonySettingsSection } from '@/features/colony-settings/colony-settings-types';
-export type { ColonySettingsSection } from '@/features/colony-settings/colony-settings-types';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
+export type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import { useState, useEffect } from 'react';
 import { Trash2, LogOut } from 'lucide-react';
 import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';

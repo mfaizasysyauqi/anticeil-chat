@@ -10,7 +10,7 @@ import type {
   CommunityCustomEmoji,
   ColonyChannel,
 } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings/colony-settings-types';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 
 export interface ColonySettingsTabContentProps {
   section: ColonySettingsSection;
