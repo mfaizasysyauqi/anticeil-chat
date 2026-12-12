@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import type { ColonySafetySettings } from '@/features/colonies/domain/entities/colony';
-import { loadStoredColonies, saveStoredColonies } from '@/features/chat/data/chat-defaults';
+import { loadStoredColonies, saveStoredColonies } from '@/features/colonies/domain/entities/colony';
 import type { ColonyAuditEntry } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 

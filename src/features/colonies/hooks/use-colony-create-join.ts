@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { extractInviteCode } from '../api/colonies-api';
-import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
+import { saveStoredColonies } from '@/features/colonies/domain/entities/colony';
 import { toast } from 'sonner';
 
 interface UseColonyCreateJoinOptions {
