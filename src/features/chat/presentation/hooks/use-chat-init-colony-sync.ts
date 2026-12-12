@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
-import { threadsApi as threadApi } from '@/features/threads/index';
+import { threadsApi as threadApi } from '@/shared/api/threads/threads-repository';;
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatInitColonySync({

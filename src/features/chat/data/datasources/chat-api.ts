@@ -2,7 +2,7 @@ import { channelsApi } from '@/shared/api/channels/channels-api';
 import { messagesApi } from '@/shared/api/chat/messages-api';
 import { membersApi } from '@/shared/api/members/members-api';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
-import { threadsApi } from '@/features/threads/index';
+import { threadsApi } from '@/shared/api/threads/threads-repository';;
 
 /**
  * Unified Chat API client for backward compatibility.

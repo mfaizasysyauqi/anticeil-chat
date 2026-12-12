@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
-import { threadsApi as threadApi } from '@/features/threads/index';
+import { threadsApi as threadApi } from '@/shared/api/threads/threads-repository';;
 import type {
   ColonyChannel,
   ColonyThread,

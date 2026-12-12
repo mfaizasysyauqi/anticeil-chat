@@ -4,7 +4,8 @@ import {
   ColonyInviteDialog,
   type useColonyModals,
 } from '@/features/colonies/index';;;
-import { CreateThreadModal, ThreadDrawer } from '@/features/threads/index';
+import { CreateThreadModal } from '@/shared/ui/threads/create-thread-modal';
+import { ThreadDrawer } from '@/shared/ui/threads/thread-drawer';;
 import { UserSettingsModal } from '@/shared/ui/user-settings/user-settings-modal';
 import { EditProfileDialog } from '@/features/profile/index';
 
