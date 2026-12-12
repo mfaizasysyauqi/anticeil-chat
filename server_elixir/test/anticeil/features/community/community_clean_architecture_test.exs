@@ -5,7 +5,7 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
 
   alias Anticeil.Features.Community.Data.Repositories.CommunityRepository
   alias Anticeil.Features.Community.Domain.Entities.Colony
-  alias Anticeil.Features.Community.Domain.UseCases.{GetColony, ListUserColonies, SetMemberRole}
+  alias Anticeil.Features.Community.Domain.UseCases.{GetColony, GetColonyMembers, ListUserColonies, SetMemberRole}
 
   setup do
     Repo.query!("""
@@ -18,6 +18,10 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
 
     Repo.query!(
       ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS owner_id VARCHAR(128)|
+    )
+
+    Repo.query!(
+      ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()|
     )
 
     :ok
@@ -62,6 +66,9 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
 
     assert {:ok, colonies} = ListUserColonies.execute(user["id"])
     assert Enum.any?(colonies, &(&1.id == "hub_ca"))
+
+    assert {:ok, members} = GetColonyMembers.execute("hub_ca")
+    assert is_list(members)
 
     assert :ok = SetMemberRole.execute("hub_ca", user["id"], "admin")
     assert {:error, :invalid_role} = SetMemberRole.execute("hub_ca", user["id"], "god")
