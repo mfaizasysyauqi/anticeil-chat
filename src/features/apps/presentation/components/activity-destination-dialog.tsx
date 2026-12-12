@@ -4,7 +4,7 @@ import { Dialog, DialogContent } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';

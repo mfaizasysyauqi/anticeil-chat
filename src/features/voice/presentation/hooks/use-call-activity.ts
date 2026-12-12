@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import type { Socket } from 'socket.io-client';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { DISCORD_APPS } from '@/features/voice/data/voice-activities';
+import { DISCORD_APPS } from '@/shared/contracts/voice/voice-activities';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 

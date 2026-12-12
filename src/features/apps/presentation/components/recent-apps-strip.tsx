@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shar
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 
 export interface RecentAppsStripProps {

@@ -8,7 +8,7 @@ import {
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 import type { Colony } from '@/core/types';

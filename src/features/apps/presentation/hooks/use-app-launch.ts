@@ -1,5 +1,5 @@
 import { useTranslation } from '@/core/i18n/index';
-import { resolveAtlasCopilotAlias, ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import { resolveAtlasCopilotAlias, ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface UseAppLaunchParams {

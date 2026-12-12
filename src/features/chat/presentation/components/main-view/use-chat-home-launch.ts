@@ -1,4 +1,4 @@
-import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function useChatHomeLaunch({

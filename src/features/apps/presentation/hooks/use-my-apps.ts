@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 import { EMPTY_APP_FORM, type AppFormState } from '@/features/apps/presentation/components/app-form-modal';

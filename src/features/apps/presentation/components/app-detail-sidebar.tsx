@@ -2,7 +2,7 @@ import { Users, ShieldCheck, ExternalLink } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n/index';
 import { sanitizeHref } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { AppLinkItem } from '@/features/apps/presentation/hooks/use-app-detail';
 
 export interface AppDetailSidebarProps {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { ActivityDestinationDialog } from '@/features/apps/presentation/components/activity-destination-dialog';

@@ -1,5 +1,5 @@
 import { EXTENDED_DISCORD_APPS } from '@/shared/contracts/media/anticeil-media-data';
-import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
 
 export function resolveActivityApp({
   appId,

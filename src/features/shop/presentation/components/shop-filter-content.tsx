@@ -5,7 +5,7 @@ import {
   ITEM_TYPE_OPTIONS,
   COLOR_OPTIONS,
   THEME_OPTIONS,
-} from '@/features/shop/data/shop-constants';
+} from '@/shared/contracts/shop/shop-constants';
 
 export interface ShopFilterContentProps {
   selectedTypes: string[];

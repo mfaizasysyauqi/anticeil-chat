@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo, type ElementType, type Dispatch, type Set
 import { FileText, ShieldCheck, HelpCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
-import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';

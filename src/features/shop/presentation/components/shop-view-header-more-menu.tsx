@@ -2,7 +2,7 @@ import { ChevronDown, Droplet } from 'lucide-react';
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { ITEM_TYPE_OPTIONS } from '@/features/shop/data/shop-constants';
+import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';
 
 export interface ShopViewHeaderMoreMenuProps {

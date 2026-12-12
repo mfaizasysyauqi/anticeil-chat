@@ -4,7 +4,7 @@ import { ActivityFilmstrip } from '@/features/voice/presentation/components/acti
 import { ActivityStage } from '@/features/voice/presentation/components/activities/activity-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { CallParticipantGrid } from '@/features/voice/presentation/components/call-participant-grid';
-import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
 
 export interface CallStageContentProps {

@@ -7,7 +7,7 @@ import { CallStageFloatingCopilot } from '@/features/voice/presentation/componen
 import { CameraPreviewModal } from '@/features/voice/presentation/components/camera-preview-modal';
 import type { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
 import type { useFloatingAiApp } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
-import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 export interface CallStageDialogsProps {
   channel: ColonyChannel;

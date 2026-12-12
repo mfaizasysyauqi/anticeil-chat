@@ -1,4 +1,4 @@
-import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { Colony } from '@/core/types';
 
 export interface CallControlsBarProps {

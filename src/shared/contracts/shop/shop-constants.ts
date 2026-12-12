@@ -1,5 +1,5 @@
 import React from 'react';
-import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 // Discord-style 1:1 Filter Definitions
 export const ITEM_TYPE_OPTIONS = [
@@ -11,6 +11,16 @@ export const ITEM_TYPE_OPTIONS = [
   { id: 'profile_frame', label: 'Profile Frames' },
   { id: 'bundle', label: 'Bundles' },
 ];
+
+export const SHOP_ITEM_SLOT_BY_CATEGORY: Record<string, string> = {
+  avatar_decoration: 'avatarDecoration',
+  profile_effect: 'profileEffect',
+  profile_frame: 'profileFrame',
+  nameplate: 'nameplate',
+  profile_banner: 'bannerUrl',
+  animated_avatar: 'avatarUrl',
+  bundle: 'bundle',
+};
 
 export const COLOR_OPTIONS = [
   { id: 'purple', label: 'Purple', hex: '#8b5cf6', keywords: ['purple', 'violet', 'magenta', 'indigo', 'ungu'] },

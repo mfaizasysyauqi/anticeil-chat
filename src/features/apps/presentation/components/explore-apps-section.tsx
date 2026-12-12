@@ -7,7 +7,7 @@ import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useTranslation } from '@/core/i18n/index';
 import { ActivityCard } from '@/features/apps/presentation/components/activity-card';
 import { ACTIVITY_SECTIONS } from '@/features/apps/presentation/components/apps-view-data';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 export interface ExploreAppsSectionProps {
   filteredApps: VoiceAppDefinition[];
@@ -87,7 +87,8 @@ export function ExploreAppsSection({
                   </div>
                 );
               })
-            )}
+            )
+}
     </>
   );
 }

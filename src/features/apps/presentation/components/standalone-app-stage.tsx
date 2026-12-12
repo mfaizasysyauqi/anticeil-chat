@@ -5,7 +5,7 @@ import type { ColonyChannel } from '@/core/types';
 import {
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
-} from '@/features/voice/data/voice-activities';
+} from '@/shared/contracts/voice/voice-activities';
 import { ActivityStage } from '@/features/voice/presentation/components/activities/activity-stage';
 import { CallStage } from '@/features/voice/presentation/components/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';

@@ -3,7 +3,7 @@ import {
   ANTICEIL_APPS,
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
-} from '@/features/voice/data/voice-activities';
+} from '@/shared/contracts/voice/voice-activities';
 
 export interface UseStandaloneAppParams {
   appList: VoiceAppDefinition[];

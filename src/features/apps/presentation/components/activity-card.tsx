@@ -3,7 +3,7 @@ import { Gamepad2, Globe, Lock, ExternalLink, Sparkles, Tv } from 'lucide-react'
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 export function resolveValidAppIcon(app: Partial<VoiceAppDefinition>): React.ElementType {
   const icon = app.icon as any;

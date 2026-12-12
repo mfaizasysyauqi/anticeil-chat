@@ -7,7 +7,7 @@ import {
   COLOR_OPTIONS,
   THEME_OPTIONS,
   APP_SHOPS_ITEMS,
-} from '@/features/shop/data/shop-constants';
+} from '@/shared/contracts/shop/shop-constants';
 import { ShopItemModal } from '@/features/shop/presentation/components/shop-item-modal';
 import { ShopWishlistModal } from '@/features/shop/presentation/components/shop-wishlist-modal';
 import { ShopAddProductModal } from '@/features/shop/presentation/components/shop-add-product-modal';

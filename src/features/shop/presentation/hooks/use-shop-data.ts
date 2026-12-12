@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '@/features/shop/data/datasources/shop-api';
 import { appsApi } from '@/features/apps/data/datasources/apps-api';
-import { APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '@/features/shop/data/shop-constants';
+import { APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '@/shared/contracts/shop/shop-constants';
 
 export interface UseShopDataOptions {
   currentUser?: any;

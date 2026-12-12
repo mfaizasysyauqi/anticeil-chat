@@ -1,5 +1,5 @@
 import { cn } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 
 export interface ActivityDestinationAppHeaderProps {

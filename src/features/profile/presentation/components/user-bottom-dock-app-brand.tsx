@@ -1,5 +1,5 @@
 import { Crown, Palette, Play, ScreenShare, Sparkles } from 'lucide-react';
-import { ANTICEIL_APPS } from '@/features/voice/data/voice-activities';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import { cn } from '@/shared/utils/index';
 
 export function getAppBrand(appId: string | null | undefined) {

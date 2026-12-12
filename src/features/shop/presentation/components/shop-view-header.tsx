@@ -7,7 +7,7 @@ import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { ITEM_TYPE_OPTIONS } from '@/features/shop/data/shop-constants';
+import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopViewHeaderMoreMenu } from '@/features/shop/presentation/components/shop-view-header-more-menu';
 

@@ -1,5 +1,5 @@
 export * from '@/features/voice/domain/entities/index';
-export * from './data/voice-activities';
+export * from '@/shared/contracts/voice/voice-activities';
 export * from '@/features/voice/presentation/components/video-views';
 export * from '@/features/voice/presentation/components/call-participant-grid';
 export * from '@/features/voice/presentation/components/call-controls-bar';
@@ -16,3 +16,4 @@ export * from '@/features/voice/presentation/components/audio-device-menu';
 export * from '@/features/voice/presentation/components/voice-video-settings-modal';
 export * from '@/features/voice/domain/repositories/voice-repository';
 export { voiceRepository } from '@/features/voice/data/repositories/voice-repository';
+

@@ -9,7 +9,7 @@ import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { webhooksApi } from '@/features/webhooks/index';
 import { ActivityCard } from '@/features/apps/presentation/components/activity-card';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ColonyWebhook } from '@/features/webhooks/index';
 
 export interface DeveloperAppsSectionProps {

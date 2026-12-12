@@ -1,7 +1,7 @@
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { RecentAppsStrip } from '@/features/apps/presentation/components/recent-apps-strip';
 import { DeveloperAppsSection } from '@/features/apps/presentation/components/developer-apps-section';
 import { ExploreAppsSection } from '@/features/apps/presentation/components/explore-apps-section';

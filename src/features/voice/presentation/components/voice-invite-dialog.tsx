@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { ColonyChannel, Colony } from '@/core/types';
-import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { channelWatchStateCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';

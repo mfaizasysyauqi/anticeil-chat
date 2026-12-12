@@ -4,7 +4,7 @@ import {
   ANTICEIL_APPS,
   type VoiceAppDefinition,
   YouTubeIcon,
-} from '@/features/voice/data/voice-activities';
+} from '@/shared/contracts/voice/voice-activities';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import {
   Sparkles,

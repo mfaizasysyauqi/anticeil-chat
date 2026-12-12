@@ -1,6 +1,6 @@
 import { Socket } from 'socket.io-client';
 import { ColonyChannel, Colony } from '@/core/types';
-import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { YouTubeWatchTogether } from '@/features/voice/presentation/components/activities/youtube-watch-together';
 import { WhiteboardCanvas } from '@/features/voice/presentation/components/activities/whiteboard-canvas';
 import { ChessGame } from '@/features/voice/presentation/components/activities/chess-game';

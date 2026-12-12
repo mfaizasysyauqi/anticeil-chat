@@ -11,7 +11,7 @@ import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
-import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
+import { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { CallParticipant } from '@/features/voice/domain/entities/index';
 import { LocalVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
 import { useTranslation } from '@/core/i18n/index';

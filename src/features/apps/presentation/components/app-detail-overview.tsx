@@ -2,7 +2,7 @@ import { ShieldCheck, Edit3, ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
 import type { AppLinkItem } from '@/features/apps/presentation/hooks/use-app-detail';
 

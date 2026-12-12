@@ -10,7 +10,7 @@ import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { ITEM_TYPE_OPTIONS } from '@/features/shop/data/shop-constants';
+import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import { ShopItemCard } from '@/features/shop/presentation/components/shop-item-card';
 import { ShopFilterContent } from '@/features/shop/presentation/components/shop-filter-content';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';

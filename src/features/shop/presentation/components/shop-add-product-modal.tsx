@@ -7,7 +7,7 @@ import { Switch } from '@/shared/ui/switch';
 import { FormDropdown } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
 import { detectShopMediaFormat } from '@/shared/utils/upload';
-import { ITEM_TYPE_OPTIONS } from '@/features/shop/data/shop-constants';
+import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
 import type { ShopExtraMediaSlot } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopProductAssetPreview } from '@/features/shop/presentation/components/shop-product-asset-preview';

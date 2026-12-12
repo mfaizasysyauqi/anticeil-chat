@@ -1,6 +1,6 @@
 import { Palette, Crown, ScreenShare, Sparkles, Gamepad2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import { YouTubeIcon } from '@/features/voice/data/voice-activities';
+import { YouTubeIcon } from '@/shared/contracts/voice/voice-activities';
 
 export interface AppVisualInfo {
   name: string;
