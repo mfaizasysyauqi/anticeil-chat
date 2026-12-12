@@ -577,11 +577,26 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       create_call_log: fn ctx -> E.CallLogs.create_call_log(ctx.user_id, ctx.body) end,
       delete_call_log: fn ctx -> E.CallLogs.delete_call_log(ctx.user_id, ctx.params["id"]) end,
       get_call_room: fn ctx ->
+        channel_id = ctx.params["channelId"]
+        room = E.CallRooms.get_room(channel_id)
+
+        room_maps =
+          Enum.map(room, fn participant ->
+            %{
+              "userId" => participant["userId"],
+              "userName" => participant["userName"],
+              "userAvatar" => participant["userAvatar"],
+              "hasVideo" => participant["hasVideo"],
+              "hasAudio" => participant["hasAudio"],
+              "isScreenSharing" => participant["isScreenSharing"]
+            }
+          end)
+
         %{
-          "channelId" => ctx.params["channelId"],
-          "active" => false,
-          "participantCount" => 0,
-          "participants" => []
+          "channelId" => channel_id,
+          "active" => room != [],
+          "participantCount" => length(room),
+          "participants" => room_maps
         }
       end,
       webhook_doc: fn _ctx -> E.WebhookDoc.document() end,

@@ -168,7 +168,11 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
   end
 
   setup do
-    for table <- ["anticeil_community_roles", "anticeil_community_server_emojis", "anticeil_community_members"] do
+    for table <- [
+          "anticeil_community_roles",
+          "anticeil_community_server_emojis",
+          "anticeil_community_members"
+        ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -206,7 +210,10 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
     )
     """)
 
-    Repo.query!("TRUNCATE anticeil_community_roles, anticeil_community_server_emojis, anticeil_community_members CASCADE")
+    Repo.query!(
+      "TRUNCATE anticeil_community_roles, anticeil_community_server_emojis, anticeil_community_members CASCADE"
+    )
+
     :ok
   end
 
@@ -215,17 +222,23 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
     owner = sign_up("sync-owner@example.com")
     member = sign_up("sync-member@example.com")
 
-    Repo.query!(~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'owner')|, [
-      "sync_mem_owner",
-      hub_id,
-      owner["id"]
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'owner')|,
+      [
+        "sync_mem_owner",
+        hub_id,
+        owner["id"]
+      ]
+    )
 
-    Repo.query!(~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|, [
-      "sync_mem_member",
-      hub_id,
-      member["id"]
-    ])
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|,
+      [
+        "sync_mem_member",
+        hub_id,
+        member["id"]
+      ]
+    )
 
     AnticeilChatApi.Core.Kv.set("community_connectors_#{member["id"]}", [
       %{"platformId" => "twitch", "verified" => true}
@@ -235,7 +248,11 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
              CreatorIntegration.save_creator_integration(
                hub_id,
                "twitch",
-               %{"channelUrl" => "streamer_sync", "skipPublicLookup" => true, "syncEmotes" => true},
+               %{
+                 "channelUrl" => "streamer_sync",
+                 "skipPublicLookup" => true,
+                 "syncEmotes" => true
+               },
                "Admin"
              )
 

@@ -44,6 +44,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineCallTest do
     assert media["data"]["hasVideo"] == true
     assert media["data"]["hasAudio"] == false
 
+    assert length(AnticeilChatApi.Features.Community.Engine.CallRooms.get_room(channel)) == 2
+
+    room_response = request(:get, "/v1/channels/#{channel}/call")
+    assert room_response.status == 200
+    room_body = json_body(room_response)
+    assert room_body["active"] == true
+    assert room_body["participantCount"] == 2
+
     send_event(sid_a, "COMMUNITY_CALL_LEAVE", %{})
 
     left = Enum.find(poll_events(sid_b), &(&1["event"] == "COMMUNITY_CALL_USER_LEFT"))
