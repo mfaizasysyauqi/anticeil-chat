@@ -54,4 +54,3 @@ defmodule Anticeil.Features.Voice.VoiceCleanArchitectureTest do
     assert {:ok, []} = GetDubHistory.execute(user["id"])
   end
 end
-
