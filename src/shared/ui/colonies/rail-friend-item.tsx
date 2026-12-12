@@ -5,7 +5,7 @@ import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { GroupDmAvatar } from '@/shared/ui/colony-icon';
 import { formatUnreadBadge, hasHydratedUnreadCounts } from '@/shared/utils/rail-utils';
-import type { RailFriendItem as RailFriendEntry } from '../utils/derive-rail-friends';
+import type { RailFriendItem as RailFriendEntry } from '@/shared/utils/colonies/derive-rail-friends';
 import { useTranslation } from '@/core/i18n';
 
 export interface RailFriendItemProps {

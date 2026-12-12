@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils/index';
 import {
   type AppIconDefinition,
   AnticeilAppIcon,
-} from '@/features/user-settings/utils/app-icon-definitions';
+} from '@/shared/utils/app-icon-definitions';
 import { canUseThemeTier } from '@/shared/contracts/billing/plan-entitlements';
 
 export interface AppIconSwatchGridProps {

@@ -1,16 +1,16 @@
 import React from 'react';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
-import { RailFriendItem } from './rail-friend-item';
-import { ColonyNotificationsDialog } from './colony-notifications-dialog';
+import { RailFriendItem } from '@/shared/ui/colonies/rail-friend-item';
+import { ColonyNotificationsDialog } from '@/shared/ui/colonies/colony-notifications-dialog';
 import { ServerIcon } from '@/shared/ui/colony-icon';
-import { MiniRailTopButtons } from './mini-rail-top-buttons';
-import { MiniRailSwitcher } from './mini-rail-switcher';
-import { RailServerItem } from './rail-server-item';
-import { MiniRailFolderItem } from './mini-rail-folder-item';
-import { useMiniRail } from '../hooks/use-mini-rail';
+import { MiniRailTopButtons } from '@/shared/ui/colonies/mini-rail-top-buttons';
+import { MiniRailSwitcher } from '@/shared/ui/colonies/mini-rail-switcher';
+import { RailServerItem } from '@/shared/ui/colonies/rail-server-item';
+import { MiniRailFolderItem } from '@/shared/ui/colonies/mini-rail-folder-item';
+import { useMiniRail } from '@/shared/hooks/colonies/use-mini-rail';
 
-export type { RailFolder } from '../hooks/use-rail-folders';
+export type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders';
 
 export interface MiniRailProps {
   currentUser?: any;

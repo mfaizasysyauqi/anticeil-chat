@@ -4,9 +4,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { type Colony } from '@/shared/contracts/colonies/colony';
-import { RailFriendItem, type RailFriendItemProps } from './rail-friend-item';
+import { RailFriendItem, type RailFriendItemProps } from '@/shared/ui/colonies/rail-friend-item';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';
-import type { RailFolder } from '../hooks/use-rail-folders';
+import type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders';
 
 interface MiniRailFolderItemProps {
   folder: RailFolder;

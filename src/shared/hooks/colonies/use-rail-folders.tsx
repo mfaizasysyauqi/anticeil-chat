@@ -1,11 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { Colony } from '@/core/types';
-import type { RailFriendItem } from '../utils/derive-rail-friends';
-import { useRailFoldersState, type RailFolder } from './use-rail-folders-state';
-import { useRailFolderRename } from './use-rail-folder-rename';
-import { useRailFolderDnd } from './use-rail-folder-dnd';
+import type { RailFriendItem } from '@/shared/utils/colonies/derive-rail-friends';
+import { useRailFoldersState, type RailFolder } from '@/shared/hooks/colonies/use-rail-folders-state';
+import { useRailFolderRename } from '@/shared/hooks/colonies/use-rail-folder-rename';
+import { useRailFolderDnd } from '@/shared/hooks/colonies/use-rail-folder-dnd';
 
-export type { RailFolder } from './use-rail-folders-state';
+export type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders-state';
 
 export interface UseRailFoldersOptions {
   colonyFolders: RailFolder[];

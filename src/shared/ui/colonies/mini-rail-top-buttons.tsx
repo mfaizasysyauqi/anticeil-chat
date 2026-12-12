@@ -2,7 +2,7 @@ import { Sparkles, PanelLeftOpen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { CountBadge } from '@/shared/ui/badge';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
-import { AnticeilAppIcon } from '@/features/user-settings/utils/app-icon-definitions';
+import { AnticeilAppIcon } from '@/shared/utils/app-icon-definitions';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 

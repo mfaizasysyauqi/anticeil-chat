@@ -2,13 +2,13 @@ import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { notificationsApi, loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
-import type { ColonyNotificationSetting } from '@/features/notifications/types';
+import type { ColonyNotificationSetting } from '@/shared/contracts/notifications/types';
 import { getCachedNotificationSettings } from '@/shared/native/native-notifications';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import { type Colony } from '@/shared/contracts/colonies/colony';
-import { deriveRailFriends } from '../utils/derive-rail-friends';
+import { deriveRailFriends } from '@/shared/utils/colonies/derive-rail-friends';
 import { formatUnreadBadge, sumServerUnread } from '@/shared/utils/rail-utils';
-import { useRailFolders } from './use-rail-folders';
+import { useRailFolders } from '@/shared/hooks/colonies/use-rail-folders';
 
 export interface UseMiniRailParams {
   currentUser?: any;

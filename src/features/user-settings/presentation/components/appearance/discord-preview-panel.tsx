@@ -15,7 +15,7 @@ import {
 import {
   APP_ICON_LIST,
   getAppIconConfig,
-} from '@/features/user-settings/utils/app-icon-definitions';
+} from '@/shared/utils/app-icon-definitions';
 import { AppIconSwatchGrid } from '@/features/user-settings/presentation/components/appearance/app-icon-swatch-grid';
 import { ColorThemeSwatchGrid } from '@/features/user-settings/presentation/components/appearance/color-theme-swatch-grid';
 import { CustomThemeEditor } from '@/features/user-settings/presentation/components/appearance/custom-theme-editor';

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { Colony } from '@/core/types';
-import type { RailFriendItem } from '../utils/derive-rail-friends';
+import type { RailFriendItem } from '@/shared/utils/colonies/derive-rail-friends';
 import { formatUnreadBadge } from '@/shared/utils/rail-utils';
-import type { RailFolder } from './use-rail-folders-state';
+import type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders-state';
 
 interface UseRailFolderDndOptions {
   currentFolders: RailFolder[];

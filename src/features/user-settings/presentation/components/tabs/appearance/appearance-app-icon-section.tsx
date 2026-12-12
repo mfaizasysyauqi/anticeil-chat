@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { AppIconSwatchGrid } from '@/features/user-settings/presentation/components/appearance/app-icon-swatch-grid';
 import type { AppearanceSettings } from '@/shared/api/user-settings/user-settings-api';
-import { APP_ICON_LIST } from '@/features/user-settings/utils/app-icon-definitions';
+import { APP_ICON_LIST } from '@/shared/utils/app-icon-definitions';
 
 export interface AppearanceAppIconSectionProps {
   selectedAppIcon: string;

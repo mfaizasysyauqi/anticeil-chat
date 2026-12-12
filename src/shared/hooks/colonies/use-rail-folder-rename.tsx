@@ -4,7 +4,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/shared/ui/popover';
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
-import type { RailFolder } from './use-rail-folders-state';
+import type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders-state';
 
 interface UseRailFolderRenameOptions {
   currentFolders: RailFolder[];

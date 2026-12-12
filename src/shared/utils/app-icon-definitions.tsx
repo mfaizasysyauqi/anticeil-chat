@@ -1,7 +1,7 @@
 import { AnticeilLogo, ANTICEIL_LOGO_PATH } from '@/shared/ui/anticeil-logo';
 import { cn } from '@/shared/utils';
-import { renderNectarAppIcon } from './app-icon-nectar-icons';
-import { renderPollenAppIcon } from './app-icon-pollen-icons';
+import { renderNectarAppIcon } from '@/shared/utils/app-icon-nectar-icons';
+import { renderPollenAppIcon } from '@/shared/utils/app-icon-pollen-icons';
 
 export interface AnticeilAppIconProps {
   iconId?: string;
@@ -127,4 +127,4 @@ export function AnticeilAppIcon({
   }
 }
 
-export * from './app-icon-list';
+export * from '@/shared/utils/app-icon-list';

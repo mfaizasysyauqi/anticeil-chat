@@ -1,4 +1,4 @@
-export * from './components/mini-rail';
+export * from '@/shared/ui/colonies/mini-rail';
 export * from '@/shared/ui/colony-icon';
 export * from '@/shared/ui/colonies/create-or-join-colony-dialog';
 export * from '@/shared/ui/colonies/edit-colony-dialog';
@@ -11,7 +11,7 @@ export * from '@/shared/hooks/colonies/use-colony-modals';
 export * from '@/shared/api/colonies/colonies-api';
 
 // Backward compatibility aliases during transition
-export { MiniRail, MiniRail as ColonyRail, MiniRail as ServerRail } from './components/mini-rail';
+export { MiniRail, MiniRail as ColonyRail, MiniRail as ServerRail } from '@/shared/ui/colonies/mini-rail';
 export { ColonyIcon as ServerIcon } from '@/shared/ui/colony-icon';
 export { CreateOrJoinColonyDialog as CreateOrJoinServerDialog } from '@/shared/ui/colonies/create-or-join-colony-dialog';
 export { EditColonyDialog as EditServerDialog } from '@/shared/ui/colonies/edit-colony-dialog';
