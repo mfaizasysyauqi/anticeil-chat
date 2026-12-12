@@ -7,7 +7,7 @@ import {
 import { CreateThreadModal } from '@/shared/ui/threads/create-thread-modal';
 import { ThreadDrawer } from '@/shared/ui/threads/thread-drawer';;
 import { UserSettingsModal } from '@/shared/ui/user-settings/user-settings-modal';
-import { EditProfileDialog } from '@/features/profile/index';
+import { EditProfileDialog } from '@/shared/ui/profile/edit-profile-dialog';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

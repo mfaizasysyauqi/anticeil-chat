@@ -2,7 +2,7 @@ import React from 'react';
 import { ColonyEventsModal } from '@/features/events/index';
 import { AddFriendDialog } from '@/shared/ui/friends/add-friend-dialog';
 import { ChatDialogsPortal } from '@/features/chat/presentation/components/chat-dialogs-portal';;
-import { UserProfileDialog } from '@/features/profile/index';
+import { UserProfileDialog } from '@/shared/ui/profile/user-profile-dialog';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { ChatModalsCoordinatorProps } from '@/features/chat/presentation/components/chat-modals-coordinator-props';

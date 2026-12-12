@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { OpenUserProfilePopupDetail } from '@/features/profile/index';
+import type { OpenUserProfilePopupDetail } from '@/shared/ui/profile/user-profile-dialog';
 import type { ColonyChannel } from '@/core/types';
 
 export function useProfilePopup({
