@@ -1,4 +1,4 @@
-import { AtlasCopilotLauncherModal } from '@/features/copilot/presentation/components/AtlasCopilotLauncherModal';
+import { AtlasCopilotLauncherModal } from '@/shared/ui/copilot-launcher/AtlasCopilotLauncherModal';
 import { CopilotFloatingHud } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
