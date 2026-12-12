@@ -6,7 +6,7 @@ import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
-import { ProfileShopItemVisual } from '@/features/profile/presentation/components/profile-shop-item-visual';
+import { ProfileShopItemVisual } from '@/shared/ui/profile/profile-shop-item-visual';
 
 export interface ProfileWishlistSubtabProps {
   wishlistItems: ShopItem[];

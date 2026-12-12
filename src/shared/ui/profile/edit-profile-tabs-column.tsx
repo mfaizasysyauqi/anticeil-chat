@@ -6,7 +6,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { ProfileBoardSubtab } from '@/shared/ui/profile/profile-board-subtab.tsx';
 import { ProfileActivitySubtab } from '@/shared/ui/profile/profile-activity-subtab.tsx';
 import { ProfileWishlistSubtab } from '@/shared/ui/profile/profile-wishlist-subtab.tsx';
-import { ProfileCollectionSubtab } from '@/features/profile/presentation/components/profile-collection-subtab';
+import { ProfileCollectionSubtab } from '@/shared/ui/profile/profile-collection-subtab';
 
 type BoardProps = ComponentProps<typeof ProfileBoardSubtab>;
 type ActivityProps = ComponentProps<typeof ProfileActivitySubtab>;
