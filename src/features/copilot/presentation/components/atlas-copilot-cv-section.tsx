@@ -6,7 +6,7 @@ import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { copilotApi, type ParsedCvSummary } from '@/features/copilot/data/datasources/copilot-api';
+import { copilotApi, type ParsedCvSummary } from '@/shared/api/copilot/copilot-api';
 
 interface AtlasCopilotCvSectionProps {
   cvProfile: ParsedCvSummary | null;

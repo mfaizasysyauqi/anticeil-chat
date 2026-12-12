@@ -5,7 +5,7 @@ import {
   copilotApi,
   type CopilotMode,
   type CopilotTargetApp,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import {
   createSpeechEngineAdapter,

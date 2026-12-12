@@ -1,4 +1,4 @@
-import type { VoiceProfileDto } from '../entities/index';
+import type { VoiceProfileDto } from './index';
 
 export function resolveVoiceMeta(
   voice: Pick<VoiceProfileDto, 'name' | 'embeddingRef' | 'language'>,

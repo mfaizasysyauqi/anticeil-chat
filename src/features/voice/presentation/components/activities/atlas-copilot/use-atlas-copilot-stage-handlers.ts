@@ -5,7 +5,7 @@ import {
   type CopilotMode,
   type CopilotEntitlementStateDto,
   type CopilotTargetApp,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
 import type { CloudLiveAdapter } from '@/features/voice/data/datasources/speech-adapter-cloud';

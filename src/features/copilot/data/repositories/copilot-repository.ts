@@ -1,5 +1,5 @@
-import { copilotApi } from '../datasources/copilot-api';
-import type { CopilotRepository } from '../../domain/repositories/copilot-repository';
+import { copilotApi } from '@/shared/api/copilot/copilot-api';
+import type { CopilotRepository } from '@/shared/contracts/copilot/copilot-repository';
 
 export const copilotRepository: CopilotRepository = {
   getState: (deviceHash) => copilotApi.getState(deviceHash),

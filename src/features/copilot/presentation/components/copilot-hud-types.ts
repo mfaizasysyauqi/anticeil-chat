@@ -1,5 +1,5 @@
 import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
-import type { CopilotMode, CopilotTargetApp } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotMode, CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 
 export interface CopilotTurnEntry {
   id: string;

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import type { CopilotMode, CopilotEntitlementStateDto, CopilotTargetApp, ParsedCvSummary } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotMode, CopilotEntitlementStateDto, CopilotTargetApp, ParsedCvSummary } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
 import type { ColonyChannel } from '@/core/types';

@@ -1,7 +1,7 @@
 import { Droplet, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 
 interface AtlasCopilotLauncherFooterProps {
   selectedMode: CopilotMode;

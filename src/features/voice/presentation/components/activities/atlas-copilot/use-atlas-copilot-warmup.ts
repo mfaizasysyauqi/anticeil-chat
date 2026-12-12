@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { toast } from 'sonner';
-import { copilotApi } from '@/features/copilot/data/datasources/copilot-api';
+import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import type { CloudLiveAdapter } from '@/features/voice/data/datasources/speech-adapter-cloud';
 

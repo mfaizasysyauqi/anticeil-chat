@@ -14,7 +14,7 @@ import {
   copilotApi,
   type CopilotEntitlementStateDto,
   type DewTopupPackDto,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 
 export interface DewTopupPanelProps {
   active?: boolean;

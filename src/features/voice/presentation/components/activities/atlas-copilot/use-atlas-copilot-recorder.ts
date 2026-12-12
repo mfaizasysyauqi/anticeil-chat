@@ -8,7 +8,7 @@ import type { CallParticipant } from '@/features/voice/domain/entities/index';
 import {
   copilotApi,
   type CopilotMode,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import {
   createSpeechEngineAdapter,

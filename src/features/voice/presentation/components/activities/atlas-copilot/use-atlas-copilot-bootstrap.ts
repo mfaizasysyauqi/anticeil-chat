@@ -3,7 +3,7 @@ import {
   copilotApi,
   type CopilotEntitlementStateDto,
   type ParsedCvSummary,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 import {
   createSpeechEngineAdapter,
   isTauriRuntime,

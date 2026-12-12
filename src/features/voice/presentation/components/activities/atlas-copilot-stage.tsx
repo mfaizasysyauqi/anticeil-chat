@@ -9,7 +9,7 @@ import {
   isTauriRuntime,
   hasWebSpeechRecognition,
 } from '@/features/voice/data/datasources/speech-adapter';
-import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 import { useAtlasCopilotBootstrap } from '@/features/voice/presentation/components/activities/atlas-copilot/use-atlas-copilot-bootstrap';
 import { useAtlasCopilotConnection } from '@/features/voice/presentation/components/activities/atlas-copilot/use-atlas-copilot-connection';
 import { useAtlasCopilotRecorder } from '@/features/voice/presentation/components/activities/atlas-copilot/use-atlas-copilot-recorder';

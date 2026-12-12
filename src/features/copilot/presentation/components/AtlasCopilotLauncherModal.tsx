@@ -8,14 +8,14 @@ import type {
   CopilotTargetApp,
   ParsedCvSummary,
   VoiceProfileDto,
-} from '@/features/copilot/data/datasources/copilot-api';
+} from '@/shared/api/copilot/copilot-api';
 import { AtlasCopilotCvSection } from './atlas-copilot-cv-section';
 import { AtlasCopilotLauncherFooter } from './atlas-copilot-launcher-footer';
 import { AtlasCopilotLauncherHeader } from './atlas-copilot-launcher-header';
 import { AtlasCopilotPresetSelector } from './atlas-copilot-preset-selector';
 import { AtlasCopilotVoiceDialog } from './atlas-copilot-voice-dialog';
 import { AtlasCopilotVoiceSelector } from './atlas-copilot-voice-selector';
-import { resolveVoiceMeta } from '@/features/copilot/domain/usecases/resolve-voice-meta';
+import { resolveVoiceMeta } from '@/shared/contracts/copilot/resolve-voice-meta';
 import { DEFAULT_FALLBACK_VOICES } from './atlas-copilot-voice-utils';
 
 export interface AtlasCopilotLauncherModalProps {

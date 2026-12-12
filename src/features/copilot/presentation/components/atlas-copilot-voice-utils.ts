@@ -1,6 +1,6 @@
-import type { VoiceProfileDto } from '@/features/copilot/domain/entities/index';
+import type { VoiceProfileDto } from '@/shared/contracts/copilot/index';
 
-export { resolveVoiceMeta } from '@/features/copilot/domain/usecases/resolve-voice-meta';
+export { resolveVoiceMeta } from '@/shared/contracts/copilot/resolve-voice-meta';
 
 export const DEFAULT_FALLBACK_VOICES: VoiceProfileDto[] = [
   {

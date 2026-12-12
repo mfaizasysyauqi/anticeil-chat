@@ -5,7 +5,7 @@ import type {
   CopilotSessionDto,
   CopilotTargetApp,
   ParsedCvSummary,
-} from '../../domain/entities/index';
+} from '@/shared/contracts/copilot/index';
 
 export type {
   CopilotEntitlementStateDto,
@@ -16,7 +16,7 @@ export type {
   DewTopupPackDto,
   ParsedCvSummary,
   VoiceProfileDto,
-} from '../../domain/entities/index';
+} from '@/shared/contracts/copilot/index';
 
 function assertObj<T extends Record<string, any>>(res: unknown): T {
   if (!res || Array.isArray(res) || typeof res !== 'object') {

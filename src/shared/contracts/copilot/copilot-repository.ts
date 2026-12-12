@@ -4,7 +4,7 @@ import type {
   CopilotSessionDto,
   CopilotTargetApp,
   ParsedCvSummary,
-} from '../entities/index';
+} from './index';
 
 export interface ParseCvInput {
   fileName?: string;

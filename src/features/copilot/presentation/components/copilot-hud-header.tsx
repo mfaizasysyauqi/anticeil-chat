@@ -3,8 +3,8 @@ import { Badge } from '@/shared/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { formatCopilotCountdown } from '@/features/copilot/domain/usecases/format-copilot-countdown';
-import type { CopilotMode } from '@/features/copilot/data/datasources/copilot-api';
+import { formatCopilotCountdown } from '@/shared/contracts/copilot/format-copilot-countdown';
+import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 
 interface CopilotHudHeaderProps {
   activeTab: CopilotMode;

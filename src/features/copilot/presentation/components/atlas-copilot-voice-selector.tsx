@@ -1,7 +1,7 @@
 import { ChevronDown, Volume2 } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotEntitlementStateDto, VoiceProfileDto } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotEntitlementStateDto, VoiceProfileDto } from '@/shared/api/copilot/copilot-api';
 
 interface AtlasCopilotVoiceSelectorProps {
   state: CopilotEntitlementStateDto | null;

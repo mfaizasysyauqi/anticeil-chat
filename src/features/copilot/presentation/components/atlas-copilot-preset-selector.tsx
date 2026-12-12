@@ -3,7 +3,7 @@ import { Briefcase, Languages, Layers, MessageSquare, Monitor, Radio, Sparkles, 
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotMode, CopilotTargetApp } from '@/features/copilot/data/datasources/copilot-api';
+import type { CopilotMode, CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 
 interface AtlasCopilotPresetSelectorProps {
   selectedMode: CopilotMode;
