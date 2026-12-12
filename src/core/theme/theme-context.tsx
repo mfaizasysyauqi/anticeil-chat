@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { getSavedColorTheme, applyColorTheme } from '@/features/user-settings/utils/color-theme-definitions';
+import { getSavedColorTheme, applyColorTheme } from '@/core/theme/color/color-theme-definitions';
 
 export type ThemeMode = 'midnight' | 'darker' | 'dark' | 'light' | 'system';
 

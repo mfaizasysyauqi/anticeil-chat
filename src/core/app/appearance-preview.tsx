@@ -15,7 +15,7 @@ import {
   getSavedCustomColorTheme,
   revertColorTheme,
   type CustomColorThemeConfig,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import { toast } from 'sonner';
 

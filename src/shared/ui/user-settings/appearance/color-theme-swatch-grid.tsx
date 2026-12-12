@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n/index';
 import {
   type ColorThemeDefinition,
   CUSTOM_THEME_ID,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 import { canUseThemeTier } from '@/shared/contracts/billing/plan-entitlements';
 
 export interface ColorThemeSwatchGridProps {

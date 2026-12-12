@@ -10,7 +10,7 @@ import {
   type CustomColorThemeConfig,
   generateHarmoniousStopHex,
   MAX_CUSTOM_THEME_COLORS,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 
 export interface CustomThemeEditorProps {
   config: CustomColorThemeConfig;

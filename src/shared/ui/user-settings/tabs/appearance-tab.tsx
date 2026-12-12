@@ -10,7 +10,7 @@ import {
   buildCustomGradient,
   getSavedColorTheme,
   getSavedCustomColorTheme,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 
 export interface AppearanceTabProps {
   theme: any;

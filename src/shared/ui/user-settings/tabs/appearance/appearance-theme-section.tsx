@@ -10,7 +10,7 @@ import {
   COLOR_THEME_LIST,
   CUSTOM_THEME_ID,
   applyColorTheme,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 
 export interface AppearanceThemeSectionProps {
   sameAsDeviceTheme: boolean;

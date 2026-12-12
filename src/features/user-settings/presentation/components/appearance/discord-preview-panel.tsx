@@ -11,7 +11,7 @@ import {
   getFavoriteThemes,
   toggleFavoriteTheme,
   type CustomColorThemeConfig,
-} from '@/features/user-settings/utils/color-theme-definitions';
+} from '@/core/theme/color/color-theme-definitions';
 import {
   APP_ICON_LIST,
   getAppIconConfig,
