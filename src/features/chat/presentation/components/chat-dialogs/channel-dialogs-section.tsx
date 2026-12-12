@@ -8,7 +8,7 @@ import {
   CreateCategoryDialog,
   type useChannelModals,
 } from '@/features/channels/index';
-import { WebhookDialog } from '@/features/webhooks/index';
+import { WebhookDialog } from '@/shared/webhooks';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

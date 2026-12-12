@@ -9,7 +9,7 @@ import {
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import {
   createSpeechEngineAdapter,
-} from '@/features/voice/data/datasources/speech-adapter';
+} from '@/shared/api/voice/speech-adapter';
 
 interface UseAtlasCopilotConnectionOptions {
   viewMode: 'launcher' | 'hud';

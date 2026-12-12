@@ -7,8 +7,8 @@ import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
-import { webhooksApi } from '@/features/webhooks/index';
-import type { ColonyWebhook } from '@/features/webhooks/index';
+import { webhooksApi } from '@/shared/webhooks';
+import type { ColonyWebhook } from '@/shared/webhooks';
 import { copyText } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 

@@ -3,8 +3,8 @@ import {
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
 import type { ColonyChannel } from '@/core/types';
-import type { ColonyWebhook } from '@/features/webhooks/index';
-import { WebhookSettingsCard } from '@/features/channels/presentation/components/channel-settings/integrations/webhook-settings-card';
+import type { ColonyWebhook } from '@/shared/webhooks';
+import { WebhookSettingsCard } from '@/shared/ui/channels/channel-settings/integrations/webhook-settings-card.tsx';
 
 interface WebhooksSubviewProps {
   webhooks: ColonyWebhook[];

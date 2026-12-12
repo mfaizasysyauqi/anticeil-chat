@@ -6,8 +6,8 @@ import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
-import { webhooksApi } from '@/features/webhooks/index';
-import type { AnnouncementChannelOption, FollowedChannelItem } from '@/features/webhooks/index';
+import { webhooksApi } from '@/shared/webhooks';
+import type { AnnouncementChannelOption, FollowedChannelItem } from '@/shared/webhooks';
 import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 
 export function FollowedChannelsDialog({

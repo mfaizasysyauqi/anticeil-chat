@@ -6,11 +6,11 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { toast } from 'sonner';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { webhooksApi } from '@/features/webhooks/index';
+import { webhooksApi } from '@/shared/webhooks';
 import { ActivityCard } from '@/features/apps/presentation/components/activity-card';
 import { useTranslation } from '@/core/i18n/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import type { ColonyWebhook } from '@/features/webhooks/index';
+import type { ColonyWebhook } from '@/shared/webhooks';
 
 export interface DeveloperAppsSectionProps {
   filteredApps: VoiceAppDefinition[];

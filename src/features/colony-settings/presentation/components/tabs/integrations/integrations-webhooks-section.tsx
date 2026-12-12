@@ -6,7 +6,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
 import type { ColonyChannel } from '@/core/types';
-import type { ColonyWebhook } from '@/features/webhooks/index';
+import type { ColonyWebhook } from '@/shared/webhooks';
 
 interface IntegrationsWebhooksSectionProps {
   t: (key: string, params?: Record<string, any>) => string;

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import {
   useAudioCaptureRecorder,
-} from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
+} from '@/shared/hooks/use-audio-capture-recorder';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import {
   copilotApi,
@@ -13,7 +13,7 @@ import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/shared/ui/copi
 import {
   createSpeechEngineAdapter,
   hasWebSpeechRecognition,
-} from '@/features/voice/data/datasources/speech-adapter';
+} from '@/shared/api/voice/speech-adapter';
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

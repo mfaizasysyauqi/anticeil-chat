@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { toast } from 'sonner';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
-import type { CloudLiveAdapter } from '@/features/voice/data/datasources/speech-adapter-cloud';
+import type { CloudLiveAdapter } from '@/shared/api/voice/speech-adapter-cloud';
 
 export interface UseAtlasCopilotWarmupParams {
   t: (text: string, params?: Record<string, any>) => string;

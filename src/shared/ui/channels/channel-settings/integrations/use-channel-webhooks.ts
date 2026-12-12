@@ -5,7 +5,7 @@ import {
   webhooksApi,
   type ColonyWebhook,
   type FollowedChannelItem,
-} from '@/features/webhooks/index';
+} from '@/shared/webhooks';
 
 interface UseChannelWebhooksParams {
   colonyId: string;

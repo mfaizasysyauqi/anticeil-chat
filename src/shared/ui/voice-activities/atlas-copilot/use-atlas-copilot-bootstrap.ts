@@ -7,7 +7,7 @@ import {
 import {
   createSpeechEngineAdapter,
   isTauriRuntime,
-} from '@/features/voice/data/datasources/speech-adapter';
+} from '@/shared/api/voice/speech-adapter';
 
 interface UseAtlasCopilotBootstrapOptions {
   adapterRef: React.MutableRefObject<ReturnType<typeof createSpeechEngineAdapter> | null>;

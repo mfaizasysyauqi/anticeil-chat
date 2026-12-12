@@ -1,6 +1,6 @@
-import { webhooksDatasource } from '../datasources/webhooks-datasource';
-import { resolveWebhookTargetUrl } from '../../domain/usecases/resolve-webhook-target-url';
-import type { WebhooksRepository } from '../../domain/repositories/webhooks-repository';
+import { webhooksDatasource } from '@/shared/api/webhooks/webhooks-datasource';
+import { resolveWebhookTargetUrl } from '@/shared/contracts/webhooks/resolve-webhook-target-url';
+import type { WebhooksRepository } from '@/shared/contracts/webhooks/webhooks-repository';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||

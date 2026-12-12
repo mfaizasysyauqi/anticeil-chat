@@ -14,8 +14,8 @@ import {
 } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
 import type { ColonyChannel } from '@/core/types';
-import type { ColonyWebhook } from '@/features/webhooks/index';
-import { DiscordClydeIcon } from '@/features/channels/presentation/components/channel-settings/integrations/discord-clyde-icon';
+import type { ColonyWebhook } from '@/shared/webhooks';
+import { DiscordClydeIcon } from '@/shared/ui/channels/channel-settings/integrations/discord-clyde-icon.tsx';
 
 interface WebhookSettingsCardProps {
   hook: ColonyWebhook;

@@ -1,8 +1,8 @@
 import { AtlasCopilotLauncherModal } from '@/shared/ui/copilot-launcher/AtlasCopilotLauncherModal';
 import { CopilotFloatingHud } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
-import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
-import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
+import type { AudioCaptureSource } from '@/shared/hooks/use-audio-capture-recorder';
 import type { useAtlasCopilotStageState } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-stage-state';
 import type { useAtlasCopilotRecorder } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-recorder';
 

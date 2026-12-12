@@ -8,7 +8,7 @@ import type {
   UpdateFollowedChannelInput,
   WebhookDeliveryPayload,
   WebhookDeliveryResult,
-} from '../entities/webhook';
+} from './webhook';
 
 export interface WebhooksRepository {
   getMyWebhooks: () => Promise<ColonyWebhook[]>;

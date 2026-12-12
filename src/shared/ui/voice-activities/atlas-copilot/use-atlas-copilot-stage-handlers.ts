@@ -7,8 +7,8 @@ import {
   type CopilotTargetApp,
 } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
-import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
-import type { CloudLiveAdapter } from '@/features/voice/data/datasources/speech-adapter-cloud';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter';
+import type { CloudLiveAdapter } from '@/shared/api/voice/speech-adapter-cloud';
 
 export interface UseAtlasCopilotStageHandlersParams {
   t: (text: string, params?: Record<string, any>) => string;

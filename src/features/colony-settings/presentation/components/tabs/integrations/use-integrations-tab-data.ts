@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
-import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/features/webhooks/index';
+import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/shared/webhooks';
 import type { Colony, ColonyChannel, ColonyApp } from '@/core/types';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 
 interface UseIntegrationsTabDataParams {
   activeColony: Colony;
@@ -286,3 +286,4 @@ export function useIntegrationsTabData({
     handleCreatorUpdated,
   };
 }
+

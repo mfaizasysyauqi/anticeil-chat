@@ -12,8 +12,8 @@ import type {
   MidtransTokenResponse,
   MidtransVerifyResponse,
   MayarCheckoutResponse,
-} from '@/features/billing/data/datasources/subscriptions-types';
-import { DEFAULT_MIDTRANS_CLIENT_KEY } from '@/features/billing/data/datasources/midtrans';
+} from '@/shared/api/billing/subscriptions-types';
+import { DEFAULT_MIDTRANS_CLIENT_KEY } from '@/shared/api/billing/midtrans';
 
 export type {
   SubscriptionCredit,
@@ -23,8 +23,8 @@ export type {
   MidtransTokenResponse,
   MidtransVerifyResponse,
   MayarCheckoutResponse,
-} from '@/features/billing/data/datasources/subscriptions-types';
-export { DEFAULT_MIDTRANS_CLIENT_KEY, loadMidtransSnap } from '@/features/billing/data/datasources/midtrans';
+} from '@/shared/api/billing/subscriptions-types';
+export { DEFAULT_MIDTRANS_CLIENT_KEY, loadMidtransSnap } from '@/shared/api/billing/midtrans';
 
 export const subscriptionsApi = {
   createMayarCheckout: async (payload: {

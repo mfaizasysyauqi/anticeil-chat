@@ -3,12 +3,12 @@ import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { useTranslation } from '@/core/i18n/index';
-import { type AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
+import { type AudioCaptureSource } from '@/shared/hooks/use-audio-capture-recorder';
 import {
   createSpeechEngineAdapter,
   isTauriRuntime,
   hasWebSpeechRecognition,
-} from '@/features/voice/data/datasources/speech-adapter';
+} from '@/shared/api/voice/speech-adapter';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 import { useAtlasCopilotBootstrap } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-bootstrap';
 import { useAtlasCopilotConnection } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-connection';

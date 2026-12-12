@@ -9,7 +9,7 @@ import type {
   UpdateFollowedChannelInput,
   WebhookDeliveryPayload,
   WebhookDeliveryResult,
-} from '../../domain/entities/webhook';
+} from '@/shared/contracts/webhooks/webhook';
 
 export const webhooksDatasource = {
   getMyWebhooks: async (): Promise<ColonyWebhook[]> => {
