@@ -12,7 +12,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import type { Colony, ColonyChannel } from '@/core/types';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import { calendarApi } from '@/shared/api/calendar/calendar-api';
-import { EventCreateWizard } from '@/features/events/presentation/components/event-create-wizard';
+import { EventCreateWizard } from '@/shared/ui/events/event-create-wizard';
 import { filterColonyEvents } from '@/features/events/domain/usecases/filter-colony-events';
 import { useTranslation } from '@/core/i18n/index';
 

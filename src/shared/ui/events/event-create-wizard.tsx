@@ -7,7 +7,7 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
-import { EventWizardStepInfo, EventWizardStepLocation } from '@/features/events/presentation/components/event-wizard-steps';
+import { EventWizardStepInfo, EventWizardStepLocation } from '@/shared/ui/events/event-wizard-steps';
 
 export interface EventCreateWizardProps {
   open?: boolean;

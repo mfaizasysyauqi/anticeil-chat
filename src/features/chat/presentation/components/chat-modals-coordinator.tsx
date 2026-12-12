@@ -1,5 +1,5 @@
 import React from 'react';
-import { ColonyEventsModal } from '@/features/events/index';
+import { ColonyEventsModal } from '@/shared/ui/events/colony-events-modal';
 import { AddFriendDialog } from '@/shared/ui/friends/add-friend-dialog';
 import { ChatDialogsPortal } from '@/features/chat/presentation/components/chat-dialogs-portal';;
 import { UserProfileDialog } from '@/shared/ui/profile/user-profile-dialog';
