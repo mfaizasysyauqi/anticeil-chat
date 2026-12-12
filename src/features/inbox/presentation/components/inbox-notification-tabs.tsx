@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import type { NotificationItem } from '@/features/notifications/index';
+import { NotificationItem } from '@/shared/contracts/notifications/notification';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 

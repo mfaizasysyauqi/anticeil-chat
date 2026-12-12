@@ -1,8 +1,8 @@
 import { Calendar, ListTodo, Clock } from 'lucide-react';
 import dayjs from 'dayjs';
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import type { CalendarEvent } from '@/features/calendar/index';
-import type { AssignmentItem } from '@/features/assignments/index';
+import { CalendarEvent } from '@/shared/contracts/calendar/index';;
+import { AssignmentItem } from '@/shared/contracts/assignments/assignment';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 

@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import type { CallLogItem } from '@/features/calls/index';
+import { CallLogItem } from '@/shared/contracts/calls/index';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 
