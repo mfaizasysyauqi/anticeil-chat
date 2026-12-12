@@ -1,5 +1,5 @@
 import React from 'react';
-import { FriendsView } from '@/features/friends/index';
+import { FriendsView } from '@/shared/ui/friends/friends-view';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 
 export interface FriendsMainPageWrapperProps {

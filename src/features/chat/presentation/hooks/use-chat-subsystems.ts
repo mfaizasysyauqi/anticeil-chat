@@ -4,7 +4,7 @@ import { useAssignments } from '@/features/assignments/index';
 import { useCallLogs } from '@/features/calls/index';
 import { useMessageRequests } from '@/shared/hooks/message-requests/use-message-requests';;
 import { useNotifications } from '@/features/notifications/index';
-import { useFriendsManager } from '@/features/friends/index';
+import { useFriendsManager } from '@/shared/hooks/friends/use-friends-manager';
 
 export interface UseChatSubsystemsOptions {
   currentUser: any;
