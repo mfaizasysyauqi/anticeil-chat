@@ -44,7 +44,14 @@ defmodule Anticeil.Features.Badges.Presentation.Controllers.BadgesController do
   def update_preferences(conn, body) do
     with_user(conn, fn user_id, conn ->
       try do
-        summary = Preferences.update_badge_preferences(user_id, body)
+        prefs =
+          Anticeil.Features.Badges.Presentation.Validators.BadgesValidator.validate_preferences(
+            body
+          )
+          |> Enum.map(fn {key, value} -> {to_string(key), value} end)
+          |> Map.new()
+
+        summary = Preferences.update_badge_preferences(user_id, prefs)
         json(conn, Map.put(summary, :success, true))
       rescue
         _ -> conn |> put_status(500) |> json(%{message: "Failed to update badge preferences"})
@@ -55,7 +62,9 @@ defmodule Anticeil.Features.Badges.Presentation.Controllers.BadgesController do
   def mark_seen(conn, body) do
     with_user(conn, fn user_id, conn ->
       try do
-        keys = if is_list(body["badgeIds"]), do: body["badgeIds"], else: []
+        keys =
+          Anticeil.Features.Badges.Presentation.Validators.BadgesValidator.validate_seen(body)
+
         summary = Preferences.mark_badges_seen(user_id, keys)
         json(conn, Map.put(summary, :success, true))
       rescue

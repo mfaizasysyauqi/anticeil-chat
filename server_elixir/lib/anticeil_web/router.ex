@@ -7,7 +7,9 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
+  alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
+  require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   require Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
 
@@ -43,11 +45,7 @@ defmodule AnticeilWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
-    get("/me/badges", BadgesController, :me)
-    get("/:userId/badges", BadgesController, :for_user)
-    put("/me/badges/preferences", BadgesController, :update_preferences)
-    post("/me/badges/seen", BadgesController, :mark_seen)
-    post("/me/badges/telemetry", BadgesController, :telemetry)
+    BadgeRoutes.routes()
     get("/me/family", FamilyController, :state)
     post("/me/family/invite-code/regenerate", FamilyController, :regenerate_invite_code)
     post("/me/family/connect", FamilyController, :connect)
@@ -83,11 +81,7 @@ defmodule AnticeilWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
-    get("/me/badges", BadgesController, :me)
-    get("/:userId/badges", BadgesController, :for_user)
-    put("/me/badges/preferences", BadgesController, :update_preferences)
-    post("/me/badges/seen", BadgesController, :mark_seen)
-    post("/me/badges/telemetry", BadgesController, :telemetry)
+    BadgeRoutes.routes()
     get("/me/family", FamilyController, :state)
     post("/me/family/invite-code/regenerate", FamilyController, :regenerate_invite_code)
     post("/me/family/connect", FamilyController, :connect)
