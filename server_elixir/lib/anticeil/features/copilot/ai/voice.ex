@@ -263,4 +263,3 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
     end
   end
 end
-
