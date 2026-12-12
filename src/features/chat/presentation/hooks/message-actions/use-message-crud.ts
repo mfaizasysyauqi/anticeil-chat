@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 
-import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import { hasSuperReactionAccess } from '@/shared/contracts/billing/plan-entitlements';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 

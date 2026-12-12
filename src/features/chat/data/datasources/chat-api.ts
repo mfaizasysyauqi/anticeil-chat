@@ -1,5 +1,5 @@
 import { channelsApi } from '@/shared/api/channels/channels-api';
-import { messagesApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi } from '@/shared/api/chat/messages-api';
 import { membersApi } from '@/shared/api/members/members-api';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import { threadsApi } from '@/features/threads/index';

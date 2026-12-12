@@ -1,4 +1,4 @@
-import type { ColonyMessage } from '../entities/chat-types';
+import type { ColonyMessage } from '@/core/types';
 
 export function mergeDirectMessages(
   results: Array<ColonyMessage[] | null | undefined>,

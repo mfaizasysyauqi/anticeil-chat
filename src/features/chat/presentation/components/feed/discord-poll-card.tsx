@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import type { DiscordPollData, DiscordPollAnswer } from '@/core/types';
-import { messagesApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi } from '@/shared/api/chat/messages-api';
 import { toast } from 'sonner';
 
 export interface DiscordPollCardProps {

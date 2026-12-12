@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 
-import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyMessage, DiscordPollAnswer, DiscordPollData } from '@/core/types';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 

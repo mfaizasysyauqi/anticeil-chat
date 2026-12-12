@@ -6,7 +6,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 
-import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyAttachment } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { formatPlanIdr, getPaidPlanById } from '@/shared/contracts/billing/plan-entitlements';

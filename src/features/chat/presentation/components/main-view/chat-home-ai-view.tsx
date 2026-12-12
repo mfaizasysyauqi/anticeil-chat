@@ -1,6 +1,6 @@
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { AiCommandCenterView } from '@/shared/ui/atlas/atlas-agent-view';
-import { messagesApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi } from '@/shared/api/chat/messages-api';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function ChatHomeAiView({

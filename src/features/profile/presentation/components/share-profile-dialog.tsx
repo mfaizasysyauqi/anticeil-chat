@@ -7,7 +7,7 @@ import { Search, Send, Check, Hash, Smile, Paperclip, Loader2, Users } from 'luc
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { messagesApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi } from '@/shared/api/chat/messages-api';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import { loadStoredChannels, loadStoredDmChannels, loadStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { Colony } from '@/core/types';

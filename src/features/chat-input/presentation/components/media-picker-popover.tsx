@@ -12,7 +12,7 @@ import {
 } from '@/shared/contracts/media/anticeil-media-data';
 import type { Colony } from '@/core/types';
 
-import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
+import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import { MediaPickerEmojiTab } from '@/features/chat-input/presentation/components/media-picker-emoji-tab';
 import { MediaPickerGifTab } from '@/features/chat-input/presentation/components/media-picker-gif-tab';
 import {

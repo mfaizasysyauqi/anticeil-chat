@@ -1,4 +1,4 @@
-import { messagesApi } from '../datasources/messages-api';
+import { messagesApi } from '@/shared/api/chat/messages-api';
 import type { ChatRepository } from '../../domain/repositories/chat-repository';
 
 export const chatRepository: ChatRepository = {
