@@ -1,7 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { MessagesFeed } from '@/features/chat/index';
+import { MessagesFeed } from '@/features/chat/index';;
 import type { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { ChatInputBar } from '@/features/chat-input/index';
 import { useTranslation } from '@/core/i18n/index';

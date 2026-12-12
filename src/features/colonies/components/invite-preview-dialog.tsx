@@ -13,7 +13,7 @@ import { SmartGifImage } from '@/shared/ui/smart-gif-image';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { Button } from '@/shared/ui/button';
 import { ColonyIcon } from './colony-icon';
-import { colonyApi } from '../api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { ColonyInvitePreview } from '@/core/types';
 
 export interface InvitePreviewDialogProps {

@@ -1,7 +1,7 @@
 import { channelsApi } from '@/features/channels/data/datasources/channels-api';
 import { messagesApi } from '@/features/chat/data/datasources/messages-api';
-import { membersApi } from '@/features/members/data/datasources/members-api';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
+import { membersApi } from '@/shared/api/members/members-api';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import { threadsApi } from '@/features/threads/index';
 
 /**

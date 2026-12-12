@@ -2,8 +2,8 @@ import { api } from '@/core/network/api';
 import { loadStoredMessages, saveStoredMessages } from '@/features/chat/data/chat-defaults';
 import { mergeDirectMessages } from '@/features/chat/domain/usecases/merge-direct-messages';
 import type { ColonyMessage, DiscordPollData } from '@/core/types';
-import type { DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
-import { ANTICEIL_GIF_ITEMS } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
+import { ANTICEIL_GIF_ITEMS } from '@/shared/contracts/media/anticeil-media-data';
 
 export const messagesApi = {
   async getMessages(channelId: string, opts?: { before?: string; limit?: number }): Promise<ColonyMessage[]> {

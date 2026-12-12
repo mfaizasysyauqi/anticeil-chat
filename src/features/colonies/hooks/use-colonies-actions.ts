@@ -7,7 +7,7 @@ import {
   saveStoredColonies,
   type ColonyInvitation,
 } from '@/shared/contracts/colonies/colony';
-import { extractInviteCode } from '../api/colonies-api';
+import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
 
 interface UseColoniesActionsParams {
   currentUser?: any;

@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { formatUsername } from '@/shared/utils';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { buildInviteUrl } from '../api/colonies-api';
+import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyMember } from '@/core/types';
 import { useColonyInviteDialog } from '../hooks/use-colony-invite-dialog';
 

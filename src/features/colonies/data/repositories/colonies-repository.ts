@@ -1,4 +1,4 @@
-import { coloniesApi } from '../../api/colonies-api';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import type { ColoniesRepository } from '@/shared/contracts/colonies/colonies-repository';
 
 export const coloniesRepository: ColoniesRepository = {

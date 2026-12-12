@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
 import type { ServerInvitation, ColonyInvitation, ColonySound } from '@/shared/contracts/colonies/colony';
 import type { Colony } from '@/core/types';
-import type { DiscordEmoji, DiscordSticker } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordEmoji, DiscordSticker } from '@/shared/contracts/media/anticeil-media-data';
 
 export const coloniesInvitesAssetsApi = {
   // ── Server Invitations (Fullstack Database) ──────────────────────────

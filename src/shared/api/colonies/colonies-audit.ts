@@ -1,4 +1,4 @@
-import { loadStoredAuditLog, saveStoredAuditLog } from '@/features/colonies/data/colony-storage';;
+import { loadStoredAuditLog, saveStoredAuditLog } from '@/shared/storage/colony-storage';;
 import type { ColonyAuditEntry } from '@/core/types';
 
 export function recordAudit(

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
 import { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import type { ColonyCustomRole } from '@/core/types';

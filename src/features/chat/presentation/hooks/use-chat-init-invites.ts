@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { extractInviteCode, getSafeStoredPendingInvite } from '@/features/colonies/api/colonies-api';
+import { extractInviteCode, getSafeStoredPendingInvite } from '@/shared/api/colonies/colonies-api';
 import { authenticationSession } from '@/features/chat/presentation/hooks/chat-init.shared';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 

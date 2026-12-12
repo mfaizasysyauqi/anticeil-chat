@@ -1,4 +1,4 @@
-import { EXTENDED_DISCORD_APPS } from '@/features/chat/domain/entities/anticeil-media-data';
+import { EXTENDED_DISCORD_APPS } from '@/shared/contracts/media/anticeil-media-data';
 import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/features/voice/data/voice-activities';
 
 export function resolveActivityApp({

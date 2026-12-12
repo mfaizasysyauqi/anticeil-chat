@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ColonyMessage } from '@/core/types';
-import { messagesApi } from '@/features/chat/index';
+import { messagesApi } from '@/features/chat/index';;
 
 const MESSAGES_PAGE_SIZE = 200;
 

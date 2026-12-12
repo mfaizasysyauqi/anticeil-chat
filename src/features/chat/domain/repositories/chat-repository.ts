@@ -1,5 +1,5 @@
 import type { ColonyMessage, DiscordPollData } from '../entities/chat-types';
-import type { DiscordGifItem } from '../entities/anticeil-media-data';
+import type { DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 
 export type SendMessagePayload = Partial<ColonyMessage> & {
   isGameInvite?: boolean;

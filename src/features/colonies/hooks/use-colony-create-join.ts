@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import { extractInviteCode } from '../api/colonies-api';
+import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import { toast } from 'sonner';
 
