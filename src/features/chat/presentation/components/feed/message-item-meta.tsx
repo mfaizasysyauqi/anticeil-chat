@@ -1,7 +1,7 @@
 import { Check, Bot, Sparkles, Pin, Radio } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { RoleBadge } from '@/features/members/index';
+import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment, ColonyMessage } from '@/core/types';
 import { DecryptedMessageText } from '@/shared/utils/format-message';

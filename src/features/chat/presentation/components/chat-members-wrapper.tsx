@@ -1,6 +1,6 @@
 import React from 'react';
 import { GroupDmMembersSidebar } from '@/shared/ui/channels/group-dm-members-sidebar';;;
-import { ColonyMembersSidebar } from '@/features/members/index';
+import { ColonyMembersSidebar } from '@/shared/ui/members/colony-members-sidebar';
 import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface MembersSidebarContentWrapperProps {
