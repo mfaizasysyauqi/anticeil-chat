@@ -166,4 +166,105 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
 
     assert {:error, 400, _} = CreatorIntegration.announce_creator_live_test(hub_id, "twitch", %{})
   end
+
+  setup do
+    for table <- ["anticeil_community_roles", "anticeil_community_server_emojis", "anticeil_community_members"] do
+      Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
+    end
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_roles (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128) NOT NULL,
+      name VARCHAR(128) NOT NULL,
+      color VARCHAR(32) DEFAULT '#6366f1',
+      permissions TEXT DEFAULT '[]',
+      position INT DEFAULT 0,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_server_emojis (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128) NOT NULL,
+      name VARCHAR(128) NOT NULL,
+      code VARCHAR(128) NOT NULL,
+      url TEXT NOT NULL,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
+
+    Repo.query!("""
+    CREATE TABLE anticeil_community_members (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      user_id VARCHAR(128),
+      role VARCHAR(32),
+      joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+      UNIQUE (hub_id, user_id)
+    )
+    """)
+
+    Repo.query!("TRUNCATE anticeil_community_roles, anticeil_community_server_emojis, anticeil_community_members CASCADE")
+    :ok
+  end
+
+  test "creator sync assigns roles to connected members and imports emotes" do
+    hub_id = "hub_sync_#{System.unique_integer([:positive])}"
+    owner = sign_up("sync-owner@example.com")
+    member = sign_up("sync-member@example.com")
+
+    Repo.query!(~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'owner')|, [
+      "sync_mem_owner",
+      hub_id,
+      owner["id"]
+    ])
+
+    Repo.query!(~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|, [
+      "sync_mem_member",
+      hub_id,
+      member["id"]
+    ])
+
+    AnticeilChatApi.Core.Kv.set("community_connectors_#{member["id"]}", [
+      %{"platformId" => "twitch", "verified" => true}
+    ])
+
+    assert {:ok, _} =
+             CreatorIntegration.save_creator_integration(
+               hub_id,
+               "twitch",
+               %{"channelUrl" => "streamer_sync", "skipPublicLookup" => true, "syncEmotes" => true},
+               "Admin"
+             )
+
+    assert {:ok, result} =
+             CreatorIntegration.sync_creator_integration(
+               hub_id,
+               "twitch",
+               %{
+                 "customEmotes" => [%{"name" => "PogU", "url" => "https://cdn.example/pogu.png"}],
+                 "skipPublicLookup" => true
+               },
+               "Admin"
+             )
+
+    assert result.syncedMembersCount == 1
+    assert member["id"] in result.matchedMemberIds
+    assert result.integration["roleId"] != nil
+    assert result.syncedEmotesCount == 1
+    assert result.integration["lastSyncedAt"] != nil
+
+    [[role]] =
+      Repo.query!(
+        "SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+        [hub_id, member["id"]]
+      ).rows
+
+    assert role == result.integration["roleId"]
+
+    emojis = AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", [])
+    assert Enum.any?(emojis, &(&1["name"] == "PogU"))
+  end
 end

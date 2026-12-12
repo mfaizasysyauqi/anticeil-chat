@@ -516,4 +516,452 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
   end
 
   defp random_hex(bytes), do: :crypto.strong_rand_bytes(bytes) |> Base.encode16(case: :lower)
+
+  def ensure_creator_role(
+        hub_id,
+        provider,
+        requested_role_id,
+        requested_role_name,
+        actor_name \\ nil
+      ) do
+    db_roles =
+      case AnticeilChatApi.Core.Db.query(
+             "SELECT * FROM anticeil_community_roles WHERE hub_id = $1",
+             [hub_id]
+           ) do
+        {:ok, rows} -> rows
+        _ -> []
+      end
+
+    mem_roles =
+      (AnticeilChatApi.Features.Community.Engine.State.get(:memory_roles) || %{})[hub_id] || []
+
+    found =
+      cond do
+        requested_role_id not in [nil, ""] ->
+          Enum.find(db_roles, &(&1["id"] == requested_role_id)) ||
+            Enum.find(mem_roles, &(is_map(&1) and &1["id"] == requested_role_id))
+
+        true ->
+          nil
+      end
+
+    if is_map(found) do
+      {:ok, %{id: found["id"], name: found["name"], color: found["color"], created: false}}
+    else
+      default_name =
+        (requested_role_name && String.trim(to_string(requested_role_name)) != "" &&
+           String.trim(to_string(requested_role_name))) ||
+          if(provider == "twitch", do: "Twitch Subscriber", else: "YouTube Member")
+
+      existing_by_name =
+        Enum.find(
+          db_roles,
+          &(String.downcase(to_string(&1["name"] || "")) == String.downcase(default_name))
+        ) ||
+          Enum.find(
+            mem_roles,
+            &(is_map(&1) and
+                String.downcase(to_string(&1["name"] || "")) == String.downcase(default_name))
+          )
+
+      if is_map(existing_by_name) do
+        {:ok,
+         %{
+           id: existing_by_name["id"],
+           name: existing_by_name["name"],
+           color: existing_by_name["color"],
+           created: false
+         }}
+      else
+        role_id = "role_#{provider}_#{System.system_time(:millisecond) |> Integer.to_string(36)}"
+        color = if provider == "twitch", do: "#9146ff", else: "#ef4444"
+        permissions = ["SEND_MESSAGES", "ATTACH_FILES", "ADD_REACTIONS"]
+
+        new_role = %{
+          "id" => role_id,
+          "hubId" => hub_id,
+          "name" => default_name,
+          "color" => color,
+          "permissions" => permissions,
+          "position" => 10
+        }
+
+        AnticeilChatApi.Core.Db.query(
+          "INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position) VALUES ($1, $2, $3, $4, $5, $6)",
+          [role_id, hub_id, default_name, color, Jason.encode!(permissions), 10]
+        )
+
+        AnticeilChatApi.Features.Community.Engine.State.update(:memory_roles, fn roles ->
+          roles = if is_map(roles), do: roles, else: %{}
+          Map.update(roles, hub_id, [new_role], &(&1 ++ [new_role]))
+        end)
+
+        AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+          hubId: hub_id,
+          action: "ROLE_CREATED",
+          actorName: actor_name || "Admin",
+          targetName: default_name,
+          details: %{"color" => color, "source" => "#{provider}_sync"}
+        })
+
+        AnticeilChatApi.Realtime.emit_global("COMMUNITY_ROLE_CREATED", %{
+          "hubId" => hub_id,
+          "role" => new_role
+        })
+
+        {:ok, %{id: role_id, name: default_name, color: color, created: true}}
+      end
+    end
+  end
+
+  def list_colony_member_roles_map(hub_id) do
+    db_map =
+      case AnticeilChatApi.Core.Db.query(
+             "SELECT user_id, role FROM anticeil_community_members WHERE hub_id = $1",
+             [
+               hub_id
+             ]
+           ) do
+        {:ok, rows} ->
+          Enum.reduce(rows, %{}, fn r, acc ->
+            if r["user_id"], do: Map.put(acc, r["user_id"], r["role"] || "member"), else: acc
+          end)
+
+        _ ->
+          %{}
+      end
+
+    mem_map =
+      case AnticeilChatApi.Features.Community.Engine.State.get(:memory_hub_members) do
+        %{} = map -> Map.get(map, hub_id, %{}) || %{}
+        _ -> %{}
+      end
+
+    Map.merge(mem_map, db_map, fn _key, _mem, db -> db end)
+  end
+
+  def assign_member_role_dual(hub_id, user_id, role_id) do
+    AnticeilChatApi.Core.Db.query(
+      "INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, $4) ON CONFLICT (hub_id, user_id) DO UPDATE SET role = $4",
+      ["mem_#{hub_id}_#{user_id}", hub_id, user_id, role_id]
+    )
+
+    AnticeilChatApi.Features.Community.Engine.State.update(:memory_hub_members, fn members ->
+      members = if is_map(members), do: members, else: %{}
+      hub_members = Map.get(members, hub_id, %{})
+      Map.put(members, hub_id, Map.put(hub_members, user_id, role_id))
+    end)
+
+    AnticeilChatApi.Realtime.emit_global("COMMUNITY_MEMBER_ROLE_UPDATED", %{
+      "hubId" => hub_id,
+      "userId" => user_id,
+      "role" => role_id
+    })
+  end
+
+  def sync_twitch_custom_emotes(
+        hub_id,
+        account_name,
+        channel_url,
+        explicit_emotes \\ nil,
+        skip_public_lookup \\ false
+      ) do
+    candidates =
+      if is_list(explicit_emotes),
+        do:
+          Enum.flat_map(explicit_emotes, fn item ->
+            clean_name =
+              item["name"]
+              |> to_string()
+              |> String.replace(~r/[^a-zA-Z0-9_]/, "")
+              |> String.slice(0, 32)
+
+            clean_url = to_string(item["url"] || "") |> String.trim()
+
+            if clean_name != "" and valid_emote_url?(clean_url),
+              do: [%{"name" => clean_name, "url" => clean_url}],
+              else: []
+          end),
+        else: []
+
+    candidates =
+      if skip_public_lookup do
+        candidates
+      else
+        public_meta =
+          verify_creator_channel_public(
+            "twitch",
+            %{accountName: account_name, channelUrl: channel_url},
+            %{fetchEmotes: true, skipLookup: false}
+          )
+
+        Enum.reduce(public_meta[:emotes] || [], candidates, fn emote, acc ->
+          if Enum.any?(acc, &(String.downcase(&1["name"]) == String.downcase(emote.name))),
+            do: acc,
+            else: acc ++ [emote]
+        end)
+      end
+
+    existing =
+      case AnticeilChatApi.Core.Db.query(
+             "SELECT * FROM anticeil_community_server_emojis WHERE hub_id = $1",
+             [
+               hub_id
+             ]
+           ) do
+        {:ok, rows} -> rows
+        _ -> []
+      end
+
+    kv_emojis = AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", [])
+
+    mem_emojis =
+      (AnticeilChatApi.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
+
+    merged_existing =
+      existing ++
+        if(is_list(kv_emojis), do: kv_emojis, else: []) ++
+        if is_list(mem_emojis), do: mem_emojis, else: []
+
+    {added, merged_existing} =
+      Enum.reduce(candidates, {[], merged_existing}, fn candidate, {added, merged} ->
+        if Enum.any?(
+             merged,
+             &(String.downcase(to_string(&1["name"] || "")) == String.downcase(candidate["name"]))
+           ) do
+          {added, merged}
+        else
+          record = %{
+            "id" => "emj_#{System.system_time(:millisecond)}_#{random_hex(2)}",
+            "hubId" => hub_id,
+            "name" => candidate["name"],
+            "code" => ":#{candidate["name"]}:",
+            "url" => candidate["url"],
+            "createdAt" => AnticeilChatApi.Core.Time.now_iso()
+          }
+
+          AnticeilChatApi.Core.Db.query(
+            "INSERT INTO anticeil_community_server_emojis (id, hub_id, name, code, url, created_at) VALUES ($1, $2, $3, $4, $5, NOW())",
+            [record["id"], hub_id, record["name"], record["code"], record["url"]]
+          )
+
+          {added ++ [record], merged ++ [record]}
+        end
+      end)
+
+    if added != [] do
+      deduped =
+        merged_existing
+        |> Enum.filter(&is_map/1)
+        |> Enum.map(&{String.downcase(to_string(&1["name"] || "")), &1})
+        |> Map.new()
+        |> Map.values()
+
+      AnticeilChatApi.Features.Community.Engine.State.update(:memory_emojis, fn emojis ->
+        emojis = if is_map(emojis), do: emojis, else: %{}
+        Map.put(emojis, hub_id, deduped)
+      end)
+
+      AnticeilChatApi.Core.Kv.set("colony_emojis_#{hub_id}", deduped)
+
+      AnticeilChatApi.Core.Db.query(
+        "UPDATE anticeil_community_hubs SET emojis = $1, updated_at = NOW() WHERE id = $2",
+        [Jason.encode!(deduped), hub_id]
+      )
+    end
+
+    added
+  end
+
+  def sync_creator_integration(hub_id, provider, body \\ %{}, actor_name \\ nil) do
+    all_integrations = get_hub_integrations_record(hub_id)
+    config = all_integrations[provider]
+
+    if (not is_map(config) or config["connected"] != true) and
+         (body["channelUrl"] || body["accountName"] || body["channelName"]) do
+      case save_creator_integration(hub_id, provider, body, actor_name) do
+        {:ok, saved} ->
+          do_sync_creator_integration(
+            hub_id,
+            provider,
+            body,
+            actor_name,
+            saved.integrations,
+            saved.integration
+          )
+
+        {:error, status, error} ->
+          {:error, status, error}
+      end
+    else
+      do_sync_creator_integration(hub_id, provider, body, actor_name, all_integrations, config)
+    end
+  end
+
+  defp do_sync_creator_integration(hub_id, provider, body, actor_name, all_integrations, config) do
+    if not is_map(config) or config["connected"] != true do
+      label = if provider == "twitch", do: "Twitch", else: "YouTube"
+      {:error, 400, "Integrasi #{label} belum dihubungkan ke Colony ini."}
+    else
+      role_result =
+        ensure_creator_role(
+          hub_id,
+          provider,
+          body["roleId"] || config["roleId"],
+          body["roleName"] || config["roleName"],
+          actor_name
+        )
+
+      {:ok, role_info} = role_result
+
+      member_roles = list_colony_member_roles_map(hub_id)
+      grace_days = to_int(body["gracePeriodDays"] || config["gracePeriodDays"] || 7) |> max(1)
+      grace_ms = grace_days * 24 * 60 * 60 * 1000
+
+      grace_map =
+        case config["graceTracker"] do
+          %{} = map -> map
+          _ -> %{}
+        end
+
+      {matched_ids, grace_map} =
+        Enum.reduce(member_roles, {[], grace_map}, fn {user_id, current_role}, {matched, grace} ->
+          if user_id in [nil, ""] or String.starts_with?(user_id, "bot_") do
+            {matched, grace}
+          else
+            user_connectors = AnticeilChatApi.Core.Kv.get("community_connectors_#{user_id}", [])
+
+            has_connector =
+              is_list(user_connectors) and
+                Enum.any?(user_connectors, fn c ->
+                  platform =
+                    String.downcase(
+                      to_string(c["platformId"] || c["provider"] || c["platform"] || "")
+                    )
+
+                  platform == provider and c["revoked"] != true and c["verified"] != false
+                end)
+
+            if has_connector do
+              grace = Map.delete(grace, user_id)
+
+              if current_role not in ["owner", "admin", role_info.id] do
+                assign_member_role_dual(hub_id, user_id, role_info.id)
+              end
+
+              {matched ++ [user_id], grace}
+            else
+              if current_role == role_info.id do
+                case grace[user_id] do
+                  nil ->
+                    {matched, Map.put(grace, user_id, AnticeilChatApi.Core.Time.now_iso())}
+
+                  lost_at ->
+                    if System.system_time(:millisecond) -
+                         AnticeilChatApi.Core.Time.parse_ms(lost_at) >= grace_ms do
+                      assign_member_role_dual(hub_id, user_id, "member")
+                      {matched, Map.delete(grace, user_id)}
+                    else
+                      {matched, grace}
+                    end
+                end
+              else
+                {matched, grace}
+              end
+            end
+          end
+        end)
+
+      should_sync_emotes =
+        provider == "twitch" and
+          if Map.has_key?(body, "syncEmotes"),
+            do: body["syncEmotes"] == true,
+            else: config["syncEmotes"] == true
+
+      added_emotes =
+        if should_sync_emotes do
+          sync_twitch_custom_emotes(
+            hub_id,
+            config["accountName"] || "",
+            config["channelUrl"] || "",
+            body["customEmotes"],
+            body["skipPublicLookup"] == true
+          )
+        else
+          []
+        end
+
+      total_emojis =
+        case AnticeilChatApi.Core.Db.query(
+               "SELECT COUNT(*)::int AS cnt FROM anticeil_community_server_emojis WHERE hub_id = $1",
+               [
+                 hub_id
+               ]
+             ) do
+          {:ok, [row | _]} ->
+            to_int(row["cnt"])
+
+          _ ->
+            case AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", []) do
+              list when is_list(list) -> length(list)
+              _ -> 0
+            end
+        end
+
+      now_iso = AnticeilChatApi.Core.Time.now_iso()
+
+      next_config =
+        config
+        |> Map.put("roleId", role_info.id)
+        |> Map.put("roleName", role_info.name)
+        |> Map.put("gracePeriodDays", grace_days)
+        |> Map.put("syncEmotes", if(provider == "twitch", do: should_sync_emotes, else: nil))
+        |> Map.put(
+          "notificationChannelId",
+          if(Map.has_key?(body, "notificationChannelId"),
+            do: body["notificationChannelId"],
+            else: config["notificationChannelId"]
+          )
+        )
+        |> Map.put("syncedMembersCount", length(matched_ids))
+        |> Map.put("syncedEmotesCount", total_emojis)
+        |> Map.put("lastSyncedAt", now_iso)
+        |> Map.put("updatedAt", now_iso)
+        |> Map.put("graceTracker", grace_map)
+
+      next_all = Map.put(all_integrations, provider, next_config)
+      persist_hub_integrations_record(hub_id, next_all)
+
+      AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+        hubId: hub_id,
+        action: "CREATOR_INTEGRATION_SYNCED",
+        actorName: actor_name || "Admin",
+        targetName: role_info.name,
+        details: %{
+          "provider" => provider,
+          "roleId" => role_info.id,
+          "syncedMembersCount" => length(matched_ids),
+          "addedEmotesCount" => length(added_emotes)
+        }
+      })
+
+      {:ok,
+       %{
+         provider: provider,
+         role: role_info,
+         integration: next_config,
+         integrations: next_all,
+         syncedMembersCount: length(matched_ids),
+         matchedMemberIds: matched_ids,
+         syncedEmotesCount: length(added_emotes),
+         addedEmotes: added_emotes
+       }}
+    end
+  end
+
+  defp valid_emote_url?(url) do
+    String.starts_with?(url, "https://") or String.starts_with?(url, "http://") or
+      String.starts_with?(url, "data:image/")
+  end
 end
