@@ -13,7 +13,8 @@ defmodule Anticeil.Application do
       Anticeil.Features.Community.Runtime.State,
       Anticeil.Features.Community.Runtime.Scheduler,
       {Registry, keys: :unique, name: Anticeil.Realtime.Registry},
-      {DynamicSupervisor, strategy: :one_for_one, name: Anticeil.Realtime.SessionSupervisor},
+      {DynamicSupervisor,
+       strategy: :one_for_one, name: Anticeil.Features.Realtime.Runtime.SessionSupervisor},
       {Phoenix.PubSub, name: Anticeil.PubSub},
       AnticeilWeb.Endpoint
     ]

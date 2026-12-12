@@ -1,4 +1,4 @@
-defmodule Anticeil.Realtime.Session do
+defmodule Anticeil.Features.Realtime.Runtime.Session do
   use GenServer
 
   alias Anticeil.Core.{Jwt, Principal}

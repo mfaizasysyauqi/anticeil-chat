@@ -1,8 +1,8 @@
 defmodule Anticeil.Realtime.Sessions do
-  alias Anticeil.Realtime.Session
+  alias Anticeil.Features.Realtime.Runtime.Session
 
   @registry Anticeil.Realtime.Registry
-  @supervisor Anticeil.Realtime.SessionSupervisor
+  @supervisor Anticeil.Features.Realtime.Runtime.SessionSupervisor
 
   def lookup(sid) do
     case Registry.lookup(@registry, sid) do

@@ -1,7 +1,8 @@
 defmodule AnticeilWeb.SocketIOController do
   use AnticeilWeb, :controller
 
-  alias Anticeil.Realtime.{Session, Sessions}
+  alias Anticeil.Realtime.{Sessions}
+  alias Anticeil.Features.Realtime.Runtime.Session
 
   @poll_attempts 15
   @poll_sleep_ms 200

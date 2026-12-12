@@ -23,7 +23,10 @@ defmodule Anticeil.Realtime do
         :ok
 
       pid ->
-        Anticeil.Realtime.Session.send_packet(pid, "42" <> Jason.encode!([event, payload]))
+        Anticeil.Features.Realtime.Runtime.Session.send_packet(
+          pid,
+          "42" <> Jason.encode!([event, payload])
+        )
     end
   end
 
