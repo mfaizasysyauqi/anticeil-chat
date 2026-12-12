@@ -1,13 +1,13 @@
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { SendGiftDialog } from '@/features/gifts/index';
 import { QuickAddEmojiDialog, QuickAddStickerDialog, type useMediaModals } from '@/features/media/index';
+import { DeleteColonyDialog } from '@/shared/ui/colonies/delete-colony-dialog';
 import {
   CreateOrJoinColonyDialog,
   EditColonyDialog,
-  DeleteColonyDialog,
   LeaveColonyDialog,
   type useColonyModals,
-} from '@/features/colonies/index';
+} from '@/features/colonies/index';;
 import { ColonySettingsDialog } from '@/features/colony-settings/index';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
