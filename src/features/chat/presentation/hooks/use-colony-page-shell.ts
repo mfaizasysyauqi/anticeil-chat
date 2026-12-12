@@ -1,4 +1,4 @@
-import { useAuthSession } from '@/features/auth/index';
+import { useAuthSession } from '@/shared/hooks/use-auth-session';
 import { useState, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n/index';
