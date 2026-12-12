@@ -1,4 +1,4 @@
-import { membersDatasource } from '../datasources/members-datasource';
+import { membersDatasource } from './members-datasource';
 import {
   isProbeUser,
   mapColonyMemberRow,
