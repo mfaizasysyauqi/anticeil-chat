@@ -16,8 +16,8 @@ import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import type { Colony, ColonyChannelType, CommunityCustomRole } from '@/core/types';
 import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
-import { CreateChannelDetails } from '@/features/channels/presentation/components/create-channel-details';
-import { CreateChannelStageModerators } from '@/features/channels/presentation/components/create-channel-stage-moderators';
+import { CreateChannelDetails } from '@/shared/ui/channels/create-channel-details.tsx';
+import { CreateChannelStageModerators } from '@/shared/ui/channels/create-channel-stage-moderators.tsx';
 
 export interface CreateChannelDialogProps {
   open: boolean;

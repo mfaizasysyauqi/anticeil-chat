@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChannelsSidebar } from '@/features/channels/index';;
+import { ChannelsSidebar } from '@/shared/ui/channels/channels-sidebar';;;
 import { resolveUnreadCount } from '@/shared/utils/rail-utils';
 import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';

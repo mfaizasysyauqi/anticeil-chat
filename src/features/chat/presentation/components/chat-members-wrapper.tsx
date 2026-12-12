@@ -1,5 +1,5 @@
 import React from 'react';
-import { GroupDmMembersSidebar } from '@/features/channels/index';;
+import { GroupDmMembersSidebar } from '@/shared/ui/channels/group-dm-members-sidebar';;;
 import { ColonyMembersSidebar } from '@/features/members/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 

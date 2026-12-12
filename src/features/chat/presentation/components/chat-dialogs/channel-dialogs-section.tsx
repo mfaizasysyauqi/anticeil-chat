@@ -1,6 +1,11 @@
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';
-import { CreateChannelDialog, EditChannelDialog, DeleteChannelDialog, DmSearchDialog, CreateGroupDmDialog, CreateCategoryDialog } from '@/features/channels/index';;
+import { CreateChannelDialog } from '@/shared/ui/channels/create-channel-dialog';
+import { EditChannelDialog } from '@/shared/ui/channels/edit-channel-dialog';
+import { DeleteChannelDialog } from '@/shared/ui/channels/delete-channel-dialog';
+import { DmSearchDialog } from '@/shared/ui/channels/dm-search-dialog';
+import { CreateGroupDmDialog } from '@/shared/ui/channels/create-group-dm-dialog';
+import { CreateCategoryDialog } from '@/shared/ui/channels/create-category-dialog';;;;
 import { WebhookDialog } from '@/shared/webhooks';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

@@ -1,10 +1,10 @@
 export * from '@/shared/ui/channels/channel-settings-dialog';
 export * from '@/shared/ui/channels/pinned-messages-popover.tsx';
-export * from '@/features/channels/presentation/components/create-channel-dialog';
-export * from '@/features/channels/presentation/components/edit-channel-dialog';
-export * from '@/features/channels/presentation/components/delete-channel-dialog';
-export * from '@/features/channels/presentation/components/dm-search-dialog';
-export * from '@/features/channels/presentation/components/create-group-dm-dialog';
+export * from '@/shared/ui/channels/create-channel-dialog';
+export * from '@/shared/ui/channels/edit-channel-dialog';
+export * from '@/shared/ui/channels/delete-channel-dialog';
+export * from '@/shared/ui/channels/dm-search-dialog';
+export * from '@/shared/ui/channels/create-group-dm-dialog';
 export * from '@/shared/ui/channels/group-dm-members-sidebar';
 export * from '@/shared/ui/channels/channel-notification-dropdown.tsx';
 export * from '@/shared/ui/channels/channel-top-header-bar';
@@ -21,5 +21,5 @@ export * from '@/shared/api/channels/channels-api';
 export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/shared/ui/channels/colony-channels-sidebar';
 
 export * from '@/shared/api/channels/categories-api.ts';
-export * from '@/features/channels/presentation/components/create-category-dialog';
+export * from '@/shared/ui/channels/create-category-dialog';
 
