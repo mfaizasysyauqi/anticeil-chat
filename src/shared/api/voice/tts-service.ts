@@ -1,5 +1,5 @@
 import { getStoredProviderKey } from '@/shared/api/atlas-agent/ai-storage';
-import { atlasVoiceApi, isBackendUnavailableError } from '@/features/voice/data/datasources/atlas-voice-api';
+import { atlasVoiceApi, isBackendUnavailableError } from '@/shared/api/voice/atlas-voice-api';
 
 export type TtsEngine = 'browser' | 'openai' | 'elevenlabs';
 

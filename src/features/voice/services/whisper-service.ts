@@ -1,6 +1,6 @@
 import { DEFAULT_GROQ_API_KEY, getStoredProviderKey } from '@/shared/api/atlas-agent/ai-storage';
 import type { AiEngineConfig } from '@/shared/contracts/atlas-agent/index';
-import { atlasVoiceApi, isBackendUnavailableError } from '@/features/voice/data/datasources/atlas-voice-api';
+import { atlasVoiceApi, isBackendUnavailableError } from '@/shared/api/voice/atlas-voice-api';
 
 const GROQ_TRANSCRIPTION_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
 

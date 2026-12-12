@@ -6,7 +6,7 @@ import {
   playNotificationAudio,
   getCachedNotificationSettings,
 } from '@/shared/native/native-notifications';
-import { speakWithTtsEngine } from '@/features/voice/services/tts-service';
+import { speakWithTtsEngine } from '@/shared/api/voice/tts-service';
 import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/shared/media/media-vault';
 import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 

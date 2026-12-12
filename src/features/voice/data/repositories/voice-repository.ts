@@ -1,4 +1,4 @@
-import { atlasVoiceApi } from '../datasources/atlas-voice-api';
+import { atlasVoiceApi } from '@/shared/api/voice/atlas-voice-api';
 import { createSpeechEngineAdapter } from '@/shared/api/voice/speech-adapter';
 import type { VoiceRepository } from '@/shared/contracts/voice/voice-repository';
 
@@ -18,4 +18,5 @@ export const voiceRepository: VoiceRepository = {
   clearInterviewHistory: (channelId) => atlasVoiceApi.clearInterviewHistory(channelId),
   createSpeechEngineAdapter: () => createSpeechEngineAdapter(),
 };
+
 
