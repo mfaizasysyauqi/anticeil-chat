@@ -256,11 +256,15 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
     user = sign_up("assign-user@example.com")
 
     Repo.query!(~s|INSERT INTO anticeil_community_hubs (id) VALUES ($1)|, ["hub_assign"])
-    Repo.query!(~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|, [
-      "ch_assign",
-      "hub_assign",
-      "kanban"
-    ])
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
+      [
+        "ch_assign",
+        "hub_assign",
+        "kanban"
+      ]
+    )
 
     assert {:error, 400, _} = Assignments.create_assignment(user["id"], %{})
 
@@ -309,4 +313,3 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
     assert {:ok, []} = CallLogs.get_call_logs(user["id"])
   end
 end
-

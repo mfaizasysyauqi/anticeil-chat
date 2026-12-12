@@ -243,7 +243,8 @@ defmodule AnticeilChatApi.Features.Community.Engine.State do
        active_call_rooms: %{},
        active_call_activities: %{},
        user_presence_map: %{},
-       invite_pause_state: %{}
+       invite_pause_state: %{},
+       yt_scrape_cache: %{}
      }}
   end
 
