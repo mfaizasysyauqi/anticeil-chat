@@ -5,15 +5,15 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
-import { ProjectItem } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-items';
+import { ProjectItem } from '@/shared/ui/atlas/atlas-agent-sidebar-items';
 import {
   AtlasSidebarProjectChatsDialog,
   AtlasSidebarProjectsDialog,
-} from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-dialogs';
-import { MAX_PINNED_PROJECTS } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-constants';
+} from '@/shared/ui/atlas/atlas-agent-sidebar-dialogs';
+import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
 import { useAtlasSidebarProjects } from '@/features/atlas-agent/presentation/components/use-atlas-sidebar-projects';
 import { useAtlasSidebarSessions } from '@/features/atlas-agent/presentation/components/use-atlas-sidebar-sessions';
-import { AtlasAgentSidebarSessionSection } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-session-section';
+import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];

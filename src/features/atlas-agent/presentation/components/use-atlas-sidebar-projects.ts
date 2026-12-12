@@ -6,7 +6,7 @@ import {
   MAX_SIDEBAR_PROJECTS,
   PINNED_PROJECTS_STORAGE_KEY,
   getProjectTimestamp,
-} from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-constants';
+} from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
 
 export function useAtlasSidebarProjects({
   projects,

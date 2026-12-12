@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
-import { SESSION_PROJECTS_STORAGE_KEY } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-constants';
+import { SESSION_PROJECTS_STORAGE_KEY } from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
 
 export function useAtlasSidebarSessions({
   sessions,
