@@ -6,7 +6,7 @@ import { NotificationsView } from '@/shared/ui/notifications/notifications-view'
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 import { ChatHomeAiView } from '@/features/chat/presentation/components/main-view/chat-home-ai-view';
 import { ChatHomeCalendarView } from '@/features/chat/presentation/components/main-view/chat-home-calendar-view';
-import { ChatHomeHubView } from '@/features/chat/presentation/components/main-view/chat-home-hub-view';
+import { ChatHomeHubView } from '@/core/app/chat-home-hub-view';
 import { useChatHomeLaunch } from '@/features/chat/presentation/components/main-view/use-chat-home-launch';
 
 export const ChatHomeViews: React.FC<ChatHomeViewsProps> = (props) => {
