@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from 'react';
 import { Smile, CheckCircle2, Loader2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { ColonyCard } from '@/features/colonies/components/colony-card';
+import { ColonyCard } from '@/shared/ui/colonies/colony-card';
 import {
   SettingsPageHeader,
   SettingsField,
