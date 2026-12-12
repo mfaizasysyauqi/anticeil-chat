@@ -12,7 +12,7 @@ import {
   FolderSectionHeader,
   RecentItemsStrip,
 } from '@/shared/ui/rail-folder-section';
-import { FriendItem } from '@/features/friends/presentation/components/friend-item';
+import { FriendItem } from '@/shared/ui/friends/friend-item.tsx';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/shared/hooks/chat-prefs-api';
 import type { FriendMember, FriendsTab } from '@/shared/contracts/friends/index';

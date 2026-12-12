@@ -15,9 +15,9 @@ import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '@/shared/api/friends/friends-api';
 import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
 import type { ColonyMember } from '@/core/types';
-import { useAddFriendQr, type QrMode } from '@/features/friends/presentation/components/use-add-friend-qr';
-import { AddFriendQrShowPanel, AddFriendQrScanPanel } from '@/features/friends/presentation/components/add-friend-qr-panels';
-import { AddFriendSearchResults } from '@/features/friends/presentation/components/add-friend-search-results';
+import { useAddFriendQr, type QrMode } from '@/shared/ui/friends/use-add-friend-qr.ts';
+import { AddFriendQrShowPanel, AddFriendQrScanPanel } from '@/shared/ui/friends/add-friend-qr-panels.tsx';
+import { AddFriendSearchResults } from '@/shared/ui/friends/add-friend-search-results.tsx';
 
 function extractFriendHandle(raw: string): string {
   const trimmed = raw.trim();

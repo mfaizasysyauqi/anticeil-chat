@@ -7,17 +7,17 @@ import { cn, formatUsername } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { useTranslation } from '@/core/i18n/index';
-import { FriendsHeader } from '@/features/friends/presentation/components/friends-header';
-import { FriendsList } from '@/features/friends/presentation/components/friends-list';
-import { AddFriendTab } from '@/features/friends/presentation/components/add-friend-tab';
-import { AddFriendDialog } from '@/features/friends/presentation/components/add-friend-dialog';
-import { PendingRequestsTab } from '@/features/friends/presentation/components/pending-requests-tab';
-import { ActiveNowSidebar } from '@/features/friends/presentation/components/active-now-sidebar';
-import { FriendsGroupDmSection } from '@/features/friends/presentation/components/friends-group-dm-section';
-import { FriendsBlockedSection } from '@/features/friends/presentation/components/friends-blocked-section';
-import { clearFriendChat } from '@/features/friends/presentation/components/friends-view-utils';
+import { FriendsHeader } from '@/shared/ui/friends/friends-header.tsx';
+import { FriendsList } from '@/shared/ui/friends/friends-list.tsx';
+import { AddFriendTab } from '@/shared/ui/friends/add-friend-tab.tsx';
+import { AddFriendDialog } from '@/shared/ui/friends/add-friend-dialog';
+import { PendingRequestsTab } from '@/shared/ui/friends/pending-requests-tab.tsx';
+import { ActiveNowSidebar } from '@/shared/ui/friends/active-now-sidebar.tsx';
+import { FriendsGroupDmSection } from '@/shared/ui/friends/friends-group-dm-section.tsx';
+import { FriendsBlockedSection } from '@/shared/ui/friends/friends-blocked-section.tsx';
+import { clearFriendChat } from '@/shared/ui/friends/friends-view-utils.ts';
 import type { FriendMember } from '@/shared/contracts/friends/index';
-import type { FriendsViewProps } from '@/features/friends/presentation/components/friends-view-types';
+import type { FriendsViewProps } from '@/shared/ui/friends/friends-view-types.ts';
 
 export function FriendsView({
   friendsTab,

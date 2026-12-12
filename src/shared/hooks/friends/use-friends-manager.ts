@@ -4,7 +4,7 @@ import type { ColonyMember, ColonyChannel } from '@/core/types';
 import type { FriendMember, FriendRequest, FriendsTab } from '@/shared/contracts/friends/index';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import { clearFriendCache } from '@/shared/storage/friends-storage';
-import { useFriendsManagerData } from '@/features/friends/presentation/hooks/use-friends-manager-data';
+import { useFriendsManagerData } from '@/shared/hooks/friends/use-friends-manager-data.ts';
 
 export interface UseFriendsManagerOptions {
   displayMembers: ColonyMember[];

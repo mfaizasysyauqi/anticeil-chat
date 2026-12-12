@@ -3,7 +3,7 @@ import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { translate as t } from '@/core/i18n/index';
 import { subscriptionsApi } from '@/features/billing/index';
-import { friendsApi } from '@/features/friends/index';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import { DEFAULT_COLONIES, DUMMY_COLONY_IDS, saveStoredColonies, getDmChannelId, loadStoredDmChannels, saveStoredDmChannels, getClosedDmIds, setClosedDmId } from '@/features/chat/data/chat-defaults';
 import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 import { SERVER_UNREAD_COUNTS_ENABLED } from '@/shared/hooks/chat-init.shared';
