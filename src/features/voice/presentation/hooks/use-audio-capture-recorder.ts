@@ -3,7 +3,8 @@ import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice
 import { acquireMicrophoneStream } from '@/shared/utils/voice-media-pipeline';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 
-export type AudioCaptureSource = 'mic' | 'tab' | 'peers';
+export type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture';
+import type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture';
 
 const PREFERRED_MIME_TYPES = [
   'audio/webm;codecs=opus',

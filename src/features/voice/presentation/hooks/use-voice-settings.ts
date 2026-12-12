@@ -11,7 +11,7 @@ import {
   saveVoiceSettings,
   type VoiceSettingsState,
 } from '@/features/voice/presentation/hooks/voice-settings-storage';
-import { useMicTest } from '@/features/voice/presentation/hooks/use-mic-test';
+import { useMicTest } from '@/shared/hooks/use-mic-test';
 
 export * from '@/features/voice/presentation/hooks/voice-settings-storage';
 

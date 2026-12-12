@@ -16,7 +16,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
+import type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture';
 import type { CopilotMode, CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 import type { CopilotDubSubtitleEntry } from './copilot-hud-types';
 
