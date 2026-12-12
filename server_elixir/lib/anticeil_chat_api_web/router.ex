@@ -14,6 +14,8 @@ defmodule AnticeilChatApiWeb.Router do
     get("/widget", CommunityWidgetController, :widget_html)
     get("/api/socket.io", SocketIOController, :handle)
     post("/api/socket.io", SocketIOController, :handle)
+    get("/ws/copilot", CopilotWebsocketController, :upgrade)
+    get("/api/ws/copilot", CopilotWebsocketController, :upgrade)
   end
 
   scope "/v1/users", AnticeilChatApiWeb do
