@@ -5,6 +5,7 @@ defmodule Anticeil.Features.Media.MediaCleanArchitectureTest do
 
   alias Anticeil.Features.Media.Data.Repositories.MediaRepository
   alias Anticeil.Features.Media.Domain.Entities.MediaObject
+  alias Anticeil.Features.Media.Data.Models.MediaObjectModel
   alias Anticeil.Features.Media.Domain.UseCases.GetMediaRetentionInfo
 
   test "media object entity maps round trip" do
@@ -25,6 +26,30 @@ defmodule Anticeil.Features.Media.MediaCleanArchitectureTest do
     map = MediaObject.to_map(entity)
     assert map["s3Key"] == "community/media/x.png"
     assert map["colonyId"] == "hub_1"
+  end
+
+  test "media model converts rows and structs to the entity" do
+    from_row =
+      MediaObjectModel.to_entity(%{
+        "s3_key" => "community/media/model.png",
+        "scope" => "personal",
+        "remaining_ttl_seconds" => 90,
+        "is_paused" => true
+      })
+
+    assert from_row.s3_key == "community/media/model.png"
+    assert from_row.remaining_ttl_seconds == 90
+    assert from_row.is_paused == true
+
+    from_struct =
+      MediaObjectModel.to_entity(%MediaObjectModel{
+        s3_key: "community/media/struct.png",
+        scope: "colony",
+        remaining_ttl_seconds: 10
+      })
+
+    assert from_struct.s3_key == "community/media/struct.png"
+    assert from_struct.scope == "colony"
   end
 
   test "retention info usecase returns a standard tuple" do

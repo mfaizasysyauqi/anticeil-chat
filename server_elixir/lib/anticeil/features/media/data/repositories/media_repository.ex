@@ -5,7 +5,12 @@ defmodule Anticeil.Features.Media.Data.Repositories.MediaRepository do
   alias Anticeil.Features.Media.Storage
 
   @impl true
-  def get_retention_info(s3_key), do: Attachments.get_media_retention_info(s3_key)
+  def get_retention_info(s3_key) do
+    case Attachments.get_media_retention_info(s3_key) do
+      nil -> nil
+      info -> Anticeil.Features.Media.Data.Models.MediaObjectModel.to_entity(info)
+    end
+  end
 
   @impl true
   def register_retention(params) do
