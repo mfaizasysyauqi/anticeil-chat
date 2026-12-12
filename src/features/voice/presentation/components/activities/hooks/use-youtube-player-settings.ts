@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { Socket } from 'socket.io-client';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import {
   SPEED_OPTIONS,

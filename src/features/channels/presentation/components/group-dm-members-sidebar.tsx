@@ -5,7 +5,7 @@ import { CommunityAvatar } from '@/features/chat/presentation/components/chat-av
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { GroupDmAddMemberDialog } from '@/features/channels/presentation/components/group-dm-add-member-dialog';
 import { GroupDmLeaveDialog } from '@/features/channels/presentation/components/group-dm-leave-dialog';
 

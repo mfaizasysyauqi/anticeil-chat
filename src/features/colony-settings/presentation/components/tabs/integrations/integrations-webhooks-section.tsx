@@ -5,7 +5,7 @@ import {
   SettingsBadge,
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { ColonyWebhook } from '@/features/webhooks/index';
 
 interface IntegrationsWebhooksSectionProps {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Colony, ColonyChannel, ColonyId, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import { Colony, ColonyChannel, ColonyId, ColonyMember } from '@/core/types';
 import { loadStoredColonies, loadStoredDmChannels, DEFAULT_CHANNELS } from '@/features/chat/data/chat-defaults';
 
 interface UseColonyDataOptions {

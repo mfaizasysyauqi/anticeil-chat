@@ -1,5 +1,5 @@
 import { translate as t, getActiveLocale } from '@/core/i18n/index';
-import { type ColonyMessage, type ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import { type ColonyMessage, type ColonyChannel } from '@/core/types';
 import { saveStoredMessages, saveStoredDmChannels, setClosedDmId } from '@/features/chat/data/chat-defaults';
 import {
   showMessageNotification,

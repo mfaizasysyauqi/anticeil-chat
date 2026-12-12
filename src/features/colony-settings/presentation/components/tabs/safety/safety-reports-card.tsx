@@ -7,7 +7,7 @@ import {
   SettingsListCard,
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
-import type { ColonyModReport } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyModReport } from '@/core/types';
 
 interface SafetyReportsCardProps {
   reports: ColonyModReport[];

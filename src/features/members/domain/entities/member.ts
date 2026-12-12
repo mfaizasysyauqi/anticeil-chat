@@ -1,1 +1,1 @@
-export type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
+export type { ColonyMember } from '@/core/types';

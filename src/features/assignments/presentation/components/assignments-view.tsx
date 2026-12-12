@@ -7,7 +7,7 @@ import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { AssignmentItem, AssignmentTab } from '@/features/assignments/domain/entities/assignment';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { AssignmentsToolbar } from './assignments-toolbar';

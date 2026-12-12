@@ -1,5 +1,5 @@
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
 import type { AiSystemContext } from '@/features/atlas-agent/domain/entities/index';

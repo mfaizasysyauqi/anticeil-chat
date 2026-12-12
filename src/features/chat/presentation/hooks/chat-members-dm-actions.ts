@@ -1,4 +1,4 @@
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { getDmChannelId, saveStoredDmChannels, setClosedDmId } from '@/features/chat/data/chat-defaults';
 import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n/index';

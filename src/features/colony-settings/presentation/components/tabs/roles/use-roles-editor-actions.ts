@@ -7,7 +7,7 @@ import type {
   Colony,
   CommunityCustomRole,
   ColonyMember,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 interface UseRolesEditorActionsParams {
   activeColony: Colony;

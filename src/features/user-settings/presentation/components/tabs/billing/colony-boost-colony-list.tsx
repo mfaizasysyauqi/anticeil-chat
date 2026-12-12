@@ -1,7 +1,7 @@
 import { Gem } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 interface ColonyBoostColonyListProps {
   coloniesList: Colony[];

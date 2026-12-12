@@ -13,7 +13,7 @@ import {
   SettingsListCard,
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
-import type { ColonyInsights } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyInsights } from '@/core/types';
 
 interface InsightsDashboardDialogProps {
   t: (key: string, params?: Record<string, any>) => string;

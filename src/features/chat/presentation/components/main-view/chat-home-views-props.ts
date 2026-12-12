@@ -4,7 +4,7 @@ import type { NotificationItem } from '@/features/notifications/index';
 import type { CalendarEvent } from '@/features/calendar/index';
 import type { AssignmentItem } from '@/features/assignments/index';
 import type { CallLogItem } from '@/features/calls/index';
-import type { ColonyChannel, Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 export interface ChatHomeViewsProps {
   isAiCommandCenterView?: boolean;

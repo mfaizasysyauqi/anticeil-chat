@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
-import type { ColonyChannel, Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { ActivityDestinationAppHeader } from '@/features/apps/presentation/components/activity-destination-app-header';
 import { ActivityDestinationServerPicker } from '@/features/apps/presentation/components/activity-destination-server-picker';

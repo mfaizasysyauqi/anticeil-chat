@@ -1,4 +1,4 @@
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { type useChannelModals, ChannelSettingsDialog } from '@/features/channels/index';
 import { CallStage } from '@/features/voice/index';
 import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';

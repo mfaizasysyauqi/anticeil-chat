@@ -1,4 +1,4 @@
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { ColonyInviteDialog, InvitePreviewDialog, type useColonyModals } from '@/features/colonies/index';
 import { CreateThreadModal, ThreadDrawer } from '@/features/threads/index';
 import { UserSettingsModal } from '@/features/user-settings/index';

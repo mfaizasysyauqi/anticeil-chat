@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { api } from '@/core/network/api';
 import { getSocket } from '@/core/providers/socket-provider';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
-import type { Colony, ColonyApp, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyApp, ColonyChannel } from '@/core/types';
 import type { DirectoryAppItem } from '@/features/colony-settings/presentation/components/tabs/directory-apps-data';
 import { ManageBotPermissionsDialog } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-modals';
 import { AppDirectorySidebar, type AppDirectoryNav } from '@/features/colony-settings/presentation/components/tabs/app-directory/app-directory-sidebar';

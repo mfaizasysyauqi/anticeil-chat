@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import {
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,

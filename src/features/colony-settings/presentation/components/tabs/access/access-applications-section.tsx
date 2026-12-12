@@ -7,7 +7,7 @@ import {
   SettingsFilterGroup,
 } from '@/shared/ui/settings-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
-import type { ColonyApplication } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyApplication } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
 interface AccessApplicationsSectionProps {

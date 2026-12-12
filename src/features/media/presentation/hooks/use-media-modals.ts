@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker } from '@/features/chat/domain/entities/anticeil-media-data';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';

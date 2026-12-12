@@ -11,7 +11,7 @@ import {
 } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage } from '@/core/types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

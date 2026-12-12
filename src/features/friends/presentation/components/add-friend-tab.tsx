@@ -10,7 +10,7 @@ import { DisplayNameText } from '@/features/profile/presentation/components/disp
 import { formatUsername } from '@/shared/utils/index';
 import { friendsApi, deduplicateUsers } from '@/features/friends/data/datasources/friends-api';
 import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
-import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember } from '@/core/types';
 
 export interface AddFriendTabProps {
   onAddFriend: (username: string, userId?: string, note?: string) => Promise<void> | void;

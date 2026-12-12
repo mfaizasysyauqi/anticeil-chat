@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Socket } from 'socket.io-client';
-import { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel, Colony } from '@/core/types';
 import { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
 import { CallControlsBar } from '@/features/voice/presentation/components/call-controls-bar';
 import { YouTubeBadgeIcon } from '@/features/apps/presentation/components/activity-app-bar';

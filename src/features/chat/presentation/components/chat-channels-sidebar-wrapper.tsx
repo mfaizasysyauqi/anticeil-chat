@@ -4,7 +4,7 @@ import { resolveUnreadCount } from '@/features/colonies/utils/rail-utils';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface ChannelsSidebarWrapperProps {
   currentUser: any;

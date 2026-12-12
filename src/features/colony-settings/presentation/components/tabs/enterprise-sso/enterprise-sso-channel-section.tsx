@@ -4,7 +4,7 @@ import {
   SettingsFormDropdown,
   SettingsToggleCard,
 } from '@/shared/ui/settings-ui';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 interface EnterpriseSsoChannelSectionProps {
   defaultChannelId: string;

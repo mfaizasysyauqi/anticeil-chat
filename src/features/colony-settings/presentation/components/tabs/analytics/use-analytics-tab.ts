@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export function useAnalyticsTab({
   activeColony,

@@ -3,7 +3,7 @@ import { Building2, Crown } from 'lucide-react';
 import { SettingsBadge, SettingsPageHeader } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';

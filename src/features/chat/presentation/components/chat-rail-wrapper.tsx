@@ -1,6 +1,6 @@
 import React from 'react';
 import { MiniRail } from '@/features/colonies/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface MiniRailWrapperProps {
   colonies: Colony[];

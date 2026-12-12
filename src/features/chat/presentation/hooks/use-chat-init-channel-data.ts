@@ -3,7 +3,7 @@ import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { translate as t } from '@/core/i18n/index';
 import { autoDownloadChannelMedia } from '@/shared/media/media-vault';
 import { getDmChannelId, saveStoredDmChannels } from '@/features/chat/data/chat-defaults';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatInitChannelData({

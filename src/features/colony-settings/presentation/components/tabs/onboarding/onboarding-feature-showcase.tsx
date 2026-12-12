@@ -6,7 +6,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyOnboardingQuestion } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyOnboardingQuestion } from '@/core/types';
 
 interface OnboardingFeatureShowcaseProps {
   colonyName: string;

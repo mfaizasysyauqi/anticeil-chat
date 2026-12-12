@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { coloniesApi } from '@/features/colonies/api/colonies-api';
-import type { Colony, ColonyApp } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyApp } from '@/core/types';
 import type { DirectoryAppItem } from '@/features/colony-settings/presentation/components/tabs/directory-apps-data';
 import type { AppDirectoryNav } from '@/features/colony-settings/presentation/components/tabs/app-directory/app-directory-sidebar';
 

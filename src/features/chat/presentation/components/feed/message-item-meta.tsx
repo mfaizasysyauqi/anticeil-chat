@@ -3,7 +3,7 @@ import { CommunityAvatar } from '@/features/chat/presentation/components/chat-av
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { RoleBadge } from '@/features/members/index';
 import { cn } from '@/shared/utils/index';
-import type { ColonyAttachment, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyAttachment, ColonyMessage } from '@/core/types';
 import { DecryptedMessageText } from '@/features/chat/utils/format-message';
 import { renderAppIcon, type AppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 

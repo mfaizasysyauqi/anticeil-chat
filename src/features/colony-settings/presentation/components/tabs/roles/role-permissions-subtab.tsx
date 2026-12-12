@@ -4,7 +4,7 @@ import {
   SettingsCard,
 } from '@/shared/ui/settings-ui';
 import { Switch } from '@/shared/ui/switch';
-import type { CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { CommunityCustomRole } from '@/core/types';
 
 export interface RolePermissionsSubtabProps {
   permissions: Record<string, boolean>;

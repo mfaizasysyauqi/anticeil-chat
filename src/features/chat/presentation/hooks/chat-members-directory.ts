@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { ColonyMember, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember, ColonyRole } from '@/core/types';
 import type { UseChatMembersProps } from '@/features/chat/presentation/hooks/chat-members-types';
 
 export function useChatMembersDirectory({

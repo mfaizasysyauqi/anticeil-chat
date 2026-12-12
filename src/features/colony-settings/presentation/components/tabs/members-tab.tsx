@@ -28,7 +28,7 @@ import type {
   Colony,
   ColonyMember,
   CommunityCustomRole,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import { MemberTableRow } from '@/features/colony-settings/presentation/components/tabs/members/member-table-row';
 import { MemberTimeoutDialog } from '@/features/colony-settings/presentation/components/tabs/members/member-timeout-dialog';
 

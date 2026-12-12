@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import { loadStoredRoles, saveStoredRoles } from '@/features/chat/data/chat-defaults';
-import type { ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyCustomRole } from '@/core/types';
 import { recordAudit } from './colonies-audit';
 
 export const coloniesRolesApi = {

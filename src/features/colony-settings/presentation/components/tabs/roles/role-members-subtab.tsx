@@ -13,7 +13,7 @@ import { DisplayNameText } from '@/features/profile/presentation/components/disp
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { CommunityCustomRole, ColonyMember, Colony } from '@/features/chat/domain/entities/chat-types';
+import type { CommunityCustomRole, ColonyMember, Colony } from '@/core/types';
 
 export interface RoleMembersSubtabProps {
   activeRole: CommunityCustomRole | null;

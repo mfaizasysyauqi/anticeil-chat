@@ -5,7 +5,7 @@ import { MessagesFeed } from '@/features/chat/index';
 import type { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { ChatInputBar } from '@/features/chat-input/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 
 export interface ChatChannelFeedProps {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { OpenUserProfilePopupDetail } from '@/features/profile/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export function useProfilePopup({
   activeChannel,

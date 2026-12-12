@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { Colony, ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMessage } from '@/core/types';
 
 export interface ColonySocketContext {
   socket: any;

@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
 import {
   acquireMicrophoneStream,

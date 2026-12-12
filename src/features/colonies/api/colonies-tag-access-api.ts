@@ -2,7 +2,7 @@ import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import type { ColonyAccessSettings } from '@/features/colonies/domain/entities/colony';
 import { loadStoredColonies, saveStoredColonies } from '@/features/chat/data/chat-defaults';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 export const coloniesTagAccessApi = {
   // ── Colony Server Tag & Badges ──────────────────────────────────────

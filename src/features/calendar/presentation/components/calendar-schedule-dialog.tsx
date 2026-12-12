@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
 
 export interface CalendarScheduleDialogProps {

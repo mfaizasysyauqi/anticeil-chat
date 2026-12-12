@@ -7,7 +7,7 @@ import type {
   ColonyMessage,
   ColonyChannelNotification,
   ColonyChannelNotificationLevel,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 interface UseChannelPinsNotificationsOptions {
   activeChannel: ColonyChannel | null;

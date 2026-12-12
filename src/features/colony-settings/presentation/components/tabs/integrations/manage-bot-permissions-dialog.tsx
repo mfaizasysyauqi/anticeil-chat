@@ -4,7 +4,7 @@ import { SettingsButton, SettingsCard, SettingsCheckbox, SettingsFormLabel, Sett
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
-import type { ColonyApp, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyApp, ColonyChannel } from '@/core/types';
 import { copyText, AVAILABLE_BOT_PERMISSIONS } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
 import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
 

@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyMessage, DiscordPollAnswer, DiscordPollData } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage, DiscordPollAnswer, DiscordPollData } from '@/core/types';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 
 export function useMessageSchedule(options: UseMessageActionsOptions) {

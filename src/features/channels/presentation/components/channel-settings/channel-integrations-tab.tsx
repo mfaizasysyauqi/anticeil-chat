@@ -1,6 +1,6 @@
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import {
   FollowedChannelsDialog,
   IntegrationsGuideDialog,

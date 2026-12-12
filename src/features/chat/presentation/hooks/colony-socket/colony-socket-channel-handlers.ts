@@ -1,4 +1,4 @@
-import { type ColonyChannel, resolveChannelType } from '@/features/chat/domain/entities/chat-types';
+import { type ColonyChannel, resolveChannelType } from '@/core/types';
 import {
   saveStoredChannels,
   saveStoredMessages,

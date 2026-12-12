@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { Colony, ColonyAuditEntry, ColonyModReport, ColonySafetySettings } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyAuditEntry, ColonyModReport, ColonySafetySettings } from '@/core/types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { SafetyModals } from '@/features/colony-settings/presentation/components/tabs/safety/safety-modals';
 import { SafetySettingsList } from '@/features/colony-settings/presentation/components/tabs/safety/safety-settings-list';

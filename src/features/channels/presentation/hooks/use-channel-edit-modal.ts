@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { toast } from 'sonner';
 

@@ -1,5 +1,5 @@
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
-import type { ColonyChannel, Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 interface DispatchMentionNotificationsParams {
   text: string;
@@ -26,7 +26,8 @@ export async function dispatchMentionNotifications({
 }: DispatchMentionNotificationsParams) {
   if (!activeChannel) return;
 // ── Process @Mentions for Notifications ──
-try {  if (text && text.includes('@')) {
+try {
+  if (text && text.includes('@')) {
     const recipientIds = new Set<string>();
 
     // 1. @everyone or @here

@@ -7,7 +7,7 @@ import {
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 interface AppDirectoryColoniesViewProps {
   activeColonyId: string;

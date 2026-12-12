@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
 import { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
-import type { ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 import { useStageChatWidth } from '@/features/chat/presentation/components/main-view/use-stage-chat-width';
 import { useActivityChatSplit } from '@/features/chat/presentation/components/main-view/use-activity-chat-split';

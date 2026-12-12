@@ -12,7 +12,7 @@ import { DisplayNameText } from '@/features/profile/presentation/components/disp
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { cn } from '@/shared/utils';
-import type { ColonyThread, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyThread, ColonyMessage } from '@/core/types';
 
 interface ThreadDrawerProps {
   isOpen: boolean;

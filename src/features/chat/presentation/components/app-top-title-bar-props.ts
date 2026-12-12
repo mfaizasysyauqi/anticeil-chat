@@ -1,4 +1,4 @@
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface AppTopTitleBarProps {
   activeColony?: Colony | null;

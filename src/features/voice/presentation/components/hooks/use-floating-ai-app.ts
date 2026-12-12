@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
 import { useTranslation } from '@/core/i18n/i18n-context';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export type FloatingAiPreset = 'warm_up' | 'interview' | 'live_dub' | 'full_assist';
 

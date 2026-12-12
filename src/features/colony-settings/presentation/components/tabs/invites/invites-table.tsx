@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { Colony, CommunityInvite } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, CommunityInvite } from '@/core/types';
 
 interface InvitesTableProps {
   activeColony: Colony;

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { MediaPickerPopover } from '@/features/chat-input/presentation/components/media-picker-popover';
 import { ChatAppsPopover } from '@/features/chat-input/presentation/components/chat-apps-popover';
-import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
 
 interface ChatInputActionsProps {

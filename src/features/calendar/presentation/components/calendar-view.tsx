@@ -4,7 +4,7 @@ import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '@/features/calendar/domain/entities/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CalendarMonthGrid } from '@/features/calendar/presentation/components/calendar-month-grid';
 import { CalendarScheduleDialog } from '@/features/calendar/presentation/components/calendar-schedule-dialog';

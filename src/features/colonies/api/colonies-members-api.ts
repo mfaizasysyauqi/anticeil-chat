@@ -1,4 +1,4 @@
-import type { ColonyMember, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember, ColonyRole } from '@/core/types';
 import { membersApi } from '@/features/members/data/datasources/members-api';
 import { inviteRequest } from './colonies-api-helpers';
 

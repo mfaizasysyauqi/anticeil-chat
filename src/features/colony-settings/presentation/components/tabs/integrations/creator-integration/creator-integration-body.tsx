@@ -11,7 +11,7 @@ import {
 import { Select, SelectItem, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
 import { sanitizeHref } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyCreatorIntegration } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyCreatorIntegration } from '@/core/types';
 import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
 
 export interface CreatorRoleOption {

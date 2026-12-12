@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { ColonyMessage, ColonyThread } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage, ColonyThread } from '@/core/types';
 import type { CreateThreadInput } from '../../domain/repositories/threads-repository';
 
 export const threadsDatasource = {

@@ -7,7 +7,7 @@ import {
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonyApp } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyApp } from '@/core/types';
 
 interface IntegrationsAppsSectionProps {
   t: (key: string, params?: Record<string, any>) => string;

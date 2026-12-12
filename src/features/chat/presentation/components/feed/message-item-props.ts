@@ -1,6 +1,6 @@
 import type React from 'react';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
-import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/core/types';
 
 export interface MessageItemProps {
   msg: ColonyMessage;

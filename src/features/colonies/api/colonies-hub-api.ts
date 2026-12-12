@@ -1,7 +1,7 @@
 import { getColonyInitials } from '../components/colony-icon';
 import { api } from '@/core/network/api';
 import { loadStoredColonies, saveStoredColonies } from '@/features/chat/data/chat-defaults';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { inviteRequest, getCurrentAuthUser } from './colonies-api-helpers';
 import { recordAudit } from './colonies-audit';
 

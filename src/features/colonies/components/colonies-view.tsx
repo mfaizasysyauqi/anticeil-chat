@@ -9,7 +9,7 @@ import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils';
 import { toast } from 'sonner';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { ChatListFilterBar } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { ColoniesExploreTab } from './colonies-explore-tab';

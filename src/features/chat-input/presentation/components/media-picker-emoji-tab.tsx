@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { STANDARD_UNICODE_EMOJIS, DiscordEmoji } from '@/features/chat/domain/entities/anticeil-media-data';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 interface MediaPickerEmojiTabProps {
   activeColony: Colony | null;

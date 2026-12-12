@@ -6,7 +6,7 @@ import { CommunityAvatar } from '@/features/chat/presentation/components/chat-av
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { resolveStartingChannelIds } from '@/features/onboarding/domain/usecases/resolve-starting-channel-ids';
 import { toggleOnboardingAnswer } from '@/features/onboarding/domain/usecases/toggle-onboarding-answer';

@@ -12,7 +12,7 @@ import type {
   ColonyStats,
   ColonyChannel,
   ColonyMember,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export function AnalyticsOverviewCards({
   activeColony,

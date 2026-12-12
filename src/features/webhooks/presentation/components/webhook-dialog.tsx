@@ -23,7 +23,7 @@ import {
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony } from '@/core/types';
 
 interface WebhookDialogProps {
   isOpen: boolean;

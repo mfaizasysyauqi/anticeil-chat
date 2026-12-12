@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/core/types';
 import { CommunityWelcomeDialog } from '@/features/onboarding/presentation/components/community-welcome-dialog';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { useTranslation } from '@/core/i18n/index';

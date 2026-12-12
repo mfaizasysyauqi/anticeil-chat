@@ -1,6 +1,6 @@
 import type React from 'react';
 import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface EndCallHandlerParams {
   setIsActivityChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;

@@ -1,4 +1,4 @@
-import type { CommunityAuditEntry } from '@/features/chat/domain/entities/chat-types';
+import type { CommunityAuditEntry } from '@/core/types';
 import type { AuditActionDescriptor } from '@/features/colony-settings/domain/entities/audit-action-descriptor';
 
 export type {

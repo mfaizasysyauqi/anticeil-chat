@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { messagesApi } from '@/features/chat/data/datasources/messages-api';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
 import { loadStoredChannels, loadStoredDmChannels, loadStoredColonies } from '@/features/chat/data/chat-defaults';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { FriendMember } from '@/features/friends/domain/entities/index';
 
 export interface ShareDestinationItem {

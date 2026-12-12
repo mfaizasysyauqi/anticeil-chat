@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage } from '@/core/types';
 
 export interface UseFeedAutoScrollOptions {
   activeChannelId?: string;

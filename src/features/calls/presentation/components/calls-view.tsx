@@ -12,7 +12,7 @@ import { TEXT_STYLES } from '@/core/theme/design-tokens';
 import type { CallLogItem, CallsTab } from '@/features/calls/domain/entities/index';
 import { filterCallLogs } from '@/features/calls/domain/usecases/filter-call-logs';
 import type { FriendMember } from '@/features/friends/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CallsSpeedDial } from '@/features/calls/presentation/components/calls-speed-dial';
 import { CallsLogItem } from '@/features/calls/presentation/components/calls-log-item';

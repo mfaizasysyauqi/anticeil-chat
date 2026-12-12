@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
-import { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel } from '@/core/types';
 
 export interface ScreenShareViewProps {
   channel: ColonyChannel;

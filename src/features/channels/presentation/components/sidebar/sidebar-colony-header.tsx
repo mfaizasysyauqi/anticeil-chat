@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
 import { SidebarColonyHeaderMenu } from '@/features/channels/presentation/components/sidebar/sidebar-colony-header-menu';
 import { SidebarColonyPrivacyDialog } from '@/features/channels/presentation/components/sidebar/sidebar-colony-privacy-dialog';

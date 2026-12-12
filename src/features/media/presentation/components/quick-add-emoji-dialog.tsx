@@ -8,7 +8,7 @@ import {
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 export interface QuickAddEmojiDialogProps {
   open: boolean;

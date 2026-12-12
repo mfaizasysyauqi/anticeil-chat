@@ -1,5 +1,5 @@
 import { Socket } from 'socket.io-client';
-import { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel, Colony } from '@/core/types';
 import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
 import { YouTubeWatchTogether } from '@/features/voice/presentation/components/activities/youtube-watch-together';
 import { WhiteboardCanvas } from '@/features/voice/presentation/components/activities/whiteboard-canvas';

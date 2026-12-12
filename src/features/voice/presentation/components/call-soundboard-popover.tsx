@@ -6,7 +6,7 @@ import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonySound } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonySound } from '@/core/types';
 
 const SOUNDBOARD_EFFECTS = [
   { id: 'airhorn', name: 'Airhorn', emoji: '📢', desc: 'Hype horn' },

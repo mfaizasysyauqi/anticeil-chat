@@ -8,7 +8,7 @@ import type {
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { UserBadgeStrip, openBadgesModal } from '@/features/badges/index';
-import type { Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyMember } from '@/core/types';
 import { useUserProfileDialog } from '@/features/profile/presentation/components/use-user-profile-dialog';
 import { UserProfileTopRightActions, UserProfileDialogFooter } from '@/features/profile/presentation/components/user-profile-dialog-actions';
 import {

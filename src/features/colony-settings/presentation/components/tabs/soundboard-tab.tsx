@@ -5,7 +5,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { Colony, ColonySound } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonySound } from '@/core/types';
 import { playSynthesizedSound } from '@/features/colony-settings/presentation/components/tabs/soundboard/play-synthesized-sound';
 import { SoundboardGrid } from '@/features/colony-settings/presentation/components/tabs/soundboard/soundboard-grid';
 

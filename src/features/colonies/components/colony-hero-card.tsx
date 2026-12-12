@@ -2,7 +2,7 @@ import { Users, TrendingUp, ShieldCheck, ChevronRight, Loader2, ArrowRight } fro
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { ColonyIcon } from './colony-icon';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 

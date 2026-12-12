@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { Users, Plus, Activity } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import { Colony, ColonyMember, CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
+import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { RoleBadge } from '@/features/members/presentation/components/role-badge';

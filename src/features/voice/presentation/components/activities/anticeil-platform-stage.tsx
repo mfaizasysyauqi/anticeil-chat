@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Socket } from 'socket.io-client';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { getPlatformSsoUrl } from '@/features/voice/utils/platform-sso';
 import { useTranslation } from '@/core/i18n/index';
 import { ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';

@@ -1,4 +1,4 @@
-import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { SendGiftDialog } from '@/features/gifts/index';
 import { QuickAddEmojiDialog, QuickAddStickerDialog, type useMediaModals } from '@/features/media/index';
 import {

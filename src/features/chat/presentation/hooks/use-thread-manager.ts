@@ -5,7 +5,7 @@ import type {
   ColonyChannel,
   ColonyThread,
   ColonyMessage,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export interface UseThreadManagerOptions {
   activeChannel: ColonyChannel | null;

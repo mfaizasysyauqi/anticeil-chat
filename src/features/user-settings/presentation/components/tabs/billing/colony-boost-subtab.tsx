@@ -11,7 +11,7 @@ import {
 } from '@/features/billing/data/datasources/subscriptions-api';
 import { getEffectivePlanId } from '@/features/billing/lib/plan-entitlements';
 import { emitBadgesUpdated } from '@/features/badges/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { BOOST_PACKS, type BoostPack } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-packs';
 import { ColonyBoostPerkLevels } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-perk-levels';
 import { ColonyBoostColonyList } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-colony-list';

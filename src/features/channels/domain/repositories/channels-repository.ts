@@ -3,7 +3,7 @@ import type {
   ColonyChannel,
   ColonyChannelNotification,
   ColonyChannelType,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import type { ColonyCategory } from '../entities/channel-category';
 
 export interface CreateChannelInput {

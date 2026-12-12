@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { Check, Pencil, Trash2, X } from 'lucide-react';
 import { SettingsInput } from '@/shared/ui/settings-ui';
-import type { ColonySticker } from '@/features/chat/domain/entities/chat-types';
+import type { ColonySticker } from '@/core/types';
 
 interface StickerSlotGridProps {
   stickers: ColonySticker[];

@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { ColonyWebhook } from '@/features/webhooks/index';
 import { DiscordClydeIcon } from '@/features/channels/presentation/components/channel-settings/integrations/discord-clyde-icon';
 

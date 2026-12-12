@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { checkTextRateLimit, recordTextMessage } from '@/features/chat-input/index';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyMessage, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage, ColonyRole } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
 import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
 import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';

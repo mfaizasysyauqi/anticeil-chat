@@ -1,7 +1,7 @@
 import React from 'react';
 import { GroupDmMembersSidebar } from '@/features/channels/index';
 import { ColonyMembersSidebar } from '@/features/members/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface MembersSidebarContentWrapperProps {
   isDmMode: boolean;

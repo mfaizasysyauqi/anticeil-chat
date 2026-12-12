@@ -14,7 +14,7 @@ import {
   DEFAULT_PERMISSIONS_SETTINGS,
 } from '@/features/user-settings/data/datasources/user-settings-api';
 import { toast } from 'sonner';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 interface SidebarColonyPrivacyDialogProps {
   open: boolean;

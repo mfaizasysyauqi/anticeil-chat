@@ -1,7 +1,7 @@
 import { Sparkles, Terminal } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel, Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface ColonyAppStageProps {

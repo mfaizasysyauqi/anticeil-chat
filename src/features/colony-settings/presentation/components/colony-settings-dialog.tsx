@@ -18,7 +18,7 @@ import type {
   ColonyStats,
   CommunityCustomEmoji,
   ColonyChannel,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import { ColonySettingsTabContent } from '@/features/colony-settings/presentation/components/colony-settings-tab-content';
 import { ColonySettingsBanDialog } from '@/features/colony-settings/presentation/components/colony-settings-ban-dialog';
 

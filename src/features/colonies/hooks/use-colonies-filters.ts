@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { ColonyInvitation } from '@/features/colonies/domain/entities/colony';
 import { useChatPrefs } from '@/features/chat/data/datasources/chat-prefs-api';
 import type { ChatListFilter } from '@/shared/ui/chat-list-filter-bar';

@@ -6,7 +6,7 @@ import { useTheme } from '@/core/theme/index';
 import { useSocket } from '@/core/providers/socket-provider';
 import { useVoiceCallState } from '@/features/voice/index';
 import { DEFAULT_COLONIES } from '@/features/chat/data/chat-defaults';
-import type { ColonyAttachment, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyAttachment, ColonyMessage } from '@/core/types';
 import { useColonyData } from '@/features/chat/presentation/hooks/use-colony-data';
 import { useColonyPageContext } from '@/features/chat/presentation/hooks/use-colony-page-context';
 

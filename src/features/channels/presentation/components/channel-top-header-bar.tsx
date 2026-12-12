@@ -12,7 +12,7 @@ import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads/index
 import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/features/channels/presentation/components/channel-notification-dropdown';
 import { PinnedMessagesPopover } from '@/features/channels/presentation/components/pinned-messages-popover';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
-import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { ChannelHeaderTitle } from '@/features/channels/presentation/components/channel-header-title';
 import { ChannelMemberListToggle } from '@/features/channels/presentation/components/channel-member-list-toggle';
 import { ChannelTranslateMenu, type ChannelTranslationState } from '@/features/channels/presentation/components/channel-translate-menu';

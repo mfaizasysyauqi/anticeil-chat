@@ -4,7 +4,7 @@ import type {
   Colony,
   ColonyMember,
   ColonyMessage,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export interface UseMessageActionsOptions {
   currentUser: any;

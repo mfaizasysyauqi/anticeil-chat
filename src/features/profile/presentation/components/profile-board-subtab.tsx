@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type {
   UserProfileWidgets,
   SocialLinkItem,

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import type { MutableRefObject } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { Room } from 'livekit-client';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface UseAfkVoiceMigrationOptions {

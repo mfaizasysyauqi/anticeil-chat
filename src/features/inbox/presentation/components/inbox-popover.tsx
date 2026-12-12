@@ -13,7 +13,7 @@ import { countUnreadNotifications } from '@/features/inbox/domain/usecases/count
 import { countUnreadMentions } from '@/features/inbox/domain/usecases/count-unread-mentions';
 import { filterCallLogs } from '@/features/inbox/domain/usecases/filter-call-logs';
 import { isTaskCompleted } from '@/features/inbox/domain/usecases/is-task-completed';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { FriendMember } from '@/features/friends/index';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';

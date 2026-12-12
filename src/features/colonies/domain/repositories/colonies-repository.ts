@@ -8,7 +8,7 @@ import type {
   ColonyRole,
   ColonyStats,
   ColonyTimeout,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import type {
   Colony,
   ColonyAccessSettings,

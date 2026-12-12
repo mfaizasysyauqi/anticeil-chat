@@ -6,7 +6,7 @@ import {
   SettingsListCard,
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
-import type { ColonyAuditEntry } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyAuditEntry } from '@/core/types';
 
 interface SafetyIncidentsCardProps {
   incidents: ColonyAuditEntry[];

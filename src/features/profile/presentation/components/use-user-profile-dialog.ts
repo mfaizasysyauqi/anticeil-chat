@@ -6,7 +6,7 @@ import { formatUsername } from '@/shared/utils/index';
 import { resolveProfileThemeSurface } from '@/features/profile/data/profile-constants';
 import { profileApi, type UserProfileData } from '@/features/profile/data/datasources/profile-api';
 import { useUserBadges } from '@/features/badges/index';
-import type { Colony, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyMember } from '@/core/types';
 import type { UserPresenceStatus, UserProfileDialogMode } from '@/features/profile/data/profile-constants';
 import { deriveUserProfileDialogView } from '@/features/profile/presentation/components/user-profile-dialog-derived';
 import { useUserProfileFriendship } from '@/features/profile/presentation/components/use-user-profile-friendship';

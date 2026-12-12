@@ -1,6 +1,6 @@
 import { TrendingUp, Plus, Compass } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 export interface MediaPickerServerRailProps {
   activeColony: Colony | null;

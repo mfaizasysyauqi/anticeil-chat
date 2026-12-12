@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
-import type { Colony, CommunityCustomEmoji } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, CommunityCustomEmoji } from '@/core/types';
 import { colonyApi } from '@/features/colonies/api/colonies-api';
 
 interface UseEmojisTabParams {

@@ -1,7 +1,7 @@
 import { Search, Shield } from 'lucide-react';
 import { Input } from '@/shared/ui/input';
 import { Checkbox } from '@/shared/ui/checkbox';
-import type { CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { CommunityCustomRole } from '@/core/types';
 
 interface CreateChannelStageModeratorsProps {
   roles: CommunityCustomRole[];

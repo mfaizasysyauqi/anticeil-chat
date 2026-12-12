@@ -3,7 +3,7 @@ import { Check, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage } from '@/core/types';
 import { resolveMediaFilterDecision } from '@/features/user-settings/lib/permissions-evaluator';
 import type { PermissionsSettings, PrivacySettings } from '@/features/user-settings/data/datasources/user-settings-api';
 import { ChatAttachmentMedia } from '@/features/chat/presentation/components/feed/chat-attachment-media';

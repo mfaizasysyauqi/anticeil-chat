@@ -11,7 +11,7 @@ import {
   SettingsTableEmpty,
 } from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import type { ColonyInvite } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyInvite } from '@/core/types';
 
 interface InvitesTableProps {
   invites: ColonyInvite[];

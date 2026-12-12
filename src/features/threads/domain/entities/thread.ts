@@ -1,1 +1,1 @@
-export type { ColonyThread, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+export type { ColonyThread, ColonyMessage } from '@/core/types';

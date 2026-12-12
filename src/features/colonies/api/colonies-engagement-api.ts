@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 import { loadStoredChannels, loadStoredColonies, saveStoredColonies, loadStoredMessages } from '@/features/chat/data/chat-defaults';
-import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/core/types';
 import { membersApi } from '@/features/members/data/datasources/members-api';
 import { recordAudit } from './colonies-audit';
 import { extractInviteCode } from '../domain/usecases/extract-invite-code';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserBottomDock } from '@/features/profile/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface UserBottomDockWrapperProps {
   currentUser: any;

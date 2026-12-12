@@ -1,7 +1,7 @@
 import { Socket } from 'socket.io-client';
 import { Chessboard } from 'react-chessboard';
 import { ChessSidebarPanel } from '@/features/voice/presentation/components/activities/chess-sidebar-panel';
-import { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel } from '@/core/types';
 import { useChessSocketSync } from '@/features/voice/presentation/components/activities/chess/use-chess-socket-sync';
 import { useChessBot } from '@/features/voice/presentation/components/activities/chess/use-chess-bot';
 import { useCapturedPieces } from '@/features/voice/presentation/components/activities/chess/use-captured-pieces';

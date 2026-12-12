@@ -76,7 +76,7 @@ function CountBadge({
   return (
     <span
       className={cn(
-        'rounded-full bg-destructive text-destructive-foreground font-black flex items-center justify-center shrink-0 leading-none pointer-events-none select-none shadow-xs',
+        'rounded-full bg-destructive text-white font-black flex items-center justify-center shrink-0 leading-none pointer-events-none select-none shadow-xs',
         size === 'sm' ? LAYOUT_SIZES.BADGE_COUNT_SM : LAYOUT_SIZES.BADGE_COUNT_MD,
         placement === 'corner' &&
           'absolute -bottom-1 -right-1 border-2 border-sidebar z-20 shadow-md tracking-tight',

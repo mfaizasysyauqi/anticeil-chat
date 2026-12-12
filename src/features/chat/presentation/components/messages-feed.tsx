@@ -5,7 +5,7 @@ import { Separator } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony, ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMessage } from '@/core/types';
 import { MessageItem } from '@/features/chat/presentation/components/feed/message-item';
 import { ChannelHero } from '@/features/chat/presentation/components/feed/channel-hero';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';

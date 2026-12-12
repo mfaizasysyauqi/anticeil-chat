@@ -1,7 +1,7 @@
 import { LineChart } from 'lucide-react';
 import { SettingsCard } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonyInsights } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyInsights } from '@/core/types';
 
 interface InsightsActivityChartProps {
   t: (key: string, params?: Record<string, any>) => string;

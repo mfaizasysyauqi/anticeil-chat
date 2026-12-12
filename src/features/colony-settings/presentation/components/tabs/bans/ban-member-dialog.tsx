@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/shared/ui/dialog';
-import type { ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember } from '@/core/types';
 
 interface BanMemberDialogProps {
   isBanDialogOpen: boolean;

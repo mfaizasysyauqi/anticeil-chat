@@ -11,7 +11,7 @@ import { useChatNavigation } from '@/features/chat/presentation/hooks/use-chat-n
 import { useChatViewModes } from '@/features/chat/presentation/hooks/use-chat-view-modes';
 import { useUnreadCountsSync } from '@/features/chat/presentation/hooks/use-unread-counts-sync';
 import { useUrlSync } from '@/features/chat/presentation/hooks/use-url-sync';
-import type { Colony, ColonyChannel, ColonyMember, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMember, ColonyMessage } from '@/core/types';
 
 interface UseColonyPageContextParams {
   colonies: Colony[];

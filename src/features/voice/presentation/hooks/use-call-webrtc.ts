@@ -9,7 +9,7 @@ import {
 } from '@/features/voice/utils/voice-media-pipeline';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
 import type { CallParticipant } from '@/features/voice/domain/entities/index';
-import type { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony } from '@/core/types';
 import { useCallActivity } from '@/features/voice/presentation/hooks/use-call-activity';
 import { useCallActivitySync } from '@/features/voice/presentation/hooks/use-call-activity-sync';
 import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/use-call-connection-lifecycle';

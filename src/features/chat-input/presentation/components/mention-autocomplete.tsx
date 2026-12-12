@@ -3,7 +3,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import type { ColonyMember, ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember, ColonyCustomRole } from '@/core/types';
 
 export type MentionOptionType = 'member' | 'special' | 'role';
 

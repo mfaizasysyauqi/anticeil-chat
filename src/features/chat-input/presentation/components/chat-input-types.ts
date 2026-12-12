@@ -1,4 +1,4 @@
-import type { ColonyChannel, Colony, ColonyMember, ColonyCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember, ColonyCustomRole } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
 
 export interface ChatInputBarProps {

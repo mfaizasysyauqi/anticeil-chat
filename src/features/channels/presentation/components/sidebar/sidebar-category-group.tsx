@@ -23,7 +23,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export interface SidebarCategoryGroupProps {
   category: ColonyCategory;

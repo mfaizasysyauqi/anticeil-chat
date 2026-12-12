@@ -1,5 +1,5 @@
 import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 export interface CallControlsBarProps {
   isTextChannel?: boolean;

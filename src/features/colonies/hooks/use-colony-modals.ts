@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings';
 import { useColonyCreateJoin } from './use-colony-create-join';
 import { useColonyEditModals } from './use-colony-edit-modals';

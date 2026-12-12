@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { KanbanCard } from '@/features/kanban/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export function useKanbanCardsUpdate(activeChannel: ColonyChannel | null) {
   return useCallback(

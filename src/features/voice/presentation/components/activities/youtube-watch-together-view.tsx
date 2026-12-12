@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel } from '@/core/types';
 import type { YouTubeVideoItem } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import { YouTubeSearchBar } from '@/features/voice/presentation/components/activities/youtube-search-bar';
 import { YouTubePlayerStage } from '@/features/voice/presentation/components/activities/youtube-player-stage';

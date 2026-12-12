@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import { saveStoredAuditLog } from '@/features/chat/data/chat-defaults';
-import type { ColonyAuditEntry } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyAuditEntry } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 
 export const coloniesAuditApi = {

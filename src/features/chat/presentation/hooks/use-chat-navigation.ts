@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useRef } from 'react';
-import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { translate as t } from '@/core/i18n/index';
 
 export interface UseChatNavigationProps {

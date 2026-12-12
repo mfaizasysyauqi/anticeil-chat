@@ -10,7 +10,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { AssignmentTab } from '@/features/assignments/domain/entities/assignment';
 
 export interface AssignmentsToolbarProps {

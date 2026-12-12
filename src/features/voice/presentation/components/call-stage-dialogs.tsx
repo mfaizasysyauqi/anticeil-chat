@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { RemoteAudioView } from '@/features/voice/presentation/components/video-views';
 import { ActivityLauncherDialog } from '@/features/voice/presentation/components/activity-launcher-dialog';
 import { VoiceInviteDialog } from '@/features/voice/presentation/components/voice-invite-dialog';

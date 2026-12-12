@@ -1,4 +1,4 @@
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/features/voice/domain/entities/index';
 import type { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
 import { PiPCallStage } from '@/features/voice/presentation/components/pip-call-stage';

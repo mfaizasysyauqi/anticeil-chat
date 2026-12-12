@@ -2,7 +2,7 @@ import { Volume2, Lock, Radio } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
 import { COLONY_LIMITS } from '@/core/types/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { SidebarChannelItemActions } from '@/features/channels/presentation/components/sidebar/sidebar-channel-item-actions';
 
 interface SidebarChannelVoiceItemProps {

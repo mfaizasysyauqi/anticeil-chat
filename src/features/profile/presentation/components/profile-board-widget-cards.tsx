@@ -6,7 +6,7 @@ import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { sanitizeHref } from '@/shared/utils/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
 
 type WidgetCreatorKind = 'note' | 'interests' | 'links' | 'colony' | null;

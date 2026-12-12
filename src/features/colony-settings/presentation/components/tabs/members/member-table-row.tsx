@@ -19,7 +19,7 @@ import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import type { ColonyMember, CommunityCustomRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMember, CommunityCustomRole } from '@/core/types';
 
 function formatMemberDateLabel(iso?: string | null, fallback = '-'): string {
   if (!iso) return fallback;

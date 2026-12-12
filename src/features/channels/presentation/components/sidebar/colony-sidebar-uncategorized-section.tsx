@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannel, ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 
 interface ColonySidebarUncategorizedSectionProps {
   uncategorizedChannels: ColonyChannel[];

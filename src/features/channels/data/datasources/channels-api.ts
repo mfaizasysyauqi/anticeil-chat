@@ -7,7 +7,7 @@ import {
   ColonyChannelNotification,
   ChannelPermissionOverwrite,
   resolveChannelType,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export const channelsApi = {
   async getChannels(colonyId?: string): Promise<ColonyChannel[]> {

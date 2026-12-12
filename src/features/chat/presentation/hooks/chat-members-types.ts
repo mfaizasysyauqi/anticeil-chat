@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { ColonyChannel, ColonyMember, Colony } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMember, Colony } from '@/core/types';
 
 export interface UseChatMembersProps {
   members: ColonyMember[];

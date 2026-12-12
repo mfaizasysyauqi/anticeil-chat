@@ -1,5 +1,5 @@
 import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 export function filterColonyEvents(
   events: CalendarEvent[],

@@ -2,7 +2,7 @@ import { ExternalLink, Gamepad2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { LiveActivityPresence, RegisteredGame } from '@/features/user-settings/data/datasources/games-apps-api';
 import type { VoiceAppDefinition } from '@/features/voice/data/voice-activities';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';

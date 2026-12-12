@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { RailFriendItem } from '../utils/derive-rail-friends';
 import { useRailFoldersState, type RailFolder } from './use-rail-folders-state';
 import { useRailFolderRename } from './use-rail-folder-rename';

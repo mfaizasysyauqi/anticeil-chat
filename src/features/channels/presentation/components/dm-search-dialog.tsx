@@ -5,7 +5,7 @@ import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
-import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface DmSearchDialogProps {
   open: boolean;

@@ -4,7 +4,7 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { SmallDialog } from '@/shared/ui/small-dialog';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export interface StageDialogsProps {
   channel: ColonyChannel;

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
-import { resolveChannelType } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
+import { resolveChannelType } from '@/core/types';
 import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 

@@ -1,4 +1,4 @@
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ActivityAppBar } from '@/features/apps/presentation/components/activity-app-bar';
 import { VoiceStageHeader } from '@/features/voice/presentation/components/voice-stage-header';

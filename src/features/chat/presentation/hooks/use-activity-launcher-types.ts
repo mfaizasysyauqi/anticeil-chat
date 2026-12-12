@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io-client';
-import type { ColonyChannel, Colony, ColonyMember, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember, ColonyMessage } from '@/core/types';
 
 export interface UseActivityLauncherOptions {
   channels: ColonyChannel[];

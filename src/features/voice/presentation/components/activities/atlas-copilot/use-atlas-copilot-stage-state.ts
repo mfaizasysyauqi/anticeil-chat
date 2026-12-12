@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import type { CopilotMode, CopilotEntitlementStateDto, CopilotTargetApp, ParsedCvSummary } from '@/features/copilot/data/datasources/copilot-api';
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
 import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export interface UseAtlasCopilotStageStateParams {
   initialPreset: CopilotMode;

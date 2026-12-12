@@ -5,7 +5,7 @@ import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import { useTheme } from '@/core/theme/index';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
 import { profileApi } from '@/features/profile/data/datasources/profile-api';
 import { ConnectGithubDialog } from '@/features/profile/presentation/components/connect-github-dialog';

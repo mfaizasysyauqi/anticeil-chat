@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
 import type { ColonySafetySettings } from '@/features/colonies/domain/entities/colony';
 import { loadStoredColonies, saveStoredColonies } from '@/features/chat/data/chat-defaults';
-import type { ColonyAuditEntry } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyAuditEntry } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 
 export const coloniesSafetyApi = {
@@ -49,9 +49,9 @@ export const coloniesSafetyApi = {
     });
   },
 
-  async getColonyReports(colonyId: string): Promise<import('@/features/chat/domain/entities/chat-types').ColonyModReport[]> {
+  async getColonyReports(colonyId: string): Promise<import('@/core/types').ColonyModReport[]> {
     try {
-      const res = await inviteRequest<import('@/features/chat/domain/entities/chat-types').ColonyModReport[]>(
+      const res = await inviteRequest<import('@/core/types').ColonyModReport[]>(
         `/v1/colony/colonies/${encodeURIComponent(colonyId)}/reports`,
       );
       return Array.isArray(res) ? res : [];
@@ -64,7 +64,7 @@ export const coloniesSafetyApi = {
     colonyId: string,
     reportId: string,
     payload: { status: 'resolved' | 'dismissed'; deleteMessage?: boolean },
-  ): Promise<{ success: boolean; report: import('@/features/chat/domain/entities/chat-types').ColonyModReport }> {
+  ): Promise<{ success: boolean; report: import('@/core/types').ColonyModReport }> {
     return inviteRequest(
       `/v1/colony/colonies/${encodeURIComponent(colonyId)}/reports/${encodeURIComponent(reportId)}`,
       {
@@ -84,7 +84,7 @@ export const coloniesSafetyApi = {
       senderId?: string;
       senderName?: string;
     },
-  ): Promise<{ success: boolean; report?: import('@/features/chat/domain/entities/chat-types').ColonyModReport }> {
+  ): Promise<{ success: boolean; report?: import('@/core/types').ColonyModReport }> {
     return inviteRequest(`/v1/colony/messages/${encodeURIComponent(messageId)}/report`, {
       method: 'POST',
       body: JSON.stringify(payload),

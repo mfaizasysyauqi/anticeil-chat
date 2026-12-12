@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { api } from '@/core/network/api';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyChannel, ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import {
   clearChannelUnreadCounts,
   incrementUnreadCounts,

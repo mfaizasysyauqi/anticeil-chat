@@ -1,6 +1,6 @@
 import React from 'react';
 import { Hash, Users, Store, Compass, Calendar, Backpack, PhoneCall, Bell, Mail, Rocket, Volume2, Columns3 } from 'lucide-react';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 export function resolveTopBarTitle({
   activeColony,

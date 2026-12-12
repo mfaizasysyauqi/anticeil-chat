@@ -1,7 +1,7 @@
 import type React from 'react';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { Colony, ColonyChannel, ColonyMember, ColonyMessage, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import type { resolveActivityApp } from '@/features/chat/presentation/hooks/activity-launcher-app';
 
 type ActivityApp = ReturnType<typeof resolveActivityApp>['app'];

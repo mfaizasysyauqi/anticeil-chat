@@ -18,7 +18,7 @@ import {
 import { Input } from '@/shared/ui/input';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
-import type { ColonyChannelType } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannelType } from '@/core/types';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 
 interface CreateChannelDetailsProps {

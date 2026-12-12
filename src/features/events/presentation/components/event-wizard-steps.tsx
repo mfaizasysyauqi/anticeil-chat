@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 export interface EventWizardStepLocationProps {
   locationType: 'voice' | 'external';

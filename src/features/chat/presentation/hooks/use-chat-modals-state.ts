@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useColonyModals } from '@/features/colonies/index';
 import { useChannelModals } from '@/features/channels/index';
 import { useMediaModals } from '@/features/media/index';
-import type { Colony, ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface UseChatModalsStateProps {
   colonies: Colony[];

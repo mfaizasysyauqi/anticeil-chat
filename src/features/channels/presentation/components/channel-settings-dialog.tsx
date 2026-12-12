@@ -8,7 +8,7 @@ import {
   type ColonyChannel,
   type CommunityCustomRole,
   type ColonyMember,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { ChannelOverviewTab } from '@/features/channels/presentation/components/channel-settings/channel-overview-tab';
 import { ChannelPermissionsTab } from '@/features/channels/presentation/components/channel-settings/channel-permissions-tab';

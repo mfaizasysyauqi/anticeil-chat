@@ -4,7 +4,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
-import type { ColonyChannel, ColonyMember } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';
 import { HomeSidebarHeader } from '@/features/channels/presentation/components/home/home-sidebar-header';
 import { HomeSidebarNav } from '@/features/channels/presentation/components/home/home-sidebar-nav';

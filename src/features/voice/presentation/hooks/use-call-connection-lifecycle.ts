@@ -3,7 +3,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { Room } from 'livekit-client';
 import { toast } from 'sonner';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { connectLivekitRoom } from '@/features/voice/services/livekit-room';
 import { useEntranceAnnounce } from '@/features/voice/presentation/hooks/use-entrance-announce';

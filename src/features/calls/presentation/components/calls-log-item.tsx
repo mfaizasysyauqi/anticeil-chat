@@ -8,7 +8,7 @@ import { DisplayNameText } from '@/features/profile/presentation/components/disp
 import { getColonyInitials } from '@/features/colonies/components/colony-icon';
 import type { CallLogItem } from '@/features/calls/domain/entities/index';
 import type { FriendMember } from '@/features/friends/index';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface CallsLogItemProps {

@@ -1,4 +1,4 @@
-import type { ChannelPermissionOverwrite } from '@/features/chat/domain/entities/chat-types';
+import type { ChannelPermissionOverwrite } from '@/core/types';
 
 interface ResolveChannelOverwritesParams {
   isAnnouncement: boolean;

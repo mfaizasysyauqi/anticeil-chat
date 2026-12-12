@@ -10,7 +10,7 @@ import {
   DiscordSticker,
   DiscordGifItem,
 } from '@/features/chat/domain/entities/anticeil-media-data';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { MediaPickerEmojiTab } from '@/features/chat-input/presentation/components/media-picker-emoji-tab';
 import { MediaPickerGifTab } from '@/features/chat-input/presentation/components/media-picker-gif-tab';

@@ -6,7 +6,7 @@ import type {
   ColonyMessage,
   ColonyThread,
   ColonyChannelNotification,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export interface UseChatInitLoaderProps {
   currentUser: any;

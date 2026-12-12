@@ -1,6 +1,6 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 interface UseDisconnectCallParams {
   activeCallChannelId: string | null;

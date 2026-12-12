@@ -1,5 +1,5 @@
 import { SettingsCard, SettingsButton } from '@/shared/ui/settings-ui';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 
 interface IntegrationsCreatorCardsProps {
   t: (key: string, params?: Record<string, any>) => string;

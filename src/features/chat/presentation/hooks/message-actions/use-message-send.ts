@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/features/chat-input/index';
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyMessage } from '@/core/types';
 import { dispatchMentionNotifications } from '@/features/chat/presentation/hooks/message-actions/dispatch-mention-notifications';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
 import { buildMessageSendPayload } from '@/features/chat/presentation/hooks/message-actions/message-send-payload';

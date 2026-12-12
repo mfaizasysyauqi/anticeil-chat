@@ -1,4 +1,4 @@
-import type { Colony, ColonyAttachment, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyAttachment, ColonyChannel } from '@/core/types';
 import { processFilesBatch } from '@/features/chat-input/index';
 
 export interface UseFileAttachmentsOptions {

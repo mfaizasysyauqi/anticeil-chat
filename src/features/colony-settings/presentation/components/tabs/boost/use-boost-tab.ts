@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti';
 import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
 
 interface UseBoostTabParams {

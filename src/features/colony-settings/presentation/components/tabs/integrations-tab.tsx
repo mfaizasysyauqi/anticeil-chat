@@ -4,7 +4,7 @@ import {
   SettingsButton,
   SettingsCard,
 } from '@/shared/ui/settings-ui';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import {
   CreateWebhookDialog,
   FollowedChannelsDialog,

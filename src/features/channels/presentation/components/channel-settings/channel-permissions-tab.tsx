@@ -22,7 +22,7 @@ import type {
   ColonyChannel,
   CommunityCustomRole,
   ColonyMember,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import { useChannelPermissions } from '@/features/channels/presentation/components/channel-settings/permissions/use-channel-permissions';
 import { PermissionRow } from '@/features/channels/presentation/components/channel-settings/permissions/permission-row';
 import { AddPermissionTargetDialog } from '@/features/channels/presentation/components/channel-settings/permissions/add-permission-target-dialog';

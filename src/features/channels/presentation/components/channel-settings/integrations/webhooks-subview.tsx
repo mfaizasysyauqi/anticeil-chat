@@ -2,7 +2,7 @@ import {
   SettingsButton,
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { ColonyWebhook } from '@/features/webhooks/index';
 import { WebhookSettingsCard } from '@/features/channels/presentation/components/channel-settings/integrations/webhook-settings-card';
 

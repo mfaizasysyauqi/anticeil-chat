@@ -7,7 +7,7 @@ import {
   ColonyMember,
   ColonyMessage,
   CommunityAttachment,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 
 export interface ChatChannelViewProps {
   activeChannel: ColonyChannel | null;

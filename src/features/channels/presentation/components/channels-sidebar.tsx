@@ -7,7 +7,7 @@ import type {
   ColonyChannel,
   ColonyMember,
   ColonyChannelType,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 

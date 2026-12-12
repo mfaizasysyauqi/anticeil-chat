@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 
 export async function runSlashCommand({
   trimmedContent,

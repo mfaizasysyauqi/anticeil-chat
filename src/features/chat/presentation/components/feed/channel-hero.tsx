@@ -5,7 +5,7 @@ import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 
 interface DmFriendSummary {
   id?: string;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Socket } from 'socket.io-client';
-import type { Colony, ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { DISCORD_APPS } from '@/features/voice/data/voice-activities';
 import { resolveCssVarHex } from '@/shared/utils/color';

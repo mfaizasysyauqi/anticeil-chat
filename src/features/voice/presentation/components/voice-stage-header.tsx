@@ -6,7 +6,7 @@ import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/i18n-context';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/features/voice/domain/entities/index';
 
 export interface VoiceStageHeaderProps {

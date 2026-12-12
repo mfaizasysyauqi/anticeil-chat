@@ -9,7 +9,7 @@ import {
 import { Socket } from 'socket.io-client';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 import type { YouTubeVideoItem } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import { useTranslation } from '@/core/i18n/index';
 import { YouTubePlayerSettingsDialog } from '@/features/voice/presentation/components/activities/youtube-player-settings-dialog';

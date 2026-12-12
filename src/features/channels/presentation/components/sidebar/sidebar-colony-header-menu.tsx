@@ -23,7 +23,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { buildInviteUrl } from '@/features/colonies/api/colonies-api';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { Colony } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
 
 interface SidebarColonyHeaderMenuProps {

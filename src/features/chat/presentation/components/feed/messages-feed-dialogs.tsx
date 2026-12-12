@@ -14,7 +14,7 @@ import {
 import { cn } from '@/shared/utils/index';
 import { api } from '@/core/network/api';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
-import type { ColonyChannel } from '@/features/chat/domain/entities/chat-types';
+import type { ColonyChannel } from '@/core/types';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

@@ -3,7 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/features/chat/presentation/components/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { ColonyMessage } from '@/features/chat/domain/entities/chat-types';
+import { ColonyMessage } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import dayjs from 'dayjs';

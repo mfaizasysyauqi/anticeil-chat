@@ -4,7 +4,7 @@ import {
   type ColonyChannel,
   type ColonyChannelType,
   resolveChannelType,
-} from '@/features/chat/domain/entities/chat-types';
+} from '@/core/types';
 import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 
 interface UseChannelSettingsFormOptions {

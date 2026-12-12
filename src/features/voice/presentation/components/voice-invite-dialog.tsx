@@ -4,7 +4,7 @@ import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
-import { ColonyChannel, Colony } from '@/features/chat/domain/entities/chat-types';
+import { ColonyChannel, Colony } from '@/core/types';
 import { DiscordAppDefinition } from '@/features/voice/data/voice-activities';
 import { channelWatchStateCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
 import { toast } from 'sonner';
