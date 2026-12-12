@@ -9,12 +9,14 @@ defmodule AnticeilWeb.Router do
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  alias Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   alias Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  require Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   require Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   require Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
@@ -83,36 +85,28 @@ defmodule AnticeilWeb.Router do
   scope "/v1/community", AnticeilWeb do
     pipe_through(:api)
 
-    get("/media/retention-status", MediaController, :retention_status)
-    post("/upload", MediaController, :upload)
-    get("/media/:s3Key", MediaController, :media)
+    MediaRoutes.routes()
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/api/v1/community", AnticeilWeb do
     pipe_through(:api)
 
-    get("/media/retention-status", MediaController, :retention_status)
-    post("/upload", MediaController, :upload)
-    get("/media/:s3Key", MediaController, :media)
+    MediaRoutes.routes()
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
-    get("/media/retention-status", MediaController, :retention_status)
-    post("/upload", MediaController, :upload)
-    get("/media/:s3Key", MediaController, :media)
+    MediaRoutes.routes()
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
   scope "/api/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
-    get("/media/retention-status", MediaController, :retention_status)
-    post("/upload", MediaController, :upload)
-    get("/media/:s3Key", MediaController, :media)
+    MediaRoutes.routes()
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
