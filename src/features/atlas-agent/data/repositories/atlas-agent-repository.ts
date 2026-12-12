@@ -1,4 +1,4 @@
-import { atlasAgentApi } from '../datasources/atlas-agent-api';
+import { atlasAgentApi } from '@/shared/api/atlas-agent/datasources/atlas-agent-api';
 import type { AtlasAgentRepository } from '../../domain/repositories/atlas-agent-repository';
 
 export const atlasAgentRepository: AtlasAgentRepository = {

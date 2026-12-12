@@ -1,11 +1,11 @@
 import { useState, useMemo, useRef } from 'react';
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
-import { getArtifactFileExtension, isArtifactPreviewable } from '@/features/atlas-agent/utils/artifact-parser';
-import { AiMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown';
+import { getArtifactFileExtension, isArtifactPreviewable } from '@/shared/utils/atlas/artifact-parser.ts';
+import { AiMarkdown } from '@/shared/ui/atlas/ai-markdown.tsx';
 import { useTranslation } from '@/core/i18n/index';
-import { buildArtifactSrcDoc, getSanitizedHtml } from '@/features/atlas-agent/presentation/components/artifact-viewer-iframe';
-import { ArtifactViewerToolbar } from '@/features/atlas-agent/presentation/components/artifact-viewer-toolbar';
+import { buildArtifactSrcDoc, getSanitizedHtml } from '@/shared/ui/atlas/artifact-viewer-iframe.ts';
+import { ArtifactViewerToolbar } from '@/shared/ui/atlas/artifact-viewer-toolbar.tsx';
 
 interface ArtifactViewerProps {
   artifact: AiArtifact;

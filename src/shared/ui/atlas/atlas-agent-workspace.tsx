@@ -2,9 +2,9 @@ import type React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
-import { AtlasAgentChatFeed } from '@/features/atlas-agent/presentation/components/atlas-agent-chat-feed';
-import { AtlasAgentCommandDock } from '@/features/atlas-agent/presentation/components/atlas-agent-command-dock';
-import { ArtifactPanel } from '@/features/atlas-agent/presentation/components/artifact-panel';
+import { AtlasAgentChatFeed } from '@/shared/ui/atlas/atlas-agent-chat-feed.tsx';
+import { AtlasAgentCommandDock } from '@/shared/ui/atlas/atlas-agent-command-dock.tsx';
+import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
 
 interface AtlasAgentWorkspaceProps {
   workspaceRef: React.RefObject<HTMLDivElement | null>;

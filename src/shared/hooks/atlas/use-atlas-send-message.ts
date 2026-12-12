@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import type { AiArtifact, AiEngineConfig, AiMessage, AiSession, AiSystemContext } from '@/shared/contracts/atlas-agent/index';
-import { formatFileSize } from '@/features/atlas-agent/utils/format-file-size';
-import { parseArtifactsFromMessage } from '@/features/atlas-agent/utils/artifact-parser';
+import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
+import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
 import {
   getAiCreditsStatus,

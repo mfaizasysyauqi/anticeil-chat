@@ -6,26 +6,26 @@ import type {
 } from '@/shared/contracts/atlas-agent/index';
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/shared/api/atlas-agent/ai-storage';
 import { useTranslation } from '@/core/i18n/index';
-import { useAtlasToolExecution } from '@/features/atlas-agent/presentation/hooks/use-atlas-tool-execution';
-import { useArtifactPanelResize } from '@/features/atlas-agent/presentation/hooks/use-artifact-panel-resize';
-import { useAutoResizeTextarea } from '@/features/atlas-agent/presentation/hooks/use-auto-resize-textarea';
-import { AtlasAgentOverlays } from '@/features/atlas-agent/presentation/components/atlas-agent-overlays';
-import { useLatestArtifact } from '@/features/atlas-agent/presentation/hooks/use-latest-artifact';
-import { collectRecentFiles } from '@/features/atlas-agent/utils/collect-recent-files';
+import { useAtlasToolExecution } from '@/shared/hooks/atlas/use-atlas-tool-execution.ts';
+import { useArtifactPanelResize } from '@/shared/hooks/atlas/use-artifact-panel-resize.ts';
+import { useAutoResizeTextarea } from '@/shared/hooks/atlas/use-auto-resize-textarea.ts';
+import { AtlasAgentOverlays } from '@/shared/ui/atlas/atlas-agent-overlays.tsx';
+import { useLatestArtifact } from '@/shared/hooks/atlas/use-latest-artifact.ts';
+import { collectRecentFiles } from '@/shared/utils/atlas/collect-recent-files.ts';
 import {
   getAiCreditsStatus,
   openUpgradeSubscription,
   type AiCreditsStatus,
 } from '@/shared/api/atlas-agent/ai-credits-service';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
-import { AtlasAgentHeader } from '@/features/atlas-agent/presentation/components/atlas-agent-header';
+import { AtlasAgentHeader } from '@/shared/ui/atlas/atlas-agent-header.tsx';
 import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
-import { useAtlasWorkspaceSync } from '@/features/atlas-agent/presentation/hooks/use-atlas-workspace-sync';
-import { useAtlasAiCreditsEvents } from '@/features/atlas-agent/presentation/hooks/use-atlas-ai-credits-events';
-import { useAtlasSendMessage } from '@/features/atlas-agent/presentation/hooks/use-atlas-send-message';
-import { buildAtlasSystemContext } from '@/features/atlas-agent/utils/build-atlas-system-context';
-import { AtlasAgentWorkspace } from '@/features/atlas-agent/presentation/components/atlas-agent-workspace';
+import { useAtlasWorkspaceSync } from '@/shared/hooks/atlas/use-atlas-workspace-sync.ts';
+import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credits-events.ts';
+import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
+import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
+import { AtlasAgentWorkspace } from '@/shared/ui/atlas/atlas-agent-workspace.tsx';
 import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {

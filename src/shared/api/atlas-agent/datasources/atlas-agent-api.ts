@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import type { AiSession, AiMessage } from '@/shared/contracts/atlas-agent/index';
-import { deriveSessionTitle } from '@/features/atlas-agent/domain/usecases/derive-session-title';
+import { deriveSessionTitle } from '@/shared/contracts/atlas-agent/usecases/derive-session-title.ts';
 import {
   getStoredSessions,
   saveStoredSessions,

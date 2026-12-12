@@ -3,9 +3,9 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { AiArtifact, AiMessage, AiToolCall } from '@/shared/contracts/atlas-agent/index';
-import { AiMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown';
-import { AiPromptCard, AI_COMMAND_PROMPTS } from '@/features/atlas-agent/presentation/components/ai-prompt-card';
-import { ToolExecutionCard } from '@/features/atlas-agent/presentation/components/tool-execution-card';
+import { AiMarkdown } from '@/shared/ui/atlas/ai-markdown.tsx';
+import { AiPromptCard, AI_COMMAND_PROMPTS } from '@/shared/ui/atlas/ai-prompt-card.tsx';
+import { ToolExecutionCard } from '@/shared/ui/atlas/tool-execution-card.tsx';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

@@ -4,8 +4,8 @@ import { useTranslation } from '@/core/i18n/index';
 import { getActiveUserId, connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/shared/api/auth/github-oauth';
 import type { AtlasAgentContextValue } from '@/shared/ui/atlas/atlas-agent-context';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
-import { AiCreditsPanel } from '@/features/atlas-agent/presentation/components/ai-credits-dialog';
-import { AtlasAddonsDialogs, type AtlasAddonsSection } from '@/features/atlas-agent/presentation/components/atlas-prompt-addons';
+import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
+import { AtlasAddonsDialogs, type AtlasAddonsSection } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 
 type GithubAccount = { login?: string | null; avatarUrl?: string | null };
 

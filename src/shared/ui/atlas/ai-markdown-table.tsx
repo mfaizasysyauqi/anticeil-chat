@@ -1,5 +1,5 @@
 import { cn } from '@/shared/utils/index';
-import { renderInlineMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown-inline';
+import { renderInlineMarkdown } from '@/shared/ui/atlas/ai-markdown-inline.tsx';
 
 export function isPotentialTableRow(line: string): boolean {
   const trimmed = line.trim();

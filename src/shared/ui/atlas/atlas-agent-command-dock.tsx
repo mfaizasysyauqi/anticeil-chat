@@ -13,8 +13,8 @@ import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
-import { AtlasPromptPlusMenu } from '@/features/atlas-agent/presentation/components/atlas-prompt-addons';
-import { formatFileSize } from '@/features/atlas-agent/utils/format-file-size';
+import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
+import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

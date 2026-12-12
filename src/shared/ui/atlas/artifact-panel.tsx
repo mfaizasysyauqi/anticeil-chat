@@ -1,6 +1,6 @@
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
-import { ArtifactViewer } from '@/features/atlas-agent/presentation/components/artifact-viewer';
+import { ArtifactViewer } from '@/shared/ui/atlas/artifact-viewer.tsx';
 
 export interface ArtifactPanelProps {
   artifact: AiArtifact;

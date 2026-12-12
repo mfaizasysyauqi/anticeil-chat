@@ -1,17 +1,17 @@
 import React, { useMemo } from 'react';
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
-import { parseArtifactsFromMessage } from '@/features/atlas-agent/utils/artifact-parser';
-import { ArtifactCard } from '@/features/atlas-agent/presentation/components/artifact-card';
-import { CodeBlock } from '@/features/atlas-agent/presentation/components/ai-markdown-code-block';
-import { renderInlineMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown-inline';
+import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
+import { ArtifactCard } from '@/shared/ui/atlas/artifact-card.tsx';
+import { CodeBlock } from '@/shared/ui/atlas/ai-markdown-code-block.tsx';
+import { renderInlineMarkdown } from '@/shared/ui/atlas/ai-markdown-inline.tsx';
 import {
   getColumnAlignments,
   isPotentialTableRow,
   isTableSeparator,
   MarkdownTable,
   splitTableCells,
-} from '@/features/atlas-agent/presentation/components/ai-markdown-table';
+} from '@/shared/ui/atlas/ai-markdown-table.tsx';
 
 export interface AiMarkdownProps {
   content: string;

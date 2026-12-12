@@ -10,7 +10,7 @@ import { DewTopupPanel } from '@/shared/ui/dew-topup-dialog';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { AiCreditsPanel } from '@/features/atlas-agent/presentation/components/ai-credits-dialog';
+import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
 import type { AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 
 interface ConnectorApp {

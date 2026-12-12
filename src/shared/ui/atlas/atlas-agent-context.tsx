@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { useAtlasAgent } from '@/features/atlas-agent/presentation/hooks/use-atlas-agent';
+import { useAtlasAgent } from '@/shared/hooks/atlas/use-atlas-agent.ts';
 import type { AiSession, AiMessage, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasAgentContextValue {

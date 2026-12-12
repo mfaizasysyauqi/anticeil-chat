@@ -7,7 +7,7 @@ import {
   getActiveSessionId,
   setActiveSessionId as storeActiveSessionId,
 } from '@/shared/api/atlas-agent/ai-storage';
-import { atlasAgentApi } from '@/features/atlas-agent/data/datasources/atlas-agent-api';
+import { atlasAgentApi } from '@/shared/api/atlas-agent/datasources/atlas-agent-api.ts';
 
 export function useAtlasAgent() {
   const [sessions, setSessions] = useState<AiSession[]>(() => {
