@@ -1,7 +1,7 @@
 export * from './components/mini-rail';
 export * from '@/shared/ui/colony-icon';
 export * from './components/create-or-join-colony-dialog';
-export * from './components/edit-colony-dialog';
+export * from '@/shared/ui/colonies/edit-colony-dialog';
 export * from '@/shared/ui/colonies/delete-colony-dialog';
 export * from '@/shared/ui/colonies/leave-colony-dialog';
 export * from './components/colony-invite-dialog';
@@ -14,7 +14,7 @@ export * from '@/shared/api/colonies/colonies-api';
 export { MiniRail, MiniRail as ColonyRail, MiniRail as ServerRail } from './components/mini-rail';
 export { ColonyIcon as ServerIcon } from '@/shared/ui/colony-icon';
 export { CreateOrJoinColonyDialog as CreateOrJoinServerDialog } from './components/create-or-join-colony-dialog';
-export { EditColonyDialog as EditServerDialog } from './components/edit-colony-dialog';
+export { EditColonyDialog as EditServerDialog } from '@/shared/ui/colonies/edit-colony-dialog';
 export { DeleteColonyDialog as DeleteServerDialog } from '@/shared/ui/colonies/delete-colony-dialog';
 export { ColonyInviteDialog as ServerInviteDialog } from './components/colony-invite-dialog';
 export { ColoniesView as ServersView } from './components/colonies-view';

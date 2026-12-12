@@ -3,11 +3,11 @@ import { SendGiftDialog } from '@/features/gifts/index';
 import { QuickAddEmojiDialog, QuickAddStickerDialog, type useMediaModals } from '@/features/media/index';
 import { DeleteColonyDialog } from '@/shared/ui/colonies/delete-colony-dialog';
 import { LeaveColonyDialog } from '@/shared/ui/colonies/leave-colony-dialog';
+import { EditColonyDialog } from '@/shared/ui/colonies/edit-colony-dialog';
 import {
   CreateOrJoinColonyDialog,
-  EditColonyDialog,
   type useColonyModals,
-} from '@/features/colonies/index';;;
+} from '@/features/colonies/index';;;;
 import { ColonySettingsDialog } from '@/features/colony-settings/index';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
