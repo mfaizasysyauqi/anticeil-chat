@@ -1,4 +1,4 @@
-import { badgesApi } from '../datasources/badges-api';
+import { badgesApi } from '@/shared/api/badges/badges-api';
 import type { BadgesRepository } from '../../domain/repositories/badges-repository';
 
 export const badgesRepository: BadgesRepository = {

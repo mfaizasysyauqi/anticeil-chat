@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { cn } from '@/shared/utils/index';
-import type { BadgeId } from '@/features/badges/domain/entities/index';
+import type { BadgeId } from '@/shared/contracts/badges/index';
 import { AccountAgeBadge, GameVarietyBadge } from '@/features/badges/presentation/components/badge-artwork-shapes';
 
 export type BadgeArtworkSize = 'xs' | 'sm' | 'md' | 'lg' | 'hero';

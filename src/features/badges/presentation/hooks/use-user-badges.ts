@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { badgesApi, BADGES_UPDATED_EVENT } from '@/features/badges/data/datasources/badges-api';
-import type { UserBadgesSummary } from '@/features/badges/domain/entities/index';
+import { badgesApi, BADGES_UPDATED_EVENT } from '@/shared/api/badges/badges-api';
+import type { UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export function useUserBadges(userId?: string | null, isSelf = true) {
   const tokenPresent = typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));

@@ -1,4 +1,4 @@
-import type { UserBadgesSummary } from '../entities';
+import type { UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export interface BadgePreferences {
   hiddenBadges: string[];

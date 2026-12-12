@@ -4,7 +4,7 @@ import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
 import { UserBadgeStrip } from '@/features/badges/presentation/components/user-badge-strip';
-import type { UserBadgeItem } from '@/features/badges/domain/entities/index';
+import type { UserBadgeItem } from '@/shared/contracts/badges/index';
 
 export interface BadgesCustomizePaneProps {
   previewCustomizedBadges: UserBadgeItem[];

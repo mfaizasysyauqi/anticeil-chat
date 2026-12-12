@@ -10,7 +10,7 @@ import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
 import { CallStage } from '@/features/voice/presentation/components/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
+import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
 
 export interface StandaloneAppStageProps {

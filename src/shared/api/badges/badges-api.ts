@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { OpenBadgesModalDetail, UserBadgesSummary } from '@/features/badges/domain/entities/index';
+import type { OpenBadgesModalDetail, UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export const BADGES_UPDATED_EVENT = 'anticeil_badges_updated';
 export const OPEN_BADGES_MODAL_EVENT = 'anticeil_open_badges_modal';

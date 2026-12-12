@@ -7,13 +7,13 @@ import {
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
 } from '@/shared/utils/voice-media-pipeline';
-import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
+import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { useCallActivity } from '@/shared/hooks/use-call-activity';
 import { useCallActivitySync } from '@/shared/hooks/use-call-activity-sync';
 import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/use-call-connection-lifecycle';
-import { useCallMediaActions } from '@/features/voice/presentation/hooks/use-call-media-actions';
+import { useCallMediaActions } from '@/shared/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/features/voice/presentation/hooks/use-afk-voice-migration';
 import { useVoiceVerificationCode } from '@/shared/hooks/use-voice-verification-code';
 import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';

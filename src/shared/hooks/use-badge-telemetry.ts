@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { badgesApi } from '@/features/badges/data/datasources/badges-api';
+import { badgesApi } from '@/shared/api/badges/badges-api';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
 export interface UseBadgeTelemetryOptions {
