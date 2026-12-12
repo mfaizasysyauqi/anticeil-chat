@@ -126,6 +126,17 @@ Envelope JSON standar (satu bentuk untuk semua transport):
 - `compute.result`: Rust -> Elixir (membawa `id` yang sama untuk korelasi).
 - Idempoten: Rust wajib mengembalikan hasil untuk setiap `id`, Elixir men-ack setelah subscriber memproses.
 - Transport yang diusulkan: **Redis Streams** (Redis 7 sudah tersedia di deployment), dengan alternatif NATS bila ingin multi-node penuh. Elixir memakai `Redix`, Rust memakai `redis` crate.
+- Transport yang berjalan sekarang: **stdio JSONL** (satu envelope per baris) lewat `Port` di `Anticeil.Shared.Compute.RustBridge`, sehingga worker bisa dipakai tanpa Redis. Kontrak envelope tidak berubah bila nanti pindah ke Redis Streams.
+
+### Worker Rust (`server_rust`)
+
+Format mengikuti fitur Elixir: `features/<fitur>/domain/` (murni) -> `data/` (mapping payload) -> `presentation/` (handler event). `features::handle/1` adalah router event-driven: masuk `compute.request`, keluar `compute.result`; fitur tidak memanggil fitur lain langsung.
+
+| Op | Fitur Rust | Bagian yang tetap di Elixir |
+| --- | --- | --- |
+| `cv.extract`, `cv.summary` | `features/copilot` | panggilan LLM Groq dan cache KV |
+| `content.detect_spam`, `content.classify_sensitivity` | `features/users` | pemuatan state/DB, audit incident, pesan API |
+
 
 ## 5. Rencana pemecahan file
 

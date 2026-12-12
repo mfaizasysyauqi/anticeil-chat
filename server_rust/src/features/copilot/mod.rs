@@ -1,1 +1,3 @@
-pub mod cv_parser;
+pub mod data;
+pub mod domain;
+pub mod presentation;
