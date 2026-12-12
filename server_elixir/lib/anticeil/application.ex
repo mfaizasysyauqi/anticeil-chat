@@ -11,7 +11,7 @@ defmodule Anticeil.Application do
       Anticeil.Features.Community.Engine.CallActivities,
       Anticeil.Features.Community.Engine.CallRooms,
       Anticeil.Features.Community.Engine.State,
-      Anticeil.Features.Community.Engine.Scheduler,
+      Anticeil.Features.Community.Runtime.Scheduler,
       {Registry, keys: :unique, name: Anticeil.Realtime.Registry},
       {DynamicSupervisor, strategy: :one_for_one, name: Anticeil.Realtime.SessionSupervisor},
       {Phoenix.PubSub, name: Anticeil.PubSub},

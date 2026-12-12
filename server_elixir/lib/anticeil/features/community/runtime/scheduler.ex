@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Engine.Scheduler do
+defmodule Anticeil.Features.Community.Runtime.Scheduler do
   use GenServer
 
   alias Anticeil.Core.{Db, Time}

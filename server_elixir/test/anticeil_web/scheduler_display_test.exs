@@ -3,7 +3,8 @@ defmodule AnticeilWeb.SchedulerDisplayTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{DisplayStyles, Scheduler}
+  alias Anticeil.Features.Community.Engine.DisplayStyles
+  alias Anticeil.Features.Community.Runtime.Scheduler
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_calendar_events CASCADE")
@@ -138,3 +139,4 @@ defmodule AnticeilWeb.SchedulerDisplayTest do
     assert json_body(settings)["appearance"]["theme"] == "dark"
   end
 end
+
