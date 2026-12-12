@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, type Dispatch, type SetStateAction } from
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import { webhooksApi, type ColonyWebhook } from '@/features/webhooks/index';
-import { appsApi } from '@/features/apps/data/datasources/apps-api';
+import { appsApi } from '@/shared/api/apps/apps-api';
 import { resolveRecentApps } from '@/features/apps/domain/usecases/resolve-recent-apps';
 import { MAX_RECENT_APPS } from '@/features/apps/presentation/components/apps-view-data';
 

@@ -1,4 +1,4 @@
-import { AppsActivityPopover, type AppsActivityPopoverProps } from '@/features/apps/presentation/components/apps-activity-popover';
+import { AppsActivityPopover, type AppsActivityPopoverProps } from '@/shared/ui/apps-activity-popover';
 
 export type ChatAppsPopoverProps = AppsActivityPopoverProps;
 

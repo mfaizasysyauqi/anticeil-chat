@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shar
 import { cn } from '@/shared/utils/index';
 import { VOICE_BOTTOM_BAR_STYLES } from '@/features/voice/constants';
 import { AudioDeviceMenu } from '@/features/voice/presentation/components/audio-device-menu';
-import { AppsActivityPopover } from '@/features/apps/presentation/components/apps-activity-popover';
+import { AppsActivityPopover } from '@/shared/ui/apps-activity-popover';
 import type { ColonySound } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CallSoundboardPopover } from '@/features/voice/presentation/components/call-soundboard-popover';

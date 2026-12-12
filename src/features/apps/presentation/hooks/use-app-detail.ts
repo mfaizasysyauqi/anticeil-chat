@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
-import { appsApi } from '@/features/apps/data/datasources/apps-api';
+import { appsApi } from '@/shared/api/apps/apps-api';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';

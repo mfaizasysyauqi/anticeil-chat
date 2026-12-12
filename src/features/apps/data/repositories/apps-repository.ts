@@ -1,4 +1,4 @@
-import { appsApi } from '../datasources/apps-api';
+import { appsApi } from '@/shared/api/apps/apps-api';
 import type { AppsRepository } from '../../domain/repositories/apps-repository';
 
 export const appsRepository: AppsRepository = {
@@ -8,3 +8,4 @@ export const appsRepository: AppsRepository = {
   updateApp: (appId, updates) => appsApi.updateApp(appId, updates),
   deleteApp: (appId) => appsApi.deleteApp(appId),
 };
+
