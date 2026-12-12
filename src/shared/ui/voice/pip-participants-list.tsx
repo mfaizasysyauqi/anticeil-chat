@@ -4,7 +4,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import { RemoteVideoView } from '@/features/voice/presentation/components/video-views';
+import { RemoteVideoView } from '@/shared/ui/voice/video-views.tsx';
 
 export interface PiPParticipantsListProps {
   participants: CallParticipant[];

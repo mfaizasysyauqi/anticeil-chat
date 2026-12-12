@@ -21,7 +21,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 
 interface ColonyTemplateTabProps {
   activeColony: Colony;
@@ -275,3 +275,4 @@ export function ColonyTemplateTab({
 }
 
 export const ServerTemplateTab = ColonyTemplateTab;
+

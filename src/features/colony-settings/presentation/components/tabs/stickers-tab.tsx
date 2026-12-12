@@ -6,7 +6,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import type { Colony, ColonySticker } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { StickerBoostBanner } from '@/features/colony-settings/presentation/components/tabs/stickers/sticker-boost-banner';
 import { StickerBoostTiers } from '@/features/colony-settings/presentation/components/tabs/stickers/sticker-boost-tiers';
 import { StickerSlotGrid } from '@/features/colony-settings/presentation/components/tabs/stickers/sticker-slot-grid';
@@ -210,3 +210,4 @@ export function StickersTab({
     </div>
   );
 }
+

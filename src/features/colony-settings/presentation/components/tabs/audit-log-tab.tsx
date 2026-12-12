@@ -3,7 +3,7 @@ import { ScrollText, Shield } from 'lucide-react';
 import { SettingsPageHeader, SettingsEmptyState } from '@/shared/ui/settings-ui';
 import { Button } from '@/shared/ui/button';
 import { getSocket } from '@/core/providers/socket-provider';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony, CommunityAuditEntry, ColonyMember } from '@/core/types';
 import { toast } from 'sonner';
 import { AuditLogToolbar } from '@/features/colony-settings/presentation/components/tabs/audit-log/audit-log-toolbar';
@@ -260,3 +260,4 @@ export function AuditLogTab({
     </div>
   );
 }
+

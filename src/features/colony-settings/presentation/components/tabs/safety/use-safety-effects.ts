@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import type { Colony, ColonyAuditEntry, ColonyModReport } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { getSocket } from '@/core/providers/socket-provider';
 import type {
   AutoModState,
@@ -175,3 +175,4 @@ export function useSafetyEffects({
 
   return { loadSafetyLists };
 }
+

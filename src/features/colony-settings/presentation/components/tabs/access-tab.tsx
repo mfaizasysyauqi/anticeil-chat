@@ -10,7 +10,7 @@ import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
 import type { Colony, ColonyAccessSettings, ColonyApplication } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { AccessJoinMethodSection } from '@/features/colony-settings/presentation/components/tabs/access/access-join-method-section';
 import { AccessScreeningQuestionsSection } from '@/features/colony-settings/presentation/components/tabs/access/access-screening-questions-section';
 import { AccessApplicationsSection } from '@/features/colony-settings/presentation/components/tabs/access/access-applications-section';
@@ -331,3 +331,4 @@ export function AccessTab({
     </div>
   );
 }
+

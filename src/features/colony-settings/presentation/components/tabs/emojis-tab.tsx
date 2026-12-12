@@ -9,7 +9,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
 import type { Colony, CommunityCustomEmoji } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { useEmojisTab } from '@/features/colony-settings/presentation/components/tabs/emojis/use-emojis-tab';
 
 interface EmojisTabProps {
@@ -273,3 +273,4 @@ export function EmojisTab({
     </div>
   );
 }
+

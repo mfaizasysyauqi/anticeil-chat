@@ -1,6 +1,6 @@
 import { ExternalLink, Maximize } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
-import { VOICE_BOTTOM_BAR_STYLES } from '@/features/voice/constants';
+import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface CallControlsBarSideButtonsProps {

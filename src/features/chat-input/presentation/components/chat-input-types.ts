@@ -1,5 +1,5 @@
 import type { ColonyChannel, Colony, ColonyMember, ColonyCustomRole } from '@/core/types';
-import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 
 export interface ChatInputBarProps {
   activeChannel: ColonyChannel | null;
@@ -55,3 +55,4 @@ export interface ChatInputBarProps {
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
+

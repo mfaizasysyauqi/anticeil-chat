@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { ActivityMonitorGraphic } from '@/features/voice/presentation/components/pip-activity-monitor-graphic';
+import { ActivityMonitorGraphic } from '@/shared/ui/voice/pip-activity-monitor-graphic.tsx';
 
 export interface PiPActivityStageProps {
   currentActiveApp: DiscordAppDefinition;

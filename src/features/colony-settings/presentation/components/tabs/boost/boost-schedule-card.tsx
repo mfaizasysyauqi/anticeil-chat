@@ -1,6 +1,6 @@
 import { Clock } from 'lucide-react';
 import { SettingsBadge, SettingsCard } from '@/shared/ui/settings-ui';
-import type { ColonyBoostStatus } from '@/features/colonies/domain/entities/colony';
+import type { ColonyBoostStatus } from '@/shared/contracts/colonies/colony';
 import { useTranslation } from '@/core/i18n/index';
 
 interface BoostScheduleCardProps {
@@ -86,3 +86,4 @@ export function BoostScheduleCard({
     </SettingsCard>
   );
 }
+

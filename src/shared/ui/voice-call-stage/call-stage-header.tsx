@@ -1,7 +1,7 @@
 import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
-import { VoiceStageHeader } from '@/features/voice/presentation/components/voice-stage-header';
+import { VoiceStageHeader } from '@/shared/ui/voice/voice-stage-header.tsx';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 

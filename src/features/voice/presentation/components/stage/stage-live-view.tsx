@@ -3,7 +3,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
+import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/shared/ui/voice/video-views.tsx';
 import type { StageParticipant } from '@/features/voice/presentation/components/stage/stage-types';
 
 export interface StageLiveViewProps {

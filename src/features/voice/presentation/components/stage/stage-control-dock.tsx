@@ -1,6 +1,6 @@
 import type { StageControlDockProps } from '@/features/voice/presentation/components/stage/stage-control-dock-types';
 export type { StageControlDockProps } from '@/features/voice/presentation/components/stage/stage-control-dock-types';
-import { VOICE_BOTTOM_BAR_STYLES } from '@/features/voice/constants';
+import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
 import { StageControlDockInviteButton } from '@/features/voice/presentation/components/stage/stage-control-dock-invite-button';
 import { StageControlDockAvPill } from '@/features/voice/presentation/components/stage/stage-control-dock-av-pill';
 import { StageControlDockTools } from '@/features/voice/presentation/components/stage/stage-control-dock-tools';

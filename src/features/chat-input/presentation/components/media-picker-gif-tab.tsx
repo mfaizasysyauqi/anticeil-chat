@@ -3,7 +3,7 @@ import {
   DISCORD_GIF_CATEGORIES,
   DISCORD_GIF_ITEMS,
   DiscordGifItem,
-} from '@/features/chat/domain/entities/anticeil-media-data';
+} from '@/shared/contracts/media/anticeil-media-data';
 
 interface MediaPickerGifTabProps {
   selectedGifCategory: string | null;
@@ -129,3 +129,4 @@ export function MediaPickerGifTab({
 }
 
 export type { MediaPickerGifTabProps };
+

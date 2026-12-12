@@ -11,7 +11,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
+import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/shared/ui/voice/video-views.tsx';
 import { useTranslation } from '@/core/i18n/index';
 
 import type { CallParticipant } from '@/shared/contracts/voice/index';

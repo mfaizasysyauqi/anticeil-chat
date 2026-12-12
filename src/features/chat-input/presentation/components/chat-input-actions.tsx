@@ -4,7 +4,7 @@ import { cn } from '@/shared/utils/index';
 import { MediaPickerPopover } from '@/features/chat-input/presentation/components/media-picker-popover';
 import { ChatAppsPopover } from '@/features/chat-input/presentation/components/chat-apps-popover';
 import type { ColonyChannel, Colony } from '@/core/types';
-import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 
 interface ChatInputActionsProps {
   inputText: string;
@@ -195,3 +195,4 @@ export function ChatInputActions({
 }
 
 export type { ChatInputActionsProps };
+

@@ -13,10 +13,10 @@ import { ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import { LocalVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
+import { LocalVideoView, ScreenVideoView } from '@/shared/ui/voice/video-views.tsx';
 import { useTranslation } from '@/core/i18n/index';
-import { PiPActivityStage } from '@/features/voice/presentation/components/pip-activity-stage';
-import { PiPParticipantsList } from '@/features/voice/presentation/components/pip-participants-list';
+import { PiPActivityStage } from '@/shared/ui/voice/pip-activity-stage.tsx';
+import { PiPParticipantsList } from '@/shared/ui/voice/pip-participants-list.tsx';
 
 export interface PiPCallStageProps {
   channel: ColonyChannel;

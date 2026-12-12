@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony } from '@/core/types';
 
 interface UseColonyTimeoutParams {
@@ -59,3 +59,4 @@ export function useColonyTimeout({ activeColony, currentUser }: UseColonyTimeout
 }
 
 export type { UseColonyTimeoutParams };
+

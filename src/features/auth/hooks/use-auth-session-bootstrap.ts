@@ -2,7 +2,7 @@ import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils';
-import { colonyApi, extractInviteCode } from '@/features/colonies/api/colonies-api';
+import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled } from './auth-session-config';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
@@ -257,3 +257,4 @@ export function useAuthSessionBootstrap({
     }
   }, []);
 }
+

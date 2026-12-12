@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from './auth-session-config';
 import {
   clearAuthSessionStorage,
@@ -181,3 +181,4 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     mockDevUsers: MOCK_DEV_USERS,
   };
 }
+

@@ -14,7 +14,7 @@ import type {
   ColonyApplication,
   ColonyInsights,
   ColonySafetySettings,
-} from '@/features/colonies/domain/entities/colony';
+} from '@/shared/contracts/colonies/colony';
 
 export interface CreateColonyRoleInput {
   name: string;
@@ -170,3 +170,4 @@ export interface ColonySettingsRepository {
   boostHub: (colonyId: string) => Promise<BoostColonyResult>;
   verifyColonyDomain: (colonyId: string, domain: string) => Promise<VerifyColonyDomainResult>;
 }
+

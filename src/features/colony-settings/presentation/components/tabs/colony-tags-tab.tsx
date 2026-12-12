@@ -12,7 +12,7 @@ import {
 import { toast } from 'sonner';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import type { Colony } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import {
   ALL_TAG_BADGES,
   TAG_COLOR_OPTIONS,
@@ -251,3 +251,4 @@ export function ColonyTagsTab({
     </div>
   );
 }
+

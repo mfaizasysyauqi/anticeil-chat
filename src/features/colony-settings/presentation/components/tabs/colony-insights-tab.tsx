@@ -11,7 +11,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel, ColonyInsights } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { useTranslation } from '@/core/i18n/index';
 import { InsightsMetricCards } from '@/features/colony-settings/presentation/components/tabs/insights/insights-metric-cards';
 import { InsightsActivityChart } from '@/features/colony-settings/presentation/components/tabs/insights/insights-activity-chart';
@@ -295,3 +295,4 @@ export function ColonyInsightsTab({
 }
 
 export const ServerInsightsTab = ColonyInsightsTab;
+

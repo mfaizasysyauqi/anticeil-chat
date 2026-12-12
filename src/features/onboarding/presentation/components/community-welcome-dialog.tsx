@@ -7,7 +7,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { resolveStartingChannelIds } from '@/features/onboarding/domain/usecases/resolve-starting-channel-ids';
 import { toggleOnboardingAnswer } from '@/features/onboarding/domain/usecases/toggle-onboarding-answer';
 
@@ -298,3 +298,4 @@ export function CommunityWelcomeDialog({
     </Dialog>
   );
 }
+

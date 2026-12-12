@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Check, Pencil } from 'lucide-react';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
-import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
+import { loadStoredColonies } from '@/shared/contracts/colonies/colony';
 import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
 
@@ -176,3 +176,4 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
     </div>
   );
 };
+

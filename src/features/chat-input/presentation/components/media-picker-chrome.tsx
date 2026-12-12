@@ -2,7 +2,7 @@ import { Smile } from 'lucide-react';
 import { PopoverTrigger } from '@/shared/ui/popover';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { DiscordEmoji, DiscordSticker } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordEmoji, DiscordSticker } from '@/shared/contracts/media/anticeil-media-data';
 
 export interface MediaPickerTriggerProps {
   open: boolean;
@@ -266,3 +266,4 @@ export function MediaPickerPreviewBar({
     </div>
   );
 }
+

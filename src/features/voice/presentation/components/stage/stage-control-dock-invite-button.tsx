@@ -2,7 +2,7 @@ import { UserPlus } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import { VOICE_BOTTOM_BAR_STYLES } from '@/features/voice/constants';
+import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
 
 export function StageControlDockInviteButton() {
   const { t } = useTranslation();

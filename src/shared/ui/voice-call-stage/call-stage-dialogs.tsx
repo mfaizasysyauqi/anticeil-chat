@@ -1,10 +1,10 @@
 import React from 'react';
 import type { Colony, ColonyChannel } from '@/core/types';
-import { RemoteAudioView } from '@/features/voice/presentation/components/video-views';
-import { ActivityLauncherDialog } from '@/features/voice/presentation/components/activity-launcher-dialog';
-import { VoiceInviteDialog } from '@/features/voice/presentation/components/voice-invite-dialog';
+import { RemoteAudioView } from '@/shared/ui/voice/video-views.tsx';
+import { ActivityLauncherDialog } from '@/shared/ui/voice/activity-launcher-dialog.tsx';
+import { VoiceInviteDialog } from '@/shared/ui/voice/voice-invite-dialog.tsx';
 import { CallStageFloatingCopilot } from '@/shared/ui/voice-call-stage/call-stage-floating-copilot';
-import { CameraPreviewModal } from '@/features/voice/presentation/components/camera-preview-modal';
+import { CameraPreviewModal } from '@/shared/ui/voice/camera-preview-modal.tsx';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 import type { useFloatingAiApp } from '@/shared/ui/voice-call-stage/use-floating-ai-app';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';

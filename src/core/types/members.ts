@@ -1,4 +1,4 @@
-import type { Colony } from '@/features/colonies/domain/entities/colony';
+import type { Colony } from '@/shared/contracts/colonies/colony';
 import type { ColonyRole } from './roles';
 
 export type ColonyMember = {
@@ -131,4 +131,6 @@ export type ColonyStats = {
   totalBots: number;
   botMessages: number;
   channelActivity: Array<{ channelId: string; channelName: string; messageCount: number }>;
-};
+};
+
+

@@ -1,7 +1,7 @@
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { PiPCallStage } from '@/features/voice/presentation/components/pip-call-stage';
+import { PiPCallStage } from '@/shared/ui/voice/pip-call-stage.tsx';
 
 export interface CallStagePipProps {
   channel: ColonyChannel;

@@ -12,13 +12,13 @@ import {
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
-import { VOICE_BOTTOM_BAR_STYLES } from '@/features/voice/constants';
-import { AudioDeviceMenu } from '@/features/voice/presentation/components/audio-device-menu';
+import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
+import { AudioDeviceMenu } from '@/shared/ui/voice/audio-device-menu.tsx';
 import { AppsActivityPopover } from '@/shared/ui/apps-activity-popover';
 import type { ColonySound } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { CallSoundboardPopover } from '@/features/voice/presentation/components/call-soundboard-popover';
-import { CallControlsOptionsMenu } from '@/features/voice/presentation/components/call-controls-options-menu';
+import { CallSoundboardPopover } from '@/shared/ui/voice/call-soundboard-popover.tsx';
+import { CallControlsOptionsMenu } from '@/shared/ui/voice/call-controls-options-menu.tsx';
 import type { CallControlsBarProps } from '@/shared/ui/voice-call-stage/call-controls-bar-types';
 import { CallControlsBarSideButtons } from '@/shared/ui/voice-call-stage/call-controls-bar-side-buttons';
 import { CallControlsBarInvite } from '@/shared/ui/voice-call-stage/call-controls-bar-invite';

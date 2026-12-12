@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { Colony, ColonyAuditEntry, ColonyModReport, ColonySafetySettings } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { SafetyModals } from '@/features/colony-settings/presentation/components/tabs/safety/safety-modals';
 import { SafetySettingsList } from '@/features/colony-settings/presentation/components/tabs/safety/safety-settings-list';
 import { SafetySimulatorCard } from '@/features/colony-settings/presentation/components/tabs/safety/safety-simulator-card';
@@ -275,3 +275,4 @@ export function SafetySetupTab({
     </div>
   );
 }
+

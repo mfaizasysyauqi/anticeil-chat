@@ -9,7 +9,7 @@ import {
 } from '@/shared/ui/settings-ui';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyBan, ColonyMember } from '@/core/types';
 import { BansList } from '@/features/colony-settings/presentation/components/tabs/bans/bans-list';
 import { BanMemberDialog } from '@/features/colony-settings/presentation/components/tabs/bans/ban-member-dialog';
@@ -234,3 +234,4 @@ export function BansTab({
     </div>
   );
 }
+

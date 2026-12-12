@@ -1,7 +1,7 @@
 import { TooltipProvider } from '@/shared/ui/tooltip';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
-import { RemoteAudioView } from '@/features/voice/presentation/components/video-views';
+import { RemoteAudioView } from '@/shared/ui/voice/video-views.tsx';
 import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
 import { StageControlDock } from '@/features/voice/presentation/components/stage/stage-control-dock';
 import { StageTopBar } from '@/features/voice/presentation/components/stage/stage-top-bar';

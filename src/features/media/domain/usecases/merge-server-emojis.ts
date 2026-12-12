@@ -1,4 +1,4 @@
-import type { DiscordEmoji } from '@/features/chat/domain/entities/anticeil-media-data';
+import type { DiscordEmoji } from '@/shared/contracts/media/anticeil-media-data';
 
 interface MergeServerEmojisParams {
   activeEmojis: DiscordEmoji[];
@@ -19,3 +19,4 @@ export function mergeServerEmojis({
     ...usableEmojis.filter((emoji) => !seenIds.has(emoji.id || emoji.code)),
   ];
 }
+

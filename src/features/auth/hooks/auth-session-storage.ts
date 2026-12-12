@@ -1,5 +1,5 @@
 import { parseJwt } from '@/shared/utils';
-import { extractInviteCode } from '@/features/colonies/api/colonies-api';
+import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
 
 export function getInitialAuthRequiredOpen(): boolean {
   if (typeof window === 'undefined') return false;
@@ -98,3 +98,4 @@ export function clearAuthSessionStorage(): void {
     }
   } catch {}
 }
+

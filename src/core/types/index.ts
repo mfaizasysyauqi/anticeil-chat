@@ -8,7 +8,7 @@ export type {
   ColonySound,
   Colony,
   ColonyCreatorIntegration,
-} from '@/features/colonies/domain/entities/colony';
+} from '@/shared/contracts/colonies/colony';
 
 export type ColonyChannelType = 'text' | 'voice' | 'forum' | 'kanban' | 'announcement' | 'stage';
 
@@ -86,7 +86,8 @@ export function resolveChannelType(channel?: Partial<ColonyChannel> | null): Col
   }
   return 'text';
 }
-
+
+
 export type {
   DiscordPollAnswer,
   DiscordPollData,
@@ -137,7 +138,7 @@ import type {
   ColonyInsights,
   ColonyAccessSettings,
   ColonyApplication,
-} from '@/features/colonies/domain/entities/colony';
+} from '@/shared/contracts/colonies/colony';
 export type {
   ColonyApp,
   ColonySafetySettings,
@@ -175,3 +176,4 @@ export type CommunityInvite = ColonyInvite;
 export type CommunityCustomRole = ColonyCustomRole;
 export type CommunityCustomEmoji = ColonyCustomEmoji;
 export type CommunityAttachment = ColonyAttachment;
+
