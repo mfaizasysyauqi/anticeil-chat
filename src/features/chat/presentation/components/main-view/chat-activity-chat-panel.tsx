@@ -1,6 +1,6 @@
 import type React from 'react';
 import { MessageSquare, X } from 'lucide-react';
-import { CallStage } from '@/features/voice/index';
+import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';;
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
 import { ChatChannelFeed, type ChatChannelFeedProps } from '@/features/chat/presentation/components/main-view/chat-channel-feed';

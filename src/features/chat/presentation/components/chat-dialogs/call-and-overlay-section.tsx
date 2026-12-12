@@ -1,7 +1,7 @@
 import type { Colony, ColonyChannel } from '@/core/types';
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';
 import { ChannelSettingsDialog } from '@/shared/ui/channels/channel-settings-dialog';;
-import { CallStage } from '@/features/voice/index';
+import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';;
 import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth/index';
 import { UserBadgesModalController } from '@/features/badges/index';
