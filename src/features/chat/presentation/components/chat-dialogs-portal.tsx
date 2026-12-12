@@ -2,7 +2,7 @@ import React from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { type useColonyModals } from '@/features/colonies/index';
 import { type useMediaModals } from '@/features/media/index';
-import { type useChannelModals } from '@/features/channels/index';
+import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';;
 import { MediaAndColonyDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/colony-dialogs-section';
 import { ChannelDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/channel-dialogs-section';
 import { UserAndSessionDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/user-and-session-dialogs-section';

@@ -1,13 +1,6 @@
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
-import {
-  CreateChannelDialog,
-  EditChannelDialog,
-  DeleteChannelDialog,
-  DmSearchDialog,
-  CreateGroupDmDialog,
-  CreateCategoryDialog,
-  type useChannelModals,
-} from '@/features/channels/index';
+import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';
+import { CreateChannelDialog, EditChannelDialog, DeleteChannelDialog, DmSearchDialog, CreateGroupDmDialog, CreateCategoryDialog } from '@/features/channels/index';;
 import { WebhookDialog } from '@/shared/webhooks';
 
 type Translator = (key: string, params?: Record<string, any>) => string;

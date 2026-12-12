@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useColonyModals } from '@/features/colonies/index';
-import { useChannelModals } from '@/features/channels/index';
+import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';;
 import { useMediaModals } from '@/features/media/index';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 

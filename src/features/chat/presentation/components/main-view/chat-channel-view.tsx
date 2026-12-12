@@ -1,5 +1,6 @@
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { ChannelTopHeaderBar, ForumChannelView } from '@/features/channels/index';
+import { ChannelTopHeaderBar } from '@/shared/ui/channels/channel-top-header-bar';
+import { ForumChannelView } from '@/shared/ui/channels/forum-channel-view';;
 import { KanbanChannelView } from '@/features/kanban/index';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 export type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
