@@ -3,7 +3,7 @@ export * from '@/shared/ui/colony-icon';
 export * from './components/create-or-join-colony-dialog';
 export * from './components/edit-colony-dialog';
 export * from '@/shared/ui/colonies/delete-colony-dialog';
-export * from './components/leave-colony-dialog';
+export * from '@/shared/ui/colonies/leave-colony-dialog';
 export * from './components/colony-invite-dialog';
 export * from './components/invite-preview-dialog';
 export * from './components/colonies-view';
