@@ -1,4 +1,4 @@
-import type { CallLogItem } from '../entities/index';
+import type { CallLogItem } from './index';
 
 export interface CallsRepository {
   getCallLogs: (params?: { page?: number; limit?: number; date?: string }) => Promise<CallLogItem[]>;

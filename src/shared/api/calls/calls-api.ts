@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { CallLogItem } from '@/features/calls/domain/entities/index';
+import type { CallLogItem } from '@/shared/contracts/calls/index';
 
 export const callsApi = {
   getCallLogs: async (params?: { page?: number; limit?: number; date?: string }): Promise<CallLogItem[]> => {

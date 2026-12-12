@@ -1,6 +1,6 @@
 import { assignmentsDatasource } from '@/shared/api/assignments/assignments-datasource';
 import { calendarApi } from '@/shared/api/calendar/calendar-api';
-import { callsApi } from '@/features/calls/data/datasources/calls-api';
+import { callsApi } from '@/shared/api/calls/calls-api';
 import { notificationsDatasource } from '@/shared/api/notifications/notifications-datasource';
 import type { InboxRepository } from '../../domain/repositories/inbox-repository';
 

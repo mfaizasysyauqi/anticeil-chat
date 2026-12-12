@@ -1,5 +1,5 @@
-import { callsApi } from '../datasources/calls-api';
-import type { CallsRepository } from '../../domain/repositories/calls-repository';
+import { callsApi } from '@/shared/api/calls/calls-api';
+import type { CallsRepository } from '@/shared/contracts/calls/calls-repository';
 
 export const callsRepository: CallsRepository = {
   getCallLogs: (params) => callsApi.getCallLogs(params),

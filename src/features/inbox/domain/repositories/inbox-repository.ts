@@ -1,5 +1,5 @@
 import type { NotificationItem } from '@/shared/contracts/notifications/notification';
-import type { CallLogItem } from '@/features/calls/domain/entities';
+import type { CallLogItem } from '@/shared/contracts/calls/index';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { CallLogItem, CallsTab } from '@/features/calls/domain/entities/index';
+import type { CallLogItem, CallsTab } from '@/shared/contracts/calls/index';
 
 interface FilterCallLogsParams {
   calls: CallLogItem[];

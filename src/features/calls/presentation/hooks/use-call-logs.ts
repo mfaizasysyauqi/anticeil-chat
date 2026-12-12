@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import type { CallLogItem } from '@/features/calls/domain/entities/index';
-import { callsApi } from '@/features/calls/data/datasources/calls-api';
+import type { CallLogItem } from '@/shared/contracts/calls/index';
+import { callsApi } from '@/shared/api/calls/calls-api';
 
 export function useCallLogs(initialData: CallLogItem[] = []) {
   const { t } = useTranslation();
