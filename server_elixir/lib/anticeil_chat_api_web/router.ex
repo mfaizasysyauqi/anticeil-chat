@@ -789,4 +789,24 @@ defmodule AnticeilChatApiWeb.Router do
     get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
     post("/qr/authorize", AuthController, :qr_authorize)
   end
+
+  scope "/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/*rest", EngineDispatchController, :dispatch)
+    post("/*rest", EngineDispatchController, :dispatch)
+    put("/*rest", EngineDispatchController, :dispatch)
+    patch("/*rest", EngineDispatchController, :dispatch)
+    delete("/*rest", EngineDispatchController, :dispatch)
+  end
+
+  scope "/api/v1", AnticeilChatApiWeb do
+    pipe_through(:api)
+
+    get("/*rest", EngineDispatchController, :dispatch)
+    post("/*rest", EngineDispatchController, :dispatch)
+    put("/*rest", EngineDispatchController, :dispatch)
+    patch("/*rest", EngineDispatchController, :dispatch)
+    delete("/*rest", EngineDispatchController, :dispatch)
+  end
 end

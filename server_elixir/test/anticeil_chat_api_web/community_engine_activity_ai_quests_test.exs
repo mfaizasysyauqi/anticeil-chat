@@ -131,10 +131,19 @@ defmodule AnticeilChatApiWeb.CommunityEngineActivityAiQuestsTest do
 
     previous = System.get_env("PLATFORM_ADMIN_EMAILS")
     System.put_env("PLATFORM_ADMIN_EMAILS", "quest-claim@example.com")
-    on_exit(fn -> if previous, do: System.put_env("PLATFORM_ADMIN_EMAILS", previous), else: System.delete_env("PLATFORM_ADMIN_EMAILS") end)
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("PLATFORM_ADMIN_EMAILS", previous),
+        else: System.delete_env("PLATFORM_ADMIN_EMAILS")
+    end)
 
     assert {:ok, %{quest: quest}} =
-             Quests.create_quest(user["id"], %{"title" => "Misi Klaim", "rewardDew" => 75, "target" => 2})
+             Quests.create_quest(user["id"], %{
+               "title" => "Misi Klaim",
+               "rewardDew" => 75,
+               "target" => 2
+             })
 
     assert {:error, 400, _} = Quests.progress_quest(user["id"], quest["id"], 1)
 
