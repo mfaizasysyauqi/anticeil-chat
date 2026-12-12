@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import { type Colony } from '@/features/colonies/domain/entities/colony';
+import { type Colony } from '@/shared/contracts/colonies/colony';
 import { formatUnreadBadge, resolveUnreadCount } from '../utils/rail-utils';
 import { loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
 import type { MiniRailModel } from '../hooks/use-mini-rail';

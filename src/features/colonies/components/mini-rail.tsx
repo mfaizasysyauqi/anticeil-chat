@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '@/core/i18n';
-import { type Colony } from '@/features/colonies/domain/entities/colony';
+import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem } from './rail-friend-item';
 import { ColonyNotificationsDialog } from './colony-notifications-dialog';
 import { ServerIcon } from './colony-icon';

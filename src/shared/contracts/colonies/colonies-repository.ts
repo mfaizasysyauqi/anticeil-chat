@@ -15,7 +15,7 @@ import type {
   ColonyApplication,
   ColonyInsights,
   ColonySafetySettings,
-} from '../entities/colony';
+} from './colony';
 
 export interface CreateColonyInput {
   name: string;

@@ -1,5 +1,5 @@
 import { coloniesApi } from '../../api/colonies-api';
-import type { ColoniesRepository } from '../../domain/repositories/colonies-repository';
+import type { ColoniesRepository } from '@/shared/contracts/colonies/colonies-repository';
 
 export const coloniesRepository: ColoniesRepository = {
   getColonies: (userId) => coloniesApi.getColonies(userId),
@@ -51,3 +51,4 @@ export const coloniesRepository: ColoniesRepository = {
   joinColony: (colonyOrId) => coloniesApi.joinColony(colonyOrId),
   getDiscoverColonies: (params) => coloniesApi.getDiscoverColonies(params),
 };
+

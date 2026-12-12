@@ -2,9 +2,9 @@ import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n';
 import { loadStoredChannels, loadStoredColonies, saveStoredColonies, loadStoredMessages } from '@/features/chat/data/chat-defaults';;
 import type { Colony, ColonyInvitePreview, ColonyStats, ColonyInsights, ColonyMember } from '@/core/types';
-import { membersApi } from '@/features/members/data/datasources/members-api';
+import { membersApi } from '@/shared/api/members/members-api';
 import { recordAudit } from './colonies-audit';
-import { extractInviteCode } from '../domain/usecases/extract-invite-code';
+import { extractInviteCode } from '@/shared/contracts/colonies/extract-invite-code';
 import { getCurrentAuthUser, inviteRequest } from './colonies-api-helpers';
 
 export const coloniesEngagementApi = {

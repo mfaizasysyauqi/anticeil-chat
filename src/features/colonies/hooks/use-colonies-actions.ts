@@ -6,7 +6,7 @@ import {
   loadStoredColonies,
   saveStoredColonies,
   type ColonyInvitation,
-} from '@/features/colonies/domain/entities/colony';
+} from '@/shared/contracts/colonies/colony';
 import { extractInviteCode } from '../api/colonies-api';
 
 interface UseColoniesActionsParams {

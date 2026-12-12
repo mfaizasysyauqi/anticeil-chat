@@ -1,4 +1,4 @@
-import { extractInviteCode } from '../domain/usecases/extract-invite-code';
+import { extractInviteCode } from '@/shared/contracts/colonies/extract-invite-code';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||

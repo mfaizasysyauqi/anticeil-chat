@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { ColonyApplication } from '@/features/colonies/domain/entities/colony';
+import type { ColonyApplication } from '@/shared/contracts/colonies/colony';
 
 export const coloniesApplicationsApi = {
   async getColonyApplications(colonyId: string): Promise<ColonyApplication[]> {

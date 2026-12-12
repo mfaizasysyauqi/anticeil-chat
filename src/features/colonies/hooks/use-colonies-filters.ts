@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import type { Colony } from '@/core/types';
-import type { ColonyInvitation } from '@/features/colonies/domain/entities/colony';
+import type { ColonyInvitation } from '@/shared/contracts/colonies/colony';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import type { ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
 

@@ -1,6 +1,6 @@
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import { api } from '@/core/network/api';
-import { loadStoredColonies, saveStoredColonies } from '@/features/colonies/domain/entities/colony';
+import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { Colony } from '@/core/types';
 import { inviteRequest, getCurrentAuthUser } from './colonies-api-helpers';
 import { recordAudit } from './colonies-audit';

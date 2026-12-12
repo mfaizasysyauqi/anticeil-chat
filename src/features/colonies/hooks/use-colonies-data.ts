@@ -6,7 +6,7 @@ import {
   saveStoredColonies,
   loadStoredColonies,
   type ColonyInvitation,
-} from '@/features/colonies/domain/entities/colony';
+} from '@/shared/contracts/colonies/colony';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
 import { useRailFolders, useRecentItemIds } from '@/shared/ui/rail-folder-section';
 

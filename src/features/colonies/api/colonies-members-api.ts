@@ -1,5 +1,5 @@
 import type { ColonyMember, ColonyRole } from '@/core/types';
-import { membersApi } from '@/features/members/data/datasources/members-api';
+import { membersApi } from '@/shared/api/members/members-api';
 import { inviteRequest } from './colonies-api-helpers';
 
 export const coloniesMembersApi = {

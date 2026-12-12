@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import { saveStoredColonies } from '@/features/colonies/domain/entities/colony';
+import { saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import { toast } from 'sonner';
 
 interface UseColonyEditModalsOptions {

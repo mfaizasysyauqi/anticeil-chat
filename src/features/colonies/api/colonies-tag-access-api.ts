@@ -1,7 +1,7 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import type { ColonyAccessSettings } from '@/features/colonies/domain/entities/colony';
-import { loadStoredColonies, saveStoredColonies } from '@/features/colonies/domain/entities/colony';
+import type { ColonyAccessSettings } from '@/shared/contracts/colonies/colony';
+import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { Colony } from '@/core/types';
 
 export const coloniesTagAccessApi = {
