@@ -6,7 +6,7 @@ defmodule Anticeil.Application do
     children = [
       Anticeil.Repo,
       Anticeil.Core.Kv,
-      Anticeil.Features.Chat.Translation.MemoryCache,
+      Anticeil.Features.Chat.Runtime.MemoryCache,
       Anticeil.Features.Community.Automod.State,
       Anticeil.Features.Community.Engine.CallActivities,
       Anticeil.Features.Community.Engine.CallRooms,

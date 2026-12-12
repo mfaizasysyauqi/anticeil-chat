@@ -51,7 +51,9 @@ defmodule Anticeil.Shared.Pagination do
 
   @spec cursor_next(list(), non_neg_integer()) :: %{items: list(), next_cursor: String.t() | nil}
   def cursor_next(list, offset \\ 0) when is_list(list) do
-    next_cursor = if offset + @default_limit < length(list), do: Integer.to_string(offset + @default_limit)
+    next_cursor =
+      if offset + @default_limit < length(list), do: Integer.to_string(offset + @default_limit)
+
     %{items: Enum.slice(list, offset, @default_limit), next_cursor: next_cursor}
   end
 

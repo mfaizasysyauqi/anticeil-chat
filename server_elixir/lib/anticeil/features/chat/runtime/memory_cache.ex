@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Chat.Translation.MemoryCache do
+defmodule Anticeil.Features.Chat.Runtime.MemoryCache do
   use GenServer
 
   def start_link(opts \\ []) do
