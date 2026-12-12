@@ -7,7 +7,7 @@ import { buildColonyNavGroups } from '@/features/colony-settings/presentation/co
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { colonyApi } from '@/features/chat/data/datasources/chat-api';
-import { ColonyIcon } from '@/features/colonies/components/colony-icon';
+import { ColonyIcon } from '@/features/colonies/components/colony-icon';;
 import type {
   Colony,
   ColonyMember,

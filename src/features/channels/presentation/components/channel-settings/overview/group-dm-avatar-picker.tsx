@@ -2,7 +2,7 @@ import {
   SettingsCard,
   SettingsButton,
 } from '@/shared/ui/settings-ui';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';
+import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
 
 interface GroupDmAvatarPickerProps {
   name: string;

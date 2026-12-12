@@ -1,4 +1,4 @@
-import { getColonyInitials } from '../components/colony-icon';
+import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import { api } from '@/core/network/api';
 import { loadStoredColonies, saveStoredColonies } from '@/features/colonies/domain/entities/colony';
 import type { Colony } from '@/core/types';

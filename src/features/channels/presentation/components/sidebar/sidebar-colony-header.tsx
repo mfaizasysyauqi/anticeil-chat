@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
-import { getColonyInitials } from '@/features/colonies/components/colony-icon';
+import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { Colony } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
 import { SidebarColonyHeaderMenu } from '@/features/channels/presentation/components/sidebar/sidebar-colony-header-menu';
