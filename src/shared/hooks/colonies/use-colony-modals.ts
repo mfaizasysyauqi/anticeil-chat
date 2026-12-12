@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
-import type { ColonySettingsSection } from '@/features/colony-settings';
+import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import { useColonyCreateJoin } from './use-colony-create-join';
 import { useColonyEditModals } from './use-colony-edit-modals';
 import { useColonyInviteModal } from './use-colony-invite-modal';
@@ -76,3 +76,4 @@ export function useColonyModals({
     setColonySettingsSection,
   };
 }
+

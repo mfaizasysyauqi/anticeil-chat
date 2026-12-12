@@ -7,7 +7,7 @@ export * from './components/leave-colony-dialog';
 export * from './components/colony-invite-dialog';
 export * from './components/invite-preview-dialog';
 export * from './components/colonies-view';
-export * from './hooks/use-colony-modals';
+export * from '@/shared/hooks/colonies/use-colony-modals';
 export * from '@/shared/api/colonies/colonies-api';
 
 // Backward compatibility aliases during transition
@@ -18,4 +18,4 @@ export { EditColonyDialog as EditServerDialog } from './components/edit-colony-d
 export { DeleteColonyDialog as DeleteServerDialog } from './components/delete-colony-dialog';
 export { ColonyInviteDialog as ServerInviteDialog } from './components/colony-invite-dialog';
 export { ColoniesView as ServersView } from './components/colonies-view';
-export { useColonyModals as useServerModals } from './hooks/use-colony-modals';
+export { useColonyModals as useServerModals } from '@/shared/hooks/colonies/use-colony-modals';
