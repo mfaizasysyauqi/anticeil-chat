@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import {
   subscriptionsApi,
   type UserSubscription,
-} from '@/features/billing/data/datasources/subscriptions-api';
+} from '@/shared/api/billing/subscriptions-api';
 
 interface NectarRewardDialogProps {
   open: boolean;

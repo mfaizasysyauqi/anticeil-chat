@@ -4,9 +4,9 @@ import {
   loadMidtransSnap,
   DEFAULT_MIDTRANS_CLIENT_KEY,
   type SubscriptionCredit,
-} from '@/features/billing/data/datasources/subscriptions-api';
+} from '@/shared/api/billing/subscriptions-api';
 import type { GiftItem, GiftsResponse } from '@/shared/contracts/billing/index';
-import { emitBadgesUpdated } from '@/features/badges/index';
+import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 export { loadMidtransSnap, DEFAULT_MIDTRANS_CLIENT_KEY };
 export type { GiftItem, GiftsResponse } from '@/shared/contracts/billing/index';
 

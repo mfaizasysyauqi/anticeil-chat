@@ -5,8 +5,8 @@ import { toast } from 'sonner';
 import {
   subscriptionsApi,
   type UserSubscription,
-} from '@/features/billing/data/datasources/subscriptions-api';
-import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
+} from '@/shared/api/billing/subscriptions-api';
+import { giftsApi } from '@/shared/api/billing/gifts-api';
 import {
   getEffectivePlanId,
   PAID_PLAN_CATALOG,

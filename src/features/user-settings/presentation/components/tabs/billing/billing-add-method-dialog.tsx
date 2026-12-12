@@ -4,7 +4,7 @@ import { Input } from '@/shared/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { PaymentMethodItem } from '@/features/billing/data/datasources/billing-api';
+import type { PaymentMethodItem } from '@/shared/api/billing/billing-api';
 import { billingHistoryUtils } from '@/features/user-settings/presentation/components/tabs/billing/billing-history-utils';
 
 export interface BillingAddMethodDialogProps {

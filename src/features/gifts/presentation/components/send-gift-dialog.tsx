@@ -11,7 +11,7 @@ import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
 } from '@/shared/contracts/billing/plan-entitlements';
-import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
+import { PlanTierCard } from '@/shared/ui/plan-perk-list';
 import { resolveGiftCtaLabelKey } from '@/features/gifts/domain/usecases/resolve-gift-cta-label-key';
 
 export interface SendGiftDialogProps {

@@ -7,8 +7,8 @@ import {
   subscriptionsApi,
   type SubscriptionCredit,
   type UserSubscription,
-} from '@/features/billing/data/datasources/subscriptions-api';
-import { giftsApi } from '@/features/billing/data/datasources/gifts-api';
+} from '@/shared/api/billing/subscriptions-api';
+import { giftsApi } from '@/shared/api/billing/gifts-api';
 import { shopApi } from '@/shared/api/shop/shop-api';
 import { SubscriptionCurrentCard } from '@/features/user-settings/presentation/components/tabs/billing/subscription-current-card';
 import { SubscriptionCreditsSection } from '@/features/user-settings/presentation/components/tabs/billing/subscription-credits-section';

@@ -2,7 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserSubscription } from '@/features/billing/data/datasources/subscriptions-api';
+import type { UserSubscription } from '@/shared/api/billing/subscriptions-api';
 
 interface SubscriptionCancelDialogProps {
   open: boolean;

@@ -1,7 +1,7 @@
 import { Package, Copy, Share2, Check } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { GiftItem } from '@/features/billing/data/datasources/gifts-api';
+import type { GiftItem } from '@/shared/api/billing/gifts-api';
 
 interface GiftPurchasedSectionProps {
   gifts: GiftItem[];

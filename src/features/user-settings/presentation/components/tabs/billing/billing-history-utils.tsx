@@ -1,5 +1,5 @@
 import { CreditCard, Landmark, Smartphone } from 'lucide-react';
-import type { PaymentMethodItem, TransactionItem } from '@/features/billing/data/datasources/billing-api';
+import type { PaymentMethodItem, TransactionItem } from '@/shared/api/billing/billing-api';
 
 const PROVIDERS_BY_TYPE: Record<PaymentMethodItem['type'], string[]> = {
   'e-wallet': ['QRIS', 'GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja'],

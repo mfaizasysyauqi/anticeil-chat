@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n/index';
-import type { SubscriptionCredit } from '@/features/billing/data/datasources/subscriptions-api';
+import type { SubscriptionCredit } from '@/shared/api/billing/subscriptions-api';
 
 interface SubscriptionCreditsSectionProps {
   isLoading: boolean;

@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
-import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';
+import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
 import { EnterpriseSsoTierBanner } from '@/features/colony-settings/presentation/components/tabs/enterprise-sso/enterprise-sso-tier-banner';
 import { EnterpriseSsoProviderSection } from '@/features/colony-settings/presentation/components/tabs/enterprise-sso/enterprise-sso-provider-section';

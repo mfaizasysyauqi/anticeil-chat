@@ -2,7 +2,7 @@ import { Sparkles, Check, Gem, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserSubscription } from '@/features/billing/data/datasources/subscriptions-api';
+import type { UserSubscription } from '@/shared/api/billing/subscriptions-api';
 
 interface SubscriptionCurrentCardProps {
   isLoading: boolean;

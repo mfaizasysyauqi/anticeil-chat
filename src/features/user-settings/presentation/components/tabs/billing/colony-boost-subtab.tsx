@@ -8,7 +8,7 @@ import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import {
   subscriptionsApi,
   type UserSubscription,
-} from '@/features/billing/data/datasources/subscriptions-api';
+} from '@/shared/api/billing/subscriptions-api';
 import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
 import { emitBadgesUpdated } from '@/features/badges/index';
 import type { Colony } from '@/core/types';

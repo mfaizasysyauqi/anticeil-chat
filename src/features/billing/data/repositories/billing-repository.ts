@@ -1,6 +1,6 @@
-import { billingApi } from '../datasources/billing-api';
-import { giftsApi } from '../datasources/gifts-api';
-import { subscriptionsApi } from '../datasources/subscriptions-api';
+import { billingApi } from '@/shared/api/billing/billing-api';
+import { giftsApi } from '@/shared/api/billing/gifts-api';
+import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import type { BillingRepository } from '@/shared/contracts/billing/billing-repository';
 
 export const billingRepository: BillingRepository = {
@@ -31,4 +31,5 @@ export const billingRepository: BillingRepository = {
   applyCredit: (creditId) => subscriptionsApi.applyCredit(creditId),
   runGatewayCheckout: (opts) => subscriptionsApi.runGatewayCheckout(opts),
 };
+
 

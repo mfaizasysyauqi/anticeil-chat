@@ -1,14 +1,14 @@
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserSubscription } from '@/features/billing/data/datasources/subscriptions-api';
+import type { UserSubscription } from '@/shared/api/billing/subscriptions-api';
 import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,
   type PaidPlanId,
   type SubscriptionPlanId,
 } from '@/shared/contracts/billing/plan-entitlements';
-import { PlanTierCard } from '@/features/billing/presentation/components/plan-perk-list';
+import { PlanTierCard } from '@/shared/ui/plan-perk-list';
 
 interface NectarPlanGridProps {
   billingCycle: 'month' | 'year';

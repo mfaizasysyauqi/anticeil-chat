@@ -1,7 +1,7 @@
 import { Info, Star, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { PaymentMethodItem } from '@/features/billing/data/datasources/billing-api';
+import type { PaymentMethodItem } from '@/shared/api/billing/billing-api';
 import { billingHistoryUtils } from '@/features/user-settings/presentation/components/tabs/billing/billing-history-utils';
 
 export interface BillingPaymentMethodsSectionProps {

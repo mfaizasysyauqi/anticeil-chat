@@ -16,7 +16,7 @@ import { Input } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { TransactionItem } from '@/features/billing/data/datasources/billing-api';
+import type { TransactionItem } from '@/shared/api/billing/billing-api';
 import { billingHistoryUtils } from '@/features/user-settings/presentation/components/tabs/billing/billing-history-utils';
 
 export interface BillingTransactionsSectionProps {
