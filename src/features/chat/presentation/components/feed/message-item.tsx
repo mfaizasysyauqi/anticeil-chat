@@ -4,7 +4,7 @@ import {
   usePermissionsSettings,
   usePrivacySettings,
   resolveSafeDmTextWarning,
-} from '@/features/user-settings/lib/permissions-evaluator';
+} from '@/shared/hooks/permissions-evaluator';
 import { cn } from '@/shared/utils/index';
 import { getAppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 import { MessageActionBar } from '@/features/chat/presentation/components/feed/message-action-bar';

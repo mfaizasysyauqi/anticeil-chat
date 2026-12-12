@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { useCachedMedia } from '@/shared/media/media-vault';
 import type { ColonyAttachment } from '@/core/types';
-import type { SensitiveAction, SensitiveLevel } from '@/features/user-settings/lib/permissions-evaluator';
+import type { SensitiveAction, SensitiveLevel } from '@/shared/hooks/permissions-evaluator';
 import { VoiceNotePlayer } from '@/features/chat/presentation/components/feed/voice-note-player';
 
 export interface ChatAttachmentMediaProps {

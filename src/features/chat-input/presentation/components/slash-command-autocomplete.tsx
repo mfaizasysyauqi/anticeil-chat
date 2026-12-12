@@ -3,7 +3,7 @@ import { Terminal, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyApp } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
+import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 
 export interface SlashCommandOption {
   botId: string;

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
-import type { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
+import type { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 import type { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
 import type {
   AppOverlayControllerProps,

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 import type { OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
 import type { useOverlaySettings } from '@/features/overlay/presentation/hooks/use-overlay-settings';
-import type { usePermissionsSettings } from '@/features/user-settings/lib/permissions-evaluator';
+import type { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 
 export interface UseOverlayNotificationsParams {
   overlayActive: boolean;

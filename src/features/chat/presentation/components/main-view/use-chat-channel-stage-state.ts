@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
-import { usePermissionsSettings, isIosPlatformClient } from '@/features/user-settings/lib/permissions-evaluator';
+import { usePermissionsSettings, isIosPlatformClient } from '@/shared/hooks/permissions-evaluator';
 import { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import type { ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';

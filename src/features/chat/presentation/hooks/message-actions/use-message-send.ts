@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/features/chat-input/index';
-import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/features/user-settings/lib/permissions-evaluator';
+import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/shared/hooks/permissions-evaluator';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyMessage } from '@/core/types';
