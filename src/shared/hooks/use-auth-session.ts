@@ -1,20 +1,20 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
-import { isDevLoginEnabled, MOCK_DEV_USERS } from './auth-session-config';
+import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 import {
   clearAuthSessionStorage,
   getInitialAuthRequiredOpen,
   getInitialCurrentUser,
-} from './auth-session-storage';
+} from '@/shared/hooks/auth-session-storage';
 import {
   startGoogleSignIn,
   startMicrosoftSignIn,
   startOktaSignIn,
-} from './auth-session-oauth';
-import { useAuthSessionBootstrap } from './use-auth-session-bootstrap';
+} from '@/shared/hooks/auth-session-oauth';
+import { useAuthSessionBootstrap } from '@/shared/hooks/use-auth-session-bootstrap';
 
-export { isDevLoginEnabled, MOCK_DEV_USERS } from './auth-session-config';
+export { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 
 interface UseAuthSessionOptions {
   t: (text: string, params?: Record<string, any>) => string;

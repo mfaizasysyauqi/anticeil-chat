@@ -16,7 +16,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
-import { isDevLoginEnabled, MOCK_DEV_USERS } from '../hooks/use-auth-session';
+import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/use-auth-session';
 import { QrCodeLogin } from './qr-code-login';
 import { cn } from '@/shared/utils';
 
@@ -294,3 +294,4 @@ export function AuthRequiredDialog({
     </Dialog>
   );
 }
+
