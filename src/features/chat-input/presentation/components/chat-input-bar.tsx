@@ -10,7 +10,7 @@ import { ChatInputOverlimitBanner } from '@/features/chat-input/presentation/com
 import type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import { getCurrentMaxMessageChars } from '@/features/chat-input/utils/text-limit';
+import { getCurrentMaxMessageChars } from '@/shared/utils/text-limit';
 import { useTranslation } from '@/core/i18n/index';
 import { useChatInputAttachments } from '@/features/chat-input/presentation/hooks/use-chat-input-attachments';
 import { ChatInputComposer } from '@/features/chat-input/presentation/components/chat-input-composer';

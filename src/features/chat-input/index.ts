@@ -6,4 +6,4 @@ export * from '@/features/chat-input/presentation/components/custom-schedule-mod
 export * from '@/features/chat-input/presentation/components/voice-note-recorder';
 export * from '@/features/chat-input/presentation/components/mention-autocomplete';
 export * from './utils/attachment';
-export * from './utils/text-limit';
+export * from '@/shared/utils/text-limit';
