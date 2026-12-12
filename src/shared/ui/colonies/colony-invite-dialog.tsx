@@ -17,7 +17,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyMember } from '@/core/types';
-import { useColonyInviteDialog } from '../hooks/use-colony-invite-dialog';
+import { useColonyInviteDialog } from '@/features/colonies/hooks/use-colony-invite-dialog';
 
 export interface ColonyInviteDialogProps {
   open: boolean;
@@ -279,3 +279,4 @@ export function ColonyInviteDialog({
 // Backward-compatible alias
 export const ServerInviteDialog = ColonyInviteDialog;
 export type ServerInviteDialogProps = ColonyInviteDialogProps;
+
