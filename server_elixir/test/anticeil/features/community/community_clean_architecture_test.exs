@@ -5,7 +5,13 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
 
   alias Anticeil.Features.Community.Data.Repositories.CommunityRepository
   alias Anticeil.Features.Community.Domain.Entities.Colony
-  alias Anticeil.Features.Community.Domain.UseCases.{GetColony, GetColonyMembers, ListUserColonies, SetMemberRole}
+
+  alias Anticeil.Features.Community.Domain.UseCases.{
+    GetColony,
+    GetColonyMembers,
+    ListUserColonies,
+    SetMemberRole
+  }
 
   setup do
     Repo.query!("""
