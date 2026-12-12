@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { TEXT_STYLES } from '@/core/theme/design-tokens';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
 import type { FriendMember } from '@/features/friends/index';
 

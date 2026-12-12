@@ -10,7 +10,7 @@ import {
   DialogFooter,
 } from '@/shared/ui/dialog';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import type { ColonyMember } from '@/core/types';
 

@@ -10,7 +10,7 @@ import { Separator } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { renderFormattedMessage } from '@/shared/utils/format-message';;
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';

@@ -6,7 +6,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/shared/ui/dialog';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { CommunityCustomRole, ColonyMember } from '@/core/types';
 
 interface AddPermissionTargetDialogProps {

@@ -6,8 +6,8 @@ import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { RoleBadge } from '@/features/members/presentation/components/role-badge';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import {
   resolveCosmeticMediaUrl,
   openUserProfilePopup,

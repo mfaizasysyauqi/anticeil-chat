@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Users, UserPlus, LogOut, X, Shield, MessageSquare } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
 import type { ColonyChannel, ColonyMember } from '@/core/types';

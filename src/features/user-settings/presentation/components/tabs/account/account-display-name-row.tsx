@@ -3,7 +3,7 @@ import { Clock, RotateCcw } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatCooldownLabel } from '@/features/user-settings/presentation/components/tabs/account/account-cooldown';
 
 interface AccountDisplayNameRowProps {

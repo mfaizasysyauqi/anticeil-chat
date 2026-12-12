@@ -2,7 +2,7 @@ import { Search, Check } from 'lucide-react';
 import { Input } from '@/shared/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { useTranslation } from '@/core/i18n/index';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn, formatUsername } from '@/shared/utils/index';
 import type { ColonyMember } from '@/core/types';
 

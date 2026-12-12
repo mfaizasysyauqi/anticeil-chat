@@ -8,7 +8,7 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACI
 import { useTranslation } from '@/core/i18n';
 import { InlineFetchError } from '@/shared/components/custom/inline-fetch-error';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { NotificationItem, NotificationsTab } from '@/features/notifications/domain/entities/notification';
 
 function formatNotificationDate(dateStr?: string) {

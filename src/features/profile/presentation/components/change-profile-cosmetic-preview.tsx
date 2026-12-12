@@ -1,8 +1,8 @@
 import { cn, formatUsername } from '@/shared/utils/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
-import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/presentation/components/profile-cosmetic-overlay';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 
 interface ChangeProfileCosmeticPreviewProps {

@@ -2,7 +2,7 @@ import { Pin, X, CornerDownRight, Sparkles } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { ColonyMessage } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';

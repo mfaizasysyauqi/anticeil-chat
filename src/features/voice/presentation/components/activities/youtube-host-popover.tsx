@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface YouTubeHostPopoverProps {

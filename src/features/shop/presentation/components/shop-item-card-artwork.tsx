@@ -1,12 +1,12 @@
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
-import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
-import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/features/badges/index';
 import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';

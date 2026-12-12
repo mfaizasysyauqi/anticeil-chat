@@ -2,7 +2,7 @@ import { Hash, MessageSquare, Megaphone, Pencil, Trash2, UserPlus, Volume2 } fro
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
 import type { Colony, ColonyChannel } from '@/core/types';

@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyMember } from '@/core/types';
 
 interface InviteFriendsDialogProps {

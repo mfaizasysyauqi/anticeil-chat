@@ -1,7 +1,7 @@
 import React from 'react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
-import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/presentation/components/profile-cosmetic-overlay';
+import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 import { cn } from '@/shared/utils';
 

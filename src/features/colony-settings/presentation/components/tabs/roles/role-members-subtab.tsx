@@ -9,7 +9,7 @@ import {
   SettingsCard,
 } from '@/shared/ui/settings-ui';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';

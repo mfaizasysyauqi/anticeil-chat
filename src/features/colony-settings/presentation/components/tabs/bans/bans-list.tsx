@@ -7,7 +7,7 @@ import {
   SettingsListRow,
   SettingsEmptyState,
 } from '@/shared/ui/settings-ui';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyBan } from '@/core/types';
 
 interface BansListProps {

@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/shared/utils';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
-import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
 export interface AnticeilAvatarMannequinProps {
   className?: string;

@@ -1,7 +1,7 @@
 import { Pin, BellOff, Heart } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ChatItemContextMenu } from '@/shared/ui/chat-item-context-menu';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import {
   DEFAULT_CHAT_PREFS,
   isItemMuted,

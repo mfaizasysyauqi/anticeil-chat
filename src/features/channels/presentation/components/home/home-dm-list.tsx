@@ -4,7 +4,7 @@ import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';
 import { HomeDmActionsMenu } from '@/features/channels/presentation/components/home/home-dm-actions-menu';

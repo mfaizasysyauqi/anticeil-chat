@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { AvatarDecorationRenderer } from '@/features/profile/presentation/components/avatar-decoration-renderer';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
 interface EditProfileAvatarSectionProps {
   avatarInputRef: RefObject<HTMLInputElement | null>;

@@ -7,7 +7,7 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACI
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useTranslation } from '@/core/i18n/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { MessageRequestItem, MessageRequestsTab } from '@/features/message-requests/domain/entities/index';
 import { MessageRequestsEmptyState } from '@/features/message-requests/presentation/components/message-requests-empty-state';
 

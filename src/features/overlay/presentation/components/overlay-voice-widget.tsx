@@ -4,7 +4,7 @@ import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel } from '@/core/types';
 import type { OverlaySettings } from '@/features/user-settings/data/datasources/user-settings-api';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';
 import type { LiveCallParticipantInfo, OverlayWidgetPosition } from '@/features/overlay/presentation/components/overlay-hud-types';
 

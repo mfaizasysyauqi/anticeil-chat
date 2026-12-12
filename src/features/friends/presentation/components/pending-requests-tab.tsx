@@ -5,7 +5,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { FriendRequest } from '@/features/friends/domain/entities/index';
 
 interface PendingRequestsTabProps {

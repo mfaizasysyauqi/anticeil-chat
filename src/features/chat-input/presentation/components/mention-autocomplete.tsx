@@ -2,7 +2,7 @@ import { useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyMember, ColonyCustomRole } from '@/core/types';
 
 export type MentionOptionType = 'member' | 'special' | 'role';
