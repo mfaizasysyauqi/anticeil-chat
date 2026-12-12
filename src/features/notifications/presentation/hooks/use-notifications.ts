@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
-import type { NotificationItem, NotificationsTab } from '@/features/notifications/domain/entities/notification';
+import type { NotificationItem, NotificationsTab } from '@/shared/contracts/notifications/notification';
 import { belongsToUser, countUnread } from '@/features/notifications/domain/usecases/notification-visibility';
-import { notificationsApi } from '@/features/notifications/data/repositories/notifications-repository';
+import { notificationsApi } from '@/shared/api/notifications/notifications-repository';
 
 export function useNotifications(initialData: NotificationItem[] = [], userId?: string) {
   const resolvedUserId = userId || (() => {

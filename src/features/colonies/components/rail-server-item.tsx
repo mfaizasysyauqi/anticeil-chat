@@ -5,7 +5,7 @@ import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { formatUnreadBadge, resolveUnreadCount } from '../utils/rail-utils';
-import { loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
+import { loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
 import type { MiniRailModel } from '../hooks/use-mini-rail';
 
 export interface RailServerItemProps {

@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
-import type { ColonyNotificationSetting, NotificationItem } from '../../domain/entities/notification';
-import type { ActivityNotificationPayload } from '../../domain/repositories/notifications-repository';
+import type { ColonyNotificationSetting, NotificationItem } from '@/shared/contracts/notifications/notification';
+import type { ActivityNotificationPayload } from '@/shared/contracts/notifications/notifications-repository';
 
 export const notificationsDatasource = {
   getNotifications: async (userId?: string): Promise<NotificationItem[]> => {

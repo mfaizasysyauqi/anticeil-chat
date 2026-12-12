@@ -11,8 +11,8 @@ import {
 } from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/shared/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
-import { createVideoToggle } from '@/features/voice/presentation/hooks/call-media-video-toggle';
-import { createScreenShareToggle } from '@/features/voice/presentation/hooks/call-media-screen-share-toggle';
+import { createVideoToggle } from '@/shared/hooks/call-media-video-toggle';
+import { createScreenShareToggle } from '@/shared/hooks/call-media-screen-share-toggle';
 
 export interface UseCallMediaTogglesProps {
   localStream: MediaStream | null;

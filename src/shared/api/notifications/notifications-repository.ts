@@ -1,11 +1,11 @@
-import { loadStoredColonies } from '@/features/colonies/domain/entities/colony';
-import { notificationsDatasource } from '../datasources/notifications-datasource';
+import { loadStoredColonies } from '@/shared/contracts/colonies/colony';
+import { notificationsDatasource } from './notifications-datasource';
 import {
   buildOptimisticColonyNotification,
   resolveColonyEngagementDefault,
-} from '../../domain/usecases/colony-notification-defaults';
-import type { ColonyNotificationSetting } from '../../domain/entities/notification';
-import type { NotificationsRepository } from '../../domain/repositories/notifications-repository';
+} from '@/shared/contracts/notifications/colony-notification-defaults';
+import type { ColonyNotificationSetting } from '@/shared/contracts/notifications/notification';
+import type { NotificationsRepository } from '@/shared/contracts/notifications/notifications-repository';
 
 const COLONY_NOTIF_STORAGE_PREFIX = 'anticeil_colony_notifications_';
 

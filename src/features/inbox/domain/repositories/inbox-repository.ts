@@ -1,4 +1,4 @@
-import type { NotificationItem } from '@/features/notifications/domain/entities/notification';
+import type { NotificationItem } from '@/shared/contracts/notifications/notification';
 import type { CallLogItem } from '@/features/calls/domain/entities';
 import type { CalendarEvent } from '@/features/calendar/domain/entities';
 import type { AssignmentItem } from '@/features/assignments/domain/entities/assignment';

@@ -1,7 +1,7 @@
 import { assignmentsDatasource } from '@/features/assignments/data/datasources/assignments-datasource';
 import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
 import { callsApi } from '@/features/calls/data/datasources/calls-api';
-import { notificationsDatasource } from '@/features/notifications/data/datasources/notifications-datasource';
+import { notificationsDatasource } from '@/shared/api/notifications/notifications-datasource';
 import type { InboxRepository } from '../../domain/repositories/inbox-repository';
 
 export const inboxRepository: InboxRepository = {

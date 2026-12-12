@@ -37,7 +37,7 @@ export function useUserProfilePresence({ currentUser }: { currentUser: any }) {
           if (ap?.shareMyActivity === false || ap?.shareWhenOnline === false) {
             return;
           }
-          return import('@/features/notifications/api/notifications-api').then(({ notificationsApi }) =>
+          return import('@/shared/api/notifications/notifications-api').then(({ notificationsApi }) =>
             notificationsApi.emitActivityNotification({ activityType: 'friend_online' }),
           );
         })

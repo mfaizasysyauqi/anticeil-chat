@@ -1,4 +1,4 @@
-import { notificationsApi } from '@/features/notifications/api/notifications-api';
+import { notificationsApi } from '@/shared/api/notifications/notifications-api';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 interface DispatchMentionNotificationsParams {

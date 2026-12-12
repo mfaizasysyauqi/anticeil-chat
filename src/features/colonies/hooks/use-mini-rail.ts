@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
-import { notificationsApi, loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
+import { notificationsApi, loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
 import type { ColonyNotificationSetting } from '@/features/notifications/types';
 import { getCachedNotificationSettings } from '@/shared/native/native-notifications';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';

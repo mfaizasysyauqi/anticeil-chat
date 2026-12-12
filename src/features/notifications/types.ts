@@ -1,1 +1,1 @@
-export * from './domain/entities/notification';
+export * from '@/shared/contracts/notifications/notification';

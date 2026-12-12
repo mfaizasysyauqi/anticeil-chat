@@ -1,4 +1,4 @@
-import type { NotificationItem } from '../entities/notification';
+import type { NotificationItem } from '@/shared/contracts/notifications/notification';
 
 interface BelongsToUserParams {
   notification: NotificationItem;
@@ -20,3 +20,4 @@ export function countUnread(notifications: NotificationItem[]): number {
 }
 
 export type { BelongsToUserParams };
+

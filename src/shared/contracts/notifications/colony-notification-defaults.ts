@@ -1,4 +1,4 @@
-import type { ColonyNotificationSetting } from '../entities/notification';
+import type { ColonyNotificationSetting } from './notification';
 
 interface ColonyLike {
   id?: string;

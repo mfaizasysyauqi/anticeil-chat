@@ -5,7 +5,7 @@ import {
   DEFAULT_USER_SETTINGS,
   type NotificationSettings,
 } from '@/shared/api/user-settings/user-settings-api';
-import { loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
+import { loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
 
 const notifiedMessageIds = new Set<string>();
 let webPermissionRequested = false;

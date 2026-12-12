@@ -1,4 +1,4 @@
-import type { ColonyNotificationSetting, NotificationItem } from '../entities/notification';
+import type { ColonyNotificationSetting, NotificationItem } from './notification';
 
 export interface ActivityNotificationPayload {
   activityType: 'friend_online' | 'friend_profile_update' | 'friend_anniversary' | 'stream_started';

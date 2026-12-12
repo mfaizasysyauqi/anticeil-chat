@@ -91,7 +91,7 @@ export function createScreenShareToggle({
       playVoiceCue('screenShareStart');
 
       // Notify friends / small colony members if allowed by their preferences
-      import('@/features/notifications/api/notifications-api')
+      import('@/shared/api/notifications/notifications-api')
         .then(({ notificationsApi }) =>
           notificationsApi.emitActivityNotification({
             activityType: 'stream_started',

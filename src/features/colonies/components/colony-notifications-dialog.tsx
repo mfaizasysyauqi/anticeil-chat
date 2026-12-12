@@ -3,7 +3,7 @@ import { Bell } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog';
 import { Switch } from '@/shared/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
-import { notificationsApi } from '@/features/notifications/api/notifications-api';
+import { notificationsApi } from '@/shared/api/notifications/notifications-api';
 import { toast } from 'sonner';
 
 export interface ColonyNotificationsDialogProps {
