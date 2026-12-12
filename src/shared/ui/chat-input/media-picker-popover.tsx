@@ -13,14 +13,14 @@ import {
 import type { Colony } from '@/core/types';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
-import { MediaPickerEmojiTab } from '@/features/chat-input/presentation/components/media-picker-emoji-tab';
-import { MediaPickerGifTab } from '@/features/chat-input/presentation/components/media-picker-gif-tab';
+import { MediaPickerEmojiTab } from '@/shared/ui/chat-input/media-picker-emoji-tab.tsx';
+import { MediaPickerGifTab } from '@/shared/ui/chat-input/media-picker-gif-tab.tsx';
 import {
   MediaPickerTrigger,
   MediaPickerHeader,
   MediaPickerPreviewBar,
-} from '@/features/chat-input/presentation/components/media-picker-chrome';
-import { MediaPickerServerRail } from '@/features/chat-input/presentation/components/media-picker-server-rail';
+} from '@/shared/ui/chat-input/media-picker-chrome.tsx';
+import { MediaPickerServerRail } from '@/shared/ui/chat-input/media-picker-server-rail.tsx';
 
 export interface MediaPickerPopoverProps {
   open: boolean;

@@ -1,8 +1,8 @@
 import { Gift, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import { MediaPickerPopover } from '@/features/chat-input/presentation/components/media-picker-popover';
-import { ChatAppsPopover } from '@/features/chat-input/presentation/components/chat-apps-popover';
+import { MediaPickerPopover } from '@/shared/ui/chat-input/media-picker-popover.tsx';
+import { ChatAppsPopover } from '@/shared/ui/chat-input/chat-apps-popover.tsx';
 import type { ColonyChannel, Colony } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker, DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
 

@@ -1,5 +1,5 @@
-import type { PollAnswerDraft } from '@/features/chat-input/presentation/components/poll-types';
-export type { PollAnswerDraft } from '@/features/chat-input/presentation/components/poll-types';
+import type { PollAnswerDraft } from '@/shared/ui/chat-input/poll-types.ts';
+export type { PollAnswerDraft } from '@/shared/ui/chat-input/poll-types.ts';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import {
@@ -14,7 +14,7 @@ import { Plus, CalendarPlus, X } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import { PollAnswerRow } from '@/features/chat-input/presentation/components/poll-answer-row';
+import { PollAnswerRow } from '@/shared/ui/chat-input/poll-answer-row.tsx';
 
 export interface CreatePollModalProps {
   open: boolean;

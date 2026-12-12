@@ -1,20 +1,20 @@
 import { useRef, useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
-import { SlashCommandAutocomplete } from '@/features/chat-input/presentation/components/slash-command-autocomplete';
-import { MentionAutocomplete } from '@/features/chat-input/presentation/components/mention-autocomplete';
-import { useMentionAutocomplete } from '@/features/chat-input/presentation/hooks/use-mention-autocomplete';
-import { useColonyTimeout } from '@/features/chat-input/presentation/hooks/use-colony-timeout';
-import { ChatInputReplyBanner } from '@/features/chat-input/presentation/components/chat-input-reply-banner';
-import { ChatInputAttachmentStrip } from '@/features/chat-input/presentation/components/chat-input-attachment-strip';
-import { ChatInputOverlimitBanner } from '@/features/chat-input/presentation/components/chat-input-overlimit-banner';
-import type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
+import { SlashCommandAutocomplete } from '@/shared/ui/chat-input/slash-command-autocomplete.tsx';
+import { MentionAutocomplete } from '@/shared/ui/chat-input/mention-autocomplete.tsx';
+import { useMentionAutocomplete } from '@/shared/hooks/chat-input/use-mention-autocomplete.ts';
+import { useColonyTimeout } from '@/shared/hooks/chat-input/use-colony-timeout.ts';
+import { ChatInputReplyBanner } from '@/shared/ui/chat-input/chat-input-reply-banner.tsx';
+import { ChatInputAttachmentStrip } from '@/shared/ui/chat-input/chat-input-attachment-strip.tsx';
+import { ChatInputOverlimitBanner } from '@/shared/ui/chat-input/chat-input-overlimit-banner.tsx';
+import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { getCurrentMaxMessageChars } from '@/shared/utils/text-limit';
 import { useTranslation } from '@/core/i18n/index';
-import { useChatInputAttachments } from '@/features/chat-input/presentation/hooks/use-chat-input-attachments';
-import { ChatInputComposer } from '@/features/chat-input/presentation/components/chat-input-composer';
-import { ChatInputBarDialogs } from '@/features/chat-input/presentation/components/chat-input-bar-dialogs';
+import { useChatInputAttachments } from '@/shared/hooks/chat-input/use-chat-input-attachments.ts';
+import { ChatInputComposer } from '@/shared/ui/chat-input/chat-input-composer.tsx';
+import { ChatInputBarDialogs } from '@/shared/ui/chat-input/chat-input-bar-dialogs.tsx';
 
 export function ChatInputBar(props: ChatInputBarProps) {
   const {
@@ -241,4 +241,4 @@ export function ChatInputBar(props: ChatInputBarProps) {
     </div>
   );
 }
-export type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
+export type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';

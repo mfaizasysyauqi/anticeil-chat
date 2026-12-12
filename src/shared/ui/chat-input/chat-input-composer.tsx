@@ -1,12 +1,12 @@
 import React from 'react';
-import { VoiceNoteRecorder } from '@/features/chat-input/presentation/components/voice-note-recorder';
-import { ChatInputPlusMenu } from '@/features/chat-input/presentation/components/chat-input-plus-menu';
-import { ChatInputTextarea } from '@/features/chat-input/presentation/components/chat-input-textarea';
-import { ChatInputActions } from '@/features/chat-input/presentation/components/chat-input-actions';
+import { VoiceNoteRecorder } from '@/shared/ui/chat-input/voice-note-recorder.tsx';
+import { ChatInputPlusMenu } from '@/shared/ui/chat-input/chat-input-plus-menu.tsx';
+import { ChatInputTextarea } from '@/shared/ui/chat-input/chat-input-textarea.tsx';
+import { ChatInputActions } from '@/shared/ui/chat-input/chat-input-actions.tsx';
 import { cn } from '@/shared/utils/index';
-import type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
-import type { useMentionAutocomplete } from '@/features/chat-input/presentation/hooks/use-mention-autocomplete';
-import type { useChatInputAttachments } from '@/features/chat-input/presentation/hooks/use-chat-input-attachments';
+import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';
+import type { useMentionAutocomplete } from '@/shared/hooks/chat-input/use-mention-autocomplete.ts';
+import type { useChatInputAttachments } from '@/shared/hooks/chat-input/use-chat-input-attachments.ts';
 
 export interface ChatInputComposerProps extends ChatInputBarProps {
   mention: ReturnType<typeof useMentionAutocomplete>;

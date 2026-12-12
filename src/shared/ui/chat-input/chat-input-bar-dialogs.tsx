@@ -1,8 +1,8 @@
 import React from 'react';
 import { SmallDialog } from '@/shared/ui/small-dialog';
-import { CreatePollModal } from '@/features/chat-input/presentation/components/create-poll-modal';
-import { CustomScheduleModal } from '@/features/chat-input/presentation/components/custom-schedule-modal';
-import type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
+import { CreatePollModal } from '@/shared/ui/chat-input/create-poll-modal.tsx';
+import { CustomScheduleModal } from '@/shared/ui/chat-input/custom-schedule-modal.tsx';
+import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';
 
 export interface ChatInputBarDialogsProps {
   isPollModalOpen: boolean;

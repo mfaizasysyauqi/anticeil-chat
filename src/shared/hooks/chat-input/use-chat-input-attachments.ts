@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import type { ChatInputBarProps } from '@/features/chat-input/presentation/components/chat-input-types';
-import { processFilesBatch } from '@/features/chat-input/utils/attachment';
+import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';
+import { processFilesBatch } from '@/shared/utils/chat-input/attachment.ts';
 
 export type UseChatInputAttachmentsParams = Pick<
   ChatInputBarProps,

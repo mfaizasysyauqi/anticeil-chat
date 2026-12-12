@@ -1,5 +1,5 @@
 import type { Colony, ColonyAttachment, ColonyChannel } from '@/core/types';
-import { processFilesBatch } from '@/features/chat-input/index';
+import { processFilesBatch } from '@/shared/utils/chat-input/attachment';
 
 export interface UseFileAttachmentsOptions {
   activeChannel: ColonyChannel | null;
@@ -43,3 +43,4 @@ export function useFileAttachments({
     e.target.value = '';
   };
 }
+
