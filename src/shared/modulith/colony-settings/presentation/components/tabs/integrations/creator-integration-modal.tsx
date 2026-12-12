@@ -5,13 +5,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/core/types';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
-import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
+import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 import {
   CreatorIntegrationConnectedCard,
   CreatorIntegrationFormFields,
-} from '@/features/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body';
-import type { CreatorRoleOption } from '@/features/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body';
+} from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body.tsx';
+import type { CreatorRoleOption } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body.tsx';
 
 function CreatorIntegrationModal({
   provider,
@@ -269,3 +269,4 @@ export function YoutubeIntegrationModal(
 }
 
 // ── 5. Shared Manage Bot Permissions & Channel Scope Dialog ─────────────────
+

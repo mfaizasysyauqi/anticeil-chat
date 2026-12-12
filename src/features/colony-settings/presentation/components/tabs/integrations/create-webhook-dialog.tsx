@@ -9,8 +9,8 @@ import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
 import { webhooksApi } from '@/features/webhooks/index';
 import type { ColonyWebhook } from '@/features/webhooks/index';
-import { copyText } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
-import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
+import { copyText } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
+import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 
 export interface CreateWebhookDialogProps {
   isOpen: boolean;

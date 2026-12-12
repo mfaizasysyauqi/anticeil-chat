@@ -17,7 +17,7 @@ import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
-import { GroupDmAvatarPicker } from '@/features/channels/presentation/components/channel-settings/overview/group-dm-avatar-picker';
+import { GroupDmAvatarPicker } from '@/shared/ui/channels/group-dm-avatar-picker';
 import { ChannelTopicField } from '@/shared/ui/channels/channel-settings/overview/channel-topic-field.tsx';
 import { VoiceChannelSettings } from '@/shared/ui/channels/channel-settings/overview/voice-channel-settings.tsx';
 import { ContentVisibilityField } from '@/shared/ui/channels/channel-settings/overview/content-visibility-field.tsx';

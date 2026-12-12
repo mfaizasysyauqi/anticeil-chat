@@ -1,8 +1,8 @@
 import { Copy, BookOpen } from 'lucide-react';
 import { SettingsButton, SettingsCard } from '@/shared/ui/settings-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
-import { copyText } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
-import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
+import { copyText } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
+import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 
 export function IntegrationsGuideDialog({
   isOpen,

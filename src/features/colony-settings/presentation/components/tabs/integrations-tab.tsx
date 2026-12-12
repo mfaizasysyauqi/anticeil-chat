@@ -12,7 +12,7 @@ import {
   ManageBotPermissionsDialog,
   TwitchIntegrationModal,
   YoutubeIntegrationModal,
-} from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-modals';
+} from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-modals.tsx';
 import { useIntegrationsTabData } from '@/features/colony-settings/presentation/components/tabs/integrations/use-integrations-tab-data';
 import { IntegrationsWebhooksSection } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-webhooks-section';
 import { IntegrationsCreatorCards } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-creator-cards';

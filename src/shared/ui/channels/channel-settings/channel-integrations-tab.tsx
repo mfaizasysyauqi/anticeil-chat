@@ -4,9 +4,9 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import {
   FollowedChannelsDialog,
   IntegrationsGuideDialog,
-} from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-modals';
+} from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-modals.tsx';
 import { useChannelWebhooks } from '@/features/channels/presentation/components/channel-settings/integrations/use-channel-webhooks';
-import { IntegrationsRootView } from '@/features/channels/presentation/components/channel-settings/integrations/integrations-root-view';
+import { IntegrationsRootView } from '@/shared/ui/channels/channel-settings/integrations/integrations-root-view.tsx';
 import { WebhooksSubview } from '@/features/channels/presentation/components/channel-settings/integrations/webhooks-subview';
 
 export interface ChannelIntegrationsTabProps {

@@ -13,7 +13,7 @@ import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import { ChannelOverviewTab } from '@/shared/ui/channels/channel-settings/channel-overview-tab.tsx';
 import { ChannelPermissionsTab } from '@/shared/ui/channels/channel-settings/channel-permissions-tab.tsx';
 import { ChannelInvitesTab } from '@/shared/ui/channels/channel-settings/channel-invites-tab.tsx';
-import { ChannelIntegrationsTab } from '@/features/channels/presentation/components/channel-settings/channel-integrations-tab';
+import { ChannelIntegrationsTab } from '@/shared/ui/channels/channel-settings/channel-integrations-tab.tsx';
 import { useChannelSettingsForm } from '@/shared/ui/channels/channel-settings/use-channel-settings-form.ts';
 
 interface ChannelSettingsDialogProps {

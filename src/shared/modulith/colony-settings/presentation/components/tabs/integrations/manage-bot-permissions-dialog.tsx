@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import type { ColonyApp, ColonyChannel } from '@/core/types';
-import { copyText, AVAILABLE_BOT_PERMISSIONS } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
-import type { TranslateFn } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-shared';
+import { copyText, AVAILABLE_BOT_PERMISSIONS } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
+import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 
 export function ManageBotPermissionsDialog({
   managingApp,

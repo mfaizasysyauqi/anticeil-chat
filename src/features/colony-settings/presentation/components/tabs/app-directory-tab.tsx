@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { api } from '@/core/network/api';
 import { getSocket } from '@/core/providers/socket-provider';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyApp, ColonyChannel } from '@/core/types';
 import type { DirectoryAppItem } from '@/features/colony-settings/presentation/components/tabs/directory-apps-data';
-import { ManageBotPermissionsDialog } from '@/features/colony-settings/presentation/components/tabs/integrations/integrations-modals';
+import { ManageBotPermissionsDialog } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-modals.tsx';
 import { AppDirectorySidebar, type AppDirectoryNav } from '@/features/colony-settings/presentation/components/tabs/app-directory/app-directory-sidebar';
 import { AppDirectoryCatalogView } from '@/features/colony-settings/presentation/components/tabs/app-directory/app-directory-catalog-view';
 import { AppDirectoryInstalledView } from '@/features/colony-settings/presentation/components/tabs/app-directory/app-directory-installed-view';
@@ -272,3 +272,4 @@ export function AppDirectoryTab({
     </div>
   );
 }
+
