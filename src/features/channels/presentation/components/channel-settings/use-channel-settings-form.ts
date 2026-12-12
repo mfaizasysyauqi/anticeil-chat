@@ -5,7 +5,7 @@ import {
   type ColonyChannelType,
   resolveChannelType,
 } from '@/core/types';
-import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 
 interface UseChannelSettingsFormOptions {
   channel: ColonyChannel | null;

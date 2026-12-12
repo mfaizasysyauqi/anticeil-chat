@@ -9,7 +9,7 @@ import {
   type CommunityCustomRole,
   type ColonyMember,
 } from '@/core/types';
-import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import { ChannelOverviewTab } from '@/features/channels/presentation/components/channel-settings/channel-overview-tab';
 import { ChannelPermissionsTab } from '@/features/channels/presentation/components/channel-settings/channel-permissions-tab';
 import { ChannelInvitesTab } from '@/features/channels/presentation/components/channel-settings/channel-invites-tab';

@@ -20,6 +20,6 @@ export * from '@/shared/api/channels/channels-api';
 // Backward compatibility alias
 export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/features/channels/presentation/components/colony-channels-sidebar';
 
-export * from '@/features/channels/data/datasources/categories-api';
+export * from '@/shared/api/channels/categories-api.ts';
 export * from '@/features/channels/presentation/components/create-category-dialog';
 

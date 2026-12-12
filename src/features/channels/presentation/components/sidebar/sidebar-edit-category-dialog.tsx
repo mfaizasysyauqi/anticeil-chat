@@ -12,7 +12,7 @@ import {
 import { Input } from '@/shared/ui/input';
 import { Button } from '@/shared/ui/button';
 import { toast } from 'sonner';
-import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import { categoriesApi, type ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 
 export interface SidebarEditCategoryDialogProps {
   editingCategory: ColonyCategory | null;

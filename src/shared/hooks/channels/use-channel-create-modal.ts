@@ -3,7 +3,7 @@ import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import { COLONY_LIMITS } from '@/core/types/index';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
-import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import { categoriesApi, type ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import { toast } from 'sonner';
 
 interface UseChannelCreateModalOptions {

@@ -9,7 +9,7 @@ import type {
   ColonyChannelType,
 } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
-import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 
 export interface ChannelsSidebarProps {
   currentUser?: any;

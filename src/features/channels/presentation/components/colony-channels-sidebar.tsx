@@ -11,7 +11,7 @@ import {
   type ColonyChannelType,
 } from '@/core/types';
 import type { ColonySettingsSection } from '@/features/colony-settings/index';
-import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import { categoriesApi, type ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import {
   SidebarColonyHeader,
   SidebarChannelItem,

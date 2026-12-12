@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { resolveChannelType } from '@/core/types';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
-import type { ColonyCategory } from '@/features/channels/data/datasources/categories-api';
+import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 
 interface UseColonyChannelsSidebarParams {
   activeColony: Colony | null;
