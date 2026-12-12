@@ -1,4 +1,4 @@
-export * from '@/features/profile/presentation/components/user-bottom-dock';
+export * from '@/shared/ui/profile/user-bottom-dock';
 export * from '@/shared/ui/profile-card';
 export * from '@/features/profile/presentation/components/edit-profile-dialog';
 export * from '@/features/profile/presentation/components/user-profile-dialog';

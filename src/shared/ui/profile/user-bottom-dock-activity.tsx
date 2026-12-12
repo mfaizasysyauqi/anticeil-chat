@@ -1,6 +1,6 @@
 import { LogOut, Maximize2, PhoneOff, Radio } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { getAppBrand } from '@/features/profile/presentation/components/user-bottom-dock-app-brand';
+import { getAppBrand } from '@/shared/ui/profile/user-bottom-dock-app-brand.tsx';
 
 interface UserBottomDockActivityProps {
   selectedActivityAppId?: string | null;

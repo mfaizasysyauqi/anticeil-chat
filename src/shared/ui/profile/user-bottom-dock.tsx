@@ -8,7 +8,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { UserProfileDialog, type UserPresenceStatus } from '@/features/profile/presentation/components/user-profile-dialog';
 import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
-import { UserBottomDockActivity } from '@/features/profile/presentation/components/user-bottom-dock-activity';
+import { UserBottomDockActivity } from '@/shared/ui/profile/user-bottom-dock-activity.tsx';
 import { UserBottomDockControls } from '@/features/profile/presentation/components/user-bottom-dock-controls';
 
 interface UserBottomDockProps {

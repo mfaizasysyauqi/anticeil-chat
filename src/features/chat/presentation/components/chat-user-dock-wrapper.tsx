@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserBottomDock } from '@/features/profile/index';
+import { UserBottomDock } from '@/shared/ui/profile/user-bottom-dock';
 import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface UserBottomDockWrapperProps {
