@@ -8,6 +8,14 @@ Riwayat eksekusi:
   namespace `Anticeil` / `AnticeilWeb`, plug, error handler, telemetry
   (commit f90a13561c, eeb02a5fa9, 76e7c6a141; full suite 267 passed)
 - Refactor SRP yang sudah selesai: `shop` (7 modul) dan `channels` (8 modul)
+- Langkah 3 pilot: fitur `overlay` dimigrasikan penuh ke
+  `features/overlay/{domain/entities, domain/repositories, domain/usecases,
+  data/models, data/repositories, presentation/controllers+validators+routes}`
+  dengan entity murni, `@callback` behaviour, usecase `with`, Ecto schema +
+  `to_entity/1`, validator changeset schemaless, dan controller tipis.
+- Audit otomatis line-count: `mix check.line_limit` (laporan) atau
+  `mix check.line_limit --strict` (gagal bila ada file > 500 baris).
+  Saat ini masih ada 10 file > 500 baris yang akan dipecah bertahap.
 
 ## 1. Kondisi saat ini (audit)
 

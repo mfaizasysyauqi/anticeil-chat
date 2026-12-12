@@ -18,6 +18,10 @@ config :anticeil_chat_api, AnticeilWeb.Endpoint,
 
 config :phoenix, :json_library, Jason
 
+config :anticeil_chat_api,
+       :overlay_repository,
+       Anticeil.Features.Overlay.Data.Repositories.OverlayRepository
+
 config :logger, :console, format: "$time $metadata[$level] $message\n"
 
 import_config "#{config_env()}.exs"

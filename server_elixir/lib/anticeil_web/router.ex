@@ -1,6 +1,9 @@
 defmodule AnticeilWeb.Router do
   use AnticeilWeb, :router
 
+  alias Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
+  require Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
+
   pipeline :api do
     plug(:accepts, ["json"])
   end
@@ -33,8 +36,6 @@ defmodule AnticeilWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
-    get("/me/overlay/reports", OverlayController, :index)
-    post("/me/overlay/reports", OverlayController, :create)
     get("/me/badges", BadgesController, :me)
     get("/:userId/badges", BadgesController, :for_user)
     put("/me/badges/preferences", BadgesController, :update_preferences)
@@ -75,8 +76,6 @@ defmodule AnticeilWeb.Router do
     post("/me/email", UsersController, :update_email)
     post("/me/disable", UsersController, :disable)
     delete("/me", UsersController, :delete_me)
-    get("/me/overlay/reports", OverlayController, :index)
-    post("/me/overlay/reports", OverlayController, :create)
     get("/me/badges", BadgesController, :me)
     get("/:userId/badges", BadgesController, :for_user)
     put("/me/badges/preferences", BadgesController, :update_preferences)
@@ -790,6 +789,16 @@ defmodule AnticeilWeb.Router do
     post("/qr/ticket", AuthController, :qr_ticket)
     get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
     post("/qr/authorize", AuthController, :qr_authorize)
+  end
+
+  scope "/v1/users" do
+    pipe_through(:api)
+    OverlayRoutes.overlay_routes()
+  end
+
+  scope "/api/v1/users" do
+    pipe_through(:api)
+    OverlayRoutes.overlay_routes()
   end
 
   scope "/v1", AnticeilWeb do
