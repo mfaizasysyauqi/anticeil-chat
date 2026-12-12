@@ -5,6 +5,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
 
   alias AnticeilChatApi.Features.Community.Engine.State
   alias AnticeilChatApi.Features.Community.Shop
+  alias AnticeilChatApi.Features.Community.Engine.ShopAdmin
 
   setup do
     State.put(:db_ready, true)
@@ -108,7 +109,9 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     assert result.newBalance.paidDew == 360.0
     assert result.item["id"] == "gilded_botanical_frame"
 
-    assert {:ok, again} = Shop.purchase_shop_item(user["id"], %{"itemId" => "gilded_botanical_frame"})
+    assert {:ok, again} =
+             Shop.purchase_shop_item(user["id"], %{"itemId" => "gilded_botanical_frame"})
+
     assert again[:alreadyOwned] == true
 
     assert {:ok, inventory} = Shop.get_shop_inventory(user["id"])
@@ -157,11 +160,95 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
 
     previous = System.get_env("PLATFORM_ADMIN_EMAILS")
     System.put_env("PLATFORM_ADMIN_EMAILS", "shop-topup@example.com")
-    on_exit(fn -> if previous, do: System.put_env("PLATFORM_ADMIN_EMAILS", previous), else: System.delete_env("PLATFORM_ADMIN_EMAILS") end)
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("PLATFORM_ADMIN_EMAILS", previous),
+        else: System.delete_env("PLATFORM_ADMIN_EMAILS")
+    end)
 
     assert {:ok, %{success: true, balance: balance}} =
              Shop.topup_shop_balance(user["id"], %{"amount" => 100})
 
     assert balance.paidDew == 100.0
+  end
+
+  test "equipping owned items patches the profile" do
+    user = sign_up("shop-equip@example.com")
+
+    AnticeilChatApi.Core.Kv.set("community_shop_inventory_#{user["id"]}", [
+      %{
+        "id" => "froggy_lily",
+        "name" => "Pond Sprout",
+        "category" => "avatar_decoration",
+        "animatedUrl" => "https://cdn.example/lily.png"
+      }
+    ])
+
+    assert {:ok, result} = Shop.equip_item(user["id"], %{"itemId" => "froggy_lily"})
+    assert result.success == true
+    assert result.slot == "avatarDecoration"
+    assert result.profile["avatarDecoration"] == "froggy_lily"
+
+    assert result.profile["customCosmeticUrls"]["avatarDecoration"] ==
+             "https://cdn.example/lily.png"
+
+    kv = AnticeilChatApi.Core.Kv.get("user_profile_kv_#{user["id"]}")
+    assert kv["widgets"]["avatarDecoration"] == "froggy_lily"
+
+    assert {:error, 403, %{error: "ITEM_NOT_OWNED"}} =
+             Shop.equip_item(user["id"], %{"itemId" => "koi_serenity"})
+
+    assert {:error, 400, _} = Shop.equip_item(user["id"], %{})
+    assert {:error, 401, _} = Shop.equip_item(nil, %{"itemId" => "froggy_lily"})
+
+    assert {:ok, %{slot: "theme"}} =
+             Shop.equip_item(user["id"], %{"itemId" => "none", "slot" => "theme"})
+  end
+
+  test "global categories and community apps require platform admin" do
+    user = sign_up("cat-admin@example.com")
+
+    assert {:error, 403, _} = ShopAdmin.create_category(user["id"], %{"name" => "Global Cat"})
+
+    previous = System.get_env("PLATFORM_ADMIN_EMAILS")
+    System.put_env("PLATFORM_ADMIN_EMAILS", "cat-admin@example.com")
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("PLATFORM_ADMIN_EMAILS", previous),
+        else: System.delete_env("PLATFORM_ADMIN_EMAILS")
+    end)
+
+    assert {:ok, category} = ShopAdmin.create_category(user["id"], %{"name" => "Global Cat"})
+    assert [found] = ShopAdmin.get_categories("global")
+    assert found["id"] == category["id"]
+
+    assert {:ok, _} =
+             ShopAdmin.update_category(user["id"], category["id"], %{"name" => "Renamed"})
+
+    assert hd(ShopAdmin.get_categories("global"))["name"] == "Renamed"
+
+    assert {:ok, _} = ShopAdmin.delete_category(user["id"], category["id"])
+    assert ShopAdmin.get_categories("global") == []
+
+    assert {:ok, app} =
+             ShopAdmin.create_community_app(user["id"], %{"id" => "app1", "name" => "App 1"})
+
+    assert app["id"] == "app1"
+    assert hd(ShopAdmin.get_community_apps())["id"] == "app1"
+
+    assert {:ok, _} = ShopAdmin.update_community_app(user["id"], "app1", %{"name" => "App 1b"})
+    assert hd(ShopAdmin.get_community_apps())["name"] == "App 1b"
+
+    assert {:ok, _} = ShopAdmin.delete_community_app(user["id"], "app1")
+    assert ShopAdmin.get_community_apps() == []
+
+    AnticeilChatApi.Core.Kv.set("community_colonies", [
+      %{"id" => "c1", "installedApps" => [%{"id" => "app1"}]},
+      %{"id" => "c2", "installedApps" => []}
+    ])
+
+    assert ShopAdmin.count_app_colonies_from_kv("app1") == 1
   end
 end
