@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Engine.Roles do
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   @max_roles 250
 
@@ -170,7 +169,11 @@ defmodule Anticeil.Features.Community.Engine.Roles do
               }
             )
 
-            Realtime.emit_global("COMMUNITY_ROLE_CREATED", %{"hubId" => hub_id, "role" => role})
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_ROLE_CREATED", %{
+              "hubId" => hub_id,
+              "role" => role
+            })
+
             {:ok, 201, role}
           end
         end
@@ -264,7 +267,7 @@ defmodule Anticeil.Features.Community.Engine.Roles do
           %{"_targetId" => role_id, "color" => color, "permissions" => permissions}
         )
 
-        Realtime.emit_global("COMMUNITY_ROLE_UPDATED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_ROLE_UPDATED", %{
           "hubId" => hub_id,
           "role" => updated_role
         })
@@ -352,7 +355,11 @@ defmodule Anticeil.Features.Community.Engine.Roles do
           }
         )
 
-        Realtime.emit_global("COMMUNITY_ROLE_DELETED", %{"hubId" => hub_id, "roleId" => role_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_ROLE_DELETED", %{
+          "hubId" => hub_id,
+          "roleId" => role_id
+        })
+
         {:ok, %{success: true, id: role_id}}
     end
   end

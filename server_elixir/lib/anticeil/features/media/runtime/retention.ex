@@ -13,32 +13,8 @@ defmodule Anticeil.Features.Media.Runtime.Retention do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  def compute_attachment_meta(row, live_paused \\ nil) do
-    paused =
-      if is_nil(live_paused), do: row["is_paused"] == true, else: live_paused
-
-    remaining = max(0, to_int(row["remaining_ttl_seconds"]))
-    expired = row["deleted_at"] != nil or remaining <= 0
-    last_ms = parse_ms(row["last_ticked_at"])
-
-    expires_at =
-      if paused or expired do
-        nil
-      else
-        Time.to_js_iso(DateTime.from_unix!(last_ms + remaining * 1000, :millisecond))
-      end
-
-    expired_iso = Time.to_js_iso(row["expired_at"] || row["deleted_at"])
-
-    base = %{"retentionPaused" => paused, "expiresAt" => expires_at, "expired" => expired}
-    base = if expired_iso, do: Map.put(base, "expiredAt", expired_iso), else: base
-
-    if row["created_at"] do
-      Map.put(base, "uploadedAt", Time.to_js_iso(row["created_at"]))
-    else
-      base
-    end
-  end
+  def compute_attachment_meta(row, live_paused \\ nil),
+    do: Anticeil.Features.Media.AttachmentMeta.compute_attachment_meta(row, live_paused)
 
   def run_media_retention_sweep(options \\ []) do
     State.ensure_media_retention_table()
@@ -203,7 +179,6 @@ defmodule Anticeil.Features.Media.Runtime.Retention do
   defp parse_ms(nil), do: 0
   defp parse_ms(value), do: Time.parse_ms(value)
 
-  defp to_int(nil), do: 0
   defp to_int(value) when is_integer(value), do: value
   defp to_int(value) when is_float(value), do: trunc(value)
 

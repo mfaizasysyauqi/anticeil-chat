@@ -4,7 +4,6 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Messages, Permissions, Safety}
-  alias Anticeil.Realtime
 
   def delete_message(caller_id, message_id, scope \\ "everyone") do
     Bootstrap.ensure_tables()
@@ -58,7 +57,7 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
                    [message_id, caller_id]
                  ) do
               {:ok, _} ->
-                Realtime.emit_global("COMMUNITY_MESSAGE_DELETED", %{
+                Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_DELETED", %{
                   "id" => message_id,
                   "channelId" => channel_id,
                   "deletedForUserId" => caller_id
@@ -143,7 +142,7 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
       })
     end
 
-    Realtime.emit_global("COMMUNITY_MESSAGE_DELETED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_DELETED", %{
       "id" => message_id,
       "channelId" => channel_id
     })
@@ -287,7 +286,7 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
       KvParity.persist_core_store_kv("messages", State.get(:memory_messages))
     end
 
-    Realtime.emit_global("COMMUNITY_DM_HISTORY_CLEARED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_DM_HISTORY_CLEARED", %{
       "channelId" => to_string(channel_id),
       "candidateIds" => candidate_ids,
       "clearedBy" => caller_id

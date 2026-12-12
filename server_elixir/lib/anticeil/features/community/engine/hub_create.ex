@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
   alias Anticeil.Features.Community.Audit
   alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, SystemMessages}
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Realtime
 
   def create_hub(caller_id, body) do
     Bootstrap.ensure_tables()
@@ -176,7 +175,9 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
     Audit.action(caller_id, id, "HUB_CREATED", name, %{"_targetId" => id})
 
     if is_public do
-      Realtime.emit_global("COMMUNITY_COLONY_DISCOVER_UPDATED", %{"colony" => hub})
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_COLONY_DISCOVER_UPDATED", %{
+        "colony" => hub
+      })
     end
 
     {:ok, 201, Map.put(hub, "defaultChannel", default_channel)}
@@ -270,7 +271,7 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
           "channels" => created_channels
         }
 
-        Realtime.emit_global("COMMUNITY_HUB_CREATED", new_hub)
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_CREATED", new_hub)
         {:ok, 201, new_hub}
 
       _ ->
@@ -340,7 +341,7 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
               Map.put(kv_template, "usageCount", to_int(kv_template["usageCount"]) + 1)
             )
 
-            Realtime.emit_global("COMMUNITY_HUB_CREATED", new_hub)
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_CREATED", new_hub)
             {:ok, 201, new_hub}
         end
     end

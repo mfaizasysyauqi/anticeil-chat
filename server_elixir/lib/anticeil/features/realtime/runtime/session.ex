@@ -25,6 +25,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
     case Registry.register(@registry, sid, nil) do
       {:ok, _} ->
         Phoenix.PubSub.subscribe(Anticeil.PubSub, "realtime:room:global")
+        Phoenix.PubSub.subscribe(Anticeil.PubSub, "realtime:room:socket:#{sid}")
         Process.send_after(self(), :ping, @ping_interval)
 
         {:ok,

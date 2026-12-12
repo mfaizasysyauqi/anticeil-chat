@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Runtime.Scheduler do
   use GenServer
 
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Realtime
 
   @interval 15_000
 
@@ -104,7 +103,7 @@ defmodule Anticeil.Features.Community.Runtime.Scheduler do
             Map.update(existing, channel_id, [sched_msg], &(&1 ++ [sched_msg]))
           end)
 
-          Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", sched_msg)
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", sched_msg)
           acc + 1
         end
       end)

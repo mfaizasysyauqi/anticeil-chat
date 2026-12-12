@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Runtime.CallRooms do
   use GenServer
 
   alias Anticeil.Core.Kv
-  alias Anticeil.Realtime
 
   def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
@@ -79,14 +78,14 @@ defmodule Anticeil.Features.Community.Runtime.CallRooms do
       next_rooms = Map.put(state.rooms, channel_id, next_room)
       Kv.set("colony_call_rooms_kv", next_rooms)
 
-      Realtime.broadcast_from(
+      Anticeil.Realtime.Broadcast.broadcast_from(
         socket_id,
         "call:#{channel_id}",
         "COMMUNITY_CALL_USER_JOINED",
         participant
       )
 
-      Realtime.emit_global("COMMUNITY_CALL_STATE", %{
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CALL_STATE", %{
         "channelId" => channel_id,
         "active" => true,
         "participantCount" => length(next_room),
@@ -114,7 +113,7 @@ defmodule Anticeil.Features.Community.Runtime.CallRooms do
 
         Kv.set("colony_call_rooms_kv", next_rooms)
 
-        Realtime.emit_global("COMMUNITY_CALL_STATE", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CALL_STATE", %{
           "channelId" => channel_id,
           "active" => remaining != [],
           "participantCount" => length(remaining),

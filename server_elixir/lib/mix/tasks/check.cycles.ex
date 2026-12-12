@@ -34,7 +34,9 @@ defmodule Mix.Tasks.Check.Cycles do
 
         case Regex.run(~r/defmodule\s+([A-Z][A-Za-z0-9_.]+)\s+do/, content) do
           [_, name] ->
-            Map.update(acc, String.to_atom(name), refs, &MapSet.union(&1, refs))
+            module = String.to_atom(name)
+            refs = MapSet.delete(refs, module)
+            Map.update(acc, module, refs, &MapSet.union(&1, refs))
 
           _ ->
             acc
@@ -72,12 +74,24 @@ defmodule Mix.Tasks.Check.Cycles do
       end)
 
     plain_aliases =
-      Regex.scan(~r/alias\s+([A-Z][A-Za-z0-9_.]*)/, content)
-      |> Enum.map(fn [_, name] -> name end)
+      content
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, "alias "))
+      |> Enum.reject(&String.contains?(&1, ".{"))
+      |> Enum.flat_map(fn line ->
+        case Regex.run(~r/alias\s+([A-Z][A-Za-z0-9_.]*)/, line) do
+          [_, name] -> [name]
+          _ -> []
+        end
+      end)
 
     full_refs =
-      Regex.scan(~r/\b(Anticeil(?:\.[A-Z][A-Za-z0-9_]*)+)/, content)
-      |> Enum.map(fn [_, name] -> name end)
+      Regex.scan(~r/\b(Anticeil(?:\.[A-Z][A-Za-z0-9_]*)+)/, content, return: :index)
+      |> Enum.flat_map(fn [{start, length}, {name_start, name_length}] ->
+        name = String.slice(content, name_start, name_length)
+        after_match = String.slice(content, start + length, 2)
+        if after_match == ".{", do: [], else: [name]
+      end)
 
     (grouped ++ plain_aliases ++ full_refs)
     |> Enum.map(&String.to_atom/1)

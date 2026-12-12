@@ -1,7 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.GiftClaim do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Engine.KvParity
-  alias Anticeil.Realtime
 
   def claim_gift(message_id, user_name \\ "You") do
     now_iso = Anticeil.Core.Time.now_iso()
@@ -60,7 +59,7 @@ defmodule Anticeil.Features.Community.Engine.GiftClaim do
     updated = updated || claim_from_memory(message_id, user_name, now_iso)
 
     if updated do
-      Realtime.emit_global("COMMUNITY_GIFT_CLAIMED", updated)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_GIFT_CLAIMED", updated)
     end
 
     %{success: true, messageId: message_id, claimedBy: user_name}

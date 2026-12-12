@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Engine.ChannelReads do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Realtime
 
   def mark_channel_read(caller_id, channel_id) do
     Bootstrap.ensure_tables()
@@ -27,7 +26,7 @@ defmodule Anticeil.Features.Community.Engine.ChannelReads do
 
       KvParity.persist_core_store_kv("channel_reads", State.get(:memory_channel_reads))
 
-      Realtime.emit_global("COMMUNITY_CHANNEL_READ", %{
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_READ", %{
         "userId" => caller_id,
         "channelId" => channel_id,
         "readAt" => Anticeil.Core.Time.now_iso()

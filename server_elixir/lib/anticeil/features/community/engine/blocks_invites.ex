@@ -6,7 +6,6 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
 
   alias Anticeil.Features.Community.Moderation.{Captcha, Members, Permissions}
   alias Anticeil.Features.Family.Utils, as: FamilyUtils
-  alias Anticeil.Realtime
 
   def get_blocked_users(caller_id) do
     Bootstrap.ensure_tables()
@@ -86,7 +85,7 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
           [caller_id, target_user_id]
         )
 
-        Realtime.emit_global("COMMUNITY_USER_BLOCKED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_USER_BLOCKED", %{
           "userId" => caller_id,
           "targetUserId" => target_user_id
         })
@@ -106,7 +105,7 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
 
       KvParity.set_blocked_user_kv(caller_id, target_user_id, false)
 
-      Realtime.emit_global("COMMUNITY_USER_UNBLOCKED", %{
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_USER_UNBLOCKED", %{
         "userId" => caller_id,
         "targetUserId" => target_user_id
       })
@@ -267,7 +266,7 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
             [inv_id, hub_id, inviter_id, target["id"], "pending"]
           )
 
-          Realtime.emit_global("COMMUNITY_SERVER_INVITATION_RECEIVED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_SERVER_INVITATION_RECEIVED", %{
             "hubId" => hub_id,
             "inviteeId" => target["id"]
           })
@@ -357,7 +356,7 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
                     nil
                 end
 
-              Realtime.emit_global("COMMUNITY_MEMBER_JOINED", %{
+              Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_JOINED", %{
                 "hubId" => hub_id,
                 "userId" => caller_id
               })

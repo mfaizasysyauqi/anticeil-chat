@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Engine.SystemMessages do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.Engine.{Hubs, KvParity}
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Realtime
 
   def dispatch_colony_system_message(params) do
     hub =
@@ -147,7 +146,7 @@ defmodule Anticeil.Features.Community.Engine.SystemMessages do
 
       insert_message(sys_msg)
       append_to_memory(channel_id, sys_msg)
-      Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", sys_msg)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", sys_msg)
       sys_msg
     end
   end

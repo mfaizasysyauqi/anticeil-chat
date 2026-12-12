@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Media.Retention.Attachments do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Media.{Constants, Storage}
   alias Anticeil.Features.Media.Retention.State
-  alias Anticeil.Features.Media.Runtime.Retention, as: Runtime
 
   def get_media_retention_info(s3_key) do
     if s3_key in [nil, ""] do
@@ -24,7 +23,7 @@ defmodule Anticeil.Features.Media.Retention.Attachments do
                   MapSet.member?(pause_maps.activePersonalUsers, to_string(row["owner_id"]))
               end
 
-            meta = Runtime.compute_attachment_meta(row, paused_now)
+            meta = Anticeil.Features.Media.AttachmentMeta.compute_attachment_meta(row, paused_now)
 
             %{
               s3Key: s3_key,
@@ -96,8 +95,11 @@ defmodule Anticeil.Features.Media.Retention.Attachments do
       ]
 
       case Db.query(sql, params_list) do
-        {:ok, [row | _]} -> Runtime.compute_attachment_meta(row, paused)
-        _ -> %{"retentionPaused" => paused, "expiresAt" => nil, "expired" => false}
+        {:ok, [row | _]} ->
+          Anticeil.Features.Media.AttachmentMeta.compute_attachment_meta(row, paused)
+
+        _ ->
+          %{"retentionPaused" => paused, "expiresAt" => nil, "expired" => false}
       end
     end
   end
@@ -231,7 +233,12 @@ defmodule Anticeil.Features.Media.Retention.Attachments do
 
                           att
                           |> Map.put("s3Key", key)
-                          |> Map.merge(Runtime.compute_attachment_meta(row, paused_now))
+                          |> Map.merge(
+                            Anticeil.Features.Media.AttachmentMeta.compute_attachment_meta(
+                              row,
+                              paused_now
+                            )
+                          )
                       end
                   end
                 end)

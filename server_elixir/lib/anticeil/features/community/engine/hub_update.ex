@@ -5,7 +5,6 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
   alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   alias Anticeil.Features.Community.Engine.HubUpdate.{Diff, Sql, Values}
 
@@ -330,7 +329,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
     end
 
     KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
-    Realtime.emit_global("COMMUNITY_HUB_UPDATED", updated)
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", updated)
     {:ok, updated}
   end
 

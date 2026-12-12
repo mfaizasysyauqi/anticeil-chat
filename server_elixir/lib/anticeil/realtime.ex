@@ -1,21 +1,9 @@
 defmodule Anticeil.Realtime do
   alias Anticeil.Realtime.Sessions
 
-  def broadcast(room, event, payload) do
-    Phoenix.PubSub.broadcast(
-      Anticeil.PubSub,
-      "realtime:room:#{room}",
-      {:realtime_event, event, payload}
-    )
-  end
+  defdelegate broadcast(room, event, payload), to: Anticeil.Realtime.Broadcast
 
-  def broadcast_from(sender_sid, room, event, payload) do
-    Phoenix.PubSub.broadcast(
-      Anticeil.PubSub,
-      "realtime:room:#{room}",
-      {:realtime_event_from, sender_sid, event, payload}
-    )
-  end
+  defdelegate broadcast_from(sender_sid, room, event, payload), to: Anticeil.Realtime.Broadcast
 
   def send_to_socket(socket_id, event, payload) do
     case Sessions.lookup(socket_id) do
@@ -38,13 +26,7 @@ defmodule Anticeil.Realtime do
   def emit_to_platform(platform_id, event, payload),
     do: broadcast("platform:#{platform_id}", event, payload)
 
-  def emit_global(event, payload) do
-    Phoenix.PubSub.broadcast(
-      Anticeil.PubSub,
-      "realtime:global",
-      {:realtime_event, event, payload}
-    )
-  end
+  defdelegate emit_global(event, payload), to: Anticeil.Realtime.Broadcast
 
   def session_count do
     Registry.count(Anticeil.Realtime.Registry)

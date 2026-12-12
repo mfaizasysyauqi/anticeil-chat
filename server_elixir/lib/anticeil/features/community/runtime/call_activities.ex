@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
 
   alias Anticeil.Features.Users.Permissions.Policy.Relationship
   alias Anticeil.Features.Users.Permissions.Settings
-  alias Anticeil.Realtime
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -44,7 +43,7 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
               %{engine | activities: Map.put(engine.activities, channel_id, activity)}
             end
 
-          Realtime.broadcast_from(
+          Anticeil.Realtime.Broadcast.broadcast_from(
             sender.sid,
             "call:#{channel_id}",
             "COMMUNITY_CALL_ACTIVITY_EVENT",

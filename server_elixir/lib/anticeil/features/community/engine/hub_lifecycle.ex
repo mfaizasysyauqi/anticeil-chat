@@ -6,7 +6,6 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Features.Media.Retention.Attachments
-  alias Anticeil.Realtime
 
   @reset_deletes [
     "DELETE FROM anticeil_colony_apps WHERE hub_id != 'anticeil'",
@@ -117,7 +116,7 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
               State.get(:memory_hub_members)
             )
 
-            Realtime.emit_global("COMMUNITY_MEMBER_REMOVED", %{
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_REMOVED", %{
               "hubId" => hub_id,
               "userId" => caller_id
             })
@@ -274,7 +273,7 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
 
     Attachments.sync_media_pause_states(%{colonyId: hub_id})
 
-    Realtime.emit_global("COMMUNITY_SERVER_BOOSTED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_SERVER_BOOSTED", %{
       "id" => hub_id,
       "boostsCount" => count,
       "boostTier" => tier,
@@ -352,7 +351,7 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
               }
             )
 
-            Realtime.emit_global("COMMUNITY_MEMBER_ROLE_UPDATED", %{
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_ROLE_UPDATED", %{
               "hubId" => hub_id,
               "userId" => user_id,
               "role" => role
@@ -400,7 +399,11 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
           }
         )
 
-        Realtime.emit_global("COMMUNITY_MEMBER_KICKED", %{"hubId" => hub_id, "userId" => user_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_KICKED", %{
+          "hubId" => hub_id,
+          "userId" => user_id
+        })
+
         {:ok, %{success: true, userId: user_id}}
     end
   end

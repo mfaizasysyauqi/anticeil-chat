@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Runtime.State do
 
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Community.Boost.Schedule
-  alias Anticeil.Realtime
 
   @invite_alphabet "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
   @reserved_invite_codes MapSet.new(["anticeil", "knnnljffm"])
@@ -81,7 +80,7 @@ defmodule Anticeil.Features.Community.Runtime.State do
 
       public_status = if normalized == "invisible", do: "offline", else: normalized
 
-      Realtime.emit_global("COMMUNITY_USER_PRESENCE_CHANGED", %{
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_USER_PRESENCE_CHANGED", %{
         "userId" => user_id,
         "status" => public_status,
         "updatedAt" => now_iso

@@ -4,7 +4,6 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions do
   alias Anticeil.Features.Community.Engine.{Bootstrap, Users}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   def get_bans(caller_id, hub_id) do
     Bootstrap.ensure_tables()
@@ -129,7 +128,11 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions do
             "deletedMessagesCount" => deleted_count
           })
 
-          Realtime.emit_global("COMMUNITY_USER_BANNED", %{"hubId" => hub_id, "userId" => user_id})
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_USER_BANNED", %{
+            "hubId" => hub_id,
+            "userId" => user_id
+          })
+
           {:ok, 201, Map.put(ban, "deletedMessagesCount", deleted_count)}
       end
     end
@@ -176,7 +179,11 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions do
           }
         )
 
-        Realtime.emit_global("COMMUNITY_USER_UNBANNED", %{"hubId" => hub_id, "userId" => user_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_USER_UNBANNED", %{
+          "hubId" => hub_id,
+          "userId" => user_id
+        })
+
         {:ok, %{success: true, userId: user_id}}
     end
   end

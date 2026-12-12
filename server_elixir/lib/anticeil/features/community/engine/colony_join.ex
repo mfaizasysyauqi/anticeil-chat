@@ -6,7 +6,6 @@ defmodule Anticeil.Features.Community.Engine.ColonyJoin do
 
   alias Anticeil.Features.Community.Moderation.Captcha
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Realtime
 
   def join_colony(caller_id, body) do
     Bootstrap.ensure_tables()
@@ -224,7 +223,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyJoin do
             }
           )
 
-          Realtime.emit_global("COMMUNITY_MEMBER_JOINED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_JOINED", %{
             "hubId" => hub_id,
             "userId" => req_user_id
           })
@@ -275,7 +274,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyJoin do
              [matched_invite["id"]]
            ) do
         {:ok, [row | _]} ->
-          Realtime.emit_global("COMMUNITY_INVITE_USED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_INVITE_USED", %{
             "hubId" => matched_invite["hub_id"],
             "inviteId" => matched_invite["id"],
             "uses" => to_int(row["uses"])

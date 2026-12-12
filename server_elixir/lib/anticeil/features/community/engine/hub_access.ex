@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   @default_access %{
     "joinMethod" => "invite_only",
@@ -213,7 +212,7 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
       }
 
       KvParity.upsert_application_kv(hub_id, app_item)
-      Realtime.emit_global("COMMUNITY_APPLICATION_SUBMITTED", app_item)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_SUBMITTED", app_item)
       {:ok, %{success: true, application: app_item}}
     end
   end
@@ -266,13 +265,13 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
             %{"_targetId" => app_id, "appId" => app_id}
           )
 
-          Realtime.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
             "hubId" => hub_id,
             "appId" => app_id,
             "status" => "approved"
           })
 
-          Realtime.emit_global("COMMUNITY_MEMBER_JOINED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_JOINED", %{
             "hubId" => hub_id,
             "userId" => applicant["user_id"]
           })
@@ -350,7 +349,7 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
           %{"_targetId" => app_id, "appId" => app_id}
         )
 
-        Realtime.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
           "hubId" => hub_id,
           "appId" => app_id,
           "status" => "rejected"

@@ -4,7 +4,6 @@ defmodule Anticeil.Features.Community.Engine.Threads do
   alias Anticeil.Features.Community.Automod
   alias Anticeil.Features.Community.Moderation.{Messages, Safety}
   alias Anticeil.Features.Media.Retention.Attachments
-  alias Anticeil.Realtime
 
   def get_threads(caller_id, channel_id, search \\ nil) do
     Bootstrap.ensure_tables()
@@ -170,7 +169,7 @@ defmodule Anticeil.Features.Community.Engine.Threads do
       end
 
       KvParity.create_thread_kv(channel_id, thread, initial_message)
-      Realtime.emit_global("COMMUNITY_THREAD_CREATED", thread)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_THREAD_CREATED", thread)
       {:ok, thread}
     end
   end
@@ -372,7 +371,7 @@ defmodule Anticeil.Features.Community.Engine.Threads do
       end
 
       KvParity.append_thread_message_kv(thread_id, msg, channel_id)
-      Realtime.emit_global("COMMUNITY_THREAD_MESSAGE_CREATED", msg)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_THREAD_MESSAGE_CREATED", msg)
       {:ok, msg}
     end
   end

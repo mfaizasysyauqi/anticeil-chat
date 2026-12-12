@@ -1,7 +1,6 @@
 defmodule Anticeil.Realtime.Handlers do
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Runtime.{CallActivities, CallRooms}
-  alias Anticeil.Realtime
 
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do
     user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
@@ -53,10 +52,10 @@ defmodule Anticeil.Realtime.Handlers do
 
       case data["targetSocketId"] do
         target when target not in [nil, ""] ->
-          Realtime.send_to_socket(target, "COMMUNITY_CALL_SIGNAL", payload)
+          Anticeil.Realtime.Broadcast.emit_to_socket(target, "COMMUNITY_CALL_SIGNAL", payload)
 
         _ ->
-          Realtime.broadcast_from(
+          Anticeil.Realtime.Broadcast.broadcast_from(
             state.sid,
             "call:#{channel_id}",
             "COMMUNITY_CALL_SIGNAL",
@@ -78,7 +77,7 @@ defmodule Anticeil.Realtime.Handlers do
         else: CallRooms.toggle_media(channel_id, state.sid, data)
 
     if participant do
-      Realtime.broadcast_from(
+      Anticeil.Realtime.Broadcast.broadcast_from(
         state.sid,
         "call:#{channel_id}",
         "COMMUNITY_CALL_PEER_MEDIA_UPDATED",
@@ -191,7 +190,7 @@ defmodule Anticeil.Realtime.Handlers do
             if target_user_id != "", do: Map.put(map, "userId", target_user_id), else: map
           end)
 
-        Realtime.emit_global("COMMUNITY_STAGE_EVENT", relay)
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_STAGE_EVENT", relay)
       end
 
       {state, []}
@@ -222,10 +221,15 @@ defmodule Anticeil.Realtime.Handlers do
       end
 
     Enum.each(left_routes, fn {channel_id, _remaining} ->
-      Realtime.broadcast_from(state.sid, "call:#{channel_id}", "COMMUNITY_CALL_USER_LEFT", %{
-        "channelId" => channel_id,
-        "socketId" => state.sid
-      })
+      Anticeil.Realtime.Broadcast.broadcast_from(
+        state.sid,
+        "call:#{channel_id}",
+        "COMMUNITY_CALL_USER_LEFT",
+        %{
+          "channelId" => channel_id,
+          "socketId" => state.sid
+        }
+      )
     end)
 
     {state, []}

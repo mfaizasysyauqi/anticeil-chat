@@ -4,7 +4,6 @@ defmodule Anticeil.Features.Community.Engine.Channels.Update do
   alias Anticeil.Features.Community.Engine.{Bootstrap}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Engine.Channels.{Create, Format, Meta, Permissions}
-  alias Anticeil.Realtime
 
   def update_channel(caller_id, channel_id, body) do
     Bootstrap.ensure_tables()
@@ -153,7 +152,7 @@ defmodule Anticeil.Features.Community.Engine.Channels.Update do
       end
 
       Kv.set("colony_channels_kv", State.get(:memory_channels))
-      Realtime.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
       {:ok, updated_channel}
     end
   end
@@ -251,7 +250,7 @@ defmodule Anticeil.Features.Community.Engine.Channels.Update do
         })
       end
 
-      Realtime.emit_global("COMMUNITY_CHANNEL_DELETED", %{"id" => channel_id})
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_DELETED", %{"id" => channel_id})
       {:ok, %{success: true, id: channel_id}}
     end
   end

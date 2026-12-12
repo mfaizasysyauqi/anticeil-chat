@@ -4,7 +4,6 @@ defmodule Anticeil.Features.Community.Engine.BotWebhook do
   alias Anticeil.Features.Community.Engine.{Bootstrap}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   def ingest(caller_id, query, body, headers \\ %{}) do
     Bootstrap.ensure_tables()
@@ -160,7 +159,7 @@ defmodule Anticeil.Features.Community.Engine.BotWebhook do
       Map.update(existing, channel_id, [message], &(&1 ++ [message]))
     end)
 
-    Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", message)
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", message)
 
     Crosspost.deliver_followed_channel_crossposts(%{
       sourceChannelId: channel_id,
@@ -316,7 +315,7 @@ defmodule Anticeil.Features.Community.Engine.BotWebhook do
     }
 
     State.update(:memory_channels, &(&1 ++ [formatted]))
-    Realtime.emit_global("COMMUNITY_CHANNEL_CREATED", formatted)
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_CREATED", formatted)
     formatted
   end
 

@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Engine.InviteManagement do
   alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, Invites, Users}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Members, Permissions}
-  alias Anticeil.Realtime
 
   def resolve_invite(raw_code, caller_id \\ nil) do
     Bootstrap.ensure_tables()
@@ -248,7 +247,7 @@ defmodule Anticeil.Features.Community.Engine.InviteManagement do
                   "expiresAt" => expires_at
                 })
 
-                Realtime.emit_global("COMMUNITY_INVITE_CREATED", invite)
+                Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_INVITE_CREATED", invite)
                 {:ok, 201, invite}
 
               _ ->
@@ -298,7 +297,7 @@ defmodule Anticeil.Features.Community.Engine.InviteManagement do
               "_targetId" => invite_id
             })
 
-            Realtime.emit_global("COMMUNITY_INVITE_DELETED", %{
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_INVITE_DELETED", %{
               "hubId" => hub_id,
               "inviteId" => invite_id
             })
@@ -380,7 +379,7 @@ defmodule Anticeil.Features.Community.Engine.InviteManagement do
               "_targetId" => hub_id
             })
 
-            Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{
+            Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", %{
               "id" => hub_id,
               "inviteCode" => new_code
             })

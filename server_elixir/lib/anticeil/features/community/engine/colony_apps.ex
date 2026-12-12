@@ -3,7 +3,6 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
   alias Anticeil.Features.Community.Engine.{Bootstrap}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   def get_apps(hub_id) do
     Bootstrap.ensure_tables()
@@ -157,9 +156,12 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
           }
         )
 
-        Realtime.emit_global("COLONY_APP_INSTALLED", %{"hubId" => hub_id, "app" => app_data})
+        Anticeil.Realtime.Broadcast.emit_global("COLONY_APP_INSTALLED", %{
+          "hubId" => hub_id,
+          "app" => app_data
+        })
 
-        Realtime.emit_global("COMMUNITY_MEMBER_JOINED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_JOINED", %{
           "hubId" => hub_id,
           "member" => %{
             "id" => "bot_#{app_id}",
@@ -171,7 +173,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
           }
         })
 
-        Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
         {:ok, %{success: true, app: app_data}}
     end
   end
@@ -204,14 +206,17 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
           }
         )
 
-        Realtime.emit_global("COLONY_APP_UNINSTALLED", %{"hubId" => hub_id, "appId" => app_id})
+        Anticeil.Realtime.Broadcast.emit_global("COLONY_APP_UNINSTALLED", %{
+          "hubId" => hub_id,
+          "appId" => app_id
+        })
 
-        Realtime.emit_global("COMMUNITY_MEMBER_REMOVED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_REMOVED", %{
           "hubId" => hub_id,
           "userId" => "bot_#{app_id}"
         })
 
-        Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
         {:ok, %{success: true, appId: app_id}}
     end
   end
@@ -353,7 +358,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
           }
         )
 
-        Realtime.emit_global("COLONY_APP_UPDATED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COLONY_APP_UPDATED", %{
           "hubId" => hub_id,
           "appId" => app_id,
           "permissions" => permissions,
@@ -361,7 +366,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
           "enabled" => enabled
         })
 
-        Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id})
 
         {:ok,
          %{

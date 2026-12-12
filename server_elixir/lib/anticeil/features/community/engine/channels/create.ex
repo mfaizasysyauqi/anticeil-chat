@@ -13,7 +13,6 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Engine.Channels.Ids
   alias Anticeil.Features.Community.Moderation.Permissions
-  alias Anticeil.Realtime
 
   def clamp_channel_user_limit(type, user_limit) when is_number(user_limit) do
     normalized = max(0, trunc(user_limit))
@@ -175,7 +174,7 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
         })
       end
 
-      Realtime.emit_global("COMMUNITY_CHANNEL_CREATED", new_channel)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_CREATED", new_channel)
       {:ok, new_channel}
     end
   end

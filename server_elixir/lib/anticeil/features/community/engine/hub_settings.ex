@@ -6,7 +6,6 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
 
   alias Anticeil.Features.Community.Automod
   alias Anticeil.Features.Community.Moderation.{Permissions, Safety}
-  alias Anticeil.Realtime
 
   @safety_actions [
     "AUTOMOD_BLOCK",
@@ -114,13 +113,13 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
 
     updated_hub = Enum.find(State.get(:memory_hubs) || [], &(is_map(&1) and &1["id"] == hub_id))
 
-    Realtime.emit_global("COMMUNITY_ONBOARDING_UPDATED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_ONBOARDING_UPDATED", %{
       "hubId" => hub_id,
       "onboarding" => onboarding
     })
 
     if updated_hub do
-      Realtime.emit_global("COMMUNITY_HUB_UPDATED", updated_hub)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", updated_hub)
     end
 
     {:ok, %{success: true, onboarding: onboarding}}
@@ -153,7 +152,7 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
       }
     )
 
-    Realtime.emit_global("COMMUNITY_MEMBER_ONBOARDED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_ONBOARDED", %{
       "hubId" => hub_id,
       "userId" => user_id,
       "userName" => user_name,
@@ -220,7 +219,7 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
           }
         )
 
-        Realtime.emit_global("COMMUNITY_SAFETY_UPDATED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_SAFETY_UPDATED", %{
           "hubId" => hub_id,
           "safetySettings" => safety_payload
         })
@@ -354,9 +353,15 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
       %{"_targetId" => hub_id, "tag" => tag_payload["name"], "badge" => tag_payload["badge"]}
     )
 
-    Realtime.emit_global("COMMUNITY_TAG_UPDATED", %{"hubId" => hub_id, "serverTag" => tag_payload})
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_TAG_UPDATED", %{
+      "hubId" => hub_id,
+      "serverTag" => tag_payload
+    })
 
-    Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{"id" => hub_id, "serverTag" => tag_payload})
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_UPDATED", %{
+      "id" => hub_id,
+      "serverTag" => tag_payload
+    })
 
     {:ok, %{success: true, serverTag: tag_payload}}
   end

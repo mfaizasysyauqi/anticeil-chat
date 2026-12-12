@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Engine.HubDelete do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Engine.{Bootstrap}
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Realtime
 
   @dependent_deletes [
     {"DELETE FROM anticeil_colony_apps WHERE hub_id = $1", 1},
@@ -96,7 +95,7 @@ defmodule Anticeil.Features.Community.Engine.HubDelete do
       )
     end
 
-    Realtime.emit_global("COMMUNITY_HUB_DELETED", %{"id" => hub_id})
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_HUB_DELETED", %{"id" => hub_id})
     {:ok, %{success: true, id: hub_id}}
   end
 end

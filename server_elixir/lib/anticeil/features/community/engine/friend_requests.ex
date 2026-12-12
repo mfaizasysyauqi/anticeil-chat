@@ -2,7 +2,6 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.Engine.{Bootstrap, Users}
   alias Anticeil.Features.Users.Permissions.{FriendsKv, Policy}
-  alias Anticeil.Realtime
 
   def send_friend_request(caller_id, body) do
     Bootstrap.ensure_tables()
@@ -172,7 +171,7 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
           ]
         )
 
-        Realtime.emit_global("COMMUNITY_FRIEND_REQUEST_SENT", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_FRIEND_REQUEST_SENT", %{
           "senderId" => caller_id,
           "receiverId" => receiver_id,
           "senderIds" => sender_ids,
@@ -232,7 +231,7 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
       ]
     )
 
-    Realtime.emit_global("COMMUNITY_FRIEND_REQUEST_ACCEPTED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_FRIEND_REQUEST_ACCEPTED", %{
       "userId" => caller_id,
       "friendId" => receiver_id
     })
@@ -302,7 +301,7 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
             [request_id, my_ids, other_ids]
           )
 
-          Realtime.emit_global("COMMUNITY_FRIEND_REQUEST_ACCEPTED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_FRIEND_REQUEST_ACCEPTED", %{
             "userId" => caller_id,
             "friendId" => other_user_id,
             "userIds" => my_ids,
@@ -416,7 +415,7 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
         Map.update(existing, canonical_dm_id, [note_msg], &(&1 ++ [note_msg]))
       end)
 
-      Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", note_msg)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", note_msg)
       :ok
     end
   end

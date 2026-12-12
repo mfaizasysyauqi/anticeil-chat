@@ -6,7 +6,6 @@ defmodule Anticeil.Features.Community.Engine.ReactionsPins do
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Members, Messages, Permissions, Safety}
   alias Anticeil.Features.Community.Notifications.Dispatch
-  alias Anticeil.Realtime
 
   def toggle_reaction(caller_id, message_id, emoji, is_super \\ false, user_name \\ nil) do
     Bootstrap.ensure_tables()
@@ -79,7 +78,7 @@ defmodule Anticeil.Features.Community.Engine.ReactionsPins do
             )
           end
 
-          Realtime.emit_global("COMMUNITY_REACTION_UPDATED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_REACTION_UPDATED", %{
             "id" => message_id,
             "channelId" => channel_id,
             "reactions" => reactions,
@@ -361,13 +360,13 @@ defmodule Anticeil.Features.Community.Engine.ReactionsPins do
           })
         end
 
-        Realtime.emit_global("COMMUNITY_MESSAGE_PINNED", updated)
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_PINNED", updated)
 
         if updated["isPinned"] != true do
-          Realtime.emit_global("COMMUNITY_MESSAGE_UNPINNED", updated)
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_UNPINNED", updated)
         end
 
-        Realtime.emit_global("COMMUNITY_MESSAGE_UPDATED", updated)
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_UPDATED", updated)
         {:ok, updated}
     end
   end

@@ -8,7 +8,6 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
   alias Anticeil.Features.Community.Notifications.Dispatch
   alias Anticeil.Features.Media.Retention.Attachments
   alias Anticeil.Features.Users.Permissions.{FriendsKv, Policy}
-  alias Anticeil.Realtime
 
   def create_message(caller_id, channel_id, body, principal \\ %{}) do
     Bootstrap.ensure_tables()
@@ -160,7 +159,7 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
       ])
     end
 
-    Realtime.emit_global("COMMUNITY_MESSAGE_REQUEST_CREATED", %{
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MESSAGE_REQUEST_CREATED", %{
       "id" => req_id,
       "receiverId" => peer_id,
       "senderId" => caller_id,
@@ -328,7 +327,7 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
     end)
 
     KvParity.persist_core_store_kv("messages", State.get(:memory_messages))
-    Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", message)
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", message)
 
     meta = Channels.resolve_channel_meta(channel_id) || %{}
     channel_name = meta[:channelName] || "general"
