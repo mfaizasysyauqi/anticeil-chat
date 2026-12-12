@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 
 export interface CalendarMonthGridProps {
   days: Array<{ dayNumber: number; dateStr: string; isCurrentMonth: boolean }>;

@@ -1,4 +1,4 @@
-import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
+import { calendarApi } from '@/shared/api/calendar/calendar-api';
 import type { EventsRepository } from '../../domain/repositories/events-repository';
 
 export const eventsRepository: EventsRepository = {

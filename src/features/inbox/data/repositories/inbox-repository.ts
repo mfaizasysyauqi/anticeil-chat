@@ -1,5 +1,5 @@
 import { assignmentsDatasource } from '@/features/assignments/data/datasources/assignments-datasource';
-import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
+import { calendarApi } from '@/shared/api/calendar/calendar-api';
 import { callsApi } from '@/features/calls/data/datasources/calls-api';
 import { notificationsDatasource } from '@/shared/api/notifications/notifications-datasource';
 import type { InboxRepository } from '../../domain/repositories/inbox-repository';

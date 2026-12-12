@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
-import { calendarApi } from '@/features/calendar/data/datasources/calendar-api';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
+import { calendarApi } from '@/shared/api/calendar/calendar-api';
 
 export function useCalendarEvents(initialData: CalendarEvent[] = []) {
   const { t } = useTranslation();

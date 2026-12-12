@@ -20,7 +20,7 @@ import {
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonyChannel } from '@/core/types';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 
 export interface CalendarScheduleDialogProps {
   isOpen: boolean;

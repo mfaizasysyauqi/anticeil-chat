@@ -1,6 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import { buildCalendarMonthDays } from '@/features/calendar/domain/usecases/build-calendar-month-days';
 
 export interface UseCalendarMonthDaysParams {

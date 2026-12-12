@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 
 export const calendarApi = {
   getCalendarEvents: async (): Promise<CalendarEvent[]> => {

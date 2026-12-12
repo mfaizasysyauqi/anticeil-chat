@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 
 export interface EventsRepository {
   getEvents: () => Promise<CalendarEvent[]>;

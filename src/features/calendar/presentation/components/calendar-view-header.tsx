@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
-import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent, CalendarViewMode, CalendarFilterType } from '@/shared/contracts/calendar/index';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface CalendarViewHeaderProps {

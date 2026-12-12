@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import type { Colony } from '@/core/types';
 
 export function filterColonyEvents(

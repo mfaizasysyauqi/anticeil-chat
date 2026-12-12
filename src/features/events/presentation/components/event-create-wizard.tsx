@@ -6,7 +6,7 @@ import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonyChannel } from '@/core/types';
-import type { CalendarEvent } from '@/features/calendar/domain/entities/index';
+import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import { EventWizardStepInfo, EventWizardStepLocation } from '@/features/events/presentation/components/event-wizard-steps';
 
 export interface EventCreateWizardProps {
