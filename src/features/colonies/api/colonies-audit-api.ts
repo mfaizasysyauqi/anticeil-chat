@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import { saveStoredAuditLog } from '@/features/chat/data/chat-defaults';
+import { saveStoredAuditLog } from '@/features/colonies/data/colony-storage';;
 import type { ColonyAuditEntry } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 

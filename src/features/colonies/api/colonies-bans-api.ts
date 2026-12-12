@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import { loadStoredBans, saveStoredBans } from '@/features/chat/data/chat-defaults';
+import { loadStoredBans, saveStoredBans } from '@/features/colonies/data/colony-storage';;
 import type { ColonyBan } from '@/core/types';
 import { inviteRequest } from './colonies-api-helpers';
 
