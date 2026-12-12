@@ -7,7 +7,8 @@ import type {
 } from '@/shared/contracts/profile/profile-constants';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { UserBadgeStrip, openBadgesModal } from '@/features/badges/index';
+import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
+import { openBadgesModal } from '@/shared/api/badges/badges-api';
 import type { Colony, ColonyMember } from '@/core/types';
 import { useUserProfileDialog } from '@/features/profile/presentation/components/use-user-profile-dialog';
 import { UserProfileTopRightActions, UserProfileDialogFooter } from '@/shared/ui/profile/user-profile-dialog-actions.tsx';
