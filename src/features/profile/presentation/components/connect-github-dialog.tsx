@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
+import { PlatformLogo } from '@/shared/ui/platform-logo';
 import type { UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 
 export interface ConnectGithubDialogProps {

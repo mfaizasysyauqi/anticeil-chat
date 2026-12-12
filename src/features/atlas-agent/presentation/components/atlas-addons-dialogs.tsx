@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Plug, Zap, Droplet, FolderPlus } from 'lucide-react';
-import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
+import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Badge } from '@/shared/ui/badge';

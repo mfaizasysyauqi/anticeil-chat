@@ -10,7 +10,7 @@ import {
   type UserConnectionItem,
 } from '@/shared/api/user-settings/games-apps-api';
 import { ProfileConnectorsSection } from '@/features/profile/presentation/components/profile-connectors-section';
-import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
+import { PlatformLogo } from '@/shared/ui/platform-logo';
 
 export interface ProfileActivitySubtabProps {
   profileWidgets: UserProfileWidgets;

@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
+import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
 import { getContrastCssVars } from '@/shared/utils/display-name-styles';
 import type { UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';

@@ -6,8 +6,8 @@ import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { availablePlatforms } from '@/features/user-settings/data/platforms';
-import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
+import { availablePlatforms } from '@/shared/contracts/user-settings/platforms';
+import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { connectGitHubWithOAuth } from '@/features/auth/data/datasources/github-oauth';
 import {
   gamesAppsApi,
