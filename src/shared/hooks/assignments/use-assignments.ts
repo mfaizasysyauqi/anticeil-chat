@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
-import { assignmentsApi } from '@/features/assignments/data/repositories/assignments-repository';
+import { assignmentsApi } from '@/shared/api/assignments/repositories/assignments-repository.ts';
 
 export function useAssignments(initialData: AssignmentItem[] = []) {
   const { t } = useTranslation();

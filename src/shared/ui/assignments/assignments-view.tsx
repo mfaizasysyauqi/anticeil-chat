@@ -10,9 +10,9 @@ import type { AssignmentItem, AssignmentTab } from '@/shared/contracts/assignmen
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import { AssignmentsToolbar } from './assignments-toolbar';
-import { AssignmentCard } from './assignment-card';
-import { AssignmentEditDialog } from './assignment-edit-dialog';
+import { AssignmentsToolbar } from '@/shared/ui/assignments/assignments-toolbar.tsx';
+import { AssignmentCard } from '@/shared/ui/assignments/assignment-card.tsx';
+import { AssignmentEditDialog } from '@/shared/ui/assignments/assignment-edit-dialog.tsx';
 
 export interface AssignmentsViewProps {
   assignments: AssignmentItem[];
