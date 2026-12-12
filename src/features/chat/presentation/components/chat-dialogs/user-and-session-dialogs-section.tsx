@@ -5,7 +5,7 @@ import {
   type useColonyModals,
 } from '@/features/colonies/index';;;
 import { CreateThreadModal, ThreadDrawer } from '@/features/threads/index';
-import { UserSettingsModal } from '@/features/user-settings/index';
+import { UserSettingsModal } from '@/shared/ui/user-settings/user-settings-modal';
 import { EditProfileDialog } from '@/features/profile/index';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
