@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CreatorConnectorTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CreatorConnectorTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.CreatorIntegration
-  alias AnticeilChatApi.Features.Community.Engine.ConnectorCreate
+  alias Anticeil.Features.Community.CreatorIntegration
+  alias Anticeil.Features.Community.Engine.ConnectorCreate
 
   test "creator channels are normalized for twitch and youtube" do
     assert {:ok, twitch} =
@@ -66,7 +66,7 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
     assert connector["verifiedOnline"] == false
     assert connector["displayOnProfile"] == true
 
-    stored = AnticeilChatApi.Core.Kv.get("community_connectors_#{user["id"]}", [])
+    stored = Anticeil.Core.Kv.get("community_connectors_#{user["id"]}", [])
     assert Enum.any?(stored, &(&1["platformId"] == "twitch"))
 
     assert %{verifiedOnline: false, emotes: []} =
@@ -240,7 +240,7 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
       ]
     )
 
-    AnticeilChatApi.Core.Kv.set("community_connectors_#{member["id"]}", [
+    Anticeil.Core.Kv.set("community_connectors_#{member["id"]}", [
       %{"platformId" => "twitch", "verified" => true}
     ])
 
@@ -281,7 +281,7 @@ defmodule AnticeilChatApiWeb.CreatorConnectorTest do
 
     assert role == result.integration["roleId"]
 
-    emojis = AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", [])
+    emojis = Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", [])
     assert Enum.any?(emojis, &(&1["name"] == "PogU"))
   end
 end

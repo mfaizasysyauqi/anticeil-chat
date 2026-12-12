@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.Identity.Utils do
-  alias AnticeilChatApi.Core.Time
+defmodule Anticeil.Features.Users.Identity.Utils do
+  alias Anticeil.Core.Time
 
   def normalize_username_input(raw) do
     raw

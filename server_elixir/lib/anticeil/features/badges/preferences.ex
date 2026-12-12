@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Badges.Preferences do
-  alias AnticeilChatApi.Features.Badges.{Definitions, Summary, Utils}
+defmodule Anticeil.Features.Badges.Preferences do
+  alias Anticeil.Features.Badges.{Definitions, Summary, Utils}
 
   def update_badge_preferences(user_id, prefs) do
     stored = Utils.load_stored_stats(user_id)

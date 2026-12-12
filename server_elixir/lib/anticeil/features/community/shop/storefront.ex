@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Shop.Storefront do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.{Dew, Shop}
-  alias AnticeilChatApi.Features.Community.Shop.{Catalog, CatalogData, Fields}
+defmodule Anticeil.Features.Community.Shop.Storefront do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.{Dew, Shop}
+  alias Anticeil.Features.Community.Shop.{Catalog, CatalogData, Fields}
 
   def get_shop_featured do
     stored_items = Catalog.get_or_seed_shop_items()
@@ -40,7 +40,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Storefront do
   end
 
   def update_shop_featured(caller_id, body) do
-    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+    if not Anticeil.Core.Users.is_official_platform_admin?(caller_id) do
       {:error, 403, %{success: false, message: "Khusus administrator resmi Anticeil."}}
     else
       if is_list(body["collections"]) do
@@ -60,7 +60,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Storefront do
   end
 
   def topup_shop_balance(caller_id, body) do
-    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+    if not Anticeil.Core.Users.is_official_platform_admin?(caller_id) do
       {:error, 403,
        %{
          success: false,
@@ -159,7 +159,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Storefront do
   end
 
   defp wishlist_from_profile(caller_id) do
-    case AnticeilChatApi.Core.Db.query(
+    case Anticeil.Core.Db.query(
            "SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1",
            [caller_id]
          ) do
@@ -173,7 +173,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Storefront do
   end
 
   defp sync_wishlist_to_profile(caller_id, wishlist) do
-    AnticeilChatApi.Core.Db.query(
+    Anticeil.Core.Db.query(
       """
       UPDATE anticeil_user_profiles
       SET widgets = jsonb_set(COALESCE(widgets, '{}'::jsonb), '{wishlist}', $1::jsonb),

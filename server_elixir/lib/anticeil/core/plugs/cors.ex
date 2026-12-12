@@ -1,7 +1,7 @@
-defmodule AnticeilChatApiWeb.Plugs.Cors do
+defmodule Anticeil.Core.Plugs.Cors do
   import Plug.Conn
 
-  alias AnticeilChatApi.Config.Env
+  alias Anticeil.Config.Env
 
   def init(opts), do: opts
 

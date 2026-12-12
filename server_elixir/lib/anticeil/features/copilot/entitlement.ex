@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Copilot.Entitlement do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Kv, Time, Users}
-  alias AnticeilChatApi.Features.Billing.Dew
-  alias AnticeilChatApi.Features.Copilot.{Db, Trials, Types, Utils, Wallet}
+defmodule Anticeil.Features.Copilot.Entitlement do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Kv, Time, Users}
+  alias Anticeil.Features.Billing.Dew
+  alias Anticeil.Features.Copilot.{Db, Trials, Types, Utils, Wallet}
 
   def get_next_utc_midnight_iso, do: Wallet.get_next_utc_midnight_iso()
 

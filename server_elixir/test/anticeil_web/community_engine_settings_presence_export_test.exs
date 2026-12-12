@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityEngineSettingsPresenceExportTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineSettingsPresenceExportTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Community.Engine.State
-  alias AnticeilChatApi.Features.Users.{DataExport, SettingsPayload}
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Users.{DataExport, SettingsPayload}
 
   test "settings updates merge with defaults and existing values" do
     user = sign_up("settings-update@example.com")

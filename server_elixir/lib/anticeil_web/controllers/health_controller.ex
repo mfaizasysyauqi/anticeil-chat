@@ -1,8 +1,8 @@
-defmodule AnticeilChatApiWeb.HealthController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.HealthController do
+  use AnticeilWeb, :controller
 
   def show(conn, _params) do
-    env = AnticeilChatApi.Config.Env
+    env = Anticeil.Config.Env
 
     json(conn, %{
       ok: true,

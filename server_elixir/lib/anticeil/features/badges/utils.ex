@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Badges.Utils do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Badges.Utils do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   @schema_key {__MODULE__, :schema_ready}
   @retry_key {__MODULE__, :schema_retry_after}

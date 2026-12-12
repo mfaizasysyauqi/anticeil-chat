@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.Time do
+defmodule Anticeil.Core.Time do
   def to_js_iso(nil), do: nil
 
   def to_js_iso(%DateTime{} = value) do

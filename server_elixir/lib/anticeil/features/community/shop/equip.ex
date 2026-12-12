@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Shop.Equip do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.Shop
-  alias AnticeilChatApi.Features.Community.Shop.{Catalog, Fields}
+defmodule Anticeil.Features.Community.Shop.Equip do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.Shop
+  alias Anticeil.Features.Community.Shop.{Catalog, Fields}
 
   def equip_item(caller_id, body) do
     if caller_id in [nil, "", "default-user", "anonymous"] do
@@ -77,7 +77,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Equip do
       is_binary(media_url) and
         Enum.any?(["http://", "https://", "/", "data:image"], &String.starts_with?(media_url, &1))
 
-    existing_widgets = AnticeilChatApi.Features.Users.ProfileStore.get_widgets(caller_id)
+    existing_widgets = Anticeil.Features.Users.ProfileStore.get_widgets(caller_id)
 
     custom_urls =
       if is_map(existing_widgets["customCosmeticUrls"]),
@@ -199,7 +199,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Equip do
 
     widgets = Map.put(patch[:widgets], "customCosmeticUrls", custom_urls)
     patch = Map.put(patch, :widgets, widgets)
-    profile = AnticeilChatApi.Features.Users.ProfileStore.persist(caller_id, patch)
+    profile = Anticeil.Features.Users.ProfileStore.persist(caller_id, patch)
 
     {:ok, %{success: true, slot: resolved_slot, itemId: item_id, profile: profile}}
   end
@@ -330,7 +330,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Equip do
   end
 
   defp active_nectar?(user_id) do
-    case AnticeilChatApi.Core.Db.query(
+    case Anticeil.Core.Db.query(
            "SELECT plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1",
            [user_id]
          ) do
@@ -338,7 +338,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Equip do
         active =
           row["status"] == "active" or
             (row["status"] == "canceled" and
-               AnticeilChatApi.Core.Time.parse_ms(row["renews_at"]) >
+               Anticeil.Core.Time.parse_ms(row["renews_at"]) >
                  System.system_time(:millisecond))
 
         active and row["plan_id"] in ["nectar_boost", "royal_enterprise"]

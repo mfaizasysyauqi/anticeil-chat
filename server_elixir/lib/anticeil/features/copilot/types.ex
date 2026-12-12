@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Copilot.Types do
+defmodule Anticeil.Features.Copilot.Types do
   @allowed_modes MapSet.new(["warm_up", "interview", "live_dub", "full_assist"])
 
   @allowed_target_apps MapSet.new(["colony_voice", "google_meet", "zoom", "discord"])

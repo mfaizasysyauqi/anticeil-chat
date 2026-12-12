@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.Cache do
-  alias AnticeilChatApi.Core.{Hash, Kv}
-  alias AnticeilChatApi.Features.Chat.Translation.{Constants, MemoryCache}
+defmodule Anticeil.Features.Chat.Translation.Cache do
+  alias Anticeil.Core.{Hash, Kv}
+  alias Anticeil.Features.Chat.Translation.{Constants, MemoryCache}
 
   @supported_langs ["id", "en", "ja", "ko", "zh", "es", "fr", "de", "ar"]
 

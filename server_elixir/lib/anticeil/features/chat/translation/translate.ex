@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.Translate do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Kv
+defmodule Anticeil.Features.Chat.Translation.Translate do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Kv
 
-  alias AnticeilChatApi.Features.Chat.Translation.{
+  alias Anticeil.Features.Chat.Translation.{
     Cache,
     Colony,
     Constants,

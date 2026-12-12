@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Social do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State, Users}
-  alias AnticeilChatApi.Features.Users.Permissions.{FriendsKv, Settings}
+defmodule Anticeil.Features.Community.Engine.Social do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State, Users}
+  alias Anticeil.Features.Users.Permissions.{FriendsKv, Settings}
 
   def find_db_user(query) do
     raw = query |> to_string() |> String.trim()
@@ -234,7 +234,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Social do
 
       permissions =
         (full && full.permissions) ||
-          AnticeilChatApi.Features.Users.Permissions.Types.default_permissions_settings()
+          Anticeil.Features.Users.Permissions.Types.default_permissions_settings()
 
       allow_personalized_notes =
         permissions.showPersonalizedFriendRequests != false and
@@ -321,7 +321,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Social do
 
     _ = requests
 
-    kv_reqs = AnticeilChatApi.Core.Kv.get("community_friend_requests_v1", [])
+    kv_reqs = Anticeil.Core.Kv.get("community_friend_requests_v1", [])
     kv_reqs = if is_list(kv_reqs), do: kv_reqs, else: []
 
     mine =

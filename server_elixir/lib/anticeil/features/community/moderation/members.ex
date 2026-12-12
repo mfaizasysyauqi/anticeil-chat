@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Moderation.Members do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Community.Moderation.Members do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   def is_user_banned_from_hub(hub_id, user_id) do
     if hub_id in [nil, ""] or user_id in [nil, "", "default-user"] do

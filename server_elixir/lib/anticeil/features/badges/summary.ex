@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Badges.Summary do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Badges.{Definitions, Evaluators, Sources, Utils}
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans}
+defmodule Anticeil.Features.Badges.Summary do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Badges.{Definitions, Evaluators, Sources, Utils}
+  alias Anticeil.Features.Billing.{Dew, Plans}
 
   def get_user_badges_summary(user_id) do
     clean_user_id = user_id |> to_string() |> String.trim()

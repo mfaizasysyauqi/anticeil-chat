@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Sessions do
-  alias AnticeilChatApi.Core.{Kv, Time}
+defmodule Anticeil.Features.Community.Engine.Sessions do
+  alias Anticeil.Core.{Kv, Time}
 
   def get_user_sessions(caller_id, headers) do
     if caller_id in [nil, "", "default-user", "me"] do

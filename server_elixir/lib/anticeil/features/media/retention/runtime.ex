@@ -1,10 +1,10 @@
-defmodule AnticeilChatApi.Features.Media.Retention.Runtime do
+defmodule Anticeil.Features.Media.Retention.Runtime do
   use GenServer
 
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Media.{Constants, Storage}
-  alias AnticeilChatApi.Features.Media.Retention.State
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Media.{Constants, Storage}
+  alias Anticeil.Features.Media.Retention.State
 
   @sweep_interval 60 * 60 * 1000
   @boot_delay 15_000
@@ -129,7 +129,7 @@ defmodule AnticeilChatApi.Features.Media.Retention.Runtime do
                 [now, row["s3_key"]]
               )
 
-              AnticeilChatApi.Features.Media.Retention.Attachments.mark_message_attachments_expired(
+              Anticeil.Features.Media.Retention.Attachments.mark_message_attachments_expired(
                 row["s3_key"],
                 now_iso
               )

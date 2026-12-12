@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ShopAdmin do
-  alias AnticeilChatApi.Core.{Kv, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+defmodule Anticeil.Features.Community.Engine.ShopAdmin do
+  alias Anticeil.Core.{Kv, Users}
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def get_categories(colony_id \\ "global") do
     case Kv.get("colony_categories_#{colony_id}", []) do

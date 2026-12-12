@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityInvitesController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityInvitesController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def pause_invites_get(conn, %{"colonyId" => colony_id}) do
     key = "colony_security_pause_#{colony_id}"

@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Family.Types do
+defmodule Anticeil.Features.Family.Types do
   @default_screen_time %{
     enabled: false,
     dailyLimitMinutes: 120,

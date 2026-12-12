@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineBotWebhookTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineBotWebhookTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{BotWebhook, State}
-  alias AnticeilChatApi.Features.Community.Webhooks
+  alias Anticeil.Features.Community.Engine.{BotWebhook, State}
+  alias Anticeil.Features.Community.Webhooks
 
   setup do
     for table <- ["anticeil_community_channels", "anticeil_community_messages"] do

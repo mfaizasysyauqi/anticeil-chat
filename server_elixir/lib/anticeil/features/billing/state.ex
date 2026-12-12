@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Billing.State do
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Billing.{Gateway, Plans, Tables}
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
+defmodule Anticeil.Features.Billing.State do
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Billing.{Gateway, Plans, Tables}
+  alias Anticeil.Features.Media.Retention.Attachments
 
   def load_user_credits(user_id) do
     Tables.ensure_billing_tables()

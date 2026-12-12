@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityChannelsController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityChannelsController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Permissions}
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Moderation.{Messages, Permissions}
 
   def update_thread(conn, %{"channelId" => channel_id, "threadId" => thread_id} = body) do
     with_channel_user(conn, channel_id, fn user_id, conn, access ->
@@ -422,7 +422,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsController do
       actor_name = (conn.assigns[:principal] || %{})["name"] || "Admin"
 
       updated =
-        AnticeilChatApi.Features.Community.Webhooks.update_colony_webhook(%{
+        Anticeil.Features.Community.Webhooks.update_colony_webhook(%{
           colonyId: colony_id,
           webhookId: webhook_id,
           updates: updates,
@@ -442,7 +442,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsController do
       actor_name = (conn.assigns[:principal] || %{})["name"] || "Admin"
 
       updated =
-        AnticeilChatApi.Features.Community.Webhooks.regenerate_webhook_token(%{
+        Anticeil.Features.Community.Webhooks.regenerate_webhook_token(%{
           colonyId: colony_id,
           webhookId: webhook_id,
           actorName: actor_name

@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityActivitiesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityActivitiesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Activities
-  alias AnticeilChatApi.Core.Kv
+  alias Anticeil.Features.Community.Activities
+  alias Anticeil.Core.Kv
 
   test "og raster url conversion handles svg, data and relative paths" do
     assert Activities.to_og_raster_url("https://cdn.example/a.png") == "https://cdn.example/a.png"

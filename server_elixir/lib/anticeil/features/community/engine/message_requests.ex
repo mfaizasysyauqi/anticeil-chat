@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.MessageRequests do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, FriendRequests, Users}
-  alias AnticeilChatApi.Features.Users.Permissions.{FriendsKv, Policy}
+defmodule Anticeil.Features.Community.Engine.MessageRequests do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, FriendRequests, Users}
+  alias Anticeil.Features.Users.Permissions.{FriendsKv, Policy}
 
   def get_message_requests(caller_id) do
     Bootstrap.ensure_tables()

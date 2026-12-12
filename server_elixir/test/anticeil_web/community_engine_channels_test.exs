@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineChannelsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Channels, Migrations, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, Migrations, State}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
@@ -274,7 +274,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineChannelsTest do
 
     assert count == 1
 
-    kv_channels = AnticeilChatApi.Core.Kv.get("colony_channels_kv", [])
+    kv_channels = Anticeil.Core.Kv.get("colony_channels_kv", [])
     assert Enum.any?(kv_channels, &(&1["id"] == channel["id"]))
   end
 

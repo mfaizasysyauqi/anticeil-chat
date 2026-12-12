@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Follows do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.{Audit, Runtime}
+defmodule Anticeil.Features.Community.Follows do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.{Audit, Runtime}
 
   def list_announcement_channels do
     by_id =

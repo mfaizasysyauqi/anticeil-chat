@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Media.Retention.Attachments do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Media.{Constants, Storage}
-  alias AnticeilChatApi.Features.Media.Retention.{Runtime, State}
+defmodule Anticeil.Features.Media.Retention.Attachments do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Media.{Constants, Storage}
+  alias Anticeil.Features.Media.Retention.{Runtime, State}
 
   def get_media_retention_info(s3_key) do
     if s3_key in [nil, ""] do

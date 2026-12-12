@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CopilotController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CopilotController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Kv, Net, Time, Users}
-  alias AnticeilChatApi.Features.Billing.Mayar
-  alias AnticeilChatApi.Features.Copilot.{Ai, CvParser, Db, Entitlement, Types, Wallet}
+  alias Anticeil.Core.{Kv, Net, Time, Users}
+  alias Anticeil.Features.Billing.Mayar
+  alias Anticeil.Features.Copilot.{Ai, CvParser, Db, Entitlement, Types, Wallet}
 
   def state(conn, params) do
     with_user(conn, fn user_id, conn ->
@@ -355,7 +355,7 @@ defmodule AnticeilChatApiWeb.CopilotController do
 
       Db.ensure_copilot_tables()
 
-      AnticeilChatApi.Core.Db.query(
+      Anticeil.Core.Db.query(
         """
         INSERT INTO voice_profiles (id, name, provider, required_tier, embedding_ref, owner_user_id, language, description)
         VALUES ($1, $2, 'custom_clone', 'royal', $3, $4, $5, 'Royal Custom Voice Clone')
@@ -393,7 +393,7 @@ defmodule AnticeilChatApiWeb.CopilotController do
     with_user(conn, fn user_id, conn ->
       Db.ensure_copilot_tables()
 
-      AnticeilChatApi.Core.Db.query(
+      Anticeil.Core.Db.query(
         "DELETE FROM voice_profiles WHERE id = $1 AND owner_user_id = $2 AND provider = 'custom_clone'",
         [id, user_id]
       )

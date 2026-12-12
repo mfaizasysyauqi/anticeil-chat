@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels do
-  alias AnticeilChatApi.Features.Community.Engine.Channels.{
+defmodule Anticeil.Features.Community.Engine.Channels do
+  alias Anticeil.Features.Community.Engine.Channels.{
     Create,
     Format,
     List,

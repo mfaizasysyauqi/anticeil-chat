@@ -1,16 +1,16 @@
-defmodule AnticeilChatApiWeb.TranslationController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.TranslationController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Features.Chat.Translation.{
+  alias Anticeil.Features.Chat.Translation.{
     Colony,
     EntitlementError,
     Status,
     Translate
   }
 
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def status(conn, params) do
     case require_auth_user_id(conn) do

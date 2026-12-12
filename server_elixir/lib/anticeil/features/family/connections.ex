@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Connections do
-  alias AnticeilChatApi.Core.Time
-  alias AnticeilChatApi.Features.Family.{Links, Profile, Safeguards, Types, Utils}
+defmodule Anticeil.Features.Family.Connections do
+  alias Anticeil.Core.Time
+  alias Anticeil.Features.Family.{Links, Profile, Safeguards, Types, Utils}
 
   def initiate_family_connection(opts) do
     caller_id = opts.callerId

@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineSystemMessagesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineSystemMessagesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Community.Engine.{KvParity, Schema, State, SystemMessages}
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Community.Engine.{KvParity, Schema, State, SystemMessages}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")

@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Reports.Social do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Family.Utils
+defmodule Anticeil.Features.Family.Reports.Social do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Family.Utils
 
   def load_new_friends(target_member_id, since_iso) do
     db_result =

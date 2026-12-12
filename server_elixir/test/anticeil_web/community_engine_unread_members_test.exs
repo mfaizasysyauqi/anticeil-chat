@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineUnreadMembersTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineUnreadMembersTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Members, Unread}
+  alias Anticeil.Features.Community.Engine.{Members, Unread}
 
   setup do
     for table <- [
@@ -16,8 +16,8 @@ defmodule AnticeilChatApiWeb.CommunityEngineUnreadMembersTest do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
-    AnticeilChatApi.Features.Billing.Tables.ensure_billing_tables()
-    AnticeilChatApi.Features.Community.Boost.Ledger.ensure_schema()
+    Anticeil.Features.Billing.Tables.ensure_billing_tables()
+    Anticeil.Features.Community.Boost.Ledger.ensure_schema()
 
     Repo.query!("""
     CREATE TABLE IF NOT EXISTS anticeil_notifications (

@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Copilot.Utils do
-  alias AnticeilChatApi.Features.Copilot.Types
+defmodule Anticeil.Features.Copilot.Utils do
+  alias Anticeil.Features.Copilot.Types
 
   def map_subscription_to_copilot_tier(plan_id) do
     case String.downcase(to_string(plan_id || "")) do

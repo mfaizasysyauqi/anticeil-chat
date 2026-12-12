@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CopilotWebsocketTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CopilotWebsocketTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Copilot.Websocket
+  alias Anticeil.Features.Copilot.Websocket
 
   test "copilot websocket protocol handles init, session and audio turns" do
     user = sign_up("copilot-ws@example.com")

@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.InviteManagement do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Hubs, Invites, State, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.{Members, Permissions}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.InviteManagement do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, Invites, State, Users}
+  alias Anticeil.Features.Community.Moderation.{Members, Permissions}
+  alias Anticeil.Realtime
 
   def resolve_invite(raw_code, caller_id \\ nil) do
     Bootstrap.ensure_tables()
@@ -236,7 +236,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.InviteManagement do
                   Map.update(invites, hub_id, [invite], &[invite | &1])
                 end)
 
-                AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+                Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
                   "invites",
                   State.get(:memory_invites)
                 )
@@ -288,7 +288,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.InviteManagement do
               end)
             end)
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "invites",
               State.get(:memory_invites)
             )
@@ -391,7 +391,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.InviteManagement do
   end
 
   defp audit_action(caller_id, hub_id, action, target_name, details) do
-    AnticeilChatApi.Features.Community.Audit.action(
+    Anticeil.Features.Community.Audit.action(
       caller_id,
       hub_id,
       action,

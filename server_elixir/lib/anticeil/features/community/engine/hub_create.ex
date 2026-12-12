@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubCreate do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Hubs, State, SystemMessages}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.HubCreate do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, State, SystemMessages}
+  alias Anticeil.Realtime
 
   def create_hub(caller_id, body) do
     Bootstrap.ensure_tables()
@@ -149,17 +149,17 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubCreate do
     State.update(:memory_hub_members, &Map.put(&1, id, %{caller_id => "owner"}))
     State.update(:memory_channels, &(&1 ++ [default_channel, default_voice_channel]))
 
-    AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+    Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
       "hubs",
       State.get(:memory_hubs)
     )
 
-    AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+    Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
       "channels",
       State.get(:memory_channels)
     )
 
-    AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+    Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
       "members",
       State.get(:memory_hub_members)
     )
@@ -273,7 +273,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubCreate do
         {:ok, 201, new_hub}
 
       _ ->
-        case AnticeilChatApi.Features.Community.Engine.KvParity.get_template_kv(code) do
+        case Anticeil.Features.Community.Engine.KvParity.get_template_kv(code) do
           nil ->
             {:error, 404, %{message: "Template tidak ditemukan"}}
 
@@ -320,22 +320,22 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubCreate do
               Map.put(existing, new_hub_id, Map.put(members, caller_id, "owner"))
             end)
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "hubs",
               State.get(:memory_hubs)
             )
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "channels",
               State.get(:memory_channels)
             )
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "members",
               State.get(:memory_hub_members)
             )
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.upsert_template_kv(
+            Anticeil.Features.Community.Engine.KvParity.upsert_template_kv(
               Map.put(kv_template, "usageCount", to_int(kv_template["usageCount"]) + 1)
             )
 

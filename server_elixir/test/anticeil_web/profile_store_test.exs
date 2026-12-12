@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.ProfileStoreTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.ProfileStoreTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Users.ProfileStore
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Users.ProfileStore
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_user_profiles CASCADE")
@@ -107,7 +107,7 @@ defmodule AnticeilChatApiWeb.ProfileStoreTest do
     })
 
     own =
-      AnticeilChatApi.Features.Users.ProfilePayload.load_user_profile_payload(
+      Anticeil.Features.Users.ProfilePayload.load_user_profile_payload(
         target["id"],
         target["id"]
       )
@@ -115,7 +115,7 @@ defmodule AnticeilChatApiWeb.ProfileStoreTest do
     assert own["bio"] == "Rahasia"
 
     other =
-      AnticeilChatApi.Features.Users.ProfilePayload.load_user_profile_payload(
+      Anticeil.Features.Users.ProfilePayload.load_user_profile_payload(
         target["id"],
         viewer["id"]
       )

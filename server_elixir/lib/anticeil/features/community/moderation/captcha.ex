@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Moderation.Captcha do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Community.Engine.State
-  alias AnticeilChatApi.Features.Community.Moderation.Safety
+defmodule Anticeil.Features.Community.Moderation.Captcha do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Moderation.Safety
 
   def issue_join_captcha_challenge(hub_id, user_id) do
     a = :rand.uniform(8) + 1
@@ -115,19 +115,17 @@ defmodule AnticeilChatApi.Features.Community.Moderation.Captcha do
           )
 
           if owner_id not in [nil, "", user_id] do
-            AnticeilChatApi.Features.Community.Notifications.Dispatch.dispatch_user_notifications(
-              %{
-                recipientIds: [owner_id],
-                actorId: "automod",
-                actorName: "Anticeil Guard",
-                type: "system",
-                title: "Peringatan Raid: #{hub_name}",
-                summary:
-                  "Lonjakan #{join_velocity_count} join baru dalam 60 detik terdeteksi di #{hub_name}.",
-                colonyId: hub_id,
-                hubName: hub_name
-              }
-            )
+            Anticeil.Features.Community.Notifications.Dispatch.dispatch_user_notifications(%{
+              recipientIds: [owner_id],
+              actorId: "automod",
+              actorName: "Anticeil Guard",
+              type: "system",
+              title: "Peringatan Raid: #{hub_name}",
+              summary:
+                "Lonjakan #{join_velocity_count} join baru dalam 60 detik terdeteksi di #{hub_name}.",
+              colonyId: hub_id,
+              hubName: hub_name
+            })
           end
         end
 
@@ -192,7 +190,7 @@ defmodule AnticeilChatApi.Features.Community.Moderation.Captcha do
   end
 
   defp emit_incident(hub_id, type, target_name, matched_keyword, rule) do
-    AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+    Anticeil.Features.Community.Audit.record_colony_audit_log(%{
       hubId: hub_id,
       action: type,
       actorId: "automod",

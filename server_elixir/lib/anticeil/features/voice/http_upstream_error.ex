@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Voice.HttpUpstreamError do
+defmodule Anticeil.Features.Voice.HttpUpstreamError do
   defexception [:message, :status_code, :code]
 
   @impl true

@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityShopTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityShopTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.State
-  alias AnticeilChatApi.Features.Community.Shop
-  alias AnticeilChatApi.Features.Community.Engine.ShopAdmin
+  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Shop
+  alias Anticeil.Features.Community.Engine.ShopAdmin
 
   setup do
     State.put(:db_ready, true)
@@ -45,8 +45,8 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     ids = Enum.map(sanitized, & &1["id"])
     assert ids == ["sakura", "custom_ok"]
 
-    AnticeilChatApi.Core.Kv.set("community_shop_items", items)
-    AnticeilChatApi.Core.Kv.set("community_shop_catalog_seeded_v8_discord_play_once", false)
+    Anticeil.Core.Kv.set("community_shop_items", items)
+    Anticeil.Core.Kv.set("community_shop_catalog_seeded_v8_discord_play_once", false)
 
     seeded = Shop.get_or_seed_shop_items()
     refute Enum.any?(seeded, &(&1["id"] == "sakura"))
@@ -100,7 +100,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
 
   test "shop items can be bought with dew, tracked in inventory and wishlisted" do
     user = sign_up("shop-buy@example.com")
-    AnticeilChatApi.Features.Billing.Dew.credit_paid_dew(user["id"], 500)
+    Anticeil.Features.Billing.Dew.credit_paid_dew(user["id"], 500)
 
     assert {:ok, result} =
              Shop.purchase_shop_item(user["id"], %{"itemId" => "gilded_botanical_frame"})
@@ -137,7 +137,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     assert {:error, 400, _} =
              Shop.purchase_shop_item(user["id"], %{"itemId" => "froggy_lily", "currency" => "idr"})
 
-    AnticeilChatApi.Core.Kv.set("community_shop_items", [
+    Anticeil.Core.Kv.set("community_shop_items", [
       %{
         "id" => "idr_only",
         "name" => "IDR Only",
@@ -176,7 +176,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
   test "equipping owned items patches the profile" do
     user = sign_up("shop-equip@example.com")
 
-    AnticeilChatApi.Core.Kv.set("community_shop_inventory_#{user["id"]}", [
+    Anticeil.Core.Kv.set("community_shop_inventory_#{user["id"]}", [
       %{
         "id" => "froggy_lily",
         "name" => "Pond Sprout",
@@ -193,7 +193,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     assert result.profile["customCosmeticUrls"]["avatarDecoration"] ==
              "https://cdn.example/lily.png"
 
-    kv = AnticeilChatApi.Core.Kv.get("user_profile_kv_#{user["id"]}")
+    kv = Anticeil.Core.Kv.get("user_profile_kv_#{user["id"]}")
     assert kv["widgets"]["avatarDecoration"] == "froggy_lily"
 
     assert {:error, 403, %{error: "ITEM_NOT_OWNED"}} =
@@ -244,7 +244,7 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     assert {:ok, _} = ShopAdmin.delete_community_app(user["id"], "app1")
     assert ShopAdmin.get_community_apps() == []
 
-    AnticeilChatApi.Core.Kv.set("community_colonies", [
+    Anticeil.Core.Kv.set("community_colonies", [
       %{"id" => "c1", "installedApps" => [%{"id" => "app1"}]},
       %{"id" => "c2", "installedApps" => []}
     ])

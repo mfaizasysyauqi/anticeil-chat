@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Profile do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Family.Shared
+defmodule Anticeil.Features.Family.Profile do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Family.Shared
 
   @tables_key {__MODULE__, :tables_ready}
 
@@ -281,7 +281,7 @@ defmodule AnticeilChatApi.Features.Family.Profile do
 
   def normalize_profile(map, user_id) do
     get = fn key, default ->
-      AnticeilChatApi.Features.Family.Types.get_field(map, key) || default
+      Anticeil.Features.Family.Types.get_field(map, key) || default
     end
 
     %{

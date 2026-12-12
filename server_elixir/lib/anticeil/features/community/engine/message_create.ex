@@ -1,13 +1,13 @@
-defmodule AnticeilChatApi.Features.Community.Engine.MessageCreate do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.{Automod, Crosspost}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Channels, KvParity, State, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.Messages, as: ModerationMessages
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
-  alias AnticeilChatApi.Features.Users.Permissions.{FriendsKv, Policy}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.MessageCreate do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.{Automod, Crosspost}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, KvParity, State, Users}
+  alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
+  alias Anticeil.Features.Community.Notifications.Dispatch
+  alias Anticeil.Features.Media.Retention.Attachments
+  alias Anticeil.Features.Users.Permissions.{FriendsKv, Policy}
+  alias Anticeil.Realtime
 
   def create_message(caller_id, channel_id, body, principal \\ %{}) do
     Bootstrap.ensure_tables()
@@ -35,7 +35,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.MessageCreate do
         max_chars = Plans.get_max_message_chars_for_plan(Plans.get_effective_user_plan(caller_id))
         {:error, 400, %{message: "Pesan terlalu panjang. Maksimal #{max_chars} karakter."}}
 
-      AnticeilChatApi.Features.Community.Automod.State.check_message_rate(
+      Anticeil.Features.Community.Automod.State.check_message_rate(
         caller_id,
         System.system_time(:millisecond)
       ) == :limited ->
@@ -191,7 +191,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.MessageCreate do
          dm_policy
        ) do
     safety_ctx =
-      AnticeilChatApi.Features.Community.Moderation.Safety.load_colony_safety_context(
+      Anticeil.Features.Community.Moderation.Safety.load_colony_safety_context(
         nil,
         channel_id
       )

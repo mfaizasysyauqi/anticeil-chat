@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Realtime.Handlers do
-  alias AnticeilChatApi.Features.Community.Engine.{CallActivities, CallRooms, State}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Realtime.Handlers do
+  alias Anticeil.Features.Community.Engine.{CallActivities, CallRooms, State}
+  alias Anticeil.Realtime
 
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do
     user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
@@ -137,7 +137,7 @@ defmodule AnticeilChatApi.Realtime.Handlers do
           true
         else
           meta =
-            AnticeilChatApi.Features.Community.Engine.Channels.resolve_channel_meta(channel_id)
+            Anticeil.Features.Community.Engine.Channels.resolve_channel_meta(channel_id)
 
           hub_id = meta && meta.hubId
 
@@ -147,7 +147,7 @@ defmodule AnticeilChatApi.Realtime.Handlers do
 
             true ->
               role =
-                case AnticeilChatApi.Core.Db.query(
+                case Anticeil.Core.Db.query(
                        "SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1",
                        [hub_id, sender_id]
                      ) do
@@ -156,7 +156,7 @@ defmodule AnticeilChatApi.Realtime.Handlers do
                 end
 
               role in ["owner", "admin", "moderator"] or
-                AnticeilChatApi.Core.Users.is_official_platform_admin?(sender_id)
+                Anticeil.Core.Users.is_official_platform_admin?(sender_id)
           end
         end
 
@@ -171,7 +171,7 @@ defmodule AnticeilChatApi.Realtime.Handlers do
             "channelId" => channel_id,
             "action" => action,
             "senderId" => sender_id,
-            "at" => AnticeilChatApi.Core.Time.now_iso()
+            "at" => Anticeil.Core.Time.now_iso()
           }
           |> then(fn map ->
             if is_binary(data["topic"]),
@@ -203,7 +203,7 @@ defmodule AnticeilChatApi.Realtime.Handlers do
         {state, [{"echo:reply", data}]}
 
       "COMMUNITY_PING" ->
-        {state, [{"COMMUNITY_PONG", %{"timestamp" => AnticeilChatApi.Core.Time.now_iso()}}]}
+        {state, [{"COMMUNITY_PONG", %{"timestamp" => Anticeil.Core.Time.now_iso()}}]}
 
       "AUTH_REFRESH" ->
         {state, [{"AUTH_REFRESH_ACK", %{"ok" => true}}]}

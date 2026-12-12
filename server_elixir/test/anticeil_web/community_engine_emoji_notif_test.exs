@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{EmojisStickers, GiftClaim, State}
-  alias AnticeilChatApi.Features.Community.Notifications.Preferences
+  alias Anticeil.Features.Community.Engine.{EmojisStickers, GiftClaim, State}
+  alias Anticeil.Features.Community.Notifications.Preferences
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_messages CASCADE")
@@ -355,14 +355,14 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
     session = sign_up("read-user@example.com")
 
     {:ok, result} =
-      AnticeilChatApi.Features.Community.Engine.ChannelReads.mark_channel_read(
+      Anticeil.Features.Community.Engine.ChannelReads.mark_channel_read(
         session["id"],
         "ch_read"
       )
 
     assert result.success == true
 
-    reads = AnticeilChatApi.Core.Kv.get("colony_channel_reads_kv", %{})
+    reads = Anticeil.Core.Kv.get("colony_channel_reads_kv", %{})
     assert reads["#{session["id"]}_ch_read"] != nil
   end
 
@@ -382,9 +382,9 @@ defmodule AnticeilChatApiWeb.CommunityEngineEmojiNotifTest do
         else: System.delete_env("TENOR_API_KEY")
     end)
 
-    assert length(AnticeilChatApi.Features.Community.Gifs.search_gifs("", 5)) == 5
+    assert length(Anticeil.Features.Community.Gifs.search_gifs("", 5)) == 5
 
-    dances = AnticeilChatApi.Features.Community.Gifs.search_gifs("dance", 10)
+    dances = Anticeil.Features.Community.Gifs.search_gifs("dance", 10)
     assert dances != []
 
     assert Enum.all?(dances, fn gif ->

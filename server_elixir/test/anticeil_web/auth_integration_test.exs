@@ -1,13 +1,13 @@
-defmodule AnticeilChatApiWeb.AuthIntegrationTest do
+defmodule AnticeilWeb.AuthIntegrationTest do
   use ExUnit.Case, async: false
 
   import Plug.Test
   import Plug.Conn, only: [put_req_header: 3]
 
-  alias AnticeilChatApi.Features.Auth.Service
-  alias AnticeilChatApi.Repo
+  alias Anticeil.Features.Auth.Service
+  alias Anticeil.Repo
 
-  @endpoint AnticeilChatApiWeb.Endpoint
+  @endpoint AnticeilWeb.Endpoint
 
   @moduletag :db
 

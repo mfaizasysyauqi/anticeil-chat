@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Connectors.Github do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Json
+defmodule Anticeil.Features.Connectors.Github do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Json
 
   def exchange_oauth_code(code, redirect_uri \\ nil) do
     response =
@@ -102,7 +102,7 @@ defmodule AnticeilChatApi.Features.Connectors.Github do
 
       _ ->
         if params["owner"] in [nil, ""] or params["repo"] in [nil, ""] do
-          raise AnticeilChatApi.Features.Connectors.GithubError,
+          raise Anticeil.Features.Connectors.GithubError,
             status: 400,
             message: "Parameter owner dan repo wajib diisi."
         end
@@ -182,7 +182,7 @@ defmodule AnticeilChatApi.Features.Connectors.Github do
   end
 
   defp run_repo_action(action, _owner, _repo, _params, _headers) do
-    raise AnticeilChatApi.Features.Connectors.GithubError,
+    raise Anticeil.Features.Connectors.GithubError,
       status: 400,
       message: "Action MCP GitHub tidak dikenal: #{action}"
   end
@@ -197,7 +197,7 @@ defmodule AnticeilChatApi.Features.Connectors.Github do
 
       Enum.each(segments, fn seg ->
         if seg in [".", ".."] or String.contains?(seg, "\\") or String.contains?(seg, <<0>>) do
-          raise AnticeilChatApi.Features.Connectors.GithubError,
+          raise Anticeil.Features.Connectors.GithubError,
             status: 400,
             message: "Parameter path tidak valid."
         end
@@ -211,7 +211,7 @@ defmodule AnticeilChatApi.Features.Connectors.Github do
     clean = value |> to_string() |> String.trim()
 
     if clean == "" or clean in [".", ".."] or not Regex.match?(~r/^[A-Za-z0-9._-]+$/, clean) do
-      raise AnticeilChatApi.Features.Connectors.GithubError,
+      raise Anticeil.Features.Connectors.GithubError,
         status: 400,
         message: "Parameter #{field_name} tidak valid."
     end

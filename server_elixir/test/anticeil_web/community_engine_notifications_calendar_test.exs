@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{
+  alias Anticeil.Features.Community.Engine.{
     Assignments,
     Calendar,
     CallLogs,
@@ -237,7 +237,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineNotificationsCalendarTest do
     assert {:ok, events} = Calendar.get_events(user["id"])
     assert Enum.any?(events, &(&1["id"] == event["id"]))
 
-    kv_events = AnticeilChatApi.Core.Kv.get("colony_calendar_kv", [])
+    kv_events = Anticeil.Core.Kv.get("colony_calendar_kv", [])
     assert Enum.any?(kv_events, &(&1["id"] == event["id"]))
 
     assert {:ok, %{success: true}} =

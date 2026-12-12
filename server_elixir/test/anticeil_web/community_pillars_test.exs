@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityPillarsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityPillarsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -104,7 +104,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     assert empty.status == 200
     assert json_body(empty) == []
 
-    AnticeilChatApi.Core.Kv.set("github_connector_#{session["id"]}", %{
+    Anticeil.Core.Kv.set("github_connector_#{session["id"]}", %{
       "accessToken" => "gho_test",
       "login" => "octocat",
       "connectedAt" => "2026-12-01T10:00:00.000Z"
@@ -120,7 +120,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     revoked = request(:delete, "/v1/users/me/authorized-apps/oauth_github", nil, session["token"])
     assert revoked.status == 200
     assert json_body(revoked)["success"] == true
-    assert AnticeilChatApi.Core.Kv.get("github_connector_#{session["id"]}", :missing) == nil
+    assert Anticeil.Core.Kv.get("github_connector_#{session["id"]}", :missing) == nil
 
     after_revoke = request(:get, "/v1/users/me/authorized-apps", nil, session["token"])
     assert json_body(after_revoke) == []
@@ -226,7 +226,7 @@ defmodule AnticeilChatApiWeb.CommunityPillarsTest do
     assert verified_body["verifiedVia"] == "org_admin_email"
     assert String.starts_with?(verified_body["token"], "anticeil-verify=")
 
-    saved = AnticeilChatApi.Core.Kv.get("colony_domain_verified_hub_domain", nil)
+    saved = Anticeil.Core.Kv.get("colony_domain_verified_hub_domain", nil)
     assert saved["domainVerified"] == true
   end
 

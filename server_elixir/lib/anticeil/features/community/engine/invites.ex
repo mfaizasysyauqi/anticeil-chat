@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Invites do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Community.Engine.State
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
+defmodule Anticeil.Features.Community.Engine.Invites do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Media.Retention.Attachments
 
   def resolve_invite_target(raw_code) do
     lower = raw_code |> to_string() |> String.trim() |> String.downcase()

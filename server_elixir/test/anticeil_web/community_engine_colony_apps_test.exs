@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineColonyAppsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.ColonyApps
+  alias Anticeil.Features.Community.Engine.ColonyApps
 
   setup do
     for table <- ["anticeil_community_hubs", "anticeil_community_members", "anticeil_colony_apps"] do
@@ -126,7 +126,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineColonyAppsTest do
 
     assert bot_count == 1
 
-    kv_apps = AnticeilChatApi.Core.Kv.get("colony_apps_#{hub_id}", [])
+    kv_apps = Anticeil.Core.Kv.get("colony_apps_#{hub_id}", [])
     assert Enum.any?(kv_apps, &(&1["id"] == "weather"))
 
     assert {:ok, %{success: true, appId: "weather"}} =
@@ -142,7 +142,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineColonyAppsTest do
 
     assert bot_after == 0
 
-    kv_after = AnticeilChatApi.Core.Kv.get("colony_apps_#{hub_id}", [])
+    kv_after = Anticeil.Core.Kv.get("colony_apps_#{hub_id}", [])
     assert kv_after == []
   end
 end

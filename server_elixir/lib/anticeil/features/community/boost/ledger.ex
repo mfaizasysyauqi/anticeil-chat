@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Boost.Schedule
+defmodule Anticeil.Features.Community.Boost.Ledger do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Boost.Schedule
 
   @schema_key {__MODULE__, :schema_ready}
   @sweep_key {__MODULE__, :last_sweep_at}
@@ -292,8 +292,8 @@ defmodule AnticeilChatApi.Features.Community.Boost.Ledger do
       hubId: input.hubId,
       userId: input.userId,
       boostCount: count,
-      startedAt: AnticeilChatApi.Core.Time.to_js_iso(started),
-      expiresAt: AnticeilChatApi.Core.Time.to_js_iso(expires),
+      startedAt: Anticeil.Core.Time.to_js_iso(started),
+      expiresAt: Anticeil.Core.Time.to_js_iso(expires),
       status: "active",
       source: source
     })

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineThreadsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineThreadsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{State, Threads}
+  alias Anticeil.Features.Community.Engine.{State, Threads}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels CASCADE")
@@ -124,7 +124,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineThreadsTest do
     assert thread["name"] == "Rencana Rilis"
     assert thread["messageCount"] == 1
 
-    kv_threads = AnticeilChatApi.Core.Kv.get("colony_threads_ch_th", [])
+    kv_threads = Anticeil.Core.Kv.get("colony_threads_ch_th", [])
     assert length(kv_threads) == 1
     assert hd(kv_threads)["id"] == thread["id"]
 
@@ -156,7 +156,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineThreadsTest do
 
     assert message_count == 2
 
-    kv_thread_msgs = AnticeilChatApi.Core.Kv.get("colony_thread_msgs_#{thread["id"]}", [])
+    kv_thread_msgs = Anticeil.Core.Kv.get("colony_thread_msgs_#{thread["id"]}", [])
     assert length(kv_thread_msgs) == 2
 
     assert {:error, 403, _} =

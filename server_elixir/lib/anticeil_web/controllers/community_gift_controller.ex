@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityGiftController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityGiftController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Kv, Time, Users}
-  alias AnticeilChatApi.Features.Billing.{Dew, Shop}
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
+  alias Anticeil.Core.{Kv, Time, Users}
+  alias Anticeil.Features.Billing.{Dew, Shop}
+  alias Anticeil.Features.Community.Notifications.Dispatch
 
   def send_shop_gift(conn, body) do
     sender_id = principal_user_id(conn.assigns[:principal])

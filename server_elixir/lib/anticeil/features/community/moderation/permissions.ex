@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Moderation.Permissions do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Moderation.Safety
+defmodule Anticeil.Features.Community.Moderation.Permissions do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Moderation.Safety
 
   @role_default_perms %{
     "owner" => [

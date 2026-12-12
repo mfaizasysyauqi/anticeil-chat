@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityExtrasTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityExtrasTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Billing.Dew
+  alias Anticeil.Features.Billing.Dew
 
   setup do
     for table <- [
@@ -124,7 +124,7 @@ defmodule AnticeilChatApiWeb.CommunityExtrasTest do
     assert warned_body["command"] == "warn"
     assert warned_body["replyContent"] =~ "@target"
 
-    notifications = AnticeilChatApi.Core.Kv.get("community_notifications_#{target["id"]}", [])
+    notifications = Anticeil.Core.Kv.get("community_notifications_#{target["id"]}", [])
     assert length(notifications) == 1
     assert hd(notifications)["title"] == "Peringatan Moderator"
 
@@ -209,10 +209,10 @@ defmodule AnticeilChatApiWeb.CommunityExtrasTest do
     assert sent_body["remainingDew"] == 60.0
     assert sent_body["gift"]["recipientUserId"] == recipient["id"]
 
-    inventory = AnticeilChatApi.Core.Kv.get("community_shop_inventory_#{recipient["id"]}", [])
+    inventory = Anticeil.Core.Kv.get("community_shop_inventory_#{recipient["id"]}", [])
     assert Enum.any?(inventory, &(&1["id"] == "gilded_botanical_frame"))
 
-    gifts = AnticeilChatApi.Core.Kv.get("billing_gifts_#{recipient["id"]}", [])
+    gifts = Anticeil.Core.Kv.get("billing_gifts_#{recipient["id"]}", [])
     assert length(gifts) == 1
 
     insufficient =
@@ -248,7 +248,7 @@ defmodule AnticeilChatApiWeb.CommunityExtrasTest do
     assert body["success"] == true
     assert body["inquiry"]["seats"] == 50
 
-    stored = AnticeilChatApi.Core.Kv.get("billing_enterprise_inquiries", [])
+    stored = Anticeil.Core.Kv.get("billing_enterprise_inquiries", [])
     assert length(stored) == 1
     assert hd(stored)["companyName"] == "PT Anticeil"
   end

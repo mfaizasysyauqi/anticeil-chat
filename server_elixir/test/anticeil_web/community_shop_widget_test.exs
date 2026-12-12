@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityShopWidgetTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityShopWidgetTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
+  alias Anticeil.Core.Kv
 
   setup do
     for table <- [

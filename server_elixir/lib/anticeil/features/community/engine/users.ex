@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Users do
-  alias AnticeilChatApi.Core.{Db, Kv, Users}
+defmodule Anticeil.Features.Community.Engine.Users do
+  alias Anticeil.Core.{Db, Kv, Users}
 
   def resolve_equivalent_user_ids(user_id) do
     clean_id = user_id |> to_string() |> String.trim()

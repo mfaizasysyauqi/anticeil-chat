@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Voice.Ai.Endpoint do
-  alias AnticeilChatApi.Core.Net
-  alias AnticeilChatApi.Features.Voice.HttpUpstreamError
+defmodule Anticeil.Features.Voice.Ai.Endpoint do
+  alias Anticeil.Core.Net
+  alias Anticeil.Features.Voice.HttpUpstreamError
 
   def resolve_safe_ai_endpoint_base(raw_base_url, default_base, using_server_managed_key) do
     clean_custom = raw_base_url |> to_string() |> String.trim() |> String.replace(~r/\/+$/, "")

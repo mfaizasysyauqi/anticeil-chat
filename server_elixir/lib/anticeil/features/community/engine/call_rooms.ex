@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.CallRooms do
+defmodule Anticeil.Features.Community.Engine.CallRooms do
   use GenServer
 
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Core.Kv
+  alias Anticeil.Realtime
 
   def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 

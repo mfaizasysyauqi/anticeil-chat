@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Voice.Ai.Providers do
-  alias AnticeilChatApi.Config.Env
+defmodule Anticeil.Features.Voice.Ai.Providers do
+  alias Anticeil.Config.Env
 
   @groq_chat_base "https://api.groq.com/openai/v1"
   @openai_chat_base "https://api.openai.com/v1"

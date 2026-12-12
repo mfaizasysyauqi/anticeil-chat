@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineFriendRequestsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineFriendRequestsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.FriendRequests
+  alias Anticeil.Features.Community.Engine.FriendRequests
 
   setup do
     for table <- [

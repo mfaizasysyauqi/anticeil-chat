@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Family.Reports.Activity do
-  alias AnticeilChatApi.Core.Time
-  alias AnticeilChatApi.Features.Family.{Links, Profile, ScreenTime, Utils}
-  alias AnticeilChatApi.Features.Family.Reports.{Records, Social}
+defmodule Anticeil.Features.Family.Reports.Activity do
+  alias Anticeil.Core.Time
+  alias Anticeil.Features.Family.{Links, Profile, ScreenTime, Utils}
+  alias Anticeil.Features.Family.Reports.{Records, Social}
 
   def get_family_member_activity(opts) do
     caller_id = opts.callerId

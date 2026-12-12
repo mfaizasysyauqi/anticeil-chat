@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Core.NetTest do
+defmodule Anticeil.Core.NetTest do
   use ExUnit.Case, async: true
 
-  alias AnticeilChatApi.Core.Net
+  alias Anticeil.Core.Net
 
   test "flags private and loopback addresses" do
     for ip <- [

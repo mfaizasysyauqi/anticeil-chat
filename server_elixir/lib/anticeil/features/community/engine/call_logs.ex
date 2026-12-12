@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.CallLogs do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, Users}
+defmodule Anticeil.Features.Community.Engine.CallLogs do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, Users}
 
   def get_call_logs(caller_id) do
     Bootstrap.ensure_tables()

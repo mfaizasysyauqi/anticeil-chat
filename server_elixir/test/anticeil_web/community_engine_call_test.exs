@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityEngineCallTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineCallTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
   @rs <<30>>
@@ -44,7 +44,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineCallTest do
     assert media["data"]["hasVideo"] == true
     assert media["data"]["hasAudio"] == false
 
-    assert length(AnticeilChatApi.Features.Community.Engine.CallRooms.get_room(channel)) == 2
+    assert length(Anticeil.Features.Community.Engine.CallRooms.get_room(channel)) == 2
 
     room_response = request(:get, "/v1/channels/#{channel}/call")
     assert room_response.status == 200
@@ -120,6 +120,6 @@ defmodule AnticeilChatApiWeb.CommunityEngineCallTest do
   defp raw_request(method, path, body) do
     conn(method, path, body)
     |> put_req_header("content-type", "text/plain;charset=UTF-8")
-    |> AnticeilChatApiWeb.Endpoint.call([])
+    |> AnticeilWeb.Endpoint.call([])
   end
 end

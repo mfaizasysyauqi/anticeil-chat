@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Badges.Definitions do
+defmodule Anticeil.Features.Badges.Definitions do
   @badges [
     %{
       id: "game_hours",

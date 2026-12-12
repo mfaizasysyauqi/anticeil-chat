@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Copilot.CvParser do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Kv, Time}
+defmodule Anticeil.Features.Copilot.CvParser do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Kv, Time}
 
   @skill_tokens [
     "TypeScript",

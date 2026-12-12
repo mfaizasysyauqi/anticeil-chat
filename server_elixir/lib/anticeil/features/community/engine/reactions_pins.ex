@@ -1,11 +1,11 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ReactionsPins do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Channels, State, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.{Members, Messages, Permissions, Safety}
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.ReactionsPins do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, State, Users}
+  alias Anticeil.Features.Community.Moderation.{Members, Messages, Permissions, Safety}
+  alias Anticeil.Features.Community.Notifications.Dispatch
+  alias Anticeil.Realtime
 
   def toggle_reaction(caller_id, message_id, emoji, is_super \\ false, user_name \\ nil) do
     Bootstrap.ensure_tables()
@@ -72,7 +72,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ReactionsPins do
               end)
             end)
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "messages",
               State.get(:memory_messages)
             )

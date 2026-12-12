@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.ProfileStore do
-  alias AnticeilChatApi.Core.{Db, Kv}
+defmodule Anticeil.Features.Users.ProfileStore do
+  alias Anticeil.Core.{Db, Kv}
 
   def get_widgets(user_id) do
     from_db =
@@ -149,7 +149,7 @@ defmodule AnticeilChatApi.Features.Users.ProfileStore do
       end
 
     widgets = parse_json(row && row["widgets"], %{})
-    identity = AnticeilChatApi.Features.Community.Engine.Users.get_profile(user_id)
+    identity = Anticeil.Features.Community.Engine.Users.get_profile(user_id)
     build_normalized_profile_payload(row, widgets, identity["avatar"], identity)
   end
 
@@ -187,7 +187,7 @@ defmodule AnticeilChatApi.Features.Users.ProfileStore do
         %{}
       end
 
-    kv_old_profile = AnticeilChatApi.Core.Kv.get("user_profile_kv_#{user_id}", nil)
+    kv_old_profile = Anticeil.Core.Kv.get("user_profile_kv_#{user_id}", nil)
 
     existing_widgets =
       if is_map(kv_old_profile) and is_map(kv_old_profile["widgets"]) and
@@ -232,7 +232,7 @@ defmodule AnticeilChatApi.Features.Users.ProfileStore do
       end)
 
     if is_list(merged_widgets["wishlist"]) do
-      AnticeilChatApi.Core.Kv.set(
+      Anticeil.Core.Kv.set(
         "community_shop_wishlist_#{user_id}",
         merged_widgets["wishlist"]
       )
@@ -339,7 +339,7 @@ defmodule AnticeilChatApi.Features.Users.ProfileStore do
       |> Map.put("theme", merged_widgets["profileTheme"] || merged_widgets["theme"] || "teal")
       |> Map.put("displayNameStyle", merged_widgets["displayNameStyle"] || "default")
 
-    AnticeilChatApi.Core.Kv.set("user_profile_kv_#{user_id}", updated_kv)
+    Anticeil.Core.Kv.set("user_profile_kv_#{user_id}", updated_kv)
     load_profile_payload(user_id)
   end
 end

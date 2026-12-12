@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Copilot.Db do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Copilot.Types
+defmodule Anticeil.Features.Copilot.Db do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Copilot.Types
 
   @tables_key {__MODULE__, :tables_ensured}
 

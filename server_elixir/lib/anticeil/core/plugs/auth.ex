@@ -1,7 +1,7 @@
-defmodule AnticeilChatApiWeb.Plugs.Auth do
+defmodule Anticeil.Core.Plugs.Auth do
   import Plug.Conn
 
-  alias AnticeilChatApi.Core.Principal
+  alias Anticeil.Core.Principal
 
   def init(opts), do: opts
 

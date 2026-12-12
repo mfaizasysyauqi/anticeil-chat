@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.BadgesController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.BadgesController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Features.Badges.{Preferences, Summary}
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+  alias Anticeil.Features.Badges.{Preferences, Summary}
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def me(conn, _params) do
     with_user(conn, fn user_id, conn ->

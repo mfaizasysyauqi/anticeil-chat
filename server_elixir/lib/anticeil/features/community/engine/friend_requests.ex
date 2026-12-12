@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.FriendRequests do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Users}
-  alias AnticeilChatApi.Features.Users.Permissions.{FriendsKv, Policy}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.FriendRequests do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Users}
+  alias Anticeil.Features.Users.Permissions.{FriendsKv, Policy}
+  alias Anticeil.Realtime
 
   def send_friend_request(caller_id, body) do
     Bootstrap.ensure_tables()
@@ -67,7 +67,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.FriendRequests do
   end
 
   defp find_receiver(target) do
-    case AnticeilChatApi.Features.Community.Engine.Social.find_db_user(target) do
+    case Anticeil.Features.Community.Engine.Social.find_db_user(target) do
       nil -> nil
       user -> Map.put(user, "id", user["id"])
     end
@@ -318,7 +318,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.FriendRequests do
   end
 
   defp accept_from_kv(caller_id, request_id) do
-    kv_reqs = AnticeilChatApi.Core.Kv.get("community_friend_requests_v1", [])
+    kv_reqs = Anticeil.Core.Kv.get("community_friend_requests_v1", [])
     kv_reqs = if is_list(kv_reqs), do: kv_reqs, else: []
     found = Enum.find(kv_reqs, &(is_map(&1) and &1["id"] == request_id))
 
@@ -411,7 +411,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.FriendRequests do
         ]
       )
 
-      AnticeilChatApi.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+      Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
         existing = if is_map(existing), do: existing, else: %{}
         Map.update(existing, canonical_dm_id, [note_msg], &(&1 ++ [note_msg]))
       end)

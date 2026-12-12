@@ -1,16 +1,16 @@
-defmodule AnticeilChatApi.Features.Community.Audit do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Community.Audit do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   def action(caller_id, hub_id, action, target_name \\ "", details \\ %{}) do
     actor_name =
-      case AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id) do
+      case Anticeil.Features.Community.Engine.Users.get_profile(caller_id) do
         %{"name" => name} when name not in [nil, ""] -> name
         _ -> caller_id
       end
 
     resolved_target =
       if target_name in [nil, "", hub_id] do
-        AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name
+        Anticeil.Features.Community.Runtime.get_colony_meta(hub_id).name
       else
         target_name
       end

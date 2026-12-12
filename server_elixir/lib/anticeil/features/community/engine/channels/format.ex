@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.Format do
+defmodule Anticeil.Features.Community.Engine.Channels.Format do
   def format_channel_row(r, resolved_type_override \\ nil) when is_map(r) do
     name = get(r, :name, "") || ""
     id = get(r, :id, "") || ""

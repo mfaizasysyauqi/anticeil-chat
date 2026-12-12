@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.FamilyIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.FamilyIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Family.{Profile, Utils}
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+  alias Anticeil.Features.Family.{Profile, Utils}
+  alias Anticeil.Features.Users.Permissions.Settings
 
   setup do
     Profile.ensure_family_tables()
@@ -96,7 +96,7 @@ defmodule AnticeilChatApiWeb.FamilyIntegrationTest do
     assert restrictions["isScreenTimeBlocked"] == false
 
     %{dayKey: day_key} = Utils.get_date_parts_in_timezone(DateTime.utc_now(), "Asia/Jakarta")
-    AnticeilChatApi.Core.Kv.set("family_screentime_usage_#{teen["id"]}_#{day_key}", 60)
+    Anticeil.Core.Kv.set("family_screentime_usage_#{teen["id"]}_#{day_key}", 60)
 
     blocked =
       request(:post, "/v1/users/me/family/screen-time/ping", %{"minutes" => 1}, teen["token"])

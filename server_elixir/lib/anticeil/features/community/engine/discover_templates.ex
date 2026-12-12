@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.DiscoverTemplates do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+defmodule Anticeil.Features.Community.Engine.DiscoverTemplates do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def get_discover_colonies(query \\ %{}, caller_id \\ nil) do
     Bootstrap.ensure_tables()
@@ -382,7 +382,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.DiscoverTemplates do
   end
 
   defp assert_manager(caller_id, hub_id) do
-    AnticeilChatApi.Features.Community.Moderation.Permissions.assert_colony_moderation_permission(
+    Anticeil.Features.Community.Moderation.Permissions.assert_colony_moderation_permission(
       hub_id,
       caller_id,
       "manage_colony"
@@ -390,14 +390,14 @@ defmodule AnticeilChatApi.Features.Community.Engine.DiscoverTemplates do
   end
 
   defp template_creator_name(caller_id) do
-    case AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id) do
+    case Anticeil.Features.Community.Engine.Users.get_profile(caller_id) do
       %{"name" => name} when name not in [nil, ""] -> name
       _ -> "Admin"
     end
   end
 
   defp audit(caller_id, hub_id, action, target_name, details) do
-    AnticeilChatApi.Features.Community.Audit.action(
+    Anticeil.Features.Community.Audit.action(
       caller_id,
       hub_id,
       action,

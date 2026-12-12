@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.UsersController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.UsersController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Core.{Db, Ids, Jwt, Kv, Principal, Users}
-  alias AnticeilChatApi.Features.Auth.Service
-  alias AnticeilChatApi.Features.Users.Identity.{Mutations, Resolution}
-  alias AnticeilChatApi.Features.Users.Profile.Data
+  alias Anticeil.Core.{Db, Ids, Jwt, Kv, Principal, Users}
+  alias Anticeil.Features.Auth.Service
+  alias Anticeil.Features.Users.Identity.{Mutations, Resolution}
+  alias Anticeil.Features.Users.Profile.Data
 
   def me(conn, _params) do
     principal = conn.assigns[:principal]
@@ -53,7 +53,7 @@ defmodule AnticeilChatApiWeb.UsersController do
               principal["projectId"] || project_id
             )
 
-          json(conn, AnticeilChatApi.Core.Json.normalize(response))
+          json(conn, Anticeil.Core.Json.normalize(response))
         end
       rescue
         error ->
@@ -91,7 +91,7 @@ defmodule AnticeilChatApiWeb.UsersController do
             end)
 
           json(conn, %{
-            data: AnticeilChatApi.Core.Json.normalize(sanitized),
+            data: Anticeil.Core.Json.normalize(sanitized),
             next: nil,
             previous: nil
           })
@@ -433,7 +433,7 @@ defmodule AnticeilChatApiWeb.UsersController do
 
   defp status_to_json(status) do
     Map.new(status, fn {key, value} ->
-      {to_string(key), AnticeilChatApi.Core.Json.normalize(value)}
+      {to_string(key), Anticeil.Core.Json.normalize(value)}
     end)
   end
 end

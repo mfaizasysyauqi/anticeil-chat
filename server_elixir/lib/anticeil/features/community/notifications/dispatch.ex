@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Notifications.Dispatch do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.Notifications.Preferences
+defmodule Anticeil.Features.Community.Notifications.Dispatch do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.Notifications.Preferences
 
   def dispatch_user_notifications(params) do
     actor_id = params[:actorId]

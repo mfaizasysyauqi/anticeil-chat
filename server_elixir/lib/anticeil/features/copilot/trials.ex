@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Copilot.Trials do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Copilot.Db, as: CopilotDb
+defmodule Anticeil.Features.Copilot.Trials do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Copilot.Db, as: CopilotDb
 
   def get_device_trial_record(device_hash) do
     CopilotDb.ensure_copilot_tables()

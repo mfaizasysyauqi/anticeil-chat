@@ -1,10 +1,10 @@
-defmodule AnticeilChatApi.Features.Community.Engine.GiftClaim do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.KvParity
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.GiftClaim do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.KvParity
+  alias Anticeil.Realtime
 
   def claim_gift(message_id, user_name \\ "You") do
-    now_iso = AnticeilChatApi.Core.Time.now_iso()
+    now_iso = Anticeil.Core.Time.now_iso()
 
     updated =
       case Db.query("SELECT * FROM anticeil_community_messages WHERE id = $1", [message_id]) do
@@ -68,7 +68,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.GiftClaim do
 
   defp claim_from_memory(message_id, user_name, now_iso) do
     found =
-      AnticeilChatApi.Features.Community.Engine.State.get(:memory_messages)
+      Anticeil.Features.Community.Engine.State.get(:memory_messages)
       |> Enum.find_value(fn {channel_id, list} ->
         if is_list(list) do
           case Enum.find(
@@ -101,7 +101,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.GiftClaim do
             end
           end)
 
-        AnticeilChatApi.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+        Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
           existing = if is_map(existing), do: existing, else: %{}
 
           Map.update(existing, channel_id, [], fn list ->
@@ -115,7 +115,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.GiftClaim do
 
         KvParity.persist_core_store_kv(
           "messages",
-          AnticeilChatApi.Features.Community.Engine.State.get(:memory_messages)
+          Anticeil.Features.Community.Engine.State.get(:memory_messages)
         )
 
         %{"id" => message_id, "channelId" => channel_id, "attachments" => next_attachments}

@@ -1,12 +1,12 @@
-defmodule AnticeilChatApiWeb.CommunityCommandsController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityCommandsController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Kv, Users}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Permissions}
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
+  alias Anticeil.Core.{Kv, Users}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Moderation.{Messages, Permissions}
+  alias Anticeil.Features.Community.Notifications.Dispatch
 
   def slash_command(conn, body) do
     with_user(conn, fn caller_id, conn ->
@@ -151,7 +151,7 @@ defmodule AnticeilChatApiWeb.CommunityCommandsController do
           "url" => body["url"] || nil,
           "volume" => if(is_number(body["volume"]), do: body["volume"], else: 0.85),
           "playedBy" => user_id,
-          "playedAt" => AnticeilChatApi.Core.Time.now_iso()
+          "playedAt" => Anticeil.Core.Time.now_iso()
         }
 
         json(conn, Map.put(payload, "success", true))

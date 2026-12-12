@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.Ids do
+defmodule Anticeil.Features.Community.Engine.Channels.Ids do
   def base36_now, do: System.system_time(:millisecond) |> Integer.to_string(36)
 
   def random_suffix do

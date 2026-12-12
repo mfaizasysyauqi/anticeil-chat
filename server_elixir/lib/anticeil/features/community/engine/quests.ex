@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Quests do
-  alias AnticeilChatApi.Core.{Kv, Time, Users}
+defmodule Anticeil.Features.Community.Engine.Quests do
+  alias Anticeil.Core.{Kv, Time, Users}
 
   @initial_quests []
 
@@ -293,7 +293,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Quests do
           Kv.set(state_key, Map.put(user_state, quest_id, updated))
 
           new_balance =
-            AnticeilChatApi.Features.Billing.Dew.credit_seasonal_dew(
+            Anticeil.Features.Billing.Dew.credit_seasonal_dew(
               caller_id,
               target["rewardDew"]
             )

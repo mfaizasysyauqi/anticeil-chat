@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Voice.Usecases do
-  alias AnticeilChatApi.Features.Voice.Types
+defmodule Anticeil.Features.Voice.Usecases do
+  alias Anticeil.Features.Voice.Types
 
   def with_defaults(defaults, stored) do
     stored = if is_map(stored), do: stored, else: %{}

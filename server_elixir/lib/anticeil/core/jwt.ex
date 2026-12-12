@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.Jwt do
+defmodule Anticeil.Core.Jwt do
   @issuer "activepieces"
   @default_expiry 7 * 24 * 3600
 
@@ -57,7 +57,7 @@ defmodule AnticeilChatApi.Core.Jwt do
   defp valid_expiry?(_), do: true
 
   defp hmac(data) do
-    :crypto.mac(:hmac, :sha256, AnticeilChatApi.Config.Env.jwt_secret(), data)
+    :crypto.mac(:hmac, :sha256, Anticeil.Config.Env.jwt_secret(), data)
   end
 
   defp encode_segment(map) do

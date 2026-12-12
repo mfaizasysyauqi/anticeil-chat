@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Core.Kv do
+defmodule Anticeil.Core.Kv do
   use GenServer
 
-  alias AnticeilChatApi.Core.Db
+  alias Anticeil.Core.Db
 
   @memory_table :anticeil_kv_memory
   @pending_table :anticeil_kv_pending

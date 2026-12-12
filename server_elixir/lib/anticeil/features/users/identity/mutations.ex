@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Users.Identity.Mutations do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Users.Identity.{Holds, Resolution, Tables, Types, Utils}
+defmodule Anticeil.Features.Users.Identity.Mutations do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Users.Identity.{Holds, Resolution, Tables, Types, Utils}
 
   def update_my_username(user_id, raw_username) do
     clean_next = Utils.normalize_username_input(raw_username)

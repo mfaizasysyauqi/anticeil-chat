@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.BotWebhook do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.{Crosspost, Webhooks}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.BotWebhook do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.{Crosspost, Webhooks}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   def ingest(caller_id, query, body, headers \\ %{}) do
     Bootstrap.ensure_tables()

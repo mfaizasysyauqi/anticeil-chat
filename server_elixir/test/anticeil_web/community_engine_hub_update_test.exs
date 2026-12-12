@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineHubUpdateTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineHubUpdateTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{HubUpdate, State}
+  alias Anticeil.Features.Community.Engine.{HubUpdate, State}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")

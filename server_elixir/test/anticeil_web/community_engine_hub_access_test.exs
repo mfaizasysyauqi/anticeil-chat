@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineHubAccessTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineHubAccessTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.HubAccess
+  alias Anticeil.Features.Community.Engine.HubAccess
 
   setup do
     for table <- [

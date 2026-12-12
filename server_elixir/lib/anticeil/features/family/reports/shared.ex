@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Reports.Shared do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Family.{Links, Profile, Utils}
+defmodule Anticeil.Features.Family.Reports.Shared do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Family.{Links, Profile, Utils}
 
   def create_shared_safety_report(opts) do
     db_ready = Profile.ensure_family_tables()

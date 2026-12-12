@@ -1,11 +1,11 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.{Audit, Boost.Schedule}
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State, SystemMessages, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.HubLifecycle do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.{Audit, Boost.Schedule}
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State, SystemMessages, Users}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Features.Media.Retention.Attachments
+  alias Anticeil.Realtime
 
   @reset_deletes [
     "DELETE FROM anticeil_colony_apps WHERE hub_id != 'anticeil'",
@@ -22,7 +22,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
   ]
 
   def reset_all_colonies(caller_id) do
-    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+    if not Anticeil.Core.Users.is_official_platform_admin?(caller_id) do
       {:error, 403, %{error: "FORBIDDEN", message: "Hanya administrator resmi Anticeil."}}
     else
       if System.get_env("ALLOW_ADMIN_RESET") != "true" do
@@ -49,12 +49,12 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
           Enum.filter(channels || [], &(is_map(&1) and &1["hubId"] == "anticeil"))
         end)
 
-        AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+        Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
           "hubs",
           State.get(:memory_hubs)
         )
 
-        AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+        Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
           "channels",
           State.get(:memory_channels)
         )
@@ -111,7 +111,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
               Map.put(members, hub_id, Map.delete(hub_members, caller_id))
             end)
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "members",
               State.get(:memory_hub_members)
             )
@@ -149,7 +149,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
       end
 
     remaining_slots = to_int(sub && sub["boost_slots"])
-    is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+    is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
     expires_at = Schedule.add_calendar_months_utc(now, 1)
 
     if remaining_slots <= 0 and not is_admin do
@@ -335,7 +335,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
               Map.put(members, hub_id, Map.put(hub_members, user_id, role))
             end)
 
-            AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+            Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
               "members",
               State.get(:memory_hub_members)
             )
@@ -384,7 +384,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubLifecycle do
           Map.put(members, hub_id, Map.delete(hub_members, user_id))
         end)
 
-        AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+        Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
           "members",
           State.get(:memory_hub_members)
         )

@@ -1,8 +1,8 @@
-defmodule AnticeilChatApiTest do
+defmodule AnticeilTest do
   use ExUnit.Case
-  doctest AnticeilChatApi
+  doctest Anticeil
 
   test "greets the world" do
-    assert AnticeilChatApi.hello() == :world
+    assert Anticeil.hello() == :world
   end
 end

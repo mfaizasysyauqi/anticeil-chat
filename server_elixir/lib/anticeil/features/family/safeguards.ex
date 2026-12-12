@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Safeguards do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Family.{Links, Profile, ScreenTime, Utils}
+defmodule Anticeil.Features.Family.Safeguards do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Family.{Links, Profile, ScreenTime, Utils}
 
   def clamp_user_settings_with_family_safeguards(user_id, settings) do
     if user_id in [nil, "", "default-user", "me"] do

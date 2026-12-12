@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.Identity.Tables do
-  alias AnticeilChatApi.Core.Db
+defmodule Anticeil.Features.Users.Identity.Tables do
+  alias Anticeil.Core.Db
 
   @flag_key {__MODULE__, :checked}
 

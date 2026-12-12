@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Core.Principal do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Core.Jwt
+defmodule Anticeil.Core.Principal do
+  alias Anticeil.Core.Db
+  alias Anticeil.Core.Jwt
 
   @cache_table :anticeil_principal_cache
   @cache_ttl_ms 5_000

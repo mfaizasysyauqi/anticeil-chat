@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Friends do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Engine.Users
+defmodule Anticeil.Features.Community.Engine.Friends do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Engine.Users
 
   def resolve_accepted_friend_ids(user_id) do
     if user_id in [nil, "", "default-user"] do

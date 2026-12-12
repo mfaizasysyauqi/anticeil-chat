@@ -1,16 +1,16 @@
-defmodule AnticeilChatApiWeb.CommunityEngineActivityAiQuestsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineActivityAiQuestsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Activities
-  alias AnticeilChatApi.Features.Community.Engine.{AiSessions, Quests}
+  alias Anticeil.Features.Community.Activities
+  alias Anticeil.Features.Community.Engine.{AiSessions, Quests}
 
   test "activity catalog items can be updated and deleted by their creator" do
     creator = sign_up("act-creator@example.com")
     other = sign_up("act-other@example.com")
 
-    AnticeilChatApi.Core.Kv.set("community_activities_catalog", [
+    Anticeil.Core.Kv.set("community_activities_catalog", [
       %{
         "id" => "tool_1",
         "title" => "Lama",
@@ -36,7 +36,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineActivityAiQuestsTest do
 
     assert {:error, 403, _} = Activities.delete_catalog_item(other["id"], "tool_1")
     assert {:ok, %{success: true}} = Activities.delete_catalog_item(creator["id"], "tool_1")
-    assert AnticeilChatApi.Core.Kv.get("community_activities_catalog") == []
+    assert Anticeil.Core.Kv.get("community_activities_catalog") == []
   end
 
   test "ai sessions support full lifecycle" do

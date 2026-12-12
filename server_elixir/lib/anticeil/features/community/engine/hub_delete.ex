@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubDelete do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.HubDelete do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Realtime
 
   @dependent_deletes [
     {"DELETE FROM anticeil_colony_apps WHERE hub_id = $1", 1},
@@ -89,7 +89,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubDelete do
           {"invites", :memory_invites},
           {"bans", :memory_bans}
         ] do
-      AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(
+      Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
         store,
         State.get(state_key)
       )

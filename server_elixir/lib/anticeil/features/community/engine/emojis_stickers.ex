@@ -1,10 +1,10 @@
-defmodule AnticeilChatApi.Features.Community.Engine.EmojisStickers do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.EmojisStickers do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   def get_hub_emojis(hub_id) do
     Bootstrap.ensure_tables()
@@ -728,7 +728,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.EmojisStickers do
 
       access_block =
         if channel_id not in [nil, ""] do
-          case AnticeilChatApi.Features.Community.Moderation.Messages.verify_channel_access(
+          case Anticeil.Features.Community.Moderation.Messages.verify_channel_access(
                  caller_id,
                  channel_id
                ) do

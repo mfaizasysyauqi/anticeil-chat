@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.FriendsKv do
-  alias AnticeilChatApi.Core.Kv
+defmodule Anticeil.Features.Users.Permissions.FriendsKv do
+  alias Anticeil.Core.Kv
 
   @kv_dm_accepted_key "community_dm_accepted_channels_v1"
 

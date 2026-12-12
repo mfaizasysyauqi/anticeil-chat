@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Family.Shared do
+defmodule Anticeil.Features.Family.Shared do
   @settled_statuses ["settled", "paid", "settlement", "capture", "completed"]
   @pair_chars "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 

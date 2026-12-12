@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityAccountController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityAccountController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+  alias Anticeil.Core.{Db, Kv, Time}
 
   def standing(conn, _params) do
     case require_auth_user_id(conn) do
@@ -181,7 +181,7 @@ defmodule AnticeilChatApiWeb.CommunityAccountController do
   @id_months ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
   defp format_id_date(iso) do
-    ms = AnticeilChatApi.Core.Time.parse_ms(iso)
+    ms = Anticeil.Core.Time.parse_ms(iso)
 
     if ms == 0 do
       "Aktif"

@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Policy.Content do
+defmodule Anticeil.Features.Users.Permissions.Policy.Content do
   @spam_patterns [
     ~r/free\s*(nitro|nectar|crypto|gift|robux)/i,
     ~r/claim\s*(your\s*)?(prize|gift|airdrop|reward)/i,

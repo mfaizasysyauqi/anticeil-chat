@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, Users}
+defmodule Anticeil.Features.Community.Engine.SocialPrefs do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, Users}
 
   @default_chat_prefs %{
     "archivedIds" => [],
@@ -22,7 +22,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       [request_id, my_ids]
     )
 
-    kv_reqs = AnticeilChatApi.Core.Kv.get("community_friend_requests_v1", [])
+    kv_reqs = Anticeil.Core.Kv.get("community_friend_requests_v1", [])
     kv_reqs = if is_list(kv_reqs), do: kv_reqs, else: []
 
     if Enum.any?(
@@ -30,7 +30,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
          &(is_map(&1) and &1["id"] == request_id and
              (&1["receiverId"] == caller_id or &1["senderId"] == caller_id))
        ) do
-      AnticeilChatApi.Core.Kv.set(
+      Anticeil.Core.Kv.set(
         "community_friend_requests_v1",
         Enum.reject(kv_reqs, &(&1["id"] == request_id))
       )
@@ -57,7 +57,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
     KvParity.remove_friend_pair_kv(my_ids, friend_ids)
     KvParity.remove_friend_pair_kv(my_ids, friend_ids)
 
-    AnticeilChatApi.Realtime.emit_global("COMMUNITY_FRIEND_REMOVED", %{
+    Anticeil.Realtime.emit_global("COMMUNITY_FRIEND_REMOVED", %{
       "userId" => caller_id,
       "friendId" => friend_id,
       "userIds" => my_ids,
@@ -72,7 +72,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
 
     my_ids
     |> Enum.flat_map(fn uid ->
-      case AnticeilChatApi.Core.Kv.get("pinned_friends_#{uid}", []) do
+      case Anticeil.Core.Kv.get("pinned_friends_#{uid}", []) do
         list when is_list(list) -> Enum.map(list, &to_string/1)
         _ -> []
       end
@@ -86,20 +86,20 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       {:error, 400, %{message: "Invalid request"}}
     else
       key = "pinned_friends_#{caller_id}"
-      current = AnticeilChatApi.Core.Kv.get(key, [])
+      current = Anticeil.Core.Kv.get(key, [])
       list = if is_list(current), do: Enum.map(current, &to_string/1), else: []
       fid = to_string(friend_id)
 
       if fid in list do
         next = Enum.reject(list, &(&1 == fid))
-        AnticeilChatApi.Core.Kv.set(key, next)
+        Anticeil.Core.Kv.set(key, next)
         {:ok, %{success: true, pinned: false, pinnedIds: next}}
       else
         if length(list) >= 3 do
           {:error, 400, %{message: "Maksimal 3 teman yang dapat disematkan."}}
         else
           next = [fid | list]
-          AnticeilChatApi.Core.Kv.set(key, next)
+          Anticeil.Core.Kv.set(key, next)
           {:ok, %{success: true, pinned: true, pinnedIds: next}}
         end
       end
@@ -134,7 +134,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
 
     stored =
       Enum.find_value(my_ids, fn uid ->
-        case AnticeilChatApi.Core.Kv.get("chat_prefs_#{uid}", nil) do
+        case Anticeil.Core.Kv.get("chat_prefs_#{uid}", nil) do
           %{} = raw -> raw
           _ -> nil
         end
@@ -154,7 +154,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       key = "chat_prefs_#{caller_id}"
 
       prefs =
-        normalize_chat_prefs(AnticeilChatApi.Core.Kv.get(key, @default_chat_prefs))
+        normalize_chat_prefs(Anticeil.Core.Kv.get(key, @default_chat_prefs))
 
       tid = to_string(target_id)
 
@@ -221,7 +221,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
   end
 
   defp apply_action(key, prefs) do
-    AnticeilChatApi.Core.Kv.set(key, prefs)
+    Anticeil.Core.Kv.set(key, prefs)
     {:ok, %{success: true, prefs: prefs}}
   end
 
@@ -232,7 +232,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       {:error, 400, %{message: "List name is required"}}
     else
       key = "chat_prefs_#{caller_id}"
-      prefs = normalize_chat_prefs(AnticeilChatApi.Core.Kv.get(key, @default_chat_prefs))
+      prefs = normalize_chat_prefs(Anticeil.Core.Kv.get(key, @default_chat_prefs))
 
       new_list = %{
         "id" => "list_#{System.system_time(:millisecond)}_#{random_suffix()}",
@@ -246,7 +246,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       }
 
       prefs = Map.put(prefs, "lists", prefs["lists"] ++ [new_list])
-      AnticeilChatApi.Core.Kv.set(key, prefs)
+      Anticeil.Core.Kv.set(key, prefs)
       {:ok, %{success: true, list: new_list, prefs: prefs}}
     end
   end
@@ -256,7 +256,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       {:error, 400, %{message: "Invalid request"}}
     else
       key = "chat_prefs_#{caller_id}"
-      prefs = normalize_chat_prefs(AnticeilChatApi.Core.Kv.get(key, @default_chat_prefs))
+      prefs = normalize_chat_prefs(Anticeil.Core.Kv.get(key, @default_chat_prefs))
 
       {found, next_lists} =
         Enum.reduce(prefs["lists"], {false, []}, fn list, {found, acc} ->
@@ -297,7 +297,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
         {:error, 404, %{message: "List not found"}}
       else
         prefs = Map.put(prefs, "lists", next_lists)
-        AnticeilChatApi.Core.Kv.set(key, prefs)
+        Anticeil.Core.Kv.set(key, prefs)
         {:ok, %{success: true, prefs: prefs}}
       end
     end
@@ -308,7 +308,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
       {:error, 400, %{message: "Invalid request"}}
     else
       key = "chat_prefs_#{caller_id}"
-      prefs = normalize_chat_prefs(AnticeilChatApi.Core.Kv.get(key, @default_chat_prefs))
+      prefs = normalize_chat_prefs(Anticeil.Core.Kv.get(key, @default_chat_prefs))
 
       prefs =
         Map.put(
@@ -317,7 +317,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.SocialPrefs do
           Enum.reject(prefs["lists"], &(is_map(&1) and &1["id"] == list_id))
         )
 
-      AnticeilChatApi.Core.Kv.set(key, prefs)
+      Anticeil.Core.Kv.set(key, prefs)
       {:ok, %{success: true, prefs: prefs}}
     end
   end

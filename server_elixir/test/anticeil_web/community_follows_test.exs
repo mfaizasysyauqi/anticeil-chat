@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityFollowsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityFollowsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -208,7 +208,7 @@ defmodule AnticeilChatApiWeb.CommunityFollowsTest do
     assert json_body(test_ok)["ok"] == true
     assert json_body(test_ok)["follow"]["deliveryCount"] == 1
 
-    target_messages = AnticeilChatApi.Core.Kv.get("colony_messages_ch_target", [])
+    target_messages = Anticeil.Core.Kv.get("colony_messages_ch_target", [])
     assert length(target_messages) == 1
     assert hd(target_messages)["senderRole"] == "bot"
 

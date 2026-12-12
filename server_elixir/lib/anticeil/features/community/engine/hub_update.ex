@@ -1,10 +1,10 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubUpdate do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Hubs, KvParity, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.HubUpdate do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity, State}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   @hub_field_labels %{
     "name" => "Nama Colony",
@@ -145,7 +145,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubUpdate do
 
         if current_hub_tier != "royal" do
           caller_plan = Plans.get_effective_user_plan(caller_id)
-          is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+          is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
 
           if caller_plan != "royal_enterprise" and not is_admin do
             %{
@@ -328,7 +328,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubUpdate do
 
     resolved_target =
       body["name"] || (prev_snapshot && prev_snapshot["name"]) ||
-        AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name
+        Anticeil.Features.Community.Runtime.get_colony_meta(hub_id).name
 
     details =
       Map.merge(

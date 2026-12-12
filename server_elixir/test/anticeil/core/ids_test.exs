@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Core.IdsTest do
+defmodule Anticeil.Core.IdsTest do
   use ExUnit.Case, async: true
 
-  alias AnticeilChatApi.Core.Ids
+  alias Anticeil.Core.Ids
 
   test "generates ids from the ap alphabet" do
     id = Ids.generate_ap_id()

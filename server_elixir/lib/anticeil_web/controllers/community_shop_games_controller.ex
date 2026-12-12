@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.CommunityShopGamesController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityShopGamesController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Badges.Preferences
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Badges.Preferences
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def update_shop_item(conn, %{"itemId" => item_id} = body) do
     with_user(conn, fn caller_id, conn ->

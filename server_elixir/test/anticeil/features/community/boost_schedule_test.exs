@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Boost.ScheduleTest do
+defmodule Anticeil.Features.Community.Boost.ScheduleTest do
   use ExUnit.Case, async: true
 
-  alias AnticeilChatApi.Features.Community.Boost.Schedule
+  alias Anticeil.Features.Community.Boost.Schedule
 
   test "computes boost tiers at the documented thresholds" do
     assert Schedule.compute_boost_tier(0) == 0

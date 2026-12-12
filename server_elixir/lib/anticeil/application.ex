@@ -1,32 +1,31 @@
-defmodule AnticeilChatApi.Application do
+defmodule Anticeil.Application do
   use Application
 
   @impl true
   def start(_type, _args) do
     children = [
-      AnticeilChatApi.Repo,
-      AnticeilChatApi.Core.Kv,
-      AnticeilChatApi.Features.Chat.Translation.MemoryCache,
-      AnticeilChatApi.Features.Community.Automod.State,
-      AnticeilChatApi.Features.Community.Engine.CallActivities,
-      AnticeilChatApi.Features.Community.Engine.CallRooms,
-      AnticeilChatApi.Features.Community.Engine.State,
-      AnticeilChatApi.Features.Community.Engine.Scheduler,
-      {Registry, keys: :unique, name: AnticeilChatApi.Realtime.Registry},
-      {DynamicSupervisor,
-       strategy: :one_for_one, name: AnticeilChatApi.Realtime.SessionSupervisor},
-      {Phoenix.PubSub, name: AnticeilChatApi.PubSub},
-      AnticeilChatApiWeb.Endpoint
+      Anticeil.Repo,
+      Anticeil.Core.Kv,
+      Anticeil.Features.Chat.Translation.MemoryCache,
+      Anticeil.Features.Community.Automod.State,
+      Anticeil.Features.Community.Engine.CallActivities,
+      Anticeil.Features.Community.Engine.CallRooms,
+      Anticeil.Features.Community.Engine.State,
+      Anticeil.Features.Community.Engine.Scheduler,
+      {Registry, keys: :unique, name: Anticeil.Realtime.Registry},
+      {DynamicSupervisor, strategy: :one_for_one, name: Anticeil.Realtime.SessionSupervisor},
+      {Phoenix.PubSub, name: Anticeil.PubSub},
+      AnticeilWeb.Endpoint
     ]
 
     children =
       if Application.get_env(:anticeil_chat_api, :start_media_retention, true) do
-        children ++ [AnticeilChatApi.Features.Media.Retention.Runtime]
+        children ++ [Anticeil.Features.Media.Retention.Runtime]
       else
         children
       end
 
-    opts = [strategy: :one_for_one, name: AnticeilChatApi.Supervisor]
+    opts = [strategy: :one_for_one, name: Anticeil.Supervisor]
     Supervisor.start_link(children, opts)
   end
 end

@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
-  alias AnticeilChatApi.Core.{Db, Time}
+defmodule Anticeil.Features.Community.Engine.BlocksInvites do
+  alias Anticeil.Core.{Db, Time}
 
-  alias AnticeilChatApi.Features.Community.Engine.{
+  alias Anticeil.Features.Community.Engine.{
     Bootstrap,
     Hubs,
     KvParity,
@@ -10,9 +10,9 @@ defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
     Users
   }
 
-  alias AnticeilChatApi.Features.Community.Moderation.{Captcha, Members, Permissions}
-  alias AnticeilChatApi.Features.Family.Utils, as: FamilyUtils
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Features.Community.Moderation.{Captcha, Members, Permissions}
+  alias Anticeil.Features.Family.Utils, as: FamilyUtils
+  alias Anticeil.Realtime
 
   def get_blocked_users(caller_id) do
     Bootstrap.ensure_tables()
@@ -216,7 +216,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
           if Users.user_exists?(target_user_id), do: Users.get_profile(target_user_id), else: nil
 
         target_username not in [nil, ""] ->
-          AnticeilChatApi.Features.Community.Engine.Social.find_db_user(target_username)
+          Anticeil.Features.Community.Engine.Social.find_db_user(target_username)
 
         true ->
           nil
@@ -334,7 +334,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.BlocksInvites do
                 ["mem_#{hub_id}_#{caller_id}", hub_id, caller_id, "member", "Anggota"]
               )
 
-              AnticeilChatApi.Core.Kv.set(
+              Anticeil.Core.Kv.set(
                 "colony_member_joined_#{hub_id}_#{caller_id}",
                 Time.now_iso()
               )

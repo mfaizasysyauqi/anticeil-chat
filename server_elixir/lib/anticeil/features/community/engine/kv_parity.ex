@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Community.Engine.State
+defmodule Anticeil.Features.Community.Engine.KvParity do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Community.Engine.State
 
   @hydrated_key {__MODULE__, :core_hydrated}
 
@@ -79,7 +79,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.KvParity do
         "senderName" => thread["creatorName"] || "Anggota",
         "senderAvatar" => thread["creatorAvatar"] || nil,
         "content" => initial_message,
-        "createdAt" => thread["createdAt"] || AnticeilChatApi.Core.Time.now_iso()
+        "createdAt" => thread["createdAt"] || Anticeil.Core.Time.now_iso()
       })
     end
 

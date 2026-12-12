@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi do
+defmodule Anticeil do
   @moduledoc """
-  Documentation for `AnticeilChatApi`.
+  Documentation for `Anticeil`.
   """
 
   @doc """
@@ -8,7 +8,7 @@ defmodule AnticeilChatApi do
 
   ## Examples
 
-      iex> AnticeilChatApi.hello()
+      iex> Anticeil.hello()
       :world
 
   """

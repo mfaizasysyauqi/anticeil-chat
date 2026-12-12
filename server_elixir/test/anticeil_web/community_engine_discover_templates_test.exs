@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineDiscoverTemplatesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{DiscoverTemplates, HubCreate}
+  alias Anticeil.Features.Community.Engine.{DiscoverTemplates, HubCreate}
 
   setup do
     for table <- [
@@ -157,7 +157,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
 
     Repo.query!("TRUNCATE anticeil_community_messages CASCADE")
 
-    AnticeilChatApi.Features.Community.Engine.State.put(:db_ready, true)
+    Anticeil.Features.Community.Engine.State.put(:db_ready, true)
 
     :ok
   end
@@ -289,10 +289,10 @@ defmodule AnticeilChatApiWeb.CommunityEngineDiscoverTemplatesTest do
 
     assert member_count == 1
 
-    hub_kv = AnticeilChatApi.Core.Kv.get("colony_hubs_kv", [])
+    hub_kv = Anticeil.Core.Kv.get("colony_hubs_kv", [])
     assert Enum.any?(hub_kv, &(&1["id"] == hub["id"]))
 
-    messages = AnticeilChatApi.Core.Kv.get("colony_messages_kv", %{})
+    messages = Anticeil.Core.Kv.get("colony_messages_kv", %{})
     assert length(messages[hub["defaultChannel"]["id"]]) == 1
     assert hd(messages[hub["defaultChannel"]["id"]])["senderRole"] == "system"
 

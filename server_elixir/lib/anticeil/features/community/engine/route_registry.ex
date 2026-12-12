@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
-  alias AnticeilChatApi.Features.Community.Engine, as: E
+defmodule Anticeil.Features.Community.Engine.RouteRegistry do
+  alias Anticeil.Features.Community.Engine, as: E
 
   @routes [
     {:get, ["youtube", "search"], :youtube_search},
@@ -260,7 +260,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
   def handlers do
     %{
       youtube_search: fn ctx ->
-        AnticeilChatApi.Features.Community.YouTubeSearch.search(
+        Anticeil.Features.Community.YouTubeSearch.search(
           ctx.query["q"],
           ctx.query["category"],
           ctx.query["page"]
@@ -342,26 +342,26 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         )
       end,
       get_channel_notifications: fn ctx ->
-        AnticeilChatApi.Features.Community.Notifications.Preferences.get_channel_notification_pref(
+        Anticeil.Features.Community.Notifications.Preferences.get_channel_notification_pref(
           ctx.user_id,
           ctx.params["channelId"]
         )
       end,
       update_channel_notifications: fn ctx ->
-        AnticeilChatApi.Features.Community.Notifications.Preferences.set_channel_notification_pref(
+        Anticeil.Features.Community.Notifications.Preferences.set_channel_notification_pref(
           ctx.user_id,
           ctx.params["channelId"],
           ctx.body
         )
       end,
       get_colony_notifications: fn ctx ->
-        AnticeilChatApi.Features.Community.Notifications.Preferences.get_colony_notification_pref(
+        Anticeil.Features.Community.Notifications.Preferences.get_colony_notification_pref(
           ctx.user_id,
           ctx.params["hubId"]
         )
       end,
       update_colony_notifications: fn ctx ->
-        AnticeilChatApi.Features.Community.Notifications.Preferences.set_colony_notification_pref(
+        Anticeil.Features.Community.Notifications.Preferences.set_colony_notification_pref(
           ctx.user_id,
           ctx.params["hubId"],
           ctx.body
@@ -437,16 +437,16 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         )
       end,
       search_gifs: fn ctx ->
-        AnticeilChatApi.Features.Community.Gifs.search_gifs(ctx.query["q"], ctx.query["limit"])
+        Anticeil.Features.Community.Gifs.search_gifs(ctx.query["q"], ctx.query["limit"])
       end,
       discover_colonies: fn ctx ->
         E.DiscoverTemplates.get_discover_colonies(ctx.query, ctx.user_id)
       end,
       get_colony_webhooks: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.list_colony_webhooks(ctx.params["hubId"])
+        Anticeil.Features.Community.Webhooks.list_colony_webhooks(ctx.params["hubId"])
       end,
       create_colony_webhook: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.create_colony_webhook(%{
+        Anticeil.Features.Community.Webhooks.create_colony_webhook(%{
           colonyId: ctx.params["hubId"],
           channelId: ctx.body["channelId"],
           name: ctx.body["name"],
@@ -455,7 +455,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         })
       end,
       update_colony_webhook: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.update_colony_webhook(%{
+        Anticeil.Features.Community.Webhooks.update_colony_webhook(%{
           colonyId: ctx.params["hubId"],
           webhookId: ctx.params["webhookId"],
           updates: %{
@@ -467,13 +467,13 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         })
       end,
       regenerate_webhook_token: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.regenerate_webhook_token(%{
+        Anticeil.Features.Community.Webhooks.regenerate_webhook_token(%{
           colonyId: ctx.params["hubId"],
           webhookId: ctx.params["webhookId"]
         })
       end,
       delete_colony_webhook: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.delete_colony_webhook(%{
+        Anticeil.Features.Community.Webhooks.delete_colony_webhook(%{
           colonyId: ctx.params["hubId"],
           webhookId: ctx.params["webhookId"]
         })
@@ -603,44 +603,44 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       bot_webhook: fn ctx ->
         E.BotWebhook.ingest(ctx.user_id, ctx.query, ctx.body, ctx.headers)
       end,
-      shop_items: fn ctx -> AnticeilChatApi.Features.Community.Shop.get_shop_items(ctx.query) end,
+      shop_items: fn ctx -> Anticeil.Features.Community.Shop.get_shop_items(ctx.query) end,
       create_shop_item: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.create_shop_item(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Shop.create_shop_item(ctx.user_id, ctx.body)
       end,
       delete_shop_item: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.delete_shop_item(
+        Anticeil.Features.Community.Shop.delete_shop_item(
           ctx.user_id,
           ctx.params["itemId"]
         )
       end,
-      shop_featured: fn _ctx -> AnticeilChatApi.Features.Community.Shop.get_shop_featured() end,
+      shop_featured: fn _ctx -> Anticeil.Features.Community.Shop.get_shop_featured() end,
       update_shop_featured: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.update_shop_featured(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Shop.update_shop_featured(ctx.user_id, ctx.body)
       end,
       shop_balance: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.get_shop_balance(ctx.user_id)
+        Anticeil.Features.Community.Shop.get_shop_balance(ctx.user_id)
       end,
       shop_topup: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.topup_shop_balance(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Shop.topup_shop_balance(ctx.user_id, ctx.body)
       end,
       shop_purchase: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.purchase_shop_item(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Shop.purchase_shop_item(ctx.user_id, ctx.body)
       end,
       shop_inventory: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.get_shop_inventory(ctx.user_id)
+        Anticeil.Features.Community.Shop.get_shop_inventory(ctx.user_id)
       end,
       shop_wishlist: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.get_shop_wishlist(ctx.user_id)
+        Anticeil.Features.Community.Shop.get_shop_wishlist(ctx.user_id)
       end,
       toggle_shop_wishlist: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.toggle_shop_wishlist(
+        Anticeil.Features.Community.Shop.toggle_shop_wishlist(
           ctx.user_id,
           ctx.params["itemId"],
           ctx.body
         )
       end,
       equip_shop_item: fn ctx ->
-        AnticeilChatApi.Features.Community.Shop.equip_item(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Shop.equip_item(ctx.user_id, ctx.body)
       end,
       get_categories: fn ctx -> E.ShopAdmin.get_categories(ctx.query["colonyId"] || "global") end,
       create_category: fn ctx -> E.ShopAdmin.create_category(ctx.user_id, ctx.body) end,
@@ -673,13 +673,13 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       claim_quest: fn ctx -> E.Quests.claim_quest(ctx.user_id, ctx.body["questId"]) end,
       get_claimed_quests: fn ctx -> E.Quests.get_claimed_quests(ctx.user_id) end,
       get_user_profile: fn ctx ->
-        AnticeilChatApi.Features.Users.ProfilePayload.get_user_profile(
+        Anticeil.Features.Users.ProfilePayload.get_user_profile(
           ctx.user_id,
           ctx.params["userId"]
         )
       end,
       update_user_profile: fn ctx ->
-        AnticeilChatApi.Features.Users.ProfilePayload.update_user_profile(
+        Anticeil.Features.Users.ProfilePayload.update_user_profile(
           ctx.user_id,
           ctx.params["userId"],
           ctx.body
@@ -687,20 +687,20 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       end,
       display_name_styles: fn _ctx -> E.DisplayStyles.get_display_name_styles() end,
       get_user_settings: fn ctx ->
-        AnticeilChatApi.Features.Users.SettingsPayload.get_user_settings(
+        Anticeil.Features.Users.SettingsPayload.get_user_settings(
           ctx.user_id,
           ctx.params["userId"]
         )
       end,
       update_user_settings: fn ctx ->
-        AnticeilChatApi.Features.Users.SettingsPayload.update_user_settings(
+        Anticeil.Features.Users.SettingsPayload.update_user_settings(
           ctx.user_id,
           ctx.params["userId"] || "me",
           ctx.body
         )
       end,
       user_data_export: fn ctx ->
-        case AnticeilChatApi.Features.Users.DataExport.export_user_data(ctx.user_id) do
+        case Anticeil.Features.Users.DataExport.export_user_data(ctx.user_id) do
           {:ok, package, _filename} -> package
           other -> other
         end
@@ -726,48 +726,48 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
     }
     |> Map.merge(%{
       get_my_webhooks: fn ctx ->
-        AnticeilChatApi.Features.Community.Webhooks.list_my_webhooks(ctx.user_id)
+        Anticeil.Features.Community.Webhooks.list_my_webhooks(ctx.user_id)
       end,
       mutual_colonies: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_mutual_colonies(
+        Anticeil.Features.Community.Engine.SocialPrefs.get_mutual_colonies(
           ctx.user_id,
           ctx.params["targetUserId"],
           ctx.user_id
         )
       end,
       get_pinned_friends: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_pinned_friends(ctx.user_id)
+        Anticeil.Features.Community.Engine.SocialPrefs.get_pinned_friends(ctx.user_id)
       end,
       toggle_pin_friend: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.toggle_pin_friend(
+        Anticeil.Features.Community.Engine.SocialPrefs.toggle_pin_friend(
           ctx.user_id,
           ctx.params["friendId"]
         )
       end,
       get_chat_prefs: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_chat_prefs(ctx.user_id)
+        Anticeil.Features.Community.Engine.SocialPrefs.get_chat_prefs(ctx.user_id)
       end,
       update_chat_prefs_action: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.update_chat_prefs_action(
+        Anticeil.Features.Community.Engine.SocialPrefs.update_chat_prefs_action(
           ctx.user_id,
           ctx.body
         )
       end,
       create_chat_list: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.create_chat_list(
+        Anticeil.Features.Community.Engine.SocialPrefs.create_chat_list(
           ctx.user_id,
           ctx.body
         )
       end,
       update_chat_list: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.update_chat_list(
+        Anticeil.Features.Community.Engine.SocialPrefs.update_chat_list(
           ctx.user_id,
           ctx.params["listId"],
           ctx.body
         )
       end,
       delete_chat_list: fn ctx ->
-        AnticeilChatApi.Features.Community.Engine.SocialPrefs.delete_chat_list(
+        Anticeil.Features.Community.Engine.SocialPrefs.delete_chat_list(
           ctx.user_id,
           ctx.params["listId"]
         )
@@ -803,7 +803,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
           %{
             success: true,
             joinedColonies:
-              AnticeilChatApi.Features.Auth.Service.run_enterprise_domain_capture(
+              Anticeil.Features.Auth.Service.run_enterprise_domain_capture(
                 ctx.user_id,
                 email
               )
@@ -811,34 +811,34 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         end
       end,
       activities_catalog: fn _ctx ->
-        AnticeilChatApi.Features.Community.Activities.get_catalog()
+        Anticeil.Features.Community.Activities.get_catalog()
       end,
       activities_catalog_by_id: fn ctx ->
-        AnticeilChatApi.Features.Community.Activities.get_catalog_by_id(ctx.params["id"])
+        Anticeil.Features.Community.Activities.get_catalog_by_id(ctx.params["id"])
       end,
       og_page: fn ctx ->
         origin = "http://" <> to_string(ctx.headers["host"] || "localhost")
         app_id = ctx.query["app"] || ctx.query["activity"] || ""
 
         {:html,
-         AnticeilChatApi.Features.Community.Activities.render_og_page(
+         Anticeil.Features.Community.Activities.render_og_page(
            origin,
            "/community/og-page",
            app_id
          )}
       end,
       activities_create: fn ctx ->
-        AnticeilChatApi.Features.Community.Activities.create_catalog_item(ctx.user_id, ctx.body)
+        Anticeil.Features.Community.Activities.create_catalog_item(ctx.user_id, ctx.body)
       end,
       activities_update: fn ctx ->
-        AnticeilChatApi.Features.Community.Activities.update_catalog_item(
+        Anticeil.Features.Community.Activities.update_catalog_item(
           ctx.user_id,
           ctx.params["id"],
           ctx.body
         )
       end,
       activities_delete: fn ctx ->
-        AnticeilChatApi.Features.Community.Activities.delete_catalog_item(
+        Anticeil.Features.Community.Activities.delete_catalog_item(
           ctx.user_id,
           ctx.params["id"]
         )
@@ -846,19 +846,19 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
       sessions_list: fn ctx -> E.Sessions.get_user_sessions(ctx.user_id, ctx.headers) end,
       sessions_delete: fn ctx -> E.Sessions.delete_session(ctx.user_id, ctx.params["id"]) end,
       sessions_revoke_others: fn ctx -> E.Sessions.revoke_other_sessions(ctx.user_id) end,
-      twofa_status: fn ctx -> AnticeilChatApi.Features.Users.TwoFactor.get_status(ctx.user_id) end,
+      twofa_status: fn ctx -> Anticeil.Features.Users.TwoFactor.get_status(ctx.user_id) end,
       twofa_setup: fn ctx ->
-        AnticeilChatApi.Features.Users.TwoFactor.setup(ctx.user_id, ctx.body["email"])
+        Anticeil.Features.Users.TwoFactor.setup(ctx.user_id, ctx.body["email"])
       end,
       twofa_enable: fn ctx ->
-        AnticeilChatApi.Features.Users.TwoFactor.enable(ctx.user_id, ctx.body["code"])
+        Anticeil.Features.Users.TwoFactor.enable(ctx.user_id, ctx.body["code"])
       end,
-      twofa_disable: fn ctx -> AnticeilChatApi.Features.Users.TwoFactor.disable(ctx.user_id) end,
+      twofa_disable: fn ctx -> Anticeil.Features.Users.TwoFactor.disable(ctx.user_id) end,
       twofa_backup_codes: fn ctx ->
-        AnticeilChatApi.Features.Users.TwoFactor.get_backup_codes(ctx.user_id)
+        Anticeil.Features.Users.TwoFactor.get_backup_codes(ctx.user_id)
       end,
       twofa_regenerate: fn ctx ->
-        AnticeilChatApi.Features.Users.TwoFactor.regenerate_backup_codes(ctx.user_id)
+        Anticeil.Features.Users.TwoFactor.regenerate_backup_codes(ctx.user_id)
       end
     })
   end

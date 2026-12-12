@@ -1,8 +1,8 @@
-defmodule AnticeilChatApiWeb.EngineDispatchController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.EngineDispatchController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Features.Community.Engine.RouteRegistry
-  alias AnticeilChatApi.Core.Json
+  alias Anticeil.Features.Community.Engine.RouteRegistry
+  alias Anticeil.Core.Json
 
   def dispatch(conn, _params) do
     segments = conn.path_info

@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Family.State do
-  alias AnticeilChatApi.Features.Family.{Links, Profile, ScreenTime, Utils}
+defmodule Anticeil.Features.Family.State do
+  alias Anticeil.Features.Family.{Links, Profile, ScreenTime, Utils}
 
   def format_family_state_for_user(user_id) do
     profile = Profile.ensure_family_profile(user_id)

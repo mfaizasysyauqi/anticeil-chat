@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.Constants do
+defmodule Anticeil.Features.Chat.Translation.Constants do
   @lang_name_map %{
     "id" => "Indonesian",
     "en" => "English",

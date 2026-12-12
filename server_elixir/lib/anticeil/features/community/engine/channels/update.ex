@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.Update do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Engine.Channels.{Create, Format, Meta, Permissions}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.Channels.Update do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.Channels.{Create, Format, Meta, Permissions}
+  alias Anticeil.Realtime
 
   def update_channel(caller_id, channel_id, body) do
     Bootstrap.ensure_tables()

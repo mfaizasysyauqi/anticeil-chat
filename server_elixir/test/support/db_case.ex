@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.DbCase do
+defmodule Anticeil.DbCase do
   use ExUnit.CaseTemplate
 
   import Plug.Test
@@ -8,21 +8,21 @@ defmodule AnticeilChatApi.DbCase do
     quote do
       import Plug.Test
       import Plug.Conn, only: [put_req_header: 3]
-      import AnticeilChatApi.DbCase
+      import Anticeil.DbCase
 
-      alias AnticeilChatApi.Repo
-      alias AnticeilChatApi.Features.Auth.Service
+      alias Anticeil.Repo
+      alias Anticeil.Features.Auth.Service
     end
   end
 
   setup do
-    AnticeilChatApi.Features.Auth.Service.ensure_core_auth_tables()
+    Anticeil.Features.Auth.Service.ensure_core_auth_tables()
 
-    AnticeilChatApi.Repo.query!(
+    Anticeil.Repo.query!(
       ~s|CREATE TABLE IF NOT EXISTS anticeil_key_value (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW())|
     )
 
-    AnticeilChatApi.Repo.query!(
+    Anticeil.Repo.query!(
       ~s|TRUNCATE "user_identity", "user", "platform", "project", anticeil_key_value, anticeil_username_holds CASCADE|
     )
 
@@ -47,7 +47,7 @@ defmodule AnticeilChatApi.DbCase do
 
     conn = if token, do: put_req_header(conn, "authorization", "Bearer " <> token), else: conn
 
-    AnticeilChatApiWeb.Endpoint.call(conn, [])
+    AnticeilWeb.Endpoint.call(conn, [])
   end
 
   def sign_up(email, password \\ "secret123") do

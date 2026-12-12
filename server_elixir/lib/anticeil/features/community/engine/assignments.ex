@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Assignments do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity}
-  alias AnticeilChatApi.Features.Community.Moderation.Messages
+defmodule Anticeil.Features.Community.Engine.Assignments do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Moderation.Messages
 
   def get_assignments(caller_id, query \\ %{}) do
     Bootstrap.ensure_tables()

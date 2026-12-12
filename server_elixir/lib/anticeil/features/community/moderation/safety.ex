@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Moderation.Safety do
-  alias AnticeilChatApi.Core.Kv
+defmodule Anticeil.Features.Community.Moderation.Safety do
+  alias Anticeil.Core.Kv
 
   @default_colony_safety %{
     raidProtection: %{captchaOnJoin: true, raidAlerts: true, autoPauseInvites: false},
@@ -98,7 +98,7 @@ defmodule AnticeilChatApi.Features.Community.Moderation.Safety do
       %{hubId: nil, hubRow: nil, safety: normalize_safety_settings(nil)}
     else
       hub_row =
-        case AnticeilChatApi.Core.Db.query(
+        case Anticeil.Core.Db.query(
                "SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
                [resolved_hub_id]
              ) do
@@ -136,7 +136,7 @@ defmodule AnticeilChatApi.Features.Community.Moderation.Safety do
   end
 
   defp hub_id_for_channel(channel_id) do
-    case AnticeilChatApi.Core.Db.query(
+    case Anticeil.Core.Db.query(
            "SELECT hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1",
            [channel_id]
          ) do

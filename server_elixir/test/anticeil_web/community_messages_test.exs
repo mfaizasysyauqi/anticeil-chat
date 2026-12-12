@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityMessagesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityMessagesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -181,7 +181,7 @@ defmodule AnticeilChatApiWeb.CommunityMessagesTest do
       ["msg_poll", channel_id, session["id"], "poll", Jason.encode!(attachments)]
     )
 
-    AnticeilChatApi.Core.Kv.set("colony_messages_#{channel_id}", [
+    Anticeil.Core.Kv.set("colony_messages_#{channel_id}", [
       %{
         "id" => "msg_poll",
         "poll" => %{"answers" => [%{"id" => "a1", "votes" => []}, %{"id" => "a2", "votes" => []}]}
@@ -222,7 +222,7 @@ defmodule AnticeilChatApiWeb.CommunityMessagesTest do
       )
 
     assert second.status == 200
-    [kv_message] = AnticeilChatApi.Core.Kv.get("colony_messages_#{channel_id}")
+    [kv_message] = Anticeil.Core.Kv.get("colony_messages_#{channel_id}")
     a2_kv = Enum.find(kv_message["poll"]["answers"], &(&1["id"] == "a2"))
     a1_kv = Enum.find(kv_message["poll"]["answers"], &(&1["id"] == "a1"))
     assert session["id"] in a2_kv["votes"]

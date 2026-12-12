@@ -1,8 +1,8 @@
-defmodule AnticeilChatApiWeb.CopilotWebsocketController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CopilotWebsocketController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Core.{Jwt, Principal}
-  alias AnticeilChatApi.Features.Copilot.Websocket
+  alias Anticeil.Core.{Jwt, Principal}
+  alias Anticeil.Features.Copilot.Websocket
 
   def upgrade(conn, params) do
     token =

@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Voice.Types do
+defmodule Anticeil.Features.Voice.Types do
   @default_elevenlabs_voice_id "21m00Tcm4TlvDq8ikWAM"
 
   @lang_labels %{

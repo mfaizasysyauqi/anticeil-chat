@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Webhooks do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.Audit
+defmodule Anticeil.Features.Community.Webhooks do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.Audit
 
   def format_webhook_record(row, extras \\ %{}) do
     id = fetch(row, :id, :id)
@@ -413,7 +413,7 @@ defmodule AnticeilChatApi.Features.Community.Webhooks do
 
       true ->
         %{content: content, attachments: attachments} =
-          AnticeilChatApi.Features.Community.Usecases.BuildEmbedAttachmentsAndText.build(body)
+          Anticeil.Features.Community.Usecases.BuildEmbedAttachmentsAndText.build(body)
 
         if content == "" and attachments == [] do
           {:error, 400, %{error: "content, embeds, or attachments required"}}

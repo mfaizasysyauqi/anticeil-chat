@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.TwoFactor do
-  alias AnticeilChatApi.Core.{Kv, Time}
+defmodule Anticeil.Features.Users.TwoFactor do
+  alias Anticeil.Core.{Kv, Time}
 
   @alphabet ~c"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 

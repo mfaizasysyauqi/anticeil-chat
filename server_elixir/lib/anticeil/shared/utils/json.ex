@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Core.Json do
-  def normalize(%DateTime{} = value), do: AnticeilChatApi.Core.Time.to_js_iso(value)
-  def normalize(%NaiveDateTime{} = value), do: AnticeilChatApi.Core.Time.to_js_iso(value)
+defmodule Anticeil.Core.Json do
+  def normalize(%DateTime{} = value), do: Anticeil.Core.Time.to_js_iso(value)
+  def normalize(%NaiveDateTime{} = value), do: Anticeil.Core.Time.to_js_iso(value)
   def normalize(%Date{} = value), do: Date.to_iso8601(value)
   def normalize(%Time{} = value), do: Time.to_iso8601(value)
   def normalize(%Decimal{} = value), do: Decimal.to_string(value)

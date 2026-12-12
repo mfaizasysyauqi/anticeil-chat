@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Shop.CatalogData do
+defmodule Anticeil.Features.Community.Shop.CatalogData do
   @builtin_shop_descriptions [
     %{
       id: "sleepy_kitty",

@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Realtime.Websocket do
+defmodule Anticeil.Realtime.Websocket do
   @behaviour WebSock
 
-  alias AnticeilChatApi.Realtime.{Session, Sessions}
+  alias Anticeil.Realtime.{Session, Sessions}
 
   @impl true
   def init(%{sid: sid}) do

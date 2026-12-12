@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Core.Users do
-  alias AnticeilChatApi.Core.Db
+defmodule Anticeil.Core.Users do
+  alias Anticeil.Core.Db
 
   def get_personal_project_id(platform_id) do
     clean = platform_id |> to_string() |> String.trim()
@@ -25,7 +25,7 @@ defmodule AnticeilChatApi.Core.Users do
     else
       case get_db_user_profile(clean) do
         nil -> false
-        profile -> AnticeilChatApi.Config.Env.is_official_platform_admin_email(profile.email)
+        profile -> Anticeil.Config.Env.is_official_platform_admin_email(profile.email)
       end
     end
   end

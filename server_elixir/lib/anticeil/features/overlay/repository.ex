@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Overlay.Repository do
-  alias AnticeilChatApi.Core.{Db, Kv}
+defmodule Anticeil.Features.Overlay.Repository do
+  alias Anticeil.Core.{Db, Kv}
 
   @schema_key {__MODULE__, :schema_ready}
   @retry_key {__MODULE__, :retry_after}
@@ -95,7 +95,7 @@ defmodule AnticeilChatApi.Features.Overlay.Repository do
       "description" => clean_desc,
       "diagnostics" => diagnostics,
       "status" => "open",
-      "createdAt" => AnticeilChatApi.Core.Time.now_iso()
+      "createdAt" => Anticeil.Core.Time.now_iso()
     }
 
     db_saved =
@@ -153,8 +153,8 @@ defmodule AnticeilChatApi.Features.Overlay.Repository do
       "status" => to_string(row["status"] || "open"),
       "createdAt" =>
         if(row["created_at"],
-          do: AnticeilChatApi.Core.Time.to_js_iso(row["created_at"]),
-          else: to_string(row["createdAt"] || AnticeilChatApi.Core.Time.now_iso())
+          do: Anticeil.Core.Time.to_js_iso(row["created_at"]),
+          else: to_string(row["createdAt"] || Anticeil.Core.Time.now_iso())
         )
     }
   end

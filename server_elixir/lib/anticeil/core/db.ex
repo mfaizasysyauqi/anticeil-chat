@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Core.Db do
-  alias AnticeilChatApi.Repo
+defmodule Anticeil.Core.Db do
+  alias Anticeil.Repo
 
   @offline_key {__MODULE__, :pg_offline_until}
   @offline_window_ms 30_000

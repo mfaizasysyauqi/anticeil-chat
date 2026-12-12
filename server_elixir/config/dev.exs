@@ -1,6 +1,6 @@
 import Config
 
-config :anticeil_chat_api, AnticeilChatApiWeb.Endpoint,
+config :anticeil_chat_api, AnticeilWeb.Endpoint,
   http: [ip: {0, 0, 0, 0}, port: 3007],
   server: true,
   check_origin: false,

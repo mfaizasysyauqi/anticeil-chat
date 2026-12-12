@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.DisplayStyles do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.Bootstrap
+defmodule Anticeil.Features.Community.Engine.DisplayStyles do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.Bootstrap
 
   def get_display_name_styles do
     Bootstrap.ensure_tables()

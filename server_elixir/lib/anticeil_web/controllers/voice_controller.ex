@@ -1,13 +1,13 @@
-defmodule AnticeilChatApiWeb.VoiceController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.VoiceController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Community.Moderation.{Members, Messages}
-  alias AnticeilChatApi.Features.Voice.{Data, HttpUpstreamError, Livekit, Types, Usecases}
-  alias AnticeilChatApi.Features.Voice.Ai.{Endpoint, Llm, Providers, Tts}
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Community.Moderation.{Members, Messages}
+  alias Anticeil.Features.Voice.{Data, HttpUpstreamError, Livekit, Types, Usecases}
+  alias Anticeil.Features.Voice.Ai.{Endpoint, Llm, Providers, Tts}
 
   def capabilities(conn, _params) do
     json(conn, %{

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineMessageDeleteTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineMessageDeleteTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{MessageDelete, State}
+  alias Anticeil.Features.Community.Engine.{MessageDelete, State}
 
   setup do
     for table <- [

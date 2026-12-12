@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
+defmodule Anticeil.Features.Community.CreatorIntegration do
   def normalize_creator_channel(provider, raw_input) do
     trimmed = raw_input |> to_string() |> String.trim()
 
@@ -163,7 +163,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
   end
 
   defp verify_youtube_html(normalized) do
-    case AnticeilChatApi.Core.Net.assert_safe_external_http_url(normalized.channelUrl) do
+    case Anticeil.Core.Net.assert_safe_external_http_url(normalized.channelUrl) do
       {:ok, _} ->
         case Req.get(normalized.channelUrl,
                headers: [{"user-agent", "Anticeil-Colony/1.0"}],
@@ -208,12 +208,12 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
 
   def get_hub_integrations_record(hub_id) do
     from_db =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              "SELECT integrations FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
              [hub_id]
            ) do
         {:ok, [row | _]} ->
-          case AnticeilChatApi.Features.Community.Runtime.parse_json_safe(
+          case Anticeil.Features.Community.Runtime.parse_json_safe(
                  row["integrations"],
                  %{}
                ) do
@@ -227,25 +227,25 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
 
     from_db ||
       case Enum.find(
-             AnticeilChatApi.Features.Community.Engine.State.get(:memory_hubs) || [],
+             Anticeil.Features.Community.Engine.State.get(:memory_hubs) || [],
              &(is_map(&1) and &1["id"] == hub_id)
            ) do
         %{"integrations" => integrations} when is_map(integrations) -> integrations
         _ -> nil
       end ||
-      case AnticeilChatApi.Core.Kv.get("colony_integrations_#{hub_id}", nil) do
+      case Anticeil.Core.Kv.get("colony_integrations_#{hub_id}", nil) do
         %{} = kv_int -> kv_int
         _ -> %{}
       end
   end
 
   def persist_hub_integrations_record(hub_id, integrations) do
-    AnticeilChatApi.Core.Db.query(
+    Anticeil.Core.Db.query(
       "UPDATE anticeil_community_hubs SET integrations = $1, updated_at = NOW() WHERE id = $2",
       [Jason.encode!(integrations), hub_id]
     )
 
-    AnticeilChatApi.Features.Community.Engine.State.update(:memory_hubs, fn hubs ->
+    Anticeil.Features.Community.Engine.State.update(:memory_hubs, fn hubs ->
       Enum.map(hubs || [], fn hub ->
         if is_map(hub) and hub["id"] == hub_id,
           do: Map.put(hub, "integrations", integrations),
@@ -253,9 +253,9 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
       end)
     end)
 
-    AnticeilChatApi.Core.Kv.set("colony_integrations_#{hub_id}", integrations)
+    Anticeil.Core.Kv.set("colony_integrations_#{hub_id}", integrations)
 
-    AnticeilChatApi.Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{
+    Anticeil.Realtime.emit_global("COMMUNITY_HUB_UPDATED", %{
       "id" => hub_id,
       "integrations" => integrations
     })
@@ -280,7 +280,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
             skipLookup: body["skipPublicLookup"] == true
           })
 
-        now_iso = AnticeilChatApi.Core.Time.now_iso()
+        now_iso = Anticeil.Core.Time.now_iso()
 
         grace_period_days =
           if to_int(body["gracePeriodDays"]) in [1, 3, 7, 14, 30],
@@ -356,7 +356,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
         next_all = Map.put(all_integrations, provider, entry)
         persist_hub_integrations_record(hub_id, next_all)
 
-        AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+        Anticeil.Features.Community.Audit.record_colony_audit_log(%{
           hubId: hub_id,
           action: "CREATOR_INTEGRATION_CONNECTED",
           actorName: actor_name || "Admin",
@@ -445,13 +445,13 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
           "senderAvatar" => config["avatarUrl"] || nil,
           "senderRole" => "bot",
           "content" => "**#{title}**\nTonton sekarang: #{stream_url}",
-          "createdAt" => AnticeilChatApi.Core.Time.now_iso(),
+          "createdAt" => Anticeil.Core.Time.now_iso(),
           "attachments" => attachments,
           "reactions" => %{},
           "replyTo" => nil
         }
 
-        AnticeilChatApi.Core.Db.query(
+        Anticeil.Core.Db.query(
           """
           INSERT INTO anticeil_community_messages
             (id, channel_id, sender_id, sender_name, sender_email, sender_avatar, sender_role, content, attachments, reactions, created_at, reply_to)
@@ -468,25 +468,25 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
             live_message["content"],
             Jason.encode!(live_message["attachments"]),
             Jason.encode!(live_message["reactions"]),
-            AnticeilChatApi.Core.Time.parse_ms(live_message["createdAt"])
+            Anticeil.Core.Time.parse_ms(live_message["createdAt"])
             |> DateTime.from_unix!(:millisecond),
             nil
           ]
         )
 
-        AnticeilChatApi.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+        Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
           existing = if is_map(existing), do: existing, else: %{}
           Map.update(existing, target_channel_id, [live_message], &(&1 ++ [live_message]))
         end)
 
-        AnticeilChatApi.Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", live_message)
+        Anticeil.Realtime.emit_global("COMMUNITY_CHAT_MESSAGE", live_message)
 
-        AnticeilChatApi.Features.Community.Crosspost.deliver_followed_channel_crossposts(%{
+        Anticeil.Features.Community.Crosspost.deliver_followed_channel_crossposts(%{
           sourceChannelId: target_channel_id,
           sourceMessage: live_message
         })
 
-        AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+        Anticeil.Features.Community.Audit.record_colony_audit_log(%{
           hubId: hub_id,
           action: "CREATOR_LIVE_TEST_SENT",
           actorName: actor_name || "Admin",
@@ -504,7 +504,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
     next_all = Map.delete(all_integrations, provider)
     persist_hub_integrations_record(hub_id, next_all)
 
-    AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+    Anticeil.Features.Community.Audit.record_colony_audit_log(%{
       hubId: hub_id,
       action: "CREATOR_INTEGRATION_DISCONNECTED",
       actorName: actor_name || "Admin",
@@ -525,7 +525,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
         actor_name \\ nil
       ) do
     db_roles =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              "SELECT * FROM anticeil_community_roles WHERE hub_id = $1",
              [hub_id]
            ) do
@@ -534,7 +534,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
       end
 
     mem_roles =
-      (AnticeilChatApi.Features.Community.Engine.State.get(:memory_roles) || %{})[hub_id] || []
+      (Anticeil.Features.Community.Engine.State.get(:memory_roles) || %{})[hub_id] || []
 
     found =
       cond do
@@ -587,17 +587,17 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
           "position" => 10
         }
 
-        AnticeilChatApi.Core.Db.query(
+        Anticeil.Core.Db.query(
           "INSERT INTO anticeil_community_roles (id, hub_id, name, color, permissions, position) VALUES ($1, $2, $3, $4, $5, $6)",
           [role_id, hub_id, default_name, color, Jason.encode!(permissions), 10]
         )
 
-        AnticeilChatApi.Features.Community.Engine.State.update(:memory_roles, fn roles ->
+        Anticeil.Features.Community.Engine.State.update(:memory_roles, fn roles ->
           roles = if is_map(roles), do: roles, else: %{}
           Map.update(roles, hub_id, [new_role], &(&1 ++ [new_role]))
         end)
 
-        AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+        Anticeil.Features.Community.Audit.record_colony_audit_log(%{
           hubId: hub_id,
           action: "ROLE_CREATED",
           actorName: actor_name || "Admin",
@@ -605,7 +605,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
           details: %{"color" => color, "source" => "#{provider}_sync"}
         })
 
-        AnticeilChatApi.Realtime.emit_global("COMMUNITY_ROLE_CREATED", %{
+        Anticeil.Realtime.emit_global("COMMUNITY_ROLE_CREATED", %{
           "hubId" => hub_id,
           "role" => new_role
         })
@@ -617,7 +617,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
 
   def list_colony_member_roles_map(hub_id) do
     db_map =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              "SELECT user_id, role FROM anticeil_community_members WHERE hub_id = $1",
              [
                hub_id
@@ -633,7 +633,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
       end
 
     mem_map =
-      case AnticeilChatApi.Features.Community.Engine.State.get(:memory_hub_members) do
+      case Anticeil.Features.Community.Engine.State.get(:memory_hub_members) do
         %{} = map -> Map.get(map, hub_id, %{}) || %{}
         _ -> %{}
       end
@@ -642,18 +642,18 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
   end
 
   def assign_member_role_dual(hub_id, user_id, role_id) do
-    AnticeilChatApi.Core.Db.query(
+    Anticeil.Core.Db.query(
       "INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, $4) ON CONFLICT (hub_id, user_id) DO UPDATE SET role = $4",
       ["mem_#{hub_id}_#{user_id}", hub_id, user_id, role_id]
     )
 
-    AnticeilChatApi.Features.Community.Engine.State.update(:memory_hub_members, fn members ->
+    Anticeil.Features.Community.Engine.State.update(:memory_hub_members, fn members ->
       members = if is_map(members), do: members, else: %{}
       hub_members = Map.get(members, hub_id, %{})
       Map.put(members, hub_id, Map.put(hub_members, user_id, role_id))
     end)
 
-    AnticeilChatApi.Realtime.emit_global("COMMUNITY_MEMBER_ROLE_UPDATED", %{
+    Anticeil.Realtime.emit_global("COMMUNITY_MEMBER_ROLE_UPDATED", %{
       "hubId" => hub_id,
       "userId" => user_id,
       "role" => role_id
@@ -704,7 +704,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
       end
 
     existing =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              "SELECT * FROM anticeil_community_server_emojis WHERE hub_id = $1",
              [
                hub_id
@@ -714,10 +714,10 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
         _ -> []
       end
 
-    kv_emojis = AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", [])
+    kv_emojis = Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", [])
 
     mem_emojis =
-      (AnticeilChatApi.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
+      (Anticeil.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
 
     merged_existing =
       existing ++
@@ -738,10 +738,10 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
             "name" => candidate["name"],
             "code" => ":#{candidate["name"]}:",
             "url" => candidate["url"],
-            "createdAt" => AnticeilChatApi.Core.Time.now_iso()
+            "createdAt" => Anticeil.Core.Time.now_iso()
           }
 
-          AnticeilChatApi.Core.Db.query(
+          Anticeil.Core.Db.query(
             "INSERT INTO anticeil_community_server_emojis (id, hub_id, name, code, url, created_at) VALUES ($1, $2, $3, $4, $5, NOW())",
             [record["id"], hub_id, record["name"], record["code"], record["url"]]
           )
@@ -758,14 +758,14 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
         |> Map.new()
         |> Map.values()
 
-      AnticeilChatApi.Features.Community.Engine.State.update(:memory_emojis, fn emojis ->
+      Anticeil.Features.Community.Engine.State.update(:memory_emojis, fn emojis ->
         emojis = if is_map(emojis), do: emojis, else: %{}
         Map.put(emojis, hub_id, deduped)
       end)
 
-      AnticeilChatApi.Core.Kv.set("colony_emojis_#{hub_id}", deduped)
+      Anticeil.Core.Kv.set("colony_emojis_#{hub_id}", deduped)
 
-      AnticeilChatApi.Core.Db.query(
+      Anticeil.Core.Db.query(
         "UPDATE anticeil_community_hubs SET emojis = $1, updated_at = NOW() WHERE id = $2",
         [Jason.encode!(deduped), hub_id]
       )
@@ -830,7 +830,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
           if user_id in [nil, ""] or String.starts_with?(user_id, "bot_") do
             {matched, grace}
           else
-            user_connectors = AnticeilChatApi.Core.Kv.get("community_connectors_#{user_id}", [])
+            user_connectors = Anticeil.Core.Kv.get("community_connectors_#{user_id}", [])
 
             has_connector =
               is_list(user_connectors) and
@@ -855,11 +855,11 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
               if current_role == role_info.id do
                 case grace[user_id] do
                   nil ->
-                    {matched, Map.put(grace, user_id, AnticeilChatApi.Core.Time.now_iso())}
+                    {matched, Map.put(grace, user_id, Anticeil.Core.Time.now_iso())}
 
                   lost_at ->
                     if System.system_time(:millisecond) -
-                         AnticeilChatApi.Core.Time.parse_ms(lost_at) >= grace_ms do
+                         Anticeil.Core.Time.parse_ms(lost_at) >= grace_ms do
                       assign_member_role_dual(hub_id, user_id, "member")
                       {matched, Map.delete(grace, user_id)}
                     else
@@ -893,7 +893,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
         end
 
       total_emojis =
-        case AnticeilChatApi.Core.Db.query(
+        case Anticeil.Core.Db.query(
                "SELECT COUNT(*)::int AS cnt FROM anticeil_community_server_emojis WHERE hub_id = $1",
                [
                  hub_id
@@ -903,13 +903,13 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
             to_int(row["cnt"])
 
           _ ->
-            case AnticeilChatApi.Core.Kv.get("colony_emojis_#{hub_id}", []) do
+            case Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", []) do
               list when is_list(list) -> length(list)
               _ -> 0
             end
         end
 
-      now_iso = AnticeilChatApi.Core.Time.now_iso()
+      now_iso = Anticeil.Core.Time.now_iso()
 
       next_config =
         config
@@ -933,7 +933,7 @@ defmodule AnticeilChatApi.Features.Community.CreatorIntegration do
       next_all = Map.put(all_integrations, provider, next_config)
       persist_hub_integrations_record(hub_id, next_all)
 
-      AnticeilChatApi.Features.Community.Audit.record_colony_audit_log(%{
+      Anticeil.Features.Community.Audit.record_colony_audit_log(%{
         hubId: hub_id,
         action: "CREATOR_INTEGRATION_SYNCED",
         actorName: actor_name || "Admin",

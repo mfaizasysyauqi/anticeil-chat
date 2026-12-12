@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Copilot.Ai do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Multipart
-  alias AnticeilChatApi.Features.Copilot.{Entitlement, Types, Utils}
+defmodule Anticeil.Features.Copilot.Ai do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Multipart
+  alias Anticeil.Features.Copilot.{Entitlement, Types, Utils}
 
   @omniroute_stt_model "groq/whisper-large-v3-turbo"
 

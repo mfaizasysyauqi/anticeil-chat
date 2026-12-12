@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Media.Retention.State do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Media.Constants
+defmodule Anticeil.Features.Media.Retention.State do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Media.Constants
 
   @table_key {__MODULE__, :table_ready}
 

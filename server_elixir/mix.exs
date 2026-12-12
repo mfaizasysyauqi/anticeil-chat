@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.MixProject do
+defmodule Anticeil.MixProject do
   use Mix.Project
 
   def project do
@@ -14,7 +14,7 @@ defmodule AnticeilChatApi.MixProject do
 
   def application do
     [
-      mod: {AnticeilChatApi.Application, []},
+      mod: {Anticeil.Application, []},
       extra_applications: [:logger, :crypto, :inets, :ssl]
     ]
   end

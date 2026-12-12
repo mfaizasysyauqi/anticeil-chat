@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineBlocksInvitesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineBlocksInvitesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.BlocksInvites
+  alias Anticeil.Features.Community.Engine.BlocksInvites
 
   setup do
     for table <- [
@@ -292,19 +292,19 @@ defmodule AnticeilChatApiWeb.CommunityEngineBlocksInvitesTest do
     receiver = sign_up("mreq-receiver@example.com")
 
     assert {:error, 400, _} =
-             AnticeilChatApi.Features.Community.Engine.MessageRequests.create_message_request(
+             Anticeil.Features.Community.Engine.MessageRequests.create_message_request(
                sender["id"],
                %{}
              )
 
     assert {:ok, %{success: true, id: request_id}} =
-             AnticeilChatApi.Features.Community.Engine.MessageRequests.create_message_request(
+             Anticeil.Features.Community.Engine.MessageRequests.create_message_request(
                sender["id"],
                %{"receiverId" => receiver["id"], "initialMessage" => "Halo, boleh kenalan?"}
              )
 
     assert {:ok, requests} =
-             AnticeilChatApi.Features.Community.Engine.MessageRequests.get_message_requests(
+             Anticeil.Features.Community.Engine.MessageRequests.get_message_requests(
                receiver["id"]
              )
 
@@ -312,7 +312,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineBlocksInvitesTest do
     assert hd(requests)["initialMessage"] == "Halo, boleh kenalan?"
 
     assert {:ok, accepted} =
-             AnticeilChatApi.Features.Community.Engine.MessageRequests.accept_message_request(
+             Anticeil.Features.Community.Engine.MessageRequests.accept_message_request(
                receiver["id"],
                request_id
              )

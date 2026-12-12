@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Users.Identity.Resolution do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Users.Identity.{Holds, Tables, Types, Utils}
+defmodule Anticeil.Features.Users.Identity.Resolution do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Users.Identity.{Holds, Tables, Types, Utils}
 
   def resolve_identity_record(user_id) do
     db_ready = Tables.ensure_identity_change_tables()

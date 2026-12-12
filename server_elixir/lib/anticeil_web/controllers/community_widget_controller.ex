@@ -1,8 +1,8 @@
-defmodule AnticeilChatApiWeb.CommunityWidgetController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityWidgetController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Core.{Db, Kv, Users}
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+  alias Anticeil.Core.{Db, Kv, Users}
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def widget_json(conn, %{"id" => id}) do
     case build_widget_payload(id) do

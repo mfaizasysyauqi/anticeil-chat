@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.MediaIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.MediaIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Media.Storage
-  alias AnticeilChatApi.Features.Media.Retention.{Attachments, Runtime}
+  alias Anticeil.Features.Media.Storage
+  alias Anticeil.Features.Media.Retention.{Attachments, Runtime}
 
   test "uploads a file, stores it locally and serves it back" do
     session = sign_up("media@example.com")

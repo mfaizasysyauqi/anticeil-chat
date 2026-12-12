@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Badges.Sources do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Badges.Utils
-  alias AnticeilChatApi.Features.Billing.{Plans, Tables}
+defmodule Anticeil.Features.Badges.Sources do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Badges.Utils
+  alias Anticeil.Features.Billing.{Plans, Tables}
 
   def fetch_user_account_meta(user_id) do
     sql_with_username = """

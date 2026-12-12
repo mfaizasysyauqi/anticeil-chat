@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Connectors do
-  alias AnticeilChatApi.Core.Kv
+defmodule Anticeil.Features.Community.Engine.Connectors do
+  alias Anticeil.Core.Kv
 
   def load_user_connectors(user_id) do
     key = "community_connectors_#{user_id}"
@@ -45,7 +45,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Connectors do
           "displayStatus" => true,
           "verified" => true,
           "oauthConnected" => true,
-          "connectedAt" => oauth_connector["connectedAt"] || AnticeilChatApi.Core.Time.now_iso()
+          "connectedAt" => oauth_connector["connectedAt"] || Anticeil.Core.Time.now_iso()
         }
 
         updated = [synced | Enum.reject(list, &(is_map(&1) and &1["platformId"] == "github"))]

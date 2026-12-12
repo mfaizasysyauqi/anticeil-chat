@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineModerationActionsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineModerationActionsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.ModerationActions
+  alias Anticeil.Features.Community.Engine.ModerationActions
 
   setup do
     for table <- [

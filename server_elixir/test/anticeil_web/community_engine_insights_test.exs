@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineInsightsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineInsightsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Insights, Users, WebhookDoc}
+  alias Anticeil.Features.Community.Engine.{Insights, Users, WebhookDoc}
 
   setup do
     for table <- [

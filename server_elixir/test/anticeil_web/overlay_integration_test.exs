@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.OverlayIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.OverlayIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 

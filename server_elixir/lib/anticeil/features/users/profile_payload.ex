@@ -1,11 +1,11 @@
-defmodule AnticeilChatApi.Features.Users.ProfilePayload do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.Engine.{Connectors, Friends}
-  alias AnticeilChatApi.Features.Community.Engine.Users, as: EngineUsers
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
-  alias AnticeilChatApi.Features.Users.Permissions.{Policy, Settings}
-  alias AnticeilChatApi.Features.Users.ProfileStore
+defmodule Anticeil.Features.Users.ProfilePayload do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.Engine.{Connectors, Friends}
+  alias Anticeil.Features.Community.Engine.Users, as: EngineUsers
+  alias Anticeil.Features.Community.Notifications.Dispatch
+  alias Anticeil.Features.Users.Permissions.{Policy, Settings}
+  alias Anticeil.Features.Users.ProfileStore
 
   def load_user_profile_payload(target_user_id, viewer_id \\ nil) do
     base_payload = build_base_payload(target_user_id)
@@ -32,7 +32,7 @@ defmodule AnticeilChatApi.Features.Users.ProfilePayload do
         base_payload
         |> Map.put(
           "presence",
-          AnticeilChatApi.Features.Community.Engine.State.resolve_public_presence_status(
+          Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
             target_user_id,
             viewer_id
           )
@@ -59,7 +59,7 @@ defmodule AnticeilChatApi.Features.Users.ProfilePayload do
               nil
           end
 
-        case AnticeilChatApi.Core.Db.query(
+        case Anticeil.Core.Db.query(
                "SELECT * FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1",
                [
                  target_user_id
@@ -223,7 +223,7 @@ defmodule AnticeilChatApi.Features.Users.ProfilePayload do
         if(rel.isBlocked,
           do: "offline",
           else:
-            AnticeilChatApi.Features.Community.Engine.State.resolve_public_presence_status(
+            Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
               target_user_id,
               viewer_id
             )
@@ -246,7 +246,7 @@ defmodule AnticeilChatApi.Features.Users.ProfilePayload do
       |> Map.put("restrictedByPrivacy", false)
       |> Map.put(
         "presence",
-        AnticeilChatApi.Features.Community.Engine.State.resolve_public_presence_status(
+        Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
           target_user_id,
           viewer_id
         )
@@ -290,7 +290,7 @@ defmodule AnticeilChatApi.Features.Users.ProfilePayload do
   defp do_update_user_profile(caller_id, body) do
     gif_candidates =
       [body["bannerUrl"], body["avatarUrl"]]
-      |> Enum.filter(&AnticeilChatApi.Features.Community.Engine.State.is_animated_gif_media/1)
+      |> Enum.filter(&Anticeil.Features.Community.Engine.State.is_animated_gif_media/1)
 
     gif_block =
       if gif_candidates != [] do

@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Users.DataExport do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{State, Users}
-  alias AnticeilChatApi.Features.Users.ProfilePayload
+defmodule Anticeil.Features.Users.DataExport do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{State, Users}
+  alias Anticeil.Features.Users.ProfilePayload
 
   def export_user_data(caller_id) do
     if caller_id in [nil, "", "default-user", "me"] do
@@ -14,7 +14,7 @@ defmodule AnticeilChatApi.Features.Users.DataExport do
       equivalent_ids = Users.resolve_equivalent_user_ids(caller_id)
 
       full_settings =
-        AnticeilChatApi.Features.Users.Permissions.Settings.load_user_full_settings(caller_id)
+        Anticeil.Features.Users.Permissions.Settings.load_user_full_settings(caller_id)
 
       profile_payload = ProfilePayload.load_user_profile_payload(caller_id, caller_id)
 
@@ -144,7 +144,7 @@ defmodule AnticeilChatApi.Features.Users.DataExport do
 
       badges_summary =
         try do
-          AnticeilChatApi.Features.Badges.Summary.get_user_badges_summary(caller_id)
+          Anticeil.Features.Badges.Summary.get_user_badges_summary(caller_id)
         rescue
           _ -> nil
         end
@@ -257,7 +257,7 @@ defmodule AnticeilChatApi.Features.Users.DataExport do
   def sanitize_export_record(item), do: item
 
   defp kv_or_empty(key) do
-    case AnticeilChatApi.Core.Kv.get(key, []) do
+    case Anticeil.Core.Kv.get(key, []) do
       value -> value
     end
   end

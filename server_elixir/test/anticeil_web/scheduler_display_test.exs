@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.SchedulerDisplayTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.SchedulerDisplayTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{DisplayStyles, Scheduler}
+  alias Anticeil.Features.Community.Engine.{DisplayStyles, Scheduler}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_calendar_events CASCADE")

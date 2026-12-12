@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Media.Constants do
+defmodule Anticeil.Features.Media.Constants do
   @media_retention_seconds 90 * 24 * 60 * 60
 
   @personal_paid_plans MapSet.new([

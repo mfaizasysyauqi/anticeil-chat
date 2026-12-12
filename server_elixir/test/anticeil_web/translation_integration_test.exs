@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.TranslationIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.TranslationIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -48,7 +48,7 @@ defmodule AnticeilChatApiWeb.TranslationIntegrationTest do
     )
     """)
 
-    AnticeilChatApi.Features.Community.Boost.Ledger.ensure_schema()
+    Anticeil.Features.Community.Boost.Ledger.ensure_schema()
 
     Repo.query!(
       ~s|TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_roles, anticeil_community_boosters, anticeil_community_audit_log CASCADE|
@@ -121,7 +121,7 @@ defmodule AnticeilChatApiWeb.TranslationIntegrationTest do
     session = sign_up("tr-quota@example.com")
     today = Date.utc_today() |> Date.to_iso8601()
 
-    AnticeilChatApi.Core.Kv.set("chat_tr_quota_#{session["id"]}", %{
+    Anticeil.Core.Kv.set("chat_tr_quota_#{session["id"]}", %{
       "dateKey" => today,
       "used" => 20
     })
@@ -265,7 +265,7 @@ defmodule AnticeilChatApiWeb.TranslationIntegrationTest do
   end
 
   defp insert_boosts(hub_id, user_id, count) do
-    AnticeilChatApi.Features.Community.Boost.Ledger.ensure_schema()
+    Anticeil.Features.Community.Boost.Ledger.ensure_schema()
 
     Repo.query!(
       """

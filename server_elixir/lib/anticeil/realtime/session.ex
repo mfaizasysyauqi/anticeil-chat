@@ -1,11 +1,11 @@
-defmodule AnticeilChatApi.Realtime.Session do
+defmodule Anticeil.Realtime.Session do
   use GenServer
 
-  alias AnticeilChatApi.Core.{Jwt, Principal}
-  alias AnticeilChatApi.Realtime.Handlers
+  alias Anticeil.Core.{Jwt, Principal}
+  alias Anticeil.Realtime.Handlers
 
   @ping_interval 25_000
-  @registry AnticeilChatApi.Realtime.Registry
+  @registry Anticeil.Realtime.Registry
   @rs <<30>>
 
   def start_link(sid), do: GenServer.start_link(__MODULE__, sid)
@@ -24,7 +24,7 @@ defmodule AnticeilChatApi.Realtime.Session do
   def init(sid) do
     case Registry.register(@registry, sid, nil) do
       {:ok, _} ->
-        Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:global")
+        Phoenix.PubSub.subscribe(Anticeil.PubSub, "realtime:room:global")
         Process.send_after(self(), :ping, @ping_interval)
 
         {:ok,
@@ -159,7 +159,7 @@ defmodule AnticeilChatApi.Realtime.Session do
   defp handle_packet(_packet, state), do: state
 
   defp connect_socket(state, rest) do
-    AnticeilChatApi.Features.Community.Engine.Bootstrap.ensure_tables()
+    Anticeil.Features.Community.Engine.Bootstrap.ensure_tables()
 
     auth =
       case Jason.decode(rest) do
@@ -173,7 +173,7 @@ defmodule AnticeilChatApi.Realtime.Session do
       rooms
       |> Enum.reduce(%{state | connected: true, user: user}, fn room, acc ->
         unless MapSet.member?(acc.rooms, room) do
-          Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+          Phoenix.PubSub.subscribe(Anticeil.PubSub, "realtime:room:#{room}")
         end
 
         %{acc | rooms: MapSet.put(acc.rooms, room)}
@@ -212,7 +212,7 @@ defmodule AnticeilChatApi.Realtime.Session do
 
   defp disconnect_socket(state) do
     Enum.each(state.rooms, fn room ->
-      Phoenix.PubSub.unsubscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+      Phoenix.PubSub.unsubscribe(Anticeil.PubSub, "realtime:room:#{room}")
     end)
 
     %{state | connected: false, rooms: MapSet.new(), user: nil}
@@ -264,7 +264,7 @@ defmodule AnticeilChatApi.Realtime.Session do
 
   defp join_room_local(state, room) do
     unless MapSet.member?(state.rooms, room) do
-      Phoenix.PubSub.subscribe(AnticeilChatApi.PubSub, "realtime:room:#{room}")
+      Phoenix.PubSub.subscribe(Anticeil.PubSub, "realtime:room:#{room}")
     end
 
     %{state | rooms: MapSet.put(state.rooms, room)}
@@ -301,7 +301,7 @@ defmodule AnticeilChatApi.Realtime.Session do
   @impl true
   def terminate(_reason, state) do
     try do
-      AnticeilChatApi.Features.Community.Engine.CallRooms.leave_all(state.sid)
+      Anticeil.Features.Community.Engine.CallRooms.leave_all(state.sid)
     rescue
       _ -> :ok
     end

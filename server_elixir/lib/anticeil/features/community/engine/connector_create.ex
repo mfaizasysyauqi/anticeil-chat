@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ConnectorCreate do
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Community.CreatorIntegration
-  alias AnticeilChatApi.Features.Community.Engine.Connectors
+defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Community.CreatorIntegration
+  alias Anticeil.Features.Community.Engine.Connectors
 
   def create_connector(user_id, body) do
     if user_id in [nil, "", "default-user"] do

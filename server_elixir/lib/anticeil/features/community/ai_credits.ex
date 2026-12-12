@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.AiCredits do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans}
+defmodule Anticeil.Features.Community.AiCredits do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.{Dew, Plans}
 
   def today_key, do: Date.utc_today() |> Date.to_iso8601()
 

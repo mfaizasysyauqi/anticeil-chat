@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityEngineTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -70,7 +70,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineTest do
   end
 
   test "engine schema creates the extended tables" do
-    AnticeilChatApi.Features.Community.Engine.Schema.ensure_schema()
+    Anticeil.Features.Community.Engine.Schema.ensure_schema()
 
     expected_tables = [
       "anticeil_assignments",
@@ -135,6 +135,6 @@ defmodule AnticeilChatApiWeb.CommunityEngineTest do
   defp raw_request(method, path, body) do
     conn(method, path, body)
     |> put_req_header("content-type", "text/plain;charset=UTF-8")
-    |> AnticeilChatApiWeb.Endpoint.call([])
+    |> AnticeilWeb.Endpoint.call([])
   end
 end

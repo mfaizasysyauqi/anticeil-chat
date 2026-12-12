@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Hubs do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
+defmodule Anticeil.Features.Community.Engine.Hubs do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
 
   @default_hub_engagement %{
     "sendWelcomeMessage" => true,
@@ -29,19 +29,19 @@ defmodule AnticeilChatApi.Features.Community.Engine.Hubs do
   def get_hubs(user_id, platform_id, wants_all \\ false) do
     Bootstrap.ensure_tables()
 
-    is_all = wants_all and AnticeilChatApi.Core.Users.is_official_platform_admin?(user_id)
+    is_all = wants_all and Anticeil.Core.Users.is_official_platform_admin?(user_id)
 
     equivalent_ids =
       if not is_all and user_id not in [nil, "", "default-user"] do
-        AnticeilChatApi.Features.Community.Engine.Users.resolve_equivalent_user_ids(user_id)
+        Anticeil.Features.Community.Engine.Users.resolve_equivalent_user_ids(user_id)
       else
         []
       end
 
     try do
-      AnticeilChatApi.Features.Community.Boost.Ledger.maybe_sync_expired_boosts_throttled(
+      Anticeil.Features.Community.Boost.Ledger.maybe_sync_expired_boosts_throttled(
         on_tier_changed: fn colony_id, _previous, _next ->
-          AnticeilChatApi.Features.Media.Retention.Attachments.sync_media_pause_states(%{
+          Anticeil.Features.Media.Retention.Attachments.sync_media_pause_states(%{
             colonyId: colony_id
           })
         end

@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Shop do
-  alias AnticeilChatApi.Features.Community.Shop.{
+defmodule Anticeil.Features.Community.Shop do
+  alias Anticeil.Features.Community.Shop.{
     Catalog,
     CatalogData,
     Equip,

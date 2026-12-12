@@ -1,11 +1,11 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.Permissions do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Engine.Channels.Meta
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions, as: ModerationPermissions
-  alias AnticeilChatApi.Features.Community.Moderation.Messages
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.Channels.Permissions do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.Channels.Meta
+  alias Anticeil.Features.Community.Moderation.Permissions, as: ModerationPermissions
+  alias Anticeil.Features.Community.Moderation.Messages
+  alias Anticeil.Realtime
 
   def get_channel_permissions(caller_id, channel_id) do
     Bootstrap.ensure_tables()

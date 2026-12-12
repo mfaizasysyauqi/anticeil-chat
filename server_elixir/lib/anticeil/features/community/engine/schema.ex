@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Schema do
-  alias AnticeilChatApi.Core.Db
+defmodule Anticeil.Features.Community.Engine.Schema do
+  alias Anticeil.Core.Db
 
   @schema_key {__MODULE__, :ready}
   @core_schema_key {__MODULE__, :core_ready}

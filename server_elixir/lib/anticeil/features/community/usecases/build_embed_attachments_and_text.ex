@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Usecases.BuildEmbedAttachmentsAndText do
+defmodule Anticeil.Features.Community.Usecases.BuildEmbedAttachmentsAndText do
   def build(body) do
     body = if is_map(body), do: body, else: %{}
 

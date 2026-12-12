@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Voice.Ai.Tts do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Features.Voice.{HttpUpstreamError, Types}
-  alias AnticeilChatApi.Features.Voice.Ai.Providers
+defmodule Anticeil.Features.Voice.Ai.Tts do
+  alias Anticeil.Config.Env
+  alias Anticeil.Features.Voice.{HttpUpstreamError, Types}
+  alias Anticeil.Features.Voice.Ai.Providers
 
   def synthesize_tts_audio(params) do
     clean = params[:text] |> to_string() |> String.trim()

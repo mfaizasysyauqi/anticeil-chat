@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Billing.Mayar do
-  alias AnticeilChatApi.Config.Env
+defmodule Anticeil.Features.Billing.Mayar do
+  alias Anticeil.Config.Env
 
   def is_configured, do: String.length(Env.mayar_api_key()) > 0
 

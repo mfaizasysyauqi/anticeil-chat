@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Billing.Plans do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Billing.Plans do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   @subscription_plans %{
     "free" => %{

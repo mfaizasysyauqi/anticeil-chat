@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.Hash do
+defmodule Anticeil.Core.Hash do
   def sha256_hex(value) do
     :crypto.hash(:sha256, to_string(value)) |> Base.encode16(case: :lower)
   end

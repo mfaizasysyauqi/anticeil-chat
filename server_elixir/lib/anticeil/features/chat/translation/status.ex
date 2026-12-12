@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.Status do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Chat.Translation.{Colony, Constants}
+defmodule Anticeil.Features.Chat.Translation.Status do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Chat.Translation.{Colony, Constants}
 
   def get_translation_status_for_user(params) do
     user_id = params.userId

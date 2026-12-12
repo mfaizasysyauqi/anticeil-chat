@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.BillingIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.BillingIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Billing.{Dew, Tables}
+  alias Anticeil.Features.Billing.{Dew, Tables}
 
   setup do
     Tables.ensure_billing_tables()

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineRolesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineRolesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.Roles
+  alias Anticeil.Features.Community.Engine.Roles
 
   setup do
     for table <- [
@@ -140,7 +140,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineRolesTest do
 
     assert count == 0
 
-    kv_roles = AnticeilChatApi.Core.Kv.get("colony_roles_kv", %{})
+    kv_roles = Anticeil.Core.Kv.get("colony_roles_kv", %{})
     assert kv_roles[hub_id] == []
   end
 

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.CallActivities do
+defmodule Anticeil.Features.Community.Engine.CallActivities do
   use GenServer
 
-  alias AnticeilChatApi.Features.Users.Permissions.Policy.Relationship
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Features.Users.Permissions.Policy.Relationship
+  alias Anticeil.Features.Users.Permissions.Settings
+  alias Anticeil.Realtime
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -105,7 +105,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.CallActivities do
       is_community_colony =
         if colony_id not in [nil, "", "anticeil"] and
              not String.starts_with?(to_string(colony_id), "dm") do
-          case AnticeilChatApi.Core.Db.query(
+          case Anticeil.Core.Db.query(
                  "SELECT is_public, visibility FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
                  [colony_id]
                ) do

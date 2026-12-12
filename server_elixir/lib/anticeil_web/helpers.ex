@@ -1,4 +1,4 @@
-defmodule AnticeilChatApiWeb.Helpers do
+defmodule AnticeilWeb.Helpers do
   import Plug.Conn
   import Phoenix.Controller, only: [json: 2]
 

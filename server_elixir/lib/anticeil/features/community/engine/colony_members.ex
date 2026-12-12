@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ColonyMembers do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
+defmodule Anticeil.Features.Community.Engine.ColonyMembers do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
 
   def get_members(hub_id, viewer_id \\ nil) do
     Bootstrap.ensure_tables()
@@ -98,8 +98,8 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyMembers do
       "avatarDecoration" => widgets["avatarDecoration"] || "none",
       "nameplate" => widgets["nameplate"] || "none",
       "customCosmeticUrls" => widgets["customCosmeticUrls"] || nil,
-      "joinedAt" => AnticeilChatApi.Core.Time.to_js_iso(r["joinedAt"]),
-      "accountCreatedAt" => AnticeilChatApi.Core.Time.to_js_iso(r["accountCreatedAt"]),
+      "joinedAt" => Anticeil.Core.Time.to_js_iso(r["joinedAt"]),
+      "accountCreatedAt" => Anticeil.Core.Time.to_js_iso(r["accountCreatedAt"]),
       "joinMethod" =>
         r["joinMethod"] || if(r["role"] == "owner", do: "Pembuat Colony", else: "Tautan Undangan"),
       "status" => State.resolve_public_presence_status(r["id"], viewer_id)

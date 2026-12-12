@@ -1,13 +1,13 @@
-defmodule AnticeilChatApiWeb.MediaController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.MediaController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Media.{Constants, Storage}
-  alias AnticeilChatApi.Features.Media.Retention.{Attachments, State}
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Media.{Constants, Storage}
+  alias Anticeil.Features.Media.Retention.{Attachments, State}
 
   @mime_map %{
     "jpg" => "image/jpeg",

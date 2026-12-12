@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineJoinTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineJoinTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{ColonyJoin, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Captcha
+  alias Anticeil.Features.Community.Engine.{ColonyJoin, State}
+  alias Anticeil.Features.Community.Moderation.Captcha
 
   setup do
     for table <- [

@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Engine.WebhookDoc do
+defmodule Anticeil.Features.Community.Engine.WebhookDoc do
   def document do
     %{
       "name" => "Anticeil Realtime Chat Bot Webhook API",

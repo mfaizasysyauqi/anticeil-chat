@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.Profile.Data do
-  alias AnticeilChatApi.Core.Db
+defmodule Anticeil.Features.Users.Profile.Data do
+  alias Anticeil.Core.Db
 
   def normalize_user_row(nil), do: nil
 

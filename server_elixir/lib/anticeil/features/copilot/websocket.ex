@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Copilot.Websocket do
+defmodule Anticeil.Features.Copilot.Websocket do
   @behaviour WebSock
 
-  alias AnticeilChatApi.Features.Copilot.{Ai, CvParser, Entitlement, Types, Wallet}
+  alias Anticeil.Features.Copilot.{Ai, CvParser, Entitlement, Types, Wallet}
 
   @default_ctx %{
     sessionId: nil,

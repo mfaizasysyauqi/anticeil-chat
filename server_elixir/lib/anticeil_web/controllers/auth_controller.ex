@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.AuthController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.AuthController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Db, Hash, Ids, Kv, Users}
-  alias AnticeilChatApi.Features.Auth.Service
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Db, Hash, Ids, Kv, Users}
+  alias Anticeil.Features.Auth.Service
 
   def federated_login(conn, params) do
     provider_name = params["providerName"] || "google"
@@ -323,7 +323,7 @@ defmodule AnticeilChatApiWeb.AuthController do
       project_id = Users.get_personal_project_id(platform_id)
 
       token =
-        AnticeilChatApi.Core.Jwt.sign(%{
+        Anticeil.Core.Jwt.sign(%{
           "id" => user_id,
           "type" => principal["type"] || "USER",
           "email" => principal["email"] || "#{user_id}@anticeil.local",

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineMessageCreateTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{MessageCreate, State}
+  alias Anticeil.Features.Community.Engine.{MessageCreate, State}
 
   setup do
     for table <- ["anticeil_community_channels", "anticeil_community_messages"] do
@@ -93,7 +93,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
 
     assert count == 1
 
-    stored = AnticeilChatApi.Core.Kv.get("colony_messages_kv", %{})
+    stored = Anticeil.Core.Kv.get("colony_messages_kv", %{})
     assert length(stored["ch_mc"]) == 1
 
     assert {:error, 400, %{error: "AUTOMOD_EVERYONE_MENTION"}} =
@@ -136,11 +136,11 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
     assert payload["queuedAsMessageRequest"] == true
     assert is_binary(payload["requestId"])
 
-    requests = AnticeilChatApi.Features.Users.Permissions.FriendsKv.kv_get_message_requests()
+    requests = Anticeil.Features.Users.Permissions.FriendsKv.kv_get_message_requests()
     kv_has = Enum.any?(requests, &(&1["id"] == payload["requestId"]))
 
     db_has =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              "SELECT COUNT(*) FROM anticeil_message_requests WHERE id = $1",
              [payload["requestId"]]
            ) do
@@ -166,7 +166,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessageCreateTest do
 
     assert message["content"] =~ username
 
-    notifications = AnticeilChatApi.Core.Kv.get("community_notifications_#{member["id"]}", [])
+    notifications = Anticeil.Core.Kv.get("community_notifications_#{member["id"]}", [])
     assert Enum.any?(notifications, &(&1["type"] == "mention"))
   end
 

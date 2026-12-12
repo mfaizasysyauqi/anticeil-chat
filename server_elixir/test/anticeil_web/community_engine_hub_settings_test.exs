@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineHubSettingsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.HubSettings
+  alias Anticeil.Features.Community.Engine.HubSettings
 
   setup do
     for table <- [
@@ -105,7 +105,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubSettingsTest do
                "agreedRules" => true
              })
 
-    completed = AnticeilChatApi.Core.Kv.get("colony_onboarded_#{hub_id}_user_onb")
+    completed = Anticeil.Core.Kv.get("colony_onboarded_#{hub_id}_user_onb")
     assert completed["answers"] == %{"q1" => "Anticeil"}
   end
 

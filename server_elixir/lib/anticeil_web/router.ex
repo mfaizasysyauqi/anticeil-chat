@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.Router do
-  use AnticeilChatApiWeb, :router
+defmodule AnticeilWeb.Router do
+  use AnticeilWeb, :router
 
   pipeline :api do
     plug(:accepts, ["json"])
   end
 
-  scope "/", AnticeilChatApiWeb do
+  scope "/", AnticeilWeb do
     pipe_through(:api)
 
     get("/api/v1/chat-api/health", HealthController, :show)
@@ -18,7 +18,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/api/ws/copilot", CopilotWebsocketController, :upgrade)
   end
 
-  scope "/v1/users", AnticeilChatApiWeb do
+  scope "/v1/users", AnticeilWeb do
     pipe_through(:api)
 
     get("/me", UsersController, :me)
@@ -60,7 +60,7 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
   end
 
-  scope "/api/v1/users", AnticeilChatApiWeb do
+  scope "/api/v1/users", AnticeilWeb do
     pipe_through(:api)
 
     get("/me", UsersController, :me)
@@ -102,7 +102,7 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
   end
 
-  scope "/v1/connectors/github", AnticeilChatApiWeb do
+  scope "/v1/connectors/github", AnticeilWeb do
     pipe_through(:api)
 
     get("/status", ConnectorsController, :status)
@@ -113,7 +113,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/mcp", ConnectorsController, :mcp)
   end
 
-  scope "/api/v1/connectors/github", AnticeilChatApiWeb do
+  scope "/api/v1/connectors/github", AnticeilWeb do
     pipe_through(:api)
 
     get("/status", ConnectorsController, :status)
@@ -124,7 +124,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/mcp", ConnectorsController, :mcp)
   end
 
-  scope "/v1/community", AnticeilChatApiWeb do
+  scope "/v1/community", AnticeilWeb do
     pipe_through(:api)
 
     get("/media/retention-status", MediaController, :retention_status)
@@ -133,7 +133,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
-  scope "/api/v1/community", AnticeilChatApiWeb do
+  scope "/api/v1/community", AnticeilWeb do
     pipe_through(:api)
 
     get("/media/retention-status", MediaController, :retention_status)
@@ -142,7 +142,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
-  scope "/v1/colony", AnticeilChatApiWeb do
+  scope "/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     get("/media/retention-status", MediaController, :retention_status)
@@ -151,7 +151,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
-  scope "/api/v1/colony", AnticeilChatApiWeb do
+  scope "/api/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     get("/media/retention-status", MediaController, :retention_status)
@@ -160,21 +160,21 @@ defmodule AnticeilChatApiWeb.Router do
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
-  scope "/v1/chat", AnticeilChatApiWeb do
+  scope "/v1/chat", AnticeilWeb do
     pipe_through(:api)
 
     get("/translate/status", TranslationController, :status)
     post("/translate", TranslationController, :translate)
   end
 
-  scope "/api/v1/chat", AnticeilChatApiWeb do
+  scope "/api/v1/chat", AnticeilWeb do
     pipe_through(:api)
 
     get("/translate/status", TranslationController, :status)
     post("/translate", TranslationController, :translate)
   end
 
-  scope "/v1/colony", AnticeilChatApiWeb do
+  scope "/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     post(
@@ -184,7 +184,7 @@ defmodule AnticeilChatApiWeb.Router do
     )
   end
 
-  scope "/api/v1/colony", AnticeilChatApiWeb do
+  scope "/api/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     post(
@@ -194,7 +194,7 @@ defmodule AnticeilChatApiWeb.Router do
     )
   end
 
-  scope "/v1/atlas-voice", AnticeilChatApiWeb do
+  scope "/v1/atlas-voice", AnticeilWeb do
     pipe_through(:api)
 
     get("/capabilities", VoiceController, :capabilities)
@@ -212,7 +212,7 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/interview/entries", VoiceController, :interview_clear_entries)
   end
 
-  scope "/api/v1/atlas-voice", AnticeilChatApiWeb do
+  scope "/api/v1/atlas-voice", AnticeilWeb do
     pipe_through(:api)
 
     get("/capabilities", VoiceController, :capabilities)
@@ -230,7 +230,7 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/interview/entries", VoiceController, :interview_clear_entries)
   end
 
-  scope "/v1/billing", AnticeilChatApiWeb do
+  scope "/v1/billing", AnticeilWeb do
     pipe_through(:api)
 
     get("/subscriptions", BillingController, :get_subscription)
@@ -259,7 +259,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/gifts/redeem", GiftsController, :redeem)
   end
 
-  scope "/api/v1/billing", AnticeilChatApiWeb do
+  scope "/api/v1/billing", AnticeilWeb do
     pipe_through(:api)
 
     get("/subscriptions", BillingController, :get_subscription)
@@ -288,7 +288,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/gifts/redeem", GiftsController, :redeem)
   end
 
-  scope "/v1/copilot", AnticeilChatApiWeb do
+  scope "/v1/copilot", AnticeilWeb do
     pipe_through(:api)
 
     get("/state", CopilotController, :state)
@@ -306,7 +306,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/topup/verify", CopilotController, :topup_verify)
   end
 
-  scope "/api/v1/copilot", AnticeilChatApiWeb do
+  scope "/api/v1/copilot", AnticeilWeb do
     pipe_through(:api)
 
     get("/state", CopilotController, :state)
@@ -324,19 +324,19 @@ defmodule AnticeilChatApiWeb.Router do
     post("/topup/verify", CopilotController, :topup_verify)
   end
 
-  scope "/copilot", AnticeilChatApiWeb do
+  scope "/copilot", AnticeilWeb do
     pipe_through(:api)
 
     post("/parse-cv", CopilotController, :parse_cv)
   end
 
-  scope "/api/copilot", AnticeilChatApiWeb do
+  scope "/api/copilot", AnticeilWeb do
     pipe_through(:api)
 
     post("/parse-cv", CopilotController, :parse_cv)
   end
 
-  scope "/v1/colony/colonies", AnticeilChatApiWeb do
+  scope "/v1/colony/colonies", AnticeilWeb do
     pipe_through(:api)
 
     get("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_get)
@@ -346,7 +346,7 @@ defmodule AnticeilChatApiWeb.Router do
     put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
-  scope "/api/v1/colony/colonies", AnticeilChatApiWeb do
+  scope "/api/v1/colony/colonies", AnticeilWeb do
     pipe_through(:api)
 
     get("/:colonyId/pause-invites", CommunityInvitesController, :pause_invites_get)
@@ -356,21 +356,21 @@ defmodule AnticeilChatApiWeb.Router do
     put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
-  scope "/v1/colonies", AnticeilChatApiWeb do
+  scope "/v1/colonies", AnticeilWeb do
     pipe_through(:api)
 
     get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
     put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
-  scope "/api/v1/colonies", AnticeilChatApiWeb do
+  scope "/api/v1/colonies", AnticeilWeb do
     pipe_through(:api)
 
     get("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_get)
     put("/:colonyId/members/me/profile", CommunityInvitesController, :member_profile_put)
   end
 
-  scope "/v1", AnticeilChatApiWeb do
+  scope "/v1", AnticeilWeb do
     pipe_through(:api)
 
     patch("/colony/messages/:messageId", CommunityMessagesController, :edit_message)
@@ -467,7 +467,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/colony/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
   end
 
-  scope "/api/v1", AnticeilChatApiWeb do
+  scope "/api/v1", AnticeilWeb do
     pipe_through(:api)
 
     patch("/colony/messages/:messageId", CommunityMessagesController, :edit_message)
@@ -564,7 +564,7 @@ defmodule AnticeilChatApiWeb.Router do
     get("/colony/colonies/:id/activity-feed", CommunityWidgetController, :activity_feed)
   end
 
-  scope "/v1", AnticeilChatApiWeb do
+  scope "/v1", AnticeilWeb do
     pipe_through(:api)
 
     put(
@@ -654,7 +654,7 @@ defmodule AnticeilChatApiWeb.Router do
     )
   end
 
-  scope "/api/v1", AnticeilChatApiWeb do
+  scope "/api/v1", AnticeilWeb do
     pipe_through(:api)
 
     put(
@@ -744,7 +744,7 @@ defmodule AnticeilChatApiWeb.Router do
     )
   end
 
-  scope "/v1/authn", AnticeilChatApiWeb do
+  scope "/v1/authn", AnticeilWeb do
     pipe_through(:api)
 
     get("/federated/login", AuthController, :federated_login)
@@ -756,7 +756,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/qr/authorize", AuthController, :qr_authorize)
   end
 
-  scope "/api/v1/authn", AnticeilChatApiWeb do
+  scope "/api/v1/authn", AnticeilWeb do
     pipe_through(:api)
 
     get("/federated/login", AuthController, :federated_login)
@@ -768,7 +768,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/qr/authorize", AuthController, :qr_authorize)
   end
 
-  scope "/v1/authentication", AnticeilChatApiWeb do
+  scope "/v1/authentication", AnticeilWeb do
     pipe_through(:api)
 
     get("/federated/login", AuthController, :federated_login)
@@ -780,7 +780,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/qr/authorize", AuthController, :qr_authorize)
   end
 
-  scope "/api/v1/authentication", AnticeilChatApiWeb do
+  scope "/api/v1/authentication", AnticeilWeb do
     pipe_through(:api)
 
     get("/federated/login", AuthController, :federated_login)
@@ -792,7 +792,7 @@ defmodule AnticeilChatApiWeb.Router do
     post("/qr/authorize", AuthController, :qr_authorize)
   end
 
-  scope "/v1", AnticeilChatApiWeb do
+  scope "/v1", AnticeilWeb do
     pipe_through(:api)
 
     get("/*rest", EngineDispatchController, :dispatch)
@@ -802,7 +802,7 @@ defmodule AnticeilChatApiWeb.Router do
     delete("/*rest", EngineDispatchController, :dispatch)
   end
 
-  scope "/api/v1", AnticeilChatApiWeb do
+  scope "/api/v1", AnticeilWeb do
     pipe_through(:api)
 
     get("/*rest", EngineDispatchController, :dispatch)

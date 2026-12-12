@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineHubsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Hubs, Invites}
+  alias Anticeil.Features.Community.Engine.{Hubs, Invites}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
@@ -113,7 +113,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
       "TRUNCATE anticeil_friends, anticeil_community_members, anticeil_community_audit_log CASCADE"
     )
 
-    AnticeilChatApi.Features.Community.Engine.State.put(:memory_hubs, [])
+    Anticeil.Features.Community.Engine.State.put(:memory_hubs, [])
 
     :ok
   end
@@ -267,17 +267,17 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
       ["fr_1", user["id"], friend["id"], "Engine Friend"]
     )
 
-    assert friend["id"] in AnticeilChatApi.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
+    assert friend["id"] in Anticeil.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
              user["id"]
            )
 
-    AnticeilChatApi.Core.Kv.set("friends", [%{"friendId" => "kv_friend", "ownerId" => user["id"]}])
+    Anticeil.Core.Kv.set("friends", [%{"friendId" => "kv_friend", "ownerId" => user["id"]}])
 
-    assert "kv_friend" in AnticeilChatApi.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
+    assert "kv_friend" in Anticeil.Features.Community.Engine.Friends.resolve_accepted_friend_ids(
              user["id"]
            )
 
-    assert AnticeilChatApi.Features.Community.Engine.Users.resolve_member_display_name(user["id"]) ==
+    assert Anticeil.Features.Community.Engine.Users.resolve_member_display_name(user["id"]) ==
              "engine-user Tester"
 
     Repo.query!(
@@ -285,7 +285,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubsTest do
       ["hub_audit", user["id"], "Audit Hub"]
     )
 
-    AnticeilChatApi.Features.Community.Audit.action(user["id"], "hub_audit", "TEST_ACTION", "", %{
+    Anticeil.Features.Community.Audit.action(user["id"], "hub_audit", "TEST_ACTION", "", %{
       "foo" => "bar"
     })
 

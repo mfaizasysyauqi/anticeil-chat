@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineMessagesTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineMessagesTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Channels, Messages, State}
+  alias Anticeil.Features.Community.Engine.{Channels, Messages, State}
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_channels CASCADE")
@@ -267,7 +267,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineMessagesTest do
     assert {:error, 403, %{error: "AGE_RESTRICTED_IOS_BLOCKED"}} =
              Messages.get_messages(owner["id"], "ch_age", headers)
 
-    AnticeilChatApi.Core.Kv.set("user_settings_kv_#{owner["id"]}", %{
+    Anticeil.Core.Kv.set("user_settings_kv_#{owner["id"]}", %{
       "permissions" => %{"allowAgeRestrictedIos" => true}
     })
 

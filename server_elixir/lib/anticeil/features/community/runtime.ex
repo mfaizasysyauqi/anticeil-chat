@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Runtime do
-  alias AnticeilChatApi.Core.{Db, Kv}
+defmodule Anticeil.Features.Community.Runtime do
+  alias Anticeil.Core.{Db, Kv}
 
   def get_channel_name(channel_id, fallback \\ "general") do
     from_db =

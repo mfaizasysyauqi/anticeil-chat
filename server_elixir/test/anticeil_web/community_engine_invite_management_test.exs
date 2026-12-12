@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineInviteManagementTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineInviteManagementTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Community.Engine.InviteManagement
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Community.Engine.InviteManagement
 
   setup do
     for table <- [

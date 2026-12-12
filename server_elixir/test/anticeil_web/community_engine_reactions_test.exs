@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineReactionsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineReactionsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{ReactionsPins, State}
+  alias Anticeil.Features.Community.Engine.{ReactionsPins, State}
 
   setup do
     for table <- ["anticeil_community_channels", "anticeil_community_messages"] do
@@ -100,7 +100,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineReactionsTest do
     assert {:ok, added} = ReactionsPins.toggle_reaction(reactor["id"], "msg_react", "👍")
     assert added.reactions["👍"] == [reactor["id"]]
 
-    notifications = AnticeilChatApi.Core.Kv.get("community_notifications_#{owner["id"]}", [])
+    notifications = Anticeil.Core.Kv.get("community_notifications_#{owner["id"]}", [])
     assert Enum.any?(notifications, &(&1["type"] == "reaction"))
 
     assert {:ok, removed} = ReactionsPins.toggle_reaction(reactor["id"], "msg_react", "👍")

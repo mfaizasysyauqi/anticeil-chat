@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Digest do
-  alias AnticeilChatApi.Core.Time
-  alias AnticeilChatApi.Features.Family.{Profile, Reports.Activity, State, Utils}
+defmodule Anticeil.Features.Family.Digest do
+  alias Anticeil.Core.Time
+  alias Anticeil.Features.Family.{Profile, Reports.Activity, State, Utils}
 
   def generate_and_dispatch_weekly_digest(guardian_id) do
     profile = Profile.ensure_family_profile(guardian_id)
@@ -28,13 +28,13 @@ defmodule AnticeilChatApi.Features.Family.Digest do
     db_ready = Profile.ensure_family_tables()
 
     if db_ready do
-      AnticeilChatApi.Core.Db.query(
+      Anticeil.Core.Db.query(
         "UPDATE anticeil_family_profiles SET last_digest_sent_at = NOW(), updated_at = NOW() WHERE user_id = $1",
         [guardian_id]
       )
     end
 
-    kv_profiles = AnticeilChatApi.Core.Kv.get("family_profiles_kv", %{})
+    kv_profiles = Anticeil.Core.Kv.get("family_profiles_kv", %{})
     kv_profiles = if is_map(kv_profiles), do: kv_profiles, else: %{}
 
     if kv_profiles[guardian_id] do
@@ -43,7 +43,7 @@ defmodule AnticeilChatApi.Features.Family.Digest do
           entry |> Map.put("lastDigestSentAt", now_iso)
         end)
 
-      AnticeilChatApi.Core.Kv.set("family_profiles_kv", updated)
+      Anticeil.Core.Kv.set("family_profiles_kv", updated)
     end
 
     guardian_info = Utils.resolve_user_summary_by_id(guardian_id)

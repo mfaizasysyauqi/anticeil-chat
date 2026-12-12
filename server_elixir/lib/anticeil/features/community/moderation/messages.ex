@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Moderation.Messages do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Moderation.{Members, Safety}
+defmodule Anticeil.Features.Community.Moderation.Messages do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Moderation.{Members, Safety}
 
   def verify_channel_access(caller_id, channel_id, opts \\ []) do
     clean_caller = caller_id |> to_string() |> String.trim()

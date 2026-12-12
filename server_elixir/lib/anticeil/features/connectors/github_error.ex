@@ -1,3 +1,3 @@
-defmodule AnticeilChatApi.Features.Connectors.GithubError do
+defmodule Anticeil.Features.Connectors.GithubError do
   defexception [:message, :status]
 end

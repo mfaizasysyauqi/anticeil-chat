@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Members do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.KvParity
+defmodule Anticeil.Features.Community.Engine.Members do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.KvParity
 
   def get_members(platform_id, project_id \\ nil) do
     users =

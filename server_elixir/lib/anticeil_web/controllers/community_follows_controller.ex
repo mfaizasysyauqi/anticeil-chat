@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityFollowsController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityFollowsController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Features.Community.{Crosspost, Follows}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+  alias Anticeil.Features.Community.{Crosspost, Follows}
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def announcement_channels(conn, _params) do
     json(conn, Follows.list_announcement_channels())

@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Billing.Checkout do
-  alias AnticeilChatApi.Core.Users
-  alias AnticeilChatApi.Features.Billing.{Plans, Shop}
-  alias AnticeilChatApi.Features.Family.Safeguards
+defmodule Anticeil.Features.Billing.Checkout do
+  alias Anticeil.Core.Users
+  alias Anticeil.Features.Billing.{Plans, Shop}
+  alias Anticeil.Features.Family.Safeguards
 
   def resolve_billing_user_id(principal_user_id) do
     if principal_user_id in [nil, "", "default-user", "me"], do: "", else: principal_user_id

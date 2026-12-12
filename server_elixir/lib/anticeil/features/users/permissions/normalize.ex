@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Normalize do
-  alias AnticeilChatApi.Features.Users.Permissions.Types
+defmodule Anticeil.Features.Users.Permissions.Normalize do
+  alias Anticeil.Features.Users.Permissions.Types
 
   def normalize_permissions_settings(raw_perms, raw_privacy \\ nil) do
     p = if is_map(raw_perms), do: raw_perms, else: %{}

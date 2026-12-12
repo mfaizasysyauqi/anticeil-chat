@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Shop.Catalog do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.Shop
-  alias AnticeilChatApi.Features.Community.Shop.{CatalogData, Fields}
+defmodule Anticeil.Features.Community.Shop.Catalog do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.Shop
+  alias Anticeil.Features.Community.Shop.{CatalogData, Fields}
 
   def initial_shop_items do
     catalog = Shop.builtin_shop_catalog()
@@ -126,7 +126,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Catalog do
   end
 
   def get_or_seed_shop_items do
-    AnticeilChatApi.Features.Community.Engine.Bootstrap.ensure_tables()
+    Anticeil.Features.Community.Engine.Bootstrap.ensure_tables()
     raw_stored = Kv.get("community_shop_items", nil)
     stored_items = sanitize_shop_items(raw_stored)
     already_seeded = Kv.get(CatalogData.seed_key(), false) == true
@@ -171,7 +171,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Catalog do
   end
 
   def create_shop_item(caller_id, body) do
-    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+    if not Anticeil.Core.Users.is_official_platform_admin?(caller_id) do
       {:error, 403, %{success: false, message: "Khusus administrator resmi Anticeil."}}
     else
       primary_asset =
@@ -234,7 +234,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Catalog do
           "previewIcon" => body["previewIcon"] || primary_asset,
           "badge" => body["badge"] || "Baru",
           "featured" => body["featured"] == true,
-          "createdAt" => AnticeilChatApi.Core.Time.now_iso()
+          "createdAt" => Anticeil.Core.Time.now_iso()
         }
 
         stored_items = get_or_seed_shop_items()
@@ -257,7 +257,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Catalog do
   end
 
   def delete_shop_item(caller_id, item_id) do
-    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+    if not Anticeil.Core.Users.is_official_platform_admin?(caller_id) do
       {:error, 403, %{success: false, message: "Khusus administrator resmi Anticeil."}}
     else
       stored_items = get_or_seed_shop_items()

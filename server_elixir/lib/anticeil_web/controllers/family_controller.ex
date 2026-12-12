@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.FamilyController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.FamilyController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Features.Family.{
+  alias Anticeil.Features.Family.{
     Connections,
     Digest,
     Profile,

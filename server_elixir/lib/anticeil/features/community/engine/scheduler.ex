@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Scheduler do
+defmodule Anticeil.Features.Community.Engine.Scheduler do
   use GenServer
 
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Realtime
 
   @interval 15_000
 
@@ -99,7 +99,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Scheduler do
             "pinnedBy" => nil
           }
 
-          AnticeilChatApi.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+          Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
             Map.update(existing, channel_id, [sched_msg], &(&1 ++ [sched_msg]))
           end)

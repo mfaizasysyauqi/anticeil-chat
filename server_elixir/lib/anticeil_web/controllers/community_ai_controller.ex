@@ -1,12 +1,12 @@
-defmodule AnticeilChatApiWeb.CommunityAiController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityAiController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans}
-  alias AnticeilChatApi.Features.Community.AiCredits
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.{Dew, Plans}
+  alias Anticeil.Features.Community.AiCredits
 
   def ai_credits(conn, _params) do
     with_user(conn, fn user_id, conn ->
@@ -192,7 +192,7 @@ defmodule AnticeilChatApiWeb.CommunityAiController do
             do: body["sessionProjects"],
             else: current["sessionProjects"] || %{}
           ),
-        "updatedAt" => AnticeilChatApi.Core.Time.now_iso()
+        "updatedAt" => Anticeil.Core.Time.now_iso()
       }
 
       Kv.set("atlas_workspace_#{user_id}", next)

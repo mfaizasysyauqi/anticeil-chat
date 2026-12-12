@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Realtime do
-  alias AnticeilChatApi.Realtime.Sessions
+defmodule Anticeil.Realtime do
+  alias Anticeil.Realtime.Sessions
 
   def broadcast(room, event, payload) do
     Phoenix.PubSub.broadcast(
-      AnticeilChatApi.PubSub,
+      Anticeil.PubSub,
       "realtime:room:#{room}",
       {:realtime_event, event, payload}
     )
@@ -11,7 +11,7 @@ defmodule AnticeilChatApi.Realtime do
 
   def broadcast_from(sender_sid, room, event, payload) do
     Phoenix.PubSub.broadcast(
-      AnticeilChatApi.PubSub,
+      Anticeil.PubSub,
       "realtime:room:#{room}",
       {:realtime_event_from, sender_sid, event, payload}
     )
@@ -23,7 +23,7 @@ defmodule AnticeilChatApi.Realtime do
         :ok
 
       pid ->
-        AnticeilChatApi.Realtime.Session.send_packet(pid, "42" <> Jason.encode!([event, payload]))
+        Anticeil.Realtime.Session.send_packet(pid, "42" <> Jason.encode!([event, payload]))
     end
   end
 
@@ -37,14 +37,14 @@ defmodule AnticeilChatApi.Realtime do
 
   def emit_global(event, payload) do
     Phoenix.PubSub.broadcast(
-      AnticeilChatApi.PubSub,
+      Anticeil.PubSub,
       "realtime:global",
       {:realtime_event, event, payload}
     )
   end
 
   def session_count do
-    Registry.count(AnticeilChatApi.Realtime.Registry)
+    Registry.count(Anticeil.Realtime.Registry)
   end
 
   def lookup_session(sid), do: Sessions.lookup(sid)

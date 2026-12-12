@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.Net do
+defmodule Anticeil.Core.Net do
   @restricted_hosts ["localhost", "metadata.google.internal"]
   @restricted_suffixes [".local", ".internal", ".localhost"]
 
@@ -81,7 +81,7 @@ defmodule AnticeilChatApi.Core.Net do
   def resolve_allowed_redirect_url(raw_url, fallback_path \\ "/") do
     candidate = String.trim(to_string(raw_url || ""))
     base = redirect_base()
-    env = AnticeilChatApi.Config.Env
+    env = Anticeil.Config.Env
 
     cond do
       String.starts_with?(candidate, "/") and not String.starts_with?(candidate, "//") ->
@@ -125,7 +125,7 @@ defmodule AnticeilChatApi.Core.Net do
   end
 
   defp redirect_base do
-    env = AnticeilChatApi.Config.Env
+    env = Anticeil.Config.Env
 
     if env.oauth_redirect_base_url() != "",
       do: env.oauth_redirect_base_url(),

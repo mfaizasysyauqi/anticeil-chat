@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.SocketIOTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.SocketIOTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -39,7 +39,7 @@ defmodule AnticeilChatApiWeb.SocketIOTest do
     echo_reply = request(:get, "/api/socket.io/?EIO=4&transport=polling&sid=#{sid}")
     assert echo_reply.resp_body == ~s(42["echo:reply",{"hello":"world"}])
 
-    AnticeilChatApi.Realtime.emit_to_user(session["id"], "TEST_EVENT", %{"x" => 1})
+    Anticeil.Realtime.emit_to_user(session["id"], "TEST_EVENT", %{"x" => 1})
 
     broadcast = request(:get, "/api/socket.io/?EIO=4&transport=polling&sid=#{sid}")
     assert broadcast.resp_body == ~s(42["TEST_EVENT",{"x":1}])
@@ -62,7 +62,7 @@ defmodule AnticeilChatApiWeb.SocketIOTest do
     polled = request(:get, "/api/socket.io/?EIO=4&transport=polling&sid=#{sid}")
     assert String.starts_with?(polled.resp_body, "40")
 
-    AnticeilChatApi.Realtime.emit_to_user("someone", "TEST_EVENT", %{"x" => 1})
+    Anticeil.Realtime.emit_to_user("someone", "TEST_EVENT", %{"x" => 1})
     empty = request(:get, "/api/socket.io/?EIO=4&transport=polling&sid=#{sid}")
     assert empty.resp_body == ""
   end
@@ -70,6 +70,6 @@ defmodule AnticeilChatApiWeb.SocketIOTest do
   defp raw_request(method, path, body) do
     conn(method, path, body)
     |> put_req_header("content-type", "text/plain;charset=UTF-8")
-    |> AnticeilChatApiWeb.Endpoint.call([])
+    |> AnticeilWeb.Endpoint.call([])
   end
 end

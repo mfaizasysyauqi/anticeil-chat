@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.CommunityChannelsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityChannelsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -114,7 +114,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
 
     assert json_body(topic)["topic"] == "Topik Baru"
 
-    AnticeilChatApi.Core.Kv.set("colony_stage_ch_stage", %{
+    Anticeil.Core.Kv.set("colony_stage_ch_stage", %{
       "channelId" => "ch_stage",
       "status" => "live",
       "topic" => "Topik Baru",
@@ -145,7 +145,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
     setup_colony("hub_thread", owner, author, "ch_thread")
     add_member("hub_thread", other, "member")
 
-    AnticeilChatApi.Core.Kv.set("colony_threads_ch_thread", [
+    Anticeil.Core.Kv.set("colony_threads_ch_thread", [
       %{"id" => "th_1", "authorId" => author["id"], "title" => "Lama", "content" => "Isi lama"}
     ])
 
@@ -175,7 +175,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
 
     assert deleted.status == 200
     assert json_body(deleted)["success"] == true
-    assert AnticeilChatApi.Core.Kv.get("colony_threads_ch_thread", []) == []
+    assert Anticeil.Core.Kv.get("colony_threads_ch_thread", []) == []
   end
 
   test "kanban board persists per channel" do
@@ -316,7 +316,7 @@ defmodule AnticeilChatApiWeb.CommunityChannelsTest do
     setup_colony("hub_wh", owner, owner, "ch_wh")
 
     webhook =
-      AnticeilChatApi.Features.Community.Webhooks.create_colony_webhook(%{
+      Anticeil.Features.Community.Webhooks.create_colony_webhook(%{
         colonyId: "hub_wh",
         channelId: "ch_wh",
         name: "Hook Awal",

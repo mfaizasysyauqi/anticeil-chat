@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.YouTubeSearch do
-  alias AnticeilChatApi.Features.Community.Engine.State
+defmodule Anticeil.Features.Community.YouTubeSearch do
+  alias Anticeil.Features.Community.Engine.State
 
   @discovery_queries [
     "trending music videos",

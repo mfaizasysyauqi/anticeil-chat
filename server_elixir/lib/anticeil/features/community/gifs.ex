@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Gifs do
+defmodule Anticeil.Features.Community.Gifs do
   @catalog [
     %{
       "id" => "g1",

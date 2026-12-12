@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.SystemMessages do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Hubs, KvParity, State}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.SystemMessages do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Hubs, KvParity, State}
+  alias Anticeil.Realtime
 
   def dispatch_colony_system_message(params) do
     hub =

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineSocialTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineSocialTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{Social, Users}
+  alias Anticeil.Features.Community.Engine.{Social, Users}
 
   setup do
     for table <- ["anticeil_friends", "anticeil_friend_requests", "anticeil_user_profiles"] do
@@ -89,7 +89,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialTest do
       ["fr_db_1", user_a["id"], user_b["id"], "DB Friend", "dbfriend"]
     )
 
-    AnticeilChatApi.Core.Kv.set("community_friends_#{user_a["id"]}", [
+    Anticeil.Core.Kv.set("community_friends_#{user_a["id"]}", [
       %{"id" => "kv_friend_1", "name" => "KV Friend", "username" => "kvfriend"}
     ])
 
@@ -119,7 +119,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineSocialTest do
     assert incoming["note"] == "Hai, kenalan yuk"
     assert incoming["personalizedNoteHidden"] == false
 
-    AnticeilChatApi.Core.Kv.set("user_settings_kv_#{receiver["id"]}", %{
+    Anticeil.Core.Kv.set("user_settings_kv_#{receiver["id"]}", %{
       "privacy" => %{"useDataForPersonalization" => false}
     })
 

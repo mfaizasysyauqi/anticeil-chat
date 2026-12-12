@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ColonyJoin do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Community.Engine.ColonyJoin do
+  alias Anticeil.Core.{Db, Kv, Time}
 
-  alias AnticeilChatApi.Features.Community.Engine.{
+  alias Anticeil.Features.Community.Engine.{
     Bootstrap,
     Hubs,
     Invites,
@@ -10,9 +10,9 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyJoin do
     Users
   }
 
-  alias AnticeilChatApi.Features.Community.Moderation.Captcha
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Features.Community.Moderation.Captcha
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Realtime
 
   def join_colony(caller_id, body) do
     Bootstrap.ensure_tables()

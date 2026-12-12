@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Billing.Dew do
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Billing.Plans
+defmodule Anticeil.Features.Billing.Dew do
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Billing.Plans
 
   def get_current_dew_season(now_ms \\ System.system_time(:millisecond)) do
     wib = DateTime.from_unix!(now_ms + 7 * 3_600_000, :millisecond)
@@ -245,7 +245,7 @@ defmodule AnticeilChatApi.Features.Billing.Dew do
   defp sync_paid_dew_to_copilot_wallet(user_id, paid_dew) do
     next_seconds = max(0, round(paid_dew * 60))
 
-    AnticeilChatApi.Core.Db.query(
+    Anticeil.Core.Db.query(
       "UPDATE user_copilot_wallets SET dew_balance_seconds = $2, updated_at = NOW() WHERE user_id = $1",
       [user_id, next_seconds]
     )

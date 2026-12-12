@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Settings do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Family.Safeguards
-  alias AnticeilChatApi.Features.Users.Permissions.{Normalize, Types}
+defmodule Anticeil.Features.Users.Permissions.Settings do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Family.Safeguards
+  alias Anticeil.Features.Users.Permissions.{Normalize, Types}
 
   def sync_privacy_and_permissions(settings, incoming_patch \\ nil) do
     out = if is_map(settings), do: settings, else: Map.new()

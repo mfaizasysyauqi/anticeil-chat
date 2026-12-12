@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Billing.Tables do
-  alias AnticeilChatApi.Core.Db
+defmodule Anticeil.Features.Billing.Tables do
+  alias Anticeil.Core.Db
 
   @ready_key {__MODULE__, :ready}
   @retry_key {__MODULE__, :retry_after}
@@ -103,7 +103,7 @@ defmodule AnticeilChatApi.Features.Billing.Tables do
   end
 
   defp table_exists?(table_name) do
-    case AnticeilChatApi.Core.Db.query("SELECT to_regclass($1) AS oid", [table_name]) do
+    case Anticeil.Core.Db.query("SELECT to_regclass($1) AS oid", [table_name]) do
       {:ok, [row | _]} -> row["oid"] != nil
       _ -> false
     end

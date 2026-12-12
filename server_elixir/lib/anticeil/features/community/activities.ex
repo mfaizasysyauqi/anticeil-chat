@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Activities do
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Community.Engine.Users
+defmodule Anticeil.Features.Community.Activities do
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Community.Engine.Users
 
   @builtin_activity_meta %{
     "anticeil-flow" => %{
@@ -145,7 +145,7 @@ defmodule AnticeilChatApi.Features.Community.Activities do
 
   def get_catalog_by_id(id) do
     item = Enum.find(get_catalog(), &(is_map(&1) and &1["id"] == id))
-    count = AnticeilChatApi.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(id)
+    count = Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(id)
 
     if item do
       normalize_activity_catalog_item(item, count)
@@ -184,9 +184,7 @@ defmodule AnticeilChatApi.Features.Community.Activities do
       Kv.set("community_activities_catalog", updated)
 
       count =
-        AnticeilChatApi.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(
-          new_app["id"]
-        )
+        Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(new_app["id"])
 
       {:ok, new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
     end
@@ -201,7 +199,7 @@ defmodule AnticeilChatApi.Features.Community.Activities do
       index = Enum.find_index(list, &(is_map(&1) and &1["id"] == id))
       existing = if index, do: Enum.at(list, index), else: nil
 
-      is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+      is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
 
       is_creator =
         existing != nil and existing["creatorId"] not in [nil, ""] and
@@ -224,7 +222,7 @@ defmodule AnticeilChatApi.Features.Community.Activities do
             "colonyCount"
           ])
 
-        count = AnticeilChatApi.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(id)
+        count = Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(id)
 
         if index == nil do
           new_app =
@@ -255,7 +253,7 @@ defmodule AnticeilChatApi.Features.Community.Activities do
       list = Kv.get("community_activities_catalog", [])
       list = if is_list(list), do: list, else: []
       existing = Enum.find(list, &(is_map(&1) and &1["id"] == id))
-      is_admin = AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id)
+      is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
 
       is_creator =
         existing != nil and existing["creatorId"] not in [nil, ""] and

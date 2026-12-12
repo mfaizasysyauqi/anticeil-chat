@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Billing.{Dew, Shop}
-  alias AnticeilChatApi.Features.Community.Shop.{Catalog, Fields}
+defmodule Anticeil.Features.Community.Shop.Purchase do
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Billing.{Dew, Shop}
+  alias Anticeil.Features.Community.Shop.{Catalog, Fields}
 
   def purchase_shop_item(caller_id, body) do
     if caller_id in [nil, "", "default-user", "anonymous"] do
@@ -68,7 +68,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
     case has_settled_shop_order(caller_id, item_id, order_id) do
       nil ->
         cap =
-          AnticeilChatApi.Features.Family.Safeguards.check_family_spending_cap(
+          Anticeil.Features.Family.Safeguards.check_family_spending_cap(
             caller_id,
             price_idr,
             is_subscription: false
@@ -91,7 +91,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
         purchased =
           target_item
           |> stringify_item()
-          |> Map.put("purchasedAt", AnticeilChatApi.Core.Time.now_iso())
+          |> Map.put("purchasedAt", Anticeil.Core.Time.now_iso())
           |> Map.put(
             "transactionId",
             settled_tx["id"] || "tx_#{System.system_time(:millisecond)}"
@@ -100,10 +100,10 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
 
         Kv.set(inventory_key, inventory ++ [purchased])
 
-        AnticeilChatApi.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
+        Anticeil.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
           caller_id,
           Fields.get_item(target_item, :name),
-          "Rp #{AnticeilChatApi.Features.Family.Utils.format_number_id(price_idr)}"
+          "Rp #{Anticeil.Features.Family.Utils.format_number_id(price_idr)}"
         )
 
         {:ok,
@@ -170,7 +170,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
               purchased =
                 target_item
                 |> stringify_item()
-                |> Map.put("purchasedAt", AnticeilChatApi.Core.Time.now_iso())
+                |> Map.put("purchasedAt", Anticeil.Core.Time.now_iso())
                 |> Map.put(
                   "transactionId",
                   "dew_#{System.system_time(:millisecond)}_#{Fields.random_suffix()}"
@@ -178,7 +178,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
 
               Kv.set(inventory_key, fresh_inventory ++ [purchased])
 
-              AnticeilChatApi.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
+              Anticeil.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
                 caller_id,
                 Fields.get_item(target_item, :name),
                 "#{cost} Dew"
@@ -214,7 +214,7 @@ defmodule AnticeilChatApi.Features.Community.Shop.Purchase do
     expected_plan_id = "shop_#{item_id}"
 
     from_db =
-      case AnticeilChatApi.Core.Db.query(
+      case Anticeil.Core.Db.query(
              """
              SELECT id, gateway, payment_type FROM anticeil_billing_transactions
              WHERE user_id = $1 AND status = 'settlement' AND (plan_id = $2 OR ($3 <> '' AND id = $3))

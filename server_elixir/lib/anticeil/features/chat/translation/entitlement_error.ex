@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.EntitlementError do
+defmodule Anticeil.Features.Chat.Translation.EntitlementError do
   defexception [:message, :status_code, :code, :details]
 
   @impl true

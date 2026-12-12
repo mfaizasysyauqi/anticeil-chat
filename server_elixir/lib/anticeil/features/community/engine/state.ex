@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.State do
+defmodule Anticeil.Features.Community.Engine.State do
   use GenServer
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.Boost.Schedule
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.Boost.Schedule
+  alias Anticeil.Realtime
 
   @invite_alphabet "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
   @reserved_invite_codes MapSet.new(["anticeil", "knnnljffm"])

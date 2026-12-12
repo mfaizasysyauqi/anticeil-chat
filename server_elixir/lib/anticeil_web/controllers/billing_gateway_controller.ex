@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.BillingGatewayController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.BillingGatewayController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Net}
+  alias Anticeil.Core.{Db, Kv, Net}
 
-  alias AnticeilChatApi.Features.Billing.{
+  alias Anticeil.Features.Billing.{
     Checkout,
     Dew,
     Fulfillment,

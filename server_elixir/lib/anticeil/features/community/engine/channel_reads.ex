@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ChannelReads do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.ChannelReads do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Realtime
 
   def mark_channel_read(caller_id, channel_id) do
     Bootstrap.ensure_tables()
@@ -29,7 +29,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ChannelReads do
       Realtime.emit_global("COMMUNITY_CHANNEL_READ", %{
         "userId" => caller_id,
         "channelId" => channel_id,
-        "readAt" => AnticeilChatApi.Core.Time.now_iso()
+        "readAt" => Anticeil.Core.Time.now_iso()
       })
 
       {:ok, %{success: true, channelId: channel_id, userId: caller_id}}

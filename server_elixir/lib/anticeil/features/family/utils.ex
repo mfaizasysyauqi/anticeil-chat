@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Utils do
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Family.Types
+defmodule Anticeil.Features.Family.Utils do
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Family.Types
 
   @timezone_offsets %{
     "Asia/Jakarta" => 7,

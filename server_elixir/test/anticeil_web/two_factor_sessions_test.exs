@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.TwoFactorSessionsTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.TwoFactorSessionsTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.Sessions
-  alias AnticeilChatApi.Features.Users.TwoFactor
+  alias Anticeil.Features.Community.Engine.Sessions
+  alias Anticeil.Features.Users.TwoFactor
 
   test "totp codes are generated and verified" do
     secret = TwoFactor.generate_base32_secret()
@@ -63,7 +63,7 @@ defmodule AnticeilChatApiWeb.TwoFactorSessionsTest do
     assert updated_current["deviceType"] == "mobile"
     assert updated_current["isCurrent"] == true
 
-    AnticeilChatApi.Core.Kv.set("user_sessions_#{user["id"]}", [
+    Anticeil.Core.Kv.set("user_sessions_#{user["id"]}", [
       updated_current,
       %{"id" => "sess_old", "isCurrent" => false, "deviceName" => "Lama"}
     ])
@@ -130,20 +130,20 @@ defmodule AnticeilChatApiWeb.TwoFactorSessionsTest do
     user = sign_up("sessions-revoke@example.com")
     key = "user_sessions_#{user["id"]}"
 
-    AnticeilChatApi.Core.Kv.set(key, [
+    Anticeil.Core.Kv.set(key, [
       %{"id" => "sess_current", "isCurrent" => true},
       %{"id" => "sess_other", "isCurrent" => false}
     ])
 
     assert {:ok, %{success: true}} = Sessions.delete_session(user["id"], "sess_other")
-    assert Enum.map(AnticeilChatApi.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
+    assert Enum.map(Anticeil.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
 
-    AnticeilChatApi.Core.Kv.set(key, [
+    Anticeil.Core.Kv.set(key, [
       %{"id" => "sess_current", "isCurrent" => true},
       %{"id" => "sess_other2", "isCurrent" => false}
     ])
 
     assert {:ok, %{success: true}} = Sessions.revoke_other_sessions(user["id"])
-    assert Enum.map(AnticeilChatApi.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
+    assert Enum.map(Anticeil.Core.Kv.get(key), & &1["id"]) == ["sess_current"]
   end
 end

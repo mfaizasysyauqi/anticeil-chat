@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Chat.Translation.Colony do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Boost.{Ledger, Schedule}
-  alias AnticeilChatApi.Features.Chat.Translation.Constants
+defmodule Anticeil.Features.Chat.Translation.Colony do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Boost.{Ledger, Schedule}
+  alias Anticeil.Features.Chat.Translation.Constants
 
   def get_colony_boost_tier_safe(colony_id) do
     clean_id = colony_id |> to_string() |> String.trim()

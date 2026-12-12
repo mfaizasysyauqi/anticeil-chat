@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Config.Env do
+defmodule Anticeil.Config.Env do
   @default_allowed_origins [
     "https://app.anticeil.com",
     "https://dev-app.anticeil.com",

@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Types do
+defmodule Anticeil.Features.Users.Permissions.Types do
   @default_privacy_settings %{
     safeDirectMessaging: "safe",
     allowDmsFromServerMembers: true,

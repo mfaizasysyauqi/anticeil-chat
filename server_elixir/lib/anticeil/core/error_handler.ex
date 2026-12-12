@@ -1,4 +1,4 @@
-defmodule AnticeilChatApiWeb.ErrorJSON do
+defmodule Anticeil.Core.ErrorHandler do
   def render(template, _assigns) do
     status = template |> to_string() |> String.replace_suffix(".json", "")
 

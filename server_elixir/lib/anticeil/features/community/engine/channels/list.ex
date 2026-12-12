@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.List do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Engine.Channels.{Format, Ids}
+defmodule Anticeil.Features.Community.Engine.Channels.List do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.Channels.{Format, Ids}
 
   def get_channels(hub_id \\ nil) do
     Bootstrap.ensure_tables()

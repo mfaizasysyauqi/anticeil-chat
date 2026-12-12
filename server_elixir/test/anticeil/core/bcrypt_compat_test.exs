@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.BcryptCompatTest do
+defmodule Anticeil.Core.BcryptCompatTest do
   use ExUnit.Case, async: true
 
   test "verifies hashes produced by bcryptjs (Node backend)" do

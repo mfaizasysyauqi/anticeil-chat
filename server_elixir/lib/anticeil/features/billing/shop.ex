@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Billing.Shop do
-  alias AnticeilChatApi.Core.Kv
+defmodule Anticeil.Features.Billing.Shop do
+  alias Anticeil.Core.Kv
 
   @cosmetic_asset_version "20261207_r2"
 
@@ -108,7 +108,7 @@ defmodule AnticeilChatApi.Features.Billing.Shop do
             purchased_record =
               target_item
               |> stringify_keys()
-              |> Map.put("purchasedAt", AnticeilChatApi.Core.Time.now_iso())
+              |> Map.put("purchasedAt", Anticeil.Core.Time.now_iso())
               |> Map.put("transactionId", order_id)
               |> Map.put("paymentGateway", gateway || "midtrans")
 

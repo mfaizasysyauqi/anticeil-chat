@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.ScreenTime do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Family.{Links, Shared, Types, Utils}
+defmodule Anticeil.Features.Family.ScreenTime do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Family.{Links, Shared, Types, Utils}
 
   def get_teen_monthly_spend_idr(teen_id) do
     db_sum =

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb do
+defmodule AnticeilWeb do
   def controller do
     quote do
       use Phoenix.Controller, formats: [json: Jason]
       import Plug.Conn
-      alias AnticeilChatApiWeb.Router.Helpers, as: Routes
+      alias AnticeilWeb.Router.Helpers, as: Routes
     end
   end
 

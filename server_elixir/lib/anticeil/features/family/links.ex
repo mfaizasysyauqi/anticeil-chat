@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Links do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Family.{Profile, Types}
+defmodule Anticeil.Features.Family.Links do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Family.{Profile, Types}
 
   def map_db_link_row(row) do
     parse_json = fn value ->

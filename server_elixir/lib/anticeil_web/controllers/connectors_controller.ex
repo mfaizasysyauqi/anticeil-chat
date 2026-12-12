@@ -1,11 +1,11 @@
-defmodule AnticeilChatApiWeb.ConnectorsController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.ConnectorsController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Connectors.{Github, GithubError}
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Connectors.{Github, GithubError}
 
   def status(conn, _params) do
     case require_auth_user_id(conn) do

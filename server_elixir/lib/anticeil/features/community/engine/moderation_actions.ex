@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ModerationActions do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State, Users}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.ModerationActions do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State, Users}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   def get_bans(caller_id, hub_id) do
     Bootstrap.ensure_tables()
@@ -532,7 +532,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ModerationActions do
   end
 
   defp persist_store(name, data) do
-    AnticeilChatApi.Features.Community.Engine.KvParity.persist_core_store_kv(name, data)
+    Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(name, data)
   end
 
   defp parse_json(value, fallback) when is_binary(value) do

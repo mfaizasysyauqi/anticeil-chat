@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Media.Storage do
-  alias AnticeilChatApi.Config.Env
+defmodule Anticeil.Features.Media.Storage do
+  alias Anticeil.Config.Env
 
   def is_s3_configured? do
     Env.s3_endpoint() != "" and Env.s3_bucket() != "" and Env.s3_access_key_id() != "" and

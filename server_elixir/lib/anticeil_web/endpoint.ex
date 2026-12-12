@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.Endpoint do
+defmodule AnticeilWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :anticeil_chat_api
 
   plug(Plug.RequestId)
   plug(Plug.Telemetry, event_prefix: [:phoenix, :endpoint])
 
-  plug(AnticeilChatApiWeb.Plugs.Cors)
+  plug(Anticeil.Core.Plugs.Cors)
 
   plug(Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
@@ -13,7 +13,7 @@ defmodule AnticeilChatApiWeb.Endpoint do
     length: 150_000_000
   )
 
-  plug(AnticeilChatApiWeb.Plugs.Auth)
+  plug(Anticeil.Core.Plugs.Auth)
 
-  plug(AnticeilChatApiWeb.Router)
+  plug(AnticeilWeb.Router)
 end

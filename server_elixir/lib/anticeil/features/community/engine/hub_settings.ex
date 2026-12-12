@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
-  alias AnticeilChatApi.Core.{Db, Time}
+defmodule Anticeil.Features.Community.Engine.HubSettings do
+  alias Anticeil.Core.{Db, Time}
 
-  alias AnticeilChatApi.Features.Community.Engine.{
+  alias Anticeil.Features.Community.Engine.{
     Bootstrap,
     Hubs,
     KvParity,
@@ -9,9 +9,9 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
     SystemMessages
   }
 
-  alias AnticeilChatApi.Features.Community.Automod
-  alias AnticeilChatApi.Features.Community.Moderation.{Permissions, Safety}
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Features.Community.Automod
+  alias Anticeil.Features.Community.Moderation.{Permissions, Safety}
+  alias Anticeil.Realtime
 
   @safety_actions [
     "AUTOMOD_BLOCK",
@@ -36,7 +36,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
     if is_nil(hub) do
       {:error, 404, %{message: "Colony tidak ditemukan"}}
     else
-      profile = AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id)
+      profile = Anticeil.Features.Community.Engine.Users.get_profile(caller_id)
       actor_name = profile["name"] || "Admin Colony"
 
       message =
@@ -72,7 +72,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
           nil
       end
 
-    from_db || AnticeilChatApi.Core.Kv.get("colony_onboarding_#{hub_id}", nil) ||
+    from_db || Anticeil.Core.Kv.get("colony_onboarding_#{hub_id}", nil) ||
       case Enum.find(State.get(:memory_hubs) || [], &(is_map(&1) and &1["id"] == hub_id)) do
         nil -> %{"enabled" => false}
         hub -> hub["onboarding"] || %{"enabled" => false}
@@ -99,17 +99,17 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
       end)
     end)
 
-    AnticeilChatApi.Core.Kv.set("colony_onboarding_#{hub_id}", onboarding)
+    Anticeil.Core.Kv.set("colony_onboarding_#{hub_id}", onboarding)
     KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
 
     questions_count =
       if is_list(onboarding["questions"]), do: length(onboarding["questions"]), else: 0
 
-    AnticeilChatApi.Features.Community.Audit.action(
+    Anticeil.Features.Community.Audit.action(
       caller_id,
       hub_id,
       "ONBOARDING_UPDATED",
-      AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name,
+      Anticeil.Features.Community.Runtime.get_colony_meta(hub_id).name,
       %{
         "_targetId" => hub_id,
         "questionsCount" => questions_count,
@@ -138,7 +138,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
     answers = body["answers"]
     agreed_rules = body["agreedRules"]
 
-    AnticeilChatApi.Core.Kv.set("colony_onboarded_#{hub_id}_#{user_id}", %{
+    Anticeil.Core.Kv.set("colony_onboarded_#{hub_id}_#{user_id}", %{
       "userId" => user_id,
       "userName" => user_name,
       "answers" => answers,
@@ -146,7 +146,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
       "completedAt" => Time.now_iso()
     })
 
-    AnticeilChatApi.Features.Community.Audit.action(
+    Anticeil.Features.Community.Audit.action(
       caller_id,
       hub_id,
       "MEMBER_ONBOARDED",
@@ -202,17 +202,17 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
           end)
         end)
 
-        AnticeilChatApi.Core.Kv.set("colony_safety_#{hub_id}", safety_payload)
+        Anticeil.Core.Kv.set("colony_safety_#{hub_id}", safety_payload)
         KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
 
         %{changes: changes, summaryFields: summary_fields} =
           Safety.build_safety_update_changes(previous.safety, safety_payload)
 
-        AnticeilChatApi.Features.Community.Audit.action(
+        Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
           "SAFETY_SETTINGS_UPDATED",
-          AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name,
+          Anticeil.Features.Community.Runtime.get_colony_meta(hub_id).name,
           %{
             "_targetId" => hub_id,
             "changes" => changes,
@@ -288,7 +288,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
 
     case from_db do
       nil ->
-        AnticeilChatApi.Core.Kv.get("colony_audit_log_#{hub_id}", [])
+        Anticeil.Core.Kv.get("colony_audit_log_#{hub_id}", [])
         |> List.wrap()
         |> Enum.filter(&(is_map(&1) and &1["action"] in @safety_actions))
         |> Enum.take(100)
@@ -316,7 +316,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
       end
 
     from_db ||
-      case AnticeilChatApi.Core.Kv.get("colony_tag_#{hub_id}", nil) do
+      case Anticeil.Core.Kv.get("colony_tag_#{hub_id}", nil) do
         %{"name" => _} = kv_tag -> kv_tag
         _ -> nil
       end ||
@@ -347,15 +347,15 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubSettings do
       end)
     end)
 
-    AnticeilChatApi.Core.Kv.set("colony_tag_#{hub_id}", tag_payload)
+    Anticeil.Core.Kv.set("colony_tag_#{hub_id}", tag_payload)
     KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
 
-    AnticeilChatApi.Features.Community.Audit.action(
+    Anticeil.Features.Community.Audit.action(
       caller_id,
       hub_id,
       "SERVER_TAG_UPDATED",
       tag_payload["name"] ||
-        AnticeilChatApi.Features.Community.Runtime.get_colony_meta(hub_id).name,
+        Anticeil.Features.Community.Runtime.get_colony_meta(hub_id).name,
       %{"_targetId" => hub_id, "tag" => tag_payload["name"], "badge" => tag_payload["badge"]}
     )
 

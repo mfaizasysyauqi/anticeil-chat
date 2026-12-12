@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.ColonyApps do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   def get_apps(hub_id) do
     Bootstrap.ensure_tables()
@@ -52,7 +52,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
       end
 
     from_db ||
-      case AnticeilChatApi.Core.Kv.get("colony_apps_#{hub_id}", nil) do
+      case Anticeil.Core.Kv.get("colony_apps_#{hub_id}", nil) do
         list when is_list(list) -> list
         _ -> nil
       end ||
@@ -144,7 +144,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
         sync_bot_member(hub_id, app_id, :install)
         sync_kv_apps(hub_id, app_id, app_data, :install)
 
-        AnticeilChatApi.Features.Community.Audit.action(
+        Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
           "APP_INSTALLED",
@@ -192,7 +192,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
         sync_bot_member(hub_id, app_id, :uninstall)
         sync_kv_apps(hub_id, app_id, nil, :uninstall)
 
-        AnticeilChatApi.Features.Community.Audit.action(
+        Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
           "APP_UNINSTALLED",
@@ -291,7 +291,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
 
   defp sync_kv_apps(hub_id, app_id, app_data, mode) do
     key = "colony_apps_#{hub_id}"
-    existing = AnticeilChatApi.Core.Kv.get(key, [])
+    existing = Anticeil.Core.Kv.get(key, [])
     existing = if is_list(existing), do: existing, else: []
 
     next =
@@ -300,7 +300,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
         :uninstall -> Enum.reject(existing, &(is_map(&1) and &1["id"] == app_id))
       end
 
-    AnticeilChatApi.Core.Kv.set(key, next)
+    Anticeil.Core.Kv.set(key, next)
   end
 
   def update_app_permissions(caller_id, hub_id, app_id, body) do
@@ -339,7 +339,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
         sync_installed_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings)
         sync_kv(hub_id, app_id, permissions, allowed_channels, enabled, settings)
 
-        AnticeilChatApi.Features.Community.Audit.action(
+        Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
           "APP_PERMISSIONS_UPDATED",
@@ -427,10 +427,10 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
 
   defp sync_kv(hub_id, app_id, permissions, allowed_channels, enabled, settings) do
     key = "colony_apps_#{hub_id}"
-    existing = AnticeilChatApi.Core.Kv.get(key, [])
+    existing = Anticeil.Core.Kv.get(key, [])
 
     if is_list(existing) do
-      AnticeilChatApi.Core.Kv.set(
+      Anticeil.Core.Kv.set(
         key,
         Enum.map(existing, fn app ->
           if is_map(app) and app["id"] == app_id do
@@ -455,7 +455,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.ColonyApps do
   end
 
   defp caller_name(caller_id) do
-    case AnticeilChatApi.Features.Community.Engine.Users.get_profile(caller_id) do
+    case Anticeil.Features.Community.Engine.Users.get_profile(caller_id) do
       %{"name" => name} when name not in [nil, ""] -> name
       _ -> "Admin"
     end

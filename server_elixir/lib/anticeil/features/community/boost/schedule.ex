@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Boost.Schedule do
-  alias AnticeilChatApi.Core.Time
+defmodule Anticeil.Features.Community.Boost.Schedule do
+  alias Anticeil.Core.Time
 
   @max_safe_integer 9_007_199_254_740_991
 

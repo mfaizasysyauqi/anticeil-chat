@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.SettingsPayloadTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.SettingsPayloadTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
-  alias AnticeilChatApi.Features.Users.SettingsPayload
+  alias Anticeil.Core.Kv
+  alias Anticeil.Features.Users.SettingsPayload
 
   test "user settings default and merge deeply" do
     user = sign_up("settings-user@example.com")

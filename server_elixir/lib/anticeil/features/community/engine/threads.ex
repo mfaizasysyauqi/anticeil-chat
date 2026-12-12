@@ -1,10 +1,10 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Threads do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity}
-  alias AnticeilChatApi.Features.Community.Automod
-  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Safety}
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.Threads do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Automod
+  alias Anticeil.Features.Community.Moderation.{Messages, Safety}
+  alias Anticeil.Features.Media.Retention.Attachments
+  alias Anticeil.Realtime
 
   def get_threads(caller_id, channel_id, search \\ nil) do
     Bootstrap.ensure_tables()

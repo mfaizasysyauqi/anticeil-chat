@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CommunityEngineHubLifecycleTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineHubLifecycleTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Boost.Ledger
-  alias AnticeilChatApi.Features.Community.Engine.HubLifecycle
+  alias Anticeil.Features.Community.Boost.Ledger
+  alias Anticeil.Features.Community.Engine.HubLifecycle
 
   setup do
     for table <- [
@@ -111,7 +111,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineHubLifecycleTest do
       "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_user_subscriptions, anticeil_community_channels, anticeil_community_messages, anticeil_community_roles, anticeil_community_invites, anticeil_community_bans, anticeil_colony_apps, anticeil_assignments, anticeil_calendar_events, anticeil_community_audit_log CASCADE"
     )
 
-    AnticeilChatApi.Features.Billing.Tables.ensure_billing_tables()
+    Anticeil.Features.Billing.Tables.ensure_billing_tables()
     Ledger.ensure_schema()
     Repo.query!("TRUNCATE anticeil_user_subscriptions, anticeil_community_boosters CASCADE")
     :ok

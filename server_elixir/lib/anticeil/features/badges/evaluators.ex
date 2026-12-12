@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Badges.Evaluators do
-  alias AnticeilChatApi.Core.Time
-  alias AnticeilChatApi.Features.Badges.Utils
+defmodule Anticeil.Features.Badges.Evaluators do
+  alias Anticeil.Core.Time
+  alias Anticeil.Features.Badges.Utils
 
   def new(hidden_badges, seen_badges, unlocked_at_map) do
     %{

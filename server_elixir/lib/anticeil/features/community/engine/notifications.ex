@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, Friends, Users}
-  alias AnticeilChatApi.Features.Community.Notifications.Dispatch
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+defmodule Anticeil.Features.Community.Engine.Notifications do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Friends, Users}
+  alias Anticeil.Features.Community.Notifications.Dispatch
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def list_user_notifications(caller_id) do
     Bootstrap.ensure_tables()
@@ -34,10 +34,10 @@ defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
 
     Enum.each(equivalent_ids, fn uid ->
       key = "community_notifications_#{uid}"
-      list = AnticeilChatApi.Core.Kv.get(key, [])
+      list = Anticeil.Core.Kv.get(key, [])
       list = if is_list(list), do: list, else: []
 
-      AnticeilChatApi.Core.Kv.set(
+      Anticeil.Core.Kv.set(
         key,
         Enum.map(list, fn item ->
           if is_map(item) and item["id"] == notification_id,
@@ -60,10 +60,10 @@ defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
 
     Enum.each(equivalent_ids, fn uid ->
       key = "community_notifications_#{uid}"
-      list = AnticeilChatApi.Core.Kv.get(key, [])
+      list = Anticeil.Core.Kv.get(key, [])
       list = if is_list(list), do: list, else: []
 
-      AnticeilChatApi.Core.Kv.set(
+      Anticeil.Core.Kv.set(
         key,
         Enum.map(list, fn item ->
           if is_map(item), do: Map.put(item, "isRead", true), else: item
@@ -206,7 +206,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
 
       true ->
         hub_name =
-          hub_name || AnticeilChatApi.Features.Community.Runtime.get_colony_meta(colony_id).name
+          hub_name || Anticeil.Features.Community.Runtime.get_colony_meta(colony_id).name
 
         recipient_ids =
           if recipient_ids == [] do
@@ -326,7 +326,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Notifications do
   defp kv_notifications(equivalent_ids) do
     equivalent_ids
     |> Enum.flat_map(fn uid ->
-      case AnticeilChatApi.Core.Kv.get("community_notifications_#{uid}", []) do
+      case Anticeil.Core.Kv.get("community_notifications_#{uid}", []) do
         list when is_list(list) -> list
         _ -> []
       end

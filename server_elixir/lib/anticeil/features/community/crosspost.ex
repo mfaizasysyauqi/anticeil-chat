@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Crosspost do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Community.{Follows, Runtime}
+defmodule Anticeil.Features.Community.Crosspost do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Community.{Follows, Runtime}
 
   def deliver_followed_channel_crossposts(params) do
     source_channel_id = params.sourceChannelId

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.OverlayController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.OverlayController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Features.Overlay.Repository
+  alias Anticeil.Features.Overlay.Repository
 
   def index(conn, _params) do
     case require_auth_user_id(conn) do

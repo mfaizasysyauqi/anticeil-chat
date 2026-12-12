@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.HubAccess do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   @default_access %{
     "joinMethod" => "invite_only",
@@ -51,7 +51,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
     if from_db do
       from_db
     else
-      kv_access = AnticeilChatApi.Core.Kv.get("colony_access_#{hub_id}", nil)
+      kv_access = Anticeil.Core.Kv.get("colony_access_#{hub_id}", nil)
 
       memory_access =
         Enum.find(State.get(:memory_hubs) || [], &(is_map(&1) and &1["id"] == hub_id))
@@ -134,7 +134,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
       end
     end)
 
-    AnticeilChatApi.Core.Kv.set("colony_access_#{hub_id}", access_payload)
+    Anticeil.Core.Kv.set("colony_access_#{hub_id}", access_payload)
     KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
 
     {:ok,
@@ -257,7 +257,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
             ]
           )
 
-          AnticeilChatApi.Features.Community.Audit.action(
+          Anticeil.Features.Community.Audit.action(
             caller_id,
             hub_id,
             "APPLICATION_APPROVED",
@@ -297,7 +297,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
 
             KvParity.persist_core_store_kv("members", State.get(:memory_hub_members))
 
-            AnticeilChatApi.Features.Community.Audit.action(
+            Anticeil.Features.Community.Audit.action(
               caller_id,
               hub_id,
               "APPLICATION_APPROVED",
@@ -341,7 +341,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.HubAccess do
           )
         end
 
-        AnticeilChatApi.Features.Community.Audit.action(
+        Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
           "APPLICATION_REJECTED",

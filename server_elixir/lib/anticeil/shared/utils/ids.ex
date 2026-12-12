@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Core.Ids do
+defmodule Anticeil.Core.Ids do
   @alphabet ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
   def generate_ap_id(length \\ 21) do

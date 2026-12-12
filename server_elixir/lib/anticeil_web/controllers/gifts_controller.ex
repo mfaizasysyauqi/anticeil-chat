@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.GiftsController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.GiftsController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans, State, Tables}
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Billing.{Dew, Plans, State, Tables}
 
   def index(conn, _params) do
     case require_auth_user_id(conn) do

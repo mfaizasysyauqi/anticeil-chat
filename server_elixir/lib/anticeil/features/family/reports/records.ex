@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Family.Reports.Records do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Family.Shared
+defmodule Anticeil.Features.Family.Reports.Records do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Family.Shared
 
   def load_purchases(target_member_id, since_iso) do
     from_tx =
@@ -17,7 +17,7 @@ defmodule AnticeilChatApi.Features.Family.Reports.Records do
              [
                target_member_id,
                Shared.settled_statuses(),
-               AnticeilChatApi.Features.Family.Utils.to_db_time(since_iso)
+               Anticeil.Features.Family.Utils.to_db_time(since_iso)
              ]
            ) do
         {:ok, rows} ->
@@ -129,7 +129,7 @@ defmodule AnticeilChatApi.Features.Family.Reports.Records do
            ORDER BY COALESCE(g.redeemed_at, g.created_at) DESC
            LIMIT 30
            """,
-           [target_member_id, AnticeilChatApi.Features.Family.Utils.to_db_time(since_iso)]
+           [target_member_id, Anticeil.Features.Family.Utils.to_db_time(since_iso)]
          ) do
       {:ok, rows} ->
         Enum.map(rows, fn g ->
@@ -182,7 +182,7 @@ defmodule AnticeilChatApi.Features.Family.Reports.Records do
            WHERE reporter_teen_id = $1 AND share_with_guardian = TRUE AND created_at >= $2::timestamptz
            ORDER BY created_at DESC LIMIT 30
            """,
-           [target_member_id, AnticeilChatApi.Features.Family.Utils.to_db_time(since_iso)]
+           [target_member_id, Anticeil.Features.Family.Utils.to_db_time(since_iso)]
          ) do
       {:ok, rows} ->
         Enum.map(rows, fn r ->

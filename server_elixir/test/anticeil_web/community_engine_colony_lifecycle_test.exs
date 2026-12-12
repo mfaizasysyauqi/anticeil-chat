@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityEngineColonyLifecycleTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Community.Engine.{ColonyApps, ColonyMembers, HubDelete}
+  alias Anticeil.Features.Community.Engine.{ColonyApps, ColonyMembers, HubDelete}
 
   setup do
     for table <- [
@@ -165,7 +165,7 @@ defmodule AnticeilChatApiWeb.CommunityEngineColonyLifecycleTest do
     assert Jason.decode!(permissions) == ["X"]
     assert enabled == false
 
-    kv_apps = AnticeilChatApi.Core.Kv.get("colony_apps_#{hub_id}", [])
+    kv_apps = Anticeil.Core.Kv.get("colony_apps_#{hub_id}", [])
     assert Enum.find(kv_apps, &(&1["id"] == "weather"))["enabled"] == false
   end
 

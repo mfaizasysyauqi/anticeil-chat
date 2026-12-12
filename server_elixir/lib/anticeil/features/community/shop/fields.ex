@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Shop.Fields do
+defmodule Anticeil.Features.Community.Shop.Fields do
   def get_item(item, key) when is_map(item) do
     cond do
       Map.has_key?(item, key) -> item[key]

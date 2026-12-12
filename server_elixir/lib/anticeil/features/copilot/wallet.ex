@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Copilot.Wallet do
-  alias AnticeilChatApi.Core.Time
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans}
-  alias AnticeilChatApi.Features.Copilot.{Db, Trials, Utils}
+defmodule Anticeil.Features.Copilot.Wallet do
+  alias Anticeil.Core.Time
+  alias Anticeil.Features.Billing.{Dew, Plans}
+  alias Anticeil.Features.Copilot.{Db, Trials, Utils}
 
   def get_or_sync_user_copilot_wallet(user_id, device_hash_raw \\ nil) do
     effective_sub = Plans.get_effective_user_plan(user_id)

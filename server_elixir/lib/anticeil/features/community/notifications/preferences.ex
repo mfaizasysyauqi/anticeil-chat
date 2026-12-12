@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Community.Notifications.Preferences do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Community.Notifications.Preferences do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   @default_settings %{
     "enableDesktopNotifications" => true,

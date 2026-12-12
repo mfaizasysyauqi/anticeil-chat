@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Channels.Create do
+defmodule Anticeil.Features.Community.Engine.Channels.Create do
   @max_colony_channels 500
   @max_colony_roles 250
   @max_voice_users_mesh 25
@@ -7,12 +7,12 @@ defmodule AnticeilChatApi.Features.Community.Engine.Channels.Create do
   def max_colony_channels, do: @max_colony_channels
   def max_colony_roles, do: @max_colony_roles
 
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Engine.Channels.Ids
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
-  alias AnticeilChatApi.Realtime
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.Channels.Ids
+  alias Anticeil.Features.Community.Moderation.Permissions
+  alias Anticeil.Realtime
 
   def clamp_channel_user_limit(type, user_limit) when is_number(user_limit) do
     normalized = max(0, trunc(user_limit))

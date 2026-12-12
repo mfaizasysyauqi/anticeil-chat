@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Voice.Ai.Llm do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Features.Voice.Ai.{Endpoint, Providers}
-  alias AnticeilChatApi.Features.Voice.HttpUpstreamError
+defmodule Anticeil.Features.Voice.Ai.Llm do
+  alias Anticeil.Config.Env
+  alias Anticeil.Features.Voice.Ai.{Endpoint, Providers}
+  alias Anticeil.Features.Voice.HttpUpstreamError
 
   def call_server_llm(params) do
     provider =

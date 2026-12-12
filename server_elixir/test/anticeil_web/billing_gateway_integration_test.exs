@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.BillingGatewayIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Billing.Tables
+  alias Anticeil.Features.Billing.Tables
 
   setup do
     Tables.ensure_billing_tables()
@@ -191,9 +191,9 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
       [order_id, session["id"]]
     )
 
-    AnticeilChatApi.Core.Kv.set("mayar_payment_#{payment_id}", %{"orderId" => order_id})
+    Anticeil.Core.Kv.set("mayar_payment_#{payment_id}", %{"orderId" => order_id})
 
-    AnticeilChatApi.Core.Kv.set("mayar_order_#{order_id}", %{
+    Anticeil.Core.Kv.set("mayar_order_#{order_id}", %{
       "currentUserId" => session["id"],
       "planId" => "nectar_boost",
       "grossAmount" => 85000
@@ -211,7 +211,7 @@ defmodule AnticeilChatApiWeb.BillingGatewayIntegrationTest do
       conn(:post, "/v1/billing/mayar-webhook", Jason.encode!(payload))
       |> put_req_header("content-type", "application/json")
       |> put_req_header("x-callback-token", token)
-      |> AnticeilChatApiWeb.Endpoint.call([])
+      |> AnticeilWeb.Endpoint.call([])
 
     assert authorized.status == 200
     assert json_body(authorized)["matched"] == true

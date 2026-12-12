@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Community.Automod.State do
+defmodule Anticeil.Features.Community.Automod.State do
   use GenServer
 
   def start_link(opts \\ []) do

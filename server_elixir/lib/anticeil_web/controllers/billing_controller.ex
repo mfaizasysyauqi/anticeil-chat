@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.BillingController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.BillingController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans, State}
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Billing.{Dew, Plans, State}
 
   def get_subscription(conn, _params) do
     with_authed(conn, fn user_id, conn ->
@@ -415,7 +415,7 @@ defmodule AnticeilChatApiWeb.BillingController do
 
         true ->
           %{details: details, last4: last4} =
-            AnticeilChatApi.Features.Billing.Gateway.mask_account_details(
+            Anticeil.Features.Billing.Gateway.mask_account_details(
               type,
               provider,
               raw_account

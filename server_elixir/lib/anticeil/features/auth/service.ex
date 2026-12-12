@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Auth.Service do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.{Db, Ids, Jwt}
-  alias AnticeilChatApi.Features.Users.Identity.{Holds, Tables}
+defmodule Anticeil.Features.Auth.Service do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.{Db, Ids, Jwt}
+  alias Anticeil.Features.Users.Identity.{Holds, Tables}
 
   @core_tables_key {__MODULE__, :core_tables_checked}
 
@@ -589,7 +589,7 @@ defmodule AnticeilChatApi.Features.Auth.Service do
   end
 
   defp capture_from_kv(domain) do
-    colonies = AnticeilChatApi.Core.Kv.get("community_colonies", [])
+    colonies = Anticeil.Core.Kv.get("community_colonies", [])
 
     colonies
     |> List.wrap()

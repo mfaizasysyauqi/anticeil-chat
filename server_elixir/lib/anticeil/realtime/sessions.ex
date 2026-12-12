@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Realtime.Sessions do
-  alias AnticeilChatApi.Realtime.Session
+defmodule Anticeil.Realtime.Sessions do
+  alias Anticeil.Realtime.Session
 
-  @registry AnticeilChatApi.Realtime.Registry
-  @supervisor AnticeilChatApi.Realtime.SessionSupervisor
+  @registry Anticeil.Realtime.Registry
+  @supervisor Anticeil.Realtime.SessionSupervisor
 
   def lookup(sid) do
     case Registry.lookup(@registry, sid) do

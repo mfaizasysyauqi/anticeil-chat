@@ -1,8 +1,8 @@
-defmodule AnticeilChatApi.Features.Community.Automod do
-  alias AnticeilChatApi.Core.{Kv, Time}
-  alias AnticeilChatApi.Features.Community.{Audit, Automod.State}
-  alias AnticeilChatApi.Features.Community.Moderation.{Members, Safety}
-  alias AnticeilChatApi.Features.Users.Permissions.Policy.Content
+defmodule Anticeil.Features.Community.Automod do
+  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.Community.{Audit, Automod.State}
+  alias Anticeil.Features.Community.Moderation.{Members, Safety}
+  alias Anticeil.Features.Users.Permissions.Policy.Content
 
   @flagged_abuse_words [
     "scam",
@@ -360,7 +360,7 @@ defmodule AnticeilChatApi.Features.Community.Automod do
         if e.senderId not in ["", "default-user"] and
              not String.starts_with?(e.senderId, "guest_") do
           db_verified =
-            case AnticeilChatApi.Core.Db.query(
+            case Anticeil.Core.Db.query(
                    "SELECT email_verified, created_at FROM anticeil_users WHERE id = $1 LIMIT 1",
                    [e.senderId]
                  ) do
@@ -405,7 +405,7 @@ defmodule AnticeilChatApi.Features.Community.Automod do
          not e.isModeratorOrHigher and
          e.senderId not in ["", "default-user"] do
       joined_at_iso =
-        case AnticeilChatApi.Core.Db.query(
+        case Anticeil.Core.Db.query(
                "SELECT created_at FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1",
                [e.hubId, e.senderId]
              ) do

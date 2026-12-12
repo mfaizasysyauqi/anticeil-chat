@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Core.JwtTest do
+defmodule Anticeil.Core.JwtTest do
   use ExUnit.Case, async: true
 
-  alias AnticeilChatApi.Core.Jwt
+  alias Anticeil.Core.Jwt
 
   test "signs and verifies a principal token" do
     token = Jwt.sign(%{"id" => "user_123", "type" => "USER", "projectId" => "proj_1"})

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Billing.Fulfillment do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Billing.{Dew, Plans, Shop, Tables, Transactions}
-  alias AnticeilChatApi.Features.Community.Boost.Schedule
-  alias AnticeilChatApi.Features.Family.Safeguards
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
+defmodule Anticeil.Features.Billing.Fulfillment do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Billing.{Dew, Plans, Shop, Tables, Transactions}
+  alias Anticeil.Features.Community.Boost.Schedule
+  alias Anticeil.Features.Family.Safeguards
+  alias Anticeil.Features.Media.Retention.Attachments
 
   def fulfill_billing_order(opts) do
     Tables.ensure_billing_tables()
@@ -143,7 +143,7 @@ defmodule AnticeilChatApi.Features.Billing.Fulfillment do
 
     price_label =
       if is_map(item) and item["priceIdr"] do
-        "Rp #{AnticeilChatApi.Features.Family.Utils.format_number_id(item["priceIdr"])}"
+        "Rp #{Anticeil.Features.Family.Utils.format_number_id(item["priceIdr"])}"
       else
         "Toko Anticeil"
       end

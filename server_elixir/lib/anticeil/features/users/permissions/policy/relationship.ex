@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Policy.Relationship do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Users.Permissions.FriendsKv
+defmodule Anticeil.Features.Users.Permissions.Policy.Relationship do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Users.Permissions.FriendsKv
 
   def evaluate_relationship(user_a, user_b, dm_channel_id \\ nil) do
     ids_a = [user_a]

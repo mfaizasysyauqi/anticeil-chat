@@ -1,9 +1,9 @@
-defmodule AnticeilChatApiWeb.CommunityAiTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CommunityAiTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Core.Kv
+  alias Anticeil.Core.Kv
 
   test "ai credits report and consume" do
     session = sign_up("ai-credits@example.com")

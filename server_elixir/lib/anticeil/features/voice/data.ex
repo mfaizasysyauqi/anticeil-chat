@@ -1,5 +1,5 @@
-defmodule AnticeilChatApi.Features.Voice.Data do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
+defmodule Anticeil.Features.Voice.Data do
+  alias Anticeil.Core.{Db, Kv, Time}
 
   @tables_key {__MODULE__, :tables_ready}
 

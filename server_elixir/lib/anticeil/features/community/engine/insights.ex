@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Insights do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.Bootstrap
-  alias AnticeilChatApi.Features.Community.Moderation.Permissions
+defmodule Anticeil.Features.Community.Engine.Insights do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.Bootstrap
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def get_insights(caller_id, hub_id, raw_days \\ nil) do
     Bootstrap.ensure_tables()

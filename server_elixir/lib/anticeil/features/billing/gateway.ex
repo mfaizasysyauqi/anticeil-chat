@@ -1,4 +1,4 @@
-defmodule AnticeilChatApi.Features.Billing.Gateway do
+defmodule Anticeil.Features.Billing.Gateway do
   def get_midtrans_config do
     server_key =
       (System.get_env("AP_MIDTRANS_SERVER_KEY") || System.get_env("MIDTRANS_SERVER_KEY") || "")

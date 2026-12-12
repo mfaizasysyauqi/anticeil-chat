@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Users.Identity.Holds do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Users.Identity.Tables
+defmodule Anticeil.Features.Users.Identity.Holds do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Users.Identity.Tables
 
   @holds_kv_key "anticeil_username_holds_kv"
   @owners_kv_key "anticeil_username_owners_kv"

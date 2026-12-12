@@ -1,7 +1,7 @@
-defmodule AnticeilChatApiWeb.SocketIOController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.SocketIOController do
+  use AnticeilWeb, :controller
 
-  alias AnticeilChatApi.Realtime.{Session, Sessions}
+  alias Anticeil.Realtime.{Session, Sessions}
 
   @poll_attempts 15
   @poll_sleep_ms 200
@@ -70,7 +70,7 @@ defmodule AnticeilChatApiWeb.SocketIOController do
 
         conn
         |> WebSockAdapter.upgrade(
-          AnticeilChatApi.Realtime.Websocket,
+          Anticeil.Realtime.Websocket,
           %{sid: sid},
           timeout: 60_000
         )

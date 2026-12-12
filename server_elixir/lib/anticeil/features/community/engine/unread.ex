@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Unread do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
+defmodule Anticeil.Features.Community.Engine.Unread do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
 
   def get_unread_counts(user_id) do
     Bootstrap.ensure_tables()
@@ -74,7 +74,7 @@ defmodule AnticeilChatApi.Features.Community.Engine.Unread do
                 if(is_list(messages), do: messages, else: [])
                 |> Enum.count(fn message ->
                   is_map(message) and message["senderId"] != user_id and
-                    AnticeilChatApi.Core.Time.parse_ms(message["createdAt"]) > last_read
+                    Anticeil.Core.Time.parse_ms(message["createdAt"]) > last_read
                 end)
 
               if unread > 0 do

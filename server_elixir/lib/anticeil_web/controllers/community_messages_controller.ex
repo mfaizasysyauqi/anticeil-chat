@@ -1,12 +1,12 @@
-defmodule AnticeilChatApiWeb.CommunityMessagesController do
-  use AnticeilChatApiWeb, :controller
+defmodule AnticeilWeb.CommunityMessagesController do
+  use AnticeilWeb, :controller
 
-  import AnticeilChatApiWeb.Helpers
+  import AnticeilWeb.Helpers
 
-  alias AnticeilChatApi.Core.{Db, Kv, Time, Users}
-  alias AnticeilChatApi.Features.Billing.Plans
-  alias AnticeilChatApi.Features.Community.{Audit, Automod}
-  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Permissions, Safety}
+  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Features.Billing.Plans
+  alias Anticeil.Features.Community.{Audit, Automod}
+  alias Anticeil.Features.Community.Moderation.{Messages, Permissions, Safety}
 
   def poll_vote(conn, %{"messageId" => message_id} = body) do
     case require_auth_user_id(conn) do

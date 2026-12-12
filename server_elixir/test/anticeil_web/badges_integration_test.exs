@@ -1,5 +1,5 @@
-defmodule AnticeilChatApiWeb.BadgesIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.BadgesIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
@@ -88,7 +88,7 @@ defmodule AnticeilChatApiWeb.BadgesIntegrationTest do
 
     assert json_body(clamped)["stats"]["playtimeSeconds"] == 300
 
-    AnticeilChatApi.Core.Kv.set("user_settings_kv_#{session["id"]}", %{
+    Anticeil.Core.Kv.set("user_settings_kv_#{session["id"]}", %{
       "privacy" => %{"useDataForImprovement" => false}
     })
 

@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Voice.Livekit do
-  alias AnticeilChatApi.Config.Env
-  alias AnticeilChatApi.Core.Jwt
+defmodule Anticeil.Features.Voice.Livekit do
+  alias Anticeil.Config.Env
+  alias Anticeil.Core.Jwt
 
   def is_configured? do
     Env.livekit_url() != "" and Env.livekit_api_key() != "" and Env.livekit_api_secret() != ""

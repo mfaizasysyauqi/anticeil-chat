@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.Messages do
-  alias AnticeilChatApi.Core.{Db, Time}
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, State}
-  alias AnticeilChatApi.Features.Community.Moderation.Messages, as: ModerationMessages
-  alias AnticeilChatApi.Features.Media.Retention.Attachments
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+defmodule Anticeil.Features.Community.Engine.Messages do
+  alias Anticeil.Core.{Db, Time}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
+  alias Anticeil.Features.Media.Retention.Attachments
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def get_messages(caller_id, channel_id, headers \\ %{}, query \\ %{}) do
     Bootstrap.ensure_tables()

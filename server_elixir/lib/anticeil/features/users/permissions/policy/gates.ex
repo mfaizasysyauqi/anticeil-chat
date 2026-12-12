@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Users.Permissions.Policy.Gates do
-  alias AnticeilChatApi.Features.Users.Permissions.Policy.{Content, Relationship}
-  alias AnticeilChatApi.Features.Users.Permissions.Settings
+defmodule Anticeil.Features.Users.Permissions.Policy.Gates do
+  alias Anticeil.Features.Users.Permissions.Policy.{Content, Relationship}
+  alias Anticeil.Features.Users.Permissions.Settings
 
   def evaluate_friend_request_permission(sender_id, receiver_id) do
     perms = Settings.load_user_full_settings(receiver_id).permissions
@@ -232,7 +232,7 @@ defmodule AnticeilChatApi.Features.Users.Permissions.Policy.Gates do
           }
         else
           spam_detected =
-            AnticeilChatApi.Features.Users.Permissions.Policy.Content.detect_spam_message(
+            Anticeil.Features.Users.Permissions.Policy.Content.detect_spam_message(
               initial_message,
               nil,
               explicit_spam

@@ -1,10 +1,10 @@
-defmodule AnticeilChatApiWeb.CopilotIntegrationTest do
-  use AnticeilChatApi.DbCase, async: false
+defmodule AnticeilWeb.CopilotIntegrationTest do
+  use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias AnticeilChatApi.Features.Billing.Tables
-  alias AnticeilChatApi.Features.Copilot.Db
+  alias Anticeil.Features.Billing.Tables
+  alias Anticeil.Features.Copilot.Db
 
   setup do
     Db.ensure_copilot_tables()
@@ -76,7 +76,7 @@ defmodule AnticeilChatApiWeb.CopilotIntegrationTest do
       [session["id"], future_reset]
     )
 
-    AnticeilChatApi.Core.Kv.set("copilot_wallet_#{session["id"]}", %{
+    Anticeil.Core.Kv.set("copilot_wallet_#{session["id"]}", %{
       "userId" => session["id"],
       "warmupSecondsUsedToday" => 900,
       "warmupResetAt" => DateTime.to_iso8601(future_reset),

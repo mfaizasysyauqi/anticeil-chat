@@ -1,6 +1,6 @@
-defmodule AnticeilChatApi.Features.Billing.Transactions do
-  alias AnticeilChatApi.Core.{Db, Kv, Time}
-  alias AnticeilChatApi.Features.Billing.Tables
+defmodule Anticeil.Features.Billing.Transactions do
+  alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Features.Billing.Tables
 
   def record_billing_transaction(tx) do
     Tables.ensure_billing_tables()

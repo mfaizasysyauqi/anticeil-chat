@@ -1,7 +1,7 @@
-defmodule AnticeilChatApi.Features.Users.SettingsPayload do
-  alias AnticeilChatApi.Core.{Db, Kv}
-  alias AnticeilChatApi.Features.Community.Notifications.Preferences
-  alias AnticeilChatApi.Features.Users.Permissions.{Settings, Types}
+defmodule Anticeil.Features.Users.SettingsPayload do
+  alias Anticeil.Core.{Db, Kv}
+  alias Anticeil.Features.Community.Notifications.Preferences
+  alias Anticeil.Features.Users.Permissions.{Settings, Types}
 
   def default_user_settings do
     %{
@@ -316,7 +316,7 @@ defmodule AnticeilChatApi.Features.Users.SettingsPayload do
           |> normalize_voice_video_settings()
 
         {:ok,
-         AnticeilChatApi.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
+         Anticeil.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
            caller_id,
            merged
          )}
@@ -355,7 +355,7 @@ defmodule AnticeilChatApi.Features.Users.SettingsPayload do
           |> Settings.sync_privacy_and_permissions(incoming)
           |> normalize_voice_video_settings(incoming)
           |> then(
-            &AnticeilChatApi.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
+            &Anticeil.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
               caller_id,
               &1
             )
@@ -385,7 +385,7 @@ defmodule AnticeilChatApi.Features.Users.SettingsPayload do
           |> Settings.sync_privacy_and_permissions(incoming)
           |> normalize_voice_video_settings(incoming)
           |> then(
-            &AnticeilChatApi.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
+            &Anticeil.Features.Family.Safeguards.clamp_user_settings_with_family_safeguards(
               caller_id,
               &1
             )

@@ -1,9 +1,9 @@
-defmodule AnticeilChatApi.Features.Community.Engine.MessageDelete do
-  alias AnticeilChatApi.Core.Db
-  alias AnticeilChatApi.Features.Community.Audit
-  alias AnticeilChatApi.Features.Community.Engine.{Bootstrap, KvParity, State}
-  alias AnticeilChatApi.Features.Community.Moderation.{Messages, Permissions, Safety}
-  alias AnticeilChatApi.Realtime
+defmodule Anticeil.Features.Community.Engine.MessageDelete do
+  alias Anticeil.Core.Db
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Moderation.{Messages, Permissions, Safety}
+  alias Anticeil.Realtime
 
   def delete_message(caller_id, message_id, scope \\ "everyone") do
     Bootstrap.ensure_tables()
@@ -257,8 +257,8 @@ defmodule AnticeilChatApi.Features.Community.Engine.MessageDelete do
 
             if my_cleared && peer_cleared do
               cutoff =
-                if AnticeilChatApi.Core.Time.parse_ms(my_cleared) <
-                     AnticeilChatApi.Core.Time.parse_ms(peer_cleared),
+                if Anticeil.Core.Time.parse_ms(my_cleared) <
+                     Anticeil.Core.Time.parse_ms(peer_cleared),
                    do: my_cleared,
                    else: peer_cleared
 
