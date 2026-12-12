@@ -11,7 +11,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { ProfileSectionBox } from '@/shared/ui/profile-card';
 import { useTranslation } from '@/core/i18n/index';
-import { openBadgesModal } from '@/features/badges/index';
+import { openBadgesModal } from '@/shared/api/badges/badges-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { cn } from '@/shared/utils/index';
 import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
