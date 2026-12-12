@@ -1,5 +1,5 @@
 import React from 'react';
-import { MiniRail } from '@/features/colonies/index';
+import { MiniRail } from '@/shared/ui/colonies/mini-rail';;
 import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface MiniRailWrapperProps {

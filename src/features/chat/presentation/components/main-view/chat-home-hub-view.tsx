@@ -2,7 +2,7 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/con
 import { AssignmentsView } from '@/features/assignments/index';
 import { CallsView } from '@/features/calls/index';
 import { AppsView } from '@/features/apps/index';
-import { ColoniesView } from '@/features/colonies/index';
+import { ColoniesView } from '@/shared/ui/colonies/colonies-view';;
 import { ShopView } from '@/features/shop/index';
 import { QuestsView } from '@/features/quests/index';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
