@@ -1,4 +1,4 @@
-export * from '@/features/members/presentation/components/role-badge';
+export * from '@/shared/ui/members/role-badge';
 export * from '@/features/members/presentation/components/colony-members-sidebar';
 export * from '@/shared/contracts/members/member';
 export * from '@/shared/contracts/members/members-repository';

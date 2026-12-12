@@ -5,7 +5,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { cn, formatUsername } from '@/shared/utils/index';
-import { RoleBadge } from '@/features/members/presentation/components/role-badge';
+import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import {
