@@ -16,7 +16,7 @@ import {
   type CachedMessageTranslation,
   type SupportedTranslateLang,
   type TranslationStatusResponse,
-} from '@/features/chat/services/translation-service';
+} from '@/shared/services/translation-service';
 
 export interface MessageTranslationViewState extends CachedMessageTranslation {
   visible: boolean;

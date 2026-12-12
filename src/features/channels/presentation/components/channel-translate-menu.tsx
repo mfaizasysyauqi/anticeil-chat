@@ -9,7 +9,7 @@ import {
 import {
   SUPPORTED_TRANSLATE_LANGUAGES,
   type SupportedTranslateLang,
-} from '@/features/chat/services/translation-service';
+} from '@/shared/services/translation-service';
 import { Button } from '@/shared/ui/button';
 import {
   Tooltip,

@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
-import { isTriviallyUntranslatableText } from '@/features/chat/services/translation-service';
+import { isTriviallyUntranslatableText } from '@/shared/services/translation-service';
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
 import type { ColonyMessage } from '@/core/types';
 
