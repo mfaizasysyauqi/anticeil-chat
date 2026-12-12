@@ -9,7 +9,7 @@ import {
   type LiveActivityPresence,
   type UserConnectionItem,
 } from '@/shared/api/user-settings/games-apps-api';
-import { ProfileConnectorsSection } from '@/features/profile/presentation/components/profile-connectors-section';
+import { ProfileConnectorsSection } from '@/shared/ui/profile/profile-connectors-section.tsx';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
 
 export interface ProfileActivitySubtabProps {

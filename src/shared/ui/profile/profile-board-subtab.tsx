@@ -8,9 +8,9 @@ import type {
   UserProfileWidgets,
   SocialLinkItem,
 } from '@/shared/api/profile/profile-api';
-import { ProfileBoardSuggestions } from '@/features/profile/presentation/components/profile-board-suggestions';
-import { ProfileBoardWidgetCreators } from '@/features/profile/presentation/components/profile-board-widget-creators';
-import { ProfileBoardWidgetCards } from '@/features/profile/presentation/components/profile-board-widget-cards';
+import { ProfileBoardSuggestions } from '@/shared/ui/profile/profile-board-suggestions.tsx';
+import { ProfileBoardWidgetCreators } from '@/shared/ui/profile/profile-board-widget-creators.tsx';
+import { ProfileBoardWidgetCards } from '@/shared/ui/profile/profile-board-widget-cards.tsx';
 
 export interface ProfileBoardSubtabProps {
   profileWidgets: UserProfileWidgets;

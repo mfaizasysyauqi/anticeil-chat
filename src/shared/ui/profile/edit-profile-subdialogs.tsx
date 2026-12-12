@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { ChangeDisplayNameStyleDialog } from '@/shared/ui/profile/change-display-name-style-dialog.tsx';
-import { SelectImageDialog } from '@/features/profile/presentation/components/select-image-dialog';
+import { SelectImageDialog } from '@/shared/ui/profile/select-image-dialog.tsx';
 import { PreviewNectarDialog } from '@/shared/ui/profile/preview-nectar-dialog.tsx';
-import { ProfileThemeColorPicker } from '@/features/profile/presentation/components/profile-theme-color-picker';
+import { ProfileThemeColorPicker } from '@/shared/ui/profile/profile-theme-color-picker.tsx';
 import { ChangeAvatarDecorationDialog } from '@/shared/ui/profile/change-avatar-decoration-dialog.tsx';
 import { ChangeNameplateDialog } from '@/shared/ui/profile/change-nameplate-dialog.tsx';
 import { ChangeProfileCosmeticDialog } from '@/shared/ui/profile/change-profile-cosmetic-dialog.tsx';

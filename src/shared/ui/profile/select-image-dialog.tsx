@@ -1,5 +1,5 @@
-import type { OwnedAnimatedItem } from '@/features/profile/presentation/components/select-image-types';
-export type { OwnedAnimatedItem } from '@/features/profile/presentation/components/select-image-types';
+import type { OwnedAnimatedItem } from '@/shared/ui/profile/select-image-types.ts';
+export type { OwnedAnimatedItem } from '@/shared/ui/profile/select-image-types.ts';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ArrowLeft, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -7,8 +7,8 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { profileApi } from '@/shared/api/profile/profile-api';
 import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
-import { SelectImagePickerTab } from '@/features/profile/presentation/components/select-image-picker-tab';
-import { SelectImageGifTab } from '@/features/profile/presentation/components/select-image-gif-tab';
+import { SelectImagePickerTab } from '@/shared/ui/profile/select-image-picker-tab.tsx';
+import { SelectImageGifTab } from '@/shared/ui/profile/select-image-gif-tab.tsx';
 
 export interface SelectImageDialogProps {
   open: boolean;

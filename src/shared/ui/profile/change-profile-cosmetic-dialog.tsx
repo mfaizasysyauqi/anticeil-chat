@@ -11,9 +11,9 @@ import {
   FRAME_OPTIONS,
   getBuiltinBlenderMedia,
 } from '@/shared/contracts/profile/profile-constants';
-import { ChangeProfileCosmeticTile } from '@/features/profile/presentation/components/change-profile-cosmetic-tile';
-import { ChangeProfileCosmeticPreview } from '@/features/profile/presentation/components/change-profile-cosmetic-preview';
-import type { ChangeProfileCosmeticDialogProps } from '@/features/profile/presentation/components/change-profile-cosmetic-dialog-types';
+import { ChangeProfileCosmeticTile } from '@/shared/ui/profile/change-profile-cosmetic-tile.tsx';
+import { ChangeProfileCosmeticPreview } from '@/shared/ui/profile/change-profile-cosmetic-preview.tsx';
+import type { ChangeProfileCosmeticDialogProps } from '@/shared/ui/profile/change-profile-cosmetic-dialog-types.ts';
 
 export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogProps> = ({
   mode,

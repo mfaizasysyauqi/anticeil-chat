@@ -8,8 +8,8 @@ import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
 } from '@/shared/utils/display-name-styles';
-import { PreviewNectarControls } from '@/features/profile/presentation/components/preview-nectar-controls';
-import { PreviewNectarProfileCard } from '@/features/profile/presentation/components/preview-nectar-profile-card';
+import { PreviewNectarControls } from '@/shared/ui/profile/preview-nectar-controls.tsx';
+import { PreviewNectarProfileCard } from '@/shared/ui/profile/preview-nectar-profile-card.tsx';
 
 export interface PreviewNectarDialogProps {
   open: boolean;

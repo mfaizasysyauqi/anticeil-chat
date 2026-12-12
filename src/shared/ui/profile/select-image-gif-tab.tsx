@@ -3,7 +3,7 @@ import { Search, ImagePlus, Sparkles } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { OwnedAnimatedItem } from '@/features/profile/presentation/components/select-image-types';
+import type { OwnedAnimatedItem } from '@/shared/ui/profile/select-image-types.ts';
 
 interface SelectImageGifTabProps {
   canUploadGif: boolean;

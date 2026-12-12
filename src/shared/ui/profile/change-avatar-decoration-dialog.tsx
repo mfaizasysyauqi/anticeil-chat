@@ -10,9 +10,9 @@ import {
   buildShopFallback,
   resolveNectarDecorations,
   resolveShopDecorations,
-} from '@/features/profile/presentation/components/avatar-decoration-dialog-options';
-import { ChangeAvatarDecorationPreview } from '@/features/profile/presentation/components/change-avatar-decoration-preview';
-import { ChangeAvatarDecorationSections } from '@/features/profile/presentation/components/change-avatar-decoration-sections';
+} from '@/shared/ui/profile/avatar-decoration-dialog-options.ts';
+import { ChangeAvatarDecorationPreview } from '@/shared/ui/profile/change-avatar-decoration-preview.tsx';
+import { ChangeAvatarDecorationSections } from '@/shared/ui/profile/change-avatar-decoration-sections.tsx';
 
 interface ChangeAvatarDecorationDialogProps {
   open: boolean;

@@ -1,7 +1,7 @@
 import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import type { DecorationItem } from '@/features/profile/presentation/components/avatar-decoration-dialog-options';
+import type { DecorationItem } from '@/shared/ui/profile/avatar-decoration-dialog-options.ts';
 
 interface ChangeAvatarDecorationSectionsProps {
   ownedDecorations: DecorationItem[];

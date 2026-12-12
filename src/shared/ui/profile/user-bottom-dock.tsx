@@ -5,7 +5,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { Button } from '@/shared/ui/button';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { UserProfileDialog, type UserPresenceStatus } from '@/features/profile/presentation/components/user-profile-dialog';
+import { UserProfileDialog, type UserPresenceStatus } from '@/shared/ui/profile/user-profile-dialog';
 import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 import { UserBottomDockActivity } from '@/shared/ui/profile/user-bottom-dock-activity.tsx';

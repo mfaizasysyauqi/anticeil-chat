@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { Sparkles, Check, User, ImagePlus, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { CURATED_GIFS } from '@/features/profile/presentation/components/select-image-presets';
+import { CURATED_GIFS } from '@/shared/ui/profile/select-image-presets.ts';
 
 interface SelectImagePickerTabProps {
   isAvatar: boolean;

@@ -10,12 +10,12 @@ import { useTranslation } from '@/core/i18n/index';
 import { UserBadgeStrip, openBadgesModal } from '@/features/badges/index';
 import type { Colony, ColonyMember } from '@/core/types';
 import { useUserProfileDialog } from '@/features/profile/presentation/components/use-user-profile-dialog';
-import { UserProfileTopRightActions, UserProfileDialogFooter } from '@/features/profile/presentation/components/user-profile-dialog-actions';
+import { UserProfileTopRightActions, UserProfileDialogFooter } from '@/shared/ui/profile/user-profile-dialog-actions.tsx';
 import {
   UserProfileSelfSections,
   UserProfilePeerSections,
 } from '@/features/profile/presentation/components/user-profile-dialog-sections';
-import { UserProfileDetailsSections } from '@/features/profile/presentation/components/user-profile-dialog-details';
+import { UserProfileDetailsSections } from '@/shared/ui/profile/user-profile-dialog-details.tsx';
 
 export type {
   UserPresenceStatus,
