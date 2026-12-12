@@ -11,7 +11,7 @@ import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { useCallActivity } from '@/features/voice/presentation/hooks/use-call-activity';
-import { useCallActivitySync } from '@/features/voice/presentation/hooks/use-call-activity-sync';
+import { useCallActivitySync } from '@/shared/hooks/use-call-activity-sync';
 import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/use-call-connection-lifecycle';
 import { useCallMediaActions } from '@/features/voice/presentation/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/features/voice/presentation/hooks/use-afk-voice-migration';
