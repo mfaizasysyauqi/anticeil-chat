@@ -4,7 +4,7 @@ import { api } from '@/core/network/api';
 import {
   getActiveUserId,
   getGitHubConnectorStatus,
-} from '@/features/auth/data/datasources/github-oauth';
+} from '@/shared/api/auth/github-oauth';
 import type { AtlasProject } from '@/features/atlas-agent/domain/entities/index';
 import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/features/atlas-agent/services/ai-credits-service';
 

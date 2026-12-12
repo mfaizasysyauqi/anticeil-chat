@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
-import { getActiveUserId } from '@/features/auth/data/datasources/github-oauth';
+import { getActiveUserId } from '@/shared/api/auth/github-oauth';
 import type {
   AiMessage,
   AiSession,

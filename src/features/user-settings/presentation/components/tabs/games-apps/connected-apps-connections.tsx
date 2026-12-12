@@ -8,7 +8,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { availablePlatforms } from '@/shared/contracts/user-settings/platforms';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
-import { connectGitHubWithOAuth } from '@/features/auth/data/datasources/github-oauth';
+import { connectGitHubWithOAuth } from '@/shared/api/auth/github-oauth';
 import {
   gamesAppsApi,
   type UserConnectionItem,
