@@ -1,7 +1,7 @@
 import React from 'react';
 import { ColonyEventsModal } from '@/features/events/index';
 import { AddFriendDialog } from '@/features/friends/index';
-import { ChatDialogsPortal } from '@/features/chat/index';;
+import { ChatDialogsPortal } from '@/features/chat/presentation/components/chat-dialogs-portal';;
 import { UserProfileDialog } from '@/features/profile/index';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
