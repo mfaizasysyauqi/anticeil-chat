@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import type { Colony, ColonyChannel, ColonyOnboarding, ColonyOnboardingQuestion } from '@/core/types';
-import { CommunityWelcomeDialog } from '@/features/onboarding/presentation/components/community-welcome-dialog';
+import { CommunityWelcomeDialog } from '@/shared/ui/community-welcome-dialog';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { useTranslation } from '@/core/i18n/index';
 import { OnboardingHero } from '@/features/colony-settings/presentation/components/tabs/onboarding/onboarding-hero';

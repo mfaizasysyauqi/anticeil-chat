@@ -5,7 +5,7 @@ import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-y
 import { AuthRequiredDialog, QrAuthApprovalDialog } from '@/features/auth/index';
 import { UserBadgesModalController } from '@/features/badges/index';
 import { AppOverlayController } from '@/features/overlay/index';
-import { CommunityWelcomeDialog } from '@/features/onboarding/presentation/components/community-welcome-dialog';
+import { CommunityWelcomeDialog } from '@/shared/ui/community-welcome-dialog';
 
 export function CallAndOverlaySection({
   channelModals,
