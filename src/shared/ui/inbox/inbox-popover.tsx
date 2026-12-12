@@ -25,9 +25,9 @@ import {
   InboxPopoverHeader,
   type InboxTab,
 } from '@/shared/ui/inbox/inbox-popover-header';
-import { InboxUnreadTab, InboxMentionsTab } from '@/features/inbox/presentation/components/inbox-notification-tabs';
-import { InboxCallsTab } from '@/features/inbox/presentation/components/inbox-calls-tab';
-import { InboxScheduledTab } from '@/features/inbox/presentation/components/inbox-scheduled-tab';
+import { InboxUnreadTab, InboxMentionsTab } from '@/shared/ui/inbox/inbox-notification-tabs';
+import { InboxCallsTab } from '@/shared/ui/inbox/inbox-calls-tab';
+import { InboxScheduledTab } from '@/shared/ui/inbox/inbox-scheduled-tab';
 
 export type { InboxTab } from '@/shared/ui/inbox/inbox-popover-header';
 
