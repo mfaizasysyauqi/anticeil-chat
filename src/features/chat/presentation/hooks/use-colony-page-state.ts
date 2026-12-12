@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { type MessageRequestItem } from '@/features/message-requests/index';
+import { MessageRequestItem } from '@/shared/contracts/message-requests/index';;
 import { renderFormattedMessage } from '@/shared/utils/format-message';;
 import type { ChatPageContentProps } from '@/features/chat/presentation/components/chat-page-content';
 import { buildChatPageProps } from '@/features/chat/presentation/hooks/use-colony-props-builder';

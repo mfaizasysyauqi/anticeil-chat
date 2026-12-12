@@ -161,30 +161,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.setProperty('--scrollbar-thumb-hover', 'rgba(161, 161, 170, 0.7)');
         root.style.setProperty('--scrollbar-thumb-active', 'rgba(161, 161, 170, 0.9)');
       } else {
-        // Dark / Onyx Mode: AMOLED Pure Black (#000000 / #09090b)
+        // Dark / Onyx Mode: Zinc-950 canvas with zinc-900 surfaces
         root.classList.add('dark', 'theme-dark');
         root.style.setProperty('--color-scheme', 'dark');
-        root.style.setProperty('--background', '#000000');
+        root.style.setProperty('--background', '#09090b');
         root.style.setProperty('--foreground', '#f4f4f5');
-        root.style.setProperty('--card', '#09090b');
+        root.style.setProperty('--card', '#18181b');
         root.style.setProperty('--card-foreground', '#f4f4f5');
         root.style.setProperty('--surface-elevated', '#121215');
-        root.style.setProperty('--popover', '#000000');
+        root.style.setProperty('--popover', '#18181b');
         root.style.setProperty('--popover-foreground', '#f4f4f5');
-        root.style.setProperty('--sidebar-background', '#000000');
+        root.style.setProperty('--sidebar-background', '#09090b');
         root.style.setProperty('--sidebar-foreground', '#f4f4f5');
-        root.style.setProperty('--sidebar-border', 'rgba(255, 255, 255, 0.15)');
+        root.style.setProperty('--sidebar-border', '#27272a');
         root.style.setProperty('--sidebar-accent', '#121215');
         root.style.setProperty('--sidebar-accent-foreground', '#ffffff');
         root.style.setProperty('--sidebar-ring', 'hsl(var(--primary))');
-        root.style.setProperty('--border', 'rgba(255, 255, 255, 0.18)');
-        root.style.setProperty('--muted', '#121215');
+        root.style.setProperty('--border', '#27272a');
+        root.style.setProperty('--muted', '#111214');
         root.style.setProperty('--muted-foreground', '#a1a1aa');
-        root.style.setProperty('--accent', '#18181b');
+        root.style.setProperty('--accent', '#27272a');
         root.style.setProperty('--accent-foreground', '#ffffff');
-        root.style.setProperty('--input', '#121215');
+        root.style.setProperty('--input', '#111214');
         root.style.setProperty('--input-border', '#6b7280');
-        root.style.setProperty('--secondary', '#18181b');
+        root.style.setProperty('--secondary', '#27272a');
         root.style.setProperty('--secondary-foreground', '#f4f4f5');
         root.style.setProperty('--primary', '211 98% 46.5%');
         root.style.setProperty('--primary-foreground', '0 0% 100%');

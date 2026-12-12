@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useCalendarEvents } from '@/features/calendar/index';
 import { useAssignments } from '@/features/assignments/index';
 import { useCallLogs } from '@/features/calls/index';
-import { useMessageRequests } from '@/features/message-requests/index';
+import { useMessageRequests } from '@/shared/hooks/message-requests/use-message-requests';;
 import { useNotifications } from '@/features/notifications/index';
 import { useFriendsManager } from '@/features/friends/index';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { MessageSquare } from 'lucide-react';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { MessageRequestsView } from '@/features/message-requests/index';
+import { MessageRequestsView } from '@/shared/ui/message-requests/message-requests-view';;
 import { NotificationsView } from '@/features/notifications/index';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 import { ChatHomeAiView } from '@/features/chat/presentation/components/main-view/chat-home-ai-view';
