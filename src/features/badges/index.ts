@@ -9,7 +9,7 @@ export { useUserBadges } from '@/shared/hooks/use-user-badges';
 export { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 export { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
 export { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
-export { UserBadgesModal, UserBadgesModalController } from '@/features/badges/presentation/components/user-badges-modal';
+export { UserBadgesModal, UserBadgesModalController } from '@/shared/ui/badges/user-badges-modal';
 export type {
   BadgeActionType,
   BadgeId,
@@ -20,3 +20,4 @@ export type {
   UserBadgeItem,
   UserBadgesSummary,
 } from '@/shared/contracts/badges/index';
+

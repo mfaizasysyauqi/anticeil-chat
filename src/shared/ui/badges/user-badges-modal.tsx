@@ -4,10 +4,10 @@ import { X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { OPEN_BADGES_MODAL_EVENT } from '@/shared/api/badges/badges-api';
 import type { BadgeId, OpenBadgesModalDetail } from '@/shared/contracts/badges/index';
-import { useUserBadgesModal } from '@/features/badges/presentation/components/use-user-badges-modal';
-import { BadgesDirectoryPane } from '@/features/badges/presentation/components/badges-directory-pane';
-import { BadgesCustomizePane } from '@/features/badges/presentation/components/badges-customize-pane';
-import { BadgeDetailPane } from '@/features/badges/presentation/components/badge-detail-pane';
+import { useUserBadgesModal } from '@/shared/ui/badges/use-user-badges-modal';
+import { BadgesDirectoryPane } from '@/shared/ui/badges/badges-directory-pane';
+import { BadgesCustomizePane } from '@/shared/ui/badges/badges-customize-pane';
+import { BadgeDetailPane } from '@/shared/ui/badges/badge-detail-pane';
 
 export interface UserBadgesModalProps {
   open: boolean;
