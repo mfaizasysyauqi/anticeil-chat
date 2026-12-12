@@ -15,7 +15,7 @@ import { openBadgesModal } from '@/shared/api/badges/badges-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { cn } from '@/shared/utils/index';
 import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
-import type { UserProfileDialogModel } from '@/features/profile/presentation/components/use-user-profile-dialog';
+import type { UserProfileDialogModel } from '@/shared/ui/profile/use-user-profile-dialog';
 
 const PRESENCE_OPTIONS: Array<{
   id: UserPresenceStatus;

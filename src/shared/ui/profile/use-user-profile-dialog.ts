@@ -8,9 +8,9 @@ import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-a
 import { useUserBadges } from '@/shared/hooks/use-user-badges';
 import type { Colony, ColonyMember } from '@/core/types';
 import type { UserPresenceStatus, UserProfileDialogMode } from '@/shared/contracts/profile/profile-constants';
-import { deriveUserProfileDialogView } from '@/features/profile/presentation/components/user-profile-dialog-derived';
-import { useUserProfileFriendship } from '@/features/profile/presentation/components/use-user-profile-friendship';
-import { useUserProfilePresence } from '@/features/profile/presentation/components/use-user-profile-presence';
+import { deriveUserProfileDialogView } from '@/shared/ui/profile/user-profile-dialog-derived';
+import { useUserProfileFriendship } from '@/shared/ui/profile/use-user-profile-friendship';
+import { useUserProfilePresence } from '@/shared/ui/profile/use-user-profile-presence';
 
 interface UseUserProfileDialogParams {
   mode?: UserProfileDialogMode;

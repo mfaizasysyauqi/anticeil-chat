@@ -2,7 +2,7 @@ import { Pencil, X, Settings, Check, Copy, MessageSquare } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserProfileDialogModel } from '@/features/profile/presentation/components/use-user-profile-dialog';
+import type { UserProfileDialogModel } from '@/shared/ui/profile/use-user-profile-dialog';
 
 interface UserProfileTopRightActionsProps {
   isSelfMode: boolean;

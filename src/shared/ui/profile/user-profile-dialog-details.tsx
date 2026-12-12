@@ -3,7 +3,7 @@ import { ProfileSectionBox } from '@/shared/ui/profile-card';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';
-import type { UserProfileDialogModel } from '@/features/profile/presentation/components/use-user-profile-dialog';
+import type { UserProfileDialogModel } from '@/shared/ui/profile/use-user-profile-dialog';
 
 interface UserProfileDetailsSectionsProps {
   model: UserProfileDialogModel;

@@ -9,7 +9,7 @@ import { UserProfileDialog, type UserPresenceStatus } from '@/shared/ui/profile/
 import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 import { UserBottomDockActivity } from '@/shared/ui/profile/user-bottom-dock-activity.tsx';
-import { UserBottomDockControls } from '@/features/profile/presentation/components/user-bottom-dock-controls';
+import { UserBottomDockControls } from '@/shared/ui/profile/user-bottom-dock-controls';
 
 interface UserBottomDockProps {
   currentUser: any;
