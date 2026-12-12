@@ -8,6 +8,10 @@ port = String.to_integer(System.get_env("CHAT_API_PORT") || System.get_env("PORT
 
 config :anticeil_chat_api, AnticeilChatApiWeb.Endpoint, http: [ip: {0, 0, 0, 0}, port: port]
 
+config :anticeil_chat_api, AnticeilChatApiWeb.Endpoint,
+  secret_key_base:
+    System.get_env("SECRET_KEY_BASE") || Base.encode64(:crypto.strong_rand_bytes(48))
+
 database_url = System.get_env("DATABASE_URL") || System.get_env("AP_POSTGRES_URL")
 
 if database_url do

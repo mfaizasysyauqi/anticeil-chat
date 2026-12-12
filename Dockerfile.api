@@ -1,15 +1,30 @@
-FROM node:22-alpine AS builder
-WORKDIR /app/server
-COPY server/package.json ./
-RUN npm install
-COPY server/ ./
-RUN npm run build
+FROM hexpm/elixir:1.20.5-erlang-29.1.3-alpine-3.21.3 AS builder
 
-FROM node:22-alpine
-WORKDIR /app/server
-ENV NODE_ENV=production
-COPY --from=builder /app/server/package.json ./
-COPY --from=builder /app/server/node_modules ./node_modules
-COPY --from=builder /app/server/dist ./dist
+RUN apk add --no-cache build-base git
+
+WORKDIR /app
+
+ENV MIX_ENV=prod
+
+COPY server_elixir/mix.exs server_elixir/mix.lock ./
+RUN mix local.hex --force && mix local.rebar --force && mix deps.get --only prod
+
+COPY server_elixir/config config
+COPY server_elixir/lib lib
+
+RUN mix deps.compile && mix compile && mix release
+
+FROM alpine:3.21 AS app
+
+RUN apk add --no-cache libstdc++ openssl ncurses-libs
+
+WORKDIR /app
+
+ENV PHX_SERVER=true
+ENV CHAT_API_PORT=3007
+
+COPY --from=builder /app/_build/prod/rel/anticeil_chat_api ./
+
 EXPOSE 3007
-CMD ["node", "dist/index.js"]
+
+CMD ["bin/anticeil_chat_api", "start"]
