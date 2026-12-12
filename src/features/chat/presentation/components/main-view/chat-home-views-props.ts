@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { MessageRequestItem } from '@/features/message-requests/index';
+import type { MessageRequestItem } from '@/shared/contracts/message-requests/index';
 import type { NotificationItem } from '@/shared/contracts/notifications/notification';;
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';;
 import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';;
