@@ -13,7 +13,7 @@ import {
   type PaidPlanId,
 } from '@/shared/contracts/billing/plan-entitlements';
 import { shopApi } from '@/shared/api/shop/shop-api';
-import { SendGiftDialog } from '@/features/gifts/index';
+import { SendGiftDialog } from '@/shared/ui/gifts/send-gift-dialog';
 import { NectarHeroBanner } from '@/features/user-settings/presentation/components/tabs/billing/nectar-hero-banner';
 import { NectarPlanGrid } from '@/features/user-settings/presentation/components/tabs/billing/nectar-plan-grid';
 import { NectarPerksSection } from '@/features/user-settings/presentation/components/tabs/billing/nectar-perks-section';

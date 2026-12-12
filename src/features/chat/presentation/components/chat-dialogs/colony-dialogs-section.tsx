@@ -1,5 +1,5 @@
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
-import { SendGiftDialog } from '@/features/gifts/index';
+import { SendGiftDialog } from '@/shared/ui/gifts/send-gift-dialog';
 import { useMediaModals } from '@/shared/hooks/media/use-media-modals';
 import { QuickAddEmojiDialog } from '@/shared/ui/media/quick-add-emoji-dialog';
 import { QuickAddStickerDialog } from '@/shared/ui/media/quick-add-sticker-dialog';;;
