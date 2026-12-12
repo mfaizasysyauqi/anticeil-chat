@@ -8,10 +8,8 @@ import {
   DEFAULT_USER_SETTINGS,
   type OverlaySettings,
 } from '@/shared/api/user-settings/user-settings-api';
-import {
-  dispatchOverlayCommand,
-  type OverlayReportItem,
-} from '@/features/overlay/index';
+import { dispatchOverlayCommand } from '@/shared/api/overlay/overlay-api';
+import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';;
 
 interface OverlayOverviewSectionProps {
   overlay: OverlaySettings;

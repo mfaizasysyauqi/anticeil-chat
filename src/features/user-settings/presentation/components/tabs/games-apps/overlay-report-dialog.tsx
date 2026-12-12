@@ -21,7 +21,8 @@ import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import type { OverlaySettings } from '@/shared/api/user-settings/user-settings-api';
-import { overlayApi, type OverlayReportItem } from '@/features/overlay/index';
+import { overlayApi } from '@/shared/api/overlay/overlay-api';
+import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';;
 
 const REPORT_CATEGORIES = [
   { value: 'visibility', label: 'Overlay tidak muncul atau tertutup game' },
