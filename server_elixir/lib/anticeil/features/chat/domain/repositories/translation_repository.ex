@@ -11,4 +11,15 @@ defmodule Anticeil.Features.Chat.Domain.Repositories.TranslationRepository do
               :ok
 
   @callback with_quota_lock(user_id :: String.t(), (-> result)) :: result when result: term()
+
+  @callback get_effective_plan(user_id :: String.t()) :: String.t()
+
+  @callback get_colony_boost_tier(colony_id :: String.t()) :: non_neg_integer()
+
+  @callback get_auto_translate_channels(colony_id :: String.t()) :: [String.t()]
+
+  @callback translate_batch(items :: list(), target_lang :: String.t()) ::
+              %{results: map(), provider: String.t()}
+
+  @callback read_cached_translation_value(hash :: String.t()) :: map() | nil
 end

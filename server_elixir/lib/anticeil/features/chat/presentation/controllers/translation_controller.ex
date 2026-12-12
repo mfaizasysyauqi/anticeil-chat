@@ -1,14 +1,10 @@
-defmodule AnticeilWeb.TranslationController do
+defmodule Anticeil.Features.Chat.Presentation.Controllers.TranslationController do
   use AnticeilWeb, :controller
 
   import AnticeilWeb.Helpers
 
-  alias Anticeil.Features.Chat.Translation.{
-    Colony,
-    EntitlementError,
-    Status,
-    Translate
-  }
+  alias Anticeil.Features.Chat.Domain.UseCases.{GetTranslationStatus, TranslateChatMessages}
+  alias Anticeil.Features.Chat.Translation.{Colony, EntitlementError}
 
   alias Anticeil.Features.Community.Moderation.Permissions
 
@@ -20,7 +16,7 @@ defmodule AnticeilWeb.TranslationController do
       {:ok, user_id, conn} ->
         json(
           conn,
-          Status.get_translation_status_for_user(%{
+          GetTranslationStatus.get_translation_status_for_user(%{
             userId: user_id,
             colonyId: params["colonyId"],
             channelId: params["channelId"]
@@ -65,7 +61,7 @@ defmodule AnticeilWeb.TranslationController do
         else
           try do
             result =
-              Translate.translate_chat_messages(%{
+              TranslateChatMessages.translate_chat_messages(%{
                 userId: user_id,
                 targetLang: body["targetLang"],
                 scope: scope,

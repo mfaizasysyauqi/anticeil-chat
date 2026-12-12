@@ -1,21 +1,21 @@
-defmodule Anticeil.Features.Chat.Translation.Translate do
-  alias Anticeil.Config.Env
-  alias Anticeil.Core.Kv
+defmodule Anticeil.Features.Chat.Domain.UseCases.TranslateChatMessages do
+  alias Anticeil.Features.Chat.Data.Repositories.TranslationRepository
 
-  alias Anticeil.Features.Chat.Translation.{
-    Cache,
-    Colony,
-    Constants,
-    EntitlementError,
-    Status
+  alias Anticeil.Features.Chat.Domain.UseCases.{
+    ComputeTranslationHash,
+    IsTriviallyUntranslatable,
+    NormalizeTargetLanguage,
+    NormalizeTextForHash
   }
+
+  alias Anticeil.Features.Chat.Translation.{Constants, EntitlementError}
 
   def translate_chat_messages(params) do
     user_id = params.userId
-    target_lang = Cache.normalize_target_language(params[:targetLang])
+    target_lang = NormalizeTargetLanguage.execute(params[:targetLang])
     scope = params[:scope] || "colony"
     mode = params[:mode] || "manual"
-    plan = Status.safe_plan(user_id)
+    plan = TranslationRepository.get_effective_plan(user_id)
     is_paid = plan != "free"
 
     enforce_auto_entitlements(%{params | scope: scope, mode: mode}, plan, is_paid)
@@ -31,8 +31,8 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
 
     used_after =
       if miss_count > 0 and mode == "manual" and not is_paid do
-        Cache.with_translate_quota_lock(user_id, fn ->
-          prev_used = read_used(user_id, today_key)
+        TranslationRepository.with_quota_lock(user_id, fn ->
+          prev_used = TranslationRepository.read_quota(user_id, today_key)
           limit = Constants.free_daily_manual_translate_limit()
 
           if prev_used + miss_count > limit do
@@ -50,24 +50,24 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
           end
 
           next_used = prev_used + miss_count
-          Kv.set("chat_tr_quota_#{user_id}", %{"dateKey" => today_key, "used" => next_used})
+          TranslationRepository.write_quota(user_id, today_key, next_used)
           next_used
         end)
       else
-        read_used(user_id, today_key)
+        TranslationRepository.read_quota(user_id, today_key)
       end
 
     miss_array =
       pending_unique
       |> Enum.map(fn {hash, text} -> %{key: hash, text: text} end)
 
-    batch_res = translate_batch_with_groq(miss_array, target_lang)
+    batch_res = TranslationRepository.translate_batch(miss_array, target_lang)
 
     if should_persist_server_cache and batch_res.provider == "groq" do
       Enum.each(miss_array, fn item ->
         case batch_res.results[item.key] do
           %{translatedText: text} when is_binary(text) and text != "" ->
-            Cache.write_persistent_colony_cache(item.key, %{
+            TranslationRepository.write_cached_translation(item.key, %{
               "translatedText" => text,
               "detectedLang" => batch_res.results[item.key].detectedLang || "unknown",
               "cachedAt" => System.system_time(:millisecond)
@@ -123,7 +123,7 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
             message: "colonyId dan channelId wajib dikirim untuk Auto-Translate Colony."
         end
 
-        colony_boost_tier = Colony.get_colony_boost_tier_safe(colony_id)
+        colony_boost_tier = TranslationRepository.get_colony_boost_tier(colony_id)
 
         if colony_boost_tier < 1 do
           raise EntitlementError,
@@ -139,7 +139,7 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
         end
 
         if colony_boost_tier == 1 do
-          enabled_channels = Colony.get_colony_auto_translate_channels(colony_id)
+          enabled_channels = TranslationRepository.get_auto_translate_channels(colony_id)
           lv1_limit = Constants.colony_lv1_auto_translate_channels()
 
           if channel_id not in enabled_channels do
@@ -184,7 +184,7 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
         id == "" ->
           {outputs, pending}
 
-        Cache.is_trivially_untranslatable(raw_text) ->
+        IsTriviallyUntranslatable.execute(raw_text) ->
           {Map.put(outputs, id, %{
              id: id,
              translatedText: raw_text,
@@ -196,11 +196,11 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
            }), pending}
 
         true ->
-          hash = Cache.compute_translation_hash(raw_text, target_lang)
+          hash = ComputeTranslationHash.execute(raw_text, target_lang)
 
           cached_entry =
             if should_persist do
-              Cache.read_persistent_colony_cache(hash)
+              TranslationRepository.read_cached_translation_value(hash)
             end
 
           cond do
@@ -221,7 +221,7 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
               {outputs, pending}
 
             true ->
-              {outputs, Map.put(pending, hash, Cache.normalize_text_for_hash(raw_text))}
+              {outputs, Map.put(pending, hash, NormalizeTextForHash.execute(raw_text))}
           end
       end
     end)
@@ -235,15 +235,15 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
       if id == "" or Map.has_key?(acc, id) do
         acc
       else
-        hash = Cache.compute_translation_hash(raw_text, target_lang)
+        hash = ComputeTranslationHash.execute(raw_text, target_lang)
         res_entry = batch_res.results[hash]
         detected_lang = (res_entry && res_entry.detectedLang) || "unknown"
         translated_text = ((res_entry && res_entry.translatedText) || raw_text) |> String.trim()
 
         same_language =
           detected_lang == target_lang or
-            String.downcase(Cache.normalize_text_for_hash(translated_text)) ==
-              String.downcase(Cache.normalize_text_for_hash(raw_text))
+            String.downcase(NormalizeTextForHash.execute(translated_text)) ==
+              String.downcase(NormalizeTextForHash.execute(raw_text))
 
         Map.put(acc, id, %{
           id: id,
@@ -257,127 +257,4 @@ defmodule Anticeil.Features.Chat.Translation.Translate do
       end
     end)
   end
-
-  defp translate_batch_with_groq(items, target_lang) do
-    groq_key = Env.groq_api_key()
-    target_lang_name = Constants.lang_name_map()[target_lang]
-
-    if groq_key == "" or items == [] do
-      %{
-        results:
-          Map.new(items, fn it ->
-            {it.key, %{translatedText: it.text, detectedLang: "unknown"}}
-          end),
-        provider: "fallback"
-      }
-    else
-      Enum.find_value(["llama-3.1-8b-instant", "llama-3.3-70b-versatile"], fn model_id ->
-        case call_groq_model(groq_key, model_id, items, target_lang, target_lang_name) do
-          %{} = mapped when map_size(mapped) > 0 -> %{results: mapped, provider: "groq"}
-          _ -> nil
-        end
-      end) ||
-        %{
-          results:
-            Map.new(items, fn it ->
-              {it.key, %{translatedText: it.text, detectedLang: "unknown"}}
-            end),
-          provider: "fallback"
-        }
-    end
-  end
-
-  defp call_groq_model(groq_key, model_id, items, target_lang, target_lang_name) do
-    body = %{
-      model: model_id,
-      temperature: 0.15,
-      max_tokens: min(2048, length(items) * 220),
-      response_format: %{type: "json_object"},
-      messages: [
-        %{
-          role: "system",
-          content:
-            "You are a fast, accurate chat translator. Translate each message naturally into #{target_lang_name} (code \"#{target_lang}\"). Preserve @mentions, URLs, markdown formatting, emojis, and technical terms cleanly. If a message is already in #{target_lang_name}, return its exact text untouched and set detectedLang=\"#{target_lang}\". Return strict JSON ONLY in shape: {\"items\":[{\"key\":\"...\",\"detectedLang\":\"en|id|...\",\"translatedText\":\"...\"}]}"
-        },
-        %{
-          role: "user",
-          content:
-            Jason.encode!(%{
-              targetLang: target_lang,
-              items:
-                Enum.map(items, fn it ->
-                  %{
-                    key: it.key,
-                    text: String.slice(to_string(it.text), 0, Constants.max_item_chars())
-                  }
-                end)
-            })
-        }
-      ]
-    }
-
-    case Req.post("https://api.groq.com/openai/v1/chat/completions",
-           json: body,
-           headers: [{"authorization", "Bearer #{groq_key}"}],
-           receive_timeout: 7_500,
-           retry: false
-         ) do
-      {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
-        content =
-          data["choices"]
-          |> List.wrap()
-          |> List.first()
-          |> then(fn choice -> is_map(choice) and get_in(choice, ["message", "content"]) end)
-
-        case Jason.decode(to_string(content || "{}")) do
-          {:ok, %{"items" => rows}} when is_list(rows) ->
-            rows
-            |> Enum.reduce(%{}, fn row, acc ->
-              if is_map(row) and row["key"] not in [nil, ""] do
-                Map.put(acc, to_string(row["key"]), %{
-                  translatedText: to_string(row["translatedText"] || "") |> String.trim(),
-                  detectedLang:
-                    to_string(row["detectedLang"] || "unknown")
-                    |> String.downcase()
-                    |> String.trim()
-                    |> String.slice(0, 5)
-                })
-              else
-                acc
-              end
-            end)
-
-          _ ->
-            nil
-        end
-
-      _ ->
-        nil
-    end
-  rescue
-    _ -> nil
-  end
-
-  defp read_used(user_id, today_key) do
-    saved = Kv.get("chat_tr_quota_#{user_id}", %{"dateKey" => today_key, "used" => 0})
-
-    if is_map(saved) and saved["dateKey"] == today_key do
-      to_int(saved["used"])
-    else
-      0
-    end
-  end
-
-  defp to_int(nil), do: 0
-  defp to_int(value) when is_integer(value), do: value
-  defp to_int(value) when is_float(value), do: trunc(value)
-
-  defp to_int(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, _} -> int
-      :error -> 0
-    end
-  end
-
-  defp to_int(_), do: 0
 end

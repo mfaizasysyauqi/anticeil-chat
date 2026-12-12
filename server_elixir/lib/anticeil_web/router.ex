@@ -7,6 +7,8 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
+  alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
+  require Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
 
   pipeline :api do
@@ -154,38 +156,28 @@ defmodule AnticeilWeb.Router do
     post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
   end
 
-  scope "/v1/chat", AnticeilWeb do
+  scope "/v1/chat" do
     pipe_through(:api)
 
-    get("/translate/status", TranslationController, :status)
-    post("/translate", TranslationController, :translate)
+    TranslationRoutes.chat_routes()
   end
 
-  scope "/api/v1/chat", AnticeilWeb do
+  scope "/api/v1/chat" do
     pipe_through(:api)
 
-    get("/translate/status", TranslationController, :status)
-    post("/translate", TranslationController, :translate)
+    TranslationRoutes.chat_routes()
   end
 
-  scope "/v1/colony", AnticeilWeb do
+  scope "/v1/colony" do
     pipe_through(:api)
 
-    post(
-      "/colonies/:colonyId/channels/:channelId/auto-translate",
-      TranslationController,
-      :toggle_auto_translate
-    )
+    TranslationRoutes.auto_translate_routes()
   end
 
-  scope "/api/v1/colony", AnticeilWeb do
+  scope "/api/v1/colony" do
     pipe_through(:api)
 
-    post(
-      "/colonies/:colonyId/channels/:channelId/auto-translate",
-      TranslationController,
-      :toggle_auto_translate
-    )
+    TranslationRoutes.auto_translate_routes()
   end
 
   scope "/v1/atlas-voice", AnticeilWeb do

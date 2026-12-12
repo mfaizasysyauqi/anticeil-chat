@@ -52,7 +52,14 @@ defmodule Anticeil.Features.Chat.ChatDomainTest do
     assert Translation.supported?("id")
     refute Translation.supported?("xx")
 
-    entity = Translation.new(%{"id" => "m1", "translatedText" => "Hello", "detectedLang" => "id", "provider" => "groq"})
+    entity =
+      Translation.new(%{
+        "id" => "m1",
+        "translatedText" => "Hello",
+        "detectedLang" => "id",
+        "provider" => "groq"
+      })
+
     assert entity.id == "m1"
     assert entity.provider == "groq"
 
