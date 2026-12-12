@@ -1,8 +1,11 @@
-defmodule Anticeil.Features.Badges.Sources do
+defmodule Anticeil.Features.Badges.Data.Repositories.BadgeSourcesRepository do
+  @behaviour Anticeil.Features.Badges.Domain.Repositories.BadgeRepository
+
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Badges.Utils
   alias Anticeil.Features.Billing.{Plans, Tables}
 
+  @impl true
   def fetch_user_account_meta(user_id) do
     sql_with_username = """
     SELECT u.created, u."platformRole", ui.email, ui.username, ui.verified
@@ -75,6 +78,7 @@ defmodule Anticeil.Features.Badges.Sources do
     end
   end
 
+  @impl true
   def fetch_subscription_summary(user_id) do
     Tables.ensure_billing_tables()
 
@@ -144,6 +148,7 @@ defmodule Anticeil.Features.Badges.Sources do
     }
   end
 
+  @impl true
   def fetch_boost_summary(user_id) do
     rows =
       case Db.query(
@@ -200,6 +205,7 @@ defmodule Anticeil.Features.Badges.Sources do
     %{activeCount: active_count, months: effective_months, firstBoostAt: earliest}
   end
 
+  @impl true
   def fetch_gifts_summary(user_id) do
     case Db.query(
            "SELECT created_at FROM anticeil_gifts WHERE sender_user_id = $1 ORDER BY created_at ASC",

@@ -1,17 +1,18 @@
 defmodule Anticeil.Features.Badges.Summary do
   alias Anticeil.Config.Env
   alias Anticeil.Core.Kv
-  alias Anticeil.Features.Badges.{Definitions, Evaluators, Sources, Utils}
+  alias Anticeil.Features.Badges.{Definitions, Evaluators, Utils}
+  alias Anticeil.Features.Badges.Data.Repositories.BadgeSourcesRepository
   alias Anticeil.Features.Billing.{Dew, Plans}
 
   def get_user_badges_summary(user_id) do
     clean_user_id = user_id |> to_string() |> String.trim()
 
     stored = Utils.load_stored_stats(clean_user_id)
-    account = Sources.fetch_user_account_meta(clean_user_id)
-    sub = Sources.fetch_subscription_summary(clean_user_id)
-    boost = Sources.fetch_boost_summary(clean_user_id)
-    gifts = Sources.fetch_gifts_summary(clean_user_id)
+    account = BadgeSourcesRepository.fetch_user_account_meta(clean_user_id)
+    sub = BadgeSourcesRepository.fetch_subscription_summary(clean_user_id)
+    boost = BadgeSourcesRepository.fetch_boost_summary(clean_user_id)
+    gifts = BadgeSourcesRepository.fetch_gifts_summary(clean_user_id)
 
     claimed_quests = list_or_empty(Kv.get("community_quests_claimed_#{clean_user_id}", []))
     inventory = list_or_empty(Kv.get("community_shop_inventory_#{clean_user_id}", []))
