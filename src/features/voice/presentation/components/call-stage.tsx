@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 import { ColonyChannel, Colony } from '@/core/types';
 import { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
 import { CallControlsBar } from '@/features/voice/presentation/components/call-controls-bar';
-import { YouTubeBadgeIcon } from '@/features/apps/presentation/components/activity-app-bar';
+import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
 import { useTranslation } from '@/core/i18n/i18n-context';
 import { useFloatingAiApp, isFloatingAiAppId } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
 import { createCallStageHandlers } from '@/features/voice/presentation/components/call-stage-handlers';
