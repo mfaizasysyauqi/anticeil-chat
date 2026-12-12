@@ -26,7 +26,7 @@ import { useAtlasAiCreditsEvents } from '@/features/atlas-agent/presentation/hoo
 import { useAtlasSendMessage } from '@/features/atlas-agent/presentation/hooks/use-atlas-send-message';
 import { buildAtlasSystemContext } from '@/features/atlas-agent/utils/build-atlas-system-context';
 import { AtlasAgentWorkspace } from '@/features/atlas-agent/presentation/components/atlas-agent-workspace';
-import type { AtlasAgentViewProps } from '@/features/atlas-agent/presentation/components/atlas-agent-view-types';
+import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
   const { t } = useTranslation();
