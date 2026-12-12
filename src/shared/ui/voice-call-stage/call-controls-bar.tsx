@@ -1,8 +1,8 @@
-import type { CallControlsBarProps } from '@/features/voice/presentation/components/call-controls-bar-types';
-export type { CallControlsBarProps } from '@/features/voice/presentation/components/call-controls-bar-types';
+import type { CallControlsBarProps } from '@/shared/ui/voice-call-stage/call-controls-bar-types';
+export type { CallControlsBarProps } from '@/shared/ui/voice-call-stage/call-controls-bar-types';
 import { CallControlsTextChannel } from '@/features/voice/presentation/components/call-controls-text-channel';
 import { useCallSoundboard } from '@/features/voice/presentation/components/hooks/use-call-soundboard';
-import { CallControlsBarVoice } from '@/features/voice/presentation/components/call-controls-bar-voice';
+import { CallControlsBarVoice } from '@/shared/ui/voice-call-stage/call-controls-bar-voice';
 
 export function CallControlsBar({
   isTextChannel = false,

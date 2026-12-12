@@ -12,7 +12,7 @@ import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { useCallActivity } from '@/shared/hooks/use-call-activity';
 import { useCallActivitySync } from '@/shared/hooks/use-call-activity-sync';
-import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/use-call-connection-lifecycle';
+import { useCallConnectionLifecycle } from '@/shared/hooks/use-call-connection-lifecycle';
 import { useCallMediaActions } from '@/shared/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/features/voice/presentation/hooks/use-afk-voice-migration';
 import { useVoiceVerificationCode } from '@/shared/hooks/use-voice-verification-code';

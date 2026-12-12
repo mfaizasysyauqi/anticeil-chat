@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
+import { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 import { ambientSynth } from '@/features/voice/presentation/components/stage/stage-ambient-synth';
 import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
 import { partitionStageParticipants } from '@/features/voice/presentation/components/stage/stage-participant-partition';

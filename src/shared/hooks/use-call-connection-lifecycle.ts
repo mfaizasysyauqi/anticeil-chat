@@ -5,14 +5,14 @@ import type { Room } from 'livekit-client';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { connectLivekitRoom } from '@/features/voice/services/livekit-room';
-import { useEntranceAnnounce } from '@/features/voice/presentation/hooks/use-entrance-announce';
+import { connectLivekitRoom } from '@/shared/hooks/livekit-room';
+import { useEntranceAnnounce } from '@/shared/hooks/use-entrance-announce';
 import type { ProcessedAudioHandle, VideoBackgroundHandle } from '@/shared/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/shared/utils/sound-preview';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import { createCallPeerConnection } from '@/features/voice/presentation/hooks/call-peer-connection';
-import { useCallRuntimeSync } from '@/features/voice/presentation/hooks/use-call-runtime-sync';
-import { registerMeshCallHandlers } from '@/features/voice/presentation/hooks/mesh-call-handlers';
+import { createCallPeerConnection } from '@/shared/hooks/call-peer-connection';
+import { useCallRuntimeSync } from '@/shared/hooks/use-call-runtime-sync';
+import { registerMeshCallHandlers } from '@/shared/hooks/mesh-call-handlers';
 
 export interface UseCallConnectionLifecycleOptions {
   isCallActive: boolean;

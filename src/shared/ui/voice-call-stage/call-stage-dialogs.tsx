@@ -3,10 +3,10 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import { RemoteAudioView } from '@/features/voice/presentation/components/video-views';
 import { ActivityLauncherDialog } from '@/features/voice/presentation/components/activity-launcher-dialog';
 import { VoiceInviteDialog } from '@/features/voice/presentation/components/voice-invite-dialog';
-import { CallStageFloatingCopilot } from '@/features/voice/presentation/components/call-stage-floating-copilot';
+import { CallStageFloatingCopilot } from '@/shared/ui/voice-call-stage/call-stage-floating-copilot';
 import { CameraPreviewModal } from '@/features/voice/presentation/components/camera-preview-modal';
-import type { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
-import type { useFloatingAiApp } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
+import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
+import type { useFloatingAiApp } from '@/shared/ui/voice-call-stage/use-floating-ai-app';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 export interface CallStageDialogsProps {

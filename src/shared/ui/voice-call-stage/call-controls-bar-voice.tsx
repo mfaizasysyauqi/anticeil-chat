@@ -19,9 +19,9 @@ import type { ColonySound } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CallSoundboardPopover } from '@/features/voice/presentation/components/call-soundboard-popover';
 import { CallControlsOptionsMenu } from '@/features/voice/presentation/components/call-controls-options-menu';
-import type { CallControlsBarProps } from '@/features/voice/presentation/components/call-controls-bar-types';
-import { CallControlsBarSideButtons } from '@/features/voice/presentation/components/call-controls-bar-side-buttons';
-import { CallControlsBarInvite } from '@/features/voice/presentation/components/call-controls-bar-invite';
+import type { CallControlsBarProps } from '@/shared/ui/voice-call-stage/call-controls-bar-types';
+import { CallControlsBarSideButtons } from '@/shared/ui/voice-call-stage/call-controls-bar-side-buttons';
+import { CallControlsBarInvite } from '@/shared/ui/voice-call-stage/call-controls-bar-invite';
 
 type CallControlsBarVoiceBaseProps = Pick<
   CallControlsBarProps,

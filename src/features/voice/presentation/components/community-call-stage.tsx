@@ -1,2 +1,2 @@
-export * from '@/features/voice/presentation/components/call-stage';
+export * from '@/shared/ui/voice-call-stage/call-stage';
 

@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { isFloatingAiAppId } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
+import { isFloatingAiAppId } from '@/shared/ui/voice-call-stage/use-floating-ai-app';
 
 export interface CreateCallStageHandlersParams {
   t: (text: string, params?: Record<string, any>) => string;

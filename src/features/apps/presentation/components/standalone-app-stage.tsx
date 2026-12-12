@@ -7,7 +7,7 @@ import {
   type VoiceAppDefinition,
 } from '@/shared/contracts/voice/voice-activities';
 import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
-import { CallStage } from '@/features/voice/presentation/components/call-stage';
+import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';

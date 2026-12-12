@@ -3,7 +3,7 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
 import { VoiceStageHeader } from '@/features/voice/presentation/components/voice-stage-header';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import type { useCallWebRTC } from '@/features/voice/presentation/hooks/use-call-webrtc';
+import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
 export interface CallStageHeaderProps {
   channel: ColonyChannel;
