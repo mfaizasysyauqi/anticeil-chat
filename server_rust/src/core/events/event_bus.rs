@@ -25,6 +25,7 @@ pub struct EventEnvelope {
     pub data: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    #[serde(default)]
     pub ts: String,
 }
 

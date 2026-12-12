@@ -9,3 +9,5 @@ license = "MIT"
 tokio = { version = "1", features = ["sync", "rt", "macros", "time"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+flate2 = "1"
+regex = "1"

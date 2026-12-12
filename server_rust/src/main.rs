@@ -5,39 +5,80 @@
 //! - `core/`: config, error, telemetry, event bus (+ bridge ke Elixir)
 //! - `shared/`: utilitas dan tipe bersama
 //! - `features/`: modul domain/data/presentation per fitur compute
+//!
+//! Mode headless: membaca envelope `compute.request` (JSON per baris) dari
+//! stdin dan menulis `compute.result` ke stdout, sehingga Elixir dapat
+//! memanggilnya lewat port/stdio tanpa Redis.
 
 pub mod core;
 pub mod features;
 pub mod shared;
 
-use crate::core::events::event_bus::{EventBus, EventEnvelope};
+use std::io::{BufRead, Write};
 
-#[tokio::main(flavor = "current_thread")]
-async fn main() {
-    core::telemetry::init_logging();
+use crate::core::events::event_bus::EventEnvelope;
 
-    let bus = EventBus::new(256);
-    let mut receiver = bus.subscribe();
+fn main() {
+    let stdin = std::io::stdin();
+    let mut stdout = std::io::stdout();
 
-    let worker_bus = bus.clone();
-    tokio::spawn(async move {
-        while let Ok(event) = receiver.recv().await {
-            handle_event(&worker_bus, event);
+    for line in stdin.lock().lines() {
+        let Ok(line) = line else { break };
+        if line.trim().is_empty() {
+            continue;
         }
-    });
 
-    let request = bus.request_compute("startup.ping", serde_json::json!({ "source": "main" }));
-    bus.publish(request);
+        let response = match serde_json::from_str::<EventEnvelope>(&line) {
+            Ok(request) => handle_request(request),
+            Err(error) => EventEnvelope::result(
+                "unknown",
+                false,
+                None,
+                Some(format!("invalid envelope: {error}")),
+            ),
+        };
 
-    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-}
-
-fn handle_event(bus: &EventBus, event: EventEnvelope) {
-    if event.kind == "compute.request" {
-        let id = event.id.clone();
-        let op = event.op.clone().unwrap_or_default();
-        let result = bus.result(&id, true, Some(serde_json::json!({ "handled": op })), None);
-        bus.publish(result);
+        let encoded = serde_json::to_string(&response).unwrap_or_else(|_| "{}".to_string());
+        if writeln!(stdout, "{encoded}").is_err() {
+            break;
+        }
+        let _ = stdout.flush();
     }
 }
 
+fn handle_request(request: EventEnvelope) -> EventEnvelope {
+    let id = request.id.clone();
+    let op = request.op.clone().unwrap_or_default();
+    let payload = request.payload.unwrap_or(serde_json::Value::Null);
+
+    match features::dispatch(&op, payload) {
+        Ok(data) => EventEnvelope::result(id, true, Some(data), None),
+        Err(error) => EventEnvelope::result(id, false, None, Some(error.to_string())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn handles_cv_extract_request() {
+        let request = EventEnvelope::request(
+            "req_1",
+            "cv.extract",
+            serde_json::json!({ "rawText": "Halo CV" }),
+        );
+        let response = handle_request(request);
+        assert_eq!(response.kind, "compute.result");
+        assert_eq!(response.ok, Some(true));
+        assert_eq!(response.data.expect("data")["text"], "Halo CV");
+    }
+
+    #[test]
+    fn reports_unknown_ops_as_errors() {
+        let request = EventEnvelope::request("req_2", "nope", serde_json::json!({}));
+        let response = handle_request(request);
+        assert_eq!(response.ok, Some(false));
+        assert!(response.error.expect("error").contains("unknown op"));
+    }
+}
