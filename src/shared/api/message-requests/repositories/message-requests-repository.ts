@@ -1,5 +1,5 @@
-import { messageRequestsApi as messageRequestsDatasource } from '../datasources/message-requests-api';
-import type { MessageRequestsRepository } from '../../domain/repositories/message-requests-repository';
+import { messageRequestsApi as messageRequestsDatasource } from '@/shared/api/message-requests/datasources/message-requests-api';
+import type { MessageRequestsRepository } from '@/shared/contracts/message-requests/repositories/message-requests-repository';
 
 export const messageRequestsRepository: MessageRequestsRepository = {
   getMessageRequests: () => messageRequestsDatasource.getMessageRequests(),
@@ -9,3 +9,4 @@ export const messageRequestsRepository: MessageRequestsRepository = {
   spamMessageRequest: (id) => messageRequestsDatasource.spamMessageRequest(id),
   deleteMessageRequest: (id) => messageRequestsDatasource.deleteMessageRequest(id),
 };
+

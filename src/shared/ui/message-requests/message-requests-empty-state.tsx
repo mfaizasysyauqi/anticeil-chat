@@ -2,7 +2,7 @@ import React from 'react';
 import { Inbox, UserX, ShieldAlert } from 'lucide-react';
 import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
-import type { MessageRequestsTab } from '@/features/message-requests/domain/entities/index';
+import type { MessageRequestsTab } from '@/shared/contracts/message-requests/index';
 
 export interface MessageRequestsEmptyStateProps {
   activeTab: MessageRequestsTab;

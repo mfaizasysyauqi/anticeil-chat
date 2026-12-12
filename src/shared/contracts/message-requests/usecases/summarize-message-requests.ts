@@ -1,4 +1,4 @@
-import type { MessageRequestItem } from '../entities/index';
+import type { MessageRequestItem } from '../index';
 
 export function summarizeMessageRequests(requests: MessageRequestItem[]): {
   pendingCount: number;

@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import type { MessageRequestItem, MessageRequestsTab } from '@/features/message-requests/domain/entities/index';
-import { summarizeMessageRequests } from '@/features/message-requests/domain/usecases/summarize-message-requests';
-import { messageRequestsRepository } from '@/features/message-requests/data/repositories/message-requests-repository';
+import type { MessageRequestItem, MessageRequestsTab } from '@/shared/contracts/message-requests/index';
+import { summarizeMessageRequests } from '@/shared/contracts/message-requests/usecases/summarize-message-requests.ts';
+import { messageRequestsRepository } from '@/shared/api/message-requests/repositories/message-requests-repository.ts';
 
 export function useMessageRequests(initialData: MessageRequestItem[] = []) {
   const [requests, setRequests] = useState<MessageRequestItem[]>(initialData);

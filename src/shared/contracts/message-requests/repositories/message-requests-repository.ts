@@ -1,4 +1,4 @@
-import type { MessageRequestItem } from '../entities/index';
+import type { MessageRequestItem } from '../index';
 
 export interface CreateMessageRequestInput {
   receiverId: string;

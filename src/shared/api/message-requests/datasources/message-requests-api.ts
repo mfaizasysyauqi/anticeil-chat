@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { MessageRequestItem } from '@/features/message-requests/domain/entities/index';
+import type { MessageRequestItem } from '@/shared/contracts/message-requests/index';
 
 const STORAGE_KEY = 'anticeil_message_requests';
 
