@@ -1,5 +1,5 @@
-import { mergeUserSettings } from '@/features/user-settings/data/datasources/user-settings-merge';
-import type { SettingsDraftSnapshot, UserSettings } from '@/features/user-settings/data/datasources/user-settings-types';
+import { mergeUserSettings } from '@/shared/api/user-settings/user-settings-merge';
+import type { SettingsDraftSnapshot, UserSettings } from '@/shared/api/user-settings/user-settings-types';
 
 export const SETTINGS_STORAGE_KEY = 'anticeil_user_settings';
 

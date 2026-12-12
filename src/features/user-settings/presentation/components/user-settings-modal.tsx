@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import { securityApi } from '@/features/user-settings/data/datasources/security-api';
 import { TwoPaneSettingsDialog } from '@/shared/ui/two-pane-settings-dialog';
 import { useTranslation } from '@/core/i18n/index';
-import type { SettingsSection, UserSettingsModalProps } from '@/features/user-settings/domain/entities/index';
+import type { SettingsSection, UserSettingsModalProps } from '@/shared/contracts/user-settings/index';
 import { buildUserSettingsNavGroups } from '@/features/user-settings/presentation/components/user-settings-nav-groups';
 import { UserSettingsSidebarHeader } from '@/features/user-settings/presentation/components/user-settings-sidebar-header';
 import { UserSettingsFooterAction } from '@/features/user-settings/presentation/components/user-settings-footer-action';

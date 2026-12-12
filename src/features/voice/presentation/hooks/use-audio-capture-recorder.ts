@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { acquireMicrophoneStream } from '@/shared/utils/voice-media-pipeline';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 

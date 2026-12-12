@@ -1,5 +1,5 @@
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/use-voice-settings';
+import type { VoiceSettingsState } from '@/shared/hooks/use-voice-settings';
 import { VoiceAudioDevices } from '@/features/user-settings/presentation/components/tabs/voice-video/voice-audio-devices';
 import { VoiceAudioMicTest } from '@/features/user-settings/presentation/components/tabs/voice-video/voice-audio-mic-test';
 import { VoiceAudioInputProfile } from '@/features/user-settings/presentation/components/tabs/voice-video/voice-audio-input-profile';

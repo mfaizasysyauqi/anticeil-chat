@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { userSettingsApi, SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi, SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/shared/api/user-settings/user-settings-api';
 import { loadInitialSystem } from '@/features/user-settings/presentation/components/tabs/system/load-initial-system';
 import { SystemGeneralSection } from '@/features/user-settings/presentation/components/tabs/system/system-general-section';
 import { SystemCustomKeybindsSection } from '@/features/user-settings/presentation/components/tabs/system/system-custom-keybinds-section';

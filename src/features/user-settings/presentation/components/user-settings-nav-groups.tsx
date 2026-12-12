@@ -1,6 +1,6 @@
 import { User, Mic, Palette, Shield, ShieldAlert, Bell, Zap, Gem, CreditCard, Gift, Receipt, Laptop, Users, Gamepad2, Link2, SlidersHorizontal, Languages, Layers, Code2 } from 'lucide-react';
 import type { SettingsNavGroup } from '@/shared/ui/two-pane-settings-dialog';
-import type { SettingsSection } from '@/features/user-settings/domain/entities/index';
+import type { SettingsSection } from '@/shared/contracts/user-settings/index';
 
 interface BuildUserSettingsNavGroupsParams {
   t: (text: string, params?: Record<string, any>) => string;

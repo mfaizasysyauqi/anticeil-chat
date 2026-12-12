@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { PermissionsSettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { PermissionsSettings } from '@/shared/api/user-settings/user-settings-api';
 import type { LiveCallParticipantInfo, OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
 
 type Translate = (text: string, params?: Record<string, any>) => string;

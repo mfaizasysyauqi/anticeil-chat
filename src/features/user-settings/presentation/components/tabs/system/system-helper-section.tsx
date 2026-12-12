@@ -3,7 +3,7 @@ import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import type { SystemSettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { SystemSettings } from '@/shared/api/user-settings/user-settings-api';
 
 interface SystemHelperSectionProps {
   isDesktopApp: boolean;

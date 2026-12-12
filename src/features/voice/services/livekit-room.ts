@@ -10,7 +10,7 @@ import {
 import { api } from '@/core/network/api';
 import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { resolveEffectiveStreamQuality } from '@/shared/contracts/billing/plan-entitlements';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { buildAudioCaptureConstraints } from '@/shared/utils/voice-media-pipeline';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 

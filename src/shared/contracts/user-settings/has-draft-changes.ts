@@ -1,4 +1,4 @@
-import type { SettingsDraftSnapshot } from '../entities/user-settings';
+import type { SettingsDraftSnapshot } from './user-settings';
 
 interface HasDraftChangesParams {
   current: SettingsDraftSnapshot;

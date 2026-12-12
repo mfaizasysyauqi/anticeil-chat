@@ -1,7 +1,7 @@
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import type { ActivityPrivacySettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { ActivityPrivacySettings } from '@/shared/api/user-settings/user-settings-api';
 
 interface ActivityJoiningSectionProps {
   allowFriendsJoinGame: boolean;

@@ -1,8 +1,8 @@
 import React from 'react';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
-import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { playPreviewSound } from '@/shared/utils/sound-preview';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonySound } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 

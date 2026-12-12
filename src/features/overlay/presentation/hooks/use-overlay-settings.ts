@@ -5,7 +5,7 @@ import {
   type OverlaySettings,
   type SystemSettings,
   type UserSettings,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 
 export function useOverlaySettings(enabled = true) {
   const [settings, setSettings] = useState<UserSettings>(() =>

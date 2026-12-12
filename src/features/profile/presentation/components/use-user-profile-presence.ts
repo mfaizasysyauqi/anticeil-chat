@@ -31,7 +31,7 @@ export function useUserProfilePresence({ currentUser }: { currentUser: any }) {
     api.put('/v1/users/me/presence', { status: newPresence }).catch(() => {});
 
     if (newPresence === 'online') {
-      import('@/features/user-settings/data/datasources/user-settings-api')
+      import('@/shared/api/user-settings/user-settings-api')
         .then(({ userSettingsApi }) => {
           const ap = userSettingsApi.getCachedSettings()?.activityPrivacy;
           if (ap?.shareMyActivity === false || ap?.shareWhenOnline === false) {

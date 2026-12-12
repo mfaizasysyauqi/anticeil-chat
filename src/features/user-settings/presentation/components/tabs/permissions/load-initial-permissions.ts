@@ -1,4 +1,4 @@
-import { PermissionsSettings, DEFAULT_PERMISSIONS_SETTINGS } from '@/features/user-settings/data/datasources/user-settings-api';
+import { PermissionsSettings, DEFAULT_PERMISSIONS_SETTINGS } from '@/shared/api/user-settings/user-settings-api';
 
 export function loadInitialPermissions(): PermissionsSettings {
   try {

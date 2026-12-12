@@ -5,7 +5,7 @@ import {
   type PermissionsSettings,
   type PrivacySettings,
   userSettingsApi,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 
 export type SensitiveLevel = 'mature' | 'graphic';
 export type SensitiveAction = 'show' | 'blur' | 'block';

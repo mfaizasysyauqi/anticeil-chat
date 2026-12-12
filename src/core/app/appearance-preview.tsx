@@ -16,7 +16,7 @@ import {
   revertColorTheme,
   type CustomColorThemeConfig,
 } from '@/features/user-settings/utils/color-theme-definitions';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import { toast } from 'sonner';
 
 interface AppearancePreviewState {

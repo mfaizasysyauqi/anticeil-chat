@@ -1,6 +1,6 @@
 import { AtSign, LogOut } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserSettingsModalProps } from '@/features/user-settings/domain/entities/index';
+import type { UserSettingsModalProps } from '@/shared/contracts/user-settings/index';
 
 interface UserSettingsFooterActionProps {
   currentUser: UserSettingsModalProps['currentUser'];

@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import { api } from '@/core/network/api';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
-import { playPreviewSound, playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
+import { playPreviewSound, playVoiceCue } from '@/shared/utils/sound-preview';
 
 export interface UseEntranceAnnounceOptions {
   channelId: string;

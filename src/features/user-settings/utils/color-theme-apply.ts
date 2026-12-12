@@ -1,4 +1,4 @@
-import type { CustomThemePreference } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { CustomThemePreference } from '@/shared/api/user-settings/user-settings-api';
 import { buildCustomColorThemeDefinition, sanitizeCustomThemeConfig } from './color-theme-build';
 import {
   getColorThemeConfig,

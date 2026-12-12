@@ -2,9 +2,9 @@ import React from 'react';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { buildDisplayCaptureConstraints } from '@/shared/utils/voice-media-pipeline';
-import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { playVoiceCue } from '@/shared/utils/sound-preview';
 
 export interface CreateScreenShareToggleParams {
   t: (text: string, params?: Record<string, any>) => string;

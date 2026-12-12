@@ -4,7 +4,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/shared/ui/popover';
 import { cn } from '@/shared/utils/index';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
-import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { playPreviewSound } from '@/shared/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonySound } from '@/core/types';
 

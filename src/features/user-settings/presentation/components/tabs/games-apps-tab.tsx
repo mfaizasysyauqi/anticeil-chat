@@ -1,4 +1,4 @@
-import type { SettingsSection } from '@/features/user-settings/domain/entities/index';
+import type { SettingsSection } from '@/shared/contracts/user-settings/index';
 import {
   RegisteredGamesSubtab,
   ActivityPrivacySubtab,

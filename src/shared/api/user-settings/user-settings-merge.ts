@@ -2,8 +2,8 @@ import {
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   DEFAULT_MORE_SOUNDS_STATE,
   DEFAULT_USER_SETTINGS,
-} from '@/features/user-settings/data/datasources/user-settings-defaults';
-import type { UserSettings } from '@/features/user-settings/data/datasources/user-settings-types';
+} from '@/shared/api/user-settings/user-settings-defaults';
+import type { UserSettings } from '@/shared/api/user-settings/user-settings-types';
 
 export const NESTED_SETTING_SECTIONS = [
   'privacy',

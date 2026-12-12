@@ -2,7 +2,7 @@ import { Sparkles } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n/index';
-import type { NoiseSuppressionType, VoiceSettingsState } from '@/features/voice/presentation/hooks/use-voice-settings';
+import type { NoiseSuppressionType, VoiceSettingsState } from '@/shared/hooks/use-voice-settings';
 
 export interface VoiceVideoSettingsAdvancedSectionProps {
   settings: VoiceSettingsState;

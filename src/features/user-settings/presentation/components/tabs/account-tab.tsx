@@ -9,7 +9,7 @@ import { AccountDangerZone } from '@/features/user-settings/presentation/compone
 import { AccountDisableDialog, AccountDeleteDialog } from '@/features/user-settings/presentation/components/tabs/account/account-danger-dialogs';
 import { useAccountTabState } from '@/features/user-settings/presentation/components/tabs/account/use-account-tab-state';
 import { useAccountTabIdentity } from '@/features/user-settings/presentation/components/tabs/account/use-account-tab-identity';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
 export interface AccountTabProps {
   currentUser: any;

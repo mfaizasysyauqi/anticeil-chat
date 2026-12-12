@@ -2,7 +2,7 @@ import { Play } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { AccessibilitySettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { AccessibilitySettings } from '@/shared/api/user-settings/user-settings-api';
 
 export interface AccessibilityAudioSectionProps {
   ttsRate: number;

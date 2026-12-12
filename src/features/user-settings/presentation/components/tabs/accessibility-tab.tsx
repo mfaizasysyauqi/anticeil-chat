@@ -3,14 +3,14 @@ import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { playPreviewSound } from '@/shared/utils/sound-preview';
 import { AccessibilityPreview } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-preview';
 import { AccessibilityReducedMotion } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-reduced-motion';
 import { AccessibilityTextReadabilitySection } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-text-readability-section';
 import { AccessibilityVisualDensitySection } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-visual-density-section';
 import { AccessibilityColorContrastSection } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-color-contrast-section';
 import { AccessibilityAudioSection } from '@/features/user-settings/presentation/components/tabs/accessibility/accessibility-audio-section';
-import { userSettingsApi, AccessibilitySettings, DEFAULT_ACCESSIBILITY_SETTINGS } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi, AccessibilitySettings, DEFAULT_ACCESSIBILITY_SETTINGS } from '@/shared/api/user-settings/user-settings-api';
 
 export interface AccessibilityTabProps {
   theme?: any;

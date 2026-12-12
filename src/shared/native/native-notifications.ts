@@ -1,10 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { translate as t } from '@/core/i18n';
-import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { playPreviewSound } from '@/shared/utils/sound-preview';
 import {
   DEFAULT_USER_SETTINGS,
   type NotificationSettings,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import { loadColonyNotifCache } from '@/features/notifications/api/notifications-api';
 
 const notifiedMessageIds = new Set<string>();

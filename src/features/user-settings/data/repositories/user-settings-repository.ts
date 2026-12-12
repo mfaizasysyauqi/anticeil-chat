@@ -1,5 +1,5 @@
-import { userSettingsApi } from '../datasources/user-settings-api';
-import type { UserSettingsRepository } from '../../domain/repositories/user-settings-repository';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
+import type { UserSettingsRepository } from '@/shared/contracts/user-settings/user-settings-repository';
 
 export const userSettingsRepository: UserSettingsRepository = {
   getCachedSettings: () => userSettingsApi.getCachedSettings(),

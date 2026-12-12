@@ -10,7 +10,7 @@ import {
   userSettingsApi,
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   type ActivityPrivacySettings,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import { gamesAppsApi, type RegisteredGame } from '@/shared/api/user-settings/games-apps-api';
 import { ActivityShareSection } from '@/features/user-settings/presentation/components/tabs/games-apps/activity-share-section';
 import { ActivityJoiningSection } from '@/features/user-settings/presentation/components/tabs/games-apps/activity-joining-section';

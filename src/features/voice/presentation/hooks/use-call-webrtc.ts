@@ -16,7 +16,7 @@ import { useCallConnectionLifecycle } from '@/features/voice/presentation/hooks/
 import { useCallMediaActions } from '@/features/voice/presentation/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/features/voice/presentation/hooks/use-afk-voice-migration';
 import { useVoiceVerificationCode } from '@/shared/hooks/use-voice-verification-code';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 
 export interface UseCallWebRTCOptions {
   channel: ColonyChannel;

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '@/shared/utils/index';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
-import { isGlobalDeafenedState } from '@/features/user-settings/utils/sound-preview';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
+import { isGlobalDeafenedState } from '@/shared/utils/sound-preview';
 
 function bindOutputAudioRouting(
   mediaEl: HTMLMediaElement,

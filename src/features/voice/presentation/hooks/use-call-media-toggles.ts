@@ -2,14 +2,14 @@ import React, { useRef, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import {
   acquireMicrophoneStream,
   createProcessedAudioStream,
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
 } from '@/shared/utils/voice-media-pipeline';
-import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { playVoiceCue } from '@/shared/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
 import { createVideoToggle } from '@/features/voice/presentation/hooks/call-media-video-toggle';
 import { createScreenShareToggle } from '@/features/voice/presentation/hooks/call-media-screen-share-toggle';

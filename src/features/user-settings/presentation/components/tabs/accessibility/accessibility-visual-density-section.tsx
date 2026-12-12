@@ -1,6 +1,6 @@
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { AccessibilitySettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { AccessibilitySettings } from '@/shared/api/user-settings/user-settings-api';
 
 export interface AccessibilityVisualDensitySectionProps {
   uiDensity: 'compact' | 'default' | 'spacious';

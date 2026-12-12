@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
-import { hasDraftChanges } from '@/features/user-settings/domain/usecases/has-draft-changes';
-import { mergePartialSettingsPatch, mergeUserSettings } from '@/features/user-settings/data/datasources/user-settings-merge';
+import { hasDraftChanges } from '@/shared/contracts/user-settings/has-draft-changes';
+import { mergePartialSettingsPatch, mergeUserSettings } from '@/shared/api/user-settings/user-settings-merge';
 import {
   EXTRA_DRAFT_KEYS,
   SETTINGS_STORAGE_KEY,
@@ -10,12 +10,12 @@ import {
   readCachedUserSettings,
   safeGetStorage,
   safeSetOrRemoveStorage,
-} from '@/features/user-settings/data/datasources/user-settings-storage';
+} from '@/shared/api/user-settings/user-settings-storage';
 import type {
   SettingsDraftSnapshot,
   UserSettings,
   VoiceVideoSettings,
-} from '@/features/user-settings/data/datasources/user-settings-types';
+} from '@/shared/api/user-settings/user-settings-types';
 
 let draftSessionActive = false;
 let draftUserEdited = false;
@@ -200,5 +200,5 @@ export const userSettingsApi = {
   },
 };
 
-export * from '@/features/user-settings/data/datasources/user-settings-types';
-export * from '@/features/user-settings/data/datasources/user-settings-defaults';
+export * from '@/shared/api/user-settings/user-settings-types';
+export * from '@/shared/api/user-settings/user-settings-defaults';

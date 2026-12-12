@@ -8,7 +8,7 @@ import {
 } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { useVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { useVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { VoiceVideoSettingsSidebar } from '@/features/voice/presentation/components/voice-video-settings-sidebar';
 import { VoiceVideoSettingsVoiceSection } from '@/features/voice/presentation/components/voice-video-settings-voice-section';

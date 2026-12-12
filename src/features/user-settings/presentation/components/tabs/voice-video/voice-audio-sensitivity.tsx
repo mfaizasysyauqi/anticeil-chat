@@ -1,7 +1,7 @@
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/use-voice-settings';
+import type { VoiceSettingsState } from '@/shared/hooks/use-voice-settings';
 
 interface VoiceAudioSensitivityProps {
   settings: VoiceSettingsState;

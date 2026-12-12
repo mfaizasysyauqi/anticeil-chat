@@ -4,7 +4,7 @@ import type {
   PermissionsSettings,
   SystemSettings,
   UserSettings,
-} from '@/features/user-settings/data/datasources/user-settings-types';
+} from '@/shared/api/user-settings/user-settings-types';
 
 export const DEFAULT_MORE_SOUNDS_STATE: Record<string, boolean> = {
   cameraOn: true,

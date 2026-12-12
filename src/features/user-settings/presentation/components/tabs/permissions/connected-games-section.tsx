@@ -2,7 +2,7 @@ import { ChevronRight, Gamepad2, Link2 } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { PermissionsSettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { PermissionsSettings } from '@/shared/api/user-settings/user-settings-api';
 
 interface ConnectedGamesSectionProps {
   allowGameDmsAndInvites: boolean;

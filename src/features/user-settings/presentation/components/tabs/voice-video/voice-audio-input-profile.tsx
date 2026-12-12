@@ -3,7 +3,7 @@ import { useTranslation } from '@/core/i18n/index';
 import type {
   InputProfile,
   VoiceSettingsState,
-} from '@/features/voice/presentation/hooks/use-voice-settings';
+} from '@/shared/hooks/use-voice-settings';
 
 interface VoiceAudioInputProfileProps {
   settings: VoiceSettingsState;

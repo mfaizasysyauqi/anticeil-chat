@@ -7,7 +7,7 @@ import {
 } from '@/shared/ui/popover';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { useVoiceSettings, InputProfile } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { useVoiceSettings, InputProfile } from '@/shared/hooks/use-voice-settings';
 
 interface AudioDeviceMenuProps {
   type: 'input' | 'output';

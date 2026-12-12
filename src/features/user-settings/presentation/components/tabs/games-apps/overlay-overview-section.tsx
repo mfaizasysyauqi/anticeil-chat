@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import {
   DEFAULT_USER_SETTINGS,
   type OverlaySettings,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import {
   dispatchOverlayCommand,
   type OverlayReportItem,

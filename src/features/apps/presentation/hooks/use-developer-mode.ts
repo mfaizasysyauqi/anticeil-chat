@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
 type AppsCategory = 'all' | 'entertainment' | 'game' | 'productivity' | 'my-apps';
 

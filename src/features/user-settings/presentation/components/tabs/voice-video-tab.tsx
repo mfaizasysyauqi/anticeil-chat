@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from '@/core/i18n/index';
-import { useVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { useVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { toast } from 'sonner';
-import { playPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { playPreviewSound } from '@/shared/utils/sound-preview';
 import {
   VoiceAudioSection,
   VoiceCameraSection,

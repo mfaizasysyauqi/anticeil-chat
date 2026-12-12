@@ -12,7 +12,7 @@ import {
   userSettingsApi,
   DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
   DEFAULT_PERMISSIONS_SETTINGS,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import { toast } from 'sonner';
 import type { Colony } from '@/core/types';
 

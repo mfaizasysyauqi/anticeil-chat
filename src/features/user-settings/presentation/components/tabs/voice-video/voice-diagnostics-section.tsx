@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Switch } from '@/shared/ui/switch';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { cn } from '@/shared/utils/index';
-import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/use-voice-settings';
+import type { VoiceSettingsState } from '@/shared/hooks/use-voice-settings';
 
 export interface VoiceDiagnosticsSectionProps {
   t: (key: string, params?: Record<string, any>) => string;

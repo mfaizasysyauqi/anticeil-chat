@@ -1,4 +1,4 @@
-import { DEFAULT_MORE_SOUNDS_STATE } from '@/features/user-settings/data/datasources/user-settings-api';
+import { DEFAULT_MORE_SOUNDS_STATE } from '@/shared/api/user-settings/user-settings-api';
 
 const VOICE_SETTINGS_KEY = 'anticeil_voice_settings_v1';
 const USER_SETTINGS_KEY = 'anticeil_user_settings';

@@ -3,7 +3,7 @@ import type {
   SettingsDraftSnapshot,
   UserSettings,
   UserSettingsUpdate,
-} from '../entities/user-settings';
+} from './user-settings';
 
 export interface UserSettingsRepository {
   getCachedSettings: () => UserSettings;

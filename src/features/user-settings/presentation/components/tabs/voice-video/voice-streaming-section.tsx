@@ -15,7 +15,7 @@ import type {
   StreamFpsType,
   StreamResolutionType,
   VoiceSettingsState,
-} from '@/features/voice/presentation/hooks/use-voice-settings';
+} from '@/shared/hooks/use-voice-settings';
 
 export interface VoiceStreamingSectionProps {
   settings: VoiceSettingsState;

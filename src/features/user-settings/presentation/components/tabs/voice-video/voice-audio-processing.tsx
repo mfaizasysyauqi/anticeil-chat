@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n/index';
 import type {
   NoiseSuppressionType,
   VoiceSettingsState,
-} from '@/features/voice/presentation/hooks/use-voice-settings';
+} from '@/shared/hooks/use-voice-settings';
 
 interface VoiceAudioProcessingProps {
   settings: VoiceSettingsState;

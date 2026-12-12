@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import {
   userSettingsApi,
   DEFAULT_USER_SETTINGS,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import {
   desktopOverlayBridge,
   formatKeyboardEventToKeybind,

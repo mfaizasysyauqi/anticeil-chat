@@ -1,7 +1,7 @@
 import { Button } from '@/shared/ui/button';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
-import type { NotificationSettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { NotificationSettings } from '@/shared/api/user-settings/user-settings-api';
 
 interface NotificationsEmailSectionProps {
   emailCommunication: boolean;

@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import { Track, type Room } from 'livekit-client';
-import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
-import { loadVoiceSettings, type VoiceSettingsState } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { playVoiceCue } from '@/shared/utils/sound-preview';
+import { loadVoiceSettings, type VoiceSettingsState } from '@/shared/hooks/use-voice-settings';
 import {
   acquireMicrophoneStream,
   createProcessedAudioStream,

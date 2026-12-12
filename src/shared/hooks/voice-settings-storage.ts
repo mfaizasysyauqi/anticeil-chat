@@ -1,7 +1,7 @@
 import {
   DEFAULT_MORE_SOUNDS_STATE,
   userSettingsApi,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 
 export * from '@/shared/contracts/voice/voice-settings';
 import type { VoiceSettingsState } from '@/shared/contracts/voice/voice-settings';

@@ -10,7 +10,7 @@ export * from '@/features/voice/presentation/components/activity-filmstrip';
 export * from '@/shared/ui/voice-activities/activity-stage';
 export * from '@/features/voice/presentation/components/call-stage';
 export * from '@/features/voice/presentation/components/stage/stage-view';
-export * from '@/features/voice/presentation/hooks/use-voice-settings';
+export * from '@/shared/hooks/use-voice-settings';
 export * from '@/features/voice/presentation/hooks/use-voice-call-state';
 export * from '@/features/voice/presentation/components/audio-device-menu';
 export * from '@/features/voice/presentation/components/voice-video-settings-modal';

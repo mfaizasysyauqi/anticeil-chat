@@ -1,4 +1,4 @@
-import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/features/user-settings/data/datasources/user-settings-api';
+import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/shared/api/user-settings/user-settings-api';
 
 export function loadInitialSystem(): SystemSettings {
   try {

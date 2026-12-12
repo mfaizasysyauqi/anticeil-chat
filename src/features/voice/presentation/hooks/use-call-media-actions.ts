@@ -5,14 +5,14 @@ import type { Room } from 'livekit-client';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
+import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { useCallMediaToggles } from '@/features/voice/presentation/hooks/use-call-media-toggles';
 import {
   acquireCameraStream,
   createVideoBackgroundStream,
   type VideoBackgroundHandle,
 } from '@/shared/utils/voice-media-pipeline';
-import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
+import { playVoiceCue } from '@/shared/utils/sound-preview';
 import { notificationsApi } from '@/features/notifications/api/notifications-api';
 import { resolveEffectiveStreamQuality } from '@/shared/contracts/billing/plan-entitlements';
 import type { CallParticipant } from '@/shared/contracts/voice/index';

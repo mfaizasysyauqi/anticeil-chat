@@ -3,7 +3,7 @@ import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserSettingsModalProps } from '@/features/user-settings/domain/entities/index';
+import type { UserSettingsModalProps } from '@/shared/contracts/user-settings/index';
 
 interface UserSettingsSidebarHeaderProps {
   currentUser: UserSettingsModalProps['currentUser'];

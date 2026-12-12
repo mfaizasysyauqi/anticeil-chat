@@ -5,7 +5,7 @@ import { AppearanceThemeSection } from '@/features/user-settings/presentation/co
 import { AppearanceAppIconSection } from '@/features/user-settings/presentation/components/tabs/appearance/appearance-app-icon-section';
 import { AppearanceMessagesSection } from '@/features/user-settings/presentation/components/tabs/appearance/appearance-messages-section';
 import { AppearanceSearchSection } from '@/features/user-settings/presentation/components/tabs/appearance/appearance-search-section';
-import { userSettingsApi, AppearanceSettings, DEFAULT_USER_SETTINGS } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi, AppearanceSettings, DEFAULT_USER_SETTINGS } from '@/shared/api/user-settings/user-settings-api';
 import {
   buildCustomGradient,
   getSavedColorTheme,

@@ -28,7 +28,7 @@ export function UserBottomDockControls({
           onClick={() => {
             const next = !isMuted;
             setIsMuted(next);
-            import('@/features/user-settings/utils/sound-preview')
+            import('@/shared/utils/sound-preview')
               .then(({ playVoiceCue }) => playVoiceCue(next ? 'mute' : 'unmute'))
               .catch(() => {});
             window.dispatchEvent(
@@ -58,7 +58,7 @@ export function UserBottomDockControls({
           onClick={() => {
             const next = !isDeafened;
             setIsDeafened(next);
-            import('@/features/user-settings/utils/sound-preview')
+            import('@/shared/utils/sound-preview')
               .then(({ playVoiceCue, setGlobalDeafenedState }) => {
                 setGlobalDeafenedState(next);
                 playVoiceCue(next ? 'deafen' : 'undeafen');

@@ -5,7 +5,7 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { ColorThemeSwatchGrid } from '@/features/user-settings/presentation/components/appearance/color-theme-swatch-grid';
-import type { AppearanceSettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { AppearanceSettings } from '@/shared/api/user-settings/user-settings-api';
 import {
   COLOR_THEME_LIST,
   CUSTOM_THEME_ID,

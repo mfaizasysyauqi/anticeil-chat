@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import type { ColonyMessage } from '@/core/types';
 import { resolveMediaFilterDecision } from '@/features/user-settings/lib/permissions-evaluator';
-import type { PermissionsSettings, PrivacySettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { PermissionsSettings, PrivacySettings } from '@/shared/api/user-settings/user-settings-api';
 import { ChatAttachmentMedia } from '@/features/chat/presentation/components/feed/chat-attachment-media';
 import { GifAttachment, GiftAttachmentCard, StickerAttachment, TemplateAttachmentCard } from '@/features/chat/presentation/components/feed/message-attachment-extras';
 import { ActivityInviteCard } from '@/features/chat/presentation/components/feed/activity-invite-card';

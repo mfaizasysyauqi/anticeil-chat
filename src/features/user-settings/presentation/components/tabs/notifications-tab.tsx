@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { userSettingsApi, NotificationSettings } from '@/features/user-settings/data/datasources/user-settings-api';
-import { playPreviewSound as playSharedPreviewSound } from '@/features/user-settings/utils/sound-preview';
+import { userSettingsApi, NotificationSettings } from '@/shared/api/user-settings/user-settings-api';
+import { playPreviewSound as playSharedPreviewSound } from '@/shared/utils/sound-preview';
 import { NotificationsOverviewSection } from '@/features/user-settings/presentation/components/tabs/notifications/notifications-overview-section';
 import { NotificationsSoundsSection } from '@/features/user-settings/presentation/components/tabs/notifications/notifications-sounds-section';
 import { NotificationsBadgesSection } from '@/features/user-settings/presentation/components/tabs/notifications/notifications-badges-section';

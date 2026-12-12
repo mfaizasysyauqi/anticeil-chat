@@ -3,7 +3,7 @@ import { Switch } from '@/shared/ui/switch';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { PrivacySettings } from '@/features/user-settings/data/datasources/user-settings-api';
+import type { PrivacySettings } from '@/shared/api/user-settings/user-settings-api';
 
 interface PrivacyDataSectionProps {
   privacySettings: PrivacySettings;

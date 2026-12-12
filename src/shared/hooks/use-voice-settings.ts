@@ -3,17 +3,17 @@ import {
   DEFAULT_USER_SETTINGS,
   userSettingsApi,
   type VoiceVideoSettings,
-} from '@/features/user-settings/data/datasources/user-settings-api';
+} from '@/shared/api/user-settings/user-settings-api';
 import {
   STORAGE_KEY_VOICE_SETTINGS,
   loadVoiceSettings,
   normalizeVoiceSettings,
   saveVoiceSettings,
   type VoiceSettingsState,
-} from '@/features/voice/presentation/hooks/voice-settings-storage';
+} from '@/shared/hooks/voice-settings-storage';
 import { useMicTest } from '@/shared/hooks/use-mic-test';
 
-export * from '@/features/voice/presentation/hooks/voice-settings-storage';
+export * from '@/shared/hooks/voice-settings-storage';
 
 export function useVoiceSettings() {
   const [settings, setSettingsState] = useState<VoiceSettingsState>(loadVoiceSettings);

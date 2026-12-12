@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
 export interface DeveloperTabProps {}
 

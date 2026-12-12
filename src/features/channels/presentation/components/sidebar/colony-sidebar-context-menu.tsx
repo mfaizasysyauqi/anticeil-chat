@@ -6,7 +6,7 @@ import {
 } from '@/shared/ui/context-menu';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
 interface ColonySidebarContextMenuProps {
   hideMutedChannels: boolean;
