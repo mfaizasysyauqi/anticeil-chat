@@ -20,7 +20,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Store do
 
     from_db ||
       case Enum.find(
-             Anticeil.Features.Community.Engine.State.get(:memory_hubs) || [],
+             Anticeil.Features.Community.Runtime.State.get(:memory_hubs) || [],
              &(is_map(&1) and &1["id"] == hub_id)
            ) do
         %{"integrations" => integrations} when is_map(integrations) -> integrations
@@ -38,7 +38,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Store do
       [Jason.encode!(integrations), hub_id]
     )
 
-    Anticeil.Features.Community.Engine.State.update(:memory_hubs, fn hubs ->
+    Anticeil.Features.Community.Runtime.State.update(:memory_hubs, fn hubs ->
       Enum.map(hubs || [], fn hub ->
         if is_map(hub) and hub["id"] == hub_id,
           do: Map.put(hub, "integrations", integrations),

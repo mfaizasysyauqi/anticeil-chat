@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineJoinTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{ColonyJoin, State}
+  alias Anticeil.Features.Community.Engine.{ColonyJoin}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Captcha
 
   setup do

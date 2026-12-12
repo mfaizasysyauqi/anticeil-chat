@@ -202,11 +202,11 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
             do: ctx.user_id,
             else: ctx.params["userId"]
 
-        E.State.get_user_presence(target, ctx.user_id)
+        Anticeil.Features.Community.Runtime.State.get_user_presence(target, ctx.user_id)
       end,
       update_presence: fn ctx ->
         result =
-          E.State.set_user_presence_status(
+          Anticeil.Features.Community.Runtime.State.set_user_presence_status(
             ctx.user_id,
             ctx.body["status"] || ctx.body["presence"] || "online",
             ctx.body["customText"]

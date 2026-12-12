@@ -2,7 +2,8 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Billing.Plans
   alias Anticeil.Features.Community.{Automod, Crosspost}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, KvParity, State, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, KvParity, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
   alias Anticeil.Features.Community.Notifications.Dispatch
   alias Anticeil.Features.Media.Retention.Attachments

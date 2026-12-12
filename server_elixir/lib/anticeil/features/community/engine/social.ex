@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Social do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Users.Permissions.{FriendsKv, Settings}
 
   def find_db_user(query) do

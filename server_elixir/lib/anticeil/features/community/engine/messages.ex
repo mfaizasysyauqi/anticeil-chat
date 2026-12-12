@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Messages do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
   alias Anticeil.Features.Media.Retention.Attachments
   alias Anticeil.Features.Users.Permissions.Settings

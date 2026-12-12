@@ -68,7 +68,7 @@ defmodule Anticeil.Features.Community.Engine.GiftClaim do
 
   defp claim_from_memory(message_id, user_name, now_iso) do
     found =
-      Anticeil.Features.Community.Engine.State.get(:memory_messages)
+      Anticeil.Features.Community.Runtime.State.get(:memory_messages)
       |> Enum.find_value(fn {channel_id, list} ->
         if is_list(list) do
           case Enum.find(
@@ -101,7 +101,7 @@ defmodule Anticeil.Features.Community.Engine.GiftClaim do
             end
           end)
 
-        Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+        Anticeil.Features.Community.Runtime.State.update(:memory_messages, fn existing ->
           existing = if is_map(existing), do: existing, else: %{}
 
           Map.update(existing, channel_id, [], fn list ->
@@ -115,7 +115,7 @@ defmodule Anticeil.Features.Community.Engine.GiftClaim do
 
         KvParity.persist_core_store_kv(
           "messages",
-          Anticeil.Features.Community.Engine.State.get(:memory_messages)
+          Anticeil.Features.Community.Runtime.State.get(:memory_messages)
         )
 
         %{"id" => message_id, "channelId" => channel_id, "attachments" => next_attachments}

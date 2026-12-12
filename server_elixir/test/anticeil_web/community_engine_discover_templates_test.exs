@@ -157,7 +157,7 @@ defmodule AnticeilWeb.CommunityEngineDiscoverTemplatesTest do
 
     Repo.query!("TRUNCATE anticeil_community_messages CASCADE")
 
-    Anticeil.Features.Community.Engine.State.put(:db_ready, true)
+    Anticeil.Features.Community.Runtime.State.put(:db_ready, true)
 
     :ok
   end

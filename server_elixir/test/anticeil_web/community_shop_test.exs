@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityShopTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Shop
   alias Anticeil.Features.Community.Engine.ShopAdmin
 

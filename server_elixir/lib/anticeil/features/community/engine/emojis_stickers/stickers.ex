@@ -30,7 +30,8 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
           nil
       end
 
-    db_stickers || (Anticeil.Features.Community.Engine.State.get(:memory_stickers) || %{})[hub_id] ||
+    db_stickers ||
+      (Anticeil.Features.Community.Runtime.State.get(:memory_stickers) || %{})[hub_id] ||
       []
   end
 
@@ -73,14 +74,14 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
         }
 
         if hub_id not in [nil, ""] and name not in [nil, ""] do
-          Anticeil.Features.Community.Engine.State.update(:memory_stickers, fn existing ->
+          Anticeil.Features.Community.Runtime.State.update(:memory_stickers, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
             Map.update(existing, hub_id, [sticker], &[sticker | &1])
           end)
 
           Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
             "stickers",
-            Anticeil.Features.Community.Engine.State.get(:memory_stickers)
+            Anticeil.Features.Community.Runtime.State.get(:memory_stickers)
           )
 
           Anticeil.Features.Community.Audit.record_colony_audit_log(%{
@@ -127,7 +128,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
             [clean_name, if(tags, do: Jason.encode!(tags), else: nil), sticker_id]
           )
 
-          Anticeil.Features.Community.Engine.State.update(:memory_stickers, fn existing ->
+          Anticeil.Features.Community.Runtime.State.update(:memory_stickers, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
 
             Map.update(existing, hub_id, [], fn list ->
@@ -145,7 +146,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
 
           Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
             "stickers",
-            Anticeil.Features.Community.Engine.State.get(:memory_stickers)
+            Anticeil.Features.Community.Runtime.State.get(:memory_stickers)
           )
 
           payload =
@@ -188,7 +189,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
         sticker_id
       ])
 
-      Anticeil.Features.Community.Engine.State.update(:memory_stickers, fn existing ->
+      Anticeil.Features.Community.Runtime.State.update(:memory_stickers, fn existing ->
         Map.new(existing || %{}, fn {hid, list} ->
           {hid, Enum.reject(list, &(is_map(&1) and &1["id"] == sticker_id))}
         end)
@@ -196,7 +197,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Stickers do
 
       Anticeil.Features.Community.Engine.KvParity.persist_core_store_kv(
         "stickers",
-        Anticeil.Features.Community.Engine.State.get(:memory_stickers)
+        Anticeil.Features.Community.Runtime.State.get(:memory_stickers)
       )
 
       if resolved_hub_id do

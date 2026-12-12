@@ -2,7 +2,8 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Billing.Plans
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime
 

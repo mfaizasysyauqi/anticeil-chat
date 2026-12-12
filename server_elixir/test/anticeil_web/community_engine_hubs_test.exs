@@ -113,7 +113,7 @@ defmodule AnticeilWeb.CommunityEngineHubsTest do
       "TRUNCATE anticeil_friends, anticeil_community_members, anticeil_community_audit_log CASCADE"
     )
 
-    Anticeil.Features.Community.Engine.State.put(:memory_hubs, [])
+    Anticeil.Features.Community.Runtime.State.put(:memory_hubs, [])
 
     :ok
   end

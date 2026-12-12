@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.HubAccess do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime
 

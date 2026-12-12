@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.DiscoverTemplates do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.Boost.Ledger
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Users.Permissions.Settings
 
   def get_discover_colonies(query \\ %{}, caller_id \\ nil) do

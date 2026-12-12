@@ -3,14 +3,8 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{
-    Assignments,
-    Calendar,
-    CallLogs,
-    MessageRequests,
-    Notifications,
-    State
-  }
+  alias Anticeil.Features.Community.Engine.{Assignments, Calendar, CallLogs, MessageRequests, Notifications}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_notifications CASCADE")

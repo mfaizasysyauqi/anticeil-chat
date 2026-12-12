@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Users.DataExport do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{State, Users}
+  alias Anticeil.Features.Community.Engine.{Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Users.ProfilePayload
 
   def export_user_data(caller_id) do

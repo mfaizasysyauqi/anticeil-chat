@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.ModerationActions do
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime
 

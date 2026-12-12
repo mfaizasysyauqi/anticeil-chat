@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{EmojisStickers, GiftClaim, State}
+  alias Anticeil.Features.Community.Engine.{EmojisStickers, GiftClaim}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Notifications.Preferences
 
   setup do

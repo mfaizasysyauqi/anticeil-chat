@@ -1,6 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.Channels.Meta do
   alias Anticeil.Core.Db
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
 
   def resolve_channel_meta(channel_id) do
     case Db.query("SELECT * FROM anticeil_community_channels WHERE id = $1 LIMIT 1", [channel_id]) do

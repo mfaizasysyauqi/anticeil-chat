@@ -1,5 +1,5 @@
 defmodule Anticeil.Realtime.Handlers do
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Runtime.{CallActivities, CallRooms}
   alias Anticeil.Realtime
 

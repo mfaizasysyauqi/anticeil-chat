@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineReactionsTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{ReactionsPins, State}
+  alias Anticeil.Features.Community.Engine.{ReactionsPins}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     for table <- ["anticeil_community_channels", "anticeil_community_messages"] do

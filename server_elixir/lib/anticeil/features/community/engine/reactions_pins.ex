@@ -2,7 +2,8 @@ defmodule Anticeil.Features.Community.Engine.ReactionsPins do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Billing.Plans
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, State, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Members, Messages, Permissions, Safety}
   alias Anticeil.Features.Community.Notifications.Dispatch
   alias Anticeil.Realtime

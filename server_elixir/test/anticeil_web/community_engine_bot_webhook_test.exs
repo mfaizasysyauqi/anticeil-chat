@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineBotWebhookTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{BotWebhook, State}
+  alias Anticeil.Features.Community.Engine.{BotWebhook}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Webhooks
 
   setup do

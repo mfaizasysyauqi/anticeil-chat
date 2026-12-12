@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.MessageDelete do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Messages, Permissions, Safety}
   alias Anticeil.Realtime
 

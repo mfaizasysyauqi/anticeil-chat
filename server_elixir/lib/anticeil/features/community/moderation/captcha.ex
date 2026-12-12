@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Community.Moderation.Captcha do
   alias Anticeil.Config.Env
   alias Anticeil.Core.{Kv, Time}
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Safety
 
   def issue_join_captcha_challenge(hub_id, user_id) do

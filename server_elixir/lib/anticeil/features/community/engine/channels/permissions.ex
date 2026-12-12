@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.Channels.Permissions do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Engine.Channels.Meta
   alias Anticeil.Features.Community.Moderation.Permissions, as: ModerationPermissions
   alias Anticeil.Features.Community.Moderation.Messages

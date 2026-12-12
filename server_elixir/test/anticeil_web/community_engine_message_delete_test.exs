@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineMessageDeleteTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{MessageDelete, State}
+  alias Anticeil.Features.Community.Engine.{MessageDelete}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     for table <- [

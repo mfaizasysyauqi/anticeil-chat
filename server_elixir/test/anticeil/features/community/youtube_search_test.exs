@@ -2,7 +2,7 @@ defmodule Anticeil.Features.Community.YouTubeSearchTest do
   use ExUnit.Case, async: false
 
   alias Anticeil.Features.Community.YouTubeSearch
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
 
   test "fresh cache entries are returned without hitting the network" do
     State.put(:yt_scrape_cache, %{

@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Hubs do
   alias Anticeil.Core.{Db, Kv}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
 
   @default_hub_engagement %{
     "sendWelcomeMessage" => true,

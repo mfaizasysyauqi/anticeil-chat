@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Migrations do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Boost.Ledger
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
 
   @alter_statements [
     ~s|ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS custom_invite_vanity VARCHAR(64)|,

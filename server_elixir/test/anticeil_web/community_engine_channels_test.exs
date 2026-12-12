@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineChannelsTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, Migrations, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Channels, Migrations}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")

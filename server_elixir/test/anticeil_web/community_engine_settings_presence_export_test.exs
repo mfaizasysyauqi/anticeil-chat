@@ -4,7 +4,7 @@ defmodule AnticeilWeb.CommunityEngineSettingsPresenceExportTest do
   @moduletag :db
 
   alias Anticeil.Core.Kv
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Users.{DataExport, SettingsPayload}
 
   test "settings updates merge with defaults and existing values" do

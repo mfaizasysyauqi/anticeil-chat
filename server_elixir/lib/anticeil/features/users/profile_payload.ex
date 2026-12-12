@@ -32,7 +32,7 @@ defmodule Anticeil.Features.Users.ProfilePayload do
         base_payload
         |> Map.put(
           "presence",
-          Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
+          Anticeil.Features.Community.Runtime.State.resolve_public_presence_status(
             target_user_id,
             viewer_id
           )
@@ -223,7 +223,7 @@ defmodule Anticeil.Features.Users.ProfilePayload do
         if(rel.isBlocked,
           do: "offline",
           else:
-            Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
+            Anticeil.Features.Community.Runtime.State.resolve_public_presence_status(
               target_user_id,
               viewer_id
             )
@@ -246,7 +246,7 @@ defmodule Anticeil.Features.Users.ProfilePayload do
       |> Map.put("restrictedByPrivacy", false)
       |> Map.put(
         "presence",
-        Anticeil.Features.Community.Engine.State.resolve_public_presence_status(
+        Anticeil.Features.Community.Runtime.State.resolve_public_presence_status(
           target_user_id,
           viewer_id
         )
@@ -290,7 +290,7 @@ defmodule Anticeil.Features.Users.ProfilePayload do
   defp do_update_user_profile(caller_id, body) do
     gif_candidates =
       [body["bannerUrl"], body["avatarUrl"]]
-      |> Enum.filter(&Anticeil.Features.Community.Engine.State.is_animated_gif_media/1)
+      |> Enum.filter(&Anticeil.Features.Community.Runtime.State.is_animated_gif_media/1)
 
     gif_block =
       if gif_candidates != [] do

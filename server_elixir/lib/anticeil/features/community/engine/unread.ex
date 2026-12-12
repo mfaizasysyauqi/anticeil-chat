@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Unread do
   alias Anticeil.Core.Db
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
 
   def get_unread_counts(user_id) do
     Bootstrap.ensure_tables()

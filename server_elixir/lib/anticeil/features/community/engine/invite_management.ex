@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.InviteManagement do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, Invites, State, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, Invites, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Members, Permissions}
   alias Anticeil.Realtime
 

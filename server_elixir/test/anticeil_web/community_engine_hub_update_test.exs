@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineHubUpdateTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{HubUpdate, State}
+  alias Anticeil.Features.Community.Engine.{HubUpdate}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")

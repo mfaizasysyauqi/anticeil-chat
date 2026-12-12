@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.BotWebhook do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.{Crosspost, Webhooks}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime
 

@@ -16,7 +16,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncRoles do
       end
 
     mem_roles =
-      (Anticeil.Features.Community.Engine.State.get(:memory_roles) || %{})[hub_id] || []
+      (Anticeil.Features.Community.Runtime.State.get(:memory_roles) || %{})[hub_id] || []
 
     found =
       cond do
@@ -74,7 +74,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncRoles do
           [role_id, hub_id, default_name, color, Jason.encode!(permissions), 10]
         )
 
-        Anticeil.Features.Community.Engine.State.update(:memory_roles, fn roles ->
+        Anticeil.Features.Community.Runtime.State.update(:memory_roles, fn roles ->
           roles = if is_map(roles), do: roles, else: %{}
           Map.update(roles, hub_id, [new_role], &(&1 ++ [new_role]))
         end)
@@ -115,7 +115,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncRoles do
       end
 
     mem_map =
-      case Anticeil.Features.Community.Engine.State.get(:memory_hub_members) do
+      case Anticeil.Features.Community.Runtime.State.get(:memory_hub_members) do
         %{} = map -> Map.get(map, hub_id, %{}) || %{}
         _ -> %{}
       end
@@ -129,7 +129,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncRoles do
       ["mem_#{hub_id}_#{user_id}", hub_id, user_id, role_id]
     )
 
-    Anticeil.Features.Community.Engine.State.update(:memory_hub_members, fn members ->
+    Anticeil.Features.Community.Runtime.State.update(:memory_hub_members, fn members ->
       members = if is_map(members), do: members, else: %{}
       hub_members = Map.get(members, hub_id, %{})
       Map.put(members, hub_id, Map.put(hub_members, user_id, role_id))

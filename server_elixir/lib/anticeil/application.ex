@@ -10,7 +10,7 @@ defmodule Anticeil.Application do
       Anticeil.Features.Community.Runtime.AutomodState,
       Anticeil.Features.Community.Runtime.CallActivities,
       Anticeil.Features.Community.Runtime.CallRooms,
-      Anticeil.Features.Community.Engine.State,
+      Anticeil.Features.Community.Runtime.State,
       Anticeil.Features.Community.Runtime.Scheduler,
       {Registry, keys: :unique, name: Anticeil.Realtime.Registry},
       {DynamicSupervisor, strategy: :one_for_one, name: Anticeil.Realtime.SessionSupervisor},

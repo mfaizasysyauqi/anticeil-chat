@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.ChannelReads do
   alias Anticeil.Core.Db
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Realtime
 
   def mark_channel_read(caller_id, channel_id) do

@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityEngineDispatchTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     for table <- [

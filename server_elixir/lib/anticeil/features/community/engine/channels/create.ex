@@ -9,7 +9,8 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
 
   alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Engine.Channels.Ids
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime

@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.Bootstrap do
-  alias Anticeil.Features.Community.Engine.{KvParity, Migrations, Schema, State}
+  alias Anticeil.Features.Community.Engine.{KvParity, Migrations, Schema}
+  alias Anticeil.Features.Community.Runtime.State
 
   def ensure_tables do
     KvParity.hydrate_community_memory_from_kv()

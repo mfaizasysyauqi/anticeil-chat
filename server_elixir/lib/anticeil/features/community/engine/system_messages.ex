@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.SystemMessages do
   alias Anticeil.Core.{Db, Time}
-  alias Anticeil.Features.Community.Engine.{Hubs, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Hubs, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Realtime
 
   def dispatch_colony_system_message(params) do

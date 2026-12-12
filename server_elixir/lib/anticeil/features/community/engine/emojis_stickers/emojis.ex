@@ -31,7 +31,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Emojis do
       db_emojis
     else
       kv_emojis = Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", [])
-      mem = (Anticeil.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
+      mem = (Anticeil.Features.Community.Runtime.State.get(:memory_emojis) || %{})[hub_id] || []
 
       (mem ++ if(is_list(kv_emojis), do: kv_emojis, else: []))
       |> Enum.filter(&is_map/1)
@@ -68,7 +68,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Emojis do
         kv_list = Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", [])
 
         mem_list =
-          (Anticeil.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
+          (Anticeil.Features.Community.Runtime.State.get(:memory_emojis) || %{})[hub_id] || []
 
         (mem_list ++ if(is_list(kv_list), do: kv_list, else: []))
         |> Enum.reduce({results, seen}, fn item, {results, seen} ->
@@ -137,7 +137,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Emojis do
         }
 
         if name && url do
-          Anticeil.Features.Community.Engine.State.update(:memory_emojis, fn existing ->
+          Anticeil.Features.Community.Runtime.State.update(:memory_emojis, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
             Map.update(existing, hub_id, [emoji], &[emoji | &1])
           end)
@@ -194,7 +194,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Emojis do
             ]
           )
 
-          Anticeil.Features.Community.Engine.State.update(:memory_emojis, fn existing ->
+          Anticeil.Features.Community.Runtime.State.update(:memory_emojis, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
 
             Map.update(existing, hub_id, [], fn list ->
@@ -257,7 +257,7 @@ defmodule Anticeil.Features.Community.Engine.EmojisStickers.Emojis do
         emoji_id
       ])
 
-      Anticeil.Features.Community.Engine.State.update(:memory_emojis, fn existing ->
+      Anticeil.Features.Community.Runtime.State.update(:memory_emojis, fn existing ->
         Map.new(existing || %{}, fn {hid, list} ->
           {hid, Enum.reject(list, &(is_map(&1) and &1["id"] == emoji_id))}
         end)

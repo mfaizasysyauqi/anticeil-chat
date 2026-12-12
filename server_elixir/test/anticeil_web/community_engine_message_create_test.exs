@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineMessageCreateTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{MessageCreate, State}
+  alias Anticeil.Features.Community.Engine.{MessageCreate}
+  alias Anticeil.Features.Community.Runtime.State
 
   setup do
     for table <- ["anticeil_community_channels", "anticeil_community_messages"] do

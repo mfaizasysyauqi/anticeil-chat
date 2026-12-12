@@ -1,6 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.KvParity do
   alias Anticeil.Core.Kv
-  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.State
 
   @hydrated_key {__MODULE__, :core_hydrated}
 

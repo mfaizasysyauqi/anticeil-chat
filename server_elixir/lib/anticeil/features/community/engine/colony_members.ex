@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.ColonyMembers do
   alias Anticeil.Core.{Db, Kv}
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Runtime.State
 
   def get_members(hub_id, viewer_id \\ nil) do
     Bootstrap.ensure_tables()

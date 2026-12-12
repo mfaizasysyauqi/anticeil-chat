@@ -1,14 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.ColonyJoin do
   alias Anticeil.Core.{Db, Kv, Time}
 
-  alias Anticeil.Features.Community.Engine.{
-    Bootstrap,
-    Hubs,
-    Invites,
-    State,
-    SystemMessages,
-    Users
-  }
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, Invites, SystemMessages, Users}
+  alias Anticeil.Features.Community.Runtime.State
 
   alias Anticeil.Features.Community.Moderation.Captcha
   alias Anticeil.Features.Community.Audit

@@ -59,7 +59,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncEmotes do
     kv_emojis = Anticeil.Core.Kv.get("colony_emojis_#{hub_id}", [])
 
     mem_emojis =
-      (Anticeil.Features.Community.Engine.State.get(:memory_emojis) || %{})[hub_id] || []
+      (Anticeil.Features.Community.Runtime.State.get(:memory_emojis) || %{})[hub_id] || []
 
     merged_existing =
       existing ++
@@ -100,7 +100,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.SyncEmotes do
         |> Map.new()
         |> Map.values()
 
-      Anticeil.Features.Community.Engine.State.update(:memory_emojis, fn emojis ->
+      Anticeil.Features.Community.Runtime.State.update(:memory_emojis, fn emojis ->
         emojis = if is_map(emojis), do: emojis, else: %{}
         Map.put(emojis, hub_id, deduped)
       end)

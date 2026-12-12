@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.HubDelete do
   alias Anticeil.Core.Db
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State}
+  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Realtime
 
   @dependent_deletes [

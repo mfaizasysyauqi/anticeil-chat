@@ -2,7 +2,8 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Community.{Audit, Boost.Schedule}
   alias Anticeil.Features.Community.Boost.Ledger
-  alias Anticeil.Features.Community.Engine.{Bootstrap, State, SystemMessages, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, SystemMessages, Users}
+  alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Features.Media.Retention.Attachments
   alias Anticeil.Realtime

@@ -99,7 +99,7 @@ defmodule Anticeil.Features.Community.Runtime.Scheduler do
             "pinnedBy" => nil
           }
 
-          Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+          Anticeil.Features.Community.Runtime.State.update(:memory_messages, fn existing ->
             existing = if is_map(existing), do: existing, else: %{}
             Map.update(existing, channel_id, [sched_msg], &(&1 ++ [sched_msg]))
           end)

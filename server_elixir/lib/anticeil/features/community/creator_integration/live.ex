@@ -90,7 +90,7 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Live do
           ]
         )
 
-        Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+        Anticeil.Features.Community.Runtime.State.update(:memory_messages, fn existing ->
           existing = if is_map(existing), do: existing, else: %{}
           Map.update(existing, target_channel_id, [live_message], &(&1 ++ [live_message]))
         end)

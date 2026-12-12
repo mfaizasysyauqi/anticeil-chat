@@ -411,7 +411,7 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
         ]
       )
 
-      Anticeil.Features.Community.Engine.State.update(:memory_messages, fn existing ->
+      Anticeil.Features.Community.Runtime.State.update(:memory_messages, fn existing ->
         existing = if is_map(existing), do: existing, else: %{}
         Map.update(existing, canonical_dm_id, [note_msg], &(&1 ++ [note_msg]))
       end)

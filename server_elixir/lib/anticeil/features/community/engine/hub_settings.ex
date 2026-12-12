@@ -1,13 +1,8 @@
 defmodule Anticeil.Features.Community.Engine.HubSettings do
   alias Anticeil.Core.{Db, Time}
 
-  alias Anticeil.Features.Community.Engine.{
-    Bootstrap,
-    Hubs,
-    KvParity,
-    State,
-    SystemMessages
-  }
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity, SystemMessages}
+  alias Anticeil.Features.Community.Runtime.State
 
   alias Anticeil.Features.Community.Automod
   alias Anticeil.Features.Community.Moderation.{Permissions, Safety}
