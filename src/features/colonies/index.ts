@@ -5,7 +5,7 @@ export * from '@/shared/ui/colonies/edit-colony-dialog';
 export * from '@/shared/ui/colonies/delete-colony-dialog';
 export * from '@/shared/ui/colonies/leave-colony-dialog';
 export * from './components/colony-invite-dialog';
-export * from './components/invite-preview-dialog';
+export * from '@/shared/ui/colonies/invite-preview-dialog';
 export * from './components/colonies-view';
 export * from '@/shared/hooks/colonies/use-colony-modals';
 export * from '@/shared/api/colonies/colonies-api';

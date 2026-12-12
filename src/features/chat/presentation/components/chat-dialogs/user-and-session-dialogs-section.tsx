@@ -1,5 +1,9 @@
 import type { Colony, ColonyChannel } from '@/core/types';
-import { ColonyInviteDialog, InvitePreviewDialog, type useColonyModals } from '@/features/colonies/index';
+import { InvitePreviewDialog } from '@/shared/ui/colonies/invite-preview-dialog';
+import {
+  ColonyInviteDialog,
+  type useColonyModals,
+} from '@/features/colonies/index';;
 import { CreateThreadModal, ThreadDrawer } from '@/features/threads/index';
 import { UserSettingsModal } from '@/features/user-settings/index';
 import { EditProfileDialog } from '@/features/profile/index';
