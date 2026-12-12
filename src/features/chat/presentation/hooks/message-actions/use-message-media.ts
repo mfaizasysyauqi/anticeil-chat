@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
-import { checkTextRateLimit, recordTextMessage } from '@/features/chat-input/index';
+import { checkTextRateLimit, recordTextMessage } from '@/shared/utils/text-limit';;
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyMessage, ColonyRole } from '@/core/types';

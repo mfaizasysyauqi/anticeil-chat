@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { MessagesFeed } from '@/features/chat/presentation/components/messages-feed';;
 import type { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
-import { ChatInputBar } from '@/features/chat-input/index';
+import { ChatInputBar } from '@/shared/ui/chat-input/chat-input-bar';;
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';

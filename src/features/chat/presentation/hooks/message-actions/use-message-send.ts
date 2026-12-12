@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/features/chat-input/index';
+import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/shared/utils/text-limit';;
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/shared/hooks/permissions-evaluator';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
