@@ -1,5 +1,5 @@
-import { assignmentsDatasource } from '../datasources/assignments-datasource';
-import type { AssignmentsRepository } from '../../domain/repositories/assignments-repository';
+import { assignmentsDatasource } from '@/shared/api/assignments/assignments-datasource';
+import type { AssignmentsRepository } from '@/shared/contracts/assignments/assignments-repository';
 
 export const assignmentsApi: AssignmentsRepository = {
   getAssignments: (channelId, colonyId) => assignmentsDatasource.getAssignments(channelId, colonyId),
@@ -7,3 +7,4 @@ export const assignmentsApi: AssignmentsRepository = {
   updateAssignment: (id, data) => assignmentsDatasource.updateAssignment(id, data),
   deleteAssignment: (id) => assignmentsDatasource.deleteAssignment(id),
 };
+

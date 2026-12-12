@@ -1,7 +1,7 @@
 import type { NotificationItem } from '@/shared/contracts/notifications/notification';
 import type { CallLogItem } from '@/features/calls/domain/entities';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
-import type { AssignmentItem } from '@/features/assignments/domain/entities/assignment';
+import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 
 export interface CallLogQuery {
   page?: number;

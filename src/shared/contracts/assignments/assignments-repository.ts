@@ -1,4 +1,4 @@
-import type { AssignmentItem } from '../entities/assignment';
+import type { AssignmentItem } from './assignment';
 
 export interface UpdateAssignmentInput {
   title?: string;

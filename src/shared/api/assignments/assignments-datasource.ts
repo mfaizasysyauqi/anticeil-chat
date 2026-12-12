@@ -1,5 +1,5 @@
 import { api } from '@/core/network/api';
-import type { AssignmentItem } from '../../domain/entities/assignment';
+import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 
 export const assignmentsDatasource = {
   getAssignments: async (channelId?: string, colonyId?: string): Promise<AssignmentItem[]> => {

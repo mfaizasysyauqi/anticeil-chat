@@ -3,7 +3,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
-import type { AssignmentItem } from '@/features/assignments/domain/entities/assignment';
+import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 
 export interface AssignmentCardProps {
   item: AssignmentItem;

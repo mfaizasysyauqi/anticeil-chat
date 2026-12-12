@@ -1,4 +1,4 @@
-import { assignmentsDatasource } from '@/features/assignments/data/datasources/assignments-datasource';
+import { assignmentsDatasource } from '@/shared/api/assignments/assignments-datasource';
 import { calendarApi } from '@/shared/api/calendar/calendar-api';
 import { callsApi } from '@/features/calls/data/datasources/calls-api';
 import { notificationsDatasource } from '@/shared/api/notifications/notifications-datasource';
