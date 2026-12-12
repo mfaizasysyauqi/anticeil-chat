@@ -6,65 +6,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Realtime
 
-  @hub_field_labels %{
-    "name" => "Nama Colony",
-    "description" => "Deskripsi",
-    "iconUrl" => "Ikon Colony",
-    "color" => "Warna Aksen",
-    "tags" => "Tag Komunitas",
-    "customInviteVanity" => "Tautan Undangan Khusus",
-    "isPublic" => "Visibilitas Publik",
-    "visibility" => "Visibilitas",
-    "verificationLevel" => "Tingkat Verifikasi",
-    "defaultNotificationLevel" => "Notifikasi Bawaan",
-    "afkTimeout" => "Batas Waktu AFK",
-    "afkChannelId" => "Channel AFK",
-    "systemChannelId" => "Channel Sistem",
-    "rulesChannelId" => "Channel Peraturan"
-  }
-
-  @extra_diff_keys [
-    "onboarding",
-    "safetySettings",
-    "serverTag",
-    "accessSettings",
-    "installedApps",
-    "engagementSettings",
-    "communitySettings"
-  ]
-
-  def build_hub_update_changes(old_hub, patch) do
-    base = if is_map(old_hub), do: old_hub, else: %{}
-    next = if is_map(patch), do: patch, else: %{}
-
-    changes =
-      Enum.flat_map(@hub_field_labels, fn {key, label} ->
-        if fetch(next, key) == nil and not Map.has_key?(next, key) do
-          []
-        else
-          prev_val = fetch(base, key)
-          next_val = fetch(next, key)
-
-          if Jason.encode!(prev_val) == Jason.encode!(next_val) do
-            []
-          else
-            [%{field: key, label: label, oldValue: prev_val, newValue: next_val}]
-          end
-        end
-      end)
-
-    changes =
-      changes ++
-        Enum.flat_map(@extra_diff_keys, fn key ->
-          if Map.has_key?(next, key) do
-            [%{field: key, label: key, oldValue: nil, newValue: next[key]}]
-          else
-            []
-          end
-        end)
-
-    %{changes: changes, summaryFields: Enum.map(changes, & &1.label)}
-  end
+  alias Anticeil.Features.Community.Engine.HubUpdate.{Diff, Sql, Values}
 
   def update_hub(caller_id, hub_id, body) do
     Bootstrap.ensure_tables()
@@ -111,7 +53,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
     effective_engagement_settings =
       if Map.has_key?(body, "engagementSettings") do
         existing_eng = memory_hub && memory_hub["engagementSettings"]
-        incoming = parse_json(body["engagementSettings"], %{})
+        incoming = Values.parse_json(body["engagementSettings"], %{})
 
         Hubs.normalize_engagement_settings(
           Map.merge(if(is_map(existing_eng), do: existing_eng, else: %{}), incoming)
@@ -131,7 +73,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
       if is_number(body["boostTier"]),
         do: body["boostTier"],
         else:
-          to_int(db_hub_row && db_hub_row["boost_tier"])
+          Values.to_int(db_hub_row && db_hub_row["boost_tier"])
           |> then(&if(&1 == 0, do: (memory_hub && memory_hub["boostTier"]) || 0, else: &1))
 
     effective_plan_tier =
@@ -310,12 +252,12 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
             nil
         end
 
-    execute_hub_update_sql(hub_id, body, platform_id, ctx, normalized_vanity)
+    Sql.execute_hub_update_sql(hub_id, body, platform_id, ctx, normalized_vanity)
 
     update_memory_hub(hub_id, body, ctx, normalized_vanity)
 
     hub_diff =
-      build_hub_update_changes(
+      Diff.build_hub_update_changes(
         prev_snapshot,
         Map.merge(
           body,
@@ -359,8 +301,8 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
            ) do
         {:ok, [r | _]} ->
           real_count =
-            if to_int(r["members_count"]) > 0,
-              do: to_int(r["members_count"]),
+            if Values.to_int(r["members_count"]) > 0,
+              do: Values.to_int(r["members_count"]),
               else: if(r["owner_id"], do: 1, else: 0)
 
           Hubs.format_hub_summary(r, real_count, "owner")
@@ -389,103 +331,6 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
     KvParity.persist_core_store_kv("hubs", State.get(:memory_hubs))
     Realtime.emit_global("COMMUNITY_HUB_UPDATED", updated)
     {:ok, updated}
-  end
-
-  defp execute_hub_update_sql(hub_id, body, platform_id, ctx, normalized_vanity) do
-    to_json_param = fn value ->
-      cond do
-        value == nil -> nil
-        is_binary(value) -> value
-        true -> Jason.encode!(value)
-      end
-    end
-
-    Db.query(
-      """
-      UPDATE anticeil_community_hubs SET
-          name = COALESCE($1, name),
-          description = COALESCE($2, description),
-          color = COALESCE($3, color),
-          icon_type = COALESCE($4, icon_type),
-          icon_url = COALESCE($5, icon_url),
-          server_banner_url = CASE WHEN $17::boolean THEN $18::text ELSE server_banner_url END,
-          banner_url = CASE WHEN $40::boolean THEN $41::text ELSE banner_url END,
-          custom_invite_vanity = CASE WHEN $19::boolean THEN $20::text ELSE custom_invite_vanity END,
-          invite_background_url = CASE WHEN $21::boolean THEN $22::text ELSE invite_background_url END,
-          show_boost_progress_bar = COALESCE($23, show_boost_progress_bar),
-          tags = CASE WHEN $6::text IS NOT NULL THEN $6 ELSE tags END,
-          emojis = CASE WHEN $7::text IS NOT NULL THEN $7 ELSE emojis END,
-          stickers = CASE WHEN $24::text IS NOT NULL THEN $24 ELSE stickers END,
-          sounds = CASE WHEN $25::text IS NOT NULL THEN $25 ELSE sounds END,
-          boosts_count = COALESCE($8, boosts_count),
-          boost_tier = COALESCE($9, boost_tier),
-          onboarding = CASE WHEN $10::text IS NOT NULL THEN $10 ELSE onboarding END,
-          safety_settings = CASE WHEN $11::text IS NOT NULL THEN $11 ELSE safety_settings END,
-          server_tag = CASE WHEN $12::text IS NOT NULL THEN $12 ELSE server_tag END,
-          access_settings = CASE WHEN $13::text IS NOT NULL THEN $13 ELSE access_settings END,
-          installed_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_apps END,
-          engagement_settings = CASE WHEN $26::text IS NOT NULL THEN $26 ELSE engagement_settings END,
-          community_settings = CASE WHEN $27::text IS NOT NULL THEN $27 ELSE community_settings END,
-          integrations = CASE WHEN $28::text IS NOT NULL THEN $28 ELSE integrations END,
-          is_public = COALESCE($29, is_public),
-          visibility = COALESCE($30, visibility),
-          tier = COALESCE($31, tier),
-          sso_enabled = COALESCE($32, sso_enabled),
-          sso_provider = COALESCE($33, sso_provider),
-          allowed_email_domains = CASE WHEN $34::text IS NOT NULL THEN $34 ELSE allowed_email_domains END,
-          default_channel_id = CASE WHEN $35::boolean THEN $36::text ELSE default_channel_id END,
-          domain_verification_token = COALESCE($37, domain_verification_token),
-          domain_verified = COALESCE($38, domain_verified),
-          sso_enforced = COALESCE($39, sso_enforced),
-          updated_at = NOW()
-       WHERE id = $15 AND (platform_id = $16 OR platform_id IS NULL)
-      """,
-      [
-        body["name"],
-        if(Map.has_key?(body, "description"), do: body["description"], else: nil),
-        body["color"],
-        body["icon"],
-        body["iconUrl"],
-        if(body["tags"] != nil, do: Jason.encode!(body["tags"]), else: nil),
-        if(body["emojis"] != nil, do: Jason.encode!(body["emojis"]), else: nil),
-        nil,
-        nil,
-        to_json_param.(body["onboarding"]),
-        to_json_param.(body["safetySettings"]),
-        to_json_param.(body["serverTag"]),
-        to_json_param.(body["accessSettings"]),
-        to_json_param.(body["installedApps"]),
-        hub_id,
-        platform_id,
-        ctx.has_server_banner,
-        ctx.effective_server_banner || nil,
-        Map.has_key?(body, "customInviteVanity"),
-        normalized_vanity || nil,
-        Map.has_key?(body, "inviteBackgroundUrl"),
-        if(ctx.invite_background_url, do: ctx.invite_background_url, else: nil),
-        if(is_boolean(body["showBoostProgressBar"]), do: body["showBoostProgressBar"], else: nil),
-        to_json_param.(body["stickers"]),
-        to_json_param.(body["sounds"]),
-        to_json_param.(ctx.effective_engagement_settings),
-        to_json_param.(body["communitySettings"]),
-        to_json_param.(body["integrations"]),
-        ctx.derived_is_public,
-        ctx.derived_visibility,
-        body["tier"],
-        if(is_boolean(body["ssoEnabled"]), do: body["ssoEnabled"], else: nil),
-        body["ssoProvider"],
-        to_json_param.(body["allowedEmailDomains"]),
-        Map.has_key?(body, "defaultChannelId"),
-        body["defaultChannelId"] || nil,
-        body["domainVerificationToken"] || nil,
-        if(is_boolean(body["domainVerified"]), do: body["domainVerified"], else: nil),
-        if(is_boolean(body["ssoEnforced"]), do: body["ssoEnforced"], else: nil),
-        ctx.has_profile_banner,
-        ctx.effective_profile_banner || nil
-      ]
-    )
-  rescue
-    _ -> :ok
   end
 
   defp update_memory_hub(hub_id, body, ctx, normalized_vanity) do
@@ -580,34 +425,4 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
 
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
-
-  defp fetch(map, key) when is_map(map) do
-    cond do
-      Map.has_key?(map, key) -> map[key]
-      Map.has_key?(map, to_string(key)) -> map[to_string(key)]
-      true -> nil
-    end
-  end
-
-  defp parse_json(value, fallback) when is_binary(value) do
-    case Jason.decode(value) do
-      {:ok, decoded} -> decoded
-      _ -> fallback
-    end
-  end
-
-  defp parse_json(value, fallback), do: value || fallback
-
-  defp to_int(nil), do: 0
-  defp to_int(value) when is_integer(value), do: value
-  defp to_int(value) when is_float(value), do: trunc(value)
-
-  defp to_int(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, _} -> int
-      :error -> 0
-    end
-  end
-
-  defp to_int(_), do: 0
 end
