@@ -16,7 +16,9 @@ defmodule Mix.Tasks.Check.LineLimit do
 
     offenders =
       (Path.wildcard("lib/**/*.ex") ++ Path.wildcard("test/**/*.exs"))
-      |> Enum.map(fn file -> {file, file |> File.read!() |> String.split("\n", trim: true) |> length()} end)
+      |> Enum.map(fn file ->
+        {file, file |> File.read!() |> String.split("\n", trim: true) |> length()}
+      end)
       |> Enum.filter(fn {_file, lines} -> lines > @limit end)
       |> Enum.sort_by(fn {_file, lines} -> -lines end)
 
@@ -34,9 +36,10 @@ defmodule Mix.Tasks.Check.LineLimit do
         if strict? do
           Mix.raise(message)
         else
-          Mix.shell().info("PERINGATAN: " <> message <> " (jalankan dengan --strict untuk menggagalkan build)")
+          Mix.shell().info(
+            "PERINGATAN: " <> message <> " (jalankan dengan --strict untuk menggagalkan build)"
+          )
         end
     end
   end
 end
-

@@ -2,6 +2,8 @@ defmodule AnticeilWeb.Router do
   use AnticeilWeb, :router
 
   alias Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
+  alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
+  require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
 
   pipeline :api do
@@ -101,26 +103,16 @@ defmodule AnticeilWeb.Router do
     delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
   end
 
-  scope "/v1/connectors/github", AnticeilWeb do
+  scope "/v1/connectors/github" do
     pipe_through(:api)
 
-    get("/status", ConnectorsController, :status)
-    post("/authorize-init", ConnectorsController, :authorize_init)
-    get("/authorize", ConnectorsController, :authorize)
-    get("/callback", ConnectorsController, :callback)
-    delete("/", ConnectorsController, :disconnect)
-    post("/mcp", ConnectorsController, :mcp)
+    ConnectorsRoutes.github_connector_routes()
   end
 
-  scope "/api/v1/connectors/github", AnticeilWeb do
+  scope "/api/v1/connectors/github" do
     pipe_through(:api)
 
-    get("/status", ConnectorsController, :status)
-    post("/authorize-init", ConnectorsController, :authorize_init)
-    get("/authorize", ConnectorsController, :authorize)
-    get("/callback", ConnectorsController, :callback)
-    delete("/", ConnectorsController, :disconnect)
-    post("/mcp", ConnectorsController, :mcp)
+    ConnectorsRoutes.github_connector_routes()
   end
 
   scope "/v1/community", AnticeilWeb do

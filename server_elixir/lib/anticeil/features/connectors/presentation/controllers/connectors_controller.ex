@@ -1,11 +1,14 @@
-defmodule AnticeilWeb.ConnectorsController do
+defmodule Anticeil.Features.Connectors.Presentation.Controllers.ConnectorsController do
   use AnticeilWeb, :controller
 
   import AnticeilWeb.Helpers
 
   alias Anticeil.Config.Env
   alias Anticeil.Core.Kv
-  alias Anticeil.Features.Connectors.{Github, GithubError}
+  alias Anticeil.Features.Connectors.Domain.Entities.GitHubConnector
+  alias Anticeil.Features.Connectors.Domain.Errors.GithubError
+  alias Anticeil.Features.Connectors.Domain.UseCases.{ExchangeGithubCode, RunGithubMcpAction}
+  alias Anticeil.Features.Connectors.Presentation.Validators.GithubMcpValidator
 
   def status(conn, _params) do
     case require_auth_user_id(conn) do
@@ -170,7 +173,8 @@ defmodule AnticeilWeb.ConnectorsController do
           state_data["redirectUri"] || resolve_github_callback_url(conn, target_origin)
 
         try do
-          gh = Github.exchange_oauth_code(code, redirect_uri)
+          {:ok, connector} = ExchangeGithubCode.execute(code, redirect_uri)
+          gh = GitHubConnector.to_map(connector)
 
           Kv.set(
             "github_connector_#{user_id}",
@@ -241,11 +245,13 @@ defmodule AnticeilWeb.ConnectorsController do
           |> put_status(401)
           |> json(%{error: "GITHUB_NOT_CONNECTED", message: "Akun GitHub belum terhubung."})
         else
-          try do
-            data = Github.run_mcp_action(connector["accessToken"], body)
-            json(conn, %{success: true, action: body["action"] || "list_repos", data: data})
-          rescue
-            error in GithubError ->
+          {:ok, body} = GithubMcpValidator.validate(body)
+
+          case RunGithubMcpAction.execute(connector["accessToken"], body) do
+            {:ok, data} ->
+              json(conn, %{success: true, action: body["action"] || "list_repos", data: data})
+
+            {:error, %GithubError{} = error} ->
               conn
               |> put_status(error.status || 500)
               |> json(%{
@@ -253,7 +259,7 @@ defmodule AnticeilWeb.ConnectorsController do
                 message: error.message || "Gagal menjalankan tool GitHub"
               })
 
-            _error ->
+            {:error, _error} ->
               conn
               |> put_status(500)
               |> json(%{error: "GITHUB_MCP_ERROR", message: "Gagal menjalankan tool GitHub"})
