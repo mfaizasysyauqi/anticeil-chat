@@ -12,7 +12,7 @@ import {
   type ChatPrefsAction,
   type MuteDuration,
 } from '@/shared/hooks/chat-prefs-api';
-import { ColonyIcon } from './colony-icon';
+import { ColonyIcon } from '@/shared/ui/colony-icon';
 import type { Colony } from '@/core/types';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';

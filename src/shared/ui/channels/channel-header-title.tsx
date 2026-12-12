@@ -1,7 +1,7 @@
 import { Volume2, MessagesSquare, Columns3, Hash, Megaphone, Podcast, Lock } from 'lucide-react';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { cn } from '@/shared/utils/index';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
+import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel } from '@/core/types';
 

@@ -3,7 +3,7 @@ import { Radio } from 'lucide-react';
 import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
+import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';

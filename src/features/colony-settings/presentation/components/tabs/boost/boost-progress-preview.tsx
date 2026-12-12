@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { SmartGifImage } from '@/shared/ui/smart-gif-image';
-import { ColonyAvatar } from '@/features/colonies/components/colony-icon';;
+import { ColonyAvatar } from '@/shared/ui/colony-icon';;
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';

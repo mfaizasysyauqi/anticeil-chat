@@ -1,7 +1,7 @@
 import { Hash, MessageSquare, Megaphone, Pencil, Trash2, UserPlus, Volume2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
+import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';

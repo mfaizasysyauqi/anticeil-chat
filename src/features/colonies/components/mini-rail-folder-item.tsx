@@ -5,7 +5,7 @@ import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem, type RailFriendItemProps } from './rail-friend-item';
-import { ColonyAvatar } from './colony-icon';
+import { ColonyAvatar } from '@/shared/ui/colony-icon';
 import type { RailFolder } from '../hooks/use-rail-folders';
 
 interface MiniRailFolderItemProps {

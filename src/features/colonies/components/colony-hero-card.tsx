@@ -1,7 +1,7 @@
 import { Users, TrendingUp, ShieldCheck, ChevronRight, Loader2, ArrowRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
-import { ColonyIcon } from './colony-icon';
+import { ColonyIcon } from '@/shared/ui/colony-icon';
 import type { Colony } from '@/core/types';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';

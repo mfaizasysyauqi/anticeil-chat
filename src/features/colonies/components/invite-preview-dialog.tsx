@@ -12,7 +12,7 @@ import { SmallDialog } from '@/shared/ui/small-dialog';
 import { SmartGifImage } from '@/shared/ui/smart-gif-image';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { Button } from '@/shared/ui/button';
-import { ColonyIcon } from './colony-icon';
+import { ColonyIcon } from '@/shared/ui/colony-icon';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { ColonyInvitePreview } from '@/core/types';
 

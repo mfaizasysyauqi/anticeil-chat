@@ -3,7 +3,7 @@ import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem } from './rail-friend-item';
 import { ColonyNotificationsDialog } from './colony-notifications-dialog';
-import { ServerIcon } from './colony-icon';
+import { ServerIcon } from '@/shared/ui/colony-icon';
 import { MiniRailTopButtons } from './mini-rail-top-buttons';
 import { MiniRailSwitcher } from './mini-rail-switcher';
 import { RailServerItem } from './rail-server-item';

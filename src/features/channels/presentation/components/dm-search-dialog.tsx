@@ -4,7 +4,7 @@ import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { Input } from '@/shared/ui/input';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { GroupDmAvatar } from '@/features/colonies/components/colony-icon';;
+import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface DmSearchDialogProps {
