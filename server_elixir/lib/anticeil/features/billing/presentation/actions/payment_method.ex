@@ -11,6 +11,11 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.PaymentMethod do
   end
 
   def create_payment_method(conn, body) do
+    body =
+      Anticeil.Features.Billing.Presentation.Validators.BillingRequestValidator.validate_payment_method(
+        body
+      )
+
     Support.with_authed(conn, fn user_id, conn ->
       type =
         if body["type"] in ["e-wallet", "bank_transfer", "card"],
