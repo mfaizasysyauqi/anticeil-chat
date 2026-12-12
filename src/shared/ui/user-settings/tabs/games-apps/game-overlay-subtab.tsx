@@ -9,11 +9,11 @@ import { desktopOverlayBridge, overlayApi } from '@/shared/api/overlay/overlay-a
 import { formatKeyboardEventToKeybind } from '@/shared/utils/keybind-utils';
 import { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';;
-import { OverlayVoiceWidgetSection } from '@/features/user-settings/presentation/components/tabs/games-apps/overlay-voice-widget-section';
-import { OverlayOverviewSection } from '@/features/user-settings/presentation/components/tabs/games-apps/overlay-overview-section';
-import { OverlayWidgetsSection } from '@/features/user-settings/presentation/components/tabs/games-apps/overlay-widgets-section';
-import { OverlayNotificationsSection } from '@/features/user-settings/presentation/components/tabs/games-apps/overlay-notifications-section';
-import { OverlayReportDialog } from '@/features/user-settings/presentation/components/tabs/games-apps/overlay-report-dialog';
+import { OverlayVoiceWidgetSection } from '@/shared/ui/user-settings/tabs/games-apps/overlay-voice-widget-section';
+import { OverlayOverviewSection } from '@/shared/ui/user-settings/tabs/games-apps/overlay-overview-section';
+import { OverlayWidgetsSection } from '@/shared/ui/user-settings/tabs/games-apps/overlay-widgets-section';
+import { OverlayNotificationsSection } from '@/shared/ui/user-settings/tabs/games-apps/overlay-notifications-section';
+import { OverlayReportDialog } from '@/shared/ui/user-settings/tabs/games-apps/overlay-report-dialog';
 
 export interface GameOverlaySubtabProps {
   currentUser?: any;

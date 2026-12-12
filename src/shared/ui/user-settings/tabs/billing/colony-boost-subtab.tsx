@@ -12,12 +12,12 @@ import {
 import { getEffectivePlanId } from '@/shared/contracts/billing/plan-entitlements';
 import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import type { Colony } from '@/core/types';
-import { BOOST_PACKS, type BoostPack } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-packs';
-import { ColonyBoostPerkLevels } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-perk-levels';
-import { ColonyBoostColonyList } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-colony-list';
-import { ColonyBoostBenefits } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-benefits';
-import { ColonyBoostFaq } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-faq';
-import { ColonyBoostDialog } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-dialog';
+import { BOOST_PACKS, type BoostPack } from '@/shared/ui/user-settings/tabs/billing/colony-boost-packs';
+import { ColonyBoostPerkLevels } from '@/shared/ui/user-settings/tabs/billing/colony-boost-perk-levels';
+import { ColonyBoostColonyList } from '@/shared/ui/user-settings/tabs/billing/colony-boost-colony-list';
+import { ColonyBoostBenefits } from '@/shared/ui/user-settings/tabs/billing/colony-boost-benefits';
+import { ColonyBoostFaq } from '@/shared/ui/user-settings/tabs/billing/colony-boost-faq';
+import { ColonyBoostDialog } from '@/shared/ui/user-settings/tabs/billing/colony-boost-dialog';
 
 export interface ColonyBoostSubtabProps {
   onNavigateSection?: (section: string) => void;

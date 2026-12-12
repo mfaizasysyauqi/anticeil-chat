@@ -14,11 +14,11 @@ import {
 } from '@/shared/contracts/billing/plan-entitlements';
 import { shopApi } from '@/shared/api/shop/shop-api';
 import { SendGiftDialog } from '@/shared/ui/gifts/send-gift-dialog';
-import { NectarHeroBanner } from '@/features/user-settings/presentation/components/tabs/billing/nectar-hero-banner';
-import { NectarPlanGrid } from '@/features/user-settings/presentation/components/tabs/billing/nectar-plan-grid';
-import { NectarPerksSection } from '@/features/user-settings/presentation/components/tabs/billing/nectar-perks-section';
-import { NectarSalesDialog } from '@/features/user-settings/presentation/components/tabs/billing/nectar-sales-dialog';
-import { NectarRewardDialog } from '@/features/user-settings/presentation/components/tabs/billing/nectar-reward-dialog';
+import { NectarHeroBanner } from '@/shared/ui/user-settings/tabs/billing/nectar-hero-banner';
+import { NectarPlanGrid } from '@/shared/ui/user-settings/tabs/billing/nectar-plan-grid';
+import { NectarPerksSection } from '@/shared/ui/user-settings/tabs/billing/nectar-perks-section';
+import { NectarSalesDialog } from '@/shared/ui/user-settings/tabs/billing/nectar-sales-dialog';
+import { NectarRewardDialog } from '@/shared/ui/user-settings/tabs/billing/nectar-reward-dialog';
 
 export interface NectarSubtabProps {
   theme?: any;

@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/di
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
-import type { BoostPack } from '@/features/user-settings/presentation/components/tabs/billing/colony-boost-packs';
+import type { BoostPack } from '@/shared/ui/user-settings/tabs/billing/colony-boost-packs';
 
 interface ColonyBoostDialogProps {
   open: boolean;
