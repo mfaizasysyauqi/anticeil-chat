@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/button';
 import { openBadgesModal } from '@/shared/api/badges/badges-api';;
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FriendMember } from '@/features/friends/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';;
 import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';
 import { ShopItemGiftPanel } from '@/features/shop/presentation/components/shop-item-gift-panel';
 import { ShopItemDewNotice } from '@/features/shop/presentation/components/shop-item-dew-notice';

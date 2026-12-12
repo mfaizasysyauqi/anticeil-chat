@@ -2,7 +2,7 @@ import { Gift, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopBalance } from '@/shared/api/shop/shop-api';
-import type { FriendMember } from '@/features/friends/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';;
 
 export interface ShopItemGiftPanelProps {
   balance: ShopBalance;
