@@ -1,4 +1,4 @@
-import { CloudLiveAdapter } from './speech-adapter-cloud';
+import { CloudLiveAdapter } from '@/shared/api/voice/speech-adapter-cloud';
 
 export type {
   CopilotPlatform,
@@ -13,7 +13,7 @@ export {
 } from './speech-adapter-utils';
 export { WebSpeechAdapter } from './speech-adapter-web';
 export { TauriDesktopAdapter } from './speech-adapter-tauri';
-export { CloudLiveAdapter } from './speech-adapter-cloud';
+export { CloudLiveAdapter } from '@/shared/api/voice/speech-adapter-cloud';
 
 export function createSpeechEngineAdapter(): CloudLiveAdapter {
   return new CloudLiveAdapter();
