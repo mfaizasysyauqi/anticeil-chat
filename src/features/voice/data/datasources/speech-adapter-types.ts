@@ -1,4 +1,4 @@
-export type { CopilotPlatform, SpeechEngineAdapter } from '../../domain/entities/speech';
+export type { CopilotPlatform, SpeechEngineAdapter } from '@/shared/contracts/voice/speech';
 
 export interface TauriAudioDeviceInfo {
   id: string;

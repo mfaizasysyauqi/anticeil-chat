@@ -12,7 +12,7 @@ import { isVoiceE2eeEnabled } from '@/shared/crypto/e2ee';
 import { resolveEffectiveStreamQuality } from '@/features/billing/lib/plan-entitlements';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
 import { buildAudioCaptureConstraints } from '../utils/voice-media-pipeline';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export interface ConnectLiveKitOptions {
   channelId: string;

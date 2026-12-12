@@ -14,7 +14,7 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
 import { useTranslation } from '@/core/i18n/index';
 
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 export type { CallParticipant };
 
 export interface CallParticipantGridProps {

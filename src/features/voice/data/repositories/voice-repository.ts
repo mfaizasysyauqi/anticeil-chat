@@ -1,6 +1,6 @@
 import { atlasVoiceApi } from '../datasources/atlas-voice-api';
 import { createSpeechEngineAdapter } from '../datasources/speech-adapter';
-import type { VoiceRepository } from '../../domain/repositories/voice-repository';
+import type { VoiceRepository } from '@/shared/contracts/voice/voice-repository';
 
 export const voiceRepository: VoiceRepository = {
   getCapabilities: () => atlasVoiceApi.getCapabilities(),

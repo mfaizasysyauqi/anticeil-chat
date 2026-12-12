@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { loadVoiceSettings } from '@/features/voice/presentation/hooks/use-voice-settings';
 import { acquireMicrophoneStream } from '@/features/voice/utils/voice-media-pipeline';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export type AudioCaptureSource = 'mic' | 'tab' | 'peers';
 

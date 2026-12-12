@@ -1,4 +1,4 @@
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { StageParticipant } from '@/features/voice/presentation/components/stage/stage-types';
 
 export interface PartitionStageParticipantsOptions {

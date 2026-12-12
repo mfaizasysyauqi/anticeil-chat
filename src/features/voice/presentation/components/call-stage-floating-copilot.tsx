@@ -5,7 +5,7 @@ import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-co
 import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
 import { useTranslation } from '@/core/i18n/i18n-context';
 import type { ColonyChannel } from '@/core/types';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { AtlasCopilotStage } from '@/features/voice/presentation/components/activities/atlas-copilot-stage';
 import { isFloatingAiAppId, type FloatingAiPreset } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
 

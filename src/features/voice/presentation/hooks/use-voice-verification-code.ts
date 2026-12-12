@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isVoiceE2eeEnabled, deriveVoiceVerificationCode } from '@/shared/crypto/e2ee';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export interface UseVoiceVerificationCodeOptions {
   isCallActive: boolean;

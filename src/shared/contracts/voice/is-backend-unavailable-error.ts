@@ -1,4 +1,4 @@
-import { BackendOfflineError } from '../entities/atlas-voice';
+import { BackendOfflineError } from './atlas-voice';
 
 export function isBackendUnavailableError(err: unknown): boolean {
   if (err instanceof BackendOfflineError) return true;

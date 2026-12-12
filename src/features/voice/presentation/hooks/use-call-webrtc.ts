@@ -8,7 +8,7 @@ import {
   type VideoBackgroundHandle,
 } from '@/features/voice/utils/voice-media-pipeline';
 import { useBadgeTelemetryHeartbeat } from '@/features/badges/index';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { useCallActivity } from '@/features/voice/presentation/hooks/use-call-activity';
 import { useCallActivitySync } from '@/features/voice/presentation/hooks/use-call-activity-sync';

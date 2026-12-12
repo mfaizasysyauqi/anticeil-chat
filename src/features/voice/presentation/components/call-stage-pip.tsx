@@ -1,5 +1,5 @@
 import type { ColonyChannel } from '@/core/types';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { PiPCallStage } from '@/features/voice/presentation/components/pip-call-stage';
 

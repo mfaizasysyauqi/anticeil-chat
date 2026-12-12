@@ -9,7 +9,7 @@ import { connectLivekitRoom } from '@/features/voice/services/livekit-room';
 import { useEntranceAnnounce } from '@/features/voice/presentation/hooks/use-entrance-announce';
 import type { ProcessedAudioHandle, VideoBackgroundHandle } from '@/features/voice/utils/voice-media-pipeline';
 import { playVoiceCue } from '@/features/user-settings/utils/sound-preview';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { createCallPeerConnection } from '@/features/voice/presentation/hooks/call-peer-connection';
 import { useCallRuntimeSync } from '@/features/voice/presentation/hooks/use-call-runtime-sync';
 import { registerMeshCallHandlers } from '@/features/voice/presentation/hooks/mesh-call-handlers';

@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n/index';
 import {
   useAudioCaptureRecorder,
 } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import {
   copilotApi,
   type CopilotMode,

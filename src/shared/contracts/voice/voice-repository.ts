@@ -5,7 +5,7 @@ import type {
   AtlasInterviewEntry,
   AtlasVoiceCapabilities,
   SpeechEngineAdapter,
-} from '../entities';
+} from './index';
 
 export interface VoiceRepository {
   getCapabilities: () => Promise<AtlasVoiceCapabilities | null>;

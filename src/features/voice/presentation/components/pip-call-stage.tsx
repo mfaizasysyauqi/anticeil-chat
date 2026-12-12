@@ -12,7 +12,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { LocalVideoView, ScreenVideoView } from '@/features/voice/presentation/components/video-views';
 import { useTranslation } from '@/core/i18n/index';
 import { PiPActivityStage } from '@/features/voice/presentation/components/pip-activity-stage';

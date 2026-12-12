@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import type { ColonyChannel } from '@/core/types';
-import type { CallParticipant } from '@/features/voice/domain/entities/index';
+import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { useTranslation } from '@/core/i18n/index';
 import { type AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';
 import {

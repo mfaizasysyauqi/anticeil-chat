@@ -7,7 +7,7 @@ import {
   type AtlasInterviewContext,
   type AtlasInterviewEntry,
   type AtlasVoiceCapabilities,
-} from '../../domain/entities/atlas-voice';
+} from '@/shared/contracts/voice/atlas-voice';
 
 export type {
   AtlasDubEntry,
@@ -15,9 +15,9 @@ export type {
   AtlasInterviewContext,
   AtlasInterviewEntry,
   AtlasVoiceCapabilities,
-} from '../../domain/entities/atlas-voice';
-export { BackendOfflineError } from '../../domain/entities/atlas-voice';
-export { isBackendUnavailableError } from '../../domain/usecases/is-backend-unavailable-error';
+} from '@/shared/contracts/voice/atlas-voice';
+export { BackendOfflineError } from '@/shared/contracts/voice/atlas-voice';
+export { isBackendUnavailableError } from '@/shared/contracts/voice/is-backend-unavailable-error';
 
 function assertObjectResponse<T extends Record<string, any>>(res: unknown): T {
   // Vite dev proxy returns `[]` on ECONNREFUSED when backend is offline
