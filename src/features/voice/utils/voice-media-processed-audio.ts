@@ -1,4 +1,4 @@
-import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/voice-settings-storage';
+import type { VoiceSettingsState } from '@/shared/contracts/voice/voice-settings';
 
 export interface ProcessedAudioHandle {
   stream: MediaStream;

@@ -6,7 +6,7 @@ import {
   createProcessedAudioStream,
   type ProcessedAudioHandle,
 } from '@/features/voice/utils/voice-media-pipeline';
-import type { VoiceSettingsState } from '@/features/voice/presentation/hooks/voice-settings-storage';
+import type { VoiceSettingsState } from '@/shared/contracts/voice/voice-settings';
 
 interface UseMicTestOptions {
   liveSettingsRef: React.MutableRefObject<VoiceSettingsState>;

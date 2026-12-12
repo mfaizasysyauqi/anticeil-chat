@@ -1,0 +1,46 @@
+export type InputProfile = 'voice-isolation' | 'studio' | 'custom';
+export type NoiseSuppressionType = 'krisp' | 'standard' | 'none';
+export type StreamResolutionType = '720p' | '1080p' | '1440p' | '2160p' | 'source';
+export type StreamFpsType = 15 | 30 | 60;
+
+export interface VoiceSettingsState {
+  inputDeviceId: string;
+  outputDeviceId: string;
+  inputVolume: number;
+  outputVolume: number;
+  inputProfile: InputProfile;
+  autoSensitivity: boolean;
+  sensitivityThreshold: number;
+  noiseSuppression: NoiseSuppressionType;
+  echoCancellation: boolean;
+  automaticGainControl: boolean;
+  advancedVoiceActivity: boolean;
+  bypassSystemAudio: boolean;
+  pushToTalk: boolean;
+  pushToTalkKey: string;
+  pttReleaseDelay: number;
+  cameraDeviceId: string;
+  alwaysPreviewVideo: boolean;
+  videoBackground: string;
+  customVideoBackgroundUrl: string;
+  showStreamPreviews: boolean;
+  streamResolution: StreamResolutionType;
+  streamFps: StreamFpsType;
+  streamAttenuation: boolean;
+  streamAttenuationStrength: number;
+  screenHardwareAccel: boolean;
+  openH264: boolean;
+  soundDeafen: boolean;
+  soundUndeafen: boolean;
+  soundMute: boolean;
+  soundUnmute: boolean;
+  moreSoundsState: Record<string, boolean>;
+  soundboardVolume: number;
+  entranceServer: string;
+  entranceSound: string;
+  entranceSoundsByColony: Record<string, string>;
+  debugLogging: boolean;
+  audioSubsystem: string;
+  webrtcQos: boolean;
+  diagnosticPacketCapture: boolean;
+}
