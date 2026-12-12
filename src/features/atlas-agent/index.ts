@@ -3,7 +3,7 @@ export * from '@/features/atlas-agent/data/datasources/atlas-agent-api';
 export * from '@/shared/api/atlas-agent/ai-storage';
 export * from '@/shared/api/atlas-agent/atlas-agent-service';
 export * from '@/features/atlas-agent/presentation/hooks/use-atlas-agent';
-export * from '@/features/atlas-agent/presentation/context/atlas-agent-context';
+export * from '@/shared/ui/atlas/atlas-agent-context';
 export * from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar';
 export * from '@/shared/ui/atlas/atlas-agent-view';
 export * from '@/features/atlas-agent/presentation/components/atlas-agent-header';

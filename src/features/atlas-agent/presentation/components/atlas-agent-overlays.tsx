@@ -2,7 +2,7 @@ import type { ComponentProps, Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { getActiveUserId, connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/shared/api/auth/github-oauth';
-import type { AtlasAgentContextValue } from '@/features/atlas-agent/presentation/context/atlas-agent-context';
+import type { AtlasAgentContextValue } from '@/shared/ui/atlas/atlas-agent-context';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { AiCreditsPanel } from '@/features/atlas-agent/presentation/components/ai-credits-dialog';
 import { AtlasAddonsDialogs, type AtlasAddonsSection } from '@/features/atlas-agent/presentation/components/atlas-prompt-addons';

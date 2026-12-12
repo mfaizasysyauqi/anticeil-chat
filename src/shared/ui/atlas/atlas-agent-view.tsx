@@ -19,7 +19,7 @@ import {
 } from '@/shared/api/atlas-agent/ai-credits-service';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import { AtlasAgentHeader } from '@/features/atlas-agent/presentation/components/atlas-agent-header';
-import { useOptionalAtlasAgentContext } from '@/features/atlas-agent/presentation/context/atlas-agent-context';
+import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
 import { useAtlasWorkspaceSync } from '@/features/atlas-agent/presentation/hooks/use-atlas-workspace-sync';
 import { useAtlasAiCreditsEvents } from '@/features/atlas-agent/presentation/hooks/use-atlas-ai-credits-events';

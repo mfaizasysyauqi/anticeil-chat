@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
-import { useOptionalAtlasAgentContext } from '@/features/atlas-agent/presentation/context/atlas-agent-context';
+import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
 import { ProjectItem } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-items';
 import {
   AtlasSidebarProjectChatsDialog,
