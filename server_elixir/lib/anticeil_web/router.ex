@@ -9,6 +9,7 @@ defmodule AnticeilWeb.Router do
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  alias Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
   alias Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   alias Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   alias Anticeil.Features.Users.Presentation.Routes.UsersRoutes
@@ -17,6 +18,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  require Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
   require Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   require Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   require Anticeil.Features.Users.Presentation.Routes.UsersRoutes
@@ -163,37 +165,13 @@ defmodule AnticeilWeb.Router do
   scope "/v1/copilot", AnticeilWeb do
     pipe_through(:api)
 
-    get("/state", CopilotController, :state)
-    post("/parse-cv", CopilotController, :parse_cv)
-    put("/cv", CopilotController, :update_cv)
-    post("/sessions/start", CopilotController, :start_session)
-    post("/sessions/:id/heartbeat", CopilotController, :heartbeat)
-    post("/sessions/:id/end", CopilotController, :end_session)
-    post("/warmup/turn", CopilotController, :warmup_turn)
-    post("/turn/interviewer", CopilotController, :interviewer_turn)
-    post("/turn/applicant", CopilotController, :applicant_turn)
-    post("/voices/clone", CopilotController, :clone_voice)
-    delete("/voices/:id", CopilotController, :delete_voice)
-    post("/topup/checkout", CopilotController, :topup_checkout)
-    post("/topup/verify", CopilotController, :topup_verify)
+    CopilotRoutes.routes()
   end
 
   scope "/api/v1/copilot", AnticeilWeb do
     pipe_through(:api)
 
-    get("/state", CopilotController, :state)
-    post("/parse-cv", CopilotController, :parse_cv)
-    put("/cv", CopilotController, :update_cv)
-    post("/sessions/start", CopilotController, :start_session)
-    post("/sessions/:id/heartbeat", CopilotController, :heartbeat)
-    post("/sessions/:id/end", CopilotController, :end_session)
-    post("/warmup/turn", CopilotController, :warmup_turn)
-    post("/turn/interviewer", CopilotController, :interviewer_turn)
-    post("/turn/applicant", CopilotController, :applicant_turn)
-    post("/voices/clone", CopilotController, :clone_voice)
-    delete("/voices/:id", CopilotController, :delete_voice)
-    post("/topup/checkout", CopilotController, :topup_checkout)
-    post("/topup/verify", CopilotController, :topup_verify)
+    CopilotRoutes.routes()
   end
 
   scope "/copilot", AnticeilWeb do
