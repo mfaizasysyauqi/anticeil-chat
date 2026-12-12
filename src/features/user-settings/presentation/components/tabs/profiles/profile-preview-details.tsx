@@ -4,8 +4,8 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { PlatformLogo } from '@/features/user-settings/presentation/components/platform-logo';
-import { resolveProfileThemeSurface } from '@/features/profile/data/profile-constants';
-import { getContrastCssVars } from '@/features/profile/data/display-name-styles';
+import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
+import { getContrastCssVars } from '@/shared/utils/display-name-styles';
 import type { UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';
 
 interface ProfilePreviewDetailsProps {

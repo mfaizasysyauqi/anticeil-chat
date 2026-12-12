@@ -12,8 +12,9 @@ import {
 import { ProfileSectionBox } from '@/features/profile/presentation/components/profile-card';
 import { useTranslation } from '@/core/i18n/index';
 import { openBadgesModal } from '@/features/badges/index';
+import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
 import { cn } from '@/shared/utils/index';
-import type { UserPresenceStatus } from '@/features/profile/data/profile-constants';
+import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 import type { UserProfileDialogModel } from '@/features/profile/presentation/components/use-user-profile-dialog';
 
 const PRESENCE_OPTIONS: Array<{
@@ -98,7 +99,7 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                   type="button"
                   onClick={() => {
                     onClose();
-                    window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+                    shopNavigation.navigateToShop();
                   }}
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 >

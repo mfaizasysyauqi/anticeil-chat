@@ -18,7 +18,7 @@ import {
   serializeDisplayNameStyle,
   getDisplayNameInlineStyles,
   type DisplayNameStyleConfig,
-} from '@/features/profile/data/display-name-styles';
+} from '@/shared/utils/display-name-styles';
 
 export interface ChangeDisplayNameStyleDialogProps {
   open: boolean;

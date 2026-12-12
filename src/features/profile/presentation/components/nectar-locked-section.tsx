@@ -6,7 +6,7 @@ import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
   isLightColor,
-} from '@/features/profile/data/display-name-styles';
+} from '@/shared/utils/display-name-styles';
 
 export interface NectarLockedSectionProps {
   currentUserName: string;

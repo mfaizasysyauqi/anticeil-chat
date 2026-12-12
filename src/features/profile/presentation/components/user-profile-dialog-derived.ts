@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import type { UserProfileData } from '@/features/profile/data/datasources/profile-api';
-import type { UserPresenceStatus } from '@/features/profile/data/profile-constants';
+import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 
 interface DeriveUserProfileDialogViewParams {
   isSelfMode: boolean;

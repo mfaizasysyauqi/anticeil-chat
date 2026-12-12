@@ -1,4 +1,4 @@
-import { BLENDER_COSMETIC_MEDIA } from './profile-constants';
+import { BLENDER_COSMETIC_MEDIA } from '@/shared/contracts/profile/profile-constants';
 
 export interface NameplateItem {
   id: string;

@@ -6,7 +6,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/presentation/components/profile-cosmetic-overlay';
-import { getProfileFrameClassName } from '@/features/profile/data/profile-constants';
+import { getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 import type { UserProfileData } from '@/features/profile/data/datasources/profile-api';
 import { UserBadgeStrip } from '@/features/badges/index';
 import { cn, formatUsername } from '@/shared/utils/index';

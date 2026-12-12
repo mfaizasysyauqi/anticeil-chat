@@ -3,6 +3,7 @@ import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
+import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
 import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/features/auth/data/datasources/github-oauth';
 import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
 import { profileApi, type UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
@@ -13,7 +14,7 @@ import {
   LIMITED_TIME_FONT,
   EFFECT_OPTIONS as DISPLAY_EFFECT_OPTIONS,
   COLOR_SWATCHES,
-} from '@/features/profile/data/display-name-styles';
+} from '@/shared/utils/display-name-styles';
 import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
 import type { EditProfileUiModel } from '@/features/profile/presentation/components/use-edit-profile-ui';
 
@@ -238,12 +239,8 @@ export function useEditProfileActions({
     setIsThemeColorPickerOpen(false);
     setIsConnectModalOpen(false);
     onOpenChange(false);
-    window.history.pushState({}, '', '/shop');
-    window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+    shopNavigation.navigateToShop(category ? { category } : {});
     window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-    if (category) {
-      window.dispatchEvent(new CustomEvent('anticeil:shop-category', { detail: category }));
-    }
     toast.success(t('Membuka Shop Katalog! 🏪'));
   };
 

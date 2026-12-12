@@ -2,9 +2,10 @@ import React from 'react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/features/profile/presentation/components/profile-cosmetic-overlay';
-import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/features/profile/data/profile-constants';
+import { getBuiltinBlenderMedia, getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 import { cn } from '@/shared/utils';
-
+
+
 import { SIZE_TOKENS, type ProfilePopupSkeletonSize } from './profile-popup-skeleton-tokens';
 export type { ProfilePopupSkeletonSize } from './profile-popup-skeleton-tokens';
 
@@ -20,7 +21,8 @@ const PRESENCE_PILL_ITEMS = [
   { dotClass: 'bg-status-dnd', active: false },
   { dotClass: 'bg-muted-foreground/50', active: false },
 ] as const;
-
+
+
 
 export interface ProfilePopupSkeletonProps {
   /** Profile effect preset ID or URL rendered across the skeleton container. */

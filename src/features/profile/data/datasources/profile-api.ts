@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { setUserDisplayNameStyle } from '@/features/profile/data/display-name-styles';
+import { setUserDisplayNameStyle } from '@/shared/utils/display-name-styles';
 import type { ColonyUserProfile, UserProfileData } from '../../domain/entities/profile';
 import { hasProfileContent } from '../../domain/usecases/has-profile-content';
 import { resolveProfileDisplayNameStyle } from '../../domain/usecases/resolve-profile-display-name-style';

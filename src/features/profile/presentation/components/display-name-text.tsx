@@ -5,7 +5,7 @@ import {
   resolveDisplayNameInlineStyles,
   setUserDisplayNameStyle,
   subscribeDisplayNameStyle,
-} from '@/features/profile/data/display-name-styles';
+} from '@/shared/utils/display-name-styles';
 
 export interface DisplayNameTextProps {
   name: string;

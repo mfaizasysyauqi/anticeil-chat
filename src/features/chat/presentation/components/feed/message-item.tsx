@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
+import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import {
   usePermissionsSettings,
   usePrivacySettings,

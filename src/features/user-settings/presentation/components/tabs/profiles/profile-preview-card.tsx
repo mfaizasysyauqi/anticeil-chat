@@ -7,7 +7,7 @@ import {
   ProfileCardSurface,
   ProfileNameplateStrip,
 } from '@/features/profile/presentation/components/profile-card';
-import { resolveProfileThemeSurface } from '@/features/profile/data/profile-constants';
+import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
 import { UserBadgeStrip, useUserBadges, openBadgesModal } from '@/features/badges/index';
 
 import type { UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';

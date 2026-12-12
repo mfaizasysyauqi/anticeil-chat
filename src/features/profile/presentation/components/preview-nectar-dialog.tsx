@@ -7,7 +7,7 @@ import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
-} from '@/features/profile/data/display-name-styles';
+} from '@/shared/utils/display-name-styles';
 import { PreviewNectarControls } from '@/features/profile/presentation/components/preview-nectar-controls';
 import { PreviewNectarProfileCard } from '@/features/profile/presentation/components/preview-nectar-profile-card';
 

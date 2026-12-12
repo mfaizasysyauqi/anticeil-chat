@@ -2,7 +2,7 @@ import { api } from '@/core/network/api';
 import { translate as t } from '@/core/i18n/index';
 import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
-import { BLENDER_COSMETIC_MEDIA, EFFECT_OPTIONS, FRAME_OPTIONS } from '@/features/profile/data/profile-constants';
+import { BLENDER_COSMETIC_MEDIA, EFFECT_OPTIONS, FRAME_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import type {
   ShopBalance,
   ShopCollection,

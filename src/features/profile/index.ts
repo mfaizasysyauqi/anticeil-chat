@@ -10,6 +10,6 @@ export * from '@/features/profile/presentation/components/profile-cosmetic-overl
 export * from '@/features/profile/presentation/components/display-name-text';
 export * from './data/avatar-decorations';
 export * from './data/nameplates';
-export * from './data/profile-constants';
+export * from '@/shared/contracts/profile/profile-constants';
 export * from './domain/repositories/profile-repository';
 export { profileRepository } from './data/repositories/profile-repository';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/shared/utils/index';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
-import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, hasCustomCosmeticMedia, isCosmeticMediaUrl } from '@/features/profile/data/profile-constants';
+import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, hasCustomCosmeticMedia, isCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 
 export interface ProfileEffectOverlayProps {
   effectId?: string | null;

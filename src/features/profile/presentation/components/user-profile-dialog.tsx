@@ -4,7 +4,7 @@ import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/
 import type {
   ProfileDialogAnchor,
   UserProfileDialogMode,
-} from '@/features/profile/data/profile-constants';
+} from '@/shared/contracts/profile/profile-constants';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { UserBadgeStrip, openBadgesModal } from '@/features/badges/index';
@@ -22,7 +22,7 @@ export type {
   UserProfileDialogMode,
   ProfileDialogAnchor,
   OpenUserProfilePopupDetail,
-} from '@/features/profile/data/profile-constants';
+} from '@/shared/contracts/profile/profile-constants';
 export interface UserProfileDialogProps {
   isOpen: boolean;
   onClose: () => void;

@@ -3,7 +3,7 @@ import { Users, UserPlus, LogOut, X, Shield, MessageSquare } from 'lucide-react'
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
-import { openUserProfilePopup } from '@/features/profile/data/profile-constants';
+import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { GroupDmAddMemberDialog } from '@/features/channels/presentation/components/group-dm-add-member-dialog';

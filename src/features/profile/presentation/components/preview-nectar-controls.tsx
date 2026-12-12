@@ -2,7 +2,7 @@ import type React from 'react';
 import { ArrowLeft, Dices, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { isLightColor } from '@/features/profile/data/display-name-styles';
+import { isLightColor } from '@/shared/utils/display-name-styles';
 
 interface PreviewNectarControlsProps {
   onOpenChange: (open: boolean) => void;

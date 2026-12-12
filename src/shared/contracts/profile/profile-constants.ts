@@ -3,7 +3,7 @@ import {
   getContrastCssVars,
   isLightColor,
   mixHexColors,
-} from './display-name-styles';
+} from '@/shared/utils/display-name-styles';
 
 export type UserPresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
 export type UserProfileDialogMode = 'self' | 'peer';

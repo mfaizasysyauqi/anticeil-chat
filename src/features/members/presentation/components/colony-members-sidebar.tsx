@@ -3,7 +3,7 @@ import { Users, Plus, Activity } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { RoleBadge } from '@/features/members/presentation/components/role-badge';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
@@ -11,7 +11,7 @@ import { NameplateRenderer } from '@/features/profile/presentation/components/na
 import {
   resolveCosmeticMediaUrl,
   openUserProfilePopup,
-} from '@/features/profile/data/profile-constants';
+} from '@/shared/contracts/profile/profile-constants';
 
 export interface ColonyMembersSidebarProps {
   colonyId?: string;

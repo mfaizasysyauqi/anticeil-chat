@@ -3,7 +3,7 @@ import { Copy, Check } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '@/features/profile/data/profile-constants';
+import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
 import { DisplayNameText } from '@/features/profile/presentation/components/display-name-text';
 import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';

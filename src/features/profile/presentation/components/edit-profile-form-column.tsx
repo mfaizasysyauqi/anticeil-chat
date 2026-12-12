@@ -6,7 +6,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
-import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/features/profile/data/profile-constants';
+import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';
 import { NectarLockedSection } from '@/features/profile/presentation/components/nectar-locked-section';
 import { EditProfileAvatarSection } from '@/features/profile/presentation/components/edit-profile-avatar-section';

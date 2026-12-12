@@ -4,12 +4,13 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
 import { shopApi, type ShopItem } from '@/features/shop/data/datasources/shop-api';
+import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import {
   EFFECT_OPTIONS,
   FRAME_OPTIONS,
   getBuiltinBlenderMedia,
-} from '@/features/profile/data/profile-constants';
+} from '@/shared/contracts/profile/profile-constants';
 import { ChangeProfileCosmeticTile } from '@/features/profile/presentation/components/change-profile-cosmetic-tile';
 import { ChangeProfileCosmeticPreview } from '@/features/profile/presentation/components/change-profile-cosmetic-preview';
 import type { ChangeProfileCosmeticDialogProps } from '@/features/profile/presentation/components/change-profile-cosmetic-dialog-types';
@@ -105,10 +106,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
     if (onOpenShop) {
       onOpenShop(category);
     } else {
-      window.history.pushState({}, '', '/shop');
-      window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+      shopNavigation.navigateToShop({ category });
       window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-      window.dispatchEvent(new CustomEvent('anticeil:shop-category', { detail: category }));
     }
     onClose();
   };
