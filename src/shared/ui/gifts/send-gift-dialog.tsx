@@ -12,7 +12,7 @@ import {
   PAID_PLAN_CATALOG,
 } from '@/shared/contracts/billing/plan-entitlements';
 import { PlanTierCard } from '@/shared/ui/plan-perk-list';
-import { resolveGiftCtaLabelKey } from '@/features/gifts/domain/usecases/resolve-gift-cta-label-key';
+import { resolveGiftCtaLabelKey } from '@/shared/domain/gifts/resolve-gift-cta-label-key';
 
 export interface SendGiftDialogProps {
   open: boolean;

@@ -5,8 +5,8 @@ import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { assignmentsApi } from '@/shared/api/assignments/repositories/assignments-repository';
 import type { KanbanCard, KanbanPriority } from '@/shared/contracts/kanban/index';
-import { filterKanbanCards } from '@/features/kanban/domain/usecases/filter-kanban-cards';
-import { resolveKanbanColumnMove } from '@/features/kanban/domain/usecases/resolve-kanban-column-move';
+import { filterKanbanCards } from '@/shared/domain/kanban/filter-kanban-cards';
+import { resolveKanbanColumnMove } from '@/shared/domain/kanban/resolve-kanban-column-move';
 
 export interface UseKanbanCardsParams {
   activeChannel: ColonyChannel;
