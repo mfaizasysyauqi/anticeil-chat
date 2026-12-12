@@ -5,7 +5,7 @@ import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';;
 import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 import { AuthRequiredDialog } from '@/shared/ui/auth/auth-required-dialog';
 import { QrAuthApprovalDialog } from '@/shared/ui/auth/qr-auth-approval-dialog';
-import { UserBadgesModalController } from '@/features/badges/index';
+import { UserBadgesModalController } from '@/shared/ui/badges/user-badges-modal';;
 import { AppOverlayController } from '@/features/overlay/index';
 import { CommunityWelcomeDialog } from '@/shared/ui/community-welcome-dialog';
 

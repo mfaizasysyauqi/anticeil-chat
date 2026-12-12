@@ -1,7 +1,8 @@
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { SendGiftDialog } from '@/features/gifts/index';
 import { useMediaModals } from '@/shared/hooks/media/use-media-modals';
-import { QuickAddEmojiDialog, QuickAddStickerDialog } from '@/features/media/index';;
+import { QuickAddEmojiDialog } from '@/shared/ui/media/quick-add-emoji-dialog';
+import { QuickAddStickerDialog } from '@/shared/ui/media/quick-add-sticker-dialog';;;
 import { DeleteColonyDialog } from '@/shared/ui/colonies/delete-colony-dialog';
 import { LeaveColonyDialog } from '@/shared/ui/colonies/leave-colony-dialog';
 import { EditColonyDialog } from '@/shared/ui/colonies/edit-colony-dialog';
