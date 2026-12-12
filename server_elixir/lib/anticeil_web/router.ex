@@ -9,6 +9,7 @@ defmodule AnticeilWeb.Router do
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  alias Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   alias Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
   alias Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   alias Anticeil.Features.Media.Presentation.Routes.MediaRoutes
@@ -18,6 +19,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  require Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   require Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
   require Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   require Anticeil.Features.Media.Presentation.Routes.MediaRoutes
@@ -54,9 +56,7 @@ defmodule AnticeilWeb.Router do
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
     put("/me/atlas-workspace", CommunityAiController, :put_workspace)
-    get("/me/standing", CommunityAccountController, :standing)
-    get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
-    delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
+    CommunityAccountRoutes.routes()
   end
 
   scope "/api/v1/users", AnticeilWeb do
@@ -69,9 +69,7 @@ defmodule AnticeilWeb.Router do
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
     put("/me/atlas-workspace", CommunityAiController, :put_workspace)
-    get("/me/standing", CommunityAccountController, :standing)
-    get("/me/authorized-apps", CommunityAccountController, :authorized_apps)
-    delete("/me/authorized-apps/:appId", CommunityAccountController, :delete_authorized_app)
+    CommunityAccountRoutes.routes()
   end
 
   scope "/v1/connectors/github" do

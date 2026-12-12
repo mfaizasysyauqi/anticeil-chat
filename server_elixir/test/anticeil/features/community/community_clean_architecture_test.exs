@@ -86,5 +86,3 @@ defmodule Anticeil.Features.Community.CommunityCleanArchitectureTest do
     assert is_list(CommunityRepository.list_members("hub_ca_repo"))
   end
 end
-
-
