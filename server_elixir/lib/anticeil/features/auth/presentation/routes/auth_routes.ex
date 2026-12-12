@@ -1,0 +1,15 @@
+defmodule Anticeil.Features.Auth.Presentation.Routes.AuthRoutes do
+  @moduledoc "Route autentikasi; dipakai dalam scope prefix authn/authentication."
+
+  defmacro routes do
+    quote do
+      get("/federated/login", AuthController, :federated_login)
+      post("/federated/claim", AuthController, :federated_claim)
+      post("/sign-in", AuthController, :sign_in)
+      post("/sign-up", AuthController, :sign_up)
+      post("/qr/ticket", AuthController, :qr_ticket)
+      get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
+      post("/qr/authorize", AuthController, :qr_authorize)
+    end
+  end
+end

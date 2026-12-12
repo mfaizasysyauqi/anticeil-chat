@@ -7,9 +7,11 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Overlay.Presentation.Routes.OverlayRoutes
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
+  alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
+  require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
   require Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   require Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
@@ -337,49 +339,25 @@ defmodule AnticeilWeb.Router do
   scope "/v1/authn", AnticeilWeb do
     pipe_through(:api)
 
-    get("/federated/login", AuthController, :federated_login)
-    post("/federated/claim", AuthController, :federated_claim)
-    post("/sign-in", AuthController, :sign_in)
-    post("/sign-up", AuthController, :sign_up)
-    post("/qr/ticket", AuthController, :qr_ticket)
-    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
-    post("/qr/authorize", AuthController, :qr_authorize)
+    AuthRoutes.routes()
   end
 
   scope "/api/v1/authn", AnticeilWeb do
     pipe_through(:api)
 
-    get("/federated/login", AuthController, :federated_login)
-    post("/federated/claim", AuthController, :federated_claim)
-    post("/sign-in", AuthController, :sign_in)
-    post("/sign-up", AuthController, :sign_up)
-    post("/qr/ticket", AuthController, :qr_ticket)
-    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
-    post("/qr/authorize", AuthController, :qr_authorize)
+    AuthRoutes.routes()
   end
 
   scope "/v1/authentication", AnticeilWeb do
     pipe_through(:api)
 
-    get("/federated/login", AuthController, :federated_login)
-    post("/federated/claim", AuthController, :federated_claim)
-    post("/sign-in", AuthController, :sign_in)
-    post("/sign-up", AuthController, :sign_up)
-    post("/qr/ticket", AuthController, :qr_ticket)
-    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
-    post("/qr/authorize", AuthController, :qr_authorize)
+    AuthRoutes.routes()
   end
 
   scope "/api/v1/authentication", AnticeilWeb do
     pipe_through(:api)
 
-    get("/federated/login", AuthController, :federated_login)
-    post("/federated/claim", AuthController, :federated_claim)
-    post("/sign-in", AuthController, :sign_in)
-    post("/sign-up", AuthController, :sign_up)
-    post("/qr/ticket", AuthController, :qr_ticket)
-    get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
-    post("/qr/authorize", AuthController, :qr_authorize)
+    AuthRoutes.routes()
   end
 
   scope "/v1/users" do
