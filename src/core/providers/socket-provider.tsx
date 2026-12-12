@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
+import { eventBus } from '@/core/events/eventBus';
 
 export const ORACLE_VM_REALTIME_URL =
   (import.meta.env.VITE_ORACLE_REALTIME_URL as string | undefined) ||
@@ -36,8 +37,14 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [isConnected, setIsConnected] = useState(socket.connected);
 
   useEffect(() => {
-    const onConnect = () => setIsConnected(true);
-    const onDisconnect = () => setIsConnected(false);
+    const onConnect = () => {
+      setIsConnected(true);
+      eventBus.emit('realtime:connected', { sid: socket.id ?? '' });
+    };
+    const onDisconnect = (reason: string) => {
+      setIsConnected(false);
+      eventBus.emit('realtime:disconnected', { reason });
+    };
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -69,6 +76,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     syncConnection();
+    const unsubscribeSession = eventBus.on('auth:session-changed', syncConnection);
     window.addEventListener('storage', syncConnection);
     window.addEventListener('focus', handleFocusOrOnline);
     window.addEventListener('online', handleFocusOrOnline);
@@ -77,6 +85,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      unsubscribeSession();
       window.removeEventListener('storage', syncConnection);
       window.removeEventListener('focus', handleFocusOrOnline);
       window.removeEventListener('online', handleFocusOrOnline);

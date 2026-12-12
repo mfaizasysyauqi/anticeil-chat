@@ -1,8 +1,15 @@
 import { ApiError } from '@/core/errors';
+import { eventBus } from '@/core/events/eventBus';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||
   (typeof window !== 'undefined' ? window.location.origin : '');
+
+function notifyUnauthorized(status: number, url: string): void {
+  if (status === 401) {
+    eventBus.emit('auth:unauthorized', { status, path: url });
+  }
+}
 
 function buildUrl(url: string, config?: any): string {
   let fullUrl = `${API_BASE_URL}/api${url}`;
@@ -40,6 +47,7 @@ export const api = {
       ...(hasBody ? { body: JSON.stringify(data !== undefined ? data : {}) } : {}),
     });
     const parsed = (await res.json().catch(() => ({}))) as any;
+    notifyUnauthorized(res.status, url);
     if (!res.ok) {
       throw new ApiError({
         message: parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal',
@@ -58,6 +66,7 @@ export const api = {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
+      notifyUnauthorized(res.status, url);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -77,6 +86,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
+      notifyUnauthorized(res.status, url);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -95,6 +105,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
+      notifyUnauthorized(res.status, url);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -113,6 +124,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
+      notifyUnauthorized(res.status, url);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {

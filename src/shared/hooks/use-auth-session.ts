@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { eventBus } from '@/core/events/eventBus';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 import {
@@ -59,6 +60,20 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       setIsAuthRequiredOpen(false);
     }
   }, [currentUser]);
+
+  useEffect(() => {
+    eventBus.emit('auth:session-changed', { userId: currentUser?.id ?? null });
+  }, [currentUser]);
+
+  useEffect(() => {
+    return eventBus.on('auth:unauthorized', () => {
+      setAuthFeatureInfo({
+        title: t('Sesi berakhir'),
+        desc: t('Silakan masuk kembali untuk melanjutkan.'),
+      });
+      setIsAuthRequiredOpen(true);
+    });
+  }, [t]);
 
   const handleLogout = () => {
     clearAuthSessionStorage();

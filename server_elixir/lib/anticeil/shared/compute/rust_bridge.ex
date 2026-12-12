@@ -21,15 +21,20 @@ defmodule Anticeil.Shared.Compute.RustBridge do
   def compute(op, payload, opts \\ []) when is_binary(op) do
     id = Ids.generate_ap_id(26)
     request = EventBus.compute_envelope("compute.request", id, %{"op" => op, "payload" => payload})
+    EventBus.publish("rust:compute", request)
 
-    with {:ok, binary} <- binary_path(),
-         {:ok, response} <- run(binary, request, Keyword.get(opts, :timeout, @timeout)) do
-      case response do
-        %{"ok" => true, "data" => data} -> {:ok, data}
-        %{"ok" => false, "error" => error} -> {:error, error}
-        _ -> {:error, :invalid_response}
+    result =
+      with {:ok, binary} <- binary_path(),
+           {:ok, response} <- run(binary, request, Keyword.get(opts, :timeout, @timeout)) do
+        case response do
+          %{"ok" => true, "data" => data} -> {:ok, data}
+          %{"ok" => false, "error" => error} -> {:error, error}
+          _ -> {:error, :invalid_response}
+        end
       end
-    end
+
+    publish_result(id, result)
+    result
   end
 
   def binary_path do
@@ -55,6 +60,23 @@ defmodule Anticeil.Shared.Compute.RustBridge do
 
   defp build_path(profile, name) do
     Path.join([@repo_root, "server_rust", "target", profile, name])
+  end
+
+  defp publish_result(id, {:ok, data}) do
+    EventBus.publish(
+      "rust:result",
+      EventBus.compute_envelope("compute.result", id, %{"ok" => true, "data" => data})
+    )
+  end
+
+  defp publish_result(id, {:error, reason}) do
+    EventBus.publish(
+      "rust:result",
+      EventBus.compute_envelope("compute.result", id, %{
+        "ok" => false,
+        "error" => inspect(reason)
+      })
+    )
   end
 
   defp run(binary, request, timeout) do

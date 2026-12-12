@@ -16,6 +16,7 @@ defmodule Anticeil.Application do
       {DynamicSupervisor,
        strategy: :one_for_one, name: Anticeil.Features.Realtime.Runtime.SessionSupervisor},
       {Phoenix.PubSub, name: Anticeil.PubSub},
+      Anticeil.Shared.Compute.Telemetry,
       AnticeilWeb.Endpoint
     ]
 
