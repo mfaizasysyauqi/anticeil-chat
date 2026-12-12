@@ -7,7 +7,7 @@ import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { FriendMember } from '@/features/friends/index';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
-import { useUserBadges } from '@/features/badges/index';
+import { useUserBadges } from '@/shared/hooks/use-user-badges';;
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';

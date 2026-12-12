@@ -8,7 +8,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
 import type { UserProfileData } from '@/shared/api/profile/profile-api';
-import { UserBadgeStrip } from '@/features/badges/index';
+import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';;
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';

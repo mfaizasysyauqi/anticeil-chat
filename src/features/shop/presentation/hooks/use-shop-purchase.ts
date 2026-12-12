@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { api } from '@/core/network/api';
 import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
-import { emitBadgesUpdated } from '@/features/badges/index';
+import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';;
 import { shopApi, type ShopItem, type ShopBalance } from '@/shared/api/shop/shop-api';
 import { SHOP_ITEM_SLOT_BY_CATEGORY } from '@/shared/contracts/shop/shop-constants';
 

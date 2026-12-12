@@ -10,7 +10,7 @@ import {
   Gift,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { openBadgesModal } from '@/features/badges/index';
+import { openBadgesModal } from '@/shared/api/badges/badges-api';;
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { FriendMember } from '@/features/friends/index';
