@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { api } from '@/core/network/api';
-import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';
+import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { emitBadgesUpdated } from '@/features/badges/index';
-import { shopApi, type ShopItem, type ShopBalance } from '@/features/shop/data/datasources/shop-api';
+import { shopApi, type ShopItem, type ShopBalance } from '@/shared/api/shop/shop-api';
+import { SHOP_ITEM_SLOT_BY_CATEGORY } from '@/shared/contracts/shop/shop-constants';
 
 export interface UseShopPurchaseOptions {
   currentUser?: any;
@@ -178,16 +179,7 @@ export function useShopPurchase({
     }
     setIsEquipping(true);
     try {
-      const slotMap: Record<string, string> = {
-        avatar_decoration: 'avatarDecoration',
-        profile_effect: 'profileEffect',
-        profile_frame: 'profileFrame',
-        nameplate: 'nameplate',
-        profile_banner: 'bannerUrl',
-        animated_avatar: 'avatarUrl',
-        bundle: 'bundle',
-      };
-      const slot = slotMap[item.category] || 'profileTheme';
+      const slot = SHOP_ITEM_SLOT_BY_CATEGORY[item.category] || 'profileTheme';
       const res = await shopApi.equipItem(item.id, slot);
       if (res.success) {
         if (res.profile && typeof window !== 'undefined') {
@@ -216,3 +208,4 @@ export function useShopPurchase({
     handleEquip,
   };
 }
+

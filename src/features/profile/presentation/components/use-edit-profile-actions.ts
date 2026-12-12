@@ -2,11 +2,11 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
-import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/features/auth/data/datasources/github-oauth';
-import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-apps-api';
-import { profileApi, type UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
+import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/shared/api/auth/github-oauth';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
+import { profileApi, type UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import { useProfileWishlist } from '@/features/profile/presentation/hooks/use-profile-wishlist';
 import {
   serializeDisplayNameStyle,
@@ -313,3 +313,4 @@ export function useEditProfileActions({
 }
 
 export type EditProfileActionsModel = ReturnType<typeof useEditProfileActions>;
+

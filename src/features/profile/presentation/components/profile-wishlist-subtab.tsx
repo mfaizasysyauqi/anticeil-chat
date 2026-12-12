@@ -5,9 +5,8 @@ import { Badge } from '@/shared/ui/badge';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
+import { ProfileShopItemVisual } from '@/features/profile/presentation/components/profile-shop-item-visual';
 
 export interface ProfileWishlistSubtabProps {
   wishlistItems: ShopItem[];
@@ -19,41 +18,6 @@ export interface ProfileWishlistSubtabProps {
   onToggleWishlist: (itemId: string, itemName: string) => void;
   onAddCustomWishlist: (e: React.FormEvent) => void;
   onOpenShop: () => void;
-}
-
-function renderWishlistItemVisual(item: ShopItem) {
-  const isDeco = item.category === 'avatar_decoration' || item.itemTypes?.includes('avatar_decoration');
-  const isNameplate = item.category === 'nameplate' || item.itemTypes?.includes('nameplate');
-  const mediaUrl = item.gifUrl || (item.previewIcon && item.previewIcon.startsWith('http') ? item.previewIcon : null);
-
-  if (isDeco) {
-    return (
-      <div className="shrink-0 flex items-center justify-center">
-        <AnticeilAvatarMannequin size="xs" decorationId={item.id} statusDot={false} />
-      </div>
-    );
-  }
-  if (isNameplate) {
-    return (
-      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
-        <NameplateRenderer nameplateId={item.id} imageUrl={mediaUrl} className="scale-60 origin-center" />
-      </div>
-    );
-  }
-  if (mediaUrl) {
-    return (
-      <img
-        src={mediaUrl}
-        alt={item.name}
-        className="size-8 rounded-lg object-cover border border-border/60 shrink-0"
-      />
-    );
-  }
-  return (
-    <div className="shrink-0 flex items-center justify-center">
-      <AnticeilAvatarMannequin size="xs" statusDot={false} />
-    </div>
-  );
 }
 
 export function ProfileWishlistSubtab({
@@ -91,7 +55,7 @@ export function ProfileWishlistSubtab({
                 className="p-3 rounded-xl border border-border/70 bg-card flex items-center justify-between hover:border-sidebar-primary/40 transition-colors shadow-2xs"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  {renderWishlistItemVisual(item)}
+                  <ProfileShopItemVisual item={item} />
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-foreground truncate">
                       {item.name}
@@ -168,7 +132,7 @@ export function ProfileWishlistSubtab({
                 className="p-3 rounded-xl border border-border/80 bg-card flex flex-col justify-between hover:border-sidebar-primary/60 transition-colors shadow-2xs group"
               >
                 <div className="flex items-start justify-between">
-                  {renderWishlistItemVisual(item)}
+                  <ProfileShopItemVisual item={item} />
                   <button
                     type="button"
                     onClick={() => onToggleWishlist(item.id, item.name)}
@@ -223,3 +187,4 @@ export function ProfileWishlistSubtab({
     </div>
   );
 }
+

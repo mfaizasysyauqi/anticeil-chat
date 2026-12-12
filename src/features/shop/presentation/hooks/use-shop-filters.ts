@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import type { ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { COLOR_OPTIONS, THEME_OPTIONS } from '@/features/shop/data/shop-constants';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
+import { COLOR_OPTIONS, THEME_OPTIONS } from '@/shared/contracts/shop/shop-constants';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
 
 export interface UseShopFiltersOptions {
   items: ShopItem[];
@@ -25,7 +26,12 @@ export function useShopFilters({
 }: UseShopFiltersOptions) {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc' | 'name_asc'>('recent');
-  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>(() => {
+    const category = shopNavigation.resolveDeepLink(
+      typeof window === 'undefined' ? '' : window.location.search,
+    ).category;
+    return category ? [category] : [];
+  });
   const [showOnlyDew, setShowOnlyDew] = useState(false);
   const [showOnlyFeatured, setShowOnlyFeatured] = useState(false);
   const [showOnlyDiscount, setShowOnlyDiscount] = useState(false);
@@ -200,3 +206,4 @@ export function useShopFilters({
     handleResetFilters,
   };
 }
+

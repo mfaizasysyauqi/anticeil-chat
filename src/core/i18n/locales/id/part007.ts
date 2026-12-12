@@ -141,6 +141,11 @@ export const idPart007: Record<string, string> = {
   "Item Populer & Unggulan": "Item Populer & Unggulan",
   "Item Toko Dew eksklusif hanya dapat dibeli menggunakan Dew.": "Item Toko Dew eksklusif hanya dapat dibeli menggunakan Dew.",
   "Item Type": "Tipe Item",
+  "Belum ada item di Koleksi": "Belum ada item di Koleksi",
+  "Item yang Anda beli di Shop akan muncul di sini.": "Item yang Anda beli di Shop akan muncul di sini.",
+  "Koleksi": "Koleksi",
+  "Lain-lain": "Lain-lain",
+  "Pakai": "Pakai",
   "Izin @everyone berhasil diperbarui!": "Izin @everyone berhasil diperbarui!",
   "Izin @everyone direset ke default.": "Izin @everyone diatur ulang ke default.",
   "Izin Bot & Hak Akses Colony": "Izin Bot & Hak Akses Colony",
@@ -300,3 +305,4 @@ export const idPart007: Record<string, string> = {
   "Kirim pesan simulasi bot langsung ke saluran": "Kirim pesan simulasi bot langsung ke saluran",
   "Kirim pesan suara": "Kirim pesan suara",
 };
+

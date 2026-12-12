@@ -6,11 +6,13 @@ import { useTranslation } from '@/core/i18n/index';
 import { ProfileBoardSubtab } from '@/features/profile/presentation/components/profile-board-subtab';
 import { ProfileActivitySubtab } from '@/features/profile/presentation/components/profile-activity-subtab';
 import { ProfileWishlistSubtab } from '@/features/profile/presentation/components/profile-wishlist-subtab';
+import { ProfileCollectionSubtab } from '@/features/profile/presentation/components/profile-collection-subtab';
 
 type BoardProps = ComponentProps<typeof ProfileBoardSubtab>;
 type ActivityProps = ComponentProps<typeof ProfileActivitySubtab>;
 type WishlistProps = ComponentProps<typeof ProfileWishlistSubtab>;
-type ProfileSubTab = 'board' | 'activity' | 'wishlist';
+type CollectionProps = ComponentProps<typeof ProfileCollectionSubtab>;
+type ProfileSubTab = 'board' | 'activity' | 'wishlist' | 'collection';
 type ViewMode = 'edit' | 'preview' | 'widgets';
 
 export interface EditProfileTabsColumnProps {
@@ -25,6 +27,7 @@ export interface EditProfileTabsColumnProps {
   onOpenConnectModal: () => void;
   wishlistItems: WishlistProps['wishlistItems'];
   catalogItems: WishlistProps['catalogItems'];
+  ownedItems: CollectionProps['ownedItems'];
   newCustomWishlistInput: WishlistProps['newCustomWishlistInput'];
   setNewCustomWishlistInput: WishlistProps['setNewCustomWishlistInput'];
   onPreviewShopItem: WishlistProps['onPreviewShopItem'];
@@ -46,6 +49,7 @@ export function EditProfileTabsColumn({
   onOpenConnectModal,
   wishlistItems,
   catalogItems,
+  ownedItems,
   newCustomWishlistInput,
   setNewCustomWishlistInput,
   onPreviewShopItem,
@@ -133,6 +137,18 @@ export function EditProfileTabsColumn({
         >
           {t('Wishlist')}
         </button>
+        <button
+          type="button"
+          onClick={() => setProfileSubTab('collection')}
+          className={cn(
+            'pb-2 transition-colors relative cursor-pointer',
+            profileSubTab === 'collection'
+              ? 'text-sidebar-primary border-b-2 border-sidebar-primary'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t('Koleksi')}
+        </button>
       </div>
 
       {profileSubTab === 'board' && (
@@ -165,6 +181,15 @@ export function EditProfileTabsColumn({
           onOpenShop={onOpenShop}
         />
       )}
+
+      {profileSubTab === 'collection' && (
+        <ProfileCollectionSubtab
+          ownedItems={ownedItems}
+          onPreviewShopItem={onPreviewShopItem}
+          onOpenShop={onOpenShop}
+        />
+      )}
     </div>
   );
 }
+

@@ -2,8 +2,9 @@ import { Lock } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
-import type { BadgeActionType, BadgeRarity, UserBadgeItem } from '@/features/badges/domain/entities/index';
+import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
+import type { BadgeActionType, BadgeRarity, UserBadgeItem } from '@/shared/contracts/badges/index';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
 
 const RARITY_BADGE_MAP: Record<
   BadgeRarity,
@@ -59,7 +60,7 @@ function navigateForBadgeAction(actionType: BadgeActionType | undefined, onClose
     window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'registered_games' } }));
   } else if (actionType === 'shop') {
     window.dispatchEvent(new CustomEvent('anticeil_close_user_settings'));
-    window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+    shopNavigation.navigateToShop();
   } else if (actionType === 'quests') {
     window.dispatchEvent(new CustomEvent('anticeil_close_user_settings'));
     window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'quests' }));
@@ -228,3 +229,4 @@ export function BadgeDetailPane({ activeBadge, onClose }: BadgeDetailPaneProps) 
     </div>
   );
 }
+

@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import { NAMEPLATES_LIST } from '@/features/profile/data/nameplates';
-import { NameplateRenderer } from '@/features/profile/presentation/components/nameplate-renderer';
+import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
+import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { shopApi, type ShopItem } from '@/features/shop/data/datasources/shop-api';
+import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
 
 interface ChangeNameplateDialogProps {
   open: boolean;
@@ -86,10 +87,8 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     if (onOpenShop) {
       onOpenShop('nameplate');
     } else {
-      window.history.pushState({}, '', '/shop');
-      window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+      shopNavigation.navigateToShop({ category: 'nameplate' });
       window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-      window.dispatchEvent(new CustomEvent('anticeil:shop-category', { detail: 'nameplate' }));
     }
     onClose();
   };
@@ -337,3 +336,4 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     </SplitPaneDialog>
   );
 };
+

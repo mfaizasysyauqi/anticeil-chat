@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 export function useEditProfileUi() {
-  const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist'>('board');
+  const [profileSubTab, setProfileSubTab] = useState<'board' | 'activity' | 'wishlist' | 'collection'>('board');
   const [activeViewMode, setActiveViewMode] = useState<'edit' | 'preview' | 'widgets'>('edit');
   const [isNameStyleDialogOpen, setIsNameStyleDialogOpen] = useState(false);
   const [isPreviewNectarOpen, setIsPreviewNectarOpen] = useState(false);
@@ -46,3 +46,4 @@ export function useEditProfileUi() {
 }
 
 export type EditProfileUiModel = ReturnType<typeof useEditProfileUi>;
+

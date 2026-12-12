@@ -14,7 +14,8 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { ShareProfileDialog } from '@/features/profile/presentation/components/share-profile-dialog';
+import { ShareProfileDialog } from '@/shared/ui/share-profile-dialog';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
 
 interface ProfilePreviewActionsProps {
   currentUserName: string;
@@ -61,8 +62,7 @@ export function ProfilePreviewActions({
               if (onOpenShop) {
                 onOpenShop();
               } else {
-                window.history.pushState({}, '', '/shop');
-                window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+                shopNavigation.navigateToShop();
                 window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
               }
               toast.success(t('Membuka Shop & Aksesori Profil! 🏪'));
@@ -135,3 +135,4 @@ export function ProfilePreviewActions({
     </div>
   );
 }
+

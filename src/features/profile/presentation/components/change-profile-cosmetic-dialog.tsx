@@ -3,9 +3,9 @@ import { Ban, Store } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
-import { shopApi, type ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { shopNavigation } from '@/features/shop/presentation/utils/shop-navigation';
-import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
+import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
 import {
   EFFECT_OPTIONS,
   FRAME_OPTIONS,
@@ -254,3 +254,4 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
 };
 
 export type { ChangeProfileCosmeticDialogProps };
+

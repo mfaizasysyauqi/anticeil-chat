@@ -4,8 +4,8 @@ import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { ProfilePreviewCard } from '@/features/user-settings/presentation/components/tabs/profiles/profile-preview-card';
 import { compressAndLoadImage } from '@/features/profile/utils/profile-image-utils';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
+import type { Colony } from '@/core/types';
 import { EditProfileFormColumn } from '@/features/profile/presentation/components/edit-profile-form-column';
 import { EditProfileTabsColumn } from '@/features/profile/presentation/components/edit-profile-tabs-column';
 import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
@@ -215,6 +215,7 @@ export function EditProfileDialogBody({
             onOpenConnectModal={() => setIsConnectModalOpen(true)}
             wishlistItems={wishlistItems}
             catalogItems={catalogItems}
+            ownedItems={profile.ownedItems}
             newCustomWishlistInput={newCustomWishlistInput}
             setNewCustomWishlistInput={setNewCustomWishlistInput}
             onPreviewShopItem={handlePreviewShopItem}
@@ -226,3 +227,4 @@ export function EditProfileDialogBody({
         </div>
   );
 }
+

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import { AVATAR_DECORATIONS_LIST } from '@/features/profile/data/avatar-decorations';
+import { AVATAR_DECORATIONS_LIST } from '@/shared/contracts/profile/avatar-decorations';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
-import { shopApi, type ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
+import { shopNavigation } from '@/shared/utils/shop-navigation';
+import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
 import {
   buildShopFallback,
   resolveNectarDecorations,
@@ -90,10 +91,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
     if (onOpenShop) {
       onOpenShop('avatar_decoration');
     } else {
-      window.history.pushState({}, '', '/shop');
-      window.dispatchEvent(new CustomEvent('anticeil:navigate-home', { detail: 'shop' }));
+      shopNavigation.navigateToShop({ category: 'avatar_decoration' });
       window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-      window.dispatchEvent(new CustomEvent('anticeil:shop-category', { detail: 'avatar_decoration' }));
     }
     onClose();
   };
@@ -163,3 +162,4 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
     </SplitPaneDialog>
   );
 };
+

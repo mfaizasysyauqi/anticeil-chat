@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, type Dispatch, type SetStateAction } from 'react';
-import { subscriptionsApi } from '@/features/billing/data/datasources/subscriptions-api';
-import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
+import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
+import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { coloniesApi } from '@/features/colonies/api/colonies-api';
-import { gamesAppsApi, type UserConnectionItem } from '@/features/user-settings/data/datasources/games-apps-api';
-import { shopApi, type ShopItem } from '@/features/shop/data/datasources/shop-api';
-import { profileApi, type UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
-import type { Colony } from '@/features/chat/domain/entities/chat-types';
+import { coloniesApi } from '@/shared/api/colonies/colonies-api';
+import { gamesAppsApi, type UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
+import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
+import { profileApi, type UserProfileWidgets } from '@/shared/api/profile/profile-api';
+import type { Colony } from '@/core/types';
 
 interface UseEditProfileLoaderParams {
   open: boolean;
@@ -68,6 +68,7 @@ export function useEditProfileLoader({
 
   const [wishlistItems, setWishlistItems] = useState<ShopItem[]>([]);
   const [catalogItems, setCatalogItems] = useState<ShopItem[]>([]);
+  const [ownedItems, setOwnedItems] = useState<ShopItem[]>([]);
   const [ownedItemIds, setOwnedItemIds] = useState<string[]>([]);
   const [shopAvatarDecorations, setShopAvatarDecorations] = useState<ShopItem[]>([]);
   const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
@@ -197,7 +198,9 @@ export function useEditProfileLoader({
       .then(([wList, cList, dList, invList]) => {
         setWishlistItems(wList || []);
         setCatalogItems(cList || []);
-        setOwnedItemIds((invList || []).map((it: any) => it.id || it.itemId).filter(Boolean));
+        const inventory = invList || [];
+        setOwnedItems(inventory);
+        setOwnedItemIds(inventory.map((it: any) => it.id || it.itemId).filter(Boolean));
         if (Array.isArray(dList) && dList.length > 0) {
           setShopAvatarDecorations(dList);
         } else if (Array.isArray(cList)) {
@@ -290,6 +293,7 @@ export function useEditProfileLoader({
     setWishlistItems,
     catalogItems,
     setCatalogItems,
+    ownedItems,
     ownedItemIds,
     shopAvatarDecorations,
     setShopAvatarDecorations,
@@ -306,3 +310,4 @@ export function useEditProfileLoader({
 }
 
 export type EditProfileLoaderModel = ReturnType<typeof useEditProfileLoader>;
+

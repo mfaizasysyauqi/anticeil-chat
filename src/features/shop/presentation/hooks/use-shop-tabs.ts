@@ -1,12 +1,16 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react';
+import { shopNavigation, type ShopTab } from '@/shared/utils/shop-navigation';
 
 export function useShopTabs() {
-  const [activeTab, setActiveTab] = useState<'featured' | 'browse' | 'dew' | 'app_shops' | 'all'>('featured');
+  const initialDeepLink = useMemo(() => shopNavigation.resolveDeepLink(getCurrentSearch()), []);
+  const [activeTab, setActiveTab] = useState<ShopTab>(
+    initialDeepLink.app ? 'app_shops' : initialDeepLink.category ? 'browse' : initialDeepLink.tab ?? 'featured',
+  );
   const [isBrowseOpen, setIsBrowseOpen] = useState(false);
   const [isAppShopsOpen, setIsAppShopsOpen] = useState(false);
-  const [browseCategory, setBrowseCategory] = useState<string | null>(null);
-  const [selectedApp, setSelectedApp] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [browseCategory, setBrowseCategory] = useState<string | null>(initialDeepLink.category);
+  const [selectedApp, setSelectedApp] = useState<string | null>(initialDeepLink.app?.name ?? null);
+  const [searchQuery, setSearchQuery] = useState(initialDeepLink.app?.query ?? '');
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [expandedMoreSubmenu, setExpandedMoreSubmenu] = useState<'browse' | 'app_shops' | null>(null);
 
@@ -44,15 +48,15 @@ export function useShopTabs() {
     const wMore = tabWidthsRef.current.more || 74;
 
     const widthAll = wFeatured + gap + wBrowse + gap + wDew + gap + wAppShops + hysteresis;
-    const width3PlusMore = wFeatured + gap + wBrowse + gap + wDew + gap + wMore + hysteresis;
-    const width2PlusMore = wFeatured + gap + wBrowse + gap + wMore + hysteresis;
+    const widthKeepAppShops = wFeatured + gap + wBrowse + gap + wAppShops + gap + wMore + hysteresis;
+    const widthKeepAppShopsOnly = wFeatured + gap + wAppShops + gap + wMore + hysteresis;
 
     let targetCollapsed = 0;
     if (availableWidth >= widthAll) {
       targetCollapsed = 0;
-    } else if (availableWidth >= width3PlusMore) {
+    } else if (availableWidth >= widthKeepAppShops) {
       targetCollapsed = 1;
-    } else if (availableWidth >= width2PlusMore) {
+    } else if (availableWidth >= widthKeepAppShopsOnly) {
       targetCollapsed = 2;
     } else {
       targetCollapsed = 3;
@@ -81,9 +85,48 @@ export function useShopTabs() {
     }
   });
 
-  const showAppShops = collapsedCount < 1;
-  const showDewShop = collapsedCount < 2;
-  const showBrowse = collapsedCount < 3;
+  useEffect(() => {
+    const handleShopNavigate = () => {
+      const deepLink = shopNavigation.resolveDeepLink(getCurrentSearch());
+      if (deepLink.app) {
+        setActiveTab('app_shops');
+        setSelectedApp(deepLink.app.name);
+        setSearchQuery(deepLink.app.query);
+        return;
+      }
+      if (deepLink.category) {
+        setActiveTab('browse');
+        setBrowseCategory(deepLink.category);
+        setSearchQuery('');
+        return;
+      }
+      setActiveTab(deepLink.tab ?? 'featured');
+      setBrowseCategory(null);
+      setSelectedApp(null);
+      setSearchQuery('');
+    };
+    window.addEventListener('anticeil:shop-navigate', handleShopNavigate);
+    return () => window.removeEventListener('anticeil:shop-navigate', handleShopNavigate);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const search = shopNavigation.buildSearchParams({
+      search: window.location.search,
+      tab: activeTab,
+      appId: activeTab === 'app_shops' ? shopNavigation.appIdForName(selectedApp) : null,
+      category: activeTab === 'browse' ? browseCategory : null,
+    });
+    const nextUrl = `${window.location.pathname}${search ? `?${search}` : ''}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [activeTab, selectedApp, browseCategory]);
+
+  const showAppShops = collapsedCount < 3;
+  const showBrowse = collapsedCount < 2;
+  const showDewShop = collapsedCount < 1;
   const hasOverflow = collapsedCount > 0;
 
   const isMoreActive =
@@ -116,3 +159,8 @@ export function useShopTabs() {
     isMoreActive,
   };
 }
+
+function getCurrentSearch(): string {
+  return typeof window === 'undefined' ? '' : window.location.search;
+}
+
