@@ -45,15 +45,18 @@ defmodule AnticeilChatApiWeb.SettingsPayloadTest do
     assert merged["d"] == [1]
 
     normalized =
-      SettingsPayload.normalize_voice_video_settings(%{"voiceVideo" => %{"inputVolume" => 150}}, %{
-        "voiceVideo" => %{
-          "noiseSuppression" => true,
-          "streamResolution" => "8k",
-          "streamFps" => 45,
-          "pttReleaseDelay" => 5000,
-          "moreSoundsState" => %{"cameraOn" => false}
+      SettingsPayload.normalize_voice_video_settings(
+        %{"voiceVideo" => %{"inputVolume" => 150}},
+        %{
+          "voiceVideo" => %{
+            "noiseSuppression" => true,
+            "streamResolution" => "8k",
+            "streamFps" => 45,
+            "pttReleaseDelay" => 5000,
+            "moreSoundsState" => %{"cameraOn" => false}
+          }
         }
-      })
+      )
 
     vv = normalized["voiceVideo"]
     assert vv["noiseSuppression"] == "standard"
@@ -65,4 +68,3 @@ defmodule AnticeilChatApiWeb.SettingsPayloadTest do
     assert vv["moreSoundsState"]["userJoin"] == true
   end
 end
-

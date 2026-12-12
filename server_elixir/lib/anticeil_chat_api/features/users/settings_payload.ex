@@ -364,4 +364,3 @@ defmodule AnticeilChatApi.Features.Users.SettingsPayload do
 
   defp parse_json(value, fallback), do: value || fallback
 end
-
