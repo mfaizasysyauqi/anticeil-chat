@@ -2,7 +2,7 @@ import { X, Loader2, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
+import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
 import type { BadgeId, UserBadgeItem } from '@/shared/contracts/badges/index';
 
 export interface BadgesDirectoryPaneProps {

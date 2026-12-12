@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
-import { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
+import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
 import type { BadgeId, UserBadgeItem } from '@/shared/contracts/badges/index';
 
 export interface UserBadgeStripProps {

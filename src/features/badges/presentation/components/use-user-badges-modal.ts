@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import { useUserBadges } from '@/features/badges/presentation/hooks/use-user-badges';
+import { useUserBadges } from '@/shared/hooks/use-user-badges';
 import { badgesApi } from '@/shared/api/badges/badges-api';
 import { mergeBadgeOrder } from '@/features/badges/domain/usecases/merge-badge-order';
 import type { BadgeId, UserBadgeItem } from '@/shared/contracts/badges/index';

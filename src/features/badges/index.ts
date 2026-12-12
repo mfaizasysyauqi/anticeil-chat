@@ -5,10 +5,10 @@ export {
   emitBadgesUpdated,
   openBadgesModal,
 } from '@/shared/api/badges/badges-api';
-export { useUserBadges } from '@/features/badges/presentation/hooks/use-user-badges';
+export { useUserBadges } from '@/shared/hooks/use-user-badges';
 export { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
-export { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
-export { UserBadgeStrip } from '@/features/badges/presentation/components/user-badge-strip';
+export { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
+export { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
 export { UserBadgesModal, UserBadgesModalController } from '@/features/badges/presentation/components/user-badges-modal';
 export type {
   BadgeActionType,

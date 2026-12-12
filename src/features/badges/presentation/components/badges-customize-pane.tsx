@@ -2,8 +2,8 @@ import { ArrowUp, ArrowDown, RotateCcw, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
-import { BadgeArtwork } from '@/features/badges/presentation/components/badge-artwork';
-import { UserBadgeStrip } from '@/features/badges/presentation/components/user-badge-strip';
+import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
+import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
 import type { UserBadgeItem } from '@/shared/contracts/badges/index';
 
 export interface BadgesCustomizePaneProps {
