@@ -54,13 +54,23 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
 
   test "shop item creation and featured updates require platform admin" do
     user = sign_up("shop-admin-user@example.com")
-    body = %{"name" => "Item Baru", "animatedUrl" => "https://cdn.example/item.png", "priceDew" => 200}
+
+    body = %{
+      "name" => "Item Baru",
+      "animatedUrl" => "https://cdn.example/item.png",
+      "priceDew" => 200
+    }
 
     assert {:error, 403, _} = Shop.create_shop_item(user["id"], body)
 
     previous = System.get_env("PLATFORM_ADMIN_EMAILS")
     System.put_env("PLATFORM_ADMIN_EMAILS", "shop-admin-user@example.com")
-    on_exit(fn -> if previous, do: System.put_env("PLATFORM_ADMIN_EMAILS", previous), else: System.delete_env("PLATFORM_ADMIN_EMAILS") end)
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("PLATFORM_ADMIN_EMAILS", previous),
+        else: System.delete_env("PLATFORM_ADMIN_EMAILS")
+    end)
 
     assert {:error, 400, %{success: false}} =
              Shop.create_shop_item(user["id"], %{"name" => "Tanpa Media"})
@@ -77,12 +87,81 @@ defmodule AnticeilChatApiWeb.CommunityShopTest do
     assert featured.featuredItems != []
 
     assert {:ok, %{success: true}} =
-             Shop.update_shop_featured(user["id"], %{"collections" => [%{"id" => "test_collection", "name" => "Test"}]})
+             Shop.update_shop_featured(user["id"], %{
+               "collections" => [%{"id" => "test_collection", "name" => "Test"}]
+             })
 
     assert hd(Shop.get_shop_featured().collections)["id"] == "test_collection"
 
     assert {:ok, balance} = Shop.get_shop_balance(user["id"])
     assert balance.dew == 0
   end
-end
 
+  test "shop items can be bought with dew, tracked in inventory and wishlisted" do
+    user = sign_up("shop-buy@example.com")
+    AnticeilChatApi.Features.Billing.Dew.credit_paid_dew(user["id"], 500)
+
+    assert {:ok, result} =
+             Shop.purchase_shop_item(user["id"], %{"itemId" => "gilded_botanical_frame"})
+
+    assert result.success == true
+    assert result.newBalance.paidDew == 360.0
+    assert result.item["id"] == "gilded_botanical_frame"
+
+    assert {:ok, again} = Shop.purchase_shop_item(user["id"], %{"itemId" => "gilded_botanical_frame"})
+    assert again[:alreadyOwned] == true
+
+    assert {:ok, inventory} = Shop.get_shop_inventory(user["id"])
+    assert length(inventory) == 1
+
+    assert {:ok, wish} = Shop.toggle_shop_wishlist(user["id"], "gilded_botanical_frame")
+    assert wish.isWishlisted == true
+
+    assert {:ok, wishlist} = Shop.get_shop_wishlist(user["id"])
+    assert length(wishlist) == 1
+
+    assert {:ok, unwish} = Shop.toggle_shop_wishlist(user["id"], "gilded_botanical_frame")
+    assert unwish.isWishlisted == false
+  end
+
+  test "shop purchases reject wrong currency and insufficient dew" do
+    user = sign_up("shop-buy2@example.com")
+
+    assert {:ok, result} = Shop.purchase_shop_item(user["id"], %{"itemId" => "froggy_lily"})
+    assert result.success == false
+    assert result.error == "INSUFFICIENT_DEW"
+
+    assert {:error, 400, _} =
+             Shop.purchase_shop_item(user["id"], %{"itemId" => "froggy_lily", "currency" => "idr"})
+
+    AnticeilChatApi.Core.Kv.set("community_shop_items", [
+      %{
+        "id" => "idr_only",
+        "name" => "IDR Only",
+        "allowDew" => false,
+        "priceIdr" => 10_000,
+        "animatedUrl" => "https://cdn.example/a.png"
+      }
+    ])
+
+    assert {:error, 400, _} =
+             Shop.purchase_shop_item(user["id"], %{"itemId" => "idr_only", "currency" => "dew"})
+
+    assert {:error, 401, _} = Shop.purchase_shop_item(nil, %{"itemId" => "froggy_lily"})
+  end
+
+  test "shop balance top-up requires platform admin" do
+    user = sign_up("shop-topup@example.com")
+
+    assert {:error, 403, _} = Shop.topup_shop_balance(user["id"], %{"amount" => 100})
+
+    previous = System.get_env("PLATFORM_ADMIN_EMAILS")
+    System.put_env("PLATFORM_ADMIN_EMAILS", "shop-topup@example.com")
+    on_exit(fn -> if previous, do: System.put_env("PLATFORM_ADMIN_EMAILS", previous), else: System.delete_env("PLATFORM_ADMIN_EMAILS") end)
+
+    assert {:ok, %{success: true, balance: balance}} =
+             Shop.topup_shop_balance(user["id"], %{"amount" => 100})
+
+    assert balance.paidDew == 100.0
+  end
+end

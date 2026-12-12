@@ -455,6 +455,390 @@ defmodule AnticeilChatApi.Features.Community.Shop do
     end
   end
 
+  def topup_shop_balance(caller_id, body) do
+    if not AnticeilChatApi.Core.Users.is_official_platform_admin?(caller_id) do
+      {:error, 403,
+       %{
+         success: false,
+         error: "ADMIN_ONLY",
+         message:
+           "Dew diperoleh dari Misi (Dew Musiman) atau Top Up & bonus langganan Pollen/Nectar/Royal (Dew Permanen)."
+       }}
+    else
+      amount = body["amount"] || 500
+      safe_amount = amount |> to_number() |> round() |> max(1) |> min(50_000)
+      new_balance = Dew.credit_paid_dew(caller_id, safe_amount)
+
+      {:ok,
+       %{
+         success: true,
+         message: "Berhasil menambahkan +#{safe_amount} Dew Permanen ke saldo Anda! 🎉",
+         balance: new_balance
+       }}
+    end
+  end
+
+  def purchase_shop_item(caller_id, body) do
+    if caller_id in [nil, "", "default-user", "anonymous"] do
+      {:error, 401,
+       %{success: false, message: "Harap masuk terlebih dahulu untuk membeli item Shop."}}
+    else
+      item_id = body["itemId"]
+      currency = (body["currency"] || "dew") |> to_string() |> String.downcase()
+      order_id = body["orderId"]
+
+      stored_items = get_or_seed_shop_items()
+
+      target_item =
+        Enum.find(stored_items, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id)) ||
+          Shop.builtin_shop_catalog()[item_id]
+
+      if is_nil(target_item) do
+        {:error, 404, %{success: false, message: "Item tidak ditemukan di Shop."}}
+      else
+        is_dew_only = Shop.is_dew_only_shop_item(target_item)
+        inventory_key = "community_shop_inventory_#{caller_id}"
+        inventory = Kv.get(inventory_key, [])
+        inventory = if is_list(inventory), do: inventory, else: []
+
+        cond do
+          is_dew_only and currency == "idr" ->
+            {:error, 400,
+             %{
+               success: false,
+               message: "Item ini eksklusif Toko Dew dan hanya bisa dibeli menggunakan Dew."
+             }}
+
+          not is_dew_only and currency in ["dew", "orbs"] ->
+            {:error, 400,
+             %{
+               success: false,
+               message: "Item ini hanya dapat dibeli menggunakan uang asli (IDR)."
+             }}
+
+          Enum.any?(inventory, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id)) ->
+            existing = Enum.find(inventory, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id))
+
+            {:ok,
+             %{
+               success: true,
+               message: "Item sudah dimiliki di inventaris Anda.",
+               item: existing,
+               alreadyOwned: true
+             }}
+
+          currency == "idr" ->
+            purchase_with_idr(caller_id, item_id, target_item, inventory, inventory_key, order_id)
+
+          true ->
+            purchase_with_dew(caller_id, item_id, target_item, inventory_key)
+        end
+      end
+    end
+  end
+
+  defp purchase_with_idr(caller_id, item_id, target_item, inventory, inventory_key, order_id) do
+    price_idr = to_number(get_item(target_item, :priceIdr))
+
+    case has_settled_shop_order(caller_id, item_id, order_id) do
+      nil ->
+        cap =
+          AnticeilChatApi.Features.Family.Safeguards.check_family_spending_cap(
+            caller_id,
+            price_idr, is_subscription: false)
+
+        if not cap.allowed do
+          {:error, 403,
+           %{success: false, error: "FAMILY_SPENDING_CAP_EXCEEDED", message: cap[:message]}}
+        else
+          {:error, 402,
+           %{
+             success: false,
+             error: "PAYMENT_VERIFICATION_REQUIRED",
+             message:
+               "Pembayaran IDR memerlukan transaksi Midtrans atau Mayar yang sudah terverifikasi lunas."
+           }}
+        end
+
+      settled_tx ->
+        purchased =
+          target_item
+          |> stringify_item()
+          |> Map.put("purchasedAt", AnticeilChatApi.Core.Time.now_iso())
+          |> Map.put(
+            "transactionId",
+            settled_tx["id"] || "tx_#{System.system_time(:millisecond)}"
+          )
+          |> Map.put("paymentGateway", settled_tx["gateway"] || "midtrans")
+
+        Kv.set(inventory_key, inventory ++ [purchased])
+
+        AnticeilChatApi.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
+          caller_id,
+          get_item(target_item, :name),
+          "Rp #{AnticeilChatApi.Features.Family.Utils.format_number_id(price_idr)}"
+        )
+
+        {:ok,
+         %{
+           success: true,
+           message: "Berhasil membeli #{get_item(target_item, :name)}! 🎉",
+           item: purchased
+         }}
+    end
+  end
+
+  defp purchase_with_dew(caller_id, item_id, target_item, inventory_key) do
+    :global.trans({{:user_economy, caller_id}, self()}, fn ->
+      cost = to_number(get_item(target_item, :priceDew) || get_item(target_item, :priceOrbs))
+
+      if cost <= 0 do
+        {:error, 400, %{success: false, message: "Harga Dew item tidak valid."}}
+      else
+        fresh_inventory = Kv.get(inventory_key, [])
+        fresh_inventory = if is_list(fresh_inventory), do: fresh_inventory, else: []
+
+        case Enum.find(fresh_inventory, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id)) do
+          nil ->
+            paid_only = get_item(target_item, :paidOnly) == true
+
+            spend =
+              if paid_only do
+                result = Dew.spend_paid_dew(caller_id, cost)
+
+                %{
+                  ok: result.ok,
+                  balance: result.balance,
+                  seasonalUsed: 0,
+                  paidUsed: if(result.ok, do: cost, else: 0),
+                  seasonalDewOnly: result[:seasonalDewOnly]
+                }
+              else
+                result = Dew.spend_shop_dew(caller_id, cost)
+                Map.put(result, :seasonalDewOnly, false)
+              end
+
+            if not spend.ok do
+              {:ok,
+               %{
+                 success: false,
+                 error:
+                   if(spend[:seasonalDewOnly], do: "PAID_DEW_REQUIRED", else: "INSUFFICIENT_DEW"),
+                 message:
+                   cond do
+                     paid_only and spend[:seasonalDewOnly] ->
+                       "Item Kolektor ini khusus Dew Permanen (#{spend.balance.paidDew} Dew tersedia, butuh #{cost} Dew). Dew Musiman dari Misi hanya untuk item reguler."
+
+                     paid_only ->
+                       "Saldo Dew Permanen Anda belum cukup (#{spend.balance.paidDew} / #{cost} Dew). Top Up Dew untuk membukanya."
+
+                     true ->
+                       "Saldo Dew Anda tidak mencukupi untuk item ini."
+                   end
+               }}
+            else
+              purchased =
+                target_item
+                |> stringify_item()
+                |> Map.put("purchasedAt", AnticeilChatApi.Core.Time.now_iso())
+                |> Map.put(
+                  "transactionId",
+                  "dew_#{System.system_time(:millisecond)}_#{random_suffix()}"
+                )
+
+              Kv.set(inventory_key, fresh_inventory ++ [purchased])
+
+              AnticeilChatApi.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
+                caller_id,
+                get_item(target_item, :name),
+                "#{cost} Dew"
+              )
+
+              {:ok,
+               %{
+                 success: true,
+                 message: "Berhasil membeli #{get_item(target_item, :name)}! 🎉",
+                 item: purchased,
+                 newBalance: spend.balance,
+                 breakdown: %{
+                   seasonalUsed: if(paid_only, do: 0, else: spend.seasonalUsed),
+                   paidUsed: if(paid_only, do: cost, else: spend.paidUsed)
+                 }
+               }}
+            end
+
+          existing ->
+            {:ok,
+             %{
+               success: true,
+               message: "Item sudah dimiliki di inventaris Anda.",
+               item: existing,
+               alreadyOwned: true
+             }}
+        end
+      end
+    end)
+  end
+
+  def get_shop_inventory(caller_id) do
+    case Kv.get("community_shop_inventory_#{caller_id}", []) do
+      list when is_list(list) -> {:ok, list}
+      _ -> {:ok, []}
+    end
+  end
+
+  def get_shop_wishlist(caller_id) do
+    if caller_id in [nil, "", "default-user", "anonymous"] do
+      {:ok, []}
+    else
+      case Kv.get("community_shop_wishlist_#{caller_id}", nil) do
+        list when is_list(list) ->
+          {:ok, list}
+
+        _ ->
+          {:ok, wishlist_from_profile(caller_id)}
+      end
+    end
+  end
+
+  def toggle_shop_wishlist(caller_id, item_id, body \\ %{}) do
+    if caller_id in [nil, "", "default-user", "anonymous"] do
+      {:error, 401,
+       %{
+         success: false,
+         message: "Harap masuk terlebih dahulu",
+         isWishlisted: false,
+         wishlist: []
+       }}
+    else
+      wishlist_key = "community_shop_wishlist_#{caller_id}"
+
+      current =
+        case Kv.get(wishlist_key, nil) do
+          list when is_list(list) -> list
+          _ -> wishlist_from_profile(caller_id)
+        end
+
+      if Enum.any?(current, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id)) do
+        updated = Enum.reject(current, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id))
+        Kv.set(wishlist_key, updated)
+        sync_wishlist_to_profile(caller_id, updated)
+        {:ok, %{success: true, isWishlisted: false, wishlist: updated}}
+      else
+        stored_items = get_or_seed_shop_items()
+
+        target =
+          Enum.find(stored_items, &(is_map(&1) and (&1["id"] || &1[:id]) == item_id)) ||
+            Shop.builtin_shop_catalog()[item_id] ||
+            (is_map(body["item"]) && Map.put(body["item"], "id", item_id)) ||
+            (body["name"] &&
+               %{
+                 "id" => item_id,
+                 "name" => body["name"],
+                 "category" => body["category"] || "avatar_decoration",
+                 "collection" => body["collection"] || "Anticeil Custom",
+                 "description" => body["description"] || "Item wishlist: #{body["name"]}",
+                 "priceDew" => to_number(body["priceDew"]) |> non_zero(160),
+                 "priceIdr" => to_number(body["priceIdr"]) |> non_zero(40_000),
+                 "previewIcon" => body["previewIcon"] || "🎁"
+               }) ||
+            (item_id && %{"id" => item_id, "name" => item_id})
+
+        if target do
+          updated = current ++ [target]
+          Kv.set(wishlist_key, updated)
+          sync_wishlist_to_profile(caller_id, updated)
+          {:ok, %{success: true, isWishlisted: true, wishlist: updated}}
+        else
+          {:ok, %{success: true, isWishlisted: false, wishlist: current}}
+        end
+      end
+    end
+  end
+
+  defp wishlist_from_profile(caller_id) do
+    case AnticeilChatApi.Core.Db.query(
+           "SELECT widgets FROM anticeil_user_profiles WHERE user_id = $1 LIMIT 1",
+           [caller_id]
+         ) do
+      {:ok, [%{"widgets" => widgets} | _]} ->
+        widgets = parse_json_value(widgets, %{})
+        if is_list(widgets["wishlist"]), do: widgets["wishlist"], else: []
+
+      _ ->
+        []
+    end
+  end
+
+  defp sync_wishlist_to_profile(caller_id, wishlist) do
+    AnticeilChatApi.Core.Db.query(
+      """
+      UPDATE anticeil_user_profiles
+      SET widgets = jsonb_set(COALESCE(widgets, '{}'::jsonb), '{wishlist}', $1::jsonb),
+          updated_at = NOW()
+      WHERE user_id = $2
+      """,
+      [Jason.encode!(wishlist), caller_id]
+    )
+  end
+
+  defp has_settled_shop_order(user_id, item_id, order_id) do
+    expected_plan_id = "shop_#{item_id}"
+
+    from_db =
+      case AnticeilChatApi.Core.Db.query(
+             """
+             SELECT id, gateway, payment_type FROM anticeil_billing_transactions
+             WHERE user_id = $1 AND status = 'settlement' AND (plan_id = $2 OR ($3 <> '' AND id = $3))
+             LIMIT 1
+             """,
+             [user_id, expected_plan_id, String.trim(to_string(order_id || ""))]
+           ) do
+        {:ok, [row | _]} -> row
+        _ -> nil
+      end
+
+    from_db ||
+      case Kv.get("billing_transactions_#{user_id}", []) do
+        list when is_list(list) ->
+          Enum.find(list, fn t ->
+            is_map(t) and t["status"] == "settlement" and
+              (t["planId"] == expected_plan_id or
+                 (order_id not in [nil, ""] and t["id"] == order_id))
+          end)
+
+        _ ->
+          nil
+      end
+  end
+
+  defp stringify_item(item) when is_map(item) do
+    Map.new(item, fn {key, value} -> {to_string(key), value} end)
+  end
+
+  defp get_item(item, key) when is_map(item) do
+    cond do
+      Map.has_key?(item, key) -> item[key]
+      Map.has_key?(item, to_string(key)) -> item[to_string(key)]
+      true -> nil
+    end
+  end
+
+  defp get_item(_, _), do: nil
+
+  defp parse_json_value(value, fallback) when is_binary(value) do
+    case Jason.decode(value) do
+      {:ok, decoded} -> decoded
+      _ -> fallback
+    end
+  end
+
+  defp parse_json_value(value, _fallback), do: value || %{}
+
+  defp random_suffix do
+    :crypto.strong_rand_bytes(2) |> Base.encode16(case: :lower) |> String.slice(0, 4)
+  end
+
   defp non_zero(value, fallback) do
     number = to_number(value)
     if number > 0, do: number, else: fallback
