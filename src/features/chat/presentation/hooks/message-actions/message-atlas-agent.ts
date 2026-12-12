@@ -3,7 +3,7 @@ import { messagesApi as messageApi } from '@/features/chat/data/datasources/mess
 import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
 import { getStoredAiConfig } from '@/features/atlas-agent/services/ai-storage';
-import type { AiSystemContext } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 
 export function runAtlasAgentMention({
   trimmedContent,

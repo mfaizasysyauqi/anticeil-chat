@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
-import type { AiSession, AiMessage, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession, AiMessage, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import {
   getStoredSessions,
   getActiveSessionId,

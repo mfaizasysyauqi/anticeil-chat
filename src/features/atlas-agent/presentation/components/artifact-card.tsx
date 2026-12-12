@@ -1,7 +1,7 @@
 import { Code2, Globe, Palette, FileText, GitFork, ArrowRight, Eye } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 
 interface ArtifactCardProps {
   artifact: AiArtifact;

@@ -4,7 +4,7 @@ import type {
   AiSystemContext,
   AiEngineConfig,
   AiToolCall,
-} from '@/features/atlas-agent/domain/entities/index';
+} from '@/shared/contracts/atlas-agent/index';
 import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta } from './ai-storage';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
 import { buildSystemPrompt } from './atlas-agent-system-prompt';

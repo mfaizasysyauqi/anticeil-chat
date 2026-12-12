@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { AiSession, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export function SessionItem({
   session,

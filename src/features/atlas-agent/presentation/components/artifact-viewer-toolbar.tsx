@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 
 interface ArtifactViewerToolbarProps {
   artifact: AiArtifact;

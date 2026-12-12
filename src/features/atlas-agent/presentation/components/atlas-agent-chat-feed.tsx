@@ -2,7 +2,7 @@ import type React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import type { AiArtifact, AiMessage, AiToolCall } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact, AiMessage, AiToolCall } from '@/shared/contracts/atlas-agent/index';
 import { AiMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown';
 import { AiPromptCard, AI_COMMAND_PROMPTS } from '@/features/atlas-agent/presentation/components/ai-prompt-card';
 import { ToolExecutionCard } from '@/features/atlas-agent/presentation/components/tool-execution-card';

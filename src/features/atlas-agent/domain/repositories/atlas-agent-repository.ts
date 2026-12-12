@@ -1,4 +1,4 @@
-import type { AiMessage, AiSession } from '../entities';
+import type { AiMessage, AiSession } from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasAgentRepository {
   getSessions: () => Promise<AiSession[]>;

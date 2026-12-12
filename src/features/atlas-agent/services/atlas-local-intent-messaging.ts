@@ -1,4 +1,4 @@
-import type { AiSystemContext, AiToolCall } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSystemContext, AiToolCall } from '@/shared/contracts/atlas-agent/index';
 import type { LocalIntentResult } from './atlas-local-intent-types';
 
 export function buildMessagingIntent(

@@ -10,7 +10,7 @@ import {
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
-import type { AiEngineConfig } from '@/features/atlas-agent/domain/entities/index';
+import type { AiEngineConfig } from '@/shared/contracts/atlas-agent/index';
 import { getPlanAiModels, getStoredAiConfig, saveStoredAiModel } from '@/features/atlas-agent/services/ai-storage';
 
 export type AtlasModelCapability = 'reasoning' | 'fast' | 'all';

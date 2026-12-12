@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import type { AiSession, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { SessionItem } from '@/features/atlas-agent/presentation/components/atlas-agent-sidebar-items';
 
 interface AtlasAgentSidebarSessionSectionProps {

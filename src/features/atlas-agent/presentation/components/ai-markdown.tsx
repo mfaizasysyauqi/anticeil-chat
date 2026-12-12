@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 import { parseArtifactsFromMessage } from '@/features/atlas-agent/utils/artifact-parser';
 import { ArtifactCard } from '@/features/atlas-agent/presentation/components/artifact-card';
 import { CodeBlock } from '@/features/atlas-agent/presentation/components/ai-markdown-code-block';

@@ -1,5 +1,5 @@
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 import { ArtifactViewer } from '@/features/atlas-agent/presentation/components/artifact-viewer';
 
 export interface ArtifactPanelProps {

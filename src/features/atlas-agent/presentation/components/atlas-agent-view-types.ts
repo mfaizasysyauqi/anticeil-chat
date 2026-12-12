@@ -1,4 +1,4 @@
-import type { AiMessage, AiSession } from '@/features/atlas-agent/domain/entities/index';
+import type { AiMessage, AiSession } from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasAgentViewProps {
   sessions?: AiSession[];

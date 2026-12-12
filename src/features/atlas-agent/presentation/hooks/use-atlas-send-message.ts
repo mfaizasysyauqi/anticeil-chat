@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
-import type { AiArtifact, AiEngineConfig, AiMessage, AiSession, AiSystemContext } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact, AiEngineConfig, AiMessage, AiSession, AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 import { formatFileSize } from '@/features/atlas-agent/utils/format-file-size';
 import { parseArtifactsFromMessage } from '@/features/atlas-agent/utils/artifact-parser';
 import { executeAtlasAgentCommand } from '@/features/atlas-agent/services/atlas-agent-service';
@@ -9,7 +9,7 @@ import {
   openUpgradeSubscription,
   syncAiCreditsFromServer,
   type AiCreditsStatus,
-} from '@/features/atlas-agent/services/ai-credits-service';
+} from '@/shared/api/atlas-agent/ai-credits-service';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 
 export function useAtlasSendMessage({

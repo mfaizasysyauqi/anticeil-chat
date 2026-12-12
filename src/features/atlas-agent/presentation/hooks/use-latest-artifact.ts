@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AiArtifact, AiMessage } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact, AiMessage } from '@/shared/contracts/atlas-agent/index';
 import { parseArtifactsFromMessage } from '@/features/atlas-agent/utils/artifact-parser';
 
 export function useLatestArtifact({

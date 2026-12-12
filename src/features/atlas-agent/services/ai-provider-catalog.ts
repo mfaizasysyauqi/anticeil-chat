@@ -1,4 +1,4 @@
-import type { AiProviderId } from '@/features/atlas-agent/domain/entities/index';
+import type { AiProviderId } from '@/shared/contracts/atlas-agent/index';
 
 export interface AiProviderMeta {
   id: AiProviderId;

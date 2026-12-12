@@ -1,4 +1,4 @@
-import type { AiSystemContext } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 import { buildAppsIntent } from './atlas-local-intent-apps';
 import { buildArtifactIntent } from './atlas-local-intent-artifacts';
 import { buildMessagingIntent } from './atlas-local-intent-messaging';

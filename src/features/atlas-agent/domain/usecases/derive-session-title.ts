@@ -1,4 +1,4 @@
-import type { AiMessage } from '../entities';
+import type { AiMessage } from '@/shared/contracts/atlas-agent/index';
 
 const MAX_TITLE_LENGTH = 36;
 

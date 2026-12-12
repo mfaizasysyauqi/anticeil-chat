@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { AiCreditsStatus } from '@/features/atlas-agent/services/ai-credits-service';
+import type { AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 
 export interface AtlasAgentHeaderProps {
   onOpenSidebar?: () => void;

@@ -8,7 +8,7 @@ import type {
   LaunchAppArgs,
   SendColonyChannelMessageArgs,
   SendDirectMessageArgs,
-} from '@/features/atlas-agent/domain/entities/index';
+} from '@/shared/contracts/atlas-agent/index';
 
 export interface UseAtlasToolExecutionOptions {
   activeSession: AiSession | null;

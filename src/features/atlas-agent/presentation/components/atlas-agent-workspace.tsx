@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { AtlasAgentChatFeed } from '@/features/atlas-agent/presentation/components/atlas-agent-chat-feed';
 import { AtlasAgentCommandDock } from '@/features/atlas-agent/presentation/components/atlas-agent-command-dock';
 import { ArtifactPanel } from '@/features/atlas-agent/presentation/components/artifact-panel';

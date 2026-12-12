@@ -5,8 +5,8 @@ import {
   getActiveUserId,
   getGitHubConnectorStatus,
 } from '@/shared/api/auth/github-oauth';
-import type { AtlasProject } from '@/features/atlas-agent/domain/entities/index';
-import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/features/atlas-agent/services/ai-credits-service';
+import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 
 export function useAtlasWorkspaceSync({
   currentUser,

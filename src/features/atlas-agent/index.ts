@@ -1,4 +1,4 @@
-export * from '@/features/atlas-agent/domain/entities/index';
+export * from '@/shared/contracts/atlas-agent/index';
 export * from '@/features/atlas-agent/data/datasources/atlas-agent-api';
 export * from './services/ai-storage';
 export * from './services/atlas-agent-service';
@@ -11,5 +11,5 @@ export * from '@/features/atlas-agent/presentation/components/artifact-viewer';
 export * from '@/features/atlas-agent/presentation/components/artifact-card';
 export * from '@/features/atlas-agent/presentation/components/ai-prompt-card';
 export * from '@/features/atlas-agent/presentation/components/ai-credits-dialog';
-export * from './services/ai-credits-service';
+export * from '@/shared/api/atlas-agent/ai-credits-service';
 export * from './utils/artifact-parser';

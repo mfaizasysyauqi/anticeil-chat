@@ -1,4 +1,4 @@
-import type { AiModelOption, AiProviderId } from '@/features/atlas-agent/domain/entities/index';
+import type { AiModelOption, AiProviderId } from '@/shared/contracts/atlas-agent/index';
 import { translate as t } from '@/core/i18n';
 import { hasProAiModelAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { getProviderMeta } from './ai-provider-catalog';

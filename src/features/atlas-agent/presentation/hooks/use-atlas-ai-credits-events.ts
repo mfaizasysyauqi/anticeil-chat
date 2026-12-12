@@ -5,7 +5,7 @@ import {
   setCachedDewBalance,
   setCachedSeasonalDew,
   type AiCreditsStatus,
-} from '@/features/atlas-agent/services/ai-credits-service';
+} from '@/shared/api/atlas-agent/ai-credits-service';
 
 export function useAtlasAiCreditsEvents({
   setCreditsStatus,

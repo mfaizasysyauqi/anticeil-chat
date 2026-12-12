@@ -1,5 +1,5 @@
 import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
-import type { AiSystemContext, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSystemContext, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export function buildAtlasSystemContext({
   colonies,

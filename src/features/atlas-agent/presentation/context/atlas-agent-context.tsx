@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { useAtlasAgent } from '@/features/atlas-agent/presentation/hooks/use-atlas-agent';
-import type { AiSession, AiMessage, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession, AiMessage, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasAgentContextValue {
   sessions: AiSession[];

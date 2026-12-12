@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import type { AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import {
   MAX_PINNED_PROJECTS,
   MAX_SIDEBAR_PROJECTS,

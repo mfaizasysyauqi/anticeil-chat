@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { cn } from '@/shared/utils/index';
-import type { AiSession, AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 

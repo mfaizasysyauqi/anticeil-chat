@@ -8,7 +8,7 @@ import {
   openUpgradeSubscription,
   setCachedDewBalance,
   type AiCreditsStatus,
-} from '@/features/atlas-agent/services/ai-credits-service';
+} from '@/shared/api/atlas-agent/ai-credits-service';
 import {
   formatPlanIdr,
   PAID_PLAN_CATALOG,

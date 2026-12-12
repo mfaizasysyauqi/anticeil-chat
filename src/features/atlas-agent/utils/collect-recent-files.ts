@@ -1,4 +1,4 @@
-import type { AiSession } from '@/features/atlas-agent/domain/entities/index';
+import type { AiSession } from '@/shared/contracts/atlas-agent/index';
 
 export function collectRecentFiles({
   attachedFiles,

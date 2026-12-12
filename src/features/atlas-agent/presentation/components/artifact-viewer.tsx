@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 import { getArtifactFileExtension, isArtifactPreviewable } from '@/features/atlas-agent/utils/artifact-parser';
 import { AiMarkdown } from '@/features/atlas-agent/presentation/components/ai-markdown';
 import { useTranslation } from '@/core/i18n/index';

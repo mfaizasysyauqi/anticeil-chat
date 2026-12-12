@@ -13,7 +13,7 @@ import {
   DropdownMenuSubContent,
 } from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
-import type { AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasPromptPlusMenuProps {
   onUploadFile: () => void;

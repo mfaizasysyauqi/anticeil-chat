@@ -1,4 +1,4 @@
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 
 export function parseArtifactsFromMessage(rawContent: string): {
   cleanContent: string;

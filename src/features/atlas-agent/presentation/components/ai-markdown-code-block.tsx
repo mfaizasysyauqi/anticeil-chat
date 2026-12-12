@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Copy, Check, Eye } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import type { AiArtifact } from '@/features/atlas-agent/domain/entities/index';
+import type { AiArtifact } from '@/shared/contracts/atlas-agent/index';
 
 interface CodeBlockProps {
   language: string;

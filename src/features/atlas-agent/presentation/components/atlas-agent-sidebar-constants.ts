@@ -1,4 +1,4 @@
-import type { AtlasProject } from '@/features/atlas-agent/domain/entities/index';
+import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export const PINNED_PROJECTS_STORAGE_KEY = 'anticeil_atlas_pinned_projects';
 export const SESSION_PROJECTS_STORAGE_KEY = 'anticeil_atlas_session_projects';

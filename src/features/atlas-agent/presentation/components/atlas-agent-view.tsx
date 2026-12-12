@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type {
   AtlasProject,
-} from '@/features/atlas-agent/domain/entities/index';
+} from '@/shared/contracts/atlas-agent/index';
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/features/atlas-agent/services/ai-storage';
 import { useTranslation } from '@/core/i18n/index';
 import { useAtlasToolExecution } from '@/features/atlas-agent/presentation/hooks/use-atlas-tool-execution';
@@ -16,7 +16,7 @@ import {
   getAiCreditsStatus,
   openUpgradeSubscription,
   type AiCreditsStatus,
-} from '@/features/atlas-agent/services/ai-credits-service';
+} from '@/shared/api/atlas-agent/ai-credits-service';
 import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import { AtlasAgentHeader } from '@/features/atlas-agent/presentation/components/atlas-agent-header';
 import { useOptionalAtlasAgentContext } from '@/features/atlas-agent/presentation/context/atlas-agent-context';
