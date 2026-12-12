@@ -74,6 +74,9 @@ defmodule AnticeilChatApiWeb.EngineDispatchController do
       {:queued, data} ->
         conn |> put_status(202) |> json(Json.normalize(data))
 
+      {:html, html} ->
+        conn |> put_resp_content_type("text/html") |> send_resp(200, html)
+
       {:error, status, data} ->
         conn |> put_status(status) |> json(Json.normalize(data))
 

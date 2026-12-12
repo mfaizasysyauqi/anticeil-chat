@@ -188,7 +188,71 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
     {:post, ["users", "me", "presence"], :update_presence},
     {:get, ["users", "@me", "presence"], :get_presence},
     {:put, ["users", "@me", "presence"], :update_presence},
-    {:get, ["users", ":userId", "presence"], :get_presence}
+    {:get, ["users", ":userId", "presence"], :get_presence},
+    {:get, ["colony", "categories"], :get_categories},
+    {:post, ["colony", "categories"], :create_category},
+    {:put, ["colony", "categories", ":id"], :update_category},
+    {:delete, ["colony", "categories", ":id"], :delete_category},
+    {:get, ["community", "apps"], :get_community_apps},
+    {:post, ["community", "apps"], :create_community_app},
+    {:put, ["community", "apps", ":id"], :update_community_app},
+    {:delete, ["community", "apps", ":id"], :delete_community_app},
+    {:get, ["community", "my-webhooks"], :get_my_webhooks},
+    {:get, ["webhooks", "mine"], :get_my_webhooks},
+    {:get, ["community", "users", ":targetUserId", "mutual-colonies"], :mutual_colonies},
+    {:get, ["community", "friends", "pinned"], :get_pinned_friends},
+    {:post, ["community", "friends", ":friendId", "pin"], :toggle_pin_friend},
+    {:get, ["community", "chat-prefs"], :get_chat_prefs},
+    {:put, ["community", "chat-prefs", "action"], :update_chat_prefs_action},
+    {:post, ["community", "chat-lists"], :create_chat_list},
+    {:put, ["community", "chat-lists", ":listId"], :update_chat_list},
+    {:delete, ["community", "chat-lists", ":listId"], :delete_chat_list},
+    {:get, ["community", "connectors"], :get_connectors},
+    {:post, ["community", "connectors"], :create_connector},
+    {:put, ["community", "connectors", ":id"], :update_connector},
+    {:delete, ["community", "connectors", ":id"], :delete_connector},
+    {:get, ["community", "connections"], :get_connectors},
+    {:post, ["community", "connections"], :create_connector},
+    {:put, ["community", "connections", ":id"], :update_connector},
+    {:delete, ["community", "connections", ":id"], :delete_connector},
+    {:get, ["ai-command-center", "sessions"], :ai_sessions_list},
+    {:post, ["ai-command-center", "sessions"], :ai_sessions_create},
+    {:patch, ["ai-command-center", "sessions", ":id"], :ai_sessions_update},
+    {:put, ["ai-command-center", "sessions", ":id", "messages"], :ai_sessions_update_messages},
+    {:patch, ["ai-command-center", "sessions", ":id", "pin"], :ai_sessions_pin},
+    {:delete, ["ai-command-center", "sessions", ":id"], :ai_sessions_delete},
+    {:delete, ["ai-command-center", "sessions", ":id", "messages"], :ai_sessions_delete_messages},
+    {:get, ["atlas-agent", "sessions"], :ai_sessions_list},
+    {:post, ["atlas-agent", "sessions"], :ai_sessions_create},
+    {:patch, ["atlas-agent", "sessions", ":id"], :ai_sessions_update},
+    {:put, ["atlas-agent", "sessions", ":id", "messages"], :ai_sessions_update_messages},
+    {:patch, ["atlas-agent", "sessions", ":id", "pin"], :ai_sessions_pin},
+    {:delete, ["atlas-agent", "sessions", ":id"], :ai_sessions_delete},
+    {:delete, ["atlas-agent", "sessions", ":id", "messages"], :ai_sessions_delete_messages},
+    {:post, ["colony", "sso", "auto-join"], :sso_auto_join},
+    {:get, ["community", "activities", "catalog"], :activities_catalog},
+    {:get, ["community", "activities", "catalog", ":id"], :activities_catalog_by_id},
+    {:get, ["community", "og-page"], :og_page},
+    {:post, ["community", "activities", "catalog"], :activities_create},
+    {:put, ["community", "activities", "catalog", ":id"], :activities_update},
+    {:delete, ["community", "activities", "catalog", ":id"], :activities_delete},
+    {:get, ["community", "quests"], :get_quests},
+    {:post, ["community", "quests"], :create_quest},
+    {:put, ["community", "quests", ":id"], :update_quest},
+    {:delete, ["community", "quests", ":id"], :delete_quest},
+    {:post, ["community", "quests", "accept"], :accept_quest},
+    {:post, ["community", "quests", "progress"], :progress_quest},
+    {:post, ["community", "quests", "claim"], :claim_quest},
+    {:get, ["community", "quests", "claimed"], :get_claimed_quests},
+    {:get, ["users", "me", "sessions"], :sessions_list},
+    {:delete, ["users", "me", "sessions", ":id"], :sessions_delete},
+    {:post, ["users", "me", "sessions", "revoke-others"], :sessions_revoke_others},
+    {:get, ["users", "me", "2fa", "status"], :twofa_status},
+    {:post, ["users", "me", "2fa", "setup"], :twofa_setup},
+    {:post, ["users", "me", "2fa", "enable"], :twofa_enable},
+    {:post, ["users", "me", "2fa", "disable"], :twofa_disable},
+    {:get, ["users", "me", "2fa", "backup-codes"], :twofa_backup_codes},
+    {:post, ["users", "me", "2fa", "backup-codes", "regenerate"], :twofa_regenerate}
   ]
 
   def routes, do: @routes
@@ -645,6 +709,143 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         %{success: true, result: result}
       end
     }
+    |> Map.merge(%{
+      get_my_webhooks: fn ctx ->
+        AnticeilChatApi.Features.Community.Webhooks.list_my_webhooks(ctx.user_id)
+      end,
+      mutual_colonies: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_mutual_colonies(
+          ctx.user_id,
+          ctx.params["targetUserId"],
+          ctx.user_id
+        )
+      end,
+      get_pinned_friends: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_pinned_friends(ctx.user_id)
+      end,
+      toggle_pin_friend: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.toggle_pin_friend(
+          ctx.user_id,
+          ctx.params["friendId"]
+        )
+      end,
+      get_chat_prefs: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.get_chat_prefs(ctx.user_id)
+      end,
+      update_chat_prefs_action: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.update_chat_prefs_action(
+          ctx.user_id,
+          ctx.body
+        )
+      end,
+      create_chat_list: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.create_chat_list(
+          ctx.user_id,
+          ctx.body
+        )
+      end,
+      update_chat_list: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.update_chat_list(
+          ctx.user_id,
+          ctx.params["listId"],
+          ctx.body
+        )
+      end,
+      delete_chat_list: fn ctx ->
+        AnticeilChatApi.Features.Community.Engine.SocialPrefs.delete_chat_list(
+          ctx.user_id,
+          ctx.params["listId"]
+        )
+      end,
+      get_connectors: fn ctx -> E.Connectors.get_connectors(ctx.user_id) end,
+      create_connector: fn ctx -> E.ConnectorCreate.create_connector(ctx.user_id, ctx.body) end,
+      update_connector: fn ctx ->
+        E.Connectors.update_connector(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      delete_connector: fn ctx -> E.Connectors.delete_connector(ctx.user_id, ctx.params["id"]) end,
+      ai_sessions_list: fn ctx -> E.AiSessions.get_sessions(ctx.user_id) end,
+      ai_sessions_create: fn ctx -> E.AiSessions.create_session(ctx.user_id, ctx.body) end,
+      ai_sessions_update: fn ctx ->
+        E.AiSessions.update_session(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      ai_sessions_update_messages: fn ctx ->
+        E.AiSessions.update_session_messages(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      ai_sessions_pin: fn ctx ->
+        E.AiSessions.pin_session(ctx.user_id, ctx.params["id"], ctx.body)
+      end,
+      ai_sessions_delete: fn ctx -> E.AiSessions.delete_session(ctx.user_id, ctx.params["id"]) end,
+      ai_sessions_delete_messages: fn ctx ->
+        E.AiSessions.delete_session_messages(ctx.user_id, ctx.params["id"])
+      end,
+      sso_auto_join: fn ctx ->
+        profile = E.Users.get_profile(ctx.user_id)
+        email = to_string(profile["email"] || "")
+
+        if email == "" or not String.contains?(email, "@") do
+          %{success: false, joinedColonies: []}
+        else
+          %{
+            success: true,
+            joinedColonies:
+              AnticeilChatApi.Features.Auth.Service.run_enterprise_domain_capture(
+                ctx.user_id,
+                email
+              )
+          }
+        end
+      end,
+      activities_catalog: fn _ctx ->
+        AnticeilChatApi.Features.Community.Activities.get_catalog()
+      end,
+      activities_catalog_by_id: fn ctx ->
+        AnticeilChatApi.Features.Community.Activities.get_catalog_by_id(ctx.params["id"])
+      end,
+      og_page: fn ctx ->
+        origin = "http://" <> to_string(ctx.headers["host"] || "localhost")
+        app_id = ctx.query["app"] || ctx.query["activity"] || ""
+
+        {:html,
+         AnticeilChatApi.Features.Community.Activities.render_og_page(
+           origin,
+           "/community/og-page",
+           app_id
+         )}
+      end,
+      activities_create: fn ctx ->
+        AnticeilChatApi.Features.Community.Activities.create_catalog_item(ctx.user_id, ctx.body)
+      end,
+      activities_update: fn ctx ->
+        AnticeilChatApi.Features.Community.Activities.update_catalog_item(
+          ctx.user_id,
+          ctx.params["id"],
+          ctx.body
+        )
+      end,
+      activities_delete: fn ctx ->
+        AnticeilChatApi.Features.Community.Activities.delete_catalog_item(
+          ctx.user_id,
+          ctx.params["id"]
+        )
+      end,
+      sessions_list: fn ctx -> E.Sessions.get_user_sessions(ctx.user_id, ctx.headers) end,
+      sessions_delete: fn ctx -> E.Sessions.delete_session(ctx.user_id, ctx.params["id"]) end,
+      sessions_revoke_others: fn ctx -> E.Sessions.revoke_other_sessions(ctx.user_id) end,
+      twofa_status: fn ctx -> AnticeilChatApi.Features.Users.TwoFactor.get_status(ctx.user_id) end,
+      twofa_setup: fn ctx ->
+        AnticeilChatApi.Features.Users.TwoFactor.setup(ctx.user_id, ctx.body["email"])
+      end,
+      twofa_enable: fn ctx ->
+        AnticeilChatApi.Features.Users.TwoFactor.enable(ctx.user_id, ctx.body["code"])
+      end,
+      twofa_disable: fn ctx -> AnticeilChatApi.Features.Users.TwoFactor.disable(ctx.user_id) end,
+      twofa_backup_codes: fn ctx ->
+        AnticeilChatApi.Features.Users.TwoFactor.get_backup_codes(ctx.user_id)
+      end,
+      twofa_regenerate: fn ctx ->
+        AnticeilChatApi.Features.Users.TwoFactor.regenerate_backup_codes(ctx.user_id)
+      end
+    })
   end
 
   def match(method, segments) when is_list(segments) do
