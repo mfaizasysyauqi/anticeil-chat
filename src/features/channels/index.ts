@@ -15,7 +15,7 @@ export * from '@/features/channels/presentation/components/colony-channels-sideb
 export * from '@/features/channels/presentation/hooks/use-resizable-sidebar';
 export * from '@/features/channels/presentation/hooks/use-channel-modals';
 export * from '@/features/channels/presentation/hooks/use-channel-pins-notifications';
-export * from '@/features/channels/data/datasources/channels-api';
+export * from '@/shared/api/channels/channels-api';
 
 // Backward compatibility alias
 export { ColonyChannelsSidebar as ServerChannelsSidebar } from '@/features/channels/presentation/components/colony-channels-sidebar';

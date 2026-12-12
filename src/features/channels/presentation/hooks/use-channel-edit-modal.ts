@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { toast } from 'sonner';
 
 interface UseChannelEditModalOptions {

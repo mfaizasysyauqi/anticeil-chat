@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
 import { threadsApi as threadApi } from '@/features/threads/index';
 import { translate as t } from '@/core/i18n/index';

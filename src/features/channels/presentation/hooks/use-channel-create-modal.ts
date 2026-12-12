@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import { COLONY_LIMITS } from '@/core/types/index';
 
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { categoriesApi, type ColonyCategory } from '@/features/channels/data/datasources/categories-api';
 import { toast } from 'sonner';
 

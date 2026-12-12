@@ -1,4 +1,4 @@
-import { channelsApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi } from '@/shared/api/channels/channels-api';
 import { messagesApi } from '@/features/chat/data/datasources/messages-api';
 import { membersApi } from '@/shared/api/members/members-api';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';

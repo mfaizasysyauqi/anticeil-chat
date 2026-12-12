@@ -1,6 +1,6 @@
 import { api } from '@/core/network/api';
-import { resolveChannelOverwrites } from '@/features/channels/domain/usecases/resolve-channel-overwrites';
-import { loadStoredChannels, saveStoredChannels } from '@/features/chat/data/chat-defaults';
+import { resolveChannelOverwrites } from '@/shared/contracts/channels/resolve-channel-overwrites';
+import { loadStoredChannels, saveStoredChannels } from '@/shared/storage/chat-storage';
 import {
   ColonyChannel,
   ColonyChannelType,

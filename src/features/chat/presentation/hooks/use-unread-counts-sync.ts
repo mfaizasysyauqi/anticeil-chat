@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { api } from '@/core/network/api';
 
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import {
   clearChannelUnreadCounts,

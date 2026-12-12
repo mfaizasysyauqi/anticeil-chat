@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { channelsApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi } from '@/shared/api/channels/channels-api';
 import type { ColonyChannel, ChannelPermissionOverwrite } from '@/core/types';
 
 interface UseChannelPermissionActionsOptions {

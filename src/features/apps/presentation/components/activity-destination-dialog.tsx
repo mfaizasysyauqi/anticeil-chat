@@ -7,7 +7,7 @@ import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { ActivityDestinationAppHeader } from '@/features/apps/presentation/components/activity-destination-app-header';
 import { ActivityDestinationServerPicker } from '@/features/apps/presentation/components/activity-destination-server-picker';
 import { ActivityDestinationDmPicker } from '@/features/apps/presentation/components/activity-destination-dm-picker';

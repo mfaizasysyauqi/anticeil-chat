@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { channelsApi } from '@/features/channels/data/datasources/channels-api';
-import { colonyApi } from '@/features/colonies/api/colonies-api';
+import { channelsApi } from '@/shared/api/channels/channels-api';
+import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type {
   ColonyChannel,
   ChannelPermissionOverwrite,

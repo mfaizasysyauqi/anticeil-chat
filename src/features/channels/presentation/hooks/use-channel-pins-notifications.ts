@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 
 import { messagesApi as messageApi } from '@/features/chat/data/datasources/messages-api';
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import type {
   ColonyChannel,
   ColonyMessage,

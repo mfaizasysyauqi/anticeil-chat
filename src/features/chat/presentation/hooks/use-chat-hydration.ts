@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
-import { channelsApi as channelApi } from '@/features/channels/data/datasources/channels-api';
+import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { translate as t } from '@/core/i18n/index';
 import { subscriptionsApi } from '@/features/billing/index';
 import { friendsApi } from '@/features/friends/index';
