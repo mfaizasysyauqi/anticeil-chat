@@ -118,6 +118,36 @@ defmodule AnticeilWeb.VoiceIntegrationTest do
     assert json_body(empty)["error"] == "TTS_EMPTY_TEXT"
   end
 
+  test "voice dub entry model converts rows and structs" do
+    from_row =
+      Anticeil.Features.Voice.Data.Models.DubEntryModel.to_entity(%{
+        "id" => "dub_m1",
+        "user_id" => "u1",
+        "channel_id" => "ch",
+        "source_lang" => "id",
+        "target_lang" => "en",
+        "source_text" => "Halo",
+        "translated_text" => "Hello"
+      })
+
+    assert from_row.id == "dub_m1"
+    assert from_row.userId == "u1"
+    assert from_row.translatedText == "Hello"
+
+    from_struct =
+      Anticeil.Features.Voice.Data.Models.DubEntryModel.to_entity(
+        %Anticeil.Features.Voice.Data.Models.DubEntryModel{
+          id: "dub_m2",
+          user_id: "u2",
+          source_text: "Hai",
+          translated_text: "Hi"
+        }
+      )
+
+    assert from_struct.id == "dub_m2"
+    assert from_struct.userId == "u2"
+  end
+
   test "dub preferences merge and state returns defaults" do
     session = sign_up("voice-dub@example.com")
 

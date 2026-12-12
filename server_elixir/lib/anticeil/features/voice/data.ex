@@ -75,20 +75,7 @@ defmodule Anticeil.Features.Voice.Data do
 
     case result do
       {:ok, rows} ->
-        Enum.map(rows, fn row ->
-          %{
-            id: row["id"],
-            userId: row["user_id"],
-            channelId: row["channel_id"],
-            sourceLang: row["source_lang"],
-            targetLang: row["target_lang"],
-            sourceText: row["source_text"],
-            translatedText: row["translated_text"],
-            speakerName: row["speaker_name"] || nil,
-            ttsEngine: row["tts_engine"] || nil,
-            createdAt: Time.to_js_iso(row["created_at"])
-          }
-        end)
+        Enum.map(rows, &Anticeil.Features.Voice.Data.Models.DubEntryModel.to_entity/1)
 
       _ ->
         list = Kv.get("atlas_dub_history_#{user_id}", [])
