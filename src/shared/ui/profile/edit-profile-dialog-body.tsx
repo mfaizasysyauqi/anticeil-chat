@@ -3,7 +3,7 @@ import { useTheme } from '@/core/theme/index';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { ProfilePreviewCard } from '@/shared/ui/profiles/profile-preview-card';
-import { compressAndLoadImage } from '@/features/profile/utils/profile-image-utils';
+import { compressAndLoadImage } from '@/shared/utils/profile-image-utils';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import type { Colony } from '@/core/types';
 import { EditProfileFormColumn } from '@/shared/ui/profile/edit-profile-form-column.tsx';
