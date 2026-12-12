@@ -1,7 +1,7 @@
 import { Check, X, Slash } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { PermissionDefinition } from '@/features/channels/presentation/components/channel-settings/permissions/permission-definitions';
+import type { PermissionDefinition } from '@/shared/ui/channels/channel-settings/permissions/permission-definitions.ts';
 
 interface PermissionRowProps {
   perm: PermissionDefinition;

@@ -10,11 +10,11 @@ import {
   type ColonyMember,
 } from '@/core/types';
 import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
-import { ChannelOverviewTab } from '@/features/channels/presentation/components/channel-settings/channel-overview-tab';
-import { ChannelPermissionsTab } from '@/features/channels/presentation/components/channel-settings/channel-permissions-tab';
-import { ChannelInvitesTab } from '@/features/channels/presentation/components/channel-settings/channel-invites-tab';
+import { ChannelOverviewTab } from '@/shared/ui/channels/channel-settings/channel-overview-tab.tsx';
+import { ChannelPermissionsTab } from '@/shared/ui/channels/channel-settings/channel-permissions-tab.tsx';
+import { ChannelInvitesTab } from '@/shared/ui/channels/channel-settings/channel-invites-tab.tsx';
 import { ChannelIntegrationsTab } from '@/features/channels/presentation/components/channel-settings/channel-integrations-tab';
-import { useChannelSettingsForm } from '@/features/channels/presentation/components/channel-settings/use-channel-settings-form';
+import { useChannelSettingsForm } from '@/shared/ui/channels/channel-settings/use-channel-settings-form.ts';
 
 interface ChannelSettingsDialogProps {
   channel: ColonyChannel | null;

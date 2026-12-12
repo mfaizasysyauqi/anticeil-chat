@@ -23,12 +23,12 @@ import type {
   CommunityCustomRole,
   ColonyMember,
 } from '@/core/types';
-import { useChannelPermissions } from '@/features/channels/presentation/components/channel-settings/permissions/use-channel-permissions';
-import { PermissionRow } from '@/features/channels/presentation/components/channel-settings/permissions/permission-row';
-import { AddPermissionTargetDialog } from '@/features/channels/presentation/components/channel-settings/permissions/add-permission-target-dialog';
-import { PermissionsHelpDialog } from '@/features/channels/presentation/components/channel-settings/permissions/permissions-help-dialog';
+import { useChannelPermissions } from '@/shared/ui/channels/channel-settings/permissions/use-channel-permissions.ts';
+import { PermissionRow } from '@/shared/ui/channels/channel-settings/permissions/permission-row.tsx';
+import { AddPermissionTargetDialog } from '@/shared/ui/channels/channel-settings/permissions/add-permission-target-dialog.tsx';
+import { PermissionsHelpDialog } from '@/shared/ui/channels/channel-settings/permissions/permissions-help-dialog.tsx';
 
-export type { PermissionDefinition, PermissionCategory } from '@/features/channels/presentation/components/channel-settings/permissions/permission-definitions';
+export type { PermissionDefinition, PermissionCategory } from '@/shared/ui/channels/channel-settings/permissions/permission-definitions.ts';
 
 export interface ChannelPermissionsTabProps {
   channel: ColonyChannel;

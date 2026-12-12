@@ -9,13 +9,13 @@ import {
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ThreadsPopover, type ChannelThreadItem } from '@/features/threads/index';
-import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/features/channels/presentation/components/channel-notification-dropdown';
-import { PinnedMessagesPopover } from '@/features/channels/presentation/components/pinned-messages-popover';
+import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
+import { PinnedMessagesPopover } from '@/shared/ui/channels/pinned-messages-popover.tsx';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { ChannelHeaderTitle } from '@/features/channels/presentation/components/channel-header-title';
-import { ChannelMemberListToggle } from '@/features/channels/presentation/components/channel-member-list-toggle';
-import { ChannelTranslateMenu, type ChannelTranslationState } from '@/features/channels/presentation/components/channel-translate-menu';
+import { ChannelMemberListToggle } from '@/shared/ui/channels/channel-member-list-toggle.tsx';
+import { ChannelTranslateMenu, type ChannelTranslationState } from '@/shared/ui/channels/channel-translate-menu.tsx';
 
 export interface ChannelTopHeaderBarProps {
   activeChannel: ColonyChannel | null;

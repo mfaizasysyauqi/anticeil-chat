@@ -13,8 +13,8 @@ import {
   VOICE_PERMISSIONS,
   APPS_PERMISSIONS,
   type PermissionCategory,
-} from '@/features/channels/presentation/components/channel-settings/permissions/permission-definitions';
-import { useChannelPermissionActions } from '@/features/channels/presentation/components/channel-settings/permissions/use-channel-permission-actions';
+} from '@/shared/ui/channels/channel-settings/permissions/permission-definitions.ts';
+import { useChannelPermissionActions } from '@/shared/ui/channels/channel-settings/permissions/use-channel-permission-actions.ts';
 
 interface UseChannelPermissionsParams {
   channel: ColonyChannel;
