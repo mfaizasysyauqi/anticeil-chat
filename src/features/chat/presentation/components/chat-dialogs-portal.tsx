@@ -3,10 +3,10 @@ import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { type useColonyModals } from '@/shared/hooks/colonies/use-colony-modals';
 import { useMediaModals } from '@/shared/hooks/media/use-media-modals';;
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';;
-import { MediaAndColonyDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/colony-dialogs-section';
+import { MediaAndColonyDialogsSection } from '@/core/app/chat-dialogs/colony-dialogs-section';
 import { ChannelDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/channel-dialogs-section';
 import { UserAndSessionDialogsSection } from '@/features/chat/presentation/components/chat-dialogs/user-and-session-dialogs-section';
-import { CallAndOverlaySection } from '@/features/chat/presentation/components/chat-dialogs/call-and-overlay-section';
+import { CallAndOverlaySection } from '@/core/app/chat-dialogs/call-and-overlay-section';
 
 export interface ChatDialogsPortalProps {
   colonies?: Colony[];
