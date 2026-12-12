@@ -7,7 +7,7 @@ export * from '@/features/voice/presentation/components/activity-launcher-dialog
 export * from '@/features/voice/presentation/components/voice-invite-dialog';
 export * from '@/features/voice/presentation/components/pip-call-stage';
 export * from '@/features/voice/presentation/components/activity-filmstrip';
-export * from '@/features/voice/presentation/components/activities/activity-stage';
+export * from '@/shared/ui/voice-activities/activity-stage';
 export * from '@/features/voice/presentation/components/call-stage';
 export * from '@/features/voice/presentation/components/stage/stage-view';
 export * from '@/features/voice/presentation/hooks/use-voice-settings';

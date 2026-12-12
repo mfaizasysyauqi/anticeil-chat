@@ -6,7 +6,7 @@ import { gamesAppsApi } from '@/features/user-settings/data/datasources/games-ap
 import { useTranslation } from '@/core/i18n/i18n-context';
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import { AtlasCopilotStage } from '@/features/voice/presentation/components/activities/atlas-copilot-stage';
+import { AtlasCopilotStage } from '@/shared/ui/voice-activities/atlas-copilot-stage';
 import { isFloatingAiAppId, type FloatingAiPreset } from '@/features/voice/presentation/components/hooks/use-floating-ai-app';
 
 export interface CallStageFloatingCopilotProps {

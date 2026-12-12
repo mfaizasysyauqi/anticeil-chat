@@ -6,7 +6,7 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { DISCORD_APPS } from '@/shared/contracts/voice/voice-activities';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { clearChannelWatchCache } from '@/features/voice/presentation/components/activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 
 export interface UseCallActivityOptions {
   channel: ColonyChannel;

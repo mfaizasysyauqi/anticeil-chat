@@ -1,7 +1,7 @@
 import type { Colony, ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { ActivityFilmstrip } from '@/features/voice/presentation/components/activity-filmstrip';
-import { ActivityStage } from '@/features/voice/presentation/components/activities/activity-stage';
+import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { CallParticipantGrid } from '@/features/voice/presentation/components/call-participant-grid';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
