@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { translate as t } from '@/core/i18n/index';
 import { friendsApi } from '@/features/friends/index';
 import { getDmChannelId, saveStoredDmChannels, getClosedDmIds } from '@/features/chat/data/chat-defaults';
-import { authenticationSession } from '@/features/chat/presentation/hooks/chat-init.shared';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useFriendDmSync(props: UseChatInitLoaderProps) {

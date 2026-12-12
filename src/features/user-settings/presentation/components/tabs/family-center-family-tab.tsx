@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from '@/core/i18n/index';
-import { type FamilyConnection, type FamilyPendingRequest } from '@/features/user-settings/data/datasources/security-api';
+import { type FamilyConnection, type FamilyPendingRequest } from '@/shared/api/user-settings/security-api';
 import { QrCode, Plus, CheckCircle2, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 

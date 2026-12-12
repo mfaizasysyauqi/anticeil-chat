@@ -13,7 +13,7 @@ import {
   securityApi,
   type TwoFactorStatus,
   type TwoFactorSetupData,
-} from '@/features/user-settings/data/datasources/security-api';
+} from '@/shared/api/user-settings/security-api';
 import { TwoFactorEnabledView } from '@/features/user-settings/presentation/components/tabs/account/two-factor-enabled-view';
 import { TwoFactorInitialView } from '@/features/user-settings/presentation/components/tabs/account/two-factor-initial-view';
 import { TwoFactorSetupView } from '@/features/user-settings/presentation/components/tabs/account/two-factor-setup-view';

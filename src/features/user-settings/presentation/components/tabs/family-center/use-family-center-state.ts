@@ -7,7 +7,7 @@ import {
   type FamilyConnection,
   type FamilyPendingRequest,
   type FamilyWeeklyDigestResponse,
-} from '@/features/user-settings/data/datasources/security-api';
+} from '@/shared/api/user-settings/security-api';
 
 const STORAGE_KEY_FAMILY_ENABLED = 'anticeil_family_tab_enabled';
 const STORAGE_KEY_FAMILY_EMAILS = 'anticeil_family_emails_enabled';

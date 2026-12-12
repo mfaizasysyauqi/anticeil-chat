@@ -7,7 +7,7 @@ import type {
   FamilySpendingCapConfig,
   FamilyStateResponse,
   FamilyWeeklyDigestResponse,
-} from '@/features/user-settings/data/datasources/security-api-types';
+} from '@/shared/api/user-settings/security-api-types';
 
 export const familyApiMethods = {
   getFamilyState: async (): Promise<FamilyStateResponse> => {

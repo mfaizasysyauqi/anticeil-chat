@@ -6,7 +6,7 @@ import {
   type FamilySafeguardsConfig,
   type FamilyScreenTimeConfig,
   type FamilySpendingCapConfig,
-} from '@/features/user-settings/data/datasources/security-api';
+} from '@/shared/api/user-settings/security-api';
 import type { FamilyCenterState } from '@/features/user-settings/presentation/components/tabs/family-center/use-family-center-state';
 
 export function useFamilyCenterActions(state: FamilyCenterState) {

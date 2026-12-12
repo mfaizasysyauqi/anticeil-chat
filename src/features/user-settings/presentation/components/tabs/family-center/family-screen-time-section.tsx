@@ -4,7 +4,7 @@ import { Switch } from '@/shared/ui/switch';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyScreenTimeConfig } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyScreenTimeConfig } from '@/shared/api/user-settings/security-api';
 
 const WEEKDAYS = [
   { id: 1, label: 'Sen' },

@@ -1,4 +1,4 @@
-import type { FamilyActivitySummary, FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyActivitySummary, FamilyConnection } from '@/shared/api/user-settings/security-api';
 import { FamilyActivityDashboard } from '@/features/user-settings/presentation/components/tabs/family-center/family-activity-dashboard';
 import { FamilyOnboardingView } from '@/features/user-settings/presentation/components/tabs/family-center/family-onboarding-view';
 

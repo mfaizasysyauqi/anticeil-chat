@@ -3,8 +3,8 @@ import { Clock, ShieldAlert, LogOut } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useSocket } from '@/core/providers/socket-provider';
 import { useTranslation } from '@/core/i18n/index';
-import { authenticationSession } from '@/features/chat/presentation/hooks/chat-init.shared';
-import { securityApi, type ActiveTeenRestrictions } from '@/features/user-settings/data/datasources/security-api';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
+import { securityApi, type ActiveTeenRestrictions } from '@/shared/api/user-settings/security-api';
 
 export function FamilyScreenTimeGuard() {
   const { t } = useTranslation();

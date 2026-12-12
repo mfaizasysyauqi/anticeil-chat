@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Lock } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { userSettingsApi, PermissionsSettings } from '@/shared/api/user-settings/user-settings-api';
-import { securityApi, type ActiveTeenRestrictions } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi, type ActiveTeenRestrictions } from '@/shared/api/user-settings/security-api';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony } from '@/core/types';
 import { loadInitialPermissions } from '@/features/user-settings/presentation/components/tabs/permissions/load-initial-permissions';

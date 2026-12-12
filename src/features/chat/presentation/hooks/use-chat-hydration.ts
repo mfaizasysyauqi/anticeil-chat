@@ -5,8 +5,8 @@ import { translate as t } from '@/core/i18n/index';
 import { subscriptionsApi } from '@/features/billing/index';
 import { friendsApi } from '@/features/friends/index';
 import { DEFAULT_COLONIES, DUMMY_COLONY_IDS, saveStoredColonies, getDmChannelId, loadStoredDmChannels, saveStoredDmChannels, getClosedDmIds, setClosedDmId } from '@/features/chat/data/chat-defaults';
-import { authenticationSession } from '@/features/chat/presentation/hooks/chat-init.shared';
-import { SERVER_UNREAD_COUNTS_ENABLED } from '@/features/chat/presentation/hooks/chat-init.shared';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
+import { SERVER_UNREAD_COUNTS_ENABLED } from '@/shared/hooks/chat-init.shared';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatHydration(props: UseChatInitLoaderProps) {

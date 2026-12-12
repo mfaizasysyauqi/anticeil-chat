@@ -1,5 +1,5 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
-import { securityApi } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi } from '@/shared/api/user-settings/security-api';
 import { toast } from 'sonner';
 import type { ColonyMember } from '@/core/types';
 

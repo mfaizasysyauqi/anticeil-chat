@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { securityApi, type AccountStandingResponse, type FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi, type AccountStandingResponse, type FamilyConnection } from '@/shared/api/user-settings/security-api';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import { profileApi } from '@/shared/api/profile/profile-api';
 

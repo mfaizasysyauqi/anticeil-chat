@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyWeeklyDigestResponse } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyWeeklyDigestResponse } from '@/shared/api/user-settings/security-api';
 
 interface FamilyDigestPreviewDialogProps {
   digestPreview: FamilyWeeklyDigestResponse | null;

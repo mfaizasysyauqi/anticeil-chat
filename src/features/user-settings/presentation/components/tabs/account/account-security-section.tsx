@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { securityApi } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi } from '@/shared/api/user-settings/security-api';
 
 export interface AccountSecuritySectionProps {
   onOpenDevices?: () => void;

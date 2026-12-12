@@ -3,7 +3,7 @@ import { Check, Copy } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
-import type { TwoFactorSetupData } from '@/features/user-settings/data/datasources/security-api';
+import type { TwoFactorSetupData } from '@/shared/api/user-settings/security-api';
 
 interface TwoFactorSetupViewProps {
   setupData: TwoFactorSetupData;

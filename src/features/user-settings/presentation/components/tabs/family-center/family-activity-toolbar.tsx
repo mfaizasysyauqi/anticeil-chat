@@ -2,7 +2,7 @@ import { RefreshCw, Shield, Info } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyConnection } from '@/shared/api/user-settings/security-api';
 
 interface FamilyActivityToolbarProps {
   teens: FamilyConnection[];

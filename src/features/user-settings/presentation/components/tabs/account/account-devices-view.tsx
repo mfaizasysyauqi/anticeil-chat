@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import {
   securityApi,
   type SessionDevice,
-} from '@/features/user-settings/data/datasources/security-api';
+} from '@/shared/api/user-settings/security-api';
 
 export interface AccountDevicesViewProps {
   onBack: () => void;

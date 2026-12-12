@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyActivitySummary, FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyActivitySummary, FamilyConnection } from '@/shared/api/user-settings/security-api';
 import { FamilyActivityToolbar } from '@/features/user-settings/presentation/components/tabs/family-center/family-activity-toolbar';
 import { FamilyActivityStatusStrip } from '@/features/user-settings/presentation/components/tabs/family-center/family-activity-status-strip';
 import { FamilyActivityDetail, type CategoryKey } from '@/features/user-settings/presentation/components/tabs/family-center/family-activity-detail';

@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyActivitySummary } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyActivitySummary } from '@/shared/api/user-settings/security-api';
 
 export type CategoryKey =
   | 'friends'

@@ -4,7 +4,7 @@ import { Switch } from '@/shared/ui/switch';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilySpendingCapConfig } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilySpendingCapConfig } from '@/shared/api/user-settings/security-api';
 
 const SPENDING_PRESETS = [50000, 150000, 250000, 500000, 1000000];
 

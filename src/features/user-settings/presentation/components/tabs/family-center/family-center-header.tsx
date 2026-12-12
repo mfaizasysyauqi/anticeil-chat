@@ -1,7 +1,7 @@
 import { ArrowLeft, Sliders } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyConnection, FamilyPendingRequest } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyConnection, FamilyPendingRequest } from '@/shared/api/user-settings/security-api';
 
 type FamilySubTab = 'activity' | 'family' | 'controls' | 'settings';
 

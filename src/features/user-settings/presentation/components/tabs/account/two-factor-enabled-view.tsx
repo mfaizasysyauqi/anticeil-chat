@@ -1,7 +1,7 @@
 import { Key } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import type { TwoFactorStatus } from '@/features/user-settings/data/datasources/security-api';
+import type { TwoFactorStatus } from '@/shared/api/user-settings/security-api';
 
 interface TwoFactorEnabledViewProps {
   status: TwoFactorStatus;

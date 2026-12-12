@@ -8,7 +8,7 @@ import type {
   FamilySafeguardsConfig,
   FamilyScreenTimeConfig,
   FamilySpendingCapConfig,
-} from '@/features/user-settings/data/datasources/security-api';
+} from '@/shared/api/user-settings/security-api';
 import { FamilyScreenTimeSection } from '@/features/user-settings/presentation/components/tabs/family-center/family-screen-time-section';
 import { FamilySpendingCapSection } from '@/features/user-settings/presentation/components/tabs/family-center/family-spending-cap-section';
 import { FamilySafeguardsSection } from '@/features/user-settings/presentation/components/tabs/family-center/family-safeguards-section';

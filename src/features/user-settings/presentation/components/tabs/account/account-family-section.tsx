@@ -1,6 +1,6 @@
 import { ChevronRight, Users } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyConnection } from '@/shared/api/user-settings/security-api';
 
 export interface AccountFamilySectionProps {
   familyConnections: FamilyConnection[];

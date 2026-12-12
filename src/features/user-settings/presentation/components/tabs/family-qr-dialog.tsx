@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { SmallDialog } from '@/shared/ui/small-dialog';
 import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
-import { securityApi } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi } from '@/shared/api/user-settings/security-api';
 import { useTranslation } from '@/core/i18n/index';
 
 export interface FamilyQrDialogProps {

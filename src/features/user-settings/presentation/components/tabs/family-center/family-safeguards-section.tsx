@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Shield } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
-import type { FamilySafeguardsConfig } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilySafeguardsConfig } from '@/shared/api/user-settings/security-api';
 
 interface FamilySafeguardsSectionProps {
   safeguards: FamilySafeguardsConfig;

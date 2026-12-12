@@ -1,12 +1,12 @@
 import { api } from '@/core/network/api';
 import QRCode from 'qrcode';
-import { familyApiMethods } from '@/features/user-settings/data/datasources/security-family-api';
+import { familyApiMethods } from '@/shared/api/user-settings/security-family-api';
 import type {
   AccountStandingResponse,
   SessionDevice,
   TwoFactorSetupData,
   TwoFactorStatus,
-} from '@/features/user-settings/data/datasources/security-api-types';
+} from '@/shared/api/user-settings/security-api-types';
 
 const SESSIONS_STORAGE_KEY = 'anticeil_user_sessions';
 const TWO_FACTOR_STORAGE_KEY = 'anticeil_user_2fa';
@@ -320,4 +320,4 @@ export const securityApi = {
   },
 };
 
-export * from '@/features/user-settings/data/datasources/security-api-types';
+export * from '@/shared/api/user-settings/security-api-types';

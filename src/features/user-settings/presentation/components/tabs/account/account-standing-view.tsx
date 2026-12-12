@@ -3,7 +3,7 @@ import { ChevronLeft, Check, ShieldAlert, AlertTriangle, Ban, ShieldCheck } from
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { securityApi, type AccountStandingResponse } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi, type AccountStandingResponse } from '@/shared/api/user-settings/security-api';
 
 export interface AccountStandingViewProps {
   currentUserName: string;

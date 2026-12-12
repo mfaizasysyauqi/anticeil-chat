@@ -6,7 +6,7 @@ import { Input } from '@/shared/ui/input';
 import { Switch } from '@/shared/ui/switch';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
+import type { FamilyConnection } from '@/shared/api/user-settings/security-api';
 
 export interface FamilySafetyDialogsProps {
   confirmDisconnectTarget: FamilyConnection | null;

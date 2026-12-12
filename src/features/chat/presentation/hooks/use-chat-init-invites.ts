@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { extractInviteCode, getSafeStoredPendingInvite } from '@/shared/api/colonies/colonies-api';
-import { authenticationSession } from '@/features/chat/presentation/hooks/chat-init.shared';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatInitInvites({

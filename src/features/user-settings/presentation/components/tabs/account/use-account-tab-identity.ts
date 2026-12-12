@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/core/i18n/index';
-import { securityApi } from '@/features/user-settings/data/datasources/security-api';
+import { securityApi } from '@/shared/api/user-settings/security-api';
 
 interface UseAccountTabIdentityArgs {
   effectiveIdentity: Record<string, any>;
