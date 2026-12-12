@@ -7,7 +7,7 @@ import type { Colony } from '@/core/types';
 import type {
   UserProfileWidgets,
   SocialLinkItem,
-} from '@/features/profile/data/datasources/profile-api';
+} from '@/shared/api/profile/profile-api';
 import { ProfileBoardSuggestions } from '@/features/profile/presentation/components/profile-board-suggestions';
 import { ProfileBoardWidgetCreators } from '@/features/profile/presentation/components/profile-board-widget-creators';
 import { ProfileBoardWidgetCards } from '@/features/profile/presentation/components/profile-board-widget-cards';

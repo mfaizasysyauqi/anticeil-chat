@@ -1,4 +1,4 @@
-import type { ColonyUserProfile, UserProfileData } from '../entities/profile';
+import type { ColonyUserProfile, UserProfileData } from './profile';
 
 export interface ProfileRepository {
   getProfile: (userId?: string) => Promise<UserProfileData>;

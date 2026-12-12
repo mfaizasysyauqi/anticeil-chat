@@ -4,7 +4,7 @@ import { Input } from '@/shared/ui/input';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 
 type WidgetCreatorKind = 'note' | 'interests' | 'links' | 'colony' | null;
 

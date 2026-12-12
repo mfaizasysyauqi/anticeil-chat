@@ -2,7 +2,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 
 export interface UseProfileWishlistOptions {
   catalogItems: ShopItem[];

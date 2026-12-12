@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Sparkles, ShoppingBag } from 'lucide-react';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { detectShopMediaFormat } from '@/shared/utils/upload';
-import { profileApi, type UserProfileData } from '@/features/profile/data/datasources/profile-api';
+import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { friendsApi } from '@/features/friends/data/datasources/friends-api';
 import type { FriendMember } from '@/features/friends/index';
 import { api } from '@/core/network/api';

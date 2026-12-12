@@ -3,7 +3,7 @@ import { Activity as ActivityIcon, CheckCircle2, ExternalLink } from 'lucide-rea
 import { Switch } from '@/shared/ui/switch';
 import { sanitizeHref } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import {
   gamesAppsApi,
   type LiveActivityPresence,

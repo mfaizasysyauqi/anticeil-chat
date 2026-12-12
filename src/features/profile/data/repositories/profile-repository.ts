@@ -1,5 +1,5 @@
-import { profileApi } from '../datasources/profile-api';
-import type { ProfileRepository } from '../../domain/repositories/profile-repository';
+import { profileApi } from '@/shared/api/profile/profile-api';
+import type { ProfileRepository } from '@/shared/contracts/profile/profile-repository';
 
 export const profileRepository: ProfileRepository = {
   getProfile: (userId) => profileApi.getProfile(userId),
@@ -7,3 +7,4 @@ export const profileRepository: ProfileRepository = {
   getColonyProfile: (colonyId) => profileApi.getColonyProfile(colonyId),
   updateColonyProfile: (colonyId, updates) => profileApi.updateColonyProfile(colonyId, updates),
 };
+

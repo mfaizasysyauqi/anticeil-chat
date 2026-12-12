@@ -11,5 +11,6 @@ export * from '@/shared/ui/display-name-text';
 export * from '@/shared/contracts/profile/avatar-decorations';
 export * from '@/shared/contracts/profile/nameplates';
 export * from '@/shared/contracts/profile/profile-constants';
-export * from './domain/repositories/profile-repository';
+export * from '@/shared/contracts/profile/profile-repository';
 export { profileRepository } from './data/repositories/profile-repository';
+

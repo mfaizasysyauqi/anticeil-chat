@@ -3,7 +3,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { securityApi, type AccountStandingResponse, type FamilyConnection } from '@/features/user-settings/data/datasources/security-api';
 import { userSettingsApi } from '@/features/user-settings/data/datasources/user-settings-api';
-import { profileApi } from '@/features/profile/data/datasources/profile-api';
+import { profileApi } from '@/shared/api/profile/profile-api';
 
 interface UseAccountTabStateArgs {
   open: boolean;

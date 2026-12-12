@@ -5,7 +5,7 @@ import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { securityApi } from '@/features/user-settings/data/datasources/security-api';
-import { profileApi } from '@/features/profile/data/datasources/profile-api';
+import { profileApi } from '@/shared/api/profile/profile-api';
 
 export interface AccountContactRowsProps {
   currentUser: any;

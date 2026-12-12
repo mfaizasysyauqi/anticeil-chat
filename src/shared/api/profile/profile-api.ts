@@ -1,9 +1,9 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import { setUserDisplayNameStyle } from '@/shared/utils/display-name-styles';
-import type { ColonyUserProfile, UserProfileData } from '../../domain/entities/profile';
-import { hasProfileContent } from '../../domain/usecases/has-profile-content';
-import { resolveProfileDisplayNameStyle } from '../../domain/usecases/resolve-profile-display-name-style';
+import type { ColonyUserProfile, UserProfileData } from '@/shared/contracts/profile/profile';
+import { hasProfileContent } from '@/shared/contracts/profile/has-profile-content';
+import { resolveProfileDisplayNameStyle } from '@/shared/contracts/profile/resolve-profile-display-name-style';
 
 export type {
   ActivityData,
@@ -18,7 +18,7 @@ export type {
   UserProfileData,
   UserProfileWidgets,
   WishlistItem,
-} from '../../domain/entities/profile';
+} from '@/shared/contracts/profile/profile';
 
 function getCurrentUserIdFromStorage(): string | undefined {
   if (typeof window === 'undefined') return undefined;

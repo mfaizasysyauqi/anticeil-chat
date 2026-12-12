@@ -1,7 +1,7 @@
 import { X, Tag, Bookmark, Link as LinkIcon, Shield, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 
 type WidgetCreatorKind = 'note' | 'interests' | 'links' | 'colony' | null;
 

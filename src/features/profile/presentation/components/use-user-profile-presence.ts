@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { useTranslation } from '@/core/i18n/index';
-import { profileApi } from '@/features/profile/data/datasources/profile-api';
+import { profileApi } from '@/shared/api/profile/profile-api';
 import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 
 export function useUserProfilePresence({ currentUser }: { currentUser: any }) {

@@ -7,7 +7,7 @@ import {
   PrivacySettings,
   DEFAULT_USER_SETTINGS,
 } from '@/features/user-settings/data/datasources/user-settings-api';
-import { profileApi } from '@/features/profile/data/datasources/profile-api';
+import { profileApi } from '@/shared/api/profile/profile-api';
 import { PrivacyDataSection } from '@/features/user-settings/presentation/components/tabs/privacy-tab-data-section';
 import { PrivacyProfileSection } from '@/features/user-settings/presentation/components/tabs/privacy-tab-profile-section';
 import { PrivacyE2eeSection } from '@/features/user-settings/presentation/components/tabs/privacy-tab-e2ee-section';

@@ -4,7 +4,7 @@ import { api } from '@/core/network/api';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
-import { profileApi, type UserProfileData } from '@/features/profile/data/datasources/profile-api';
+import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { useUserBadges } from '@/features/badges/index';
 import type { Colony, ColonyMember } from '@/core/types';
 import type { UserPresenceStatus, UserProfileDialogMode } from '@/shared/contracts/profile/profile-constants';

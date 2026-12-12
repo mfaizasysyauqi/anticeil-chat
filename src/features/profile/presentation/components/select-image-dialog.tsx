@@ -5,7 +5,7 @@ import { X, ArrowLeft, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { profileApi } from '@/features/profile/data/datasources/profile-api';
+import { profileApi } from '@/shared/api/profile/profile-api';
 import { hasNectarThemeAccess } from '@/features/billing/lib/plan-entitlements';
 import { SelectImagePickerTab } from '@/features/profile/presentation/components/select-image-picker-tab';
 import { SelectImageGifTab } from '@/features/profile/presentation/components/select-image-gif-tab';

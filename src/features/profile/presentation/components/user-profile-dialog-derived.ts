@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
-import type { UserProfileData } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import type { UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
 
 interface DeriveUserProfileDialogViewParams {

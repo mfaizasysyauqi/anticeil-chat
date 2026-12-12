@@ -7,7 +7,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { sanitizeHref } from '@/shared/utils/index';
 import type { Colony } from '@/core/types';
-import type { UserProfileWidgets } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 
 type WidgetCreatorKind = 'note' | 'interests' | 'links' | 'colony' | null;
 

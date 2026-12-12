@@ -5,7 +5,7 @@ import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import type { UserProfileData } from '@/features/profile/data/datasources/profile-api';
+import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import { BadgeArtwork, UserBadgeStrip } from '@/features/badges/index';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';

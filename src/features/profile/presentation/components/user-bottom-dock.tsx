@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { UserProfileDialog, type UserPresenceStatus } from '@/features/profile/presentation/components/user-profile-dialog';
-import { profileApi, type UserProfileData } from '@/features/profile/data/datasources/profile-api';
+import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 import { UserBottomDockActivity } from '@/features/profile/presentation/components/user-bottom-dock-activity';
 import { UserBottomDockControls } from '@/features/profile/presentation/components/user-bottom-dock-controls';

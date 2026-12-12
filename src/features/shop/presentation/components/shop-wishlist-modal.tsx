@@ -5,7 +5,7 @@ import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { NameplateRenderer } from '@/features/profile/index';
+import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 
 export interface ShopWishlistModalProps {
   open: boolean;

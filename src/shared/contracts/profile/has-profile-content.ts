@@ -1,4 +1,4 @@
-import type { UserProfileData } from '../entities/profile';
+import type { UserProfileData } from './profile';
 
 export function hasProfileContent(profile: UserProfileData | null | undefined): boolean {
   if (!profile) return false;
