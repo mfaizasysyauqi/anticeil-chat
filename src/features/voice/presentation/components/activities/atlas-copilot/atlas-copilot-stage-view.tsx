@@ -1,5 +1,5 @@
 import { AtlasCopilotLauncherModal } from '@/features/copilot/presentation/components/AtlasCopilotLauncherModal';
-import { CopilotFloatingHud } from '@/features/copilot/presentation/components/CopilotFloatingHud';
+import { CopilotFloatingHud } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 import type { AudioCaptureSource } from '@/features/voice/presentation/hooks/use-audio-capture-recorder';

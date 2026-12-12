@@ -9,7 +9,7 @@ import {
   copilotApi,
   type CopilotMode,
 } from '@/shared/api/copilot/copilot-api';
-import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
+import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import {
   createSpeechEngineAdapter,
   hasWebSpeechRecognition,

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import type { CloudLiveAdapter } from '@/features/voice/data/datasources/speech-adapter-cloud';
 import { isTauriRuntime } from '@/features/voice/data/datasources/speech-adapter';
-import type { CopilotDubSubtitleEntry } from '@/features/copilot/presentation/components/CopilotFloatingHud';
+import type { CopilotDubSubtitleEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 
 export interface UseAtlasCopilotDubParams {
   adapterRef: React.MutableRefObject<CloudLiveAdapter | null>;
