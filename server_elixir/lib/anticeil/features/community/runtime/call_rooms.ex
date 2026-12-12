@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Engine.CallRooms do
+defmodule Anticeil.Features.Community.Runtime.CallRooms do
   use GenServer
 
   alias Anticeil.Core.Kv

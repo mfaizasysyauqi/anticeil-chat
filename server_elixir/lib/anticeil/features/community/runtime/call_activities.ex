@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Engine.CallActivities do
+defmodule Anticeil.Features.Community.Runtime.CallActivities do
   use GenServer
 
   alias Anticeil.Features.Users.Permissions.Policy.Relationship

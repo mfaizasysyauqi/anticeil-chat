@@ -301,7 +301,7 @@ defmodule Anticeil.Realtime.Session do
   @impl true
   def terminate(_reason, state) do
     try do
-      Anticeil.Features.Community.Engine.CallRooms.leave_all(state.sid)
+      Anticeil.Features.Community.Runtime.CallRooms.leave_all(state.sid)
     rescue
       _ -> :ok
     end

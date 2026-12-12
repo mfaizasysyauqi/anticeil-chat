@@ -1,5 +1,6 @@
 defmodule Anticeil.Realtime.Handlers do
-  alias Anticeil.Features.Community.Engine.{CallActivities, CallRooms, State}
+  alias Anticeil.Features.Community.Engine.State
+  alias Anticeil.Features.Community.Runtime.{CallActivities, CallRooms}
   alias Anticeil.Realtime
 
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do

@@ -44,7 +44,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     assert media["data"]["hasVideo"] == true
     assert media["data"]["hasAudio"] == false
 
-    assert length(Anticeil.Features.Community.Engine.CallRooms.get_room(channel)) == 2
+    assert length(Anticeil.Features.Community.Runtime.CallRooms.get_room(channel)) == 2
 
     room_response = request(:get, "/v1/channels/#{channel}/call")
     assert room_response.status == 200
@@ -123,3 +123,4 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     |> AnticeilWeb.Endpoint.call([])
   end
 end
+

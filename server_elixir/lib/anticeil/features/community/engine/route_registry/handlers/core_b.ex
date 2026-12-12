@@ -69,7 +69,7 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
       delete_call_log: fn ctx -> E.CallLogs.delete_call_log(ctx.user_id, ctx.params["id"]) end,
       get_call_room: fn ctx ->
         channel_id = ctx.params["channelId"]
-        room = E.CallRooms.get_room(channel_id)
+        room = Anticeil.Features.Community.Runtime.CallRooms.get_room(channel_id)
 
         room_maps =
           Enum.map(room, fn participant ->

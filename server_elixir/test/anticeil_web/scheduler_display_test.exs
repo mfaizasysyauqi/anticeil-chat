@@ -139,4 +139,3 @@ defmodule AnticeilWeb.SchedulerDisplayTest do
     assert json_body(settings)["appearance"]["theme"] == "dark"
   end
 end
-
