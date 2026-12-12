@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useColonyModals } from '@/shared/hooks/colonies/use-colony-modals';
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';;
-import { useMediaModals } from '@/features/media/index';
+import { useMediaModals } from '@/shared/hooks/media/use-media-modals';;
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface UseChatModalsStateProps {
