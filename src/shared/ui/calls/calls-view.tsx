@@ -14,9 +14,9 @@ import { filterCallLogs } from '@/shared/contracts/calls/filter-call-logs';
 import type { FriendMember } from '@/shared/contracts/friends/index';;
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { CallsSpeedDial } from '@/features/calls/presentation/components/calls-speed-dial';
-import { CallsLogItem } from '@/features/calls/presentation/components/calls-log-item';
-import { CallsPagination } from '@/features/calls/presentation/components/calls-pagination';
+import { CallsSpeedDial } from '@/shared/ui/calls/calls-speed-dial.tsx';
+import { CallsLogItem } from '@/shared/ui/calls/calls-log-item.tsx';
+import { CallsPagination } from '@/shared/ui/calls/calls-pagination.tsx';
 
 export interface CallsViewProps {
   calls: CallLogItem[];

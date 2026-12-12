@@ -1,4 +1,4 @@
 export * from '@/shared/contracts/calls/index';
-export * from '@/features/calls/presentation/components/calls-view';
+export * from '@/shared/ui/calls/calls-view';
 export * from '@/shared/api/calls/calls-api';
-export * from '@/features/calls/presentation/hooks/use-call-logs';
+export * from '@/shared/hooks/calls/use-call-logs';
