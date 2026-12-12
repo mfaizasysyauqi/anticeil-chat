@@ -1,4 +1,4 @@
-import type { FriendMember, FriendRequest } from '../entities';
+import type { FriendMember, FriendRequest } from './index';
 
 interface FriendRequestSenderMeta {
   senderName?: string;

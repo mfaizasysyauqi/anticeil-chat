@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
-import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
+import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
 
 interface AddFriendSearchResultsProps {
   isSearching: boolean;

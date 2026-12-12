@@ -11,7 +11,7 @@ import {
 } from '@/shared/hooks/chat-prefs-api';
 import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 
 interface FriendItemProps {
   member: FriendMember;

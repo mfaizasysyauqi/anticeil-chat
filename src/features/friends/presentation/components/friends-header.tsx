@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { FriendsTab } from '@/features/friends/domain/entities/index';
+import type { FriendsTab } from '@/shared/contracts/friends/index';
 
 interface FriendsHeaderProps {
   friendsTab: FriendsTab;

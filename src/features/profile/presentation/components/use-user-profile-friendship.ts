@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 
 interface UseUserProfileFriendshipParams {
   friends: any;

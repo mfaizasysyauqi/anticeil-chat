@@ -4,7 +4,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { cn, sanitizeHref } from '@/shared/utils/index';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 
 interface ActiveNowSidebarProps {
   onlineFriends: FriendMember[];

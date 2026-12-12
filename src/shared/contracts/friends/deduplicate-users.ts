@@ -1,4 +1,4 @@
-import type { FriendMember } from '../entities';
+import type { FriendMember } from './index';
 
 export function deduplicateUsers(users: FriendMember[]): FriendMember[] {
   const seenIds = new Set<string>();

@@ -8,10 +8,10 @@ import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { messagesApi } from '@/features/chat/data/datasources/messages-api';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import { loadStoredChannels, loadStoredDmChannels, loadStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { Colony } from '@/core/types';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 
 export interface ShareDestinationItem {
   id: string; // channelId

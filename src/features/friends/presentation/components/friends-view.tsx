@@ -16,7 +16,7 @@ import { ActiveNowSidebar } from '@/features/friends/presentation/components/act
 import { FriendsGroupDmSection } from '@/features/friends/presentation/components/friends-group-dm-section';
 import { FriendsBlockedSection } from '@/features/friends/presentation/components/friends-blocked-section';
 import { clearFriendChat } from '@/features/friends/presentation/components/friends-view-utils';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 import type { FriendsViewProps } from '@/features/friends/presentation/components/friends-view-types';
 
 export function FriendsView({

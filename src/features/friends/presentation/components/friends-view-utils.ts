@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 
 export async function clearFriendChat({
   member,

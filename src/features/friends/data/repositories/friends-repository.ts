@@ -1,5 +1,5 @@
-import { friendsApi } from '../datasources/friends-api';
-import type { FriendsRepository } from '../../domain/repositories/friends-repository';
+import { friendsApi } from '@/shared/api/friends/friends-api';
+import type { FriendsRepository } from '@/shared/contracts/friends/friends-repository';
 
 export const friendsRepository: FriendsRepository = {
   getFriends: (userId) => friendsApi.getFriends(userId),
@@ -16,3 +16,4 @@ export const friendsRepository: FriendsRepository = {
   blockUser: (targetUserId, userId) => friendsApi.blockUser(targetUserId, userId),
   unblockUser: (targetUserId, userId) => friendsApi.unblockUser(targetUserId, userId),
 };
+

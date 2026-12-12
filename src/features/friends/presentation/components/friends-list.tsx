@@ -15,7 +15,7 @@ import {
 import { FriendItem } from '@/features/friends/presentation/components/friend-item';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ChatPrefs, ChatPrefsAction, MuteDuration } from '@/shared/hooks/chat-prefs-api';
-import type { FriendMember, FriendsTab } from '@/features/friends/domain/entities/index';
+import type { FriendMember, FriendsTab } from '@/shared/contracts/friends/index';
 
 interface FriendsListProps {
   friendsTab: FriendsTab;

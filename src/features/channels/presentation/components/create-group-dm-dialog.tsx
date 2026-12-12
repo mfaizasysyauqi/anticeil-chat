@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn, formatUsername } from '@/shared/utils/index';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 
 export interface CreateGroupDmDialogProps {
   open: boolean;

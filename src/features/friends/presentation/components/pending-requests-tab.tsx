@@ -6,7 +6,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import type { FriendRequest } from '@/features/friends/domain/entities/index';
+import type { FriendRequest } from '@/shared/contracts/friends/index';
 
 interface PendingRequestsTabProps {
   friendRequests: FriendRequest[];

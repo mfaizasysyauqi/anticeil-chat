@@ -1,4 +1,4 @@
-export * from '@/features/friends/domain/entities/index';
+export * from '@/shared/contracts/friends/index';
 export * from '@/features/friends/presentation/components/friend-item';
 export * from '@/features/friends/presentation/components/active-now-sidebar';
 export * from '@/features/friends/presentation/components/add-friend-tab';
@@ -8,6 +8,6 @@ export * from '@/features/friends/presentation/components/friends-list';
 export * from '@/features/friends/presentation/components/friends-header';
 export * from '@/features/friends/presentation/components/friends-view';
 export * from '@/features/friends/presentation/hooks/use-friends-manager';
-export * from '@/features/friends/data/datasources/friends-api';
-export * from '@/features/friends/domain/repositories/friends-repository';
+export * from '@/shared/api/friends/friends-api';
+export * from '@/shared/contracts/friends/friends-repository';
 export { friendsRepository } from '@/features/friends/data/repositories/friends-repository';

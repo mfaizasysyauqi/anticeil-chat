@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 interface HomeDmActionsMenuProps {

@@ -3,7 +3,7 @@ import { Sparkles, ShoppingBag } from 'lucide-react';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { detectShopMediaFormat } from '@/shared/utils/upload';
 import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { FriendMember } from '@/features/friends/index';
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';

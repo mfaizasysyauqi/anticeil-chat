@@ -1,4 +1,4 @@
-import type { ColonyChannel, ColonyMessage } from '@/core/types';
+import type { ColonyChannel, ColonyMember, ColonyMessage } from '@/core/types';
 
 const STORAGE_KEY_MESSAGES = 'anticeil_colony_messages_v3';
 const STORAGE_KEY_CHANNELS = 'anticeil_colony_channels_v3';
@@ -54,3 +54,174 @@ export function saveStoredChannels(channels: ColonyChannel[]): void {
     console.error('Failed to save community channels', err);
   }
 }
+
+export { DEFAULT_COLONIES, DUMMY_COLONY_IDS, loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
+
+export const DEFAULT_CHANNELS: ColonyChannel[] = [];
+export const DEFAULT_MEMBERS: ColonyMember[] = [];
+export const INITIAL_MESSAGES: Record<string, ColonyMessage[]> = {};
+
+// Domain aliases
+export const INITIAL_CHAT_MESSAGES = INITIAL_MESSAGES;
+
+export * from '@/shared/storage/chat-storage';
+
+
+// ── Direct Messages Storage ──
+const STORAGE_KEY_DM_CHANNELS = 'anticeil_colony_dm_channels_v3';
+const STORAGE_KEY_CLOSED_DM_IDS = 'anticeil_closed_dm_ids_v1';
+
+export function getClosedDmIds(): Set<string> {
+  try {
+    if (typeof window === 'undefined') return new Set();
+    const raw = localStorage.getItem(STORAGE_KEY_CLOSED_DM_IDS);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function setClosedDmId(dmId: string, closed: boolean): void {
+  try {
+    if (typeof window === 'undefined' || !dmId) return;
+    const set = getClosedDmIds();
+    if (closed) {
+      set.add(dmId);
+    } else {
+      set.delete(dmId);
+    }
+    localStorage.setItem(STORAGE_KEY_CLOSED_DM_IDS, JSON.stringify(Array.from(set)));
+  } catch {}
+}
+
+function normalizeStoredDmChannels(
+  channels: any[],
+  respectClosedIds: boolean,
+): ColonyChannel[] {
+  const seenKeys = new Set<string>();
+  const closedIds = respectClosedIds ? getClosedDmIds() : new Set<string>();
+  const validDms: ColonyChannel[] = [];
+
+  for (const c of channels) {
+    const name = (c?.name || '').toLowerCase().trim();
+    const id = String(c?.id || '');
+    if (!id || closedIds.has(id)) continue;
+
+    const isGroup = Boolean(c?.isGroupDm || id.startsWith('gdm-'));
+    if (isGroup) {
+      if (
+        (c?.colonyId && c.colonyId !== 'anticeil') ||
+        c?.type === 'voice' ||
+        c?.type === 'forum' ||
+        c?.type === 'kanban'
+      ) {
+        continue;
+      }
+      const groupKey = `gdm-${id}`;
+      if (seenKeys.has(groupKey)) continue;
+      seenKeys.add(groupKey);
+      validDms.push({
+        ...c,
+        category: 'DIRECT MESSAGES',
+        colonyId: 'anticeil',
+        isDirectMessage: true,
+        isGroupDm: true,
+      });
+      continue;
+    }
+
+    const dmUserId = String(c?.dmUserId || '');
+    if (
+      !id.startsWith('dm-') ||
+      id === 'dm-u1' ||
+      dmUserId === 'u1' ||
+      (!dmUserId && (name === 'direct message' || name === 'pengguna')) ||
+      c?.category !== 'DIRECT MESSAGES' ||
+      (c?.colonyId && c.colonyId !== 'anticeil') ||
+      c?.type === 'voice' ||
+      c?.type === 'forum' ||
+      c?.type === 'kanban' ||
+      name === 'general voice' ||
+      name === 'general' ||
+      name === 'forum-diskusi' ||
+      name === 'pengguna anticeil'
+    ) {
+      continue;
+    }
+
+    const dedupKey = dmUserId ? `user-${dmUserId}` : `name-${name}`;
+    if (seenKeys.has(dedupKey) || seenKeys.has(`name-${name}`) || (dmUserId && seenKeys.has(`user-${dmUserId}`))) {
+      continue;
+    }
+    seenKeys.add(dedupKey);
+    seenKeys.add(`name-${name}`);
+    if (dmUserId) seenKeys.add(`user-${dmUserId}`);
+    if (c.description && typeof c.description === 'string') {
+      c.description = c.description.replace(/\s*\((?:Member|member)\)/gi, '').trim();
+    }
+    validDms.push(c);
+  }
+
+  return validDms;
+}
+
+export function loadStoredDmChannels(): ColonyChannel[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    if (!token) return [];
+    const raw = localStorage.getItem(STORAGE_KEY_DM_CHANNELS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const validDms = normalizeStoredDmChannels(parsed, true);
+    localStorage.setItem(STORAGE_KEY_DM_CHANNELS, JSON.stringify(validDms));
+    return validDms;
+  } catch {
+    return [];
+  }
+}
+
+export function saveStoredDmChannels(channels: ColonyChannel[]): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    if (!token) {
+      localStorage.removeItem(STORAGE_KEY_DM_CHANNELS);
+      return;
+    }
+    const dmsOnly = normalizeStoredDmChannels(channels, false);
+    localStorage.setItem(STORAGE_KEY_DM_CHANNELS, JSON.stringify(dmsOnly));
+  } catch (err) {
+    console.error('Failed to save DM channels to storage', err);
+  }
+}
+
+
+
+/**
+ * Computes a symmetrical, deterministic canonical channel ID for direct messages between two users.
+ * Ensures User A -> User B and User B -> User A always use the EXACT same channel ID.
+ */
+export function getDmChannelId(userId1?: string | null, userId2?: string | null): string {
+  if (!userId1 && !userId2) return 'dm-chat';
+  if (!userId1) return `dm-${userId2}`;
+  if (!userId2) return `dm-${userId1}`;
+  const sorted = [String(userId1), String(userId2)].sort();
+  return `dm-${sorted[0]}-${sorted[1]}`;
+}
+
+export function isDmChannelId(channelId?: string | null): boolean {
+  return Boolean(channelId && channelId.startsWith('dm-'));
+}
+
+export function parseDmUserIds(channelId?: string | null): string[] {
+  if (!channelId || !channelId.startsWith('dm-')) return [];
+  return channelId.slice(3).split('-').filter(Boolean);
+}
+
+
+export { clearFriendCache } from '@/shared/storage/friends-storage';

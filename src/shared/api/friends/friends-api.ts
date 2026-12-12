@@ -1,10 +1,10 @@
 import { api } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils/index';
-import { clearFriendCache } from '@/features/chat/data/chat-defaults';
-import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
-import { deduplicateUsers } from '../../domain/usecases/deduplicate-users';
+import { clearFriendCache } from '@/shared/storage/friends-storage';
+import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
+import { deduplicateUsers } from '@/shared/contracts/friends/deduplicate-users';
 
-export { deduplicateUsers } from '../../domain/usecases/deduplicate-users';
+export { deduplicateUsers } from '@/shared/contracts/friends/deduplicate-users';
 
 function resolveCurrentUserId(userId?: string): string | undefined {
   if (userId && userId !== 'me') return userId;

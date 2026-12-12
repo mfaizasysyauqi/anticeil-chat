@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 
 interface FriendsBlockedSectionProps {
   blockedUsers: FriendMember[];

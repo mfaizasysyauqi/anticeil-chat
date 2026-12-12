@@ -1,4 +1,4 @@
-import type { FriendMember, FriendRequest, FriendsTab } from '@/features/friends/domain/entities/index';
+import type { FriendMember, FriendRequest, FriendsTab } from '@/shared/contracts/friends/index';
 
 export interface FriendsViewProps {
   friendsTab: FriendsTab;

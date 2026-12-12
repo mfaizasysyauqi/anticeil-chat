@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyMember } from '@/core/types';
-import type { FriendMember } from '@/features/friends/domain/entities/index';
+import type { FriendMember } from '@/shared/contracts/friends/index';
 import { toast } from 'sonner';
 
 interface UseColonyInviteDialogOptions {

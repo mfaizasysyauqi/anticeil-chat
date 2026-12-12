@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 
 export function useFriendsManagerData({ currentUser }: { currentUser: any }) {
   const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);

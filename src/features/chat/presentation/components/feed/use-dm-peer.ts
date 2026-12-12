@@ -1,6 +1,6 @@
 import React from 'react';
 import { toast } from 'sonner';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 
 export interface DmPeerFriends {

@@ -8,8 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { useTranslation } from '@/core/i18n/index';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatUsername } from '@/shared/utils/index';
-import { friendsApi, deduplicateUsers } from '@/features/friends/data/datasources/friends-api';
-import type { FriendMember, FriendRequest } from '@/features/friends/domain/entities/index';
+import { friendsApi, deduplicateUsers } from '@/shared/api/friends/friends-api';
+import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
 import type { ColonyMember } from '@/core/types';
 
 export interface AddFriendTabProps {

@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n';
 import { notificationsApi, loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
 import type { ColonyNotificationSetting } from '@/features/notifications/types';
 import { getCachedNotificationSettings } from '@/shared/native/native-notifications';
-import { friendsApi } from '@/features/friends/data/datasources/friends-api';
+import { friendsApi } from '@/shared/api/friends/friends-api';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { deriveRailFriends } from '../utils/derive-rail-friends';
 import { formatUnreadBadge, sumServerUnread } from '../utils/rail-utils';
