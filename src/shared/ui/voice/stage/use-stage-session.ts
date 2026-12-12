@@ -2,12 +2,12 @@ import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
-import { ambientSynth } from '@/features/voice/presentation/components/stage/stage-ambient-synth';
-import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
-import { partitionStageParticipants } from '@/features/voice/presentation/components/stage/stage-participant-partition';
-import { useStageSessionState } from '@/features/voice/presentation/components/stage/use-stage-session-state';
-import { useStageSessionEvents } from '@/features/voice/presentation/components/stage/use-stage-session-events';
-import { createStageSessionActions } from '@/features/voice/presentation/components/stage/stage-session-actions';
+import { ambientSynth } from '@/shared/ui/voice/stage/stage-ambient-synth.ts';
+import type { StageViewProps } from '@/shared/ui/voice/stage/stage-types.ts';
+import { partitionStageParticipants } from '@/shared/ui/voice/stage/stage-participant-partition.ts';
+import { useStageSessionState } from '@/shared/ui/voice/stage/use-stage-session-state.ts';
+import { useStageSessionEvents } from '@/shared/ui/voice/stage/use-stage-session-events.ts';
+import { createStageSessionActions } from '@/shared/ui/voice/stage/stage-session-actions.ts';
 
 export interface UseStageSessionOptions {
   channel: StageViewProps['channel'];

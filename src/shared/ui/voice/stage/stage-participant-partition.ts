@@ -1,5 +1,5 @@
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import type { StageParticipant } from '@/features/voice/presentation/components/stage/stage-types';
+import type { StageParticipant } from '@/shared/ui/voice/stage/stage-types.ts';
 
 export interface PartitionStageParticipantsOptions {
   userRole: 'moderator' | 'speaker' | 'audience';

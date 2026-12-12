@@ -2,13 +2,13 @@ import { TooltipProvider } from '@/shared/ui/tooltip';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
 import { RemoteAudioView } from '@/shared/ui/voice/video-views.tsx';
-import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
-import { StageControlDock } from '@/features/voice/presentation/components/stage/stage-control-dock';
-import { StageTopBar } from '@/features/voice/presentation/components/stage/stage-top-bar';
-import { StageWaitingView } from '@/features/voice/presentation/components/stage/stage-waiting-view';
-import { StageLiveView } from '@/features/voice/presentation/components/stage/stage-live-view';
-import { StageDialogs } from '@/features/voice/presentation/components/stage/stage-dialogs';
-import { useStageSession } from '@/features/voice/presentation/components/stage/use-stage-session';
+import type { StageViewProps } from '@/shared/ui/voice/stage/stage-types.ts';
+import { StageControlDock } from '@/shared/ui/voice/stage/stage-control-dock.tsx';
+import { StageTopBar } from '@/shared/ui/voice/stage/stage-top-bar.tsx';
+import { StageWaitingView } from '@/shared/ui/voice/stage/stage-waiting-view.tsx';
+import { StageLiveView } from '@/shared/ui/voice/stage/stage-live-view.tsx';
+import { StageDialogs } from '@/shared/ui/voice/stage/stage-dialogs.tsx';
+import { useStageSession } from '@/shared/ui/voice/stage/use-stage-session.ts';
 
 export function StageView({
   channel,

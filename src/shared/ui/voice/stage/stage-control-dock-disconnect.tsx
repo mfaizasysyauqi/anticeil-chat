@@ -2,7 +2,7 @@ import { PhoneOff, ChevronDown, X } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
-import type { StageControlDockProps } from '@/features/voice/presentation/components/stage/stage-control-dock-types';
+import type { StageControlDockProps } from '@/shared/ui/voice/stage/stage-control-dock-types.ts';
 
 export type StageControlDockDisconnectProps = Pick<
   StageControlDockProps,

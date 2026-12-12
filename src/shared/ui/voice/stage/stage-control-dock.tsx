@@ -1,12 +1,12 @@
-import type { StageControlDockProps } from '@/features/voice/presentation/components/stage/stage-control-dock-types';
-export type { StageControlDockProps } from '@/features/voice/presentation/components/stage/stage-control-dock-types';
+import type { StageControlDockProps } from '@/shared/ui/voice/stage/stage-control-dock-types.ts';
+export type { StageControlDockProps } from '@/shared/ui/voice/stage/stage-control-dock-types.ts';
 import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
-import { StageControlDockInviteButton } from '@/features/voice/presentation/components/stage/stage-control-dock-invite-button';
-import { StageControlDockAvPill } from '@/features/voice/presentation/components/stage/stage-control-dock-av-pill';
-import { StageControlDockTools } from '@/features/voice/presentation/components/stage/stage-control-dock-tools';
-import { StageControlDockMoreMenu } from '@/features/voice/presentation/components/stage/stage-control-dock-more-menu';
-import { StageControlDockDisconnect } from '@/features/voice/presentation/components/stage/stage-control-dock-disconnect';
-import { StageControlDockFullscreen } from '@/features/voice/presentation/components/stage/stage-control-dock-fullscreen';
+import { StageControlDockInviteButton } from '@/shared/ui/voice/stage/stage-control-dock-invite-button.tsx';
+import { StageControlDockAvPill } from '@/shared/ui/voice/stage/stage-control-dock-av-pill.tsx';
+import { StageControlDockTools } from '@/shared/ui/voice/stage/stage-control-dock-tools.tsx';
+import { StageControlDockMoreMenu } from '@/shared/ui/voice/stage/stage-control-dock-more-menu.tsx';
+import { StageControlDockDisconnect } from '@/shared/ui/voice/stage/stage-control-dock-disconnect.tsx';
+import { StageControlDockFullscreen } from '@/shared/ui/voice/stage/stage-control-dock-fullscreen.tsx';
 
 export function StageControlDock({
   stageStatus,

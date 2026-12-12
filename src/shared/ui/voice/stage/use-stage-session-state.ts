@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
+import type { StageViewProps } from '@/shared/ui/voice/stage/stage-types.ts';
 
 export interface UseStageSessionStateParams {
   channel: StageViewProps['channel'];

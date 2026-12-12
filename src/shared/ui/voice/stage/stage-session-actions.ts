@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
-import { ambientSynth } from '@/features/voice/presentation/components/stage/stage-ambient-synth';
-import type { StageViewProps } from '@/features/voice/presentation/components/stage/stage-types';
+import { ambientSynth } from '@/shared/ui/voice/stage/stage-ambient-synth.ts';
+import type { StageViewProps } from '@/shared/ui/voice/stage/stage-types.ts';
 
 export interface CreateStageSessionActionsParams {
   t: (text: string, params?: Record<string, any>) => string;

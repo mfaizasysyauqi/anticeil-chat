@@ -4,7 +4,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { LocalVideoView, RemoteVideoView, ScreenVideoView } from '@/shared/ui/voice/video-views.tsx';
-import type { StageParticipant } from '@/features/voice/presentation/components/stage/stage-types';
+import type { StageParticipant } from '@/shared/ui/voice/stage/stage-types.ts';
 
 export interface StageLiveViewProps {
   isAnyoneScreenSharing: boolean;
