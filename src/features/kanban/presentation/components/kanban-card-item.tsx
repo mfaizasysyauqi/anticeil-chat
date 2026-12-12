@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import type { KanbanCard } from '@/features/kanban/domain/entities/index';
+import type { KanbanCard } from '@/shared/contracts/kanban/index';
 
 export interface KanbanCardItemProps {
   card: KanbanCard;

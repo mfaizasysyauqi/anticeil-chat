@@ -21,7 +21,7 @@ import {
 import { useTranslation } from '@/core/i18n/index';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
-import type { KanbanPriority } from '@/features/kanban/domain/entities/index';
+import type { KanbanPriority } from '@/shared/contracts/kanban/index';
 import type { ColonyMember } from '@/core/types';
 
 export interface KanbanCardDialogProps {

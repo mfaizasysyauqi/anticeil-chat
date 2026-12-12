@@ -1,4 +1,4 @@
-import type { KanbanCard } from '@/features/kanban';
+import type { KanbanCard } from '@/shared/contracts/kanban/index';
 
 export type AssignmentItem = KanbanCard;
 

@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
-import {
-  useResizableSidebar,
-  useChannelPinsNotifications,
-} from '@/features/channels/index';
+import { useResizableSidebar, useChannelPinsNotifications } from '@/features/channels/index';;
 import { useColonySocket } from '@/features/chat/presentation/hooks/use-colony-socket';;
 import { useChatModalsState } from '@/features/chat/presentation/hooks/use-chat-modals-state';
 import { useChatSubsystems } from '@/features/chat/presentation/hooks/use-chat-subsystems';

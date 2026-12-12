@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel, Colony } from '@/core/types';
 import { assignmentsApi } from '@/features/assignments/index';
-import type { KanbanCard, KanbanPriority } from '@/features/kanban/domain/entities/index';
+import type { KanbanCard, KanbanPriority } from '@/shared/contracts/kanban/index';
 import { filterKanbanCards } from '@/features/kanban/domain/usecases/filter-kanban-cards';
 import { resolveKanbanColumnMove } from '@/features/kanban/domain/usecases/resolve-kanban-column-move';
 

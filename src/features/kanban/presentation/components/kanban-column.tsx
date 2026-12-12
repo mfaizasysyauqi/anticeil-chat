@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { KanbanCard, KanbanColumn } from '@/features/kanban/domain/entities/index';
+import type { KanbanCard, KanbanColumn } from '@/shared/contracts/kanban/index';
 import { KanbanCardItem } from '@/features/kanban/presentation/components/kanban-card-item';
 
 export interface KanbanColumnProps {

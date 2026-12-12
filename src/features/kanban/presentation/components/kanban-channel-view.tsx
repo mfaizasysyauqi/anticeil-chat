@@ -4,7 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import type { KanbanCard, KanbanColumn as KanbanColumnType } from '@/features/kanban/domain/entities/index';
+import type { KanbanCard, KanbanColumn as KanbanColumnType } from '@/shared/contracts/kanban/index';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { KanbanCardDialog } from '@/features/kanban/presentation/components/kanban-card-dialog';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';

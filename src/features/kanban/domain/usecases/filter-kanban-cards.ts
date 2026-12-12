@@ -1,4 +1,4 @@
-import type { KanbanCard } from '../entities/index';
+import type { KanbanCard } from '@/shared/contracts/kanban/index';
 
 interface FilterKanbanCardsParams {
   cards: KanbanCard[];
