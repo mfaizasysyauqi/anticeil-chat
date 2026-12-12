@@ -9,6 +9,7 @@ defmodule AnticeilWeb.Router do
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  alias Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   alias Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   alias Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   alias Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
@@ -16,6 +17,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
+  require Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes
   require Anticeil.Features.Media.Presentation.Routes.MediaRoutes
   require Anticeil.Features.Users.Presentation.Routes.UsersRoutes
   require Anticeil.Features.Badges.Presentation.Routes.BadgeRoutes
@@ -86,28 +88,28 @@ defmodule AnticeilWeb.Router do
     pipe_through(:api)
 
     MediaRoutes.routes()
-    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
+    VoiceRoutes.livekit_token_route()
   end
 
   scope "/api/v1/community", AnticeilWeb do
     pipe_through(:api)
 
     MediaRoutes.routes()
-    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
+    VoiceRoutes.livekit_token_route()
   end
 
   scope "/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     MediaRoutes.routes()
-    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
+    VoiceRoutes.livekit_token_route()
   end
 
   scope "/api/v1/colony", AnticeilWeb do
     pipe_through(:api)
 
     MediaRoutes.routes()
-    post("/channels/:channelId/livekit-token", VoiceController, :livekit_token)
+    VoiceRoutes.livekit_token_route()
   end
 
   scope "/v1/chat" do
@@ -137,37 +139,13 @@ defmodule AnticeilWeb.Router do
   scope "/v1/atlas-voice", AnticeilWeb do
     pipe_through(:api)
 
-    get("/capabilities", VoiceController, :capabilities)
-    post("/transcribe", VoiceController, :transcribe)
-    post("/tts", VoiceController, :tts)
-    get("/dub/state", VoiceController, :dub_state)
-    put("/dub/preferences", VoiceController, :dub_update_preferences)
-    post("/dub/translate", VoiceController, :dub_translate)
-    delete("/dub/entries/:id", VoiceController, :dub_delete_entry)
-    delete("/dub/entries", VoiceController, :dub_clear_entries)
-    get("/interview/state", VoiceController, :interview_state)
-    put("/interview/context", VoiceController, :interview_update_context)
-    post("/interview/answer", VoiceController, :interview_answer)
-    delete("/interview/entries/:id", VoiceController, :interview_delete_entry)
-    delete("/interview/entries", VoiceController, :interview_clear_entries)
+    VoiceRoutes.atlas_voice_routes()
   end
 
   scope "/api/v1/atlas-voice", AnticeilWeb do
     pipe_through(:api)
 
-    get("/capabilities", VoiceController, :capabilities)
-    post("/transcribe", VoiceController, :transcribe)
-    post("/tts", VoiceController, :tts)
-    get("/dub/state", VoiceController, :dub_state)
-    put("/dub/preferences", VoiceController, :dub_update_preferences)
-    post("/dub/translate", VoiceController, :dub_translate)
-    delete("/dub/entries/:id", VoiceController, :dub_delete_entry)
-    delete("/dub/entries", VoiceController, :dub_clear_entries)
-    get("/interview/state", VoiceController, :interview_state)
-    put("/interview/context", VoiceController, :interview_update_context)
-    post("/interview/answer", VoiceController, :interview_answer)
-    delete("/interview/entries/:id", VoiceController, :interview_delete_entry)
-    delete("/interview/entries", VoiceController, :interview_clear_entries)
+    VoiceRoutes.atlas_voice_routes()
   end
 
   scope "/v1/billing", AnticeilWeb do
