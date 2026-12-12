@@ -6,11 +6,11 @@ import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import type { KanbanCard, KanbanColumn as KanbanColumnType } from '@/shared/contracts/kanban/index';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
-import { KanbanCardDialog } from '@/features/kanban/presentation/components/kanban-card-dialog';
+import { KanbanCardDialog } from '@/shared/ui/kanban/kanban-card-dialog.tsx';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n/index';
 import { useKanbanCards } from '@/features/kanban/presentation/components/use-kanban-cards';
-import { KanbanColumn } from '@/features/kanban/presentation/components/kanban-column';
+import { KanbanColumn } from '@/shared/ui/kanban/kanban-column.tsx';
 
 export interface KanbanChannelViewProps {
   activeChannel: ColonyChannel;
