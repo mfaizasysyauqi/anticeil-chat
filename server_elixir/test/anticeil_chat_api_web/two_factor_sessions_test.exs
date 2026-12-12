@@ -85,7 +85,9 @@ defmodule AnticeilChatApiWeb.TwoFactorSessionsTest do
 
     assert {:error, 400, _} = TwoFactor.enable(user["id"], "123456")
 
-    assert {:ok, %{secret: secret, otpauthUrl: otpauth}} = TwoFactor.setup(user["id"], user["email"])
+    assert {:ok, %{secret: secret, otpauthUrl: otpauth}} =
+             TwoFactor.setup(user["id"], user["email"])
+
     assert otpauth =~ "otpauth://totp/Anticeil:"
     assert otpauth =~ "secret=#{secret}"
 
