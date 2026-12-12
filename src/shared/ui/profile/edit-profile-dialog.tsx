@@ -8,14 +8,14 @@ import { resolveCssVarHex } from '@/shared/utils/color';
 import type { Colony } from '@/core/types';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import { profileApi } from '@/shared/api/profile/profile-api';
-import { ConnectGithubDialog } from '@/features/profile/presentation/components/connect-github-dialog';
-import { EditProfileChrome } from '@/features/profile/presentation/components/edit-profile-chrome';
-import { EditProfileDialogBody } from '@/features/profile/presentation/components/edit-profile-dialog-body';
-import { EditProfileSaveBar } from '@/features/profile/presentation/components/edit-profile-save-bar';
-import { EditProfileSubDialogsSection } from '@/features/profile/presentation/components/edit-profile-subdialogs-section';
-import { useEditProfileLoader } from '@/features/profile/presentation/components/use-edit-profile-loader';
-import { useEditProfileUi } from '@/features/profile/presentation/components/use-edit-profile-ui';
-import { useEditProfileActions } from '@/features/profile/presentation/components/use-edit-profile-actions';
+import { ConnectGithubDialog } from '@/shared/ui/profile/connect-github-dialog.tsx';
+import { EditProfileChrome } from '@/shared/ui/profile/edit-profile-chrome.tsx';
+import { EditProfileDialogBody } from '@/shared/ui/profile/edit-profile-dialog-body.tsx';
+import { EditProfileSaveBar } from '@/shared/ui/profile/edit-profile-save-bar.tsx';
+import { EditProfileSubDialogsSection } from '@/shared/ui/profile/edit-profile-subdialogs-section.tsx';
+import { useEditProfileLoader } from '@/shared/ui/profile/use-edit-profile-loader.ts';
+import { useEditProfileUi } from '@/shared/ui/profile/use-edit-profile-ui.ts';
+import { useEditProfileActions } from '@/shared/ui/profile/use-edit-profile-actions.ts';
 
 export interface EditProfileDialogProps {
   open: boolean;

@@ -7,7 +7,7 @@ import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/shared/api/auth/github-oauth';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { profileApi, type UserProfileWidgets } from '@/shared/api/profile/profile-api';
-import { useProfileWishlist } from '@/features/profile/presentation/hooks/use-profile-wishlist';
+import { useProfileWishlist } from '@/shared/hooks/profile/use-profile-wishlist.ts';
 import {
   serializeDisplayNameStyle,
   FONT_OPTIONS,
@@ -15,8 +15,8 @@ import {
   EFFECT_OPTIONS as DISPLAY_EFFECT_OPTIONS,
   COLOR_SWATCHES,
 } from '@/shared/utils/display-name-styles';
-import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
-import type { EditProfileUiModel } from '@/features/profile/presentation/components/use-edit-profile-ui';
+import type { EditProfileLoaderModel } from '@/shared/ui/profile/use-edit-profile-loader.ts';
+import type { EditProfileUiModel } from '@/shared/ui/profile/use-edit-profile-ui.ts';
 
 interface UseEditProfileActionsParams {
   profile: EditProfileLoaderModel;

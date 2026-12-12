@@ -6,11 +6,11 @@ import { ProfilePreviewCard } from '@/shared/ui/profiles/profile-preview-card';
 import { compressAndLoadImage } from '@/features/profile/utils/profile-image-utils';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import type { Colony } from '@/core/types';
-import { EditProfileFormColumn } from '@/features/profile/presentation/components/edit-profile-form-column';
-import { EditProfileTabsColumn } from '@/features/profile/presentation/components/edit-profile-tabs-column';
-import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
-import type { EditProfileUiModel } from '@/features/profile/presentation/components/use-edit-profile-ui';
-import type { EditProfileActionsModel } from '@/features/profile/presentation/components/use-edit-profile-actions';
+import { EditProfileFormColumn } from '@/shared/ui/profile/edit-profile-form-column.tsx';
+import { EditProfileTabsColumn } from '@/shared/ui/profile/edit-profile-tabs-column.tsx';
+import type { EditProfileLoaderModel } from '@/shared/ui/profile/use-edit-profile-loader.ts';
+import type { EditProfileUiModel } from '@/shared/ui/profile/use-edit-profile-ui.ts';
+import type { EditProfileActionsModel } from '@/shared/ui/profile/use-edit-profile-actions.ts';
 
 interface EditProfileDialogBodyProps {
   profile: EditProfileLoaderModel;

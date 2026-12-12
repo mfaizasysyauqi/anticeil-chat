@@ -1,7 +1,7 @@
-import { EditProfileSubDialogs } from '@/features/profile/presentation/components/edit-profile-subdialogs';
-import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
-import type { EditProfileUiModel } from '@/features/profile/presentation/components/use-edit-profile-ui';
-import type { EditProfileActionsModel } from '@/features/profile/presentation/components/use-edit-profile-actions';
+import { EditProfileSubDialogs } from '@/shared/ui/profile/edit-profile-subdialogs.tsx';
+import type { EditProfileLoaderModel } from '@/shared/ui/profile/use-edit-profile-loader.ts';
+import type { EditProfileUiModel } from '@/shared/ui/profile/use-edit-profile-ui.ts';
+import type { EditProfileActionsModel } from '@/shared/ui/profile/use-edit-profile-actions.ts';
 
 interface EditProfileSubDialogsSectionProps {
   profile: EditProfileLoaderModel;

@@ -1,5 +1,5 @@
 import type { ComponentProps, RefObject } from 'react';
-import type { NectarLockedSection } from '@/features/profile/presentation/components/nectar-locked-section';
+import type { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
 
 export type EditProfileViewMode = 'edit' | 'preview' | 'widgets';
 

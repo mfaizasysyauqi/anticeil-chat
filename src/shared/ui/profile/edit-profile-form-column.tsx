@@ -8,9 +8,9 @@ import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import { NectarLockedSection } from '@/features/profile/presentation/components/nectar-locked-section';
-import { EditProfileAvatarSection } from '@/features/profile/presentation/components/edit-profile-avatar-section';
-import type { EditProfileFormColumnProps } from '@/features/profile/presentation/components/edit-profile-form-column-types';
+import { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
+import { EditProfileAvatarSection } from '@/shared/ui/profile/edit-profile-avatar-section.tsx';
+import type { EditProfileFormColumnProps } from '@/shared/ui/profile/edit-profile-form-column-types.ts';
 
 export function EditProfileFormColumn({
   activeViewMode,

@@ -3,8 +3,8 @@ import { Layers, Pencil } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import { ProfileBoardSubtab } from '@/features/profile/presentation/components/profile-board-subtab';
-import { ProfileActivitySubtab } from '@/features/profile/presentation/components/profile-activity-subtab';
+import { ProfileBoardSubtab } from '@/shared/ui/profile/profile-board-subtab.tsx';
+import { ProfileActivitySubtab } from '@/shared/ui/profile/profile-activity-subtab.tsx';
 import { ProfileWishlistSubtab } from '@/features/profile/presentation/components/profile-wishlist-subtab';
 import { ProfileCollectionSubtab } from '@/features/profile/presentation/components/profile-collection-subtab';
 

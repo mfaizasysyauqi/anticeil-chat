@@ -1,7 +1,7 @@
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { useTranslation } from '@/core/i18n/index';
-import type { EditProfileLoaderModel } from '@/features/profile/presentation/components/use-edit-profile-loader';
-import type { EditProfileActionsModel } from '@/features/profile/presentation/components/use-edit-profile-actions';
+import type { EditProfileLoaderModel } from '@/shared/ui/profile/use-edit-profile-loader.ts';
+import type { EditProfileActionsModel } from '@/shared/ui/profile/use-edit-profile-actions.ts';
 
 interface EditProfileSaveBarProps {
   profile: EditProfileLoaderModel;
