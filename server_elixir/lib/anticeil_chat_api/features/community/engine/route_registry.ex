@@ -168,7 +168,11 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
     {:post, ["quests", "accept"], :accept_quest},
     {:post, ["quests", "progress"], :progress_quest},
     {:post, ["quests", "claim"], :claim_quest},
-    {:get, ["quests", "claimed"], :get_claimed_quests}
+    {:get, ["quests", "claimed"], :get_claimed_quests},
+    {:get, ["users", "me", "profile"], :get_user_profile},
+    {:put, ["users", "me", "profile"], :update_user_profile},
+    {:get, ["users", ":userId", "profile"], :get_user_profile},
+    {:put, ["users", ":userId", "profile"], :update_user_profile}
   ]
 
   def routes, do: @routes
@@ -572,7 +576,20 @@ defmodule AnticeilChatApi.Features.Community.Engine.RouteRegistry do
         E.Quests.progress_quest(ctx.user_id, ctx.body["questId"], ctx.body["amount"] || 1)
       end,
       claim_quest: fn ctx -> E.Quests.claim_quest(ctx.user_id, ctx.body["questId"]) end,
-      get_claimed_quests: fn ctx -> E.Quests.get_claimed_quests(ctx.user_id) end
+      get_claimed_quests: fn ctx -> E.Quests.get_claimed_quests(ctx.user_id) end,
+      get_user_profile: fn ctx ->
+        AnticeilChatApi.Features.Users.ProfilePayload.get_user_profile(
+          ctx.user_id,
+          ctx.params["userId"]
+        )
+      end,
+      update_user_profile: fn ctx ->
+        AnticeilChatApi.Features.Users.ProfilePayload.update_user_profile(
+          ctx.user_id,
+          ctx.params["userId"],
+          ctx.body
+        )
+      end
     }
   end
 

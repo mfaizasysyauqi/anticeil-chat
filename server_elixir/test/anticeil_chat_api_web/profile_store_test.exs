@@ -95,5 +95,64 @@ defmodule AnticeilChatApiWeb.ProfileStoreTest do
     assert hd(sanitized)["displayOnProfile"] == false
     assert hd(sanitized)["displayStatus"] == true
   end
-end
 
+  test "profile payload respects privacy for other viewers" do
+    target = sign_up("payload-target@example.com")
+    viewer = sign_up("payload-viewer@example.com")
+
+    ProfileStore.persist_full(target["id"], %{bio: "Rahasia", phoneNumber: "0812"})
+
+    Kv.set("user_settings_kv_#{target["id"]}", %{
+      "privacy" => %{"profileVisibility" => "friends", "hideEmailAndPhone" => false}
+    })
+
+    own =
+      AnticeilChatApi.Features.Users.ProfilePayload.load_user_profile_payload(
+        target["id"],
+        target["id"]
+      )
+
+    assert own["bio"] == "Rahasia"
+
+    other =
+      AnticeilChatApi.Features.Users.ProfilePayload.load_user_profile_payload(
+        target["id"],
+        viewer["id"]
+      )
+
+    assert other["restrictedByPrivacy"] == true
+    assert other["bio"] == ""
+    assert other["hideEmail"] == true
+    assert other["connections"] == []
+    assert other["widgets"]["showActivity"] == false
+  end
+
+  test "profile routes dispatch through the engine dispatcher" do
+    user = sign_up("payload-route@example.com")
+    other = sign_up("payload-route-other@example.com")
+
+    get_conn = request(:get, "/v1/users/me/profile", nil, user["token"])
+    assert get_conn.status == 200
+    assert json_body(get_conn)["theme"] == "teal"
+
+    put_conn = request(:put, "/v1/users/me/profile", %{"bio" => "Halo route"}, user["token"])
+    assert put_conn.status == 200
+    assert json_body(put_conn)["bio"] == "Halo route"
+
+    forbidden =
+      request(:put, "/v1/users/#{other["id"]}/profile", %{"bio" => "Nakal"}, user["token"])
+
+    assert forbidden.status == 403
+
+    gif =
+      request(
+        :put,
+        "/v1/users/me/profile",
+        %{"avatarUrl" => "https://cdn.example/anim.gif"},
+        user["token"]
+      )
+
+    assert gif.status == 403
+    assert json_body(gif)["error"] == "USER_GIF_REQUIRES_NECTAR"
+  end
+end
