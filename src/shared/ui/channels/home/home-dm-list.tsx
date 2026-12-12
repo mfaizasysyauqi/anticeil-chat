@@ -6,8 +6,8 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
-import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';
-import { HomeDmActionsMenu } from '@/features/channels/presentation/components/home/home-dm-actions-menu';
+import { formatSidebarBadge } from '@/shared/ui/channels/home/home-sidebar-badge.ts';
+import { HomeDmActionsMenu } from '@/shared/ui/channels/home/home-dm-actions-menu.tsx';
 
 interface HomeDmListProps {
   currentUser?: any;

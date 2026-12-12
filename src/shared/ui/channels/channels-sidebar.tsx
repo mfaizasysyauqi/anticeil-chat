@@ -1,5 +1,5 @@
 import React from 'react';
-import { HomeChannelsSidebar } from '@/features/channels/presentation/components/home-channels-sidebar';
+import { HomeChannelsSidebar } from '@/shared/ui/channels/home-channels-sidebar.tsx';
 import { ColonyChannelsSidebar } from '@/features/channels/presentation/components/colony-channels-sidebar';
 import { AtlasAgentSidebar } from '@/features/atlas-agent/index';
 import type {

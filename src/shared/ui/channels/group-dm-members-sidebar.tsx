@@ -6,8 +6,8 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
-import { GroupDmAddMemberDialog } from '@/features/channels/presentation/components/group-dm-add-member-dialog';
-import { GroupDmLeaveDialog } from '@/features/channels/presentation/components/group-dm-leave-dialog';
+import { GroupDmAddMemberDialog } from '@/shared/ui/channels/group-dm-add-member-dialog.tsx';
+import { GroupDmLeaveDialog } from '@/shared/ui/channels/group-dm-leave-dialog.tsx';
 
 export interface GroupDmMembersSidebarProps {
   channel: ColonyChannel;

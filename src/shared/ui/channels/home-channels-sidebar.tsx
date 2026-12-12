@@ -5,11 +5,11 @@ import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
-import { formatSidebarBadge } from '@/features/channels/presentation/components/home/home-sidebar-badge';
-import { HomeSidebarHeader } from '@/features/channels/presentation/components/home/home-sidebar-header';
-import { HomeSidebarNav } from '@/features/channels/presentation/components/home/home-sidebar-nav';
-import { HomeDmList } from '@/features/channels/presentation/components/home/home-dm-list';
-import { ClearDmHistoryDialog } from '@/features/channels/presentation/components/home/clear-dm-history-dialog';
+import { formatSidebarBadge } from '@/shared/ui/channels/home/home-sidebar-badge.ts';
+import { HomeSidebarHeader } from '@/shared/ui/channels/home/home-sidebar-header.tsx';
+import { HomeSidebarNav } from '@/shared/ui/channels/home/home-sidebar-nav.tsx';
+import { HomeDmList } from '@/shared/ui/channels/home/home-dm-list.tsx';
+import { ClearDmHistoryDialog } from '@/shared/ui/channels/home/clear-dm-history-dialog.tsx';
 
 export interface HomeChannelsSidebarProps {
   currentUser?: any;
