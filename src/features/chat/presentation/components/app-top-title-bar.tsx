@@ -2,7 +2,7 @@ import React from 'react';
 import { HelpCircle, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
-import { InboxPopover } from '@/features/inbox/index';
+import { InboxPopover } from '@/shared/ui/inbox/inbox-popover';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';

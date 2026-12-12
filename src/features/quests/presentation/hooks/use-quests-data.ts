@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { emitBadgesUpdated } from '@/features/badges/index';
+import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import { useTranslation } from '@/core/i18n/index';
 import { questsApi, type QuestItem } from '@/features/quests/data/datasources/quests-api';
 import { shopApi, type ShopBalance } from '@/shared/api/shop/shop-api';

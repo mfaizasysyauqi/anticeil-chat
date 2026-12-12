@@ -1,6 +1,6 @@
 import { ChevronUp, Headphones, Mic, MicOff, Settings } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import { AudioDeviceMenu } from '@/features/voice/index';
+import { AudioDeviceMenu } from '@/shared/ui/voice/audio-device-menu';
 
 interface UserBottomDockControlsProps {
   isMuted: boolean;
