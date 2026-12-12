@@ -6,6 +6,12 @@ defmodule Anticeil.Features.Family.FamilyCleanArchitectureTest do
   alias Anticeil.Features.Family.Data.Repositories.FamilyRepository
   alias Anticeil.Features.Family.Domain.Entities.FamilyLink
 
+  alias Anticeil.Features.Family.Domain.UseCases.{
+    GetActiveRestrictions,
+    GetFamilyCenterState,
+    InitiateFamilyConnection
+  }
+
   test "family link entity normalizes map input" do
     entity =
       FamilyLink.new(%{
@@ -63,5 +69,26 @@ defmodule Anticeil.Features.Family.FamilyCleanArchitectureTest do
 
     restrictions = FamilyRepository.get_active_restrictions(guardian["id"])
     assert restrictions.isSupervised == false
+  end
+
+  test "family usecases return standard tuples" do
+    guardian = sign_up("family-uc@example.com")
+    teen = sign_up("family-uc-teen@example.com")
+
+    assert {:ok, state} = GetFamilyCenterState.execute(guardian["id"])
+    assert state.profile.inviteCode != nil
+    assert is_list(state.links)
+    assert state.activeRestrictions.isSupervised == false
+
+    assert {:ok, %{isSupervised: false}} = GetActiveRestrictions.execute(guardian["id"])
+
+    assert {:error, :cannot_connect_self} =
+             InitiateFamilyConnection.execute(guardian["id"], guardian["id"], "teen")
+
+    assert {:error, :invalid_role} =
+             InitiateFamilyConnection.execute(guardian["id"], teen["id"], "parent")
+
+    assert {:ok, result} = InitiateFamilyConnection.execute(guardian["id"], teen["email"], "teen")
+    assert result.ok == true
   end
 end

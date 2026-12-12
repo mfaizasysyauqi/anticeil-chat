@@ -49,4 +49,13 @@ defmodule Anticeil.Features.Family.Data.Repositories.FamilyRepository do
   @impl true
   def get_active_restrictions(user_id),
     do: ScreenTime.compute_active_restrictions_for_teen(user_id)
+
+  @impl true
+  def initiate_connection(initiator_id, partner_id, role) do
+    Anticeil.Features.Family.Connections.initiate_family_connection(%{
+      callerId: initiator_id,
+      username: partner_id,
+      role: role
+    })
+  end
 end
