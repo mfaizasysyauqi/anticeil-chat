@@ -120,10 +120,10 @@ export function VoiceCameraSection({
       (d) => d.deviceId && d.deviceId !== 'default',
     );
     return [
-      { value: 'default', label: `📷 ${t('Default Camera (System)')}` },
+      { value: 'default', label: t('Default Camera (System)') },
       ...filtered.map((d, idx) => ({
         value: d.deviceId,
-        label: `📷 ${d.label || `${t('Camera')} ${idx + 1} (${d.deviceId.slice(0, 5)})`}`,
+        label: `${d.label || `${t('Camera')} ${idx + 1} (${d.deviceId.slice(0, 5)})`}`,
       })),
     ];
   }, [videoInputDevices, t]);

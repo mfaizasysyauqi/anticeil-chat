@@ -9,6 +9,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
+import { Sparkles } from 'lucide-react';
 
 export interface QuickAddEmojiDialogProps {
   open: boolean;
@@ -44,7 +45,7 @@ export function QuickAddEmojiDialog({
       <DialogContent size="md">
         <DialogHeader className="pb-1">
           <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-            ✨ {t('Tambah Emoji Kustom ke Colony')}
+            <Sparkles className="size-4" /> {t('Tambah Emoji Kustom ke Colony')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t(

@@ -237,7 +237,7 @@ export function AtlasAgentCommandDock({
                               </span>
                               {isLockedPro && (
                                 <span className="text-3xs px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
-                                  🔒 Pro (Nectar+)
+                                  Pro (Nectar+)
                                 </span>
                               )}
                             </div>

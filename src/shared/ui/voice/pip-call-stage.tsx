@@ -1,12 +1,4 @@
-import {
-  ArrowLeft,
-  Maximize2,
-  PhoneOff,
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
-} from 'lucide-react';
+import { ArrowLeft, Maximize2, PhoneOff, Mic, MicOff, Video, VideoOff, Tv } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { ColonyChannel } from '@/core/types';
@@ -120,7 +112,7 @@ export function PiPCallStage({
         {activeAppId !== null && currentActiveApp && (
           <div className="relative aspect-video w-full rounded-xl bg-card border border-border overflow-hidden flex flex-col items-center justify-center p-3 text-center shadow-lg group">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl filter drop-shadow">📺</span>
+              <Tv className="size-6 drop-shadow" />
               <span className="text-xs font-bold text-foreground tracking-wide">{currentActiveApp.title}</span>
             </div>
             <p className="text-xss text-muted-foreground px-2 line-clamp-1">

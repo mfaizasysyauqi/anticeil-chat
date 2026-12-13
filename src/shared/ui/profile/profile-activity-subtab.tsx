@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity as ActivityIcon, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Activity as ActivityIcon, CheckCircle2, ExternalLink, Rocket } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { sanitizeHref } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -103,7 +103,7 @@ export function ProfileActivitySubtab({
                     className="size-5"
                   />
                 ) : (
-                  resolvedActivity.icon || '🚀'
+                  resolvedActivity.icon || <Rocket className="size-4" />
                 )}
               </div>
               <div className="min-w-0">

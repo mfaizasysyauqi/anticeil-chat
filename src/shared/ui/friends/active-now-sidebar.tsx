@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Rocket } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useTranslation } from '@/core/i18n/index';
@@ -72,7 +72,7 @@ export function ActiveNowSidebar({
               {/* Discord-style Activity Card */}
               <div className="p-2.5 rounded-lg bg-background/80 border border-border/70 flex items-center gap-2.5">
                 <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-base shrink-0">
-                  {act.icon || '🚀'}
+                  {act.icon || <Rocket className="size-4" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-2xs font-bold text-foreground truncate">

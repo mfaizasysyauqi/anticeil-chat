@@ -106,7 +106,7 @@ export function ChannelSettingsDialog({
 
   const channelTitle = channel?.name
     ? isAnnouncementCh
-      ? `📢 ${channel.name}`
+      ? channel.name
       : `# ${channel.name}`
     : t('Pengaturan Channel');
 

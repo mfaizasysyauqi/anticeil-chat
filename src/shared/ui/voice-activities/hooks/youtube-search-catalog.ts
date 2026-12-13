@@ -1,12 +1,12 @@
 import type { YouTubeVideoItem } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 
 export const YT_CATEGORIES = [
-  { id: 'semua', label: '🔥 Trending', q: 'trending indonesia' },
-  { id: 'music', label: '🎵 Musik', q: 'music indonesia' },
-  { id: 'gaming', label: '🎮 Gaming', q: 'gaming walkthrough' },
-  { id: 'tech', label: '💻 Tech', q: 'programming coding tutorial' },
-  { id: 'entertainment', label: '🎉 Hiburan', q: 'komedi hiburan' },
-  { id: 'lofi', label: '☕ Lofi', q: 'lofi hip hop radio' },
+  { id: 'semua', label: 'Trending', q: 'trending indonesia' },
+  { id: 'music', label: 'Musik', q: 'music indonesia' },
+  { id: 'gaming', label: 'Gaming', q: 'gaming walkthrough' },
+  { id: 'tech', label: 'Tech', q: 'programming coding tutorial' },
+  { id: 'entertainment', label: 'Hiburan', q: 'komedi hiburan' },
+  { id: 'lofi', label: 'Lofi', q: 'lofi hip hop radio' },
 ];
 
 export const CURATED_CATEGORY_VIDEOS: Record<string, YouTubeVideoItem[]> = {

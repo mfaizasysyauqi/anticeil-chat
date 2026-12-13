@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Gamepad2, X } from 'lucide-react';
+import { Search, Gamepad2, X, Puzzle } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -211,7 +211,7 @@ export function AppsActivityPopover({
                       className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-card hover:bg-accent/40 border border-border hover:border-primary/40 transition-all text-left cursor-pointer group shadow-2xs"
                     >
                       <div className="size-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 text-base">
-                        {cApp.icon || '🧩'}
+                        {cApp.icon || <Puzzle className="size-4" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors block truncate">

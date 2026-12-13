@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Users, Plus, Activity, Gem, Crown, Droplet, Flower2 } from 'lucide-react';
+import { Users, Plus, Activity, Gem, Crown, Droplet, Flower2, Gamepad2 } from 'lucide-react';
 import { eventBus } from '@/core/events/eventBus';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
@@ -199,7 +199,7 @@ export function ColonyMembersSidebar({
                   className="p-2 rounded-lg border border-border/60 bg-card/70 flex items-center gap-2 text-xs"
                 >
                   <div className="size-7 rounded-md bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-sm">
-                    {item.icon || '🎮'}
+                    {item.icon || <Gamepad2 className="size-4" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-2xs font-semibold text-foreground truncate">

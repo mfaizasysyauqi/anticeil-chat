@@ -1,4 +1,4 @@
-import { Mic, MicOff, Users, Shield } from 'lucide-react';
+import { Mic, MicOff, Users, Shield, Hand } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
@@ -129,7 +129,7 @@ export function StageLiveView({
                     />
                     {member.isHandRaised && (
                       <div className="absolute -top-1 -right-1 size-5 rounded-full bg-warning-solid text-warning-foreground flex items-center justify-center shadow text-xs">
-                        ✋
+                        <Hand className="size-4" />
                       </div>
                     )}
                   </div>
