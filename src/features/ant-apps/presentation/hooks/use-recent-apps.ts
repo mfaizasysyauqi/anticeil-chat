@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   RECENT_APPS_STORAGE_KEY,
   MAX_RECENT_APPS,
-  DEFAULT_RECENT_IDS,
 } from '@/features/ant-apps/presentation/components/apps-view-data';
+import { DEFAULT_RECENT_APP_IDS } from '@/shared/contracts/ant-apps/native-apps-registry';
 
 export function useRecentApps() {
   const [recentAppIds, setRecentAppIds] = useState<string[]>(() => {
@@ -25,7 +25,7 @@ export function useRecentApps() {
         }
       } catch {}
     }
-    return DEFAULT_RECENT_IDS.slice(0, MAX_RECENT_APPS);
+    return DEFAULT_RECENT_APP_IDS.slice(0, MAX_RECENT_APPS);
   });
 
   const trackRecentApp = (rawAppId: string) => {

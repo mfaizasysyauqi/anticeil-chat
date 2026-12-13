@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Activities do
   alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Features.AntApps.Domain.Registry
   alias Anticeil.Features.Community.Engine.Users
 
   @builtin_activity_meta %{
@@ -40,20 +41,6 @@ defmodule Anticeil.Features.Community.Activities do
       svg: "/images/apps/atlas-copilot-banner.svg",
       png: "/images/apps/atlas-copilot-banner.png"
     },
-    "atlas-interview" => %{
-      title: "Atlas Copilot – Anticeil Chat",
-      description:
-        "Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.",
-      svg: "/images/apps/atlas-copilot-banner.svg",
-      png: "/images/apps/atlas-copilot-banner.png"
-    },
-    "atlas-live-dub" => %{
-      title: "Atlas Copilot – Anticeil Chat",
-      description:
-        "Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.",
-      svg: "/images/apps/atlas-copilot-banner.svg",
-      png: "/images/apps/atlas-copilot-banner.png"
-    }
   }
 
   @og_cache_key {__MODULE__, :og_template_cache}
@@ -104,7 +91,7 @@ defmodule Anticeil.Features.Community.Activities do
     developer =
       if item["developer"] == "Anticeil Native", do: "Anticeil Official", else: item["developer"]
 
-    builtin = @builtin_activity_meta[item["id"]]
+    builtin = @builtin_activity_meta[Registry.normalize_id(item["id"])]
 
     banner_image =
       if builtin != nil and
@@ -150,7 +137,7 @@ defmodule Anticeil.Features.Community.Activities do
     if item do
       normalize_activity_catalog_item(item, count)
     else
-      builtin = @builtin_activity_meta[id]
+      builtin = @builtin_activity_meta[Registry.normalize_id(id)]
 
       %{
         "id" => id,
@@ -317,7 +304,7 @@ defmodule Anticeil.Features.Community.Activities do
 
   defp resolve_og_app_meta(app_id, origin) do
     clean_id = app_id |> to_string() |> String.trim()
-    builtin = @builtin_activity_meta[clean_id]
+    builtin = @builtin_activity_meta[Registry.normalize_id(clean_id)]
     list = Kv.get("community_activities_catalog", [])
     item = if is_list(list), do: Enum.find(list, &(is_map(&1) and &1["id"] == clean_id))
 

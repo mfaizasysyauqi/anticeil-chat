@@ -41,7 +41,6 @@ export const MY_APPS_STORAGE_KEY = 'anticeil_my_ant_apps';
 
 export const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_ant_apps';
 export const MAX_RECENT_APPS = 10;
-export const DEFAULT_RECENT_IDS = ['atlas-copilot', 'watch-together', 'chess', 'whiteboard', 'screenshare'];
 
 const LEGACY_STORAGE_KEYS: readonly [string, string][] = [
   ['anticeil_my_custom_apps', MY_APPS_STORAGE_KEY],
