@@ -181,7 +181,7 @@ export const idPart001: Record<string, string> = {
   "Aktivitas akan dibagikan": "Aktivitas akan dibagikan",
   "Aktivitas Berjalan": "Aktivitas Berjalan",
   "Aktivitas dibersihkan": "Aktivitas dibersihkan",
-  "Aktivitas muncul otomatis saat Anda membuka aplikasi di Applications / Voice Channel atau menghubungkan layanan terverifikasi di bawah.": "Aktivitas muncul otomatis saat Anda membuka aplikasi di Applications / Voice Channel atau menghubungkan layanan terverifikasi di bawah.",
+  "Aktivitas muncul otomatis saat Anda membuka aplikasi di Applications / Voice Channel atau menghubungkan layanan terverifikasi di bawah.": "Aktivitas muncul otomatis saat Anda membuka aplikasi di Aplikasi / Saluran Suara atau menghubungkan layanan terverifikasi di bawah.",
   "Aktivitas percakapan, retensi anggota, dan statistik saluran akan muncul secara otomatis setelah anggota mulai berinteraksi di colony ini.": "Aktivitas percakapan, retensi anggota, dan statistik saluran akan muncul secara otomatis setelah anggota mulai berinteraksi di colony ini.",
   "Aktivitas Resmi Anticeil": "Aktivitas Resmi Anticeil",
   "Aktivitas Suara": "Aktivitas Suara",

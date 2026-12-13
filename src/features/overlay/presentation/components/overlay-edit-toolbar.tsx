@@ -26,7 +26,7 @@ export function OverlayEditToolbar({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold label-caps">
             <Sparkles className="size-3" />
-            <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('AntApp Overlay')}</span>
+            <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('Overlay Aplikasi')}</span>
           </span>
           <span className="text-2xs text-muted-foreground hidden sm:inline">
             {t('Seret widget untuk mengatur posisi')}
