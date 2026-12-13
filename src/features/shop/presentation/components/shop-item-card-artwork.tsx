@@ -22,6 +22,8 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
   const primaryUrl = item.animatedUrl || item.gifUrl || item.previewIcon;
   const webpUrl = item.webpUrl;
   const staticUrl = item.staticFrameSrc || item.staticImageUrl;
+  const currentUserAvatar = currentUser?.avatar || currentUser?.imageUrl || null;
+  const currentUserName = currentUser?.name || 'Anticeil Official';
 
   if (item.category === 'avatar_decoration') {
     return (
@@ -31,6 +33,11 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         {/* Avatar Base Silhouette with Live Avatar Decoration */}
         <div className="relative size-16 sm:size-18 rounded-full bg-muted border-2 border-border/70 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
           <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
+          {isCardHovered && currentUserAvatar && (
+            <span className="absolute inset-0 rounded-full overflow-hidden">
+              <img src={currentUserAvatar} alt={currentUserName} className="size-full object-cover" />
+            </span>
+          )}
 
           {/* Layered Animated Decoration (WebP 60fps preferred in grid, Static PNG for Reduced Motion) */}
           {primaryUrl || webpUrl || staticUrl ? (
@@ -87,22 +94,36 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             />
           )}
 
-          <AnticeilAvatarMannequin
-            size="sm"
-            statusDot
-            statusColor="hsl(var(--status-online))"
-          />
+          {isCardHovered ? (
+            <AnticeilAvatarMannequin
+              size="sm"
+              avatarUrl={currentUserAvatar}
+              statusDot
+              statusColor="hsl(var(--status-online))"
+            />
+          ) : (
+            <div className="size-7 rounded-full bg-muted-foreground/25 shrink-0" />
+          )}
 
-          <div className="min-w-0 z-10 space-y-0.5">
-            <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
-              <DisplayNameText name={currentUser?.name || 'Anticeil Official'} userId={currentUser?.id} className="truncate" />
-              {item.badge && (
-                <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
-                  {t(item.badge)}
-                </span>
-              )}
-            </div>
-            <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
+          <div className="min-w-0 z-10 space-y-1">
+            {isCardHovered ? (
+              <>
+                <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
+                  <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate" />
+                  {item.badge && (
+                    <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
+                      {t(item.badge)}
+                    </span>
+                  )}
+                </div>
+                <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
+              </>
+            ) : (
+              <>
+                <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
+                <div className="w-14 h-1.5 rounded-full bg-muted-foreground/15" />
+              </>
+            )}
           </div>
         </div>
 
@@ -192,6 +213,9 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             preferWebp
             playMode="on-active"
             active={isCardHovered}
+            revealUser={isCardHovered}
+            userName={currentUserName}
+            userAvatarUrl={currentUserAvatar}
           />
         </div>
 

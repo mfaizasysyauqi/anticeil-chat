@@ -52,6 +52,10 @@ export interface ProfilePopupSkeletonProps {
   /** Override outer border classes (useful for empty/placeholder dashed states). */
   frameClassName?: string;
   className?: string;
+  /** Swap the name and avatar skeleton bars for the viewer's identity. */
+  revealUser?: boolean;
+  userName?: string | null;
+  userAvatarUrl?: string | null;
 }
 
 /**
@@ -76,8 +80,12 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
   size = 'sm',
   frameClassName,
   className,
+  revealUser = false,
+  userName,
+  userAvatarUrl,
 }) => {
   const s = SIZE_TOKENS[size];
+  const showUserIdentity = revealUser && Boolean(userName || userAvatarUrl);
   const hasEffect = Boolean((effectId && effectId !== 'none') || effectImageUrl);
   const builtinFrame = getBuiltinBlenderMedia(frameId);
   const resolvedFrameImg = frameImageUrl || builtinFrame?.apng || null;
@@ -145,7 +153,11 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
         {/* Left Name/@handle + Right Avatar Mannequin */}
         <div className={cn('relative z-10 flex items-end justify-between', s.bannerRow)}>
           <div className="min-w-0 flex-1">
-            <div className={cn('rounded-full bg-foreground/30', s.nameBar)} />
+            {showUserIdentity && userName ? (
+              <div className={cn('truncate text-foreground', s.nameText)}>{userName}</div>
+            ) : (
+              <div className={cn('rounded-full bg-foreground/30', s.nameBar)} />
+            )}
             <div className={cn('rounded-full bg-muted-foreground/35', s.handleBar)} />
           </div>
 
@@ -155,7 +167,13 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
               s.avatar,
             )}
           >
-            <AnticeilLogo useGradient={false} className="size-[55%] text-muted-foreground/60 pointer-events-none" />
+            <span className="size-full rounded-full overflow-hidden flex items-center justify-center">
+              {showUserIdentity && userAvatarUrl ? (
+                <img src={userAvatarUrl} alt="" className="size-full object-cover" />
+              ) : (
+                <AnticeilLogo useGradient={false} className="size-[55%] text-muted-foreground/60 pointer-events-none" />
+              )}
+            </span>
             <span className={cn('absolute rounded-full bg-status-online ring-card', s.statusDot)} />
           </div>
         </div>

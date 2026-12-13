@@ -7,6 +7,7 @@ interface SizeTokens {
   topBtn: string;
   bannerRow: string;
   nameBar: string;
+  nameText: string;
   handleBar: string;
   avatar: string;
   statusDot: string;
@@ -38,6 +39,7 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     topBtn: 'size-[4px]',
     bannerRow: 'gap-1',
     nameBar: 'h-[3px] w-7',
+    nameText: 'text-[5px] leading-none font-bold',
     handleBar: 'h-[2px] w-5 mt-[1.5px]',
     avatar: 'size-[12px] ring-[1.5px]',
     statusDot: 'size-[3.5px] -bottom-[0.5px] -right-[0.5px] ring-[1px]',
@@ -67,6 +69,7 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     topBtn: 'size-[5px]',
     bannerRow: 'gap-1.5',
     nameBar: 'h-[4px] w-11',
+    nameText: 'text-[7px] leading-none font-bold',
     handleBar: 'h-[2.5px] w-7 mt-[2px]',
     avatar: 'size-[17px] ring-2',
     statusDot: 'size-[4.5px] bottom-0 right-0 ring-[1.5px]',
@@ -96,6 +99,7 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     topBtn: 'size-3.5',
     bannerRow: 'gap-2.5',
     nameBar: 'h-3 w-28',
+    nameText: 'text-sm leading-tight font-black',
     handleBar: 'h-2 w-20 mt-1',
     avatar: 'size-10 ring-[3px]',
     statusDot: 'size-2.5 bottom-0 right-0 ring-2',
@@ -125,6 +129,7 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     topBtn: 'size-4.5',
     bannerRow: 'gap-3',
     nameBar: 'h-3.5 w-36',
+    nameText: 'text-base leading-tight font-black',
     handleBar: 'h-2 w-24 mt-1.5',
     avatar: 'size-12 ring-[3px]',
     statusDot: 'size-3 bottom-0 right-0 ring-2',
