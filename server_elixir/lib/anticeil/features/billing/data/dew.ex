@@ -2,26 +2,63 @@ defmodule Anticeil.Features.Billing.Dew do
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.Billing.Plans
 
+  @daily_claim_dew 5
+
+  def daily_claim_amount, do: @daily_claim_dew
+
   def get_current_dew_season(now_ms \\ System.system_time(:millisecond)) do
     wib = DateTime.from_unix!(now_ms + 7 * 3_600_000, :millisecond)
     year = wib.year
-    quarter = div(wib.month - 1, 3) + 1
+    month = wib.month
 
-    next_quarter_start_utc_ms =
-      if quarter == 4 do
-        :calendar.datetime_to_gregorian_seconds({{year + 1, 1, 1}, {0, 0, 0}}) * 1000 -
-          7 * 3_600_000
-      else
-        :calendar.datetime_to_gregorian_seconds({{year, quarter * 3 + 1, 1}, {0, 0, 0}}) * 1000 -
-          7 * 3_600_000
-      end
+    {next_year, next_month} = if month == 12, do: {year + 1, 1}, else: {year, month + 1}
+
+    next_month_start_utc_ms =
+      :calendar.datetime_to_gregorian_seconds({{next_year, next_month, 1}, {0, 0, 0}}) * 1000 -
+        7 * 3_600_000
 
     %{
-      seasonKey: "#{year}-Q#{quarter}",
-      seasonLabel: "Q#{quarter} #{year}",
+      seasonKey: "#{year}-#{String.pad_leading(Integer.to_string(month), 2, "0")}",
+      seasonLabel: Calendar.strftime(wib, "%B %Y"),
       seasonEndsAt:
-        Time.to_js_iso(DateTime.from_unix!(next_quarter_start_utc_ms - 1, :millisecond))
+        Time.to_js_iso(DateTime.from_unix!(next_month_start_utc_ms - 1, :millisecond))
     }
+  end
+
+  def claim_daily_dew(user_id) do
+    Anticeil.Features.Billing.Tables.ensure_billing_tables()
+    today = Date.utc_today()
+
+    :global.trans({{:dew_balance, user_id}, self()}, fn ->
+      case Anticeil.Core.Db.query(
+             """
+             INSERT INTO anticeil_dew_daily_claims (user_id, claim_date, amount)
+             VALUES ($1, $2::date, $3)
+             ON CONFLICT (user_id, claim_date) DO NOTHING
+             RETURNING claim_date
+             """,
+             [user_id, today, @daily_claim_dew]
+           ) do
+        {:ok, [_ | _]} ->
+          season = get_current_dew_season()
+          current = read_or_migrate_dew_balance(user_id)
+
+          balance =
+            persist_dew_balance(
+              user_id,
+              current.paidDew,
+              current.seasonalDew + @daily_claim_dew,
+              season,
+              current.currencyCode,
+              false
+            )
+
+          %{claimed: true, amount: @daily_claim_dew, balance: balance}
+
+        _ ->
+          %{claimed: false, amount: 0, balance: read_or_migrate_dew_balance(user_id)}
+      end
+    end)
   end
 
   def load_user_dew_balance(user_id) do
@@ -274,6 +311,9 @@ defmodule Anticeil.Features.Billing.Dew do
       orbs: trunc(total_dew),
       paidDew: paid_dew,
       seasonalDew: seasonal_dew,
+      waterDew: seasonal_dew,
+      honeyDew: paid_dew,
+      dailyClaimDew: @daily_claim_dew,
       seasonKey: season.seasonKey,
       seasonLabel: season.seasonLabel,
       seasonEndsAt: season.seasonEndsAt,

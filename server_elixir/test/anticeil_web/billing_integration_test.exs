@@ -9,7 +9,7 @@ defmodule AnticeilWeb.BillingIntegrationTest do
     Tables.ensure_billing_tables()
 
     Repo.query!(
-      "TRUNCATE anticeil_user_subscriptions, anticeil_subscription_credits, anticeil_payment_methods, anticeil_billing_transactions, anticeil_gifts CASCADE"
+      "TRUNCATE anticeil_user_subscriptions, anticeil_subscription_credits, anticeil_payment_methods, anticeil_billing_transactions, anticeil_gifts, anticeil_dew_daily_claims CASCADE"
     )
 
     :ok
@@ -220,4 +220,26 @@ defmodule AnticeilWeb.BillingIntegrationTest do
     too_much = Dew.spend_shop_dew(user_id, 1000)
     assert too_much.ok == false
   end
+
+  test "daily Dew claim is idempotent and fills water Dew only" do
+    session = sign_up("billing-daily-dew@example.com")
+    Repo.query!("DELETE FROM anticeil_dew_daily_claims WHERE user_id = $1", [session["id"]])
+
+    before = Dew.load_user_dew_balance(session["id"])
+
+    first = request(:post, "/v1/billing/dew/daily-claim", %{}, session["token"])
+    assert first.status == 200
+    first_body = json_body(first)
+    assert first_body["claimed"] == true
+    assert first_body["amount"] == Dew.daily_claim_amount()
+    assert first_body["waterDew"] == before.waterDew + Dew.daily_claim_amount()
+    assert first_body["honeyDew"] == before.honeyDew
+
+    second = request(:post, "/v1/billing/dew/daily-claim", %{}, session["token"])
+    assert second.status == 200
+    second_body = json_body(second)
+    assert second_body["claimed"] == false
+    assert second_body["waterDew"] == first_body["waterDew"]
+  end
+
 end

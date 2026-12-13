@@ -59,6 +59,17 @@ export const subscriptionsApi = {
     };
   },
 
+  claimDailyDew: async (): Promise<{
+    ok: boolean;
+    claimed: boolean;
+    amount: number;
+    waterDew: number;
+    honeyDew: number;
+    seasonEndsAt?: string;
+  }> => {
+    return api.request('POST', '/v1/billing/dew/daily-claim', {});
+  },
+
   verifyMidtransPayment: async (orderId: string): Promise<MidtransVerifyResponse> => {
     return api.request<MidtransVerifyResponse>('POST', '/v1/billing/midtrans-verify', {
       orderId,

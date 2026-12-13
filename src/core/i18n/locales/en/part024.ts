@@ -25,4 +25,11 @@ export const enPart024: Record<string, string> = {
   "Saldo Dew Permanen belum cukup ({{paid}} / {{cost}}). Isi via Top Up Dew atau langganan Pollen/Nectar/Royal.": "Insufficient Honey Dew ({{paid}} / {{cost}}). Top up or subscribe to Pollen/Nectar/Royal.",
   "System Helper hanya tersedia di aplikasi desktop Anticeil.": "System Helper is only available in the Anticeil desktop app.",
   "Buka aplikasi desktop": "Open the desktop app",
+  "Klaim Harian": "Daily Claim",
+  "+{{amount}} Water Dew berhasil diklaim!": "+{{amount}} Water Dew claimed!",
+  "Dew harian sudah diklaim hari ini.": "Daily Dew was already claimed today.",
+  "Gagal mengklaim Dew harian.": "Failed to claim daily Dew.",
+  "Water Dew {{water}} · Honey Dew {{honey}}": "Water Dew {{water}} · Honey Dew {{honey}}",
+  "Water Dew hangus pada {{date}}": "Water Dew expires on {{date}}",
+  "Water Dew dipakai lebih dulu, lalu Honey Dew.": "Water Dew is spent first, then Honey Dew.",
 };

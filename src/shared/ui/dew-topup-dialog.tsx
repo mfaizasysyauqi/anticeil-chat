@@ -16,6 +16,9 @@ import {
   type DewTopupPackDto,
 } from '@/shared/api/copilot/copilot-api';
 import { getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
+import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
+import { shopApi } from '@/shared/api/shop/shop-api';
+import type { ShopBalance } from '@/shared/contracts/shop/shop';
 
 export interface DewTopupPanelProps {
   active?: boolean;
@@ -28,12 +31,52 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
   const [loadedPacks, setLoadedPacks] = useState<DewTopupPackDto[]>([]);
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
   const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
+  const [balance, setBalance] = useState<ShopBalance | null>(null);
+  const [isClaimingDew, setIsClaimingDew] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<{
     orderId: string;
     redirectUrl?: string;
   } | null>(null);
 
   const effectivePacks = packs && packs.length > 0 ? packs : loadedPacks;
+
+  useEffect(() => {
+    if (!active) return;
+    let isActive = true;
+    void shopApi
+      .getBalance()
+      .then((next) => {
+        if (isActive) setBalance(next);
+      })
+      .catch(() => {});
+    return () => {
+      isActive = false;
+    };
+  }, [active]);
+
+  const handleClaimDailyDew = async () => {
+    setIsClaimingDew(true);
+    try {
+      const res = await subscriptionsApi.claimDailyDew();
+      setBalance((prev) => ({
+        dew: res.waterDew + res.honeyDew,
+        currencyCode: prev?.currencyCode || 'IDR',
+        waterDew: res.waterDew,
+        honeyDew: res.honeyDew,
+        seasonEndsAt: res.seasonEndsAt || prev?.seasonEndsAt,
+        dailyClaimDew: res.amount,
+      }));
+      toast.success(
+        res.claimed
+          ? t('+{{amount}} Water Dew berhasil diklaim!', { amount: res.amount })
+          : t('Dew harian sudah diklaim hari ini.'),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal mengklaim Dew harian.'));
+    } finally {
+      setIsClaimingDew(false);
+    }
+  };
 
   useEffect(() => {
     if (!active || (packs && packs.length > 0)) return;
@@ -133,6 +176,38 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
 
   return (
     <div className="space-y-2.5">
+      <div className="rounded-xl border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-3">
+        <div className="text-2xs space-y-0.5 min-w-0">
+          <div className="font-bold text-currency-dew-paid-text flex items-center gap-1 flex-wrap">
+            <Droplet className="size-3" />
+            {t('Water Dew {{water}} · Honey Dew {{honey}}', {
+              water: balance?.waterDew ?? 0,
+              honey: balance?.honeyDew ?? 0,
+            })}
+          </div>
+          <div className="text-muted-foreground truncate">
+            {balance?.seasonEndsAt
+              ? t('Water Dew hangus pada {{date}}', {
+                  date: new Date(balance.seasonEndsAt).toLocaleDateString('id-ID'),
+                })
+              : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
+          </div>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => void handleClaimDailyDew()}
+          disabled={isClaimingDew}
+          className="h-8 text-2xs shrink-0 bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
+        >
+          {isClaimingDew ? (
+            <Loader2 className="size-3 animate-spin mr-1" />
+          ) : (
+            <Droplet className="size-3 mr-1" />
+          )}
+          {t('Klaim Harian')}
+        </Button>
+      </div>
       {isLoadingPacks && effectivePacks.length === 0 ? (
         <div className="py-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-currency-dew-paid-text" />

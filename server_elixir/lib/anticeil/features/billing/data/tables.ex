@@ -64,6 +64,13 @@ defmodule Anticeil.Features.Billing.Tables do
   );
   ALTER TABLE anticeil_billing_transactions ADD COLUMN IF NOT EXISTS payment_url TEXT;
   ALTER TABLE anticeil_billing_transactions ADD COLUMN IF NOT EXISTS gateway VARCHAR(32);
+  CREATE TABLE IF NOT EXISTS anticeil_dew_daily_claims (
+    user_id VARCHAR(128) NOT NULL,
+    claim_date DATE NOT NULL,
+    amount NUMERIC(10,2) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    PRIMARY KEY (user_id, claim_date)
+  );
   CREATE TABLE IF NOT EXISTS anticeil_gifts (
     id VARCHAR(128) PRIMARY KEY,
     sender_user_id VARCHAR(128) NOT NULL,

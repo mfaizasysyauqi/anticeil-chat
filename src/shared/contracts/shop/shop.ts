@@ -46,6 +46,9 @@ export interface ShopBalance {
   orbs?: number;
   paidDew?: number;
   seasonalDew?: number;
+  waterDew?: number;
+  honeyDew?: number;
+  dailyClaimDew?: number;
   seasonKey?: string;
   seasonLabel?: string;
   seasonEndsAt?: string;
