@@ -1,7 +1,6 @@
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { api } from '@/core/network/api';
-import { sanitizeHref } from '@/shared/utils/index';
 import { syncSubscriptionCache } from '@/shared/contracts/billing/plan-entitlements';
 
 
@@ -11,9 +10,8 @@ import type {
   UserSubscription,
   MidtransTokenResponse,
   MidtransVerifyResponse,
-  MayarCheckoutResponse,
 } from '@/shared/api/billing/subscriptions-types';
-import { DEFAULT_MIDTRANS_CLIENT_KEY } from '@/shared/api/billing/midtrans';
+import { DEFAULT_MIDTRANS_CLIENT_KEY, getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
 
 export type {
   SubscriptionCredit,
@@ -22,107 +20,10 @@ export type {
   UserSubscription,
   MidtransTokenResponse,
   MidtransVerifyResponse,
-  MayarCheckoutResponse,
 } from '@/shared/api/billing/subscriptions-types';
-export { DEFAULT_MIDTRANS_CLIENT_KEY, loadMidtransSnap } from '@/shared/api/billing/midtrans';
+export { DEFAULT_MIDTRANS_CLIENT_KEY, isMidtransProduction, loadMidtransSnap } from '@/shared/api/billing/midtrans';
 
 export const subscriptionsApi = {
-  createMayarCheckout: async (payload: {
-    plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
-    cycle?: 'month' | 'year';
-    isGift?: boolean;
-    giftType?: string;
-    isBoost?: boolean;
-    count?: number;
-    colonyId?: string;
-    isShop?: boolean;
-    itemId?: string;
-    itemName?: string;
-    price?: number;
-    allowDew?: boolean;
-  }): Promise<MayarCheckoutResponse> => {
-    const res = await api.request<MayarCheckoutResponse>('POST', '/v1/billing/mayar-checkout', {
-      cycle: 'month',
-      redirectUrl: window.location.href,
-      ...payload,
-    });
-    return {
-      configured: Boolean(res?.configured),
-      paymentId: res?.paymentId,
-      paymentUrl: res?.paymentUrl || '',
-      orderId: res?.orderId || '',
-      error: res?.error,
-    };
-  },
-
-  verifyMayarPayment: async (
-    orderId: string,
-    paymentId?: string,
-  ): Promise<MidtransVerifyResponse> => {
-    return api.request<MidtransVerifyResponse>('POST', '/v1/billing/mayar-verify', {
-      orderId,
-      paymentId,
-    });
-  },
-
-  runMayarCheckout: async (
-    payload: {
-      plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
-      cycle?: 'month' | 'year';
-      isGift?: boolean;
-      giftType?: string;
-      isBoost?: boolean;
-      count?: number;
-      colonyId?: string;
-      isShop?: boolean;
-      itemId?: string;
-      itemName?: string;
-      price?: number;
-      allowDew?: boolean;
-    },
-    onPaid: (verify: MidtransVerifyResponse) => Promise<void> | void,
-    onDone?: () => void,
-  ): Promise<boolean> => {
-    const mayar = await subscriptionsApi.createMayarCheckout(payload);
-    if (!mayar.configured) return false;
-    const safePaymentUrl = sanitizeHref(mayar.paymentUrl);
-    if (!safePaymentUrl) {
-      throw new Error(mayar.error || 'Gagal membuat link pembayaran Mayar');
-    }
-
-    window.open(safePaymentUrl, '_blank', 'noopener,noreferrer');
-
-    let settled = false;
-    const cleanup = () => {
-      window.removeEventListener('focus', onFocus);
-      clearInterval(timer);
-      onDone?.();
-    };
-    const checkMayar = async () => {
-      if (settled) return;
-      try {
-        const verify = await subscriptionsApi.verifyMayarPayment(mayar.orderId, mayar.paymentId);
-        if (verify?.success) {
-          settled = true;
-          cleanup();
-          await onPaid(verify);
-        }
-      } catch {}
-    };
-    const onFocus = () => {
-      void checkMayar();
-    };
-    window.addEventListener('focus', onFocus);
-    const timer = window.setInterval(() => {
-      void checkMayar();
-    }, 5000);
-    window.setTimeout(() => {
-      if (!settled) cleanup();
-    }, 5 * 60 * 1000);
-
-    return true;
-  },
-
   createMidtransToken: async (
     planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
     cycle: 'month' | 'year' = 'month',
@@ -233,10 +134,10 @@ export const subscriptionsApi = {
   },
 
   /**
-   * Unified Mayar payment runner to keep all checkout flows 100% DRY (Mayar-only).
+   * Unified Midtrans Snap payment runner for every checkout flow.
    */
   runGatewayCheckout: async <TVerify extends { success?: boolean; message?: string } = MidtransVerifyResponse>(opts: {
-    mayarPayload: {
+    checkoutPayload?: {
       plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
       cycle?: 'month' | 'year';
       isGift?: boolean;
@@ -257,30 +158,86 @@ export const subscriptionsApi = {
       clientKey?: string;
     }>;
     verifyMidtransPayment?: (orderId: string) => Promise<TVerify>;
-    onVerified: (verifyRes: TVerify | undefined, gateway: 'Mayar' | 'Midtrans') => Promise<void> | void;
+    onVerified: (verifyRes: TVerify | undefined) => Promise<void> | void;
     onDone?: () => void;
-    mayarOpenMessage?: string;
+    openMessage?: string;
     verifyLoadingMessage?: string;
     pendingMessage?: string;
     errorMessage?: string;
     redirectMessage?: string;
   }): Promise<void> => {
-    const handledByMayar = await subscriptionsApi.runMayarCheckout(
-      opts.mayarPayload,
-      async (verifyRes) => {
-        await opts.onVerified(verifyRes as unknown as TVerify, 'Mayar');
-      },
-      opts.onDone,
-    );
-    if (handledByMayar) {
-      toast.info(
-        opts.mayarOpenMessage ||
-          t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan pembelian.'),
-      );
-      return;
+    const token = opts.createMidtransToken
+      ? await opts.createMidtransToken()
+      : await subscriptionsApi.createMidtransToken(
+          opts.checkoutPayload?.plan ?? 'nectar_basic',
+          opts.checkoutPayload?.cycle ?? 'month',
+        );
+
+    await loadMidtransSnap(token.clientKey);
+    const snap = getSnap();
+
+    if (!snap || !token.snapToken) {
+      opts.onDone?.();
+      if (token.redirectUrl) {
+        window.open(token.redirectUrl, '_blank', 'noopener,noreferrer');
+        toast.info(
+          opts.redirectMessage ||
+            t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
+        );
+        return;
+      }
+      throw new Error(t('Gagal membuka pembayaran Midtrans.'));
     }
 
-    opts.onDone?.();
-    throw new Error(t('Gateway pembayaran Mayar belum dikonfigurasi pada server.'));
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        opts.onDone?.();
+        resolve();
+      };
+
+      const verify = async () => {
+        const loading = opts.verifyLoadingMessage
+          ? toast.loading(opts.verifyLoadingMessage)
+          : undefined;
+        try {
+          const verifyRes = opts.verifyMidtransPayment
+            ? await opts.verifyMidtransPayment(token.orderId)
+            : await subscriptionsApi.verifyMidtransPayment(token.orderId);
+          await opts.onVerified(verifyRes as TVerify);
+        } catch {
+          toast.error(opts.errorMessage || t('Gagal memverifikasi pembayaran.'));
+        } finally {
+          if (loading !== undefined) toast.dismiss(loading);
+          finish();
+        }
+      };
+
+      snap.pay(token.snapToken, {
+        onSuccess: () => {
+          void verify();
+        },
+        onPending: () => {
+          toast.info(
+            opts.pendingMessage ||
+              t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
+          );
+          finish();
+        },
+        onError: () => {
+          toast.error(opts.errorMessage || t('Pembayaran gagal atau dibatalkan.'));
+          finish();
+        },
+        onClose: () => {
+          toast.info(
+            opts.openMessage ||
+              t('Jendela pembayaran ditutup. Cek status transaksi di tab Tagihan.'),
+          );
+          finish();
+        },
+      });
+    });
   },
 };

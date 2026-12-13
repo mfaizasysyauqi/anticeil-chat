@@ -8,7 +8,7 @@ defmodule AnticeilWeb.HealthController do
       ok: true,
       mode: "standalone",
       service: "anticeil-chat-api",
-      mayarConfigured: String.length(env.mayar_api_key()) > 0,
+      midtransConfigured: Anticeil.Features.Billing.Midtrans.is_configured(),
       livekitConfigured:
         env.livekit_url() != "" and env.livekit_api_key() != "" and env.livekit_api_secret() != "",
       githubConfigured: env.github_client_id() != "" and env.github_client_secret() != ""

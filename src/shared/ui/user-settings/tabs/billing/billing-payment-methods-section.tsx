@@ -30,7 +30,7 @@ export function BillingPaymentMethodsSection({
         <div>
           <h3 className="text-sm font-bold text-foreground">{t('Payment Methods')}</h3>
           <div className="text-2xs text-muted-foreground flex items-center gap-1 mt-0.5">
-            <span>{t('Country/Region: Indonesia (Mayar Gateway)')}</span>
+            <span>{t('Country/Region: Indonesia (Midtrans Gateway)')}</span>
             <Info className="size-3 text-muted-foreground" />
           </div>
         </div>

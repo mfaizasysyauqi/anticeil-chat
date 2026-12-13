@@ -169,7 +169,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
         dewGranted?: number;
         newBalance?: unknown;
       }>({
-        mayarPayload: { plan, cycle: billingCycle },
+        checkoutPayload: { plan, cycle: billingCycle },
         createMidtransToken: () => subscriptionsApi.createMidtransToken(plan, billingCycle),
         verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
         onVerified: async (verifyRes) => {
@@ -186,7 +186,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
           }
         },
         onDone: () => setSubscribing(null),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan paket.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk mengaktifkan paket.'),
         verifyLoadingMessage: t('Memverifikasi pembayaran...'),
         pendingMessage: t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
         errorMessage: t('Pembayaran gagal atau dibatalkan.'),
@@ -222,14 +222,14 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
 
     try {
       await subscriptionsApi.runGatewayCheckout<{ success?: boolean; message?: string; code?: string }>({
-        mayarPayload: { isGift: true, giftType, cycle: billingCycle },
+        checkoutPayload: { isGift: true, giftType, cycle: billingCycle },
         createMidtransToken: () => giftsApi.createGiftToken(giftType),
         verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
         onVerified: (verifyRes) => {
           onGiftPaid(verifyRes?.code);
         },
         onDone: () => setSubscribing(null),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
         verifyLoadingMessage: t('Memverifikasi pembayaran hadiah...'),
         pendingMessage: t('Pembayaran hadiah pending. Cek kembali setelah QRIS/VA terbayar.'),
         errorMessage: t('Pembayaran hadiah dibatalkan atau gagal.'),

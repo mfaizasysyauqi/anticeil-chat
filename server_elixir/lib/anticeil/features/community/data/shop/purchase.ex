@@ -83,7 +83,7 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
              success: false,
              error: "PAYMENT_VERIFICATION_REQUIRED",
              message:
-               "Pembayaran IDR memerlukan transaksi Midtrans atau Mayar yang sudah terverifikasi lunas."
+               "Pembayaran IDR memerlukan transaksi Midtrans yang sudah terverifikasi lunas."
            }}
         end
 

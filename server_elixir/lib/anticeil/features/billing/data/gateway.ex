@@ -1,20 +1,34 @@
 defmodule Anticeil.Features.Billing.Gateway do
   def get_midtrans_config do
-    server_key =
-      (System.get_env("AP_MIDTRANS_SERVER_KEY") || System.get_env("MIDTRANS_SERVER_KEY") || "")
-      |> String.trim()
-
-    client_key =
-      case (System.get_env("AP_MIDTRANS_CLIENT_KEY") || System.get_env("VITE_MIDTRANS_CLIENT_KEY") ||
-              "")
-           |> String.trim() do
-        "" -> "Mid-client-yRBpRaqmL0lFDRLN"
-        value -> value
-      end
-
     is_production = System.get_env("AP_MIDTRANS_IS_PRODUCTION") == "true"
 
+    {server_key, client_key} =
+      if is_production do
+        {first_env(["AP_MIDTRANS_PRODUCTION_SERVER_KEY", "AP_MIDTRANS_SERVER_KEY", "MIDTRANS_SERVER_KEY"]),
+         first_env([
+           "AP_MIDTRANS_PRODUCTION_CLIENT_KEY",
+           "AP_MIDTRANS_CLIENT_KEY",
+           "VITE_MIDTRANS_CLIENT_KEY"
+         ])}
+      else
+        {first_env(["AP_MIDTRANS_SANDBOX_SERVER_KEY", "AP_MIDTRANS_SERVER_KEY", "MIDTRANS_SERVER_KEY"]),
+         first_env([
+           "AP_MIDTRANS_SANDBOX_CLIENT_KEY",
+           "AP_MIDTRANS_CLIENT_KEY",
+           "VITE_MIDTRANS_CLIENT_KEY"
+         ])}
+      end
+
     %{serverKey: server_key, clientKey: client_key, isProduction: is_production}
+  end
+
+  defp first_env(names) do
+    Enum.find_value(names, "", fn name ->
+      case System.get_env(name) |> to_string() |> String.trim() do
+        "" -> nil
+        value -> value
+      end
+    end)
   end
 
   def resolve_gateway_name(gateway, snap_token, payment_type) do
@@ -23,9 +37,6 @@ defmodule Anticeil.Features.Billing.Gateway do
     pt = payment_type |> to_string() |> String.downcase()
 
     cond do
-      g == "mayar" or String.starts_with?(tok, "mayar_") or pt == "mayar" ->
-        "Mayar Payment Gateway"
-
       g == "midtrans" or String.length(tok) > 0 or pt == "midtrans" ->
         "Midtrans Snap Gateway"
 
@@ -159,13 +170,9 @@ defmodule Anticeil.Features.Billing.Gateway do
     cond do
       raw == "" or lower == "manual" ->
         cond do
-          gateway == "mayar" -> "Mayar Checkout"
           gateway == "midtrans" -> "Midtrans Snap"
           true -> "Menunggu Pemilihan Metode"
         end
-
-      lower == "mayar" ->
-        "Mayar (QRIS / E-Wallet / VA)"
 
       lower == "midtrans" ->
         "Midtrans Snap"

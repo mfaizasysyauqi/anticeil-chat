@@ -175,15 +175,15 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
 
     try {
       await subscriptionsApi.runGatewayCheckout({
-        mayarPayload: { isGift: true, giftType: tier },
+        checkoutPayload: { isGift: true, giftType: tier },
         createMidtransToken: () => giftsApi.createGiftToken(tier as any),
         verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengirim hadiah.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk mengirim hadiah.'),
         verifyLoadingMessage: t('Memverifikasi pembayaran...'),
         pendingMessage: t('Menunggu pembayaran diselesaikan...'),
         errorMessage: t('Pembayaran gagal atau dibatalkan.'),
-        onVerified: async (verifyRes, gateway) => {
-          await proceedPostMessage(verifyRes?.code, gateway === 'Mayar' ? 'Mayar' : 'Anticeil Pay');
+        onVerified: async (verifyRes) => {
+          await proceedPostMessage(verifyRes?.code, 'Midtrans');
         },
       });
     } catch (err: any) {

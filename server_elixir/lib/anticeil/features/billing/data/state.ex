@@ -322,12 +322,6 @@ defmodule Anticeil.Features.Billing.State do
           payment_url not in [nil, ""] ->
             payment_url
 
-          is_binary(snap_token) and String.starts_with?(snap_token, "mayar_") ->
-            case Kv.get("mayar_order_#{id}", nil) do
-              %{"paymentUrl" => url} -> url
-              _ -> nil
-            end
-
           true ->
             nil
         end

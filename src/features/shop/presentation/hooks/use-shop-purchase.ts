@@ -122,7 +122,7 @@ export function useShopPurchase({
           }
         };
         await subscriptionsApi.runGatewayCheckout({
-          mayarPayload: { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr, allowDew: false },
+          checkoutPayload: { isShop: true, itemId: item.id, itemName: item.name, price: item.priceIdr, allowDew: false },
           createMidtransToken: () =>
             api.request<{ snapToken: string; redirectUrl?: string; orderId: string; clientKey?: string }>(
               'POST',
@@ -135,12 +135,12 @@ export function useShopPurchase({
               '/v1/billing/midtrans-verify',
               { orderId },
             ),
-          mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengklaim item.'),
+          openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk mengklaim item.'),
           verifyLoadingMessage: t('Memverifikasi transaksi...'),
           errorMessage: t('Pembayaran dibatalkan atau terjadi kesalahan'),
           onDone: () => setIsPurchasing(false),
-          onVerified: async (verifyRes, gateway) => {
-            await onShopPaid(verifyRes, gateway === 'Mayar' ? 'Mayar' : 'Midtrans');
+          onVerified: async (verifyRes) => {
+            await onShopPaid(verifyRes, 'Midtrans');
           },
         });
         return;

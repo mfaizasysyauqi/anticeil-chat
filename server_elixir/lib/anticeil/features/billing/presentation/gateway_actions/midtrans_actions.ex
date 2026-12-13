@@ -13,10 +13,7 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
         conn
 
       meta ->
-        %{serverKey: server_key, clientKey: client_key, isProduction: is_production} =
-          Anticeil.Features.Billing.Gateway.get_midtrans_config()
-
-        if server_key == "" do
+        if not Anticeil.Features.Billing.Midtrans.is_configured() do
           conn
           |> put_status(503)
           |> json(%{
@@ -25,74 +22,46 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
             message: "Payment gateway belum dikonfigurasi di server."
           })
         else
-          do_midtrans_token(conn, meta, server_key, client_key, is_production)
+          do_midtrans_token(conn, meta)
         end
     end
   end
 
-  defp do_midtrans_token(conn, meta, server_key, client_key, is_production) do
-    auth = Base.encode64("#{server_key}:")
+  defp do_midtrans_token(conn, meta) do
+    case Anticeil.Features.Billing.Midtrans.create_snap_transaction(%{
+           orderId: meta.orderId,
+           grossAmount: meta.grossAmount,
+           itemName: meta.itemName,
+           planId: meta.planId,
+           userName: meta.userName,
+           userEmail: meta.userEmail
+         }) do
+      {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key}} ->
+        Anticeil.Features.Billing.Transactions.record_billing_transaction(%{
+          id: meta.orderId,
+          userId: meta.currentUserId,
+          planId: meta.planId,
+          description: meta.itemName,
+          amount: meta.grossAmount,
+          currency: "IDR",
+          status: "pending",
+          snapToken: token,
+          paymentType: "midtrans",
+          gateway: "midtrans",
+          paymentUrl: redirect_url || nil
+        })
 
-    endpoint =
-      if is_production,
-        do: "https://app.midtrans.com/snap/v1/transactions",
-        else: "https://app.sandbox.midtrans.com/snap/v1/transactions"
+        Anticeil.Core.Kv.set("midtrans_order_#{meta.orderId}", Support.stringify(meta))
 
-    response =
-      Req.post(endpoint,
-        json: %{
-          transaction_details: %{order_id: meta.orderId, gross_amount: meta.grossAmount},
-          customer_details: %{first_name: meta.userName, email: meta.userEmail},
-          item_details: [
-            %{id: meta.planId, price: meta.grossAmount, quantity: 1, name: meta.itemName}
-          ]
-        },
-        headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
-        retry: false
-      )
+        json(conn, %{
+          snapToken: token,
+          redirectUrl: redirect_url,
+          orderId: meta.orderId,
+          clientKey: client_key
+        })
 
-    case response do
-      {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
-        if data["token"] in [nil, ""] do
-          error =
-            (is_list(data["error_messages"]) && List.first(data["error_messages"])) ||
-              "Gagal membuat token pembayaran Midtrans"
-
-          conn |> put_status(502) |> json(%{error: error})
-        else
-          Anticeil.Features.Billing.Transactions.record_billing_transaction(%{
-            id: meta.orderId,
-            userId: meta.currentUserId,
-            planId: meta.planId,
-            description: meta.itemName,
-            amount: meta.grossAmount,
-            currency: "IDR",
-            status: "pending",
-            snapToken: data["token"],
-            paymentType: "midtrans",
-            gateway: "midtrans",
-            paymentUrl: data["redirect_url"] || nil
-          })
-
-          Anticeil.Core.Kv.set("midtrans_order_#{meta.orderId}", Support.stringify(meta))
-
-          json(conn, %{
-            snapToken: data["token"],
-            redirectUrl: data["redirect_url"],
-            orderId: meta.orderId,
-            clientKey: client_key
-          })
-        end
-
-      {:ok, %{body: data}} ->
-        error =
-          (is_map(data) && is_list(data["error_messages"]) && List.first(data["error_messages"])) ||
-            "Gagal membuat token pembayaran Midtrans"
-
-        conn |> put_status(502) |> json(%{error: error})
-
-      _ ->
-        conn |> put_status(500) |> json(%{error: "Gagal menghubungi Midtrans"})
+      {:error, message} ->
+        conn |> put_status(502) |> json(%{error: message})
     end
   end
 
@@ -197,27 +166,11 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
     if order_id in [nil, ""] do
       conn |> put_status(400) |> json(%{ok: false, message: "Missing order_id"})
     else
-      %{serverKey: server_key} = Anticeil.Features.Billing.Gateway.get_midtrans_config()
-      incoming_sig = body["signature_key"] |> to_string() |> String.trim() |> String.downcase()
-
-      if server_key == "" or incoming_sig == "" do
-        conn
-        |> put_status(401)
-        |> json(%{ok: false, message: "Missing Midtrans signature verification key"})
+      if not Anticeil.Features.Billing.Midtrans.verify_notification_signature(body) do
+        conn |> put_status(401) |> json(%{ok: false, message: "Invalid Midtrans signature"})
       else
-        expected_hex =
-          :crypto.hash(
-            :sha512,
-            "#{order_id}#{body["status_code"] || ""}#{body["gross_amount"] || ""}#{server_key}"
-          )
-          |> Base.encode16(case: :lower)
-
-        if not Support.constant_time_hex_equal(expected_hex, incoming_sig) do
-          conn |> put_status(401) |> json(%{ok: false, message: "Invalid Midtrans signature"})
-        else
-          process_midtrans_webhook(order_id, body)
-          json(conn, %{status: "ok"})
-        end
+        process_midtrans_webhook(order_id, body)
+        json(conn, %{status: "ok"})
       end
     end
   end

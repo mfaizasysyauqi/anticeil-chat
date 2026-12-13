@@ -61,7 +61,7 @@ export function BillingTransactionsSection({
         <div>
           <h3 className="text-sm font-bold text-foreground">{t('Transaction History')}</h3>
           <p className="text-xs text-muted-foreground">
-            {t('Daftar riwayat pembayaran dari gateway Mayar.')}
+            {t('Daftar riwayat pembayaran dari gateway Midtrans.')}
           </p>
         </div>
 

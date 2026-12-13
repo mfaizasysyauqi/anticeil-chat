@@ -139,14 +139,6 @@ export interface MidtransVerifyResponse {
   message?: string;
 }
 
-export interface MayarCheckoutResponse {
-  configured: boolean;
-  paymentId?: string;
-  paymentUrl: string;
-  orderId: string;
-  error?: string;
-}
-
 export interface CheckoutPayload {
   plan?: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
   cycle?: 'month' | 'year';

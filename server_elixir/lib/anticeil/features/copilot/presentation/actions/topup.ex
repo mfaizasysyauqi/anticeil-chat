@@ -3,8 +3,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
 
   import Anticeil.Features.Copilot.Presentation.Actions.Support
 
-  alias Anticeil.Core.{Kv, Net, Time, Users}
-  alias Anticeil.Features.Billing.Mayar
+  alias Anticeil.Core.{Kv, Time, Users}
+  alias Anticeil.Features.Billing.Midtrans
   alias Anticeil.Features.Copilot.{Entitlement, Types, Wallet}
 
   def topup_checkout(conn, body) do
@@ -30,52 +30,58 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
         user_name = (profile && profile.name) || "Anticeil Member"
         user_email = (profile && profile.email) || "#{user_id}@anticeil.local"
 
-        if not Mayar.is_configured() do
+        if not Midtrans.is_configured() do
           json(conn, %{
             ok: false,
             configured: false,
-            gateway: "mayar",
+            gateway: "midtrans",
             orderId: order_id,
-            message: "Mayar gateway belum dikonfigurasi."
+            message: "Midtrans gateway belum dikonfigurasi."
           })
         else
-          redirect_url =
-            Net.resolve_allowed_redirect_url(
-              body["redirectUrl"],
-              "/?copilotTopupOrder=#{URI.encode_www_form(order_id)}"
-            )
+          case Midtrans.create_snap_transaction(%{
+                 orderId: order_id,
+                 grossAmount: amount_idr,
+                 itemName: pack.name,
+                 planId: "copilot_dew_#{pack.id}",
+                 userName: user_name,
+                 userEmail: user_email
+               }) do
+            {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key}} ->
+              Kv.set("copilot_topup_order_#{order_id}", %{
+                "orderId" => order_id,
+                "userId" => user_id,
+                "packId" => pack.id,
+                "dewAmount" => pack.dewAmount,
+                "amountIdr" => amount_idr,
+                "gateway" => "midtrans",
+                "status" => "pending",
+                "createdAt" => Time.now_iso()
+              })
 
-          link =
-            Mayar.create_payment_link(%{
-              name: user_name,
-              email: user_email,
-              amount: amount_idr,
-              redirectUrl: redirect_url,
-              description: "#{pack.name} (#{order_id})"
-            })
+              json(conn, %{
+                ok: true,
+                configured: true,
+                gateway: "midtrans",
+                orderId: order_id,
+                snapToken: token,
+                redirectUrl: redirect_url,
+                clientKey: client_key,
+                amountIdr: amount_idr,
+                dewAmount: pack.dewAmount
+              })
 
-          Kv.set("copilot_topup_order_#{order_id}", %{
-            "orderId" => order_id,
-            "userId" => user_id,
-            "packId" => pack.id,
-            "dewAmount" => pack.dewAmount,
-            "amountIdr" => amount_idr,
-            "gateway" => "mayar",
-            "paymentId" => link.id,
-            "status" => "pending",
-            "createdAt" => Time.now_iso()
-          })
-
-          json(conn, %{
-            ok: true,
-            configured: true,
-            gateway: "mayar",
-            orderId: order_id,
-            paymentId: link.id,
-            paymentUrl: link.link,
-            amountIdr: amount_idr,
-            dewAmount: pack.dewAmount
-          })
+            {:error, message} ->
+              conn
+              |> put_status(502)
+              |> json(%{
+                ok: false,
+                configured: true,
+                gateway: "midtrans",
+                orderId: order_id,
+                message: message
+              })
+          end
         end
       end
     end)
@@ -107,14 +113,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
               state: state
             })
           else
-            payment_id = body["paymentId"] || order_rec["paymentId"]
-
-            is_paid =
-              if payment_id not in [nil, ""] and Mayar.is_configured() do
-                Mayar.get_payment_status(payment_id).isPaid
-              else
-                false
-              end
+            payment = Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
+            is_paid = payment.configured and payment.isPaid
 
             if not is_paid do
               json(conn, %{ok: false, status: "pending", message: "Pembayaran belum selesai."})

@@ -168,61 +168,6 @@ defmodule AnticeilWeb.BillingGatewayIntegrationTest do
     assert invalid.status == 401
   end
 
-  test "mayar webhook verifies token and fulfills the order" do
-    session = sign_up("mayar-webhook@example.com")
-    order_id = "AC-SUB-NEC-#{System.unique_integer([:positive])}"
-    payment_id = "pay_#{System.unique_integer([:positive])}"
-    token = "mayar-token-test"
-
-    previous = System.get_env("MAYAR_WEBHOOK_TOKEN")
-    System.put_env("MAYAR_WEBHOOK_TOKEN", token)
-
-    on_exit(fn ->
-      if previous,
-        do: System.put_env("MAYAR_WEBHOOK_TOKEN", previous),
-        else: System.delete_env("MAYAR_WEBHOOK_TOKEN")
-    end)
-
-    Repo.query!(
-      """
-      INSERT INTO anticeil_billing_transactions (id, user_id, plan_id, description, amount, status)
-      VALUES ($1, $2, 'nectar_boost', 'Nectar monthly', 85000, 'pending')
-      """,
-      [order_id, session["id"]]
-    )
-
-    Anticeil.Core.Kv.set("mayar_payment_#{payment_id}", %{"orderId" => order_id})
-
-    Anticeil.Core.Kv.set("mayar_order_#{order_id}", %{
-      "currentUserId" => session["id"],
-      "planId" => "nectar_boost",
-      "grossAmount" => 85000
-    })
-
-    payload = %{
-      "event" => "payment.received",
-      "data" => %{"id" => payment_id, "status" => "paid", "amount" => 85000}
-    }
-
-    unauthorized = request(:post, "/v1/billing/mayar-webhook", payload)
-    assert unauthorized.status == 401
-
-    authorized =
-      conn(:post, "/v1/billing/mayar-webhook", Jason.encode!(payload))
-      |> put_req_header("content-type", "application/json")
-      |> put_req_header("x-callback-token", token)
-      |> AnticeilWeb.Endpoint.call([])
-
-    assert authorized.status == 200
-    assert json_body(authorized)["matched"] == true
-
-    subscription =
-      request(:get, "/v1/billing/subscriptions", nil, session["token"]) |> json_body()
-
-    assert subscription["planId"] == "nectar_boost"
-    assert subscription["status"] == "active"
-  end
-
   test "checkout endpoints report missing configuration" do
     unauthenticated =
       request(:post, "/v1/billing/midtrans-token", %{"plan" => "nectar_boost", "cycle" => "month"})
@@ -242,11 +187,5 @@ defmodule AnticeilWeb.BillingGatewayIntegrationTest do
 
     assert midtrans.status == 503
     assert json_body(midtrans)["error"] == "MIDTRANS_NOT_CONFIGURED"
-
-    mayar =
-      request(:post, "/v1/billing/mayar-checkout", %{"plan" => "nectar_boost"}, session["token"])
-
-    assert mayar.status == 200
-    assert json_body(mayar)["configured"] == false
   end
 end

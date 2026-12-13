@@ -151,13 +151,6 @@ defmodule Anticeil.Config.Env do
     end
   end
 
-  def mayar_api_key, do: String.trim(System.get_env("MAYAR_API_KEY") || "")
-
-  def mayar_base_url do
-    strip_trailing_slashes(System.get_env("MAYAR_BASE_URL") || "https://api.mayar.id/hl/v1")
-  end
-
-  def mayar_webhook_token, do: String.trim(System.get_env("MAYAR_WEBHOOK_TOKEN") || "")
 
   def livekit_url, do: String.trim(System.get_env("LIVEKIT_URL") || "")
   def livekit_api_key, do: String.trim(System.get_env("LIVEKIT_API_KEY") || "")

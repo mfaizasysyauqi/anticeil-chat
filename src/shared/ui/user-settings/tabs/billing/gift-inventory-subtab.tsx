@@ -72,10 +72,10 @@ export function GiftInventorySubtab() {
     setPurchasingType(type);
     try {
       await subscriptionsApi.runGatewayCheckout({
-        mayarPayload: { isGift: true, giftType: type },
+        checkoutPayload: { isGift: true, giftType: type },
         createMidtransToken: () => giftsApi.createGiftToken(type),
         verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk membuat voucher hadiah.'),
         verifyLoadingMessage: t('Memverifikasi pembelian hadiah...'),
         pendingMessage: t('Menunggu penyelesaian pembayaran...'),
         errorMessage: t('Pembayaran dibatalkan atau terjadi kesalahan'),

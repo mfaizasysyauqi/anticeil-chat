@@ -15,6 +15,7 @@ import {
   type CopilotEntitlementStateDto,
   type DewTopupPackDto,
 } from '@/shared/api/copilot/copilot-api';
+import { getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
 
 export interface DewTopupPanelProps {
   active?: boolean;
@@ -29,8 +30,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
   const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
   const [pendingOrder, setPendingOrder] = useState<{
     orderId: string;
-    paymentId?: string;
-    paymentUrl?: string;
+    redirectUrl?: string;
   } | null>(null);
 
   const effectivePacks = packs && packs.length > 0 ? packs : loadedPacks;
@@ -54,41 +54,10 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
     };
   }, [active, packs, onStateUpdated]);
 
-  const handleTopupCheckout = async (packId: string) => {
-    setTopupBusyPack(packId);
-    try {
-      const res = await copilotApi.topupCheckout({
-        packId,
-        gateway: 'mayar',
-        redirectUrl: typeof window !== 'undefined' ? window.location.href : undefined,
-      });
-      if (!res.configured) {
-        toast.info(res.message || t('Gateway pembayaran belum dikonfigurasi pada server.'));
-        return;
-      }
-      setPendingOrder({
-        orderId: res.orderId,
-        paymentId: res.paymentId,
-        paymentUrl: res.paymentUrl,
-      });
-      if (res.paymentUrl) {
-        window.open(res.paymentUrl, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal memulai checkout top-up Dew.'));
-    } finally {
-      setTopupBusyPack(null);
-    }
-  };
-
-  const handleVerifyPendingTopup = async () => {
-    if (!pendingOrder) return;
+  const verifyTopup = async (orderId: string) => {
     setTopupBusyPack('verify');
     try {
-      const res = await copilotApi.topupVerify({
-        orderId: pendingOrder.orderId,
-        paymentId: pendingOrder.paymentId,
-      });
+      const res = await copilotApi.topupVerify({ orderId });
       if (res.ok && res.status === 'settlement') {
         if (res.state) {
           onStateUpdated?.(res.state);
@@ -120,6 +89,46 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
     } finally {
       setTopupBusyPack(null);
     }
+  };
+
+  const handleTopupCheckout = async (packId: string) => {
+    setTopupBusyPack(packId);
+    try {
+      const res = await copilotApi.topupCheckout({
+        packId,
+        gateway: 'midtrans',
+        redirectUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+      });
+      if (!res.configured) {
+        toast.info(res.message || t('Gateway pembayaran belum dikonfigurasi pada server.'));
+        return;
+      }
+      setPendingOrder({ orderId: res.orderId, redirectUrl: res.redirectUrl });
+
+      await loadMidtransSnap(res.clientKey);
+      const snap = getSnap();
+
+      if (snap && res.snapToken) {
+        snap.pay(res.snapToken, {
+          onSuccess: () => void verifyTopup(res.orderId),
+          onPending: () => toast.info(t('Pembayaran pending. Selesaikan lalu klik Verifikasi.')),
+          onError: () => toast.error(t('Pembayaran gagal atau dibatalkan.')),
+          onClose: () =>
+            toast.info(t('Jendela pembayaran ditutup. Klik Verifikasi setelah membayar.')),
+        });
+      } else if (res.redirectUrl) {
+        window.open(res.redirectUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal memulai checkout top-up Dew.'));
+    } finally {
+      setTopupBusyPack(null);
+    }
+  };
+
+  const handleVerifyPendingTopup = async () => {
+    if (!pendingOrder) return;
+    await verifyTopup(pendingOrder.orderId);
   };
 
   return (

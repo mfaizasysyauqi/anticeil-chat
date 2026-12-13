@@ -83,10 +83,10 @@ export function EnterpriseSsoTab({
       }
 
       await subscriptionsApi.runGatewayCheckout({
-        mayarPayload: { plan: 'royal_enterprise', colonyId: activeColony.id },
+        checkoutPayload: { plan: 'royal_enterprise', colonyId: activeColony.id },
         createMidtransToken: () => subscriptionsApi.createMidtransToken('royal_enterprise'),
         verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran Royal Enterprise untuk mengaktifkan SSO.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran Royal Enterprise untuk mengaktifkan SSO.'),
         verifyLoadingMessage: t('Memverifikasi pembayaran Royal Enterprise...'),
         pendingMessage: t('Pembayaran pending. Selesaikan pembayaran di QRIS/VA lalu coba aktifkan kembali.'),
         redirectMessage: t('Selesaikan pembayaran Royal Enterprise di tab baru, lalu cek status di menu Tagihan.'),

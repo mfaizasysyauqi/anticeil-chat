@@ -118,10 +118,10 @@ export function ColonyBoostSubtab({
     setIsPurchasingBoost(true);
     try {
       await subscriptionsApi.runGatewayCheckout({
-        mayarPayload: { isBoost: true, count: pack.count, colonyId },
+        checkoutPayload: { isBoost: true, count: pack.count, colonyId },
         createMidtransToken: () => subscriptionsApi.createBoostToken(pack.count, colonyId),
         verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
-        mayarOpenMessage: t('Halaman pembayaran Mayar dibuka. Selesaikan pembayaran untuk mengaktifkan Boost.'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran untuk mengaktifkan Boost.'),
         pendingMessage: t('Pembayaran sedang diproses (QRIS/GoPay/VA).'),
         redirectMessage: t('Selesaikan pembayaran di tab baru, lalu cek status di tab Tagihan.'),
         onDone: () => setIsPurchasingBoost(false),

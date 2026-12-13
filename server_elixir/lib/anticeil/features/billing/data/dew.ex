@@ -155,9 +155,9 @@ defmodule Anticeil.Features.Billing.Dew do
     if bonus <= 0 or target_user_id in [nil, "", "me", "default-user"] do
       %{dewGranted: 0}
     else
-      idempotency_key = "mayar_dew_credited_#{order_id}"
+      idempotency_key = "midtrans_dew_credited_#{order_id}"
 
-      case Kv.get(idempotency_key, nil) do
+      case Kv.get(idempotency_key, nil) || Kv.get("mayar_dew_credited_#{order_id}", nil) do
         %{} = already ->
           %{
             dewGranted: already["dewGranted"] || 0,

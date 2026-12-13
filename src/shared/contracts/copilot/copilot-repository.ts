@@ -114,17 +114,18 @@ export interface CloneVoiceInput {
 
 export interface TopupCheckoutInput {
   packId: string;
-  gateway?: 'mayar';
+  gateway?: 'midtrans';
   redirectUrl?: string;
 }
 
 export interface TopupCheckoutResult {
   ok: boolean;
   configured: boolean;
-  gateway: 'mayar';
+  gateway: 'midtrans';
   orderId: string;
-  paymentUrl?: string;
-  paymentId?: string;
+  snapToken?: string;
+  redirectUrl?: string;
+  clientKey?: string;
   amountIdr?: number;
   dewAmount?: number;
   message?: string;

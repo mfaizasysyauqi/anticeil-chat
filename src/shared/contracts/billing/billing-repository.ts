@@ -4,7 +4,6 @@ import type {
   CreditApplyResult,
   GiftItem,
   GiftsResponse,
-  MayarCheckoutResponse,
   MidtransTokenResponse,
   MidtransVerifyResponse,
   PaymentMethodItem,
@@ -58,7 +57,7 @@ export interface TransactionCancelResult {
 export interface GatewayCheckoutOptions<
   TVerify extends { success?: boolean; message?: string } = MidtransVerifyResponse,
 > {
-  mayarPayload: CheckoutPayload;
+  checkoutPayload: CheckoutPayload;
   createMidtransToken?: () => Promise<{
     snapToken: string;
     redirectUrl?: string;
@@ -66,9 +65,9 @@ export interface GatewayCheckoutOptions<
     clientKey?: string;
   }>;
   verifyMidtransPayment?: (orderId: string) => Promise<TVerify>;
-  onVerified: (verifyRes: TVerify | undefined, gateway: 'Mayar' | 'Midtrans') => Promise<void> | void;
+  onVerified: (verifyRes: TVerify | undefined) => Promise<void> | void;
   onDone?: () => void;
-  mayarOpenMessage?: string;
+  openMessage?: string;
   verifyLoadingMessage?: string;
   pendingMessage?: string;
   errorMessage?: string;
@@ -94,13 +93,6 @@ export interface BillingRepository {
   createGiftToken: (giftType: GiftTokenType) => Promise<GiftTokenResult>;
   verifyGiftPayment: (orderId: string) => Promise<GiftPaymentVerifyResult>;
   redeemCode: (code: string) => Promise<GiftRedeemResult>;
-  createMayarCheckout: (payload: CheckoutPayload) => Promise<MayarCheckoutResponse>;
-  verifyMayarPayment: (orderId: string, paymentId?: string) => Promise<MidtransVerifyResponse>;
-  runMayarCheckout: (
-    payload: CheckoutPayload,
-    onPaid: (verify: MidtransVerifyResponse) => Promise<void> | void,
-    onDone?: () => void,
-  ) => Promise<boolean>;
   createMidtransToken: (
     planId: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
     cycle?: 'month' | 'year',

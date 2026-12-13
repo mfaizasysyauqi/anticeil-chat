@@ -260,7 +260,7 @@ export const enPart019: Record<string, string> = {
   "Pembayaran berhasil diverifikasi!": "Payment verified successfully!",
   "Pembayaran gagal atau telah kedaluwarsa.": "Payment failed or expired.",
   "Pembayaran masih berstatus pending di gateway.": "Payment is still pending at the gateway.",
-  "Country/Region: Indonesia (Mayar Gateway)": "Country/Region: Indonesia (Mayar Gateway)",
+  "Country/Region: Indonesia (Midtrans Gateway)": "Country/Region: Indonesia (Midtrans Gateway)",
   "Misal: 4242": "e.g. 4242",
   "Misal: 8801081234567890": "e.g. 8801081234567890",
   "Misal: 081234567890": "e.g. 081234567890",

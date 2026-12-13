@@ -176,15 +176,16 @@ export const copilotApi = {
 
   async topupCheckout(payload: {
     packId: string;
-    gateway?: 'mayar';
+    gateway?: 'midtrans';
     redirectUrl?: string;
   }): Promise<{
     ok: boolean;
     configured: boolean;
-    gateway: 'mayar';
+    gateway: 'midtrans';
     orderId: string;
-    paymentUrl?: string;
-    paymentId?: string;
+    snapToken?: string;
+    redirectUrl?: string;
+    clientKey?: string;
     amountIdr?: number;
     dewAmount?: number;
     message?: string;

@@ -16,10 +16,6 @@ export const billingRepository: BillingRepository = {
   createGiftToken: (giftType) => giftsApi.createGiftToken(giftType),
   verifyGiftPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
   redeemCode: (code) => giftsApi.redeemCode(code),
-  createMayarCheckout: (payload) => subscriptionsApi.createMayarCheckout(payload),
-  verifyMayarPayment: (orderId, paymentId) => subscriptionsApi.verifyMayarPayment(orderId, paymentId),
-  runMayarCheckout: (payload, onPaid, onDone) =>
-    subscriptionsApi.runMayarCheckout(payload, onPaid, onDone),
   createMidtransToken: (planId, cycle) => subscriptionsApi.createMidtransToken(planId, cycle),
   createBoostToken: (count, colonyId) => subscriptionsApi.createBoostToken(count, colonyId),
   verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),

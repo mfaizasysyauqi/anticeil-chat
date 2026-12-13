@@ -21,7 +21,7 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.Subscription do
           success: false,
           error: "PAYMENT_VERIFICATION_REQUIRED",
           message:
-            "Aktivasi langganan berbayar memerlukan verifikasi pembayaran Mayar/Midtrans atau klaim kredit."
+            "Aktivasi langganan berbayar memerlukan verifikasi pembayaran Midtrans atau klaim kredit."
         })
       else
         Anticeil.Features.Billing.State.persist_user_subscription_state(user_id, %{
