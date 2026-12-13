@@ -108,6 +108,13 @@ defmodule Anticeil.Features.Community.Shop.Catalog do
 
   def sanitize_shop_items(_), do: []
 
+  defp retired_shop_item?(item) when is_map(item) do
+    id = item["id"] || item[:id]
+    MapSet.member?(CatalogData.legacy_retired_shop_ids(), id)
+  end
+
+  defp retired_shop_item?(_item), do: false
+
   defp blocked_shop_item?(item) do
     collection = item["collection"] || item[:collection]
     name = String.downcase(to_string(item["name"] || item[:name] || ""))
@@ -128,7 +135,7 @@ defmodule Anticeil.Features.Community.Shop.Catalog do
   def get_or_seed_shop_items do
     Anticeil.Features.Community.Engine.Bootstrap.ensure_tables()
     raw_stored = Kv.get("community_shop_items", nil)
-    stored_items = sanitize_shop_items(raw_stored)
+    stored_items = raw_stored |> sanitize_shop_items() |> Enum.reject(&retired_shop_item?/1)
     already_seeded = Kv.get(CatalogData.seed_key(), false) == true
 
     if not is_list(raw_stored) or not already_seeded do

@@ -83,7 +83,7 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
       category: 'profile_frame' as const,
       description: isNectar
         ? 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.'
-        : 'Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.',
+        : 'Bingkai profil Anticeil.',
       priceIdr: 0,
       priceDew: 140,
       allowDew: true,

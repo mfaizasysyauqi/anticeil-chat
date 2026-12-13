@@ -14,12 +14,12 @@ defmodule AnticeilWeb.CommunityShopTest do
 
   test "shop catalog seeds once and filters by category and query" do
     seeded = Shop.get_or_seed_shop_items()
-    assert length(seeded) == 11
+    assert length(seeded) == 10
     assert Enum.all?(seeded, &(&1["isBuiltin"] == true))
     assert Enum.all?(seeded, &(&1["animatedUrl"] != nil))
 
     again = Shop.get_or_seed_shop_items()
-    assert length(again) == 11
+    assert length(again) == 10
 
     decorations = Shop.get_shop_items(%{"category" => "avatar_decoration"})
     assert Enum.any?(decorations, &(&1["id"] == "froggy_lily"))

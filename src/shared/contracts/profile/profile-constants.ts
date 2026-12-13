@@ -125,7 +125,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
   koi_serenity: blenderMediaSet('koi_serenity'),
   cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
-  cozy_cat_frame: blenderMediaSet('cozy_cat_frame'),
   gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),
   starlight_curtain: blenderMediaSet('starlight_curtain'),
   golden_petals_fx: blenderMediaSet('golden_petals_fx'),
@@ -138,7 +137,6 @@ export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaS
 
 export const FRAME_OPTIONS = [
   { id: 'none', label: 'Tanpa Frame' },
-  { id: 'cozy_cat_frame', label: 'Whisker Bezel' },
   { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
 ];
 
@@ -174,12 +172,10 @@ export const DISPLAY_NAME_STYLE_OPTIONS = [
 ];
 
 const FRAME_RING_MAP: Record<string, string> = {
-  cozy_cat_frame: 'ring-2 ring-slate-400/70 ring-offset-2 ring-offset-card',
   gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
-  cozy_cat_frame: 'border border-slate-400/50 shadow-[0_0_20px_rgba(148,163,184,0.2)]',
   gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
 };
 

@@ -10,7 +10,6 @@ export const idPart024: Record<string, string> = {
   "Jejak kaki kucing melintas singkat lalu menyisakan siluet kucing di bulan sabit.": "Jejak kaki kucing melintas singkat lalu menyisakan siluet kucing di bulan sabit.",
   "Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang.": "Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang.",
   "Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.": "Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.",
-  "Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.": "Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.",
   "Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.": "Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.",
   "Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.": "Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.",
   "Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.": "Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.",

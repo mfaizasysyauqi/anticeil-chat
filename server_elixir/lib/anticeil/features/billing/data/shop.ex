@@ -11,7 +11,6 @@ defmodule Anticeil.Features.Billing.Shop do
     {"midnight_cat_walk", "Midnight Alleys", "nameplate", true, false, 0, 160},
     {"koi_serenity", "Zen Koi Pond", "nameplate", true, false, 0, 160},
     {"cyber_hud_strip", "Telemetry Rail", "nameplate", true, false, 0, 160},
-    {"cozy_cat_frame", "Whisker Bezel", "profile_frame", true, false, 0, 140},
     {"gilded_botanical_frame", "Botanical Filigree", "profile_frame", true, false, 0, 140},
     {"starlight_curtain", "Prism Veil", "profile_effect", true, false, 0, 140},
     {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140}

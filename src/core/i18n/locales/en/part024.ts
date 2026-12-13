@@ -10,7 +10,6 @@ export const enPart024: Record<string, string> = {
   "Jejak kaki kucing melintas singkat lalu menyisakan siluet kucing di bulan sabit.": "Tiny pawprints trot across briefly, leaving a quiet cat silhouette beside a crescent moon.",
   "Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang.": "A golden koi glides past once with a subtle ripple before the reed bank rests still.",
   "Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.": "A crisp cyan telemetry scan sweeps once, leaving minimalist brushed titanium accents.",
-  "Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas.": "Slim cat-eared bezel frame with a warm fleeting highlight along the top edge.",
   "Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.": "Antique gilt-leaf card frame with a gentle corner shimmer when opened.",
   "Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.": "A crisp shooting star and twinkle sweep once across the card upon opening.",
   "Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.": "A brief autumn ginkgo drift that settles peacefully in the lower corner.",

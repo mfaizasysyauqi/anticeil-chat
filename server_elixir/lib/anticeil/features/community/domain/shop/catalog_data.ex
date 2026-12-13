@@ -47,13 +47,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
         "Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis."
     },
     %{
-      id: "cozy_cat_frame",
-      collection: "Anticeil Originals",
-      featured: true,
-      description:
-        "Bingkai bezel ramping bertelinga kucing dengan kilau hangat sesaat di tepi atas."
-    },
-    %{
       id: "gilded_botanical_frame",
       collection: "Nectar Exclusive",
       badge: "Nectar",
@@ -75,6 +68,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
   ]
 
   @legacy_retired_shop_ids MapSet.new([
+                             "cozy_cat_frame",
                              "cyber_headset",
                              "cyber_hud",
                              "toxic_skull",

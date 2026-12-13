@@ -74,10 +74,6 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   );
 };
 
-const FRAME_INSET_CLASS_MAP: Record<string, string> = {
-  cozy_cat_frame: '-top-[4.5%] -bottom-[1.6%] -inset-x-[2%] w-[104%] h-[106.1%]',
-};
-
 const DEFAULT_FRAME_INSET_CLASS = '-inset-[1.4%] w-[102.8%] h-[102.8%]';
 
 export interface ProfileFrameOverlayProps {
@@ -122,7 +118,7 @@ export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
 
   if (!mediaSrc && !resolvedWebp && !resolvedStatic) return null;
 
-  const insetClass = (frameId && FRAME_INSET_CLASS_MAP[frameId]) || DEFAULT_FRAME_INSET_CLASS;
+  const insetClass = DEFAULT_FRAME_INSET_CLASS;
 
   // Bundled artwork already rests on a still that is pixel-identical to frame 0, so the
   // capture only pays for itself when a database upload replaced part of the set.
