@@ -1,5 +1,5 @@
 import { useAuthSession } from '@/shared/hooks/use-auth-session';
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useRef, useMemo, useCallback, useEffect, type Dispatch, type SetStateAction } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n/index';
 import { useTheme } from '@/core/theme/index';
@@ -55,6 +55,43 @@ export function useColonyPageShell() {
 
   const voiceCallState = useVoiceCallState({ socket });
 
+  const activeCallChannelIdRef = useRef<string | null>(voiceCallState.activeCallChannelId);
+  useEffect(() => {
+    activeCallChannelIdRef.current = voiceCallState.activeCallChannelId;
+  }, [voiceCallState.activeCallChannelId]);
+
+  const setActiveCallChannelId = useCallback(
+    (id: string | null) => {
+      activeCallChannelIdRef.current = id;
+      voiceCallState.setActiveCallChannelId(id);
+    },
+    [voiceCallState.setActiveCallChannelId],
+  );
+
+  const setActiveChannelIdPreservingCall = useCallback<Dispatch<SetStateAction<string>>>(
+    (value) => {
+      const id = typeof value === 'function' ? value(activeChannelId) : value;
+      const callChannelId = activeCallChannelIdRef.current;
+      const targetChannel = channels.find((channel) => channel.id === id);
+      const isTargetCallChannel = targetChannel?.type === 'voice' || targetChannel?.type === 'stage';
+      if (callChannelId && id !== callChannelId && !isTargetCallChannel) {
+        voiceCallState.setIsCallPiP(true);
+      }
+      if (callChannelId && id === callChannelId && voiceCallState.isCallPiP) {
+        voiceCallState.setSelectedActivityAppId(null);
+      }
+      setActiveChannelId(value);
+    },
+    [
+      activeChannelId,
+      channels,
+      setActiveChannelId,
+      voiceCallState.isCallPiP,
+      voiceCallState.setIsCallPiP,
+      voiceCallState.setSelectedActivityAppId,
+    ],
+  );
+
   const [replyingToMessage, setReplyingToMessage] = useState<ColonyMessage | null>(null);
   const [messagesMap, setMessagesMap] = useState<Record<string, ColonyMessage[]>>({});
 
@@ -80,9 +117,9 @@ export function useColonyPageShell() {
     activeColonyId,
     setActiveColonyId,
     activeChannelId,
-    setActiveChannelId,
+    setActiveChannelId: setActiveChannelIdPreservingCall,
     activeCallChannelId: voiceCallState.activeCallChannelId,
-    setActiveCallChannelId: voiceCallState.setActiveCallChannelId,
+    setActiveCallChannelId,
     setIsCallPiP: voiceCallState.setIsCallPiP,
     selectedActivityAppId: voiceCallState.selectedActivityAppId,
     setSelectedActivityAppId: voiceCallState.setSelectedActivityAppId,
@@ -98,6 +135,7 @@ export function useColonyPageShell() {
     ...pageContext,
     ...authSession,
     ...voiceCallState,
+    setActiveCallChannelId,
     t,
     theme,
     setTheme,
@@ -112,7 +150,7 @@ export function useColonyPageShell() {
     channels,
     setChannels,
     activeChannelId,
-    setActiveChannelId,
+    setActiveChannelId: setActiveChannelIdPreservingCall,
     members,
     setMembers,
     activeColony,

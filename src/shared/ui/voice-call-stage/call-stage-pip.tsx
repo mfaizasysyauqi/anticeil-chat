@@ -1,7 +1,7 @@
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { PiPCallStage } from '@/shared/ui/voice/pip-call-stage.tsx';
+import { FloatingCallDock } from '@/shared/ui/voice/floating-call-dock';
 
 export interface CallStagePipProps {
   channel: ColonyChannel;
@@ -15,6 +15,7 @@ export interface CallStagePipProps {
   localStream: MediaStream | null;
   currentUserName: string;
   currentUser?: {
+    id?: string;
     imageUrl?: string | null;
     email?: string;
   } | null;
@@ -29,7 +30,6 @@ export interface CallStagePipProps {
 
 export function CallStagePip({
   channel,
-  totalInCall,
   stageAppId,
   stageActiveApp,
   isScreenSharing,
@@ -48,25 +48,24 @@ export function CallStagePip({
   handleToggleVideo,
 }: CallStagePipProps) {
   return (
-    <PiPCallStage
-      channel={channel}
-      totalInCall={totalInCall}
-      activeAppId={stageAppId}
-      currentActiveApp={stageActiveApp}
-      isScreenSharing={isScreenSharing}
+    <FloatingCallDock
+      channelName={channel.name}
+      participants={participants}
+      localStream={localStream}
       screenStream={screenStream}
       screenSharePeer={screenSharePeer}
+      isScreenSharing={isScreenSharing}
       isVideoOff={isVideoOff}
-      localStream={localStream}
+      isMuted={isMuted}
+      isSpeakingLocal={isSpeakingLocal}
       currentUserName={currentUserName}
       currentUser={currentUser}
-      isSpeakingLocal={isSpeakingLocal}
-      isMuted={isMuted}
-      participants={participants}
-      onTogglePiP={onTogglePiP}
+      activeAppId={stageAppId}
+      activeAppTitle={stageActiveApp?.title ?? null}
+      onReturnToCall={onTogglePiP}
       onEndCall={onEndCall}
-      handleToggleMute={handleToggleMute}
-      handleToggleVideo={handleToggleVideo}
+      onToggleMute={handleToggleMute}
+      onToggleVideo={handleToggleVideo}
     />
   );
 }
