@@ -64,40 +64,15 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       collection: "Anticeil Originals",
       featured: false,
       description: "Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah."
-    },
-    %{
-      id: "dewlight_halo",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Cincin embun bercahaya berputar pelan dengan tetes cahaya yang berdenyut."
-    },
-    %{
-      id: "dewlight_plate",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Pelat kaca tipis dengan kilau embun yang menyapu lembut di balik namamu."
-    },
-    %{
-      id: "dewlight_frame",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Bingkai kaca bertepi cahaya dengan kilau permata di setiap sudutnya."
-    },
-    %{
-      id: "dewlight_bloom",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Kabut aurora lembut dengan bokeh embun yang melayang perlahan."
-    },
-    %{
-      id: "dewlight_bundle",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Paket lengkap Dewlight: halo, plate, frame, dan bloom sekaligus - lebih hemat dari beli satu-satu."
     }
   ]
 
   @legacy_retired_shop_ids MapSet.new([
+                             "dewlight_halo",
+                             "dewlight_plate",
+                             "dewlight_frame",
+                             "dewlight_bloom",
+                             "dewlight_bundle",
                              "cozy_cat_frame",
                              "cyber_headset",
                              "cyber_hud",
@@ -140,7 +115,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "solar_fireflies_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v10_dewlight_bundle"
+  @seed_key "community_shop_catalog_seeded_v8_discord_play_once"
 
   @default_shop_collections [
     %{

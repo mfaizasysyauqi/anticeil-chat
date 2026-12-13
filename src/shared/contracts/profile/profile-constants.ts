@@ -117,11 +117,6 @@ function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   };
 }
 
-function designedMediaSet(path: string): BuiltinBlenderMediaSet {
-  const url = `${path}?v=${COSMETIC_ASSET_VERSION}`;
-  return { apng: url, webp: url, png: url };
-}
-
 export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   sleepy_kitty: blenderMediaSet('sleepy_kitty'),
   stellar_monocle: blenderMediaSet('stellar_monocle'),
@@ -133,11 +128,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),
   starlight_curtain: blenderMediaSet('starlight_curtain'),
   golden_petals_fx: blenderMediaSet('golden_petals_fx'),
-  dewlight_halo: blenderMediaSet('dewlight_halo'),
-  dewlight_plate: designedMediaSet('/shop/design/dewlight_plate.svg'),
-  dewlight_frame: designedMediaSet('/shop/design/dewlight_frame.svg'),
-  dewlight_bloom: designedMediaSet('/shop/design/dewlight_bloom.svg'),
-  dewlight_bundle: designedMediaSet('/shop/design/dewlight_bundle.svg'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -148,14 +138,12 @@ export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaS
 export const FRAME_OPTIONS = [
   { id: 'none', label: 'Tanpa Frame' },
   { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
-  { id: 'dewlight_frame', label: 'Dewlight Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
   { id: 'none', label: 'Tanpa Efek' },
   { id: 'starlight_curtain', label: 'Prism Veil' },
   { id: 'golden_petals_fx', label: 'Autumn Drift' },
-  { id: 'dewlight_bloom', label: 'Dewlight Bloom' },
 ];
 
 export const THEME_OPTIONS = [
@@ -173,7 +161,6 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'stellar_monocle', label: 'Astral Loupe', icon: 'telescope' },
   { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
   { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
-  { id: 'dewlight_halo', label: 'Dewlight Halo', icon: 'flower' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -195,7 +182,6 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
   golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
-  dewlight_bloom: 'bg-gradient-to-br from-teal-400/10 via-transparent to-violet-500/15',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

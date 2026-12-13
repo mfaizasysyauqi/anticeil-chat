@@ -32,7 +32,6 @@ defmodule Anticeil.Features.Community.Shop.Catalog do
             "videoUrl" => spec[:videoUrl],
             "previewIcon" => spec.previewIcon,
             "featured" => meta.featured == true,
-            "bundleItems" => spec[:bundleItems],
             "isBuiltin" => true
           }
 

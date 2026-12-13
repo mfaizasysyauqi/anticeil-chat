@@ -20,7 +20,6 @@ export interface ShopItem {
   staticImageUrl?: string;
   videoUrl?: string;
   itemTypes?: string[];
-  bundleItems?: string[];
   featured?: boolean;
   purchasedAt?: string;
   transactionId?: string;

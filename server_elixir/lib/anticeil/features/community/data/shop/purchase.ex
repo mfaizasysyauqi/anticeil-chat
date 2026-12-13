@@ -62,15 +62,6 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
     end
   end
 
-  def resolve_bundle_contents(target_item) do
-    target_item
-    |> Fields.get_item(:bundleItems)
-    |> List.wrap()
-    |> Enum.map(&Shop.resolve_shop_item_by_id/1)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.map(&stringify_item/1)
-  end
-
   defp purchase_with_idr(caller_id, item_id, target_item, inventory, inventory_key, order_id) do
     price_idr = Fields.to_number(Fields.get_item(target_item, :priceIdr))
 
@@ -176,24 +167,16 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
                    end
                }}
             else
-              purchased_at = Anticeil.Core.Time.now_iso()
-              owned_ids = owned_item_ids(fresh_inventory)
-
               purchased =
                 target_item
                 |> stringify_item()
-                |> Map.put("purchasedAt", purchased_at)
+                |> Map.put("purchasedAt", Anticeil.Core.Time.now_iso())
                 |> Map.put(
                   "transactionId",
                   "dew_#{System.system_time(:millisecond)}_#{Fields.random_suffix()}"
                 )
 
-              bundle_items =
-                resolve_bundle_contents(target_item)
-                |> Enum.reject(&MapSet.member?(owned_ids, &1["id"]))
-                |> Enum.map(&Map.put(&1, "purchasedAt", purchased_at))
-
-              Kv.set(inventory_key, fresh_inventory ++ [purchased] ++ bundle_items)
+              Kv.set(inventory_key, fresh_inventory ++ [purchased])
 
               Anticeil.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
                 caller_id,
@@ -255,12 +238,6 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
         _ ->
           nil
       end
-  end
-
-  defp owned_item_ids(inventory) do
-    MapSet.new(inventory, fn item ->
-      if is_map(item), do: item["id"] || item[:id], else: nil
-    end)
   end
 
   defp stringify_item(item) when is_map(item) do
