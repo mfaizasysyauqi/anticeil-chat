@@ -132,6 +132,23 @@ defmodule Anticeil.Realtime.Handlers do
     {state, []}
   end
 
+  def handle_event("COMMUNITY_TYPING", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"] |> to_string() |> String.trim() |> String.slice(0, 120)
+    user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"]
+
+    if channel_id == "" or user_id in [nil, ""] do
+      {state, []}
+    else
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_TYPING", %{
+        "channelId" => channel_id,
+        "userId" => user_id
+      })
+
+      {state, []}
+    end
+  end
+
   def handle_event(event, data, state)
       when event in ["COMMUNITY_CALL_LEAVE", "COMMUNITY_VOICE_CALL_LEAVE"] do
     _ = data

@@ -95,13 +95,22 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
         Anticeil.Features.Community.Activities.get_catalog_by_id(ctx.params["id"])
       end,
       og_page: fn ctx ->
-        origin = "http://" <> to_string(ctx.headers["host"] || "localhost")
+        proto =
+          (ctx.headers["x-forwarded-proto-incoming"] || ctx.headers["x-forwarded-proto"] || "http")
+          |> to_string()
+          |> String.split(",")
+          |> List.first()
+          |> String.trim()
+
+        host = to_string(ctx.headers["x-original-host"] || ctx.headers["host"] || "localhost")
+        origin = "#{proto}://#{host}"
         app_id = ctx.query["app"] || ctx.query["activity"] || ""
+        path_and_query = to_string(ctx.headers["x-original-uri"] || "/")
 
         {:html,
          Anticeil.Features.Community.Activities.render_og_page(
            origin,
-           "/community/og-page",
+           path_and_query,
            app_id
          )}
       end,

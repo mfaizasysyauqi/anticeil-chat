@@ -1,17 +1,41 @@
 defmodule Anticeil.Features.Community.Engine.RouteRegistry.Matcher do
   alias Anticeil.Features.Community.Engine.RouteRegistry.Routes
 
+  @engine_prefixes ["community", "messages", "colony"]
+
   def match(method, segments) when is_list(segments) do
     method = method |> to_string() |> String.downcase()
+    candidates = candidate_segments(segments)
 
     Enum.find_value(Routes.routes(), fn {route_method, pattern, handler} ->
       if to_string(route_method) == method do
-        case match_segments(pattern, segments, %{}) do
-          {:ok, params} -> {handler, params}
-          :error -> nil
-        end
+        Enum.find_value(candidates, fn candidate ->
+          case match_segments(pattern, candidate, %{}) do
+            {:ok, params} -> {handler, params}
+            :error -> nil
+          end
+        end)
       end
     end)
+  end
+
+  defp candidate_segments(segments) do
+    stripped =
+      case segments do
+        [first | rest] -> if first in @engine_prefixes, do: [rest], else: []
+        [] -> []
+      end
+
+    [segments | stripped]
+    |> Enum.uniq()
+    |> Enum.flat_map(fn candidate ->
+      case candidate do
+        ["colonies" | rest] -> [candidate, ["hubs" | rest]]
+        ["hubs" | rest] -> [candidate, ["colonies" | rest]]
+        _ -> [candidate]
+      end
+    end)
+    |> Enum.uniq()
   end
 
   defp match_segments([], [], params), do: {:ok, params}

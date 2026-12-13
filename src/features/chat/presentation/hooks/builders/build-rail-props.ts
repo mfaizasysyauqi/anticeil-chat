@@ -1,5 +1,3 @@
-import { openNotetaker } from '@/features/notetaker/presentation/stores/notetaker-store';
-
 export function buildRailProps(state: any) {
   const { isDesktopSidebarCollapsed, toggleDesktopSidebarCollapsed, colonies, activeColonyId, unreadCounts, currentUser, channels, platform, railMode, friends, activeChannelId, setActiveColonyId, setActiveChannelId, setAuthFeatureInfo, setIsAuthRequiredOpen, requireAuth, setIsCreateHubOpen, handleToggleRailMode, handleStartDM, setIsAddFriendDialogOpen, t, homeView, setHomeView, messageRequests, dmChannels, allKnownMembers, navigate } = state;
 
@@ -33,7 +31,6 @@ export function buildRailProps(state: any) {
     requireAuth,
     setIsCreateHubOpen,
     onToggleRailMode: handleToggleRailMode,
-    onOpenNotetaker: openNotetaker,
     handleStartDM,
     setIsAddFriendDialogOpen,
     isSidebarCollapsed: isDesktopSidebarCollapsed,

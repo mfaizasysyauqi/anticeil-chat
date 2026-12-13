@@ -5,6 +5,7 @@ import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 import type { AudioCaptureSource } from '@/shared/hooks/use-audio-capture-recorder';
 import type { useAtlasCopilotStageState } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-stage-state';
 import type { useAtlasCopilotRecorder } from '@/shared/ui/voice-activities/atlas-copilot/use-atlas-copilot-recorder';
+import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
 
 export interface AtlasCopilotStageViewProps {
   isFloating: boolean;
@@ -91,7 +92,10 @@ export function AtlasCopilotStageView({
         isCompact={isFloating}
         onSelectMode={setSelectedPreset}
         onSelectTargetApp={setTargetApp}
-        onSelectVoiceId={setSelectedVoiceId}
+        onSelectVoiceId={(voiceId) => {
+          setSelectedVoiceId(voiceId);
+          atlasVoicePreference.write(voiceId);
+        }}
         onTargetRoleChange={setTargetRole}
         onCvUpdated={(cv) => setCvProfile(cv)}
         onStateUpdated={(st) => {

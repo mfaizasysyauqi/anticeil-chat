@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isAtlasAddonsPath } from '@/shared/utils/atlas/atlas-addons-route';
 
 interface UseUrlSyncOptions {
   activeColonyId: string;
@@ -55,6 +56,7 @@ export function useUrlSync({
 
       if (
         pathname === '/ai' ||
+        pathname.startsWith('/ai/') ||
         pathname === '/ai-center' ||
         pathname === '/command-center'
       ) {
@@ -144,6 +146,7 @@ export function useUrlSync({
       const pathname = rawPathname.toLowerCase();
         if (
           pathname === '/ai' ||
+          pathname.startsWith('/ai/') ||
           pathname === '/ai-center' ||
           pathname === '/command-center'
         ) {
@@ -246,7 +249,9 @@ export function useUrlSync({
       } else if (homeView) {
         switch (homeView) {
           case 'ai':
-            targetPath = '/ai';
+            targetPath = isAtlasAddonsPath(window.location.pathname)
+              ? window.location.pathname
+              : '/ai';
             break;
           case 'apps':
             targetPath = '/applications';

@@ -13,8 +13,10 @@ import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { getCurrentMaxMessageChars } from '@/shared/utils/text-limit';
 import { useTranslation } from '@/core/i18n/index';
 import { useChatInputAttachments } from '@/shared/hooks/chat-input/use-chat-input-attachments.ts';
+import { useChannelTyping } from '@/shared/hooks/chat-input/use-channel-typing.ts';
 import { ChatInputComposer } from '@/shared/ui/chat-input/chat-input-composer.tsx';
 import { ChatInputBarDialogs } from '@/shared/ui/chat-input/chat-input-bar-dialogs.tsx';
+import { TypingIndicator } from '@/shared/ui/chat-input/typing-indicator.tsx';
 
 export function ChatInputBar(props: ChatInputBarProps) {
   const {
@@ -49,6 +51,10 @@ export function ChatInputBar(props: ChatInputBarProps) {
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
 
   const { myTimeoutUntil } = useColonyTimeout({ activeColony, currentUser });
+  const { typingUsers, notifyTyping } = useChannelTyping({
+    channelId: activeChannel?.id,
+    currentUserId: currentUser?.id,
+  });
   const mention = useMentionAutocomplete({ inputText, setInputText, textareaRef, members, roles, t });
   const {
     isMentionOpen,
@@ -195,9 +201,19 @@ export function ChatInputBar(props: ChatInputBarProps) {
         </div>
       )}
 
+      <TypingIndicator
+        userIds={typingUsers.map((entry) => entry.userId)}
+        members={members}
+        activeChannel={activeChannel}
+      />
+
       {/* Voice Note Recorder Mode or Textarea Input Box */}
       <ChatInputComposer
         {...props}
+        setInputText={(text) => {
+          props.setInputText(text);
+          if (text.trim()) notifyTyping();
+        }}
         mention={mention}
         attachmentState={attachmentState}
         isRecordingVoice={isRecordingVoice}

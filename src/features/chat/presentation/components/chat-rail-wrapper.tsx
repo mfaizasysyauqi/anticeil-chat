@@ -22,7 +22,6 @@ export interface MiniRailWrapperProps {
   setHomeView?: (view: any) => void;
   navigate?: (path: string) => void;
   onNavigateToApps?: () => void;
-  onOpenNotetaker?: () => void;
   setAuthFeatureInfo: (info: { title: string; desc: string }) => void;
   setIsAuthRequiredOpen: (open: boolean) => void;
   requireAuth: (action: () => void, title?: string, desc?: string) => void;
@@ -56,7 +55,6 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
   setHomeView,
   navigate,
   onNavigateToApps,
-  onOpenNotetaker,
   setAuthFeatureInfo,
   setIsAuthRequiredOpen,
   requireAuth,
@@ -81,7 +79,6 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
       isSidebarCollapsed={isSidebarCollapsed}
       onToggleCollapseSidebar={onToggleCollapseSidebar}
       isAiActive={activeColonyId === 'anticeil' && homeView === 'ai' && !activeChannelId}
-      onOpenNotetaker={onOpenNotetaker}
       onSelectAiCenter={() => {
         setActiveColonyId('anticeil');
         setActiveChannelId('');

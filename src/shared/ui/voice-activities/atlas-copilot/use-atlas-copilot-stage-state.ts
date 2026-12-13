@@ -3,6 +3,7 @@ import type { CopilotMode, CopilotEntitlementStateDto, CopilotTargetApp, ParsedC
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import type { AudioCaptureSource } from '@/shared/hooks/use-audio-capture-recorder';
 import type { ColonyChannel } from '@/core/types';
+import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
 
 export interface UseAtlasCopilotStageStateParams {
   initialPreset: CopilotMode;
@@ -21,7 +22,9 @@ export function useAtlasCopilotStageState({
   const [targetApp, setTargetApp] = useState<CopilotTargetApp>(() =>
     channel && !String(channel.id || '').startsWith('standalone-') ? 'colony_voice' : 'google_meet'
   );
-  const [selectedVoiceId, setSelectedVoiceId] = useState<string>('kokoro_af_heart');
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(
+    () => atlasVoicePreference.read() ?? 'kokoro_af_heart'
+  );
   const [targetRole, setTargetRole] = useState<string>('');
   const [answerLanguage, setAnswerLanguage] = useState<'id' | 'en'>('id');
 

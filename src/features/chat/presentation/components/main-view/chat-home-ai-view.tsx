@@ -1,11 +1,16 @@
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { AiCommandCenterView } from '@/shared/ui/atlas/atlas-agent-view';
 import { messagesApi } from '@/shared/api/chat/messages-api';
-import { openNotetaker } from '@/features/notetaker';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   getMeetingNoteForAtlas,
   searchMeetingNotes,
 } from '@/features/notetaker/domain/usecases/meeting-note-queries';
+import {
+  atlasAddonsPath,
+  parseAtlasAddonsSection,
+  type AtlasAddonsSection,
+} from '@/shared/utils/atlas/atlas-addons-route';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function ChatHomeAiView({
@@ -29,6 +34,22 @@ export function ChatHomeAiView({
     setActiveChannelId,
     setHomeView,
   } = props;
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const addonsSection = parseAtlasAddonsSection(location.pathname);
+
+  const openAddons = (section: AtlasAddonsSection) => {
+    setActiveColonyId('anticeil');
+    setActiveChannelId('');
+    setHomeView?.('ai');
+    navigate(atlasAddonsPath(section));
+  };
+
+  const closeAddons = () => {
+    setHomeView?.('ai');
+    navigate('/ai');
+  };
 
   return (
     <AiCommandCenterView
@@ -77,7 +98,10 @@ export function ChatHomeAiView({
         const target = members.find((m) => m.id === memberId);
         if (target) handleStartDM(target);
       }}
-      onOpenMeetingNotes={() => openNotetaker()}
+      onOpenMeetingNotes={() => openAddons('notetaker')}
+      addonsSection={addonsSection}
+      onOpenAddons={openAddons}
+      onCloseAddons={closeAddons}
       onSearchMeetingNotes={(args) => searchMeetingNotes({ query: args.query, limit: args.limit })}
       onGetMeetingNote={(args) =>
         getMeetingNoteForAtlas({ meetingId: args.meetingId, includeTranscript: args.includeTranscript })

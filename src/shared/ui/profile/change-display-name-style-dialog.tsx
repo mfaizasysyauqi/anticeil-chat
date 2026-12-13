@@ -107,15 +107,6 @@ export function ChangeDisplayNameStyleDialog({
             <div className="absolute inset-0 bg-gradient-to-t from-scrim/80 via-transparent to-transparent" />
           </div>
           <div className="px-3.5 pb-3 -mt-7 relative z-10 flex items-end gap-2.5">
-            <div className="size-14 rounded-full border-2 border-background bg-muted overflow-hidden shrink-0 shadow-md">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
-              ) : (
-                <div className="size-full flex items-center justify-center font-bold text-sm text-foreground">
-                  {currentUserName.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-            </div>
             <div className="min-w-0 flex-1 pb-0.5">
               <div
                 className="text-base font-black truncate leading-tight tracking-tight"
@@ -126,6 +117,15 @@ export function ChangeDisplayNameStyleDialog({
               <div className="text-2xs text-muted-foreground font-mono">
                 @{currentUserName.toLowerCase().replace(/\s+/g, '')}
               </div>
+            </div>
+            <div className="size-14 rounded-full border-2 border-background bg-muted overflow-hidden shrink-0 shadow-md">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
+              ) : (
+                <div className="size-full flex items-center justify-center font-bold text-sm text-foreground">
+                  {currentUserName.slice(0, 2).toUpperCase()}
+                </div>
+              )}
             </div>
           </div>
         </div>

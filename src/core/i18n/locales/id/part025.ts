@@ -67,4 +67,5 @@ export const idPart025: Record<string, string> = {
   "Buka library catatan": "Buka library catatan",
   "Peserta call": "Peserta call",
   "Pilih sumber audio, mulai merekam, lalu Atlas menyusun catatan setelahnya.": "Pilih sumber audio, mulai merekam, lalu Atlas menyusun catatan setelahnya.",
+  "Kelola konektor, notetaker, kredit AI, dan saldo Dew Atlas.": "Kelola konektor, notetaker, kredit AI, dan saldo Dew Atlas.",
 };

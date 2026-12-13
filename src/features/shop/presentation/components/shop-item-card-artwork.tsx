@@ -94,36 +94,42 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             />
           )}
 
-          {isCardHovered ? (
-            <AnticeilAvatarMannequin
-              size="sm"
-              avatarUrl={currentUserAvatar}
-              statusDot
-              statusColor="hsl(var(--status-online))"
-            />
-          ) : (
-            <div className="size-7 rounded-full bg-muted-foreground/25 shrink-0" />
-          )}
+          <AnticeilAvatarMannequin
+            size="sm"
+            avatarUrl={currentUserAvatar}
+            avatarVisible={isCardHovered}
+            statusDot
+            statusColor="hsl(var(--status-online))"
+          />
 
-          <div className="min-w-0 z-10 space-y-1">
-            {isCardHovered ? (
-              <>
-                <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
-                  <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate" />
-                  {item.badge && (
-                    <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
-                      {t(item.badge)}
-                    </span>
-                  )}
-                </div>
-                <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
-              </>
-            ) : (
-              <>
-                <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
-                <div className="w-14 h-1.5 rounded-full bg-muted-foreground/15" />
-              </>
-            )}
+          <div className="min-w-0 z-10 grid grid-cols-1">
+            <div
+              className={cn(
+                'col-start-1 row-start-1 space-y-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                isCardHovered ? 'opacity-100' : 'opacity-0',
+              )}
+            >
+              <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
+                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate" />
+                {item.badge && (
+                  <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
+                    {t(item.badge)}
+                  </span>
+                )}
+              </div>
+              <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
+            </div>
+
+            <div
+              aria-hidden="true"
+              className={cn(
+                'col-start-1 row-start-1 space-y-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                isCardHovered ? 'opacity-0' : 'opacity-100',
+              )}
+            >
+              <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
+              <div className="w-14 h-1.5 rounded-full bg-muted-foreground/15" />
+            </div>
           </div>
         </div>
 

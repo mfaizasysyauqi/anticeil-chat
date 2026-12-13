@@ -29,6 +29,9 @@ export interface VoiceProfileDto {
   language?: string;
   description?: string;
   unlocked: boolean;
+  shareToCommunity?: boolean;
+  expiresAt?: string | null;
+  createdAt?: string | null;
 }
 
 export interface DewTopupPackDto {

@@ -2,6 +2,7 @@ import type React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasAgentChatFeed } from '@/shared/ui/atlas/atlas-agent-chat-feed.tsx';
 import { AtlasAgentCommandDock } from '@/shared/ui/atlas/atlas-agent-command-dock.tsx';
 import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
@@ -40,8 +41,8 @@ interface AtlasAgentWorkspaceProps {
   handleSelectModel: (modelId: string) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  setManageModalSection: (section: 'connectors' | 'ai-credits' | 'dew' | null) => void;
-  setIsCreditsDialogOpen: Dispatch<SetStateAction<boolean>>;
+  onOpenAddons?: (section: AtlasAddonsSection) => void;
+  onOpenCredits: () => void;
   setIsCreateProjectOpen: Dispatch<SetStateAction<boolean>>;
   recentFiles: Array<{ name: string; size?: number }>;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
@@ -80,8 +81,8 @@ export function AtlasAgentWorkspace({
   handleSelectModel,
   fileInputRef,
   textareaRef,
-  setManageModalSection,
-  setIsCreditsDialogOpen,
+  onOpenAddons,
+  onOpenCredits,
   setIsCreateProjectOpen,
   recentFiles,
   requireAuth,
@@ -134,8 +135,8 @@ export function AtlasAgentWorkspace({
           onRemoveFile={handleRemoveFile}
           fileInputRef={fileInputRef}
           textareaRef={textareaRef}
-          onOpenManageModal={setManageModalSection}
-          onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
+          onOpenManageModal={onOpenAddons}
+          onOpenCreditsDialog={onOpenCredits}
           onCreateProject={() => setIsCreateProjectOpen(true)}
           recentFiles={recentFiles}
           currentUser={currentUser}

@@ -444,7 +444,22 @@ defmodule Anticeil.Features.Community.Activities do
     <meta name="twitter:title" content="Anticeil Chat" />
     <meta name="twitter:description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />
     <meta name="twitter:image" content="#{escape_html_attr(origin)}/og-image.png?v=20261202" />
-    </head><body><div id="root"></div></body></html>
+    </head><body><div id="root"></div>
+    <script>
+      (function () {
+        var ua = navigator.userAgent || "";
+        if (/bot|crawler|spider|preview/i.test(ua)) return;
+        var url = new URL(window.location.href);
+        if (!url.searchParams.has("app") && !url.searchParams.has("activity")) return;
+        try {
+          window.sessionStorage.setItem("anticeil_deep_link", url.search);
+        } catch (err) {}
+        url.searchParams.delete("app");
+        url.searchParams.delete("activity");
+        window.location.replace(url.toString());
+      })();
+    </script>
+    </body></html>
     """
     |> String.trim()
   end

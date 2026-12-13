@@ -5,7 +5,7 @@
  * - Free: 20 credits / day (auto-resets at 00:00)
  * - Pollen (nectar_basic): 100 credits / day
  * - Nectar VIP (nectar_boost): 500 credits / day
- * - Royal Enterprise (royal_enterprise): Unlimited (Fair Use)
+ * - Royal Enterprise (royal_enterprise): 1.000 credits / day
  */
 
 import { api } from '@/core/network/api';
@@ -34,7 +34,7 @@ export const PLAN_CREDITS_CONFIG: Record<string, PlanCreditsConfig> = {
     badge: 'Nectar',
   },
   royal_enterprise: {
-    dailyCredits: Infinity,
+    dailyCredits: 1000,
     name: 'Royal Enterprise',
     badge: 'Royal 👑',
   },

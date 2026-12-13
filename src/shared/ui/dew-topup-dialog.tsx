@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Droplet, ExternalLink, Loader2 } from 'lucide-react';
+import { Droplet, Loader2, Plus, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import {
@@ -27,7 +27,7 @@ export interface DewTopupPanelProps {
 }
 
 export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopupPanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [loadedPacks, setLoadedPacks] = useState<DewTopupPackDto[]>([]);
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
   const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
@@ -174,116 +174,158 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
     await verifyTopup(pendingOrder.orderId);
   };
 
+  const waterDew = Math.floor(balance?.waterDew ?? 0);
+  const honeyDew = Math.floor(balance?.honeyDew ?? 0);
+  const seasonEndLabel = balance?.seasonEndsAt
+    ? new Date(balance.seasonEndsAt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta',
+      })
+    : '';
+
   return (
-    <div className="space-y-2.5">
-      <div className="rounded-xl border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-3">
-        <div className="text-2xs space-y-0.5 min-w-0">
-          <div className="font-bold text-currency-dew-paid-text flex items-center gap-1 flex-wrap">
-            <Droplet className="size-3" />
-            {t('Water Dew {{water}} · Honey Dew {{honey}}', {
-              water: balance?.waterDew ?? 0,
-              honey: balance?.honeyDew ?? 0,
-            })}
+    <div className="space-y-3">
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
+          <div className="min-w-0 p-3.5">
+            <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+              <Droplet className="size-3.5 shrink-0 text-currency-dew-text" />
+              <span className="truncate">{t('Water Dew')}</span>
+            </div>
+            <div className="mt-1.5 text-lg font-black leading-none tabular-nums text-currency-dew-text">
+              {waterDew.toLocaleString()}
+            </div>
           </div>
-          <div className="text-muted-foreground truncate">
-            {balance?.seasonEndsAt
-              ? t('Water Dew hangus pada {{date}}', {
-                  date: new Date(balance.seasonEndsAt).toLocaleDateString('id-ID'),
-                })
-              : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
+          <div className="min-w-0 p-3.5">
+            <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+              <Droplet className="size-3.5 shrink-0 text-currency-dew-paid-text" />
+              <span className="truncate">{t('Honey Dew')}</span>
+            </div>
+            <div className="mt-1.5 text-lg font-black leading-none tabular-nums text-currency-dew-paid-text">
+              {honeyDew.toLocaleString()}
+            </div>
           </div>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => void handleClaimDailyDew()}
-          disabled={isClaimingDew}
-          className="h-8 text-2xs shrink-0 bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
-        >
-          {isClaimingDew ? (
-            <Loader2 className="size-3 animate-spin mr-1" />
-          ) : (
-            <Droplet className="size-3 mr-1" />
-          )}
-          {t('Klaim Harian')}
-        </Button>
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+          <p className="min-w-0 truncate text-2xs text-muted-foreground">
+            {seasonEndLabel
+              ? t('Water Dew hangus pada {{date}}', { date: seasonEndLabel })
+              : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => void handleClaimDailyDew()}
+            disabled={isClaimingDew}
+            className="h-7 shrink-0 cursor-pointer rounded-lg bg-currency-dew-paid px-2.5 text-2xs font-bold text-currency-dew-paid-foreground hover:bg-currency-dew-paid/90"
+          >
+            {isClaimingDew ? (
+              <Loader2 className="size-3 animate-spin" />
+            ) : (
+              <Plus className="size-3" />
+            )}
+            {t('Klaim Harian')}
+          </Button>
+        </div>
+      </section>
+
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <span className="text-2xs font-bold label-caps text-muted-foreground">
+          {t('Paket Top Up')}
+        </span>
+        <span className="text-2xs text-muted-foreground">{t('Tanpa kedaluwarsa')}</span>
       </div>
       {isLoadingPacks && effectivePacks.length === 0 ? (
-        <div className="py-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="size-4 animate-spin text-currency-dew-paid-text" />
-          <span>{t('Memuat paket Dew...')}</span>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {[0, 1].map((index) => (
+            <div
+              key={index}
+              className="h-[96px] animate-pulse rounded-xl border border-border bg-muted/40"
+            />
+          ))}
         </div>
       ) : effectivePacks.length === 0 ? (
-        <div className="py-6 text-center text-xs text-muted-foreground">
-          {t('Paket top-up Dew belum tersedia.')}
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center">
+          <div className="grid size-10 place-items-center rounded-lg border border-border bg-card text-muted-foreground">
+            <Droplet className="size-4" />
+          </div>
+          <p className="text-xs font-semibold text-muted-foreground">
+            {t('Paket top-up Dew belum tersedia.')}
+          </p>
         </div>
       ) : (
-        effectivePacks.map((pack) => (
-          <div
-            key={pack.id}
-            className="rounded-xl border border-border bg-muted/25 p-3 space-y-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="text-xs font-bold">{t(pack.name)}</div>
-                <div className="text-2xs text-muted-foreground">{t(pack.tagline)}</div>
-              </div>
-              <div className="text-right shrink-0">
-                <div className="text-xs font-bold text-currency-dew-paid-text">
-                  Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {effectivePacks.map((pack) => (
+            <div
+              key={pack.id}
+              className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-bold text-foreground">{t(pack.name)}</span>
+                  <span className="shrink-0 text-xs font-black tabular-nums text-currency-dew-paid-text">
+                    {pack.dewAmount.toLocaleString()} Dew
+                  </span>
                 </div>
-                {pack.finalPriceIdr < pack.priceIdr && (
-                  <div className="text-xss line-through text-muted-foreground">
-                    Rp {pack.priceIdr.toLocaleString('id-ID')}
-                  </div>
-                )}
+                <p className="mt-0.5 line-clamp-1 text-2xs text-muted-foreground">{t(pack.tagline)}</p>
+              </div>
+              <div className="mt-auto flex items-end justify-between gap-2">
+                <div className="flex min-w-0 items-baseline gap-1.5">
+                  <span className="text-xs font-bold text-foreground">
+                    Rp {pack.finalPriceIdr.toLocaleString('id-ID')}
+                  </span>
+                  {pack.finalPriceIdr < pack.priceIdr && (
+                    <span className="truncate text-xss text-muted-foreground line-through">
+                      Rp {pack.priceIdr.toLocaleString('id-ID')}
+                    </span>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={Boolean(topupBusyPack)}
+                  onClick={() => void handleTopupCheckout(pack.id)}
+                  className="h-7 shrink-0 cursor-pointer rounded-lg border-currency-dew-paid/40 px-2.5 text-2xs font-semibold text-currency-dew-paid-text hover:bg-currency-dew-paid/10 hover:text-currency-dew-paid-text"
+                >
+                  {topupBusyPack === pack.id ? (
+                    <Loader2 className="size-3 animate-spin" />
+                  ) : (
+                    <Plus className="size-3" />
+                  )}
+                  {t('Beli')}
+                </Button>
               </div>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={Boolean(topupBusyPack)}
-              onClick={() => void handleTopupCheckout(pack.id)}
-              className="w-full h-8 text-2xs font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
-            >
-              {topupBusyPack === pack.id ? (
-                <Loader2 className="size-3 animate-spin mr-1.5" />
-              ) : (
-                <ExternalLink className="size-3 mr-1.5" />
-              )}
-              {t('Top Up {{amount}} Dew', { amount: pack.dewAmount })}
-            </Button>
-          </div>
-        ))
+          ))}
+        </div>
       )}
 
       {effectivePacks.length > 0 && (
-        <p className="text-xss text-muted-foreground text-center pt-0.5">
+        <p className="flex items-center justify-center gap-1.5 pt-0.5 text-2xs text-muted-foreground">
+          <ShieldCheck className="size-3.5" />
           {t('Didukung oleh QRIS, E-Wallet & Transfer Bank')}
         </p>
       )}
 
       {pendingOrder && (
-        <div className="rounded-lg border border-currency-dew-paid/40 bg-currency-dew-paid/10 p-3 flex items-center justify-between gap-2">
-          <div className="text-2xs">
-            <div className="font-bold">
-              {t('Pembayaran dibuat:')} {pendingOrder.orderId}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-currency-dew-paid/30 bg-currency-dew-paid/[0.06] p-3">
+          <div className="min-w-0 text-2xs">
+            <div className="truncate font-bold text-foreground">
+              {t('Pembayaran dibuat:')} <span className="font-mono">{pendingOrder.orderId}</span>
             </div>
-            <div className="text-muted-foreground">
-              {t('Klik verifikasi setelah selesai membayar.')}
-            </div>
+            <p className="text-muted-foreground">{t('Klik verifikasi setelah selesai membayar.')}</p>
           </div>
           <Button
             type="button"
             size="sm"
             onClick={() => void handleVerifyPendingTopup()}
             disabled={topupBusyPack === 'verify'}
-            className="h-7 text-xs bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
+            className="h-7 shrink-0 cursor-pointer rounded-lg bg-currency-dew-paid px-2.5 text-2xs font-bold text-currency-dew-paid-foreground hover:bg-currency-dew-paid/90"
           >
-            {topupBusyPack === 'verify' ? (
-              <Loader2 className="size-3 animate-spin mr-1" />
-            ) : null}
+            {topupBusyPack === 'verify' ? <Loader2 className="size-3 animate-spin" /> : null}
             {t('Verifikasi')}
           </Button>
         </div>

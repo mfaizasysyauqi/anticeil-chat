@@ -151,6 +151,7 @@ export const idPart002: Record<string, string> = {
   "Bagikan": "Bagikan",
   "Bagikan apa yang sedang Anda kerjakan (seperti coding, riset, atau mendengarkan audio) kepada kawan satu komunitas.": "Bagikan apa yang sedang Anda kerjakan (seperti coding, riset, atau mendengarkan audio) kepada kawan satu komunitas.",
   "Bagikan Layar": "Bagikan Layar",
+  "Bagikan Pengguna": "Bagikan Pengguna",
   "Bagikan Profil": "Bagikan Profil",
   "Bagikan username Anda kepada teman atau masukkan username mereka di atas untuk mulai mengobrol dan berkolaborasi.": "Bagikan username Anda kepada teman atau masukkan username mereka di atas untuk mulai mengobrol dan berkolaborasi.",
   "Bagus! Akun Anda tidak memiliki catatan pelanggaran aktif.": "Bagus! Akun Anda tidak memiliki catatan pelanggaran aktif.",

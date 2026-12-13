@@ -26,7 +26,7 @@ export function useChatViewModes({
     try {
       if (typeof window !== 'undefined') {
         const p = window.location.pathname.toLowerCase();
-        if (p === '/ai' || p === '/ai-center' || p === '/command-center') return 'ai';
+        if (p === '/ai' || p.startsWith('/ai/') || p === '/ai-center' || p === '/command-center') return 'ai';
         if (p === '/quests' || p === '/quest') return 'quests';
         if (p === '/shop') return 'shop';
         if (p === '/' || p === '/applications' || p === '/applications&activities' || p === '/apps' || p === '/app-directory') return 'apps';
