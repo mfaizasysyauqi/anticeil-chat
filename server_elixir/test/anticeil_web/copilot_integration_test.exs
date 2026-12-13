@@ -168,7 +168,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     assert json_body(cleared)["cvProfile"] == nil
   end
 
-  test "voice cloning requires royal tier, spoken text and a recording" do
+  test "voice cloning requires a paid plan, spoken text and a recording" do
     session = sign_up("copilot-voice@example.com")
 
     denied =
@@ -180,7 +180,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
       )
 
     assert denied.status == 403
-    assert json_body(denied)["code"] == "ROYAL_TIER_REQUIRED"
+    assert json_body(denied)["code"] == "CLONE_PLAN_REQUIRED"
 
     Repo.query!(
       ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Enterprise Tier', 'active', 10, 'month', $2)|,
@@ -191,7 +191,11 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
       request(
         :post,
         "/v1/copilot/voices/clone",
-        %{"name" => "My Voice", "recordedAudioBase64" => "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)},
+        %{
+          "name" => "My Voice",
+          "recordedAudioBase64" =>
+            "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)
+        },
         session["token"]
       )
 
@@ -206,7 +210,8 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
           "name" => "My Voice",
           "sampleText" => "Saya menyetujui suara saya digunakan di Anticeil.",
           "fileBase64" => Base.encode64(<<0::size(2_000 * 8)>>),
-          "recordedAudioBase64" => "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)
+          "recordedAudioBase64" =>
+            "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)
         },
         session["token"]
       )

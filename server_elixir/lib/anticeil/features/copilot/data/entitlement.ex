@@ -37,6 +37,7 @@ defmodule Anticeil.Features.Copilot.Entitlement do
   def record_copilot_api_spend_usd(user_id, delta_usd) do
     if is_number(delta_usd) and delta_usd > 0 do
       record_daily_spend(get_daily_spend_key(), delta_usd)
+
       if user_id not in [nil, ""] do
         record_daily_spend(get_user_daily_spend_key(user_id), delta_usd)
       end
@@ -88,7 +89,7 @@ defmodule Anticeil.Features.Copilot.Entitlement do
           if voice[:shareToCommunity] == true do
             true
           else
-            voice[:ownerUserId] != user_id or wallet.planTier == "royal"
+            voice[:ownerUserId] in [nil, user_id] or wallet.planTier == "royal"
           end
 
         Map.put(voice, :unlocked, unlocked)
@@ -118,7 +119,12 @@ defmodule Anticeil.Features.Copilot.Entitlement do
       freeTrialLimitSeconds: free_trial_limit,
       freeTrialRemainingSeconds: free_trial_remaining,
       ssoEnabled: wallet.planTier == "royal",
-      customCloneMaxSlots: if(wallet.planTier == "royal", do: 2, else: 0),
+      customCloneMaxSlots:
+        case wallet.planTier do
+          "royal" -> 2
+          "nectar" -> 1
+          _ -> 0
+        end,
       customCloneUsedSlots: length(custom_voices),
       paygDiscountPct: payg_discount,
       voices: voices,
