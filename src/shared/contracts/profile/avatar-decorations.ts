@@ -66,4 +66,16 @@ export const AVATAR_DECORATIONS_LIST: AvatarDecorationItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.cherry_breeze.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.cherry_breeze.png,
   },
+  {
+    id: 'dew_orbit',
+    name: 'Dew Orbit',
+    category: 'shop',
+    isLockedInShop: true,
+    priceDew: 220,
+    description: 'Cincin halo embun teal & emas yang mengorbit pelan, tetesnya berdenyut lembut lalu kembali tenang.',
+    gradient: 'from-teal-400 to-emerald-500',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.dew_orbit.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.dew_orbit.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.dew_orbit.png,
+  },
 ];
