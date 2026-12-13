@@ -1,9 +1,13 @@
+import { Monitor, Square } from 'lucide-react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { ActivityFilmstrip } from '@/shared/ui/voice/activity-filmstrip.tsx';
 import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { CallParticipantGrid } from '@/shared/ui/voice/call-participant-grid.tsx';
+import { ScreenVideoView } from '@/shared/ui/voice/video-views';
+import { useTranslation } from '@/core/i18n/index';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
@@ -66,7 +70,51 @@ export function CallStageContent({
     screenStream,
   } = call;
 
-  return stageAppId !== null && stageActiveApp ? (
+  const isAtlasCopilotStage =
+    resolveAtlasCopilotAlias(stageAppId).canonicalId === 'atlas-copilot';
+  const showScreenShareSplit = isAtlasCopilotStage && isAnyoneScreenSharing;
+
+  if (stageAppId === null || !stageActiveApp) {
+    return (
+      <CallParticipantGrid
+        isAnyoneScreenSharing={isAnyoneScreenSharing}
+        activeScreenStream={activeScreenStream}
+        isScreenSharing={isScreenSharing}
+        screenSharePeer={screenSharePeer}
+        handleToggleScreenShare={handleToggleScreenShare}
+        isVideoOff={isVideoOff}
+        localStream={localStream}
+        currentUserName={currentUserName}
+        currentUser={currentUser}
+        isSpeakingLocal={isSpeakingLocal}
+        isMuted={isMuted}
+        participants={participants}
+        setIsInviteVoiceOpen={setIsInviteVoiceOpen}
+        setIsAppLauncherOpen={setIsAppLauncherOpen}
+      />
+    );
+  }
+
+  const renderActivityStage = (appId: string, app: DiscordAppDefinition) => (
+    <ActivityStage
+      key={appId}
+      activeAppId={appId}
+      currentActiveApp={app}
+      channel={channel}
+      activeColony={activeColony}
+      currentUserName={currentUserName}
+      currentUser={currentUser}
+      participants={participants}
+      totalInCall={totalInCall}
+      socket={socket}
+      onStopActivity={handleStopActivity}
+      isScreenSharing={isScreenSharing}
+      screenStream={activeScreenStream || screenStream}
+      onToggleScreenShare={handleToggleScreenShare}
+    />
+  );
+
+  return (
     <div
       className={cn(
         'flex-1 min-h-0 flex flex-col overflow-hidden bg-background relative w-full h-full rounded-none border-0',
@@ -81,22 +129,22 @@ export function CallStageContent({
       )}
 
       <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden relative rounded-none border-0">
-        <ActivityStage
-          key={stageAppId}
-          activeAppId={stageAppId}
-          currentActiveApp={stageActiveApp}
-          channel={channel}
-          activeColony={activeColony}
-          currentUserName={currentUserName}
-          currentUser={currentUser}
-          participants={participants}
-          totalInCall={totalInCall}
-          socket={socket}
-          onStopActivity={handleStopActivity}
-          isScreenSharing={isScreenSharing}
-          screenStream={activeScreenStream || screenStream}
-          onToggleScreenShare={handleToggleScreenShare}
-        />
+        {showScreenShareSplit ? (
+          <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+            <ScreenShareSplitPane
+              stream={activeScreenStream}
+              isLocal={isScreenSharing}
+              peerName={screenSharePeer?.userName}
+              onStopScreenShare={handleToggleScreenShare}
+              className="flex-1 min-h-0 min-w-0 border-b md:border-b-0 md:border-r border-border"
+            />
+            <div className="flex-1 min-h-0 min-w-0 flex flex-col">
+              {renderActivityStage(stageAppId, stageActiveApp)}
+            </div>
+          </div>
+        ) : (
+          renderActivityStage(stageAppId, stageActiveApp)
+        )}
       </div>
 
       {!isTheaterMode && channel.type === 'voice' && (
@@ -117,22 +165,59 @@ export function CallStageContent({
         />
       )}
     </div>
-  ) : (
-    <CallParticipantGrid
-      isAnyoneScreenSharing={isAnyoneScreenSharing}
-      activeScreenStream={activeScreenStream}
-      isScreenSharing={isScreenSharing}
-      screenSharePeer={screenSharePeer}
-      handleToggleScreenShare={handleToggleScreenShare}
-      isVideoOff={isVideoOff}
-      localStream={localStream}
-      currentUserName={currentUserName}
-      currentUser={currentUser}
-      isSpeakingLocal={isSpeakingLocal}
-      isMuted={isMuted}
-      participants={participants}
-      setIsInviteVoiceOpen={setIsInviteVoiceOpen}
-      setIsAppLauncherOpen={setIsAppLauncherOpen}
-    />
+  );
+}
+
+function ScreenShareSplitPane({
+  stream,
+  isLocal,
+  peerName,
+  onStopScreenShare,
+  className,
+}: {
+  stream: MediaStream | null;
+  isLocal: boolean;
+  peerName?: string;
+  onStopScreenShare: () => Promise<void>;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <div className={cn('flex flex-col bg-scrim overflow-hidden', className)}>
+      <div className="h-9 shrink-0 flex items-center gap-2 px-3 bg-background/95 border-b border-border">
+        <Monitor className="size-3.5 text-primary shrink-0" />
+        <span className="text-2xs font-semibold text-foreground truncate">
+          {isLocal
+            ? t('Layar Anda (Live)')
+            : t('Layar {{name}}', { name: peerName || t('Peserta') })}
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 border border-destructive/30 px-1.5 py-0.5 text-3xs font-bold text-destructive">
+          <span className="size-1.5 rounded-full bg-destructive animate-pulse" />
+          {t('LIVE')}
+        </span>
+        {isLocal && (
+          <button
+            type="button"
+            onClick={() => {
+              onStopScreenShare().catch(() => undefined);
+            }}
+            className="ml-auto h-6 px-2 rounded-md bg-destructive/10 hover:bg-destructive/20 border border-destructive/30 text-2xs font-semibold text-destructive flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <Square className="size-2.5 fill-current" />
+            {t('Hentikan Berbagi')}
+          </button>
+        )}
+      </div>
+      <div className="flex-1 min-h-0">
+        {stream ? (
+          <ScreenVideoView stream={stream} />
+        ) : (
+          <div className="h-full w-full flex items-center justify-center text-xs text-muted-foreground">
+            {t('Memuat...')}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

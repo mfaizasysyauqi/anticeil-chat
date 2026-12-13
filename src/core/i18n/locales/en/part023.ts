@@ -351,4 +351,6 @@ export const enPart023: Record<string, string> = {
   "API key dihapus dari perangkat ini.": "API key removed from this device.",
   "API Key Sendiri (BYOK)": "Own API Key (BYOK)",
   "BYOK: pakai API key provider sendiri (disimpan lokal)": "BYOK: use your own provider API key (stored locally)",
+  "Buka di Tab Mandiri": "Open in Standalone Tab",
+  "Layar {{name}}": "{{name}}'s Screen",
 };

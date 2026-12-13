@@ -351,4 +351,6 @@ export const idPart023: Record<string, string> = {
   "API key dihapus dari perangkat ini.": "API key dihapus dari perangkat ini.",
   "API Key Sendiri (BYOK)": "API Key Sendiri (BYOK)",
   "BYOK: pakai API key provider sendiri (disimpan lokal)": "BYOK: pakai API key provider sendiri (disimpan lokal)",
+  "Buka di Tab Mandiri": "Buka di Tab Mandiri",
+  "Layar {{name}}": "Layar {{name}}",
 };

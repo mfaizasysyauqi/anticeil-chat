@@ -3,10 +3,8 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import { RemoteAudioView } from '@/shared/ui/voice/video-views.tsx';
 import { ActivityLauncherDialog } from '@/shared/ui/voice/activity-launcher-dialog.tsx';
 import { VoiceInviteDialog } from '@/shared/ui/voice/voice-invite-dialog.tsx';
-import { CallStageFloatingCopilot } from '@/shared/ui/voice-call-stage/call-stage-floating-copilot';
 import { CameraPreviewModal } from '@/shared/ui/voice/camera-preview-modal.tsx';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
-import type { useFloatingAiApp } from '@/shared/ui/voice-call-stage/use-floating-ai-app';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 
 export interface CallStageDialogsProps {
@@ -14,7 +12,6 @@ export interface CallStageDialogsProps {
   activeColony?: Colony | null;
   onNavigateToBilling?: () => void;
   call: ReturnType<typeof useCallWebRTC>;
-  floating: ReturnType<typeof useFloatingAiApp>;
   isAppLauncherOpen: boolean;
   setIsAppLauncherOpen: React.Dispatch<React.SetStateAction<boolean>>;
   stageAppId: string | null;
@@ -22,7 +19,6 @@ export interface CallStageDialogsProps {
   isInviteVoiceOpen: boolean;
   setIsInviteVoiceOpen: React.Dispatch<React.SetStateAction<boolean>>;
   copiedVoiceCallLink: boolean;
-  isTheaterMode: boolean;
   handleLaunchVoiceApp: (appId: string) => void;
   handleExecuteCopyCallLink: () => void;
 }
@@ -32,7 +28,6 @@ export function CallStageDialogs({
   activeColony,
   onNavigateToBilling,
   call,
-  floating,
   isAppLauncherOpen,
   setIsAppLauncherOpen,
   stageAppId,
@@ -40,7 +35,6 @@ export function CallStageDialogs({
   isInviteVoiceOpen,
   setIsInviteVoiceOpen,
   copiedVoiceCallLink,
-  isTheaterMode,
   handleLaunchVoiceApp,
   handleExecuteCopyCallLink,
 }: CallStageDialogsProps) {
@@ -51,18 +45,10 @@ export function CallStageDialogs({
     participants,
     callInviteUrl,
     currentActiveApp,
-    activeAppId,
     cameraPreviewStream,
     cancelCameraPreview,
     confirmCameraPreview,
   } = call;
-  const {
-    floatingAiApp,
-    setFloatingAiApp,
-    floatingPreset,
-    isFloatingPopupOpen,
-    setIsFloatingPopupOpen,
-  } = floating;
 
   return (
     <>
@@ -88,19 +74,6 @@ export function CallStageDialogs({
         copiedVoiceCallLink={copiedVoiceCallLink}
         onCopyCallLink={handleExecuteCopyCallLink}
         currentActiveApp={currentActiveApp}
-      />
-
-      <CallStageFloatingCopilot
-        channel={channel}
-        participants={participants}
-        isVisible={floatingAiApp !== null}
-        floatingPreset={floatingPreset}
-        isFloatingPopupOpen={isFloatingPopupOpen}
-        setIsFloatingPopupOpen={setIsFloatingPopupOpen}
-        setFloatingAiApp={setFloatingAiApp}
-        activeAppId={activeAppId}
-        onStopActivity={handleStopActivity}
-        isTheaterMode={isTheaterMode}
       />
 
       {participants.map((p) => (

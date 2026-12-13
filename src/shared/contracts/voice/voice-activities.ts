@@ -129,7 +129,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     serverCount: 'Built-in AI App',
     supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
     screenshots: ['/images/apps/atlas-copilot-banner.svg'],
-    overviewLong: 'Menggabungkan Atlas Interview dan Atlas Live Dub dalam satu popup adaptif 4-preset: Warm-up lokal (gratis 15 mnt/hari), Interview (0.5 Dew/mnt), Live Dub Kokoro-82M (1.0 Dew/mnt), dan Full Assist.',
+    overviewLong: 'Menggabungkan Atlas Interview dan Atlas Live Dub dalam satu panggung adaptif 4-preset: Warm-up lokal (gratis 15 mnt/hari), Interview (0.5 Dew/mnt), Live Dub Kokoro-82M (1.0 Dew/mnt), dan Full Assist.',
     howToPlay: 'Buka Atlas Copilot untuk memilih salah satu dari 4 mode (Warm-up, Interview, Live Dub, Full Assist), unggah CV opsional, dan pilih aplikasi audio target.',
   },
   {

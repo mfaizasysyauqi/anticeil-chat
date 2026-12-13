@@ -2,6 +2,7 @@ import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
 import { VoiceStageHeader } from '@/shared/ui/voice/voice-stage-header.tsx';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
 import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
@@ -51,6 +52,15 @@ export function CallStageHeader({
   call,
 }: CallStageHeaderProps) {
   const { participants, isVoiceE2eeActive, voiceTransportMode, voiceVerificationCode } = call;
+  const isAtlasCopilotApp =
+    resolveAtlasCopilotAlias(stageActiveApp?.id).canonicalId === 'atlas-copilot';
+
+  const handleOpenStandaloneTab = () => {
+    if (typeof window === 'undefined') return;
+    const url = new URL('/applications', window.location.origin);
+    url.searchParams.set('activity', 'atlas-copilot');
+    window.open(url.toString(), '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <>
@@ -65,6 +75,9 @@ export function CallStageHeader({
           }}
           onToggleTheaterMode={() => setIsTheaterMode(true)}
           onCopyLink={handleExecuteCopyCallLink}
+          onPopOut={
+            isAtlasCopilotApp && !isStandaloneChannel ? handleOpenStandaloneTab : undefined
+          }
           isChatOpen={isChatOpen}
           onToggleChat={onToggleChat}
           onOpenMobileChannels={onOpenMobileChannels}
