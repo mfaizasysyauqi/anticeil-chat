@@ -61,7 +61,8 @@ defmodule Anticeil.Features.Billing.Midtrans do
                orderId: order_id,
                snapToken: data["token"],
                redirectUrl: data["redirect_url"],
-               clientKey: client_key
+               clientKey: client_key,
+               isProduction: is_production
              }}
           end
 

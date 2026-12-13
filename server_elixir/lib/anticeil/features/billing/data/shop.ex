@@ -62,6 +62,10 @@ defmodule Anticeil.Features.Billing.Shop do
     else
       clean_id = item_id |> to_string() |> String.trim()
 
+      if MapSet.member?(Anticeil.Features.Community.Shop.CatalogData.legacy_retired_shop_ids(), clean_id) do
+        nil
+      else
+
       stored =
         case Kv.get("community_shop_items", []) do
           list when is_list(list) -> Enum.find(list, &(is_map(&1) and &1["id"] == clean_id))
@@ -69,6 +73,7 @@ defmodule Anticeil.Features.Billing.Shop do
         end
 
       stored || builtin_shop_catalog()[clean_id] || nil
+      end
     end
   end
 

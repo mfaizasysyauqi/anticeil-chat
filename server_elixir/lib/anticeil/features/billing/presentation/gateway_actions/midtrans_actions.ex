@@ -36,7 +36,7 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
            userName: meta.userName,
            userEmail: meta.userEmail
          }) do
-      {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key}} ->
+      {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key, isProduction: is_production}} ->
         Anticeil.Features.Billing.Transactions.record_billing_transaction(%{
           id: meta.orderId,
           userId: meta.currentUserId,
@@ -57,7 +57,8 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
           snapToken: token,
           redirectUrl: redirect_url,
           orderId: meta.orderId,
-          clientKey: client_key
+          clientKey: client_key,
+          isProduction: is_production
         })
 
       {:error, message} ->

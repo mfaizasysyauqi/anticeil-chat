@@ -105,7 +105,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
       }
       setPendingOrder({ orderId: res.orderId, redirectUrl: res.redirectUrl });
 
-      await loadMidtransSnap(res.clientKey);
+      await loadMidtransSnap(res.clientKey, res.isProduction);
       const snap = getSnap();
 
       if (snap && res.snapToken) {

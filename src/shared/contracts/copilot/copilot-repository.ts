@@ -126,6 +126,7 @@ export interface TopupCheckoutResult {
   snapToken?: string;
   redirectUrl?: string;
   clientKey?: string;
+  isProduction?: boolean;
   amountIdr?: number;
   dewAmount?: number;
   message?: string;

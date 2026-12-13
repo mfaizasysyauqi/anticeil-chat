@@ -37,6 +37,7 @@ export const subscriptionsApi = {
       redirectUrl: res?.redirectUrl,
       orderId: res?.orderId || '',
       clientKey: res?.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY,
+      isProduction: res?.isProduction,
     };
   },
 
@@ -54,6 +55,7 @@ export const subscriptionsApi = {
       redirectUrl: res?.redirectUrl,
       orderId: res?.orderId || '',
       clientKey: res?.clientKey || DEFAULT_MIDTRANS_CLIENT_KEY,
+      isProduction: res?.isProduction,
     };
   },
 
@@ -156,6 +158,7 @@ export const subscriptionsApi = {
       redirectUrl?: string;
       orderId: string;
       clientKey?: string;
+      isProduction?: boolean;
     }>;
     verifyMidtransPayment?: (orderId: string) => Promise<TVerify>;
     onVerified: (verifyRes: TVerify | undefined) => Promise<void> | void;
@@ -173,7 +176,7 @@ export const subscriptionsApi = {
           opts.checkoutPayload?.cycle ?? 'month',
         );
 
-    await loadMidtransSnap(token.clientKey);
+    await loadMidtransSnap(token.clientKey, token.isProduction);
     const snap = getSnap();
 
     if (!snap || !token.snapToken) {

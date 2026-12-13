@@ -63,6 +63,7 @@ export interface GatewayCheckoutOptions<
     redirectUrl?: string;
     orderId: string;
     clientKey?: string;
+    isProduction?: boolean;
   }>;
   verifyMidtransPayment?: (orderId: string) => Promise<TVerify>;
   onVerified: (verifyRes: TVerify | undefined) => Promise<void> | void;

@@ -121,6 +121,7 @@ export interface MidtransTokenResponse {
   redirectUrl?: string;
   orderId: string;
   clientKey: string;
+  isProduction?: boolean;
 }
 
 export interface MidtransVerifyResponse {
