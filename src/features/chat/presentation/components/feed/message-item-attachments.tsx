@@ -134,7 +134,7 @@ export function MessageAttachments({
                 key={attIdx}
                 className="mt-2 max-w-md rounded-xl border border-border/80 bg-card/80 p-3 space-y-2"
               >
-                <div className="text-2xs font-bold uppercase tracking-wider text-primary">
+                <div className="text-2xs font-bold label-caps text-primary">
                   {t('Langkah Awal Colony')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">

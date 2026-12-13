@@ -156,7 +156,7 @@ export function MediaPickerPopover({
             {activeMediaTab === 'stickers' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-2xs font-bold label-caps text-muted-foreground">
                     {t('{{colony}} — Stiker ({{count}})', {
                       colony: activeColony?.name || 'Colony',
                       count: serverDbStickers.length,

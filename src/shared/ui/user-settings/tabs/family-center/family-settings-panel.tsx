@@ -26,7 +26,7 @@ export function FamilySettingsPanel({
   return (
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           <div>
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-foreground label-caps">
               {t('General Settings')}
             </h3>
           </div>

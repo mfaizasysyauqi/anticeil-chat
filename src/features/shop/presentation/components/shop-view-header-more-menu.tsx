@@ -141,7 +141,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
           </button>
           {expandedMoreSubmenu === 'app_shops' && (
             <div className="pl-2 pr-1 py-1 space-y-0.5 border-l-2 border-primary/30 ml-2 my-0.5">
-              <div className="text-xss font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
+              <div className="text-xss font-bold text-muted-foreground label-caps px-2 py-1">
                 {t('Aplikasi Anticeil')}
               </div>
               {appShops.map((app) => (

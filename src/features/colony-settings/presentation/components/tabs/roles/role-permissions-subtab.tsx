@@ -68,7 +68,7 @@ export function RolePermissionsSubtab({
   const renderGroup = (title: string, items: typeof GENERAL_PERMS) =>
     items.length > 0 ? (
       <div className="space-y-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{title}</h4>
+        <h4 className="text-xs font-bold label-caps text-muted-foreground">{title}</h4>
         <div className="space-y-3.5">
           {items.map((perm) => (
             <div key={perm.key} className="flex items-start justify-between gap-4 py-1">

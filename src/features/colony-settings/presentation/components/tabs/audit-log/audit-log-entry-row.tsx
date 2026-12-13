@@ -154,7 +154,7 @@ export function AuditLogEntryRow({ log, isExpanded, onToggle, t }: AuditLogEntry
         <div className="px-4 pb-3.5 pt-2.5 border-t border-border/60 bg-muted/10 text-xs space-y-2 animate-in fade-in-50">
           {changesList.length > 0 && (
             <div className="space-y-1">
-              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
+              <span className="text-xss font-bold label-caps text-muted-foreground block">
                 {t('Perubahan Field')}:
               </span>
               {changesList.map((ch, idx) => (
@@ -178,7 +178,7 @@ export function AuditLogEntryRow({ log, isExpanded, onToggle, t }: AuditLogEntry
 
           {detailEntries.length > 0 && (
             <div className="space-y-1">
-              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
+              <span className="text-xss font-bold label-caps text-muted-foreground block">
                 {t('Audit Entry Details')}:
               </span>
               {detailEntries.map(([k, v]) => (

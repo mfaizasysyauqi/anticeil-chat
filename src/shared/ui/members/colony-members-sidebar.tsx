@@ -166,7 +166,7 @@ export function ColonyMembersSidebar({
   return (
     <div className="flex flex-col h-full bg-sidebar border-l border-sidebar-border select-none w-full overflow-hidden">
       {/* Header: NON-SCROLLABLE APP BAR */}
-      <div className="h-12 border-b border-sidebar-border px-4 flex items-center justify-between font-semibold text-xs text-muted-foreground uppercase tracking-wider shrink-0 bg-sidebar z-10">
+      <div className="h-12 border-b border-sidebar-border px-4 flex items-center justify-between font-semibold text-xs text-muted-foreground label-caps shrink-0 bg-sidebar z-10">
         <span>
           {t('Anggota Colony')} ({displayMembers.length})
         </span>
@@ -185,7 +185,7 @@ export function ColonyMembersSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 custom-scrollbar">
         {colonyId && colonyId !== 'anticeil' && activityFeedEnabled && activityFeedItems.length > 0 && (
           <div className="mb-4 px-1">
-            <div className="px-1 mb-1.5 text-xss font-bold text-primary uppercase tracking-wider flex items-center justify-between">
+            <div className="px-1 mb-1.5 text-xss font-bold text-primary label-caps flex items-center justify-between">
               <span className="flex items-center gap-1">
                 <Activity className="size-3" />
                 {t('Aktivitas Terkini')}
@@ -227,7 +227,7 @@ export function ColonyMembersSidebar({
 
             return (
               <div key={r.key} className="mb-4">
-                <div className="px-2 mb-1.5 text-xss font-bold text-muted-foreground/70 uppercase tracking-wider flex items-center justify-between">
+                <div className="px-2 mb-1.5 text-xss font-bold text-muted-foreground/70 label-caps flex items-center justify-between">
                   <span>{r.title}</span>
                   <span>{matchedMembers.length}</span>
                 </div>

@@ -206,7 +206,7 @@ export function CallParticipantGrid({
                   )}
                 />
                 {isSpeakingLocal && (
-                  <div className="absolute inset-0 rounded-full bg-success/25 blur-xl animate-pulse -z-0" />
+                  <div className="absolute inset-0 rounded-full bg-success/25 blur-xl -z-0" />
                 )}
               </div>
             </div>
@@ -289,7 +289,7 @@ export function CallParticipantGrid({
                     )}
                   />
                   {peer.isSpeaking && (
-                    <div className="absolute inset-0 rounded-full bg-success/25 blur-xl animate-pulse -z-0" />
+                    <div className="absolute inset-0 rounded-full bg-success/25 blur-xl -z-0" />
                   )}
                 </div>
                 <div className="flex flex-col items-center">

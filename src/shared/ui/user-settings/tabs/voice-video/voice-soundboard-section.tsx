@@ -116,7 +116,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
+            <label className="text-xss font-bold label-caps text-muted-foreground block">
               {t('Choose a sound')}
             </label>
             <button

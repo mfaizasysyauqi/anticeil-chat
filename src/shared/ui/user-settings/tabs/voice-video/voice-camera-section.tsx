@@ -244,7 +244,7 @@ export function VoiceCameraSection({
       {/* Video Background Picker Grid */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
+          <label className="text-2xs font-bold label-caps text-muted-foreground block">
             {t('Video Background')}
           </label>
           <input
@@ -308,7 +308,7 @@ export function VoiceCameraSection({
                 )}
               >
                 {bg.isNew && (
-                  <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-3xs font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                  <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-3xs font-black px-1.5 py-0.5 rounded-full label-caps shadow-xs">
                     {t('NEW')}
                   </span>
                 )}

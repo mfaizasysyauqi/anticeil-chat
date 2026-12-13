@@ -83,7 +83,7 @@ export function CreateChatListDialog({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="text-xs font-bold label-caps text-muted-foreground">
             {t('Nama List')}
           </label>
           <Input
@@ -97,7 +97,7 @@ export function CreateChatListDialog({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-xs font-bold label-caps text-muted-foreground">
               {t('Pilih Teman / Colony')} ({selectedIds.length})
             </label>
           </div>

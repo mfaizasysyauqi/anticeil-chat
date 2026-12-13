@@ -4,16 +4,19 @@
 .auth-anim-scale-wrapper {
   height: 100%;
 }
+
 .auth-anim-canvas {
   transform: scale(0.71);
   width: 140.85%; /* 1/0.71 */
 }
+
 @media (width >= 40rem) {
   .auth-anim-canvas {
     transform: scale(0.85);
     width: 117.65%; /* 1/0.85 */
   }
 }
+
 @media (width >= 48rem) {
   .auth-anim-canvas {
     transform: scale(1);
@@ -63,6 +66,7 @@
 .chat-question-gradient-border {
   position: relative;
 }
+
 .chat-question-gradient-border::before {
   content: '';
   position: absolute;
@@ -89,6 +93,7 @@
           mask-composite: exclude;
   pointer-events: none;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .chat-question-gradient-border::before {
     animation: none;
@@ -187,6 +192,7 @@
 .recurring-chip {
   color: hsl(var(--accent-purple-text));
 }
+
 .recurring-chip:hover {
   background-color: hsl(var(--accent-purple) / 0.08);
 }

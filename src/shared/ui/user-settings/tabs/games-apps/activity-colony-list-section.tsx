@@ -251,7 +251,7 @@ export function ActivityColonyListSection({
 
       {/* Related Settings Card leading to Data & Privacy */}
       <div className="pt-2 space-y-2">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Related Settings')}
         </div>
         <div

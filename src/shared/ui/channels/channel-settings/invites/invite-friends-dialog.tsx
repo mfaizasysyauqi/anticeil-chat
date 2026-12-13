@@ -137,7 +137,7 @@ export function InviteFriendsDialog({
         </div>
 
         <div className="pt-2 border-t border-border/60 space-y-2">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
+          <span className="text-2xs font-bold label-caps text-muted-foreground block">
             {t('Or, send a colony invite link to a friend')}
           </span>
           <div className="flex items-center gap-2">

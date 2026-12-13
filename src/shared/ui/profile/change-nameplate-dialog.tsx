@@ -108,7 +108,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
 
   const previewContent = (
     <div className="w-full">
-      <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+      <div className="text-2xs font-bold text-muted-foreground label-caps mb-3 px-1">
         {t('Preview Member List')}
       </div>
 
@@ -201,7 +201,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     >
       {/* Section: Your Nameplates */}
       <div>
-        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2.5">
+        <h3 className="text-xs font-bold text-muted-foreground label-caps mb-2.5">
           {t('Your Nameplates')}
         </h3>
         <div className="flex flex-wrap items-center gap-3">
@@ -265,7 +265,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
       {/* Section: See What's in Shop (Connected to Database) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-muted-foreground label-caps">
             {t("See What's in Shop")}
           </h3>
           <button

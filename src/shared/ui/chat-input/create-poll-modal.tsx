@@ -151,7 +151,7 @@ export function CreatePollModal({
         <form onSubmit={handleSubmit} className="px-5 py-4 space-y-4">
           {/* 1. Question Input */}
           <div className="space-y-1.5">
-            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold label-caps text-muted-foreground">
               {t('Question')}
             </label>
             <div className="relative">
@@ -170,7 +170,7 @@ export function CreatePollModal({
 
           {/* 2. Answers Section */}
           <div className="space-y-2">
-            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold label-caps text-muted-foreground">
               {t('Answers')}
             </label>
 
@@ -208,7 +208,7 @@ export function CreatePollModal({
 
           {/* 3. Duration Selector */}
           <div className="space-y-1.5">
-            <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-2xs font-bold label-caps text-muted-foreground">
               {t('Duration')}
             </label>
             <Select

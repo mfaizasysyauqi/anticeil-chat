@@ -50,7 +50,7 @@ export function ContentFiltersSection({
             {t('Content Filters')}
           </h2>
           <div className="mt-3 space-y-1">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-bold label-caps text-muted-foreground">
               {t('Sensitive content filters')}
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -246,7 +246,7 @@ export function ContentFiltersSection({
 
         {/* Related Settings card */}
         <div className="space-y-2 pt-1">
-          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Related Settings')}
           </div>
           <button

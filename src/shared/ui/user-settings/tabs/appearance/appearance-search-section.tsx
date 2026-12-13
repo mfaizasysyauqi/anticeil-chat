@@ -22,7 +22,7 @@ export function AppearanceSearchSection({
       </div>
 
       <div className="space-y-3">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('By default, searching in DMs...')}
         </div>
         <div className="space-y-2">

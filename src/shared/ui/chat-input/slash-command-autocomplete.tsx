@@ -85,7 +85,7 @@ export function SlashCommandAutocomplete({
       <div className="px-3.5 py-2 border-b border-border/60 bg-card/70 flex items-center justify-between text-xs font-bold text-muted-foreground">
         <div className="flex items-center gap-2">
           <Terminal className="size-3.5 text-primary" />
-          <span className="uppercase tracking-wider text-2xs">
+          <span className="label-caps text-2xs">
             {t('Daftar Perintah Slash Command')} ({filteredCommands.length})
           </span>
         </div>

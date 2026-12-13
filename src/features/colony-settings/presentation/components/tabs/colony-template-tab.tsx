@@ -196,7 +196,7 @@ export function ColonyTemplateTab({
       {/* Snapshot Preview Card */}
       <SettingsCard padding="lg" className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-2xs font-bold text-muted-foreground label-caps block">
             {t('Komposisi Blueprint Colony')}
           </span>
           <SettingsBadge tone="primary">

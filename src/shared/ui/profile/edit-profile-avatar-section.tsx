@@ -40,7 +40,7 @@ export function EditProfileAvatarSection({
 }: EditProfileAvatarSectionProps) {
   return (
     <div className="space-y-1.5">
-      <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+      <span className="text-2xs font-bold label-caps text-muted-foreground">
         {t('Avatar & Decoration')}
       </span>
       <input

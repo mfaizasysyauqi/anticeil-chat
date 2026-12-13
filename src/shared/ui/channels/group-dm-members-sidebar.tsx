@@ -86,7 +86,7 @@ export function GroupDmMembersSidebar({
       <div className="h-12 px-4 border-b border-sidebar-border flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Users className="size-4 text-muted-foreground shrink-0" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
+          <h3 className="text-xs font-bold label-caps text-muted-foreground truncate">
             {t('Anggota Grup')} ({groupMembers.length})
           </h3>
         </div>

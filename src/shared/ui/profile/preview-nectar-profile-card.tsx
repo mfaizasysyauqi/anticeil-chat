@@ -172,7 +172,7 @@ export function PreviewNectarProfileCard({
             {/* About Me */}
             {activeTab === 'board' && (
               <div className="space-y-1">
-                <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="text-xss font-bold label-caps text-muted-foreground">
                   {t('About Me')}
                 </div>
                 <p className="text-xs text-foreground leading-snug line-clamp-3">

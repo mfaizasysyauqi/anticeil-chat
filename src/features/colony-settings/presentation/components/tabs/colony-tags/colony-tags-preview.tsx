@@ -17,7 +17,7 @@ export function ColonyTagsPreview({
   return (
     <div className="w-full sm:w-80 shrink-0 sticky top-2">
       <SettingsCard padding="md" className="rounded-2xl overflow-hidden">
-        <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">
+        <div className="text-xss font-bold label-caps text-muted-foreground mb-3 px-1">
           {t('Pratinjau Obrolan Live')}
         </div>
 

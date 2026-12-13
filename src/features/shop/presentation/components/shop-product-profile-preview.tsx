@@ -24,7 +24,7 @@ export function ShopProductProfilePreview({
 
   return (
     <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-3">
-      <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+      <div className="text-2xs font-semibold text-muted-foreground label-caps flex items-center gap-1.5">
         <Sparkles className="size-3.5 text-primary" />
         <span>
           {category === 'profile_frame'

@@ -149,7 +149,7 @@ export function AtlasAgentChatFeed({
           {isLoading && (
             <div className="flex gap-3 items-center text-muted-foreground text-xs py-2">
               <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain animate-bounce" />
+                <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain" />
               </div>
               <div className="flex items-center gap-1.5 bg-card px-3 py-2 rounded-xl border border-border/40">
                 <Loader2 className="size-3.5 animate-spin text-primary" />

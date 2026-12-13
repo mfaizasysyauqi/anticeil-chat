@@ -116,7 +116,7 @@ export function AiPromptCard({
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
             {category && (
-              <span className="text-3xs font-medium font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-chip bg-sidebar-accent text-muted-foreground border border-sidebar-border">
+              <span className="text-3xs font-medium font-mono label-caps px-1.5 py-0.5 rounded-chip bg-sidebar-accent text-muted-foreground border border-sidebar-border">
                 {t(category)}
               </span>
             )}

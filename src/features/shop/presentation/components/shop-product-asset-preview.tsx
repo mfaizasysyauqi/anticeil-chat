@@ -50,7 +50,7 @@ export function ShopProductAssetPreview({
             : t('Aset Utama Kolektibel (APNG / WebP / GIF / SVG)')}
         </label>
         {primaryFormatBadge && (
-          <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25 text-xss font-bold uppercase tracking-wider shrink-0">
+          <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25 text-xss font-bold label-caps shrink-0">
             {primaryFormatBadge}
           </span>
         )}
@@ -65,7 +65,7 @@ export function ShopProductAssetPreview({
 
       {category === 'avatar_decoration' ? (
         <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-2.5">
-          <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+          <div className="text-2xs font-semibold text-muted-foreground label-caps flex items-center gap-1.5">
             <Sparkles className="size-3.5 text-primary" />
             <span>{t('Pratinjau Manekin Avatar')}</span>
           </div>
@@ -88,7 +88,7 @@ export function ShopProductAssetPreview({
                 className="absolute -inset-4 sm:-inset-4.5 size-[calc(100%+32px)] sm:size-[calc(100%+36px)] object-contain pointer-events-none select-none z-20 drop-shadow-[0_0_16px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200"
               />
             ) : (
-              <div className="absolute -inset-2.5 rounded-full border-2 border-dashed border-primary/40 pointer-events-none select-none animate-pulse" />
+              <div className="absolute -inset-2.5 rounded-full border-2 border-dashed border-primary/40 pointer-events-none select-none" />
             )}
           </div>
 
@@ -136,7 +136,7 @@ export function ShopProductAssetPreview({
         </div>
       ) : category === 'nameplate' ? (
         <div className="rounded-xl border border-border/80 bg-gradient-to-b from-card/80 to-muted/20 p-3.5 flex flex-col items-center justify-center space-y-3">
-          <div className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+          <div className="text-2xs font-semibold text-muted-foreground label-caps flex items-center gap-1.5">
             <Sparkles className="size-3.5 text-primary" />
             <span>{t('Pratinjau Manekin Nameplate')}</span>
           </div>

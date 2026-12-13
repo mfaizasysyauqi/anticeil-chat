@@ -21,7 +21,7 @@ export function VoiceChannelSettings({
     <div className="space-y-6 pt-4 border-t border-border">
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xs font-bold text-muted-foreground label-caps">
             {t('Bitrate')}
           </label>
           <span className="text-xs font-bold text-foreground font-mono">
@@ -53,7 +53,7 @@ export function VoiceChannelSettings({
 
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xs font-bold text-muted-foreground label-caps">
             {t('User Limit')}
           </label>
           <span className="text-xs font-bold text-foreground">

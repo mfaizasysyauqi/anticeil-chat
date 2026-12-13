@@ -249,7 +249,7 @@ export function ColonyEventsModal({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-primary text-primary-foreground uppercase tracking-wider">
+                    <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-primary text-primary-foreground label-caps">
                       {t('NEW')}
                     </span>
                     <span className="text-xs font-semibold text-primary">{timeLabel}</span>

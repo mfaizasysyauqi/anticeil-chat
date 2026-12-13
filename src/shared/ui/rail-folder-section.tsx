@@ -213,7 +213,7 @@ export function FolderSectionHeader({
             className="flex items-center gap-2 text-left group cursor-pointer"
           >
             <Folder className="size-4 text-primary fill-primary/25 shrink-0" />
-            <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
+            <span className="text-xs font-bold label-caps text-foreground group-hover:text-primary transition-colors">
               {folder.name || t('Folder')}
             </span>
             <span className="text-2xs font-semibold text-muted-foreground">

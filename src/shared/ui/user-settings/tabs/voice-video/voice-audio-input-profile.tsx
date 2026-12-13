@@ -40,7 +40,7 @@ export function VoiceAudioInputProfile({
 
   return (
     <div className="space-y-3">
-      <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
+      <label className="text-2xs font-bold label-caps text-muted-foreground block">
         {t('Input Profile')}
       </label>
       <div role="radiogroup" aria-label={t('Input Profile')} className="space-y-2.5">

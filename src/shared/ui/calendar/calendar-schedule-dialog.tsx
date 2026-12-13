@@ -94,7 +94,7 @@ export function CalendarScheduleDialog({
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-5 sm:px-6 py-4 space-y-4">
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+              <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                 {t('Judul Acara / Meeting *')}
               </label>
               <Input
@@ -108,7 +108,7 @@ export function CalendarScheduleDialog({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                   {t('Jenis Jadwal')}
                 </label>
                 <Select
@@ -126,7 +126,7 @@ export function CalendarScheduleDialog({
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                   {t('Tanggal')}
                 </label>
                 <Input
@@ -138,7 +138,7 @@ export function CalendarScheduleDialog({
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                   {t('Waktu (WIB)')}
                 </label>
                 <Input
@@ -153,7 +153,7 @@ export function CalendarScheduleDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                   {t('Pilih Colony / Komunitas')}
                 </label>
                 <Select
@@ -176,7 +176,7 @@ export function CalendarScheduleDialog({
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                   {t('Saluran Suara (Voice)')}
                 </label>
                 <Select
@@ -204,7 +204,7 @@ export function CalendarScheduleDialog({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+              <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
                 {t('Deskripsi / Agenda Pembahasan')}
               </label>
               <textarea

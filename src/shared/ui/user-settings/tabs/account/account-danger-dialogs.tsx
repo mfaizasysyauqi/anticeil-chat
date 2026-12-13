@@ -111,7 +111,7 @@ export function AccountDeleteDialog({
         </DialogHeader>
 
         <div className="space-y-2 my-2">
-          <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider block">
+          <label className="text-2xs font-semibold text-muted-foreground label-caps block">
             {t('Konfirmasi Password Akun')}
           </label>
           <Input

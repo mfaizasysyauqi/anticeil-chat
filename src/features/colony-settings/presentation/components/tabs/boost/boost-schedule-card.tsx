@@ -22,7 +22,7 @@ export function BoostScheduleCard({
         <div className="flex items-center gap-2">
           <Clock className="size-4 text-primary shrink-0" />
           <div>
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-foreground label-caps">
               {t('Jadwal Reset Bulanan per Boost & Level')}
             </h3>
             <p className="text-2xs text-muted-foreground">

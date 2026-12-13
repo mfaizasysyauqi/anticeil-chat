@@ -27,7 +27,7 @@ export function MediaPickerEmojiTab({
     <div className="space-y-4">
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('{{colony}} — Kustom ({{count}})', {
               colony: activeColony?.name || 'Colony',
               count: serverDbEmojis.length,
@@ -81,7 +81,7 @@ export function MediaPickerEmojiTab({
       </div>
 
       <div>
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-2">
+        <span className="text-2xs font-bold label-caps text-muted-foreground block mb-2">
           {t('Standard Emojis')}
         </span>
         <div className="grid grid-cols-8 gap-1.5">

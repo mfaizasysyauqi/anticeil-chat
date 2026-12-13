@@ -188,7 +188,7 @@ export function DmSearchDialog({
             {/* Existing DM Channels */}
             {filteredDms.length > 0 && (
               <div>
-                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 uppercase tracking-wider">
+                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 label-caps">
                   {t('Percakapan Sebelumnya')}
                 </div>
                 {filteredDms.map(({ dm, isGroup, member, displayName }) => (
@@ -243,7 +243,7 @@ export function DmSearchDialog({
             {/* New DM - members without existing conversation */}
             {filteredMembers.length > 0 && (
               <div>
-                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 uppercase tracking-wider">
+                <div className="px-4 py-1.5 text-xss font-bold text-muted-foreground/70 label-caps">
                   {t('Mulai Percakapan Baru')}
                 </div>
                 {filteredMembers.map((member) => (

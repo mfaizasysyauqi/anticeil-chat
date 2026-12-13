@@ -161,7 +161,7 @@ export function ShopViewHeader({
               </TopBarTabButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-72 sm:w-80 bg-card/95 backdrop-blur-md border-border text-foreground z-[160] p-1.5 space-y-1 shadow-2xl">
-              <DropdownMenuLabel className="text-xss font-bold text-muted-foreground uppercase tracking-wider px-2 py-1">
+              <DropdownMenuLabel className="text-xss font-bold text-muted-foreground label-caps px-2 py-1">
                 {t('Aplikasi Anticeil')}
               </DropdownMenuLabel>
               {appShops.map((app) => (

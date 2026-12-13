@@ -50,7 +50,7 @@ export function CreateChannelStageModerators({
 
       {/* Roles List */}
       <div className="space-y-2 pt-1">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
+        <span className="text-2xs font-bold label-caps text-muted-foreground block">
           {t('Roles')}
         </span>
         <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">

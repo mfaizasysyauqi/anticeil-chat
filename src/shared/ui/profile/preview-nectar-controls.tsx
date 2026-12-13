@@ -69,7 +69,7 @@ export function PreviewNectarControls({
 
         {/* 1. Display Name Style Card */}
         <div className="space-y-1">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Display Name Style')}
           </span>
           <button
@@ -88,7 +88,7 @@ export function PreviewNectarControls({
 
         {/* 2. Profile Theme Card (Dual color gradient box) */}
         <div className="space-y-1">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Profile Theme')}
           </span>
           <div
@@ -126,7 +126,7 @@ export function PreviewNectarControls({
 
         {/* 3. Profile Banner Card */}
         <div className="space-y-1">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Profile Banner')}
           </span>
           <button
@@ -148,7 +148,7 @@ export function PreviewNectarControls({
 
         {/* 4. Animated Avatar Card */}
         <div className="space-y-1">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Animated Avatar')}
           </span>
           <button

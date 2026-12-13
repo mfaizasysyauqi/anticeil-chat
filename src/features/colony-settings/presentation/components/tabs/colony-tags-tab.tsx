@@ -152,7 +152,7 @@ export function ColonyTagsTab({
           <SettingsPageHeader
             title={t('Colony Tag & Badges')}
             badge={
-              <SettingsBadge tone="primary" className="uppercase tracking-wider">
+              <SettingsBadge tone="primary" className="label-caps">
                 {t('Identity')}
               </SettingsBadge>
             }

@@ -255,7 +255,7 @@ export function AuthRequiredDialog({
           {isDevLoginEnabled && (
             <div className="w-full pt-2 mt-1 border-t border-warning/20 text-center space-y-2">
               <div className="flex items-center justify-center gap-1.5">
-                <span className="text-xss font-bold text-warning-text uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xss font-bold text-warning-text label-caps flex items-center gap-1">
                   <Bot className="size-3" />
                   <span>{t('AI Testing / Dev Bypass')}</span>
                 </span>

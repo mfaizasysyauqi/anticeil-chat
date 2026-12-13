@@ -68,7 +68,7 @@ export function TwoPaneSettingsSidebar({
           {groups.map((group, groupIdx) => (
             <div key={group.key || group.title || groupIdx} className="space-y-0.5">
               {group.title && (
-                <div className="text-xss md:text-2xs font-bold text-muted-foreground uppercase tracking-wider px-2.5 py-1">
+                <div className="text-xss md:text-2xs font-bold text-muted-foreground label-caps px-2.5 py-1">
                   {group.title}
                 </div>
               )}

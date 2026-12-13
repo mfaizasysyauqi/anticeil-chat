@@ -160,7 +160,7 @@ export function CommunityWelcomeDialog({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <HelpCircle className="size-4 text-sidebar-primary" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <h3 className="text-xs font-bold label-caps text-muted-foreground">
                   {t('Personalisasi Pengalaman Anda')}
                 </h3>
               </div>
@@ -209,7 +209,7 @@ export function CommunityWelcomeDialog({
           {/* Starting Channels Preview */}
           {startingChannels.length > 0 && (
             <div className="space-y-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+              <span className="text-xs font-bold label-caps text-muted-foreground block">
                 {t('Saluran yang Siap Digunakan:')}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

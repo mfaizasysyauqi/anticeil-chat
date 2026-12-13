@@ -27,7 +27,7 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
       <div className="flex items-center justify-between gap-1">
         <span
           className={cn(
-            'text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
+            'text-3xs font-bold label-caps px-2 py-0.5 rounded-full',
             card.priority === 'urgent'
               ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
               : card.priority === 'high'

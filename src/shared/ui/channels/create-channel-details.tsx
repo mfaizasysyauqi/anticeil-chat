@@ -90,7 +90,7 @@ export function CreateChannelDetails({
     <>
       {/* 1. CHANNEL TYPE */}
       <div>
-        <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+        <label className="text-xss font-bold label-caps text-muted-foreground block mb-1.5">
           {t('CHANNEL TYPE')}
         </label>
         <div className="space-y-1.5">
@@ -147,7 +147,7 @@ export function CreateChannelDetails({
 
       {/* 1.5 CATEGORY SELECTION */}
       <div>
-        <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+        <label className="text-2xs font-bold label-caps text-muted-foreground block mb-1.5">
           {t('KATEGORI')}
         </label>
         <Select
@@ -176,7 +176,7 @@ export function CreateChannelDetails({
 
       {/* 2. CHANNEL NAME */}
       <div>
-        <label className="text-xss font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+        <label className="text-xss font-bold label-caps text-muted-foreground block mb-1.5">
           {t('CHANNEL NAME')}
         </label>
         <div className="relative">

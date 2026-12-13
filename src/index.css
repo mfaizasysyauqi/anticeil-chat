@@ -1,5 +1,6 @@
 /* Global stylesheet entry - setiap bagian ada di src/styles/ dan < 500 baris. */
 @import './styles/base.css';
+@import './styles/theme.css';
 @import './styles/tokens.css';
 @import './styles/utilities.css';
 @import './styles/animations.css';

@@ -13,7 +13,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
       {/* 1. Communicators */}
       <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="text-2xs font-semibold text-muted-foreground label-caps">
             {t('Communicators')}
           </span>
           <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -37,7 +37,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
       {/* 2. New Member Retention */}
       <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="text-2xs font-semibold text-muted-foreground label-caps">
             {t('Member Retention')}
           </span>
           <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -61,7 +61,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
       {/* 3. Welcome Screen Completion */}
       <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="text-2xs font-semibold text-muted-foreground label-caps">
             {t('Onboarding Flow')}
           </span>
           <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
@@ -85,7 +85,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
       {/* 4. Announcement Views */}
       <SettingsCard padding="md" className="hover:border-primary/40 space-y-2 group">
         <div className="flex items-center justify-between">
-          <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="text-2xs font-semibold text-muted-foreground label-caps">
             {t('Announcement Views')}
           </span>
           <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">

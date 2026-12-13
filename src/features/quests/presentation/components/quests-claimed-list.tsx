@@ -31,7 +31,7 @@ export function QuestsClaimedList({ claimedQuests }: QuestsClaimedListProps) {
             className="rounded-xl border border-success/30 bg-card p-4 space-y-3 shadow-xs relative overflow-hidden"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="text-xss font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
+              <span className="text-xss font-bold text-success-text label-caps flex items-center gap-1">
                 <Check className="size-3.5 stroke-[3]" />
                 <span>{t('SELESAI & DIKLAIM')}</span>
               </span>

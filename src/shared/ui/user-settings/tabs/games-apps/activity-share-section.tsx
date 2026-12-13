@@ -118,7 +118,7 @@ export function ActivityShareSection({
 
       {/* Related Settings Card leading to Registered Games */}
       <div className="pt-2 space-y-2">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Related Settings')}
         </div>
         <div

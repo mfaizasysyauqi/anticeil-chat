@@ -82,7 +82,7 @@ export function AtlasCopilotCvSection({
   return (
     <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('3. Konteks CV & Posisi Target (Opsional untuk Live Dub)')}
         </div>
         <button

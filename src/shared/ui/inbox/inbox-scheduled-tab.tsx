@@ -30,7 +30,7 @@ export function InboxScheduledTab({ calendarEvents, assignments, isTaskCompleted
         <div className="p-2 space-y-3">
           {calendarEvents.length > 0 && (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground label-caps">
                 <Calendar className="size-3.5 text-primary" />
                 <span>{t('Agenda Mendatang')} ({calendarEvents.length})</span>
               </div>
@@ -61,7 +61,7 @@ export function InboxScheduledTab({ calendarEvents, assignments, isTaskCompleted
 
           {assignments.length > 0 && (
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 px-1 text-2xs font-bold text-muted-foreground label-caps">
                 <ListTodo className="size-3.5 text-success-text" />
                 <span>{t('Tugas Saya')} ({assignments.length})</span>
               </div>
@@ -90,7 +90,7 @@ export function InboxScheduledTab({ calendarEvents, assignments, isTaskCompleted
 
                     <span
                       className={cn(
-                        'text-3xs font-bold px-1.5 py-0.5 rounded-chip uppercase tracking-wider shrink-0',
+                        'text-3xs font-bold px-1.5 py-0.5 rounded-chip label-caps shrink-0',
                         isDone
                           ? 'bg-success/10 text-success-text border border-success/20'
                           : 'bg-muted text-muted-foreground border border-border'

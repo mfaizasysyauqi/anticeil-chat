@@ -71,7 +71,7 @@ export function QuestCard({
             </div>
           )}
 
-          <span className="absolute bottom-2.5 left-2.5 text-3xs sm:text-xss font-semibold text-muted-foreground uppercase tracking-wider truncate max-w-[70%]">
+          <span className="absolute bottom-2.5 left-2.5 text-3xs sm:text-xss font-semibold text-muted-foreground label-caps truncate max-w-[70%]">
             {quest.promoter}
           </span>
         </div>

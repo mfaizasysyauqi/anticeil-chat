@@ -26,7 +26,7 @@ export function AppDetailOverview({
     <div className="lg:col-span-2 space-y-6 sm:space-y-8 min-w-0">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-bold label-caps text-muted-foreground">
             {t('Overview')}
           </h3>
           <Button
@@ -58,7 +58,7 @@ export function AppDetailOverview({
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-bold label-caps text-muted-foreground">
           {t('Akses Data & Privasi')}
         </h3>
         <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
@@ -74,7 +74,7 @@ export function AppDetailOverview({
 
       {relatedApps.length > 0 && (
         <div className="space-y-3 pt-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-bold label-caps text-muted-foreground">
             {t('Aktivitas Serupa Lainnya')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">

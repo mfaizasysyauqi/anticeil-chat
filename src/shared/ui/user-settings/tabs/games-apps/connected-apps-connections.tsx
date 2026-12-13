@@ -52,7 +52,7 @@ export function ConnectedAppsConnections({
 
       {/* Add a new connection */}
       <div className="space-y-3">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-xs font-bold label-caps text-muted-foreground">
           {t('Tambah konektor baru')}
         </div>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -176,7 +176,7 @@ export function ConnectedAppsConnections({
 
       {/* Active Connections List */}
       <div className="space-y-3 pt-2">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-xs font-bold label-caps text-muted-foreground">
           {t('{{count}} konektor aktif', { count: userConnections.length })}
         </div>
 

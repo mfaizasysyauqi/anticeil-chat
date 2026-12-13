@@ -43,7 +43,7 @@ export function BadgesCustomizePane({
         </div>
 
         <div className="rounded-xl border border-border/70 bg-muted/30 p-3.5 space-y-2">
-          <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xss font-bold label-caps text-muted-foreground">
             {t('Profile Preview')}
           </div>
           {previewCustomizedBadges.some((b) => b.visibleOnProfile) ? (

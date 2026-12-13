@@ -146,7 +146,7 @@ export function ShopViewCatalogPane({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-border/50">
             <div className="flex items-center gap-2">
               <Flame className="size-4 text-primary shrink-0" />
-              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-foreground label-caps">
                 {activeTab === 'featured'
                   ? t('Item Populer & Unggulan')
                   : activeTab === 'dew'

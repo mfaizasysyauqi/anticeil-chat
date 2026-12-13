@@ -25,7 +25,7 @@ export function CopilotHudQuestionZone({
     <div className="rounded-xl border border-border bg-muted/25 p-3 space-y-2" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="text-xss font-bold uppercase tracking-wider text-accent-cyan-text">
+          <span className="text-xss font-bold label-caps text-accent-cyan-text">
             {activeTab === 'warm_up' ? t('AI Mock Interviewer') : t('Pertanyaan Pewawancara (ID)')}
           </span>
           {latestQuestion?.latencyMs ? (

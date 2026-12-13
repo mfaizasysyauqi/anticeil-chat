@@ -80,7 +80,7 @@ export function AddFriendSearchResults({
   if (hasSearched && searchResults.length > 0) {
     return (
       <div className="space-y-1.5">
-        <p className="text-2xs font-bold text-muted-foreground uppercase tracking-wider px-1 pb-1">
+        <p className="text-2xs font-bold text-muted-foreground label-caps px-1 pb-1">
           {t('Hasil Pencarian')} ({searchResults.length})
         </p>
         {searchResults.map((user) => {

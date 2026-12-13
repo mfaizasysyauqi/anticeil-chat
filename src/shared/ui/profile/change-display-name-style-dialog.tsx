@@ -235,7 +235,7 @@ export function ChangeDisplayNameStyleDialog({
     >
       {/* 1. Choose Font */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold label-caps text-muted-foreground">
           <span>{t('Choose Font')}</span>
           <Eye className="size-3.5 text-muted-foreground" />
         </div>
@@ -271,7 +271,7 @@ export function ChangeDisplayNameStyleDialog({
 
       {/* 2. Choose Effect */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold label-caps text-muted-foreground">
           <span>{t('Choose Effect')}</span>
           <Eye className="size-3.5 text-muted-foreground" />
         </div>
@@ -300,7 +300,7 @@ export function ChangeDisplayNameStyleDialog({
 
       {/* 4. Choose Color */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold label-caps text-muted-foreground">
           <span>{t('Choose Color')}</span>
           <Eye className="size-3.5 text-muted-foreground" />
         </div>

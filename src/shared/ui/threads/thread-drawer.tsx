@@ -88,7 +88,7 @@ export function ThreadDrawer({
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
           {/* Thread starter banner */}
           <div className="p-3.5 rounded-xl bg-card border border-border space-y-1">
-            <span className="text-xss font-bold uppercase tracking-wider text-primary">
+            <span className="text-xss font-bold label-caps text-primary">
               {t('Awal dari Thread')}
             </span>
             <h4 className="text-sm font-bold text-foreground">{activeThread?.name}</h4>

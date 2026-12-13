@@ -159,7 +159,7 @@ export function ShopItemModal({
       <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xss font-bold text-primary uppercase tracking-wider truncate">
+            <span className="text-xss font-bold text-primary label-caps truncate">
               {t(item.collection || 'ANTICEIL NATIVE')}
             </span>
             {item.badge && (

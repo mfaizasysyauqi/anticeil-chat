@@ -17,7 +17,7 @@ export function VoiceVideoSettingsSidebar({
   return (
     <div className={cn('w-full md:w-56 bg-muted/40 border-b md:border-b-0 md:border-r border-border flex flex-col justify-between shrink-0', LAYOUT_DIALOG_SPACING.SIDEBAR_PADDING)}>
       <div className="space-y-4">
-        <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider px-2">
+        <div className="text-2xs font-bold text-muted-foreground label-caps px-2">
           {t('Voice & Video')}
         </div>
         <div className="space-y-1">

@@ -74,7 +74,7 @@ export function SettingsSectionTitle({
     >
       <div className="min-w-0 space-y-0.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-muted-foreground label-caps">
             {title}
           </h3>
           {badge}

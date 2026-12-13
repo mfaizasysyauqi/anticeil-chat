@@ -182,7 +182,7 @@ export function RoleDisplaySubtab({
 
             {/* Live Message Preview */}
             <SettingsCard padding="md" className="space-y-3">
-              <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground block">
+              <span className="text-xss font-bold label-caps text-muted-foreground block">
                 {t('Role Preview')}
               </span>
               <div className="flex items-start gap-3 p-2.5 rounded-lg border border-border/60 bg-transparent">

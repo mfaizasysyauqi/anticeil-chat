@@ -23,7 +23,7 @@ export function ShopItemPricing({
       {canUseDew ? (
         <>
           <div>
-            <div className="text-xss text-muted-foreground font-semibold uppercase tracking-wider">
+            <div className="text-xss text-muted-foreground font-semibold label-caps">
               {isPaidDewOnly ? t('Eksklusif Dew Permanen') : t('Harga Eksklusif Toko Dew')}
             </div>
             {isPaidDewOnly && (
@@ -44,7 +44,7 @@ export function ShopItemPricing({
         </>
       ) : (
         <>
-          <div className="text-xss text-muted-foreground font-semibold uppercase tracking-wider">
+          <div className="text-xss text-muted-foreground font-semibold label-caps">
             {t('Harga Resmi')}
           </div>
           <div className="text-xs sm:text-sm font-bold text-foreground">

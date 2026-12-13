@@ -39,7 +39,7 @@ export function CopilotHudAnswersZone({
         className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-muted/30 cursor-pointer"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xss font-bold uppercase tracking-wider text-accent-cyan-text truncate">
+          <span className="text-xss font-bold label-caps text-accent-cyan-text truncate">
             {t('Poin Jawaban Berbasis CV')}
           </span>
           {effectiveMode === 'live_dub' && !showCvZone && (

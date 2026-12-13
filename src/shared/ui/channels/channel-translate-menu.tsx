@@ -115,7 +115,7 @@ export function ChannelTranslateMenu({
 
         <DropdownMenuSeparator />
 
-        <div className="px-2 py-1 text-xss font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="px-2 py-1 text-xss font-semibold label-caps text-muted-foreground">
           {t('Bahasa Target')}
         </div>
         <div className="max-h-44 overflow-y-auto">

@@ -1,4 +1,4 @@
-import { Flag } from 'lucide-react';
+import { Flag, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import {
@@ -42,11 +42,11 @@ export function MessageReactions({
             className={cn(
               'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs border transition-all cursor-pointer shadow-xs',
               isReacted
-                ? 'bg-gradient-to-r from-amber-500/25 via-primary/25 to-fuchsia-500/25 border-primary text-foreground font-bold ring-1 ring-primary/40 animate-pulse'
-                : 'bg-gradient-to-r from-amber-500/10 to-primary/10 border-primary/40 text-foreground/90 hover:from-amber-500/20 hover:to-primary/20',
+                ? 'bg-primary/15 border-primary text-foreground font-bold ring-1 ring-primary/40'
+                : 'bg-muted/60 border-border/60 text-foreground/90 hover:bg-muted',
             )}
           >
-            <span className="text-xss">⚡</span>
+            <Zap className="size-3" />
             <span>{emoji}</span>
             <span className="text-2xs font-bold">{userIds.length}</span>
           </button>

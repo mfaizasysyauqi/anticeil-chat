@@ -125,7 +125,7 @@ export function FamilyOnboardingView({
               {/* What connected guardians can see */}
               <div className="space-y-3 pt-2">
                 <div>
-                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-foreground label-caps">
                     {t('What connected guardians can see')}
                   </h3>
                   <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
@@ -159,7 +159,7 @@ export function FamilyOnboardingView({
               {/* What guardians can manage */}
               <div className="space-y-3 pt-2">
                 <div>
-                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-foreground label-caps">
                     {t('What guardians can manage')}
                   </h3>
                   <p className="text-2xs text-muted-foreground leading-relaxed mt-1">
@@ -186,7 +186,7 @@ export function FamilyOnboardingView({
 
               {/* What guardians will not see */}
               <div className="space-y-3 pt-2">
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-foreground label-caps">
                   {t('What guardians will not see')}
                 </h3>
                 <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 flex items-start gap-3.5 shadow-xs">

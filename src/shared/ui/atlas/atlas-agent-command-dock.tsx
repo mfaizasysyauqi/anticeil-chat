@@ -213,7 +213,7 @@ export function AtlasAgentCommandDock({
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
-                  <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">
+                  <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
                     {t('Model')} ({availableModels.length})
                   </DropdownMenuLabel>
                   {availableModels.length === 0 ? (

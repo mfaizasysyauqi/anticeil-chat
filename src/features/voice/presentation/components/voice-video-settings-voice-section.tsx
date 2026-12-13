@@ -150,7 +150,7 @@ export function VoiceVideoSettingsVoiceSection({
 
       {/* Input Profile (Voice Isolation, Studio, Custom) */}
       <div className="space-y-3">
-        <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <label className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Input Profile')}
         </label>
         <div className="space-y-2">

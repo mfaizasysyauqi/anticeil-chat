@@ -100,7 +100,7 @@ export function ChessSidebarPanel({
 
       {/* Mode Selector (PvP Realtime vs Local Bot) */}
       <div className="space-y-1">
-        <label className="text-xss font-semibold text-muted-foreground uppercase tracking-wider">
+        <label className="text-xss font-semibold text-muted-foreground label-caps">
           {t('Mode Permainan')}
         </label>
         <div className="grid grid-cols-2 gap-1.5 p-1 bg-muted/60 rounded-lg border border-border">
@@ -150,7 +150,7 @@ export function ChessSidebarPanel({
       {gameMode === 'pvp' && (
         <div className="space-y-2 p-2.5 rounded-lg bg-muted/40 border border-border/80">
           <div className="flex items-center justify-between">
-            <span className="text-xss font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xss font-semibold text-muted-foreground label-caps flex items-center gap-1">
               <UserCheck className="size-3" />
               {t('Kursi Pemain')}
             </span>
@@ -206,7 +206,7 @@ export function ChessSidebarPanel({
       {/* Bot Difficulty Selector if vs-bot */}
       {gameMode === 'vs-bot' && (
         <div className="space-y-1">
-          <label className="text-xss font-semibold text-muted-foreground uppercase tracking-wider">
+          <label className="text-xss font-semibold text-muted-foreground label-caps">
             {t('Tingkat Kesulitan Bot')}
           </label>
           <div className="grid grid-cols-3 gap-1">
@@ -230,7 +230,7 @@ export function ChessSidebarPanel({
 
       {/* Move History Notation */}
       <div className="space-y-1 flex-1 min-h-0 flex flex-col">
-        <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground label-caps">
           <span className="flex items-center gap-1">
             <ListOrdered className="size-3" />
             {t('Riwayat Langkah')}

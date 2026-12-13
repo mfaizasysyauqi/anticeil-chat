@@ -87,7 +87,7 @@ export function AtlasCopilotPresetSelector({
   return (
     <>
       <div>
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+        <div className="text-2xs font-bold label-caps text-muted-foreground mb-2">
           {t('1. Pilih Preset Mode (4 in 1)')}
         </div>
         <div className={cn('grid gap-2.5', isCompact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2')}>
@@ -144,7 +144,7 @@ export function AtlasCopilotPresetSelector({
       </div>
 
       <div>
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+        <div className="text-2xs font-bold label-caps text-muted-foreground mb-2">
           {t('2. Target Aplikasi Audio / Meeting')}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

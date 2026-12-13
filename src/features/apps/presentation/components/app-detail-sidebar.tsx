@@ -22,7 +22,7 @@ export function AppDetailSidebar({
   return (
     <div className="hidden lg:block space-y-6 lg:border-l lg:border-border/60 lg:pl-6">
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+        <span className="text-xs font-semibold text-muted-foreground label-caps block">
           {t('Jumlah Colony')}
         </span>
         <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
@@ -32,7 +32,7 @@ export function AppDetailSidebar({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+        <span className="text-xs font-semibold text-muted-foreground label-caps block">
           {t('Kategori')}
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -43,7 +43,7 @@ export function AppDetailSidebar({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+        <span className="text-xs font-semibold text-muted-foreground label-caps block">
           {t('Bahasa yang Didukung')}
         </span>
         <p className="text-sm text-foreground/90 font-medium">
@@ -52,7 +52,7 @@ export function AppDetailSidebar({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+        <span className="text-xs font-semibold text-muted-foreground label-caps block">
           {t('Pengembang')}
         </span>
         <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -65,7 +65,7 @@ export function AppDetailSidebar({
 
       {appLinks.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-border/40">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-xs font-semibold text-muted-foreground label-caps block">
             {t('Tautan')}
           </span>
           <div className="space-y-1.5 text-xs">

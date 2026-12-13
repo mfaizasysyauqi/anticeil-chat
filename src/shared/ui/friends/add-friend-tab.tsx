@@ -109,7 +109,7 @@ export function AddFriendTab({
 
   return (
     <div className="w-full max-w-2xl">
-      <h2 className="text-sm font-bold text-foreground uppercase tracking-wider mb-1">
+      <h2 className="text-sm font-bold text-foreground label-caps mb-1">
         {t('Tambah Teman')}
       </h2>
       <p className="text-xs text-muted-foreground mb-4">
@@ -160,7 +160,7 @@ export function AddFriendTab({
       ) : hasSearched ? (
         <div className="mt-6 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-foreground label-caps">
               {t('Hasil Pencarian')} ({searchResults.length})
             </h3>
             {searchResults.length > 0 && (

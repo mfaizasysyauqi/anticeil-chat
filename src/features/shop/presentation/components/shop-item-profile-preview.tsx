@@ -193,7 +193,7 @@ export function ShopItemProfilePreview({
           <div className="h-px bg-border/60" />
 
           <div className="space-y-0.5">
-            <div className="text-3xs font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-3xs font-bold label-caps text-muted-foreground">
               {t('TENTANG SAYA')}
             </div>
             {resolvedBio ? (
@@ -208,7 +208,7 @@ export function ShopItemProfilePreview({
           </div>
 
           <div className="space-y-0.5">
-            <div className="text-3xs font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-3xs font-bold label-caps text-muted-foreground">
               {t('Anggota Sejak')}
             </div>
             <div className="flex items-center gap-1.5 text-xss text-foreground/90">

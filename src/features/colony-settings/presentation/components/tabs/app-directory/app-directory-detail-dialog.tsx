@@ -110,7 +110,7 @@ export function AppDirectoryDetailDialog({
 
             {/* Slash Commands */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="flex items-center justify-between text-xs font-bold text-muted-foreground label-caps">
                 <div className="flex items-center gap-1.5">
                   <Terminal className="size-3.5" />
                   <span>{t('Slash Commands')}</span>

@@ -91,7 +91,7 @@ export function AccountSecuritySection({
         {isEditingPassword && (
           <form onSubmit={handlePasswordSubmit} className="p-4 bg-muted/20 space-y-3">
             <div className="space-y-1">
-              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground label-caps">
                 {t('Password Saat Ini')}
               </label>
               <Input
@@ -104,7 +104,7 @@ export function AccountSecuritySection({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground label-caps">
                 {t('Password Baru')}
               </label>
               <Input
@@ -119,7 +119,7 @@ export function AccountSecuritySection({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-2xs font-semibold text-muted-foreground label-caps">
                 {t('Konfirmasi Password Baru')}
               </label>
               <Input

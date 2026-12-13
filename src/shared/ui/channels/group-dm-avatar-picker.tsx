@@ -21,7 +21,7 @@ export function GroupDmAvatarPicker({
     <SettingsCard padding="md" className="flex items-center gap-4">
       <GroupDmAvatar name={name} imageUrl={groupAvatar} size={64} />
       <div className="space-y-2 flex-1 min-w-0">
-        <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
+        <div className="text-2xs font-bold text-muted-foreground label-caps">
           {t('Avatar Group DM')}
         </div>
         <div className="flex items-center gap-2 flex-wrap">

@@ -44,7 +44,7 @@ export function FamilyCenterFamilyTab({
             {/* Pending Mutual Consent Requests */}
             {(pendingIncoming.length > 0 || pendingOutgoing.length > 0) && (
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-foreground label-caps">
                   {t('Permintaan Koneksi Menunggu Persetujuan')}
                 </h3>
                 <div className="rounded-xl border border-primary/30 bg-card divide-y divide-border/60 overflow-hidden shadow-xs">
@@ -184,7 +184,7 @@ export function FamilyCenterFamilyTab({
 
             {/* Connected Teens (Guardian Role) */}
             <div className="space-y-3 pt-2">
-              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-muted-foreground label-caps">
                 {t('CONNECTED TEENS')} — {teens.length} {t('OF 8')}
               </h3>
 
@@ -273,7 +273,7 @@ export function FamilyCenterFamilyTab({
             {/* Connected Guardians (When user is supervised Teen) */}
             {guardians.length > 0 && (
               <div className="space-y-3 pt-2">
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-muted-foreground label-caps">
                   {t('WALI / ORANG TUA TERHUBUNG')} — {guardians.length}
                 </h3>
                 <div className="rounded-xl border border-border bg-card divide-y divide-border/60 overflow-hidden shadow-xs">

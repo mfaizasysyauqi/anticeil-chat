@@ -286,7 +286,7 @@ export function ProfileNameplateStrip({
       <span className="text-2xs font-bold text-foreground relative z-10 truncate drop-shadow-xs">
         {displayName}
       </span>
-      <span className="ml-auto text-3xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
+      <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
         {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
       </span>
     </div>
@@ -316,7 +316,7 @@ export function ProfileSectionBox({
         className,
       )}
     >
-      <div className="flex items-center justify-between text-xss font-bold text-muted-foreground uppercase tracking-wider">
+      <div className="flex items-center justify-between text-xss font-bold text-muted-foreground label-caps">
         <span>{title}</span>
         {right}
       </div>

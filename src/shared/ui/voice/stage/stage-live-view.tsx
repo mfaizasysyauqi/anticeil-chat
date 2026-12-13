@@ -39,7 +39,7 @@ export function StageLiveView({
       )}
 
       <div className="space-y-3.5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs font-bold label-caps text-muted-foreground">
           <Mic className="size-3.5 text-primary" />
           <span>{t('Speakers — {{count}}', { count: speakers.length })}</span>
         </div>
@@ -98,7 +98,7 @@ export function StageLiveView({
       </div>
 
       <div className="space-y-3.5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs font-bold label-caps text-muted-foreground">
           <Users className="size-3.5 text-primary" />
           <span>{t('Audience — {{count}}', { count: audience.length })}</span>
         </div>

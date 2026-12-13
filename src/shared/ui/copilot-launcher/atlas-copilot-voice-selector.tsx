@@ -25,7 +25,7 @@ export function AtlasCopilotVoiceSelector({
   return (
     <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <span className="text-2xs font-bold label-caps text-muted-foreground flex items-center gap-1.5">
           <Volume2 className="size-3.5 text-accent-cyan-text" />
           {t('Suara Output Kokoro-82M TTS')}
         </span>

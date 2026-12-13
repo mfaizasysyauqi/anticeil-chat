@@ -24,7 +24,7 @@ export function OverlayEditToolbar({
     <div className="fixed inset-0 z-[74] bg-backdrop backdrop-blur-[2px]">
       <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[76] w-[min(96vw,740px)] rounded-2xl border border-border bg-popover/95 px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold label-caps">
             <Sparkles className="size-3" />
             <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('App Overlay')}</span>
           </span>

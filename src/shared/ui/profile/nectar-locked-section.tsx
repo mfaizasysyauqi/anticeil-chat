@@ -71,7 +71,7 @@ export function NectarLockedSection({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Display Name Style')}
         </span>
         <button
@@ -91,7 +91,7 @@ export function NectarLockedSection({
       </div>
 
       <div className="space-y-1.5 relative">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Profile Theme')}
         </span>
         <div
@@ -128,7 +128,7 @@ export function NectarLockedSection({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Profile Banner')}
         </span>
         <button
@@ -149,7 +149,7 @@ export function NectarLockedSection({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Animated Avatar')}
         </span>
         <button

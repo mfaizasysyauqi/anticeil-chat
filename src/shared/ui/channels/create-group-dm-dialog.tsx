@@ -230,7 +230,7 @@ export function CreateGroupDmDialog({
       {/* Group Name (Shown when at least 1 friend selected) */}
       {selectedIds.length > 0 && (
         <div className="px-4 py-2.5 border-b border-border/50 bg-background">
-          <label className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+          <label className="text-2xs font-bold text-muted-foreground label-caps block mb-1">
             {t('Nama Grup (Opsional)')}
           </label>
           <Input

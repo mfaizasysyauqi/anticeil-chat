@@ -55,7 +55,7 @@ export function AppearanceMessagesSection({
 
       {/* Media display options */}
       <div className="space-y-3">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Show images, videos, and lolcats...')}
         </div>
         <div className="space-y-2">
@@ -160,7 +160,7 @@ export function AppearanceMessagesSection({
           <div>
             <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <span>{t('Show Favorites colony')}</span>
-              <span className="text-3xs font-black uppercase tracking-wider bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-3xs font-black label-caps bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                 {t('BETA')}
               </span>
             </div>
@@ -180,7 +180,7 @@ export function AppearanceMessagesSection({
 
       {/* Related Settings card */}
       <div className="space-y-2 pt-1">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Related Settings')}
         </div>
         <div

@@ -49,7 +49,7 @@ export function QuestFilterPanel({
       <div className="space-y-6">
         {/* 1. Kategori Quest */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground label-caps">
             {t('Kategori Quest')}
           </h4>
           <div className="space-y-1.5">
@@ -81,7 +81,7 @@ export function QuestFilterPanel({
 
         {/* 2. Status Quest */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground label-caps">
             {t('Status Quest')}
           </h4>
           <div className="space-y-1.5">
@@ -113,7 +113,7 @@ export function QuestFilterPanel({
 
         {/* 3. Tampilkan Hanya */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground label-caps">
             {t('Tampilkan Hanya')}
           </h4>
           <div className="space-y-1.5">

@@ -145,7 +145,7 @@ export function VoiceStageHeader({
                 </p>
                 {isVoiceE2eeActive && voiceVerificationCode && (
                   <div className="p-2.5 rounded-lg border border-border bg-muted/30 space-y-1.5">
-                    <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-xss font-semibold text-muted-foreground label-caps">
                       <span>{t('Kode Verifikasi Panggilan')}</span>
                       <button
                         type="button"

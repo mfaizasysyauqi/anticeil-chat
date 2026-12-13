@@ -65,7 +65,7 @@ export function AssignmentCard({
 
             <span
               className={cn(
-                'text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
+                'text-3xs font-bold label-caps px-2 py-0.5 rounded-full',
                 item.priority === 'urgent'
                   ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                   : item.priority === 'high'

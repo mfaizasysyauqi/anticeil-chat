@@ -100,7 +100,7 @@ export function ShopItemCard({
       {/* Card Body */}
       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         <div>
-          <span className="text-3xs sm:text-xss font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
+          <span className="text-3xs sm:text-xss font-semibold text-primary block label-caps truncate mb-0.5">
             {t(item.collection || 'ANTICEIL NATIVE')}
           </span>
           <h4 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">

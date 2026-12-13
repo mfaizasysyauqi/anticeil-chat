@@ -166,7 +166,7 @@ export function AccountDevicesView({
 
       {/* ── 1. Current Active Device Card ─────────────────────────────────── */}
       <div className="space-y-2">
-        <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <div className="text-xs font-bold text-muted-foreground label-caps">
           {t('Sesi Saat Ini')}
         </div>
 
@@ -219,7 +219,7 @@ export function AccountDevicesView({
       {/* ── 2. Other Active Devices List ──────────────────────────────────── */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <div className="text-xs font-bold text-muted-foreground label-caps">
             {t('Perangkat Lainnya')} ({otherSessions.length})
           </div>
 

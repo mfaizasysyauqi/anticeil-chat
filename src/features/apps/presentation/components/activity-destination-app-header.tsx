@@ -27,7 +27,7 @@ export function ActivityDestinationAppHeader({ app }: ActivityDestinationAppHead
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xss font-bold text-scrim-muted uppercase tracking-wider">
+            <span className="text-xss font-bold text-scrim-muted label-caps">
               {app.developer}
             </span>
           </div>

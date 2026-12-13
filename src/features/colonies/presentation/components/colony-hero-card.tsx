@@ -39,7 +39,7 @@ export function ColonyHeroCard({
           </div>
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xss font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
+              <span className="text-xss font-bold label-caps px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
                 <TrendingUp className="size-3" />
                 {t('Colony Pilihan Komunitas')}
               </span>

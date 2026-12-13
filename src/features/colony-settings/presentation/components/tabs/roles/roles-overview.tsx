@@ -83,7 +83,7 @@ export function RolesOverview({
       {/* Custom Roles List */}
       {serverRoles.length > 0 && (
         <div className="space-y-2">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block">
+          <span className="text-2xs font-bold label-caps text-muted-foreground block">
             {t('Peran Khusus')} ({serverRoles.length})
           </span>
           <SettingsListCard>

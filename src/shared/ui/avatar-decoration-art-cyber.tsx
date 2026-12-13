@@ -7,7 +7,7 @@ export function AvatarDecorationArtCyber({ decorationId }: AvatarDecorationArtCy
     <>
         {/* CYBER HEADSET */}
         {decorationId === 'cyber_headset' && (
-          <g className="animate-pulse duration-1000">
+          <g>
             {/* Top Headband */}
             <path
               d="M 24 54 C 24 24, 96 24, 96 54"

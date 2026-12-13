@@ -51,7 +51,7 @@ export function OverlayVoiceWidgetSection({
           <h2 className="text-xl font-bold text-foreground">
             {t('Voice Widget')}
           </h2>
-          <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
+          <span className="text-xss font-bold label-caps text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
             {t('Live Preview')}
           </span>
         </div>

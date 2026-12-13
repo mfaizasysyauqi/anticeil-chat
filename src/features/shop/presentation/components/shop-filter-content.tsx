@@ -46,7 +46,7 @@ export function ShopFilterContent({
     <div className="space-y-6">
       {/* 1. Item Type */}
       <div className="space-y-2.5">
-        <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+        <h4 className="text-xs font-bold text-foreground label-caps">
           {t('Item Type')}
         </h4>
         <div className="space-y-1.5">
@@ -78,7 +78,7 @@ export function ShopFilterContent({
 
       {/* 2. Show Only */}
       <div className="space-y-2.5">
-        <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+        <h4 className="text-xs font-bold text-foreground label-caps">
           {t('Show Only')}
         </h4>
         <div className="space-y-1.5">
@@ -147,7 +147,7 @@ export function ShopFilterContent({
       {/* 3. Color Swatches (2 rows of 5) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground label-caps">
             {t('Color')}
           </h4>
           {selectedColor && (
@@ -201,7 +201,7 @@ export function ShopFilterContent({
       {/* 4. Theme Grid (2 columns) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground label-caps">
             {t('Theme')}
           </h4>
           {selectedThemes.length > 0 && (

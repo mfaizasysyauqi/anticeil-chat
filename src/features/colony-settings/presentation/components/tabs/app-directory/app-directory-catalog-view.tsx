@@ -89,7 +89,7 @@ export function AppDirectoryCatalogView({
       <div className="p-6 space-y-8">
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-foreground label-caps">
               {selectedCategory === 'Featured' ? t('Promoted Apps & Games') : t(selectedCategory)}
             </h3>
             <span className="text-xs text-muted-foreground">

@@ -140,7 +140,7 @@ export function BoostProgressPreview({
             </div>
 
             <div className="space-y-1">
-              <div className="px-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">
+              <div className="px-1.5 text-3xs font-bold label-caps text-muted-foreground/70">
                 {t('TEXT CHANNELS')} (1)
               </div>
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-2xs font-semibold">
@@ -150,7 +150,7 @@ export function BoostProgressPreview({
             </div>
 
             <div className="space-y-1">
-              <div className="px-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">
+              <div className="px-1.5 text-3xs font-bold label-caps text-muted-foreground/70">
                 {t('VOICE CHANNELS')} (1)
               </div>
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-2xs font-medium">

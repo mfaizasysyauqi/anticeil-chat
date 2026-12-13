@@ -216,7 +216,7 @@ export function CallsView({
                 <div key={group.dateKey} className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <Calendar className="size-3.5 text-primary shrink-0" />
-                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                    <span className="text-xs font-bold text-muted-foreground label-caps">
                       {group.title}
                     </span>
                     <span className="text-xss text-muted-foreground font-mono">

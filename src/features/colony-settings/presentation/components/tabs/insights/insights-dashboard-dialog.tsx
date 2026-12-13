@@ -84,7 +84,7 @@ export function InsightsDashboardDialog({
 
           {/* Channels ranking full table */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-foreground label-caps">
               {t('Peringkat Partisipasi Saluran Komunitas')}
             </h4>
             <SettingsListCard>

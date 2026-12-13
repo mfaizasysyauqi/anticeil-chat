@@ -22,7 +22,7 @@ export function ColonyBoostPerkLevels() {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-info-text flex items-center gap-1.5">
+              <span className="text-xs font-black label-caps text-info-text flex items-center gap-1.5">
                 <Gem className="size-4 fill-current" />
                 LEVEL 1
               </span>
@@ -69,7 +69,7 @@ export function ColonyBoostPerkLevels() {
         <div className="rounded-2xl border-2 border-accent-purple/40 bg-card p-5 space-y-4 shadow-md relative overflow-hidden flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-accent-purple-text flex items-center gap-1.5">
+              <span className="text-xs font-black label-caps text-accent-purple-text flex items-center gap-1.5">
                 <Gem className="size-4 fill-current" />
                 LEVEL 2
               </span>
@@ -116,7 +116,7 @@ export function ColonyBoostPerkLevels() {
         <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-warning-text flex items-center gap-1.5">
+              <span className="text-xs font-black label-caps text-warning-text flex items-center gap-1.5">
                 <Gem className="size-4 fill-current" />
                 LEVEL 3
               </span>

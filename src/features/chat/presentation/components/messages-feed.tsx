@@ -264,7 +264,7 @@ export function MessagesFeed({
                         id="anticeil-unread-divider"
                       >
                         <div className="w-full border-t border-destructive/80" />
-                        <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black uppercase tracking-wider text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
+                        <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black label-caps text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
                           {t('BARU')}
                         </span>
                       </div>

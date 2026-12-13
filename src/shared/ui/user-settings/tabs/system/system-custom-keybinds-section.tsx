@@ -102,7 +102,7 @@ export function SystemCustomKeybindsSection({
 
               {/* Custom Keybinds Table */}
               <div className="space-y-3">
-                <div className="grid grid-cols-12 gap-3 text-xss font-bold uppercase tracking-wider text-muted-foreground px-1">
+                <div className="grid grid-cols-12 gap-3 text-xss font-bold label-caps text-muted-foreground px-1">
                   <div className="col-span-6">{t('Keybind Action')}</div>
                   <div className="col-span-5">{t('Keybind')}</div>
                   <div className="col-span-1 text-right">{t('')}</div>

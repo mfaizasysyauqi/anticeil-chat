@@ -186,7 +186,7 @@ export function ActivityDestinationDialog({
         <div className="p-4 sm:p-5 space-y-4">
           {!isVoiceOnly ? (
             <div>
-              <label className="text-xss font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+              <label className="text-xss font-bold text-muted-foreground label-caps block mb-1.5">
                 {t('Pilih Tempat Peluncuran')}
               </label>
               <div className="grid grid-cols-2 gap-2 p-1 bg-muted/50 rounded-xl border border-border/60">

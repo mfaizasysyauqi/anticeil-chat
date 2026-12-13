@@ -60,7 +60,7 @@ export function ProfilePreviewDetails({
         className="mt-4 pt-3 border-t border-border/60 space-y-2"
         style={surface.isCustomGradient ? getContrastCssVars(surface.isLightBioZone) : undefined}
       >
-        <div className="flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center justify-between text-2xs font-bold label-caps text-muted-foreground">
           <span>{t('Tentang Saya')}</span>
           <Pencil
             className="size-3 hover:text-sidebar-primary cursor-pointer transition-colors"
@@ -99,7 +99,7 @@ export function ProfilePreviewDetails({
         style={surface.isCustomGradient ? getContrastCssVars(surface.isLightLowerBody) : undefined}
       >
       <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-        <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-xss font-bold label-caps text-muted-foreground">
           {t('Anggota Sejak')}
         </div>
         <div className="text-xs text-foreground font-medium">
@@ -110,7 +110,7 @@ export function ProfilePreviewDetails({
       {/* Connections (Real connected accounts from user-settings) */}
       {visibleConnections.length > 0 ? (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-1.5">
-          <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xss font-bold label-caps text-muted-foreground">
             {t('Konektor')}
           </div>
           <div className="space-y-1.5">
@@ -137,7 +137,7 @@ export function ProfilePreviewDetails({
         </div>
       ) : (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
-          <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xss font-bold label-caps text-muted-foreground">
             {t('Konektor')}
           </div>
           <p className="text-2xs text-muted-foreground/60 italic">

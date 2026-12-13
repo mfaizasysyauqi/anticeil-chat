@@ -91,7 +91,7 @@ export function EditProfileFormColumn({
 
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Nameplate')}
           </span>
           <div
@@ -139,7 +139,7 @@ export function EditProfileFormColumn({
         />
 
         <div className="space-y-1.5">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Banner Color & Image')}
           </span>
           <input
@@ -194,7 +194,7 @@ export function EditProfileFormColumn({
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Profile Effect & Frame')}
           </span>
           <div className="grid grid-cols-2 gap-2.5">

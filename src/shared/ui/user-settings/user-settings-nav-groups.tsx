@@ -84,7 +84,7 @@ export function buildUserSettingsNavGroups({
             label: 'Nectar',
             icon: <Zap className="size-4 text-warning-text" />,
             badge: (
-              <span className="text-3xs font-black uppercase tracking-wider bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-3xs font-black label-caps bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                 {t('DISCOUNT')}
               </span>
             ),

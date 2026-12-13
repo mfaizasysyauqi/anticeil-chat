@@ -232,7 +232,7 @@ export function MentionAutocomplete({
                     />
                     <DisplayNameText name={item.name} userId={item.userId} className="font-semibold text-sm truncate" />
                     {item.id === 'special_atlas' && (
-                      <span className="px-1.5 py-0.2 bg-info/20 text-info-text border border-info/30 text-3xs font-bold rounded uppercase tracking-wider shrink-0">
+                      <span className="px-1.5 py-0.2 bg-info/20 text-info-text border border-info/30 text-3xs font-bold rounded label-caps shrink-0">
                         {t('AI')}
                       </span>
                     )}

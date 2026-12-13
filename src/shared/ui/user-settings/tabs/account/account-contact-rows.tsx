@@ -103,7 +103,7 @@ export function AccountContactRows({
       {/* Email row */}
       <div className="p-4 flex items-center justify-between gap-4">
         <div>
-          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Email')}
           </div>
           <div className="text-xs font-mono text-foreground mt-0.5 flex items-center gap-2">
@@ -137,7 +137,7 @@ export function AccountContactRows({
       {isEditingEmail && (
         <form onSubmit={handleEmailSubmit} className="p-4 bg-muted/20 space-y-3">
           <div className="space-y-1">
-            <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <label className="text-2xs font-semibold text-muted-foreground label-caps">
               {t('Email Baru')}
             </label>
             <Input
@@ -150,7 +150,7 @@ export function AccountContactRows({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <label className="text-2xs font-semibold text-muted-foreground label-caps">
               {t('Password Akun (Konfirmasi)')}
             </label>
             <Input
@@ -198,7 +198,7 @@ export function AccountContactRows({
       {/* Phone Number row */}
       <div className="p-4 flex items-center justify-between gap-4">
         <div>
-          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Phone Number')}
           </div>
           <div className="text-xs font-mono text-foreground mt-0.5 flex items-center gap-2">

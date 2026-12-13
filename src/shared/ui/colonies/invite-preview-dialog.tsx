@@ -189,7 +189,7 @@ export function InvitePreviewDialog({
               <ColonyIcon hub={colony} className="w-full h-full rounded-xl" />
             </div>
             <div className="min-w-0 flex-1 pt-2">
-              <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+              <p className="text-2xs font-semibold label-caps text-muted-foreground truncate">
                 {preview?.inviterName
                   ? `${preview.inviterName} ${t('mengundang Anda bergabung')}`
                   : t('Undangan Colony')}

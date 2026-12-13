@@ -186,7 +186,7 @@ export function OverlayOverviewSection({
 
         {reportsHistory.length > 0 && (
           <div className="pt-2 border-t border-border/50 space-y-1.5">
-            <div className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-xss font-bold label-caps text-muted-foreground">
               {t('Riwayat Laporan Anda')} ({reportsHistory.length})
             </div>
             <div className="space-y-1 max-h-28 overflow-y-auto custom-scrollbar">

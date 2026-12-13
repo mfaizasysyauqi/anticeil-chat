@@ -96,7 +96,7 @@ export function ForumThreadView({
 
         {/* Replies List */}
         <div className="space-y-3 pt-2">
-          <div className="text-2xs font-bold text-muted-foreground uppercase tracking-wider">
+          <div className="text-2xs font-bold text-muted-foreground label-caps">
             {t('Balasan')} ({Math.max(0, threadMessages.length - 1)})
           </div>
 

@@ -59,7 +59,7 @@ export function RoleLinksSubtab({
 
       {requirements.length > 0 && (
         <div className="space-y-2 pt-2">
-          <span className="text-2xs font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="text-2xs font-bold text-muted-foreground label-caps block">
             {t('Active Requirements')} ({requirements.length})
           </span>
           <SettingsListCard>

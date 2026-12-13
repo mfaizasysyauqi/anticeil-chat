@@ -63,7 +63,7 @@ export function StreamerModeSection({
 
       {/* If Streamer Mode is enabled... */}
       <div className="space-y-3 pt-2">
-        <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('If Streamer Mode is enabled...')}
         </div>
         <div className="space-y-2">

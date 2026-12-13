@@ -22,7 +22,7 @@ export function SafetySetupHeader({
     <SettingsPageHeader
       title={t('Safety Setup & AutoMod')}
       badge={
-        <SettingsBadge tone={invitesPaused ? 'warning' : 'primary'} className="uppercase tracking-wider">
+        <SettingsBadge tone={invitesPaused ? 'warning' : 'primary'} className="label-caps">
           {invitesPaused ? t('Invites Paused') : t('Active Guard')}
         </SettingsBadge>
       }

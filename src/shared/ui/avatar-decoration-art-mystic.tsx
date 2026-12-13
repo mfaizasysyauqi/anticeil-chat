@@ -29,7 +29,7 @@ export function AvatarDecorationArtMystic({ decorationId }: AvatarDecorationArtM
 
         {/* GHOSTLY SMOKE */}
         {decorationId === 'ghost_smoke' && (
-          <g className="animate-pulse duration-1000">
+          <g>
             <circle
               cx="60"
               cy="60"

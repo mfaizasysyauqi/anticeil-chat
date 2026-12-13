@@ -147,7 +147,7 @@ export function ShopItemPreview({
             <div className="absolute size-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
             <BadgeArtwork badgeId="dew_apprentice" size="hero" />
           </div>
-          <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xss font-bold label-caps text-muted-foreground">
             {t('Profile Badge')}
           </span>
         </div>

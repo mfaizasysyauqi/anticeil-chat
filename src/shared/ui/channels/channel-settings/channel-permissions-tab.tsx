@@ -108,7 +108,7 @@ export function ChannelPermissionsTab({
           <div className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border p-3 flex flex-col justify-between bg-transparent">
             <div className="space-y-2">
               <div className="flex items-center justify-between px-2 pt-1 pb-1">
-                <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-2xs font-bold label-caps text-muted-foreground">
                   {t('Roles/Members')}
                 </span>
                 <SettingsButton
@@ -226,7 +226,7 @@ export function ChannelPermissionsTab({
             ) : (
               filteredCategories.map((category) => (
                 <div key={category.title} className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <h3 className="text-xs font-bold label-caps text-muted-foreground">
                     {category.title}
                   </h3>
                   <SettingsListCard>

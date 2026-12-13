@@ -102,7 +102,7 @@ export function EventWizardStepLocation({
       {/* Sub-inputs based on selection */}
       {locationType === 'voice' ? (
         <div className="space-y-1.5 pt-1">
-          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Select a channel')} <span className="text-destructive-text">*</span>
           </label>
           <Select value={selectedChannelId} onValueChange={setSelectedChannelId}>
@@ -129,7 +129,7 @@ export function EventWizardStepLocation({
         </div>
       ) : (
         <div className="space-y-1.5 pt-1">
-          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Enter a location')} <span className="text-destructive-text">*</span>
           </label>
           <Input
@@ -177,7 +177,7 @@ export function EventWizardStepInfo({
       </div>
 
       <div className="space-y-1">
-        <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <label className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Event Topic')} <span className="text-destructive-text">*</span>
         </label>
         <Input
@@ -190,7 +190,7 @@ export function EventWizardStepInfo({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Start Date')} <span className="text-destructive-text">*</span>
           </label>
           <Input
@@ -201,7 +201,7 @@ export function EventWizardStepInfo({
           />
         </div>
         <div className="space-y-1">
-          <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <label className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Start Time')} <span className="text-destructive-text">*</span>
           </label>
           <Input
@@ -214,7 +214,7 @@ export function EventWizardStepInfo({
       </div>
 
       <div className="space-y-1">
-        <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+        <label className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Description')}
         </label>
         <textarea

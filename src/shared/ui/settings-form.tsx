@@ -15,7 +15,7 @@ export function SettingsFormLabel({
   return (
     <label
       className={cn(
-        'text-2xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1 select-none',
+        'text-2xs font-bold text-muted-foreground label-caps flex items-center gap-1 select-none',
         className,
       )}
       {...props}

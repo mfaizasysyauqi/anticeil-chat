@@ -28,7 +28,7 @@ export function ChangeAvatarDecorationSections({
     <>
       {/* Section: Your Decorations */}
       <div>
-        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2.5">
+        <h3 className="text-xs font-bold text-muted-foreground label-caps mb-2.5">
           {t('Your Decorations')}
         </h3>
         <div className="flex flex-wrap items-center gap-3">
@@ -94,7 +94,7 @@ export function ChangeAvatarDecorationSections({
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
           <Sparkles className="size-3.5 text-accent-pink-text" />
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-muted-foreground label-caps">
             {t('Exclusive to Nitro')}
           </h3>
         </div>
@@ -137,7 +137,7 @@ export function ChangeAvatarDecorationSections({
       {/* Section: See What's in Shop (Connected to Database) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-muted-foreground label-caps">
             {t("See What's in Shop")}
           </h3>
           <button

@@ -155,7 +155,7 @@ export function AccessApplicationsSection({
 
               {app.answers && Object.keys(app.answers).length > 0 && (
                 <div className="p-2.5 rounded-lg bg-transparent border border-border/60 space-y-1.5 text-xs">
-                  <span className="text-xss font-semibold text-muted-foreground uppercase tracking-wider block">
+                  <span className="text-xss font-semibold text-muted-foreground label-caps block">
                     {t('Jawaban Seleksi:')}
                   </span>
                   {Object.entries(app.answers).map(([key, val]) => (

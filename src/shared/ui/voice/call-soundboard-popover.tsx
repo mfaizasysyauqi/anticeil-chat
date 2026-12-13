@@ -127,7 +127,7 @@ export function CallSoundboardPopover({
               <Sparkles className="size-4 text-primary" />
               <span className="text-xs font-bold text-foreground">{t('Soundboard Suara')}</span>
             </div>
-            <span className="text-xss text-muted-foreground uppercase tracking-wider font-semibold">
+            <span className="text-xss text-muted-foreground label-caps font-semibold">
               {t('{{count}} Efek', { count: SOUNDBOARD_EFFECTS.length + colonySounds.length })}
             </span>
           </div>

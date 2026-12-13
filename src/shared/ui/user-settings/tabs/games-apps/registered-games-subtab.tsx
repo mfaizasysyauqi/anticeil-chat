@@ -265,7 +265,7 @@ export function RegisteredGamesSubtab({
 
         {/* Related Settings Card */}
         <div className="pt-4 space-y-2">
-          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="text-2xs font-bold label-caps text-muted-foreground">
             {t('Related Settings')}
           </div>
           <div

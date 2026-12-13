@@ -75,7 +75,7 @@ export function CalendarAgendaList({
                     <h3 className="text-sm font-bold text-foreground">{ev.title}</h3>
                     <span
                       className={cn(
-                        'text-xss font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider',
+                        'text-xss font-semibold px-2 py-0.5 rounded-full label-caps',
                         ev.type === 'meeting'
                           ? 'bg-info/15 text-info-text'
                           : ev.type === 'task'

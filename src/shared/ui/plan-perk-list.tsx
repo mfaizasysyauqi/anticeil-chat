@@ -132,7 +132,7 @@ export function PlanTierCard({
           <div className="flex items-center justify-between gap-2 min-h-[36px]">
             <div className="flex items-center gap-1.5 flex-wrap">
               {isPollen ? (
-                <span className="text-xss font-mono uppercase tracking-wider text-muted-foreground">
+                <span className="text-xss font-mono label-caps text-muted-foreground">
                   {plan.badgeLabel}
                 </span>
               ) : (

@@ -146,7 +146,7 @@ export function ColonyInsightsTab({
       <SettingsPageHeader
         title={t('Colony Insights & Member Analytics')}
         badge={
-          <SettingsBadge tone="primary" className="uppercase tracking-wider font-bold">
+          <SettingsBadge tone="primary" className="label-caps font-bold">
             {t('Live Hub')}
           </SettingsBadge>
         }

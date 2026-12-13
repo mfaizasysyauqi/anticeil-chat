@@ -177,7 +177,7 @@ export function PiPCallStage({
                 />
               </div>
               {isSpeakingLocal && (
-                <div className="absolute inset-0 rounded-full bg-success/25 blur-lg animate-pulse -z-0" />
+                <div className="absolute inset-0 rounded-full bg-success/25 blur-lg -z-0" />
               )}
             </div>
           )}

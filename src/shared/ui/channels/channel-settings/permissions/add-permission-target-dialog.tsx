@@ -40,7 +40,7 @@ export function AddPermissionTargetDialog({
 
         <div className="space-y-4 pt-2">
           <div className="space-y-2">
-            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-2xs font-bold label-caps text-muted-foreground">
               {t('Peran Colony')}
             </span>
             <div className="max-h-40 overflow-y-auto space-y-1 custom-scrollbar">
@@ -68,7 +68,7 @@ export function AddPermissionTargetDialog({
 
           {members.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-border/60">
-              <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-2xs font-bold label-caps text-muted-foreground">
                 {t('Anggota')}
               </span>
               <div className="max-h-40 overflow-y-auto space-y-1 custom-scrollbar">

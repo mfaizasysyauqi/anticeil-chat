@@ -38,24 +38,24 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
     <div className={cn('absolute inset-0 pointer-events-none select-none z-30 overflow-hidden rounded-[inherit]', bgClass, className)}>
       {!mediaSrc && effectId === 'teal_sparkles' && (
         <>
-          <span className="absolute top-[12%] left-[16%] size-1.5 rounded-full bg-accent-cyan shadow-[0_0_8px_hsl(var(--accent-cyan))] animate-pulse" />
+          <span className="absolute top-[12%] left-[16%] size-1.5 rounded-full bg-accent-cyan shadow-[0_0_8px_hsl(var(--accent-cyan))] " />
           <span className="absolute top-[26%] right-[22%] size-2 rounded-full bg-accent-teal shadow-[0_0_10px_hsl(var(--accent-teal))] animate-ping" />
-          <span className="absolute top-[52%] left-[34%] size-1.5 rounded-full bg-accent-cyan-text shadow-[0_0_8px_hsl(var(--accent-cyan))] animate-pulse" />
-          <span className="absolute bottom-[24%] left-[18%] size-1.5 rounded-full bg-accent-teal shadow-[0_0_8px_hsl(var(--accent-teal))] animate-pulse" />
-          <span className="absolute bottom-[12%] right-[16%] size-2 rounded-full bg-accent-cyan shadow-[0_0_10px_hsl(var(--accent-cyan))] animate-pulse" />
+          <span className="absolute top-[52%] left-[34%] size-1.5 rounded-full bg-accent-cyan-text shadow-[0_0_8px_hsl(var(--accent-cyan))] " />
+          <span className="absolute bottom-[24%] left-[18%] size-1.5 rounded-full bg-accent-teal shadow-[0_0_8px_hsl(var(--accent-teal))] " />
+          <span className="absolute bottom-[12%] right-[16%] size-2 rounded-full bg-accent-cyan shadow-[0_0_10px_hsl(var(--accent-cyan))] " />
         </>
       )}
       {!mediaSrc && effectId === 'fireflies' && (
         <>
-          <span className="absolute top-[14%] left-[22%] size-2 rounded-full bg-warning shadow-[0_0_10px_hsl(var(--warning))] animate-pulse" />
+          <span className="absolute top-[14%] left-[22%] size-2 rounded-full bg-warning shadow-[0_0_10px_hsl(var(--warning))] " />
           <span className="absolute top-[28%] right-[18%] size-1.5 rounded-full bg-tier-pollen shadow-[0_0_8px_hsl(var(--tier-pollen))] animate-ping" />
-          <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-warning-text shadow-[0_0_10px_hsl(var(--warning))] animate-pulse" />
-          <span className="absolute bottom-[22%] left-[20%] size-1.5 rounded-full bg-tier-pollen shadow-[0_0_8px_hsl(var(--tier-pollen))] animate-pulse" />
-          <span className="absolute bottom-[12%] right-[20%] size-2 rounded-full bg-warning shadow-[0_0_10px_hsl(var(--warning))] animate-pulse" />
+          <span className="absolute top-1/2 left-1/2 size-2 rounded-full bg-warning-text shadow-[0_0_10px_hsl(var(--warning))] " />
+          <span className="absolute bottom-[22%] left-[20%] size-1.5 rounded-full bg-tier-pollen shadow-[0_0_8px_hsl(var(--tier-pollen))] " />
+          <span className="absolute bottom-[12%] right-[20%] size-2 rounded-full bg-warning shadow-[0_0_10px_hsl(var(--warning))] " />
         </>
       )}
       {!mediaSrc && effectId === 'aurora_glow' && (
-        <div className="absolute inset-0 bg-gradient-to-tr from-success/20 via-accent-purple/25 to-accent-pink/25 animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-success/20 via-accent-purple/25 to-accent-pink/25 " />
       )}
       {mediaSrc && (
         <CosmeticMedia

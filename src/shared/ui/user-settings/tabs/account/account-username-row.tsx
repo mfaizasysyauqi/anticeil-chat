@@ -55,7 +55,7 @@ export function AccountUsernameRow({
     <>
       <div className="p-4 flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 flex-wrap">
+          <div className="text-2xs font-bold label-caps text-muted-foreground flex items-center gap-2 flex-wrap">
             <span>{t('Username')}</span>
             {isUsernameCooldownActive && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold normal-case">

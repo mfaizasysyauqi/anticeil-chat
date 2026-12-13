@@ -36,7 +36,7 @@ export function AuditLogToolbar({
   return (
     <div className="flex items-end gap-2.5 flex-wrap">
       <div className="flex flex-col gap-1">
-        <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xss font-bold label-caps text-muted-foreground">
           {t('Cari Log')}
         </span>
         <div className="relative">
@@ -51,7 +51,7 @@ export function AuditLogToolbar({
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xss font-bold label-caps text-muted-foreground">
           {t('Filter by User')}
         </span>
         <Select value={selectedUserFilter} onValueChange={setSelectedUserFilter}>
@@ -72,7 +72,7 @@ export function AuditLogToolbar({
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xss font-bold label-caps text-muted-foreground">
           {t('Filter by Action')}
         </span>
         <Select value={selectedActionFilter} onValueChange={setSelectedActionFilter}>

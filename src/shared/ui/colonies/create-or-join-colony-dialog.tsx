@@ -143,7 +143,7 @@ export function CreateOrJoinColonyDialog({
                     ) : (
                       <div className="flex flex-col items-center justify-center text-muted-foreground group-hover/avatar:text-primary transition-colors">
                         <Camera className="size-6 mb-1 text-primary opacity-80 group-hover/avatar:opacity-100" />
-                        <span className="text-xss font-bold uppercase tracking-wider text-primary/80 group-hover/avatar:text-primary">{t('Unggah')}</span>
+                        <span className="text-xss font-bold label-caps text-primary/80 group-hover/avatar:text-primary">{t('Unggah')}</span>
                       </div>
                     )}
                   </div>

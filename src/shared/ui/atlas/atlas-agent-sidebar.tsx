@@ -174,7 +174,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
         {visibleSidebarProjects.length > 0 && (
           <div className="mb-2">
-            <span className="px-2 text-xss font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="px-2 text-xss font-bold text-muted-foreground label-caps">
               {t('Proyek')} ({filteredProjects.length})
             </span>
             <div className="space-y-0.5 mt-1">

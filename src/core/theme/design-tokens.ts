@@ -8,12 +8,12 @@
  */
 export const TEXT_STYLES = {
   // Section Headers & Categorization Labels
-  SECTION_TITLE: 'text-xs font-bold text-foreground uppercase tracking-wider',
-  SECTION_MUTED: 'text-xs font-bold text-muted-foreground uppercase tracking-wider',
-  SECTION_LABEL: 'text-2xs font-bold text-muted-foreground/80 uppercase tracking-wider',
+  SECTION_TITLE: 'text-xs font-bold text-foreground label-caps',
+  SECTION_MUTED: 'text-xs font-bold text-muted-foreground label-caps',
+  SECTION_LABEL: 'text-2xs font-bold text-muted-foreground/80 label-caps',
   
   // Badges & Tag Labels
-  BADGE_LABEL: 'text-xss font-bold uppercase tracking-wider',
+  BADGE_LABEL: 'text-xss font-bold label-caps',
   BADGE_CHIP: 'text-xss px-2 py-0.5 rounded-md font-mono font-medium',
   
   // Hero & Page Headings

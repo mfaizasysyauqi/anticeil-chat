@@ -168,7 +168,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       <div className="space-y-4">
         {/* Your Effects / Frames */}
         <div className="space-y-2">
-          <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-2xs font-bold label-caps text-muted-foreground">
             {isEffect ? t('Your Effects') : t('Your Frames')}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -210,7 +210,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         {/* Exclusive to Nectar (for Effects) */}
         {nectarItems.length > 0 && (
           <div className="space-y-2">
-            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-2xs font-bold label-caps text-muted-foreground">
               {t('Exclusive to Nectar')}
             </span>
             <div className="grid grid-cols-3 gap-2">
@@ -231,7 +231,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
         {/* See What's in Shop */}
         {catalogItems.length > 0 && (
           <div className="space-y-2">
-            <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-2xs font-bold label-caps text-muted-foreground">
               {t("See What's in Shop")}
             </span>
             <div className="grid grid-cols-3 gap-2">

@@ -134,7 +134,7 @@ export function ForumBoardView({
             className="space-y-3 w-full p-4 rounded-xl border border-border bg-muted/60 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+              <h4 className="text-xs font-bold label-caps text-foreground flex items-center gap-1.5">
                 <MessagesSquare className="size-3.5 text-primary" />
                 <span>{t('Create a Post in')} #{activeChannel?.name}</span>
               </h4>
@@ -148,7 +148,7 @@ export function ForumBoardView({
             </div>
 
             <div>
-              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">
+              <label className="text-2xs font-bold label-caps text-muted-foreground block mb-1">
                 {t('Title')}
               </label>
               <Input
@@ -162,7 +162,7 @@ export function ForumBoardView({
             </div>
 
             <div>
-              <label className="text-2xs font-bold uppercase tracking-wider text-muted-foreground block mb-1">
+              <label className="text-2xs font-bold label-caps text-muted-foreground block mb-1">
                 {t('Message')}
               </label>
               <textarea

@@ -27,9 +27,9 @@ export function NectarHeroBanner({
     <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-tier-nectar-foreground relative overflow-visible shadow-xl">
       {/* Clipped background accents */}
       <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-        <Sparkles className="size-5 text-tier-pollen absolute top-5 left-8 animate-pulse" />
+        <Sparkles className="size-5 text-tier-pollen absolute top-5 left-8 " />
         <Sparkles className="size-4 text-tier-nectar-foreground/70 absolute top-14 left-1/3 opacity-70" />
-        <Sparkles className="size-6 text-tier-nectar-foreground/80 absolute bottom-6 right-12 animate-pulse" />
+        <Sparkles className="size-6 text-tier-nectar-foreground/80 absolute bottom-6 right-12 " />
         <div className="absolute -top-16 -right-16 size-48 bg-tier-nectar-foreground/10 rounded-full blur-2xl" />
         <div className="absolute -bottom-16 -left-16 size-48 bg-accent-purple/20 rounded-full blur-2xl" />
       </div>
