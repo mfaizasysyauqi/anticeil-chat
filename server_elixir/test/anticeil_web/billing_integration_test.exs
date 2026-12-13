@@ -242,4 +242,48 @@ defmodule AnticeilWeb.BillingIntegrationTest do
     assert second_body["waterDew"] == first_body["waterDew"]
   end
 
+
+  test "internal Dew spend uses water first then honey" do
+    session = sign_up("billing-dew-spend@example.com")
+    user_id = session["id"]
+
+    previous = System.get_env("AP_INTERNAL_SERVICE_TOKEN")
+    System.put_env("AP_INTERNAL_SERVICE_TOKEN", "service-token-test")
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("AP_INTERNAL_SERVICE_TOKEN", previous),
+        else: System.delete_env("AP_INTERNAL_SERVICE_TOKEN")
+    end)
+
+    season = Dew.get_current_dew_season()
+
+    Anticeil.Core.Kv.set("community_shop_balance_#{user_id}", %{
+      "paidDew" => 10,
+      "seasonalDew" => 5,
+      "seasonKey" => season.seasonKey,
+      "seasonLabel" => season.seasonLabel,
+      "seasonEndsAt" => season.seasonEndsAt,
+      "currencyCode" => "IDR",
+      "dew" => 15,
+      "orbs" => 15
+    })
+
+    unauthorized = request(:post, "/v1/billing/dew/spend", %{"userId" => user_id, "amount" => 3})
+    assert unauthorized.status == 401
+
+    spent =
+      conn(:post, "/v1/billing/dew/spend", Jason.encode!(%{"userId" => user_id, "amount" => 7}))
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("x-service-token", "service-token-test")
+      |> AnticeilWeb.Endpoint.call([])
+
+    assert spent.status == 200
+    body = json_body(spent)
+    assert body["waterUsed"] == 5
+    assert body["honeyUsed"] == 2
+    assert body["waterDew"] == 0
+    assert body["honeyDew"] == 8
+  end
+
 end

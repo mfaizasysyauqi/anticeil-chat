@@ -16,6 +16,7 @@ defmodule Anticeil.Features.Billing.Presentation.Routes.BillingRoutes do
       delete("/payment-methods/:id", BillingController, :delete_payment_method)
       get("/transactions", BillingController, :transactions)
       post("/dew/daily-claim", BillingController, :claim_daily_dew)
+      post("/dew/spend", BillingController, :spend_dew)
       post("/transactions/:id/verify", BillingGatewayController, :verify_transaction)
       post("/transactions/:id/cancel", BillingGatewayController, :cancel_transaction)
       post("/midtrans-token", BillingGatewayController, :midtrans_token)

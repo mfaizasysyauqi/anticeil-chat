@@ -53,6 +53,10 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def internal_service_token do
+    String.trim(System.get_env("AP_INTERNAL_SERVICE_TOKEN") || "")
+  end
+
   def admin_emails do
     configured =
       (System.get_env("PLATFORM_ADMIN_EMAILS") || "")

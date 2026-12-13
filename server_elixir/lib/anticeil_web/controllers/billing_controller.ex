@@ -18,4 +18,5 @@ defmodule AnticeilWeb.BillingController do
   def delete_payment_method(conn, params), do: Impl.delete_payment_method(conn, params)
   def transactions(conn, params), do: Impl.transactions(conn, params)
   def claim_daily_dew(conn, params), do: Impl.claim_daily_dew(conn, params)
+  def spend_dew(conn, params), do: Impl.spend_dew(conn, params)
 end
