@@ -1,4 +1,5 @@
-import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard } from 'lucide-react';
+import { useState } from 'react';
+import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard, Sparkles } from 'lucide-react';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
@@ -19,6 +20,8 @@ import { AppDetailHero } from '@/features/ant-apps/presentation/components/app-d
 import { AppDetailOverview } from '@/features/ant-apps/presentation/components/app-detail-overview';
 import { AppDetailSidebar } from '@/features/ant-apps/presentation/components/app-detail-sidebar';
 import { AppDetailEditDialog } from '@/features/ant-apps/presentation/components/app-detail-edit-dialog';
+import { AntAppPlansDialog } from '@/features/ant-apps/presentation/components/ant-app-plans-dialog';
+import { catalogForApp } from '@/shared/contracts/ant-apps/app-plans';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -48,6 +51,7 @@ export function AppDetailView({
   verticalPadding = CHANNEL_VERTICAL_PADDING,
 }: AppDetailViewProps) {
   const { t } = useTranslation();
+  const [isPlansOpen, setIsPlansOpen] = useState(false);
   const {
     currentApp,
     canEdit,
@@ -126,6 +130,15 @@ export function AppDetailView({
                 <Radio className="size-3.5 text-muted-foreground" />
                 <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
+              {catalogForApp(currentApp.id) && (
+                <DropdownMenuItem
+                  onClick={() => setIsPlansOpen(true)}
+                  className="gap-2 cursor-pointer text-xs"
+                >
+                  <Sparkles className="size-3.5 text-primary" />
+                  <span>{t('Jelajahi paket')}</span>
+                </DropdownMenuItem>
+              )}
               {currentApp.manageSection && (
                 <DropdownMenuItem
                   onClick={() => {
@@ -238,6 +251,21 @@ export function AppDetailView({
           onSave={handleSaveEdit}
         />
       )}
+
+      <AntAppPlansDialog
+        open={isPlansOpen}
+        onOpenChange={setIsPlansOpen}
+        appId={currentApp.id}
+        appTitle={currentApp.title}
+        onManageSubscription={() => {
+          setIsPlansOpen(false);
+          window.dispatchEvent(
+            new CustomEvent('anticeil_open_user_settings', {
+              detail: { section: 'subscriptions' },
+            })
+          );
+        }}
+      />
     </div>
   );
 }
