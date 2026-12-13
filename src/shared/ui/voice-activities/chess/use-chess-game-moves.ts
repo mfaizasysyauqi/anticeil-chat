@@ -63,7 +63,7 @@ export function useChessGameMoves({
 
         if (gameCopy.isCheckmate()) {
           confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-          toast.success(t('🎉 Skakmat! Anda menang!'));
+          toast.success(t('Skakmat! Anda menang!'));
         }
 
         if (gameMode === 'pvp') {

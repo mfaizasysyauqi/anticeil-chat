@@ -126,7 +126,7 @@ export function ColonyTagsTab({
         serverTag: tagPayload,
         tags: currentTags,
       } as any);
-      toast.success(t('Colony Tag & Lencana berhasil disimpan! 🎉'));
+      toast.success(t('Colony Tag & Lencana berhasil disimpan!'));
       onClose?.();
     } catch {
       toast.error(t('Gagal menyimpan colony tag'));

@@ -108,7 +108,7 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchActivity }: Us
       const res = await questsApi.claimQuest(quest.id);
       if (res.success) {
         emitBadgesUpdated();
-        toast.success(res.message || t('Berhasil mengklaim +{{amount}} Dew! 💧🎉', { amount: quest.rewardDew }));
+        toast.success(res.message || t('Berhasil mengklaim +{{amount}} Dew!', { amount: quest.rewardDew }));
         if (res.newBalance) {
           setBalance(res.newBalance);
           window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));

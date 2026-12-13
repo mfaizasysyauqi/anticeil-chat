@@ -41,7 +41,7 @@ export function OnboardingFeatureShowcase({
           <div className="space-y-2">
             <SettingsChoiceCard selected className="p-2.5 flex items-center justify-between">
               <span className="text-xs text-foreground font-medium">
-                {questions[0]?.options?.[0]?.label || t('📚 Diskusi dan belajar bersama rekan')}
+                {questions[0]?.options?.[0]?.label || t('Diskusi dan belajar bersama rekan')}
               </span>
               <span className="size-4 rounded-full border border-primary text-primary flex items-center justify-center text-xss">
                 ✓
@@ -49,7 +49,7 @@ export function OnboardingFeatureShowcase({
             </SettingsChoiceCard>
             <SettingsChoiceCard className="p-2.5 flex items-center justify-between">
               <span className="text-xs text-foreground/80 font-medium">
-                {questions[0]?.options?.[1]?.label || t('🎮 Main bareng dan ngobrol santai')}
+                {questions[0]?.options?.[1]?.label || t('Main bareng dan ngobrol santai')}
               </span>
               <span className="size-4 rounded-full border border-border" />
             </SettingsChoiceCard>

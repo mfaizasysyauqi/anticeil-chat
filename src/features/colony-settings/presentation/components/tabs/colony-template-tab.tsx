@@ -61,7 +61,7 @@ export function ColonyTemplateTab({
   const handleCopyLink = () => {
     navigator.clipboard.writeText(templateUrl);
     setIsCopied(true);
-    toast.success(t('Tautan templat colony berhasil disalin! 📋'));
+    toast.success(t('Tautan templat colony berhasil disalin!'));
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -84,7 +84,7 @@ export function ColonyTemplateTab({
       await onUpdateColony(activeColony.id, {
         templateSettings: updatedSettings,
       });
-      toast.success(t('Templat colony berhasil disinkronkan dengan konfigurasi terbaru! 🚀'));
+      toast.success(t('Templat colony berhasil disinkronkan dengan konfigurasi terbaru!'));
     } catch {
       toast.error(t('Gagal menyinkronkan templat colony'));
     } finally {

@@ -211,7 +211,7 @@ export const idPart021: Record<string, string> = {
   "Terjemahan suara real-time & auto-dub ke berbagai bahasa...": "Terjemahan suara real-time & auto-dub ke berbagai bahasa...",
   "Bicara dengan bahasa lokal Anda dan biarkan AI menerjemahkan serta mendubbing suara ke bahasa target secara instan.": "Bicara dengan bahasa lokal Anda dan biarkan AI menerjemahkan serta mendubbing suara ke bahasa target secara instan.",
   "Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.": "Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.",
-  "{{app}} aktif di panggung panggilan! 🚀": "{{app}} aktif di panggung panggilan! 🚀",
+  "{{app}} aktif di panggung panggilan!": "{{app}} aktif di panggung panggilan!",
   "Aktivitas dihentikan": "Aktivitas dihentikan",
   "Tidak dapat mengakses mikrofon. Pastikan izin mikrofon aktif.": "Tidak dapat mengakses mikrofon. Pastikan izin mikrofon aktif.",
   "Batas kapasitas kamera saluran tercapai (Maksimal 25 kamera aktif).": "Batas kapasitas kamera saluran tercapai (Maksimal 25 kamera aktif).",

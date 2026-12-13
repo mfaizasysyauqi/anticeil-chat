@@ -2,6 +2,7 @@ import { Button } from '@/shared/ui/button';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
+import { Circle, Minus, Moon, Music, Package } from 'lucide-react';
 
 export interface AccessibilityPreviewProps {
   enableHighContrast: boolean;
@@ -104,11 +105,11 @@ export function AccessibilityPreview({
                 {/* Reactions */}
                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                   <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-primary/40 text-2xs font-bold text-foreground flex items-center gap-1 shadow-2xs">
-                    <span>🪕</span>
+                    <Music className="size-3" />
                     <span>3</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-lg bg-muted/70 border border-border/70 text-2xs font-semibold text-muted-foreground flex items-center gap-1 shadow-2xs">
-                    <span>📦</span>
+                    <Package className="size-3" />
                     <span>1</span>
                   </span>
                 </div>
@@ -180,19 +181,19 @@ export function AccessibilityPreview({
                 className="size-5 rounded-full bg-success-solid flex items-center justify-center text-xss font-bold text-success-foreground shadow-xs"
                 title={t('Online')}
               >
-                🟢
+                <Circle className="size-2 fill-current" />
               </div>
               <div
                 className="size-5 rounded-full bg-warning-solid flex items-center justify-center text-xss font-bold text-warning-foreground shadow-xs"
                 title={t('Idle')}
               >
-                🌙
+                <Moon className="size-3" />
               </div>
               <div
                 className="size-5 rounded-full bg-destructive-solid flex items-center justify-center text-xss font-bold text-destructive-foreground shadow-xs"
                 title={t('Do Not Disturb')}
               >
-                ⛔
+                <Minus className="size-3" />
               </div>
             </div>
             <Button

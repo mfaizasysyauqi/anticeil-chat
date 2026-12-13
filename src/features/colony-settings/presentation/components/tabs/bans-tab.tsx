@@ -106,7 +106,7 @@ export function BansTab({
     try {
       await colonyApi.unbanUser(activeColony.id, ban.userId);
       setServerBans((prev) => prev.filter((b) => b.id !== ban.id && b.userId !== ban.userId));
-      toast.success(t('Blokir untuk {{username}} telah dicabut! ✅', { username: ban.userName }));
+      toast.success(t('Blokir untuk {{username}} telah dicabut!', { username: ban.userName }));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal mencabut blokir untuk {{username}}.', { username: ban.userName }));
     }
@@ -152,8 +152,8 @@ export function BansTab({
 
       toast.success(
         banned.deletedMessagesCount
-          ? t('{{name}} diblokir & {{count}} pesan dihapus 🚫', { name: targetName, count: banned.deletedMessagesCount })
-          : t('{{name}} telah diblokir dari server 🚫', { name: targetName }),
+          ? t('{{name}} diblokir & {{count}} pesan dihapus', { name: targetName, count: banned.deletedMessagesCount })
+          : t('{{name}} telah diblokir dari server', { name: targetName }),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memblokir pengguna.'));

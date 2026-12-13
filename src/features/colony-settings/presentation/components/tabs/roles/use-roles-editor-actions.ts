@@ -177,7 +177,7 @@ export function useRolesEditorActions({
           detail: { colonyId: activeColony.id, roles: updated },
         }),
       );
-      toast.success(t('Peran "{{name}}" berhasil disimpan! 🛡️', { name: nextName }));
+      toast.success(t('Peran "{{name}}" berhasil disimpan!', { name: nextName }));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan perubahan peran.'));
     } finally {

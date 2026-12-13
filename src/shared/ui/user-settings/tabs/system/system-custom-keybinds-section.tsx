@@ -96,7 +96,7 @@ export function SystemCustomKeybindsSection({
                   }}
                   className="h-7 text-xs font-bold border-warning/40 text-warning-text hover:bg-warning/20 shrink-0 cursor-pointer"
                 >
-                  {isSystemHelperInstalled ? t('Installed ✓') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
+                  {isSystemHelperInstalled ? t('Installed') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
                 </Button>
               </div>
 

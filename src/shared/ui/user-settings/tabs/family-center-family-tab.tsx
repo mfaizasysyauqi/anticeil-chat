@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { type FamilyConnection, type FamilyPendingRequest } from '@/shared/api/user-settings/security-api';
-import { QrCode, Plus, CheckCircle2, X } from 'lucide-react';
+import { QrCode, Plus, CheckCircle2, X, Wand2, Coffee, KeyRound } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 
 export interface FamilyCenterFamilyTabProps {
@@ -175,9 +175,9 @@ export function FamilyCenterFamilyTab({
 
               <div className="relative shrink-0 flex items-center justify-center p-3">
                 <div className="size-28 rounded-2xl bg-gradient-to-br from-accent-purple/20 via-primary/20 to-accent-pink/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
-                  🧙‍♂️
-                  <span className="absolute -top-2 -right-2 text-2xl drop-shadow-md">☕</span>
-                  <span className="absolute -bottom-2 -left-2 text-xl drop-shadow-md">🔑</span>
+                  <Wand2 className="size-12 text-primary" />
+                  <Coffee className="absolute -top-2 -right-2 size-5 drop-shadow-md" />
+                  <KeyRound className="absolute -bottom-2 -left-2 size-4 drop-shadow-md" />
                 </div>
               </div>
             </div>

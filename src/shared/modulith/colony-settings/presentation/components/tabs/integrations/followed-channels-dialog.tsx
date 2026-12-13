@@ -74,7 +74,7 @@ export function FollowedChannelsDialog({
       targetChannelName: tgt?.name,
     });
     if (created) {
-      toast.success(t('Saluran berhasil diikuti! Pengumuman baru akan diteruskan otomatis. 📡'));
+      toast.success(t('Saluran berhasil diikuti! Pengumuman baru akan diteruskan otomatis.'));
       setSelectedSourceId('');
       await loadData();
     } else {
@@ -102,7 +102,7 @@ export function FollowedChannelsDialog({
     try {
       const res = await webhooksApi.testFollowedChannel(colonyId, followId);
       if (res.ok) {
-        toast.success(t('Uji penerusan pengumuman berhasil dikirim ke saluran tujuan! 🚀'));
+        toast.success(t('Uji penerusan pengumuman berhasil dikirim ke saluran tujuan!'));
         await loadData();
       } else {
         toast.error(res.error || t('Gagal menguji penerusan pengumuman saluran.'));

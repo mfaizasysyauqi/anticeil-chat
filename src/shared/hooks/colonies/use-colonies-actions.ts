@@ -54,7 +54,7 @@ export function useColoniesActions({
     }
     try {
       const joined = await colonyApi.joinColony(community);
-      toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: community.name }));
+      toast.success(t('Berhasil bergabung dengan {{name}}!', { name: community.name }));
       handleSelectColony(joined.id || community.id);
     } catch {
       toast.error(t('Colony sudah tidak tersedia atau gagal bergabung'));
@@ -77,7 +77,7 @@ export function useColoniesActions({
     setIsJoiningByCode(true);
     try {
       const joined = await colonyApi.joinHub(code);
-      toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: joined.name }));
+      toast.success(t('Berhasil bergabung dengan {{name}}!', { name: joined.name }));
       setInviteCodeInput('');
       handleSelectColony(joined.id);
     } catch (err: any) {
@@ -118,7 +118,7 @@ export function useColoniesActions({
         saveStoredColonies([...existing, joinedHub]);
       }
 
-      toast.success(t('Berhasil bergabung dengan {{name}}! 🎉', { name: joinedHub.name }));
+      toast.success(t('Berhasil bergabung dengan {{name}}!', { name: joinedHub.name }));
       handleSelectColony(joinedHub.id);
     } catch (e) {
       console.warn('Backend acceptColonyInvitation call:', e);

@@ -97,7 +97,7 @@ export function useBoostTab({
         boostTier: res.boostTier,
       });
       toast.success(
-        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}} ⚡🎉', { tier: res.boostTier }),
+        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}}', { tier: res.boostTier }),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal melakukan boost colony.'));
@@ -141,7 +141,7 @@ export function useBoostTab({
       await onUpdateColony(activeColony.id, updates);
       setPendingServerBannerFile(null);
       setPendingInviteBgFile(null);
-      toast.success(t('Pengaturan Boost Perks berhasil disimpan! ⚡'));
+      toast.success(t('Pengaturan Boost Perks berhasil disimpan!'));
       onClose?.();
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan pengaturan Boost Perks.'));

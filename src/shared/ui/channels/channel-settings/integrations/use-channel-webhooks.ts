@@ -108,7 +108,7 @@ export function useChannelWebhooks({
     saveLocalWebhooks(updated);
     setExpandedWebhookId(created.id);
     setSubView('webhooks');
-    toast.success(t('Webhook berhasil dibuat! 🎉'));
+    toast.success(t('Webhook berhasil dibuat!'));
   };
 
   const handleCopyWebhookUrl = (hook: ColonyWebhook) => {
@@ -117,7 +117,7 @@ export function useChannelWebhooks({
     const targetUrl = rawUrl.startsWith('http') ? rawUrl : `${origin}${rawUrl}`;
     navigator.clipboard.writeText(targetUrl);
     setCopiedWebhookId(hook.id);
-    toast.success(t('URL Webhook berhasil disalin! 📋'));
+    toast.success(t('URL Webhook berhasil disalin!'));
     setTimeout(() => {
       setCopiedWebhookId(null);
     }, 2000);

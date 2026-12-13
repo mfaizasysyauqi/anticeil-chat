@@ -73,7 +73,7 @@ export function ColonyInsightsTab({
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      toast.success(t('Laporan Colony Insights berhasil diekspor (JSON)! 📁'));
+      toast.success(t('Laporan Colony Insights berhasil diekspor (JSON)!'));
     } catch {
       toast.error(t('Gagal mengekspor laporan.'));
     }
@@ -93,7 +93,7 @@ export function ColonyInsightsTab({
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      toast.success(t('Laporan aktivitas berhasil diekspor (CSV)! 📊'));
+      toast.success(t('Laporan aktivitas berhasil diekspor (CSV)!'));
     } catch {
       toast.error(t('Gagal mengekspor laporan.'));
     }

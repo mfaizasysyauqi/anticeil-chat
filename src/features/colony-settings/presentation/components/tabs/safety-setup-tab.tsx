@@ -111,7 +111,7 @@ export function SafetySetupTab({
       };
       const saved = await colonyApi.updateColonySafety(activeColony.id, updatedSettings);
       await onUpdateColony(activeColony.id, { safetySettings: saved || updatedSettings });
-      toast.success(t('Pengaturan {{name}} berhasil diperbarui! 🛡️', { name: sectionName }));
+      toast.success(t('Pengaturan {{name}} berhasil diperbarui!', { name: sectionName }));
       setActiveModal(null);
       loadSafetyLists();
     } catch (err: any) {

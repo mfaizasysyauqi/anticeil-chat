@@ -120,7 +120,7 @@ export function useChannelPinsNotifications({
           mutedUntil: nextUntil,
         });
         if (muteState !== undefined) {
-          toast.success(nextMuted ? t('Saluran dibisukan 🔕') : t('Saluran dibunyikan kembali 🔔'));
+          toast.success(nextMuted ? t('Saluran dibisukan') : t('Saluran dibunyikan kembali'));
         } else {
           toast.success(t('Notifikasi saluran diatur ke: {{level}}', { level: nextLevel }));
         }

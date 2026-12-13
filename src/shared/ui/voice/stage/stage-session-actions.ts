@@ -54,7 +54,7 @@ export function createStageSessionActions({
 }: CreateStageSessionActionsParams) {
   const toggleMusic = () => {
     setIsMusicPlaying((prev) => !prev);
-    toast.success(isMusicPlaying ? t('Musik latar dihentikan') : t('Musik latar dimainkan 🎵'));
+    toast.success(isMusicPlaying ? t('Musik latar dihentikan') : t('Musik latar dimainkan'));
   };
 
   const handlePromoteAudienceMember = (targetUserId: string, targetName: string) => {
@@ -98,7 +98,7 @@ export function createStageSessionActions({
       notifyEveryone,
     });
 
-    toast.success(t('Stage berhasil dimulai! 🎙️'));
+    toast.success(t('Stage berhasil dimulai!'));
   };
 
   const handleEndStage = async () => {
@@ -138,7 +138,7 @@ export function createStageSessionActions({
       isHandRaised: next,
     });
 
-    toast.success(next ? t('Tangan diangkat! Moderator telah diberitahu ✋') : t('Batal mengangkat tangan'));
+    toast.success(next ? t('Tangan diangkat! Moderator telah diberitahu') : t('Batal mengangkat tangan'));
   };
 
   const handleSaveTopic = async () => {

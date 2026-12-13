@@ -63,7 +63,7 @@ export function ColonyInviteDialog({
     navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
-    toast.success(t('Tautan undangan berhasil disalin! 📋'));
+    toast.success(t('Tautan undangan berhasil disalin!'));
   };
 
   return (
@@ -174,7 +174,7 @@ export function ColonyInviteDialog({
                         </span>
                       ) : isSent ? (
                         <span className="text-2xs font-semibold text-primary px-2.5 py-1 rounded-md bg-warning/10 border border-warning/20">
-                          {t('Terkirim 📩')}
+                          {t('Terkirim')}
                         </span>
                       ) : (
                         <Button

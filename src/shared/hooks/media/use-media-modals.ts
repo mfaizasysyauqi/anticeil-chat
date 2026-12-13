@@ -88,7 +88,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
       });
       if (created) {
         setServerDbEmojis((prev) => [...prev, created]);
-        toast.success(t('Emoji {{code}} berhasil disimpan ke database colony! ✨', { code }));
+        toast.success(t('Emoji {{code}} berhasil disimpan ke database colony!', { code }));
         setQuickEmojiName('');
         setQuickEmojiUrl('');
         setQuickEmojiCode('');
@@ -111,7 +111,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
       });
       if (created) {
         setServerDbStickers((prev) => [...prev, created]);
-        toast.success(t('Stiker {{name}} berhasil disimpan ke database colony! 🏷️', { name: quickStickerName }));
+        toast.success(t('Stiker {{name}} berhasil disimpan ke database colony!', { name: quickStickerName }));
         setQuickStickerName('');
         setQuickStickerUrl('');
         setIsQuickAddStickerOpen(false);

@@ -82,7 +82,7 @@ export function useChannelInvites({
     if (!code) return;
     navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedCode(code);
-    toast.success(t('Tautan undangan berhasil disalin! 📋'));
+    toast.success(t('Tautan undangan berhasil disalin!'));
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
@@ -104,7 +104,7 @@ export function useChannelInvites({
     }
     navigator.clipboard.writeText(buildInviteUrl(codeToCopy));
     setIsCopiedActiveInvite(true);
-    toast.success(t('Tautan undangan berhasil disalin! 📋'));
+    toast.success(t('Tautan undangan berhasil disalin!'));
     setTimeout(() => setIsCopiedActiveInvite(false), 2000);
   };
 
@@ -142,7 +142,7 @@ export function useChannelInvites({
       const res = await colonyApi.inviteUserToServer(colonyId, memberId);
       if (res.success || res.alreadyMember || res.alreadyInvited) {
         setInvitedUserIds((prev) => new Set([...prev, memberId]));
-        toast.success(res.message || t('Undangan berhasil dikirim ke {{name}}! 🚀', { name: memberName }));
+        toast.success(res.message || t('Undangan berhasil dikirim ke {{name}}!', { name: memberName }));
       } else {
         toast.error(res.message || t('Gagal mengirim undangan.'));
       }
@@ -162,7 +162,7 @@ export function useChannelInvites({
       });
       setInvites((prev) => [created, ...prev.filter((i) => i.id !== created.id)]);
       setIsEditLinkOpen(false);
-      toast.success(t('Tautan undangan baru berhasil dibuat! 🎉'));
+      toast.success(t('Tautan undangan baru berhasil dibuat!'));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal membuat tautan undangan baru.'));
     }

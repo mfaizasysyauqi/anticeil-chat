@@ -170,7 +170,7 @@ export function ShareProfileDialog({
 
       if (sentCount > 0) {
         toast.success(
-          t('Profil berhasil dibagikan ke {{count}} percakapan! 🎉', {
+          t('Profil berhasil dibagikan ke {{count}} percakapan!', {
             count: sentCount,
           })
         );

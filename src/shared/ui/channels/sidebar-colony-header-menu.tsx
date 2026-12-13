@@ -84,7 +84,7 @@ export function SidebarColonyHeaderMenu({
             return;
           }
           navigator.clipboard.writeText(buildInviteUrl(code));
-          toast.success(t('Link undangan berhasil disalin! 📋'));
+          toast.success(t('Link undangan berhasil disalin!'));
         }}
         className="cursor-pointer"
       >

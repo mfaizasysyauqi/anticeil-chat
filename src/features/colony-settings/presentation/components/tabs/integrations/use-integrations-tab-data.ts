@@ -137,7 +137,7 @@ export function useIntegrationsTabData({
     });
     if (created) {
       setWebhooks((prev) => [created, ...prev.filter((w) => w.id !== created.id)]);
-      toast.success(t('Webhook "{{name}}" berhasil dibuat! 🪝', { name: created.name }));
+      toast.success(t('Webhook "{{name}}" berhasil dibuat!', { name: created.name }));
     } else {
       toast.error(t('Gagal membuat webhook'));
     }
@@ -172,7 +172,7 @@ export function useIntegrationsTabData({
     const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
     navigator.clipboard.writeText(fullUrl);
     setCopiedUrl(url);
-    toast.success(t('URL Webhook berhasil disalin! 📋'));
+    toast.success(t('URL Webhook berhasil disalin!'));
     setTimeout(() => setCopiedUrl(null), 2000);
   };
 
@@ -191,7 +191,7 @@ export function useIntegrationsTabData({
         ],
       });
       if (res.ok) {
-        toast.success(t('Pesan tes webhook berhasil dikirim ke saluran! 🎉'));
+        toast.success(t('Pesan tes webhook berhasil dikirim ke saluran!'));
         const refreshed = await webhooksApi.getColonyWebhooks(activeColony.id);
         setWebhooks(refreshed);
       } else {
@@ -214,7 +214,7 @@ export function useIntegrationsTabData({
       if (onUpdateColony) {
         await onUpdateColony(activeColony.id, { installedApps: next });
       }
-      toast.success(t('Izin dan ruang lingkup saluran bot diperbarui! 🛡️'));
+      toast.success(t('Izin dan ruang lingkup saluran bot diperbarui!'));
       setManagingApp(null);
     } catch {
       toast.error(t('Gagal memperbarui izin bot'));

@@ -155,7 +155,7 @@ export function useAuthSessionBootstrap({
               colonyApi.checkAndAutoJoinSSO(formatted.email, formatted).then((joined) => {
                 if (joined.length > 0) {
                   toast.success(
-                    t('Domain Auto-Capture: Anda tergabung ke Colony: {{colonies}} 👑', {
+                    t('Domain Auto-Capture: Anda tergabung ke Colony: {{colonies}}', {
                       colonies: joined.map((c) => c.name).join(', '),
                     })
                   );
@@ -230,7 +230,7 @@ export function useAuthSessionBootstrap({
                 const joined = await colonyApi.checkAndAutoJoinSSO(finalEmail, formatted);
                 if (joined.length > 0) {
                   toast.success(
-                    t('Domain Auto-Capture: Anda otomatis tergabung ke Colony: {{colonies}} 👑', {
+                    t('Domain Auto-Capture: Anda otomatis tergabung ke Colony: {{colonies}}', {
                       colonies: joined.map((c) => c.name).join(', '),
                     }),
                     { duration: 5000 }

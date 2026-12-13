@@ -1,4 +1,4 @@
-import { Shield, Eye, QrCode, UserPlus, Server, MessageSquare, Phone, CreditCard, Gift, Flag, Clock, Coins, Settings } from 'lucide-react';
+import { Shield, Eye, QrCode, UserPlus, Server, MessageSquare, Phone, CreditCard, Gift, Flag, Clock, Coins, Settings, Wand2, BookOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 
@@ -82,9 +82,9 @@ export function FamilyOnboardingView({
 
                 <div className="relative shrink-0 flex items-center justify-center p-3">
                   <div className="size-28 rounded-2xl bg-gradient-to-br from-accent-indigo/20 via-primary/20 to-accent-teal/20 border border-primary/30 flex items-center justify-center text-4xl shadow-md relative">
-                    🧙‍♂️
-                    <span className="absolute -bottom-2 -right-2 text-2xl drop-shadow-md">📖</span>
-                    <span className="absolute -top-2 -left-2 text-xl drop-shadow-md">✨</span>
+                    <Wand2 className="size-12 text-primary" />
+                    <BookOpen className="absolute -bottom-2 -right-2 size-5 drop-shadow-md" />
+                    <Sparkles className="absolute -top-2 -left-2 size-4 drop-shadow-md" />
                   </div>
                 </div>
               </div>

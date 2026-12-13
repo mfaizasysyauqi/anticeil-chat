@@ -82,7 +82,7 @@ export function EnterpriseSsoTierBanner({
           >
             {isUpgrading
               ? t('Mengaktifkan Tier Royal...')
-              : t('Upgrade ke Tier Royal Sekarang 👑')}
+              : t('Upgrade ke Tier Royal Sekarang')}
           </SettingsButton>
         </div>
       </SettingsCard>
@@ -101,7 +101,7 @@ export function EnterpriseSsoTierBanner({
         </div>
         <div className="min-w-0">
           <div className="text-sm font-bold text-foreground flex items-center gap-1.5 flex-wrap">
-            <span>{t('Colony Aktif di Tier Royal 👑')}</span>
+            <span>{t('Colony Aktif di Tier Royal')}</span>
             <SettingsBadge tone="success">
               {t('Sovereign Enterprise')}
             </SettingsBadge>

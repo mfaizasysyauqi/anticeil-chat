@@ -73,7 +73,7 @@ export function QrAuthApprovalDialog() {
 
       setIsOpen(false);
       clearQueryParam();
-      toast.success(t('Login desktop berhasil diotorisasi! 🎉'));
+      toast.success(t('Login desktop berhasil diotorisasi!'));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal mengotorisasi login QR.'));
     } finally {

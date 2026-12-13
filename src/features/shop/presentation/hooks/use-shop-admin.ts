@@ -220,7 +220,7 @@ export function useShopAdmin({
         const res = await shopApi.updateItem(editingProduct.id, payload);
         if (res.success && res.item) {
           setItems((prev) => prev.map((i) => (i.id === editingProduct.id ? res.item! : i)));
-          toast.success(res.message || t('Produk berhasil diperbarui! ✨'));
+          toast.success(res.message || t('Produk berhasil diperbarui!'));
           setIsAddProductOpen(false);
           setEditingProduct(null);
           setProductImageFile(null);
@@ -237,7 +237,7 @@ export function useShopAdmin({
         const res = await shopApi.createItem(payload);
         if (res.success && res.item) {
           setItems((prev) => [res.item!, ...prev]);
-          toast.success(res.message || t('Produk baru berhasil ditambahkan! 🎉'));
+          toast.success(res.message || t('Produk baru berhasil ditambahkan!'));
           setIsAddProductOpen(false);
           setEditingProduct(null);
           setProductImageFile(null);

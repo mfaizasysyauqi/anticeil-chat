@@ -44,7 +44,7 @@ export function useProfileWishlist({
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
         window.dispatchEvent(new CustomEvent('anticeil_wishlist_updated', { detail: nextList }));
         if (res.isWishlisted) {
-          toast.success(t('{{name}} ditambahkan ke Wishlist! ❤️', { name: itemTitle || 'Item' }));
+          toast.success(t('{{name}} ditambahkan ke Wishlist!', { name: itemTitle || 'Item' }));
         } else {
           toast.info(t('{{name}} dihapus dari Wishlist', { name: itemTitle || 'Item' }));
         }
@@ -95,7 +95,7 @@ export function useProfileWishlist({
         const freshCatalog = await shopApi.getItems();
         setCatalogItems(freshCatalog);
         setNewCustomWishlistInput('');
-        toast.success(t('Item "{{name}}" berhasil ditambahkan ke Wishlist! 🎁', { name }));
+        toast.success(t('Item "{{name}}" berhasil ditambahkan ke Wishlist!', { name }));
       }
     } catch {
       toast.error(t('Gagal menambahkan item kustom'));

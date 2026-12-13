@@ -77,7 +77,7 @@ export function CommunityOverviewTab({
           description: serverDescription,
         },
       });
-      toast.success(t('Community Mode berhasil diaktifkan! 🌐'));
+      toast.success(t('Community Mode berhasil diaktifkan!'));
     } catch {
       toast.error(t('Gagal mengaktifkan Community Mode'));
     } finally {
@@ -110,7 +110,7 @@ export function CommunityOverviewTab({
         communitySettings: updated,
         description: serverDescription,
       });
-      toast.success(t('Pengaturan Community berhasil disimpan! 🌐'));
+      toast.success(t('Pengaturan Community berhasil disimpan!'));
     } catch {
       toast.error(t('Gagal menyimpan pengaturan komunitas'));
     } finally {

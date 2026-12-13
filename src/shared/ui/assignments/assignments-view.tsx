@@ -117,7 +117,7 @@ export function AssignmentsView({
           origin: { y: 0.8 },
         });
       } catch {}
-      toast.success(t('Tugas ditandai selesai! 🎉'));
+      toast.success(t('Tugas ditandai selesai!'));
     }
 
     onToggleComplete?.(item.id, willBeDone);

@@ -31,7 +31,7 @@ export function ProfileCollectionSubtab({ ownedItems, onPreviewShopItem, onOpenS
           } catch {}
           window.dispatchEvent(new CustomEvent('anticeil_profile_updated', { detail: res.profile }));
         }
-        toast.success(t('Item berhasil dipasang ke profil Anda! ✨'));
+        toast.success(t('Item berhasil dipasang ke profil Anda!'));
       } else {
         toast.error(t('Gagal memasang item'));
       }

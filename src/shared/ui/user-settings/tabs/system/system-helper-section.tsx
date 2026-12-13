@@ -58,7 +58,7 @@ export function SystemHelperSection({
                       : 'bg-primary hover:bg-primary/90 text-primary-foreground',
                   )}
                 >
-                  {isSystemHelperInstalled ? t('Installed ✓') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
+                  {isSystemHelperInstalled ? t('Installed') : isDesktopApp ? t('Install') : t('Buka aplikasi desktop')}
                 </Button>
               </div>
             </div>

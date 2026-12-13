@@ -35,7 +35,7 @@ export function PermissionsHelpDialog({
           </p>
           <ol className="list-decimal pl-5 space-y-2 text-foreground font-medium">
             <li>
-              <span className="font-bold text-destructive">{t('Tolak (Deny / ✕)')}</span>:{' '}
+              <span className="font-bold text-destructive">{t('Tolak (Deny / )')}</span>:{' '}
               <span className="text-muted-foreground font-normal">
                 {t('Secara eksplisit menolak hak akses bagi peran atau anggota ini di channel ini.')}
               </span>
@@ -47,7 +47,7 @@ export function PermissionsHelpDialog({
               </span>
             </li>
             <li>
-              <span className="font-bold text-success">{t('Izinkan (Allow / ✓)')}</span>:{' '}
+              <span className="font-bold text-success">{t('Izinkan (Allow / )')}</span>:{' '}
               <span className="text-muted-foreground font-normal">
                 {t('Memberikan izin langsung di channel ini, mengabaikan batasan server umum.')}
               </span>

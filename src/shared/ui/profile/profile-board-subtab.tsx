@@ -58,7 +58,7 @@ export function ProfileBoardSubtab({
     persistWidgets(updated);
     setIsEditingNote(false);
     setActiveWidgetCreator(null);
-    toast.success(t('Widget Catatan berhasil disimpan! 🎉'));
+    toast.success(t('Widget Catatan berhasil disimpan!'));
   };
 
   const handleDeleteCustomNote = () => {
@@ -135,7 +135,7 @@ export function ProfileBoardSubtab({
     setNewLinkUrlInput('');
     persistWidgets(updated);
     setActiveWidgetCreator(null);
-    toast.success(t('Tautan berhasil ditambahkan! 🔗'));
+    toast.success(t('Tautan berhasil ditambahkan!'));
   };
 
   const handleRemoveSocialLink = (linkId: string) => {
@@ -169,7 +169,7 @@ export function ProfileBoardSubtab({
     };
     persistWidgets(updated);
     setActiveWidgetCreator(null);
-    toast.success(t('Komunitas "{{colony}}" dijadikan unggulan! 🏰', { colony: colony.name }));
+    toast.success(t('Komunitas "{{colony}}" dijadikan unggulan!', { colony: colony.name }));
   };
 
   const handleDeleteFeaturedColony = () => {

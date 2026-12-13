@@ -46,9 +46,9 @@ export function OnboardingTab({
         id: 'q1',
         title: t('Apa yang ingin Anda lakukan di colony ini?'),
         options: [
-          { id: 'opt1', label: t('📚 Diskusi dan belajar bersama rekan'), channelId: channels[0]?.id },
-          { id: 'opt2', label: t('🎮 Main bareng dan obrolan santai'), channelId: channels[1]?.id },
-          { id: 'opt3', label: t('🔔 Mendapatkan pengumuman dan berita terbaru'), channelId: channels[0]?.id },
+          { id: 'opt1', label: t('Diskusi dan belajar bersama rekan'), channelId: channels[0]?.id },
+          { id: 'opt2', label: t('Main bareng dan obrolan santai'), channelId: channels[1]?.id },
+          { id: 'opt3', label: t('Mendapatkan pengumuman dan berita terbaru'), channelId: channels[0]?.id },
         ],
       },
     ]
@@ -125,7 +125,7 @@ export function OnboardingTab({
       setEnabled(targetEnabled);
       toast.success(
         targetEnabled
-          ? t('Alur Onboarding colony berhasil diaktifkan & disimpan! 🎉')
+          ? t('Alur Onboarding colony berhasil diaktifkan & disimpan!')
           : t('Onboarding colony dinonaktifkan.')
       );
       setIsBuilderOpen(false);

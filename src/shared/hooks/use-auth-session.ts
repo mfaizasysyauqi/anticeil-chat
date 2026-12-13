@@ -108,7 +108,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
       colonyApi.checkAndAutoJoinSSO(selected.email, selected).then((joined) => {
         if (joined.length > 0) {
           toast.success(
-            t('Domain Auto-Capture: Otomatis tergabung ke Colony: {{colonies}} 👑', {
+            t('Domain Auto-Capture: Otomatis tergabung ke Colony: {{colonies}}', {
               colonies: joined.map((c) => c.name).join(', '),
             })
           );

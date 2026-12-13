@@ -64,7 +64,7 @@ export function EnterpriseSsoTab({
       domainVerificationToken: verificationToken,
     });
     toast.success(
-      t('Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal 👑'),
+      t('Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal'),
       {
         description: t(
           'Fitur Enterprise SSO dan Domain Capture kini telah aktif.'
@@ -156,7 +156,7 @@ export function EnterpriseSsoTab({
           domainVerificationToken: res.token || verificationToken,
         });
         toast.success(
-          t('DNS Record berhasil diverifikasi! Domain terotentikasi secara sah 🛡️')
+          t('DNS Record berhasil diverifikasi! Domain terotentikasi secara sah')
         );
       }
     } catch (err: any) {

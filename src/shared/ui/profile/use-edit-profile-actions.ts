@@ -156,7 +156,7 @@ export function useEditProfileActions({
           displayNameStyle: displayNameStyle,
         }),
       );
-      toast.success(t('Profil berhasil diperbarui dan disimpan! 🎉'));
+      toast.success(t('Profil berhasil diperbarui dan disimpan!'));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan profil'));
     } finally {
@@ -241,7 +241,7 @@ export function useEditProfileActions({
     onOpenChange(false);
     shopNavigation.navigateToShop(category ? { category } : {});
     window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
-    toast.success(t('Membuka Shop Katalog! 🏪'));
+    toast.success(t('Membuka Shop Katalog!'));
   };
 
   const handleConnectGitHubOAuth = async () => {

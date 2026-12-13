@@ -148,7 +148,7 @@ function CreatorIntegrationModal({
       await coloniesApi.testCreatorAnnouncement(colonyId, provider, {
         channelId: notifChannelId || channels[0]?.id,
       });
-      toast.success(t('Notifikasi pengumuman live berhasil dikirim ke saluran pilihan! 🎉'));
+      toast.success(t('Notifikasi pengumuman live berhasil dikirim ke saluran pilihan!'));
     } catch (e: any) {
       toast.error(e?.message || t('Gagal mengirim uji notifikasi live.'));
     } finally {

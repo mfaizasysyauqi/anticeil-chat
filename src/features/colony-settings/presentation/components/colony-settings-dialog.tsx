@@ -172,7 +172,7 @@ export function ColonySettingsDialog({
       setBanTargetMember(null);
       setBanReasonInput('');
       setBanDeleteDays('0');
-      toast.success(t('{{name}} telah diblokir dari server 🚫', { name: targetName }));
+      toast.success(t('{{name}} telah diblokir dari server', { name: targetName }));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memblokir anggota.'));
     }

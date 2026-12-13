@@ -275,7 +275,7 @@ export const enPart003: Record<string, string> = {
   "Colonies with the Boost progress bar enabled get more Boosts. This progress bar will display in your channel list, attached to your colony name (or colony banner if you have one set).": "Colonies with the Boost progress bar enabled get more Boosts. This progress bar will display in your channel list, attached to your colony name (or colony banner if you have one set).",
   "Colony": "Colony",
   "Colony & Komunitas": "Colonies & Communities",
-  "Colony Aktif di Tier Royal 👑": "Colony Active on Royal Tier 👑",
+  "Colony Aktif di Tier Royal": "Colony Active on Royal Tier 👑",
   "Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.": "Your colony is safe and all messages comply with community safety standards.",
   "Colony Ban List": "Colony Ban List",
   "Colony banner art display": "Colony banner art display",

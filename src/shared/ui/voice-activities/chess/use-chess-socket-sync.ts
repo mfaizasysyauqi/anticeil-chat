@@ -67,7 +67,7 @@ export function useChessSocketSync({
 
           if (newGame.isCheckmate()) {
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            toast.success(t('🎉 Skakmat! Permainan selesai.'));
+            toast.success(t('Skakmat! Permainan selesai.'));
           }
         } catch (err) {
           console.error('Failed to parse remote chess move', err);

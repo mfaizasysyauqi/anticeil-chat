@@ -65,7 +65,7 @@ export function ProfilePreviewActions({
                 shopNavigation.navigateToShop();
                 window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
               }
-              toast.success(t('Membuka Shop & Aksesori Profil! 🏪'));
+              toast.success(t('Membuka Shop & Aksesori Profil!'));
             }}
             className="h-8 px-2.5 cursor-pointer rounded-lg hover:bg-secondary transition-all"
             aria-label={t('Shop')}

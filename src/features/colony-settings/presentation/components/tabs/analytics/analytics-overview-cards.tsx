@@ -39,7 +39,7 @@ export function AnalyticsOverviewCards({
           onClick={async () => {
             const stats = await colonyApi.getHubStats(activeColony.id);
             setServerStats(stats);
-            toast.success(t('Data analitik diperbarui! 📊'));
+            toast.success(t('Data analitik diperbarui!'));
           }}
           className="text-xs h-7 text-muted-foreground hover:text-foreground"
         >

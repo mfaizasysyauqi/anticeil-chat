@@ -58,7 +58,7 @@ export function ColonyEventsModal({
         toast.info(t('Kamu membatalkan tanda tertarik pada event ini.'));
       } else {
         next.add(eventId);
-        toast.success(t('Kamu ditandai tertarik pada event ini! 🔔'));
+        toast.success(t('Kamu ditandai tertarik pada event ini!'));
       }
       try {
         localStorage.setItem('anticeil_interested_events', JSON.stringify(Array.from(next)));

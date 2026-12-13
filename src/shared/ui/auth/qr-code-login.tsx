@@ -110,7 +110,7 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
       completed = true;
       setStatus('success');
       toast.success(
-        t('Login berhasil via QR Code! Selamat datang kembali, {{name}} 🎉', {
+        t('Login berhasil via QR Code! Selamat datang kembali, {{name}}', {
           name: user?.name || user?.firstName || user?.email || 'Pengguna Anticeil',
         })
       );

@@ -68,7 +68,7 @@ export function useAtlasToolExecution({
           window.location.hash = '#apps';
           window.dispatchEvent(new CustomEvent('anticeil_navigate_view', { detail: 'apps' }));
         }
-        toast.success(t('Halaman Aplikasi dibuka! 🚀'));
+        toast.success(t('Halaman Aplikasi dibuka!'));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
           message: t('Halaman Aplikasi berhasil dibuka.'),
@@ -92,7 +92,7 @@ export function useAtlasToolExecution({
       if (onLaunchStandalone) {
         const appName = args.appName || normalizedAppId;
         onLaunchStandalone(normalizedAppId);
-        toast.success(t('Aplikasi {{appName}} dibuka dalam mode standalone! 🚀', { appName }));
+        toast.success(t('Aplikasi {{appName}} dibuka dalam mode standalone!', { appName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
           message: t('Aplikasi {{appName}} berhasil dibuka dalam mode standalone.', { appName }),
@@ -100,7 +100,7 @@ export function useAtlasToolExecution({
       } else if (onLaunchActivity) {
         const appName = args.appName || normalizedAppId;
         onLaunchActivity(normalizedAppId, false);
-        toast.success(t('Aplikasi {{appName}} diluncurkan! 🚀', { appName }));
+        toast.success(t('Aplikasi {{appName}} diluncurkan!', { appName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
           message: t('Aplikasi {{appName}} berhasil dibuka di workspace.', { appName }),

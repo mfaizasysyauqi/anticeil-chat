@@ -68,7 +68,7 @@ export function useCallActivitySync({
           onActivityChange?.(appId);
 
           if (!isLocal && !isSync && isDifferentApp) {
-            toast.info(t('{{app}} aktif di panggung panggilan! 🚀', { app: appName || appId }), {
+            toast.info(t('{{app}} aktif di panggung panggilan!', { app: appName || appId }), {
               id: `activity-active-${channelId}`,
             });
           }

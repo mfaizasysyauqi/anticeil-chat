@@ -114,7 +114,7 @@ export function RegisteredGamesSubtab({
                         value: g.name,
                         label: `${g.icon} ${g.name}`,
                       })),
-                      { value: '__custom__', label: t('➕ Add Custom Name...') },
+                      { value: '__custom__', label: t('Add Custom Name...') },
                     ]}
                   />
                 </div>

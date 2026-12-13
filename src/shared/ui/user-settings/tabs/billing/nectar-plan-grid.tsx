@@ -68,7 +68,7 @@ export function NectarPlanGrid({
                     className="text-2xs font-medium text-info-text hover:underline cursor-pointer"
                   >
                     • {t('Free Reward Choice')}:{' '}
-                    {currentSub.rewardChoice.claimedChoiceId ? t('Diklaim ✓') : t('Pilih →')}
+                    {currentSub.rewardChoice.claimedChoiceId ? t('Diklaim') : t('Pilih →')}
                   </button>
                 )}
             </div>

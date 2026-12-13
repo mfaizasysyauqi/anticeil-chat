@@ -177,7 +177,7 @@ export function useKanbanCards({
       const updated = [newCard, ...cards];
       setCards(updated);
       onCardsUpdate?.(updated);
-      toast.success(t('Kartu tugas berhasil disimpan ke database! 🎉'));
+      toast.success(t('Kartu tugas berhasil disimpan ke database!'));
     } catch (err) {
       toast.error(t('Gagal menyimpan kartu ke database.'));
     } finally {

@@ -92,7 +92,7 @@ export function InvitesTab({
       const res = await colonyApi.regeneratePrimaryInvite(activeColony.id);
       if (res?.inviteCode) {
         setPrimaryCodeOverride({ colonyId: activeColony.id, code: res.inviteCode });
-        toast.success(t('Kode undangan utama colony diperbarui! 🔄'));
+        toast.success(t('Kode undangan utama colony diperbarui!'));
       }
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memperbarui kode undangan utama.'));
@@ -119,7 +119,7 @@ export function InvitesTab({
       });
       setServerInvites((prev) => [created, ...prev.filter((i) => i.id !== created.id)]);
       setIsModalOpen(false);
-      toast.success(t('Tautan undangan baru berhasil dibuat! 🎉'));
+      toast.success(t('Tautan undangan baru berhasil dibuat!'));
     } catch (err: any) {
       toast.error(err?.message || t('Gagal membuat tautan undangan baru.'));
     } finally {
@@ -131,7 +131,7 @@ export function InvitesTab({
     if (!code) return;
     navigator.clipboard.writeText(buildInviteUrl(code));
     setCopiedCode(code);
-    toast.success(t('Tautan undangan berhasil disalin! 📋'));
+    toast.success(t('Tautan undangan berhasil disalin!'));
     setTimeout(() => setCopiedCode(null), 2000);
   };
 

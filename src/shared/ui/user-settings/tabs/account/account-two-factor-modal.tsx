@@ -103,7 +103,7 @@ export function AccountTwoFactorModal({
       });
       onStatusChange?.(true);
       setStep('backup_codes');
-      toast.success(t('Autentikasi 2 Faktor (2FA) berhasil diaktifkan! 🛡️'));
+      toast.success(t('Autentikasi 2 Faktor (2FA) berhasil diaktifkan!'));
     } catch (err: any) {
       toast.error(err.message || t('Kode verifikasi tidak valid, silakan coba lagi'));
     } finally {

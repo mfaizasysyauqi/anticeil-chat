@@ -106,7 +106,7 @@ export function ColonyBoostSubtab({
           : null,
       );
       toast.success(
-        t('Colony "{{colony}}" berhasil di-Boost! Level saat ini: Level {{tier}} 💎', { colony: colony.name, tier: res?.boostTier || colony.boostTier || 1 }),
+        t('Colony "{{colony}}" berhasil di-Boost! Level saat ini: Level {{tier}}', { colony: colony.name, tier: res?.boostTier || colony.boostTier || 1 }),
       );
       emitBadgesUpdated();
     } catch (err: any) {
@@ -136,7 +136,7 @@ export function ColonyBoostSubtab({
           const latestSub = await subscriptionsApi.getSubscription();
           setUserSub(latestSub);
           confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-          toast.success(t('Pembayaran berhasil! {{name}} telah aktif! 🎉', { name: pack.name }));
+          toast.success(t('Pembayaran berhasil! {{name}} telah aktif!', { name: pack.name }));
           setIsBuyBoostDialogOpen(false);
         },
       });

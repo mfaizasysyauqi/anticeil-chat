@@ -60,7 +60,7 @@ export function QuestsHeroBanner({
             className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-success-solid hover:bg-success-solid/90 text-success-foreground animate-pulse justify-center"
           >
             <Sparkles className="size-4" />
-            <span>{t('Klaim 💧')} {heroQuest.rewardDew} {t('Dew')}</span>
+            <span>{t('Klaim')} {heroQuest.rewardDew} {t('Dew')}</span>
           </Button>
         ) : heroQuest.status === 'in_progress' ? (
           <Button

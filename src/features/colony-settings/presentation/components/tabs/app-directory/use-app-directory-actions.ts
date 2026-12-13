@@ -103,7 +103,7 @@ export function useAppDirectoryActions({
       await coloniesApi.installColonyApp(activeColony.id, app.id, newApp);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updated });
 
-      toast.success(t('{{name}} berhasil ditambahkan ke server! 🤖🎉', { name: app.name }));
+      toast.success(t('{{name}} berhasil ditambahkan ke server!', { name: app.name }));
       setSelectedApp(null);
     } catch {
       toast.error(t('Gagal menambahkan aplikasi ke colony'));
@@ -141,7 +141,7 @@ export function useAppDirectoryActions({
       await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedApps: updatedList });
 
-      toast.success(t('Pengaturan izin bot {{name}} berhasil disimpan! 🛡️', { name: managingApp?.name || appId }));
+      toast.success(t('Pengaturan izin bot {{name}} berhasil disimpan!', { name: managingApp?.name || appId }));
       setManagingApp(null);
     } catch {
       toast.error(t('Gagal memperbarui izin bot'));

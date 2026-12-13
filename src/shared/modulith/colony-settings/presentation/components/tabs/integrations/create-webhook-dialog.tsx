@@ -198,7 +198,7 @@ export function CreateWebhookDialog({
                         type="button"
                         size="xs"
                         variant="outline"
-                        onClick={() => copyText(displayUrl, t('URL Webhook berhasil disalin! 📋'))}
+                        onClick={() => copyText(displayUrl, t('URL Webhook berhasil disalin!'))}
                       >
                         <Copy className="size-3" />
                         <span>{t('Copy URL')}</span>

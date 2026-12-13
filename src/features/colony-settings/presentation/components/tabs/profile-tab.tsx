@@ -296,7 +296,7 @@ export function ProfileTab({
                     iconUrl: serverSettingsEditIconUrl || undefined,
                     tags: cleanedTraits,
                   } as any);
-                  toast.success(t('Profil colony berhasil diperbarui! ✅'));
+                  toast.success(t('Profil colony berhasil diperbarui!'));
                   onClose();
                 } catch {
                   toast.error(t('Gagal menyimpan perubahan profil colony.'));

@@ -46,9 +46,9 @@ export function CommunityWelcomeDialog({
       id: 'q1',
       title: t('Apa yang ingin Anda lakukan di colony ini?'),
       options: [
-        { id: 'opt1', label: t('📚 Diskusi dan belajar bersama rekan') },
-        { id: 'opt2', label: t('🎮 Main bareng dan ngobrol santai') },
-        { id: 'opt3', label: t('🔔 Mendapatkan pengumuman dan berita terbaru') },
+        { id: 'opt1', label: t('Diskusi dan belajar bersama rekan') },
+        { id: 'opt2', label: t('Main bareng dan ngobrol santai') },
+        { id: 'opt3', label: t('Mendapatkan pengumuman dan berita terbaru') },
       ],
     },
   ];
@@ -84,7 +84,7 @@ export function CommunityWelcomeDialog({
     }
 
     if (previewMode) {
-      toast.success(t('Tes preview Onboarding berhasil! Layar ini siap untuk anggota baru. 🎉'));
+      toast.success(t('Tes preview Onboarding berhasil! Layar ini siap untuk anggota baru.'));
       onClose();
       return;
     }
@@ -99,7 +99,7 @@ export function CommunityWelcomeDialog({
       try {
         localStorage.setItem(`anticeil_onboarded_${activeColony.id}`, 'true');
       } catch {}
-      toast.success(t('Selamat datang di {{colony}}! Selamat mengobrol! 🚀', { colony: activeColony.name }));
+      toast.success(t('Selamat datang di {{colony}}! Selamat mengobrol!', { colony: activeColony.name }));
       onComplete?.();
       onClose();
     } catch {

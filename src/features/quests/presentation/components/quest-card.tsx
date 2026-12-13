@@ -132,7 +132,7 @@ export function QuestCard({
                 className="w-full h-8 text-xs font-bold bg-success-solid hover:bg-success-solid/90 text-success-foreground cursor-pointer shadow-md animate-bounce"
               >
                 <Sparkles className="size-3.5 mr-1" />
-                <span>{t('Klaim 💧')} {quest.rewardDew} {t('Dew')}</span>
+                <span>{t('Klaim')} {quest.rewardDew} {t('Dew')}</span>
               </Button>
             ) : quest.status === 'in_progress' ? (
               <div className="w-full flex items-center gap-2">

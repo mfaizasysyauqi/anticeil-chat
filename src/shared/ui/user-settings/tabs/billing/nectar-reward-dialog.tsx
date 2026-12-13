@@ -106,7 +106,7 @@ export function NectarRewardDialog({
                   className="h-8 text-xs font-bold shrink-0 cursor-pointer"
                 >
                   {isClaimed
-                    ? t('Diklaim ✓')
+                    ? t('Diklaim')
                     : claimingChoiceId === choice.id
                       ? t('Memproses...')
                       : !eligible

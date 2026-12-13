@@ -180,7 +180,7 @@ export function useColonyCreateJoin({
         sessionStorage.removeItem('anticeil_pending_invite');
         sessionStorage.removeItem('anticeil_auto_join_invite');
       } catch {}
-      toast.success(t('Berhasil bergabung ke server {{colony}}! 🎉', { colony: joinedHub.name }));
+      toast.success(t('Berhasil bergabung ke server {{colony}}!', { colony: joinedHub.name }));
 
       const url = new URL(window.location.href);
       if (url.pathname.toLowerCase().startsWith('/invite') || url.searchParams.has('invite')) {

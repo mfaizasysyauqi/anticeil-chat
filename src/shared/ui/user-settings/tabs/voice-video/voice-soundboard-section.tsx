@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Check, Pencil } from 'lucide-react';
+import { Check, Pencil, Volume2 } from 'lucide-react';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { loadStoredColonies } from '@/shared/contracts/colonies/colony';
 import { cn } from '@/shared/utils/index';
@@ -125,7 +125,7 @@ export const VoiceSoundboardSection: React.FC<VoiceSoundboardSectionProps> = ({
               className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-card border border-border/80 hover:border-border text-foreground cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2 text-xs font-semibold">
-                <span>🔊</span>
+                <Volume2 className="size-3.5" />
                 <span>{activeSoundLabel}</span>
               </div>
               <Pencil className="size-3.5 text-muted-foreground hover:text-foreground" />
