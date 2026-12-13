@@ -54,7 +54,7 @@ export function UserSettingsSidebarHeader({
                 </span>
                 <div className="flex items-center gap-1 text-2xs text-muted-foreground group-hover:text-foreground font-medium transition-colors mt-0.5">
                   <span className="group-hover:underline">{t('Edit Profiles')}</span>
-                  <Pencil className="w-2.5 h-2.5 shrink-0 opacity-70 group-hover:opacity-100" />
+                  <Pencil className="size-2.5 shrink-0 opacity-70 group-hover:opacity-100" />
                 </div>
               </div>
             </div>
@@ -62,7 +62,7 @@ export function UserSettingsSidebarHeader({
 
           {/* Discord-style Search Bar in Sidebar */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

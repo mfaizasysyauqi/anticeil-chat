@@ -52,14 +52,14 @@ export function ChannelTranslateMenu({
               )}
               aria-label={t('Terjemahan Otomatis')}
             >
-              <Languages className="w-4 h-4 shrink-0" />
+              <Languages className="size-4 shrink-0" />
               <span className="hidden lg:inline text-2xs font-bold">
                 {translationState.enabled
                   ? `Auto ${translationState.targetLang.toUpperCase()}`
                   : translationState.targetLang.toUpperCase()}
               </span>
               {!translationState.canAutoTranslate && (
-                <Lock className="w-3 h-3 opacity-70 shrink-0" />
+                <Lock className="size-3 opacity-70 shrink-0" />
               )}
             </Button>
           </DropdownMenuTrigger>
@@ -101,7 +101,7 @@ export function ChannelTranslateMenu({
           className="flex items-center justify-between text-xs font-semibold cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            <Languages className="w-3.5 h-3.5 text-primary" />
+            <Languages className="size-3.5 text-primary" />
             <span>
               {translationState.enabled
                 ? t('Matikan Auto-Translate')
@@ -109,7 +109,7 @@ export function ChannelTranslateMenu({
             </span>
           </span>
           {!translationState.canAutoTranslate && (
-            <Lock className="w-3.5 h-3.5 text-warning-text" />
+            <Lock className="size-3.5 text-warning-text" />
           )}
         </DropdownMenuItem>
 
@@ -129,7 +129,7 @@ export function ChannelTranslateMenu({
                 {lang.label} <span className="text-muted-foreground">({lang.shortLabel})</span>
               </span>
               {translationState.targetLang === lang.code && (
-                <Check className="w-3.5 h-3.5 text-primary" />
+                <Check className="size-3.5 text-primary" />
               )}
             </DropdownMenuItem>
           ))}

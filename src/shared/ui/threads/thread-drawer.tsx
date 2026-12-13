@@ -63,8 +63,8 @@ export function ThreadDrawer({
         {/* Thread Drawer Header */}
         <div className="h-14 px-4 border-b border-border flex items-center justify-between bg-card/50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/40 text-primary flex items-center justify-center shrink-0">
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <div className="size-7 rounded-lg bg-primary/20 border border-primary/40 text-primary flex items-center justify-center shrink-0">
+              <svg className="size-3.5 fill-current" viewBox="0 0 24 24">
                 <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
               </svg>
             </div>
@@ -80,7 +80,7 @@ export function ThreadDrawer({
             onClick={onClose}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
 
@@ -142,7 +142,7 @@ export function ThreadDrawer({
               disabled={!inputText.trim() || isSending}
               className="h-9 px-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="size-3.5" />
             </Button>
           </form>
         </div>

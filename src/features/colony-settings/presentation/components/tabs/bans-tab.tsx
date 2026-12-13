@@ -198,7 +198,7 @@ export function BansTab({
           onClick={() => setIsBanDialogOpen(true)}
           className="shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5" />
           <span>{t('Blokir Anggota')}</span>
         </SettingsButton>
       </div>

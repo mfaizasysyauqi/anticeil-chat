@@ -28,9 +28,9 @@ export function UserProfileTopRightActions({
                 onClose();
                 onOpenEditProfile();
               }}
-              className="h-7 w-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
+              className="size-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <Pencil className="size-3.5" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-xs">
@@ -42,10 +42,10 @@ export function UserProfileTopRightActions({
         variant="secondary"
         size="icon"
         onClick={onClose}
-        className="h-7 w-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
+        className="size-7 rounded-full bg-scrim/75 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-xs cursor-pointer shadow-xs"
         title={t('Tutup')}
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="size-3.5" />
       </Button>
     </>
   );
@@ -90,7 +90,7 @@ export function UserProfileDialogFooter({
           }}
           className="flex-1 h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
         >
-          <Pencil className="w-3.5 h-3.5" />
+          <Pencil className="size-3.5" />
           <span>{t('Edit Profil')}</span>
         </Button>
       )}
@@ -106,7 +106,7 @@ export function UserProfileDialogFooter({
           className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           title={t('Buka Pengaturan Akun')}
         >
-          <Settings className="w-3.5 h-3.5" />
+          <Settings className="size-3.5" />
         </Button>
       )}
 
@@ -120,9 +120,9 @@ export function UserProfileDialogFooter({
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {isCopiedId ? (
-                <Check className="w-3.5 h-3.5 text-success-text" />
+                <Check className="size-3.5 text-success-text" />
               ) : (
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="size-3.5" />
               )}
             </Button>
           </TooltipTrigger>
@@ -142,7 +142,7 @@ export function UserProfileDialogFooter({
         }}
         className="flex-1 h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
       >
-        <MessageSquare className="w-3.5 h-3.5" />
+        <MessageSquare className="size-3.5" />
         <span>{t('Kirim Pesan')}</span>
       </Button>
       {targetUserId && (
@@ -155,9 +155,9 @@ export function UserProfileDialogFooter({
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {isCopiedId ? (
-                <Check className="w-3.5 h-3.5 text-success-text" />
+                <Check className="size-3.5 text-success-text" />
               ) : (
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="size-3.5" />
               )}
             </Button>
           </TooltipTrigger>

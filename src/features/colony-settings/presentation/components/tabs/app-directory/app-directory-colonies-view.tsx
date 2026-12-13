@@ -32,7 +32,7 @@ export function AppDirectoryColoniesView({
     <div className="p-6 space-y-6">
       <SettingsPageHeader
         className="border-b border-border pb-5"
-        icon={<Compass className="w-5 h-5 text-primary" />}
+        icon={<Compass className="size-5 text-primary" />}
         title={t('Discover Public Colonies')}
         description={t('Jelajahi Colony publik yang terdaftar dan ikuti pengumuman atau bergabung ke komunitas baru.')}
         actions={
@@ -41,7 +41,7 @@ export function AppDirectoryColoniesView({
             size="sm"
             onClick={onReload}
           >
-            <RefreshCw className={cn('w-3.5 h-3.5', isLoadingDiscover && 'animate-spin')} />
+            <RefreshCw className={cn('size-3.5', isLoadingDiscover && 'animate-spin')} />
             <span>{t('Muat Ulang')}</span>
           </SettingsButton>
         }
@@ -52,7 +52,7 @@ export function AppDirectoryColoniesView({
       ) : discoverColonies.length === 0 ? (
         <SettingsEmptyState
           className="py-16"
-          icon={<Compass className="w-6 h-6" />}
+          icon={<Compass className="size-6" />}
           title={t('Belum Ada Colony Publik Lain')}
           description={t('Colony yang disetel ke mode publik di Pengaturan Akses akan tampil di sini.')}
         />
@@ -64,7 +64,7 @@ export function AppDirectoryColoniesView({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold text-foreground truncate">{c.name}</span>
                   <SettingsBadge tone="default">
-                    <Users className="w-3 h-3" />
+                    <Users className="size-3" />
                     {c.membersCount ?? 1}
                   </SettingsBadge>
                 </div>

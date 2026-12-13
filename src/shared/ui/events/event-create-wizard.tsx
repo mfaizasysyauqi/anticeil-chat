@@ -87,7 +87,7 @@ export function EventCreateWizard({
           ? 'Fill out the details of your event.'
           : "Here's a preview of your upcoming event."
       }
-      icon={<CalendarIcon className="w-5 h-5 text-primary" />}
+      icon={<CalendarIcon className="size-5 text-primary" />}
       headerContent={
         <div className="space-y-1.5 pt-1">
           <div className="grid grid-cols-3 gap-2">
@@ -207,7 +207,7 @@ export function EventCreateWizard({
           <div className="space-y-4">
             <div className="p-4 rounded-xl border border-border bg-card/60 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-primary">
-                <CalendarIcon className="w-4 h-4" />
+                <CalendarIcon className="size-4" />
                 <span>{dayjs(startDate).format('dddd, D MMMM YYYY')} @ {startTime}</span>
               </div>
               <h3 className="text-base font-bold text-foreground leading-snug">{topic}</h3>
@@ -217,12 +217,12 @@ export function EventCreateWizard({
               <div className="pt-2 border-t border-border/40 flex items-center gap-2 text-xs text-muted-foreground">
                 {locationType === 'voice' ? (
                   <>
-                    <Volume2 className="w-3.5 h-3.5 text-primary" />
+                    <Volume2 className="size-3.5 text-primary" />
                     <span>{channels.find((c) => c.id === selectedChannelId)?.name || 'General Voice'}</span>
                   </>
                 ) : (
                   <>
-                    <MapPin className="w-3.5 h-3.5 text-primary" />
+                    <MapPin className="size-3.5 text-primary" />
                     <span>{externalLocation || 'External Location'}</span>
                   </>
                 )}

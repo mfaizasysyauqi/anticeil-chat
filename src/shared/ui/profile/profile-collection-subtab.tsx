@@ -44,7 +44,7 @@ export function ProfileCollectionSubtab({ ownedItems, onPreviewShopItem, onOpenS
     return (
       <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-4 shadow-xs animate-in fade-in duration-150">
         <div className="size-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-xl mx-auto text-sidebar-primary">
-          <Package className="w-5 h-5" />
+          <Package className="size-5" />
         </div>
         <div className="space-y-1">
           <h3 className="text-sm font-bold text-foreground">{t('Belum ada item di Koleksi')}</h3>
@@ -54,7 +54,7 @@ export function ProfileCollectionSubtab({ ownedItems, onPreviewShopItem, onOpenS
         </div>
         {onOpenShop && (
           <Button size="sm" variant="teal" onClick={onOpenShop} className="text-xs h-8 px-4 font-bold cursor-pointer">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+            <Sparkles className="size-3.5 mr-1.5" />
             {t('Jelajahi Toko')}
           </Button>
         )}
@@ -68,7 +68,7 @@ export function ProfileCollectionSubtab({ ownedItems, onPreviewShopItem, onOpenS
         <div key={group.category} className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-sidebar-primary" />
+              <Sparkles className="size-3.5 text-sidebar-primary" />
               {t(categoryLabel(group.category))}
             </span>
             <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4 font-semibold">

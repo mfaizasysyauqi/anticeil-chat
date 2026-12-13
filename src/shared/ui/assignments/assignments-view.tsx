@@ -153,11 +153,11 @@ export function AssignmentsView({
             <EmptyState
               icon={
                 activeTab === 'completed' ? (
-                  <CheckCircle2 className="w-8 h-8 stroke-[1.8] text-primary/80" />
+                  <CheckCircle2 className="size-8 stroke-[1.8] text-primary/80" />
                 ) : activeTab === 'overdue' ? (
-                  <AlertCircle className="w-8 h-8 stroke-[1.8] text-primary/80" />
+                  <AlertCircle className="size-8 stroke-[1.8] text-primary/80" />
                 ) : (
-                  <Backpack className="w-8 h-8 stroke-[1.8] text-primary/80" />
+                  <Backpack className="size-8 stroke-[1.8] text-primary/80" />
                 )
               }
               title={

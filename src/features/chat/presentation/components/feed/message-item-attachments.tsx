@@ -118,7 +118,7 @@ export function MessageAttachments({
                 key={attIdx}
                 className="mt-1.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-accent-pink/30 bg-accent-pink/10 text-xs text-accent-pink-text font-semibold"
               >
-                <Sparkles className="w-3.5 h-3.5 text-accent-pink-text shrink-0" />
+                <Sparkles className="size-3.5 text-accent-pink-text shrink-0" />
                 <span>
                   {t('Colony Boost Level {{tier}} • {{count}} Total Boost', {
                     tier: Number(sys.boostTier || 0),
@@ -143,7 +143,7 @@ export function MessageAttachments({
                       key={tip.id || tidx}
                       className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/60 bg-background/60 text-2xs text-foreground/90"
                     >
-                      <Check className="w-3 h-3 text-success-text shrink-0" />
+                      <Check className="size-3 text-success-text shrink-0" />
                       <span className="truncate">{t(tip.label)}</span>
                     </div>
                   ))}

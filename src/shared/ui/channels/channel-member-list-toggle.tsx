@@ -46,7 +46,7 @@ export function ChannelMemberListToggle({
             }
           }}
           className={cn(
-            'h-8 w-8 transition-colors cursor-pointer',
+            'size-8 transition-colors cursor-pointer',
             (isDmMode && !activeChannel?.isGroupDm ? isDmProfilePopupOpen : showMemberList)
               ? 'text-foreground bg-accent'
               : 'text-foreground/70 hover:text-foreground hover:bg-accent/60',
@@ -79,9 +79,9 @@ export function ChannelMemberListToggle({
           }
         >
           {isDmMode && !activeChannel?.isGroupDm ? (
-            <UserRound className="w-5 h-5" />
+            <UserRound className="size-5" />
           ) : (
-            <Users className="w-5 h-5" />
+            <Users className="size-5" />
           )}
         </Button>
       </TooltipTrigger>

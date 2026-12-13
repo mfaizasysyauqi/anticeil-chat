@@ -132,7 +132,7 @@ export function DmSearchDialog({
     <MediumDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Search className="w-4 h-4 text-primary" />}
+      icon={<Search className="size-4 text-primary" />}
       title={t('Cari atau mulai percakapan')}
       bodyClassName="p-0 space-y-0"
       size="md"
@@ -146,7 +146,7 @@ export function DmSearchDialog({
       {/* Search Input */}
       <div className="px-4 py-2.5 border-b border-border">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={dmSearchQuery}
             onChange={(e) => setDmSearchQuery(e.target.value)}
@@ -171,7 +171,7 @@ export function DmSearchDialog({
             }}
             className="text-xs font-semibold text-primary hover:underline flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <Users className="w-3.5 h-3.5" />
+            <Users className="size-3.5" />
             <span>{t('Buat Group DM')}</span>
           </button>
         </div>

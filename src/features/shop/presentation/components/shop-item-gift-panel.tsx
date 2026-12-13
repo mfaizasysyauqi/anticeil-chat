@@ -32,7 +32,7 @@ export function ShopItemGiftPanel({
   return (
     <div className="p-3 rounded-xl border border-primary/30 bg-muted/30 space-y-2.5">
       <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-        <Gift className="w-3.5 h-3.5 text-primary" />
+        <Gift className="size-3.5 text-primary" />
         <span>{t('Kirim Hadiah ke Teman')}</span>
       </div>
       <div className="text-2xs text-muted-foreground">
@@ -76,7 +76,7 @@ export function ShopItemGiftPanel({
           onClick={onSend}
           className="h-7 text-xs font-bold bg-primary text-primary-foreground cursor-pointer"
         >
-          {isSendingGift ? <Loader2 className="w-3 h-3 animate-spin" /> : t('Kirim Hadiah')}
+          {isSendingGift ? <Loader2 className="size-3 animate-spin" /> : t('Kirim Hadiah')}
         </Button>
       </div>
     </div>

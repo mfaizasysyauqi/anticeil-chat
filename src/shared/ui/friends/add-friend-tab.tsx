@@ -118,7 +118,7 @@ export function AddFriendTab({
 
       <form onSubmit={handleSearch}>
         <div className="relative flex items-center rounded-lg bg-card border border-border focus-within:border-primary/80 transition-colors p-2 shadow-2xs">
-          <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
+          <Search className="size-4 text-muted-foreground ml-2 shrink-0" />
           <Input
             value={inputVal}
             onChange={(e) => {
@@ -138,7 +138,7 @@ export function AddFriendTab({
             disabled={!inputVal.trim() || isSearching}
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-4 shrink-0 transition-all cursor-pointer disabled:opacity-50"
           >
-            {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('Cari')}
+            {isSearching ? <Loader2 className="size-3.5 animate-spin" /> : t('Cari')}
           </Button>
         </div>
         <div className="mt-2">
@@ -154,7 +154,7 @@ export function AddFriendTab({
       {/* Results Section */}
       {isSearching ? (
         <div className="flex flex-col items-center justify-center py-12 text-center gap-2 text-muted-foreground">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <Loader2 className="size-6 animate-spin text-primary" />
           <p className="text-xs">{t('Mencari pengguna...')}</p>
         </div>
       ) : hasSearched ? (
@@ -173,7 +173,7 @@ export function AddFriendTab({
           {searchResults.length === 0 ? (
             <EmptyState
               compact
-              icon={<AlertCircle className="w-6 h-6 stroke-[1.8] text-primary/80" />}
+              icon={<AlertCircle className="size-6 stroke-[1.8] text-primary/80" />}
               title={t('Pengguna Tidak Ditemukan')}
               description={`${t('Tidak ada pengguna yang cocok dengan nama atau username')} "${searchedQuery || inputVal}". ${t('Coba periksa kembali ejaannya.')}`}
             />
@@ -191,7 +191,7 @@ export function AddFriendTab({
                     className="flex items-center justify-between p-3 rounded-xl bg-card border border-border/60 hover:border-primary/30 transition-all shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-3">
-                      <Avatar className="w-10 h-10 shrink-0 border border-border/50">
+                      <Avatar className="size-10 shrink-0 border border-border/50">
                         {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
                         <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
                           {user.name.slice(0, 2).toUpperCase()}
@@ -217,12 +217,12 @@ export function AddFriendTab({
                         </span>
                       ) : isFriend ? (
                         <span className="text-2xs font-medium text-primary px-3 py-1 bg-primary/10 rounded-md border border-primary/20 flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="size-3.5" />
                           {t('Sudah Berteman')}
                         </span>
                       ) : isPending ? (
                         <span className="text-2xs font-medium text-warning-text px-3 py-1 bg-warning/10 rounded-md border border-warning/20 flex items-center gap-1.5">
-                          <UserCheck className="w-3.5 h-3.5" />
+                          <UserCheck className="size-3.5" />
                           {t('Permintaan Terkirim')}
                         </span>
                       ) : (
@@ -233,10 +233,10 @@ export function AddFriendTab({
                           className="h-8 px-3.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer transition-all shadow-2xs"
                         >
                           {isSendingThis ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="size-3.5 animate-spin" />
                           ) : (
                             <>
-                              <UserPlus className="w-3.5 h-3.5 mr-1.5" />
+                              <UserPlus className="size-3.5 mr-1.5" />
                               {t('Tambahkan Teman')}
                             </>
                           )}
@@ -253,8 +253,8 @@ export function AddFriendTab({
         <>
           <Separator className="my-8" />
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
-              <Sparkles className="w-8 h-8" />
+            <div className="size-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
+              <Sparkles className="size-8" />
             </div>
             <h3 className="text-sm font-semibold text-foreground mb-1">
               {t('Mulai berteman di Anticeil!')}

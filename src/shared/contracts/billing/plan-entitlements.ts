@@ -193,13 +193,13 @@ export function getPlanDisplayBadge(planId?: string): {
 } | null {
   const normalized = normalizePlanId(planId);
   if (normalized === 'royal_enterprise') {
-    return { planId: normalized, label: 'Royal Enterprise 👑', emoji: '👑' };
+    return { planId: normalized, label: 'Royal Enterprise', emoji: '👑' };
   }
   if (normalized === 'nectar_boost') {
-    return { planId: normalized, label: 'Nectar VIP 🍯', emoji: '🍯' };
+    return { planId: normalized, label: 'Nectar VIP', emoji: '🍯' };
   }
   if (normalized === 'nectar_basic') {
-    return { planId: normalized, label: 'Pollen Tier 🌼', emoji: '🌼' };
+    return { planId: normalized, label: 'Pollen Tier', emoji: '🌼' };
   }
   return null;
 }

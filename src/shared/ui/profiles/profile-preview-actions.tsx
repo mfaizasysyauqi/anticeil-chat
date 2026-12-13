@@ -48,7 +48,7 @@ export function ProfilePreviewActions({
         onClick={() => toast.info(t('Pratinjau profil: Tombol ini memungkinkan pengguna lain mengirim pesan langsung ke akun Anda.'))}
         className="flex-1 text-xs h-8 font-semibold cursor-pointer"
       >
-        <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
+        <MessageSquare className="size-3.5 mr-1.5" />
         {t('Pesan')}
       </Button>
 
@@ -70,7 +70,7 @@ export function ProfilePreviewActions({
             className="h-8 px-2.5 cursor-pointer rounded-lg hover:bg-secondary transition-all"
             aria-label={t('Shop')}
           >
-            <Store className="w-3.5 h-3.5" />
+            <Store className="size-3.5" />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">
@@ -89,7 +89,7 @@ export function ProfilePreviewActions({
             aria-label={t('Opsi Lainnya')}
             title={t('Opsi Lainnya')}
           >
-            <MoreHorizontal className="w-3.5 h-3.5" />
+            <MoreHorizontal className="size-3.5" />
           </Button>
         </DropdownMenuTrigger>
 
@@ -103,7 +103,7 @@ export function ProfilePreviewActions({
             onClick={onShareProfile}
             className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-accent transition-colors"
           >
-            <Share2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <Share2 className="size-3.5 text-muted-foreground shrink-0" />
             <span>{t('Bagikan Profil')}</span>
           </DropdownMenuItem>
 
@@ -113,7 +113,7 @@ export function ProfilePreviewActions({
             onClick={onCopyUserId}
             className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-accent transition-colors"
           >
-            <span className="size-4 rounded-[4px] bg-muted/80 text-[9px] font-black flex items-center justify-center text-muted-foreground shrink-0 border border-border/50">
+            <span className="size-4 rounded-chip bg-muted/80 text-3xs font-black flex items-center justify-center text-muted-foreground shrink-0 border border-border/50">
               ID
             </span>
             <span>{t('Salin ID Pengguna')}</span>

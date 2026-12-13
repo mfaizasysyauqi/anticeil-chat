@@ -23,7 +23,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'account',
             label: t('Account'),
-            icon: <User className="w-4 h-4" />,
+            icon: <User className="size-4" />,
             badge:
               pendingFamilyCount > 0 ? (
                 <span className="px-1.5 py-0.5 text-xss font-bold rounded-full bg-destructive-solid text-destructive-foreground">
@@ -42,7 +42,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'privacy',
             label: t('Data & Privacy'),
-            icon: <Shield className="w-4 h-4" />,
+            icon: <Shield className="size-4" />,
             subItems: [
               { id: 'privacy-how-we-use', label: t('How Anticeil Uses My Data') },
               { id: 'privacy-profile', label: t('Profile Privacy') },
@@ -52,7 +52,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'permissions',
             label: t('Messaging Permissions'),
-            icon: <ShieldAlert className="w-4 h-4" />,
+            icon: <ShieldAlert className="size-4" />,
             subItems: [
               { id: 'permissions-content-filters', label: t('Content Filters') },
               { id: 'permissions-spam-filters', label: t('Spam Filters') },
@@ -64,7 +64,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'notifications',
             label: t('Notifications'),
-            icon: <Bell className="w-4 h-4" />,
+            icon: <Bell className="size-4" />,
             subItems: [
               { id: 'notifications-overview', label: t('Overview') },
               { id: 'notifications-sounds', label: t('Sounds') },
@@ -82,19 +82,19 @@ export function buildUserSettingsNavGroups({
           {
             id: 'nitro',
             label: 'Nectar',
-            icon: <Zap className="w-4 h-4 text-warning-text" />,
+            icon: <Zap className="size-4 text-warning-text" />,
             badge: (
-              <span className="text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-3xs font-black uppercase tracking-wider bg-linear-to-r from-tier-nectar to-tier-nectar-accent text-tier-nectar-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                 {t('DISCOUNT')}
               </span>
             ),
           },
-          { id: 'boost', label: t('Colony Boost'), icon: <Gem className="w-4 h-4 text-info-text" /> },
-          { id: 'subscriptions', label: t('Subscriptions'), icon: <CreditCard className="w-4 h-4" /> },
+          { id: 'boost', label: t('Colony Boost'), icon: <Gem className="size-4 text-info-text" /> },
+          { id: 'subscriptions', label: t('Subscriptions'), icon: <CreditCard className="size-4" /> },
           {
             id: 'gifts',
             label: t('Gift Inventory'),
-            icon: <Gift className="w-4 h-4" />,
+            icon: <Gift className="size-4" />,
             subItems: [
               { id: 'gift-redeem-codes', label: t('Redeem Codes') },
               { id: 'gift-gifting-badge', label: t('The Gifting Badge') },
@@ -104,7 +104,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'billing',
             label: t('Billing'),
-            icon: <Receipt className="w-4 h-4" />,
+            icon: <Receipt className="size-4" />,
             subItems: [
               { id: 'billing-payment-methods', label: t('Payment Methods') },
               { id: 'billing-transaction-history', label: t('Transaction History') },
@@ -119,7 +119,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'voice',
             label: t('Voice & Video'),
-            icon: <Mic className="w-4 h-4" />,
+            icon: <Mic className="size-4" />,
             subItems: [
               { id: 'voice-voice', label: t('Voice') },
               { id: 'voice-camera', label: t('Camera') },
@@ -132,7 +132,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'appearance',
             label: t('Appearance'),
-            icon: <Palette className="w-4 h-4" />,
+            icon: <Palette className="size-4" />,
             subItems: [
               { id: 'appearance-theme', label: t('Theme') },
               { id: 'appearance-app-icon', label: t('App Icon') },
@@ -145,7 +145,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'accessibility',
             label: t('Accessibility'),
-            icon: <SlidersHorizontal className="w-4 h-4" />,
+            icon: <SlidersHorizontal className="size-4" />,
             subItems: [
               { id: 'accessibility-text-readability', label: t('Text Readability') },
               { id: 'accessibility-visual-density', label: t('Visual Density') },
@@ -157,7 +157,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'system',
             label: t('System'),
-            icon: <Laptop className="w-4 h-4" />,
+            icon: <Laptop className="size-4" />,
             subItems: [
               { id: 'system-general', label: t('General') },
               { id: 'system-custom-keybinds', label: t('Custom Keybinds') },
@@ -169,7 +169,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'language',
             label: t('Language & Time'),
-            icon: <Languages className="w-4 h-4" />,
+            icon: <Languages className="size-4" />,
           },
         ],
       },
@@ -180,7 +180,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'registered_games',
             label: t('Registered App'),
-            icon: <Gamepad2 className="w-4 h-4" />,
+            icon: <Gamepad2 className="size-4" />,
             subItems: [
               { id: 'registered-current-game', label: t('Current App') },
               { id: 'registered-added-games', label: t('Added Apps') },
@@ -189,7 +189,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'activity_privacy',
             label: t('Activity Privacy'),
-            icon: <Users className="w-4 h-4" />,
+            icon: <Users className="size-4" />,
             subItems: [
               { id: 'activity-what-i-share', label: t('What Activity I Share') },
               { id: 'activity-where-i-share', label: t('Where I Share Activity') },
@@ -199,7 +199,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'overlay',
             label: t('App Overlay'),
-            icon: <Layers className="w-4 h-4" />,
+            icon: <Layers className="size-4" />,
             subItems: [
               { id: 'overlay-overview', label: t('Overview') },
               { id: 'overlay-widgets', label: t('Widgets') },
@@ -210,7 +210,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'connected_apps',
             label: t('Connected Apps'),
-            icon: <Link2 className="w-4 h-4" />,
+            icon: <Link2 className="size-4" />,
             subItems: [
               { id: 'connected-connections', label: t('Konektor') },
               { id: 'connected-authorized-apps', label: t('Authorized Apps') },
@@ -224,7 +224,7 @@ export function buildUserSettingsNavGroups({
           {
             id: 'developer',
             label: t('Developer'),
-            icon: <Code2 className="w-4 h-4" />,
+            icon: <Code2 className="size-4" />,
           },
         ],
       },

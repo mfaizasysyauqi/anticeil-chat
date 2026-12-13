@@ -31,7 +31,7 @@ export function ConnectGithubDialog({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-8 rounded-lg bg-muted/70 border border-border/60 flex items-center justify-center">
-              <PlatformLogo platformId="github" className="w-5 h-5 text-foreground" />
+              <PlatformLogo platformId="github" className="size-5 text-foreground" />
             </div>
             <span className="text-sm font-bold text-foreground">
               {t('Hubungkan GitHub')}
@@ -42,7 +42,7 @@ export function ConnectGithubDialog({
             onClick={onClose}
             className="p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
 
@@ -91,7 +91,7 @@ export function ConnectGithubDialog({
               onClick={onConnect}
               className="h-8 text-xs font-bold gap-1.5 cursor-pointer"
             >
-              <PlatformLogo platformId="github" className="w-3.5 h-3.5 text-current" />
+              <PlatformLogo platformId="github" className="size-3.5 text-current" />
               {isConnecting ? t('Menyambung...') : t('Login via GitHub OAuth')}
             </Button>
           )}

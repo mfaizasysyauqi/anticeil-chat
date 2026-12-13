@@ -152,7 +152,7 @@ export function AiMarkdown({
             type="checkbox"
             checked={isChecked}
             readOnly
-            className="h-3.5 w-3.5 rounded border-border text-primary pointer-events-none accent-primary"
+            className="size-3.5 rounded border-border text-primary pointer-events-none accent-primary"
           />
           <span
             className={cn(

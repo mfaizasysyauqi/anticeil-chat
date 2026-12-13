@@ -59,7 +59,7 @@ export function DeveloperTab(_props: DeveloperTabProps) {
               className="text-primary hover:underline font-medium inline-flex items-center gap-0.5"
             >
               Anticeil API
-              <ExternalLink className="w-3 h-3 ml-0.5 inline" />
+              <ExternalLink className="size-3 ml-0.5 inline" />
             </a>
             .
           </div>

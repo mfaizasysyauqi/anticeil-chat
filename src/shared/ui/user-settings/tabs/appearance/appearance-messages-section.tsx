@@ -160,7 +160,7 @@ export function AppearanceMessagesSection({
           <div>
             <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <span>{t('Show Favorites colony')}</span>
-              <span className="text-[9px] font-black uppercase tracking-wider bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-3xs font-black uppercase tracking-wider bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full shadow-xs">
                 {t('BETA')}
               </span>
             </div>
@@ -194,7 +194,7 @@ export function AppearanceMessagesSection({
         >
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
@@ -205,7 +205,7 @@ export function AppearanceMessagesSection({
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         </div>
       </div>
     </div>

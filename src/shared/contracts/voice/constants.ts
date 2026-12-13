@@ -29,7 +29,7 @@ export const VOICE_BOTTOM_BAR_STYLES = {
   DISCONNECT_BUTTON:
     'h-11 px-4 sm:px-5 rounded-xl bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-md active:scale-95 shrink-0',
 
-  /** Side utility button (Invite, PiP, Fullscreen): h-9 w-9 sm:h-10 sm:w-10, rounded-lg */
+  /** Side utility button (Invite, PiP, Fullscreen): size-9 sm:h-10 sm:w-10, rounded-lg */
   SIDE_BUTTON:
-    'h-9 w-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0',
+    'size-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0',
 } as const;

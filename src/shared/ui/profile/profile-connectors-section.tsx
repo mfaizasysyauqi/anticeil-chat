@@ -53,7 +53,7 @@ export function ProfileConnectorsSection({
               )}
               title={isConnected ? t('{{name}} (Terhubung)', { name: p.name }) : t('Hubungkan {{name}}', { name: p.name })}
             >
-              <PlatformLogo platformId={p.id} className="w-4 h-4" />
+              <PlatformLogo platformId={p.id} className="size-4" />
               {isConnected && (
                 <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-status-online border border-card" />
               )}

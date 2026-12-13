@@ -166,7 +166,7 @@ export function KanbanCardDialog({
                           return found ? t(found.title) : t('Pilih Kolom');
                         })()}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-1" />
+                      <ChevronDown className="size-3.5 text-muted-foreground shrink-0 ml-1" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-[150px] bg-card border-border text-foreground shadow-2xl p-1 z-[100]">
@@ -180,7 +180,7 @@ export function KanbanCardDialog({
                         )}
                       >
                         <span>{t(c.title)}</span>
-                        {targetColumnId === c.id && <Check className="w-3.5 h-3.5 text-primary" />}
+                        {targetColumnId === c.id && <Check className="size-3.5 text-primary" />}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -198,7 +198,7 @@ export function KanbanCardDialog({
                       className="w-full h-8 justify-between text-xs bg-muted/40 hover:bg-muted/70 border-border font-normal text-foreground px-2.5 focus-visible:ring-1 focus-visible:ring-primary cursor-pointer"
                     >
                       <span className="capitalize">{t(cardPriority)}</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-1" />
+                      <ChevronDown className="size-3.5 text-muted-foreground shrink-0 ml-1" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-[150px] bg-card border-border text-foreground shadow-2xl p-1 z-[100]">
@@ -217,7 +217,7 @@ export function KanbanCardDialog({
                         )}
                       >
                         <span className={p.color}>{t(p.label)}</span>
-                        {cardPriority === p.id && <Check className="w-3.5 h-3.5 text-primary" />}
+                        {cardPriority === p.id && <Check className="size-3.5 text-primary" />}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -242,7 +242,7 @@ export function KanbanCardDialog({
                           ? currentUser?.firstName || t('Saya Sendiri')
                           : displayMembers.find((m) => m.id === cardAssigneeId)?.name || t('Pilih Penerima')}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-1" />
+                      <ChevronDown className="size-3.5 text-muted-foreground shrink-0 ml-1" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-[180px] max-h-56 overflow-y-auto custom-scrollbar bg-card border-border text-foreground shadow-2xl p-1 z-[100]">
@@ -255,7 +255,7 @@ export function KanbanCardDialog({
                     >
                       <span>{currentUser?.firstName || t('Saya Sendiri')}</span>
                       {(cardAssigneeId === currentUser?.id || cardAssigneeId === 'current-user') && (
-                        <Check className="w-3.5 h-3.5 text-primary" />
+                        <Check className="size-3.5 text-primary" />
                       )}
                     </DropdownMenuItem>
                     {displayMembers.map((m) => (
@@ -268,7 +268,7 @@ export function KanbanCardDialog({
                         )}
                       >
                         <DisplayNameText name={m.name} userId={m.id} className="truncate" />
-                        {cardAssigneeId === m.id && <Check className="w-3.5 h-3.5 text-primary" />}
+                        {cardAssigneeId === m.id && <Check className="size-3.5 text-primary" />}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>

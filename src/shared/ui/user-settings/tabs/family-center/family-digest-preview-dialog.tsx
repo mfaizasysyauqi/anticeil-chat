@@ -16,7 +16,7 @@ export function FamilyDigestPreviewDialog({ digestPreview, setDigestPreview }: F
       <MediumDialog
         open={Boolean(digestPreview)}
         onOpenChange={(open) => !open && setDigestPreview(null)}
-        icon={<Mail className="w-4 h-4 text-primary shrink-0" />}
+        icon={<Mail className="size-4 text-primary shrink-0" />}
         title={digestPreview?.subject || t('Ringkasan Mingguan Family Center')}
         description={
           digestPreview?.emailDispatched

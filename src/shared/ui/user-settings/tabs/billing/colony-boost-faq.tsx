@@ -65,7 +65,7 @@ export function ColonyBoostFaq() {
                 </span>
                 <ChevronDown
                   className={cn(
-                    'w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0 ml-2',
+                    'size-4 text-muted-foreground transition-transform duration-200 shrink-0 ml-2',
                     isOpen && 'rotate-180',
                   )}
                 />

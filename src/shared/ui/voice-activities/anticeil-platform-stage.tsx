@@ -44,7 +44,7 @@ export function AnticeilPlatformStage({
           aria-label={t('Buka di Tab Baru')}
           className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
         >
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="size-3.5" />
         </button>
         <button
           onClick={handleReload}
@@ -52,7 +52,7 @@ export function AnticeilPlatformStage({
           aria-label={t('Muat Ulang')}
           className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="size-3.5" />
         </button>
       </div>
 
@@ -60,8 +60,8 @@ export function AnticeilPlatformStage({
       <div className="flex-1 w-full h-full relative overflow-hidden bg-card">
         {hasError ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-card">
-            <div className="w-12 h-12 rounded-full bg-warning/10 text-warning-text flex items-center justify-center mb-4">
-              <AlertTriangle className="w-6 h-6" />
+            <div className="size-12 rounded-full bg-warning/10 text-warning-text flex items-center justify-center mb-4">
+              <AlertTriangle className="size-6" />
             </div>
             <h3 className="text-base font-semibold mb-1">{t('Tidak dapat menampilkan Anticeil Flow dalam bingkai')}</h3>
             <p className="text-xs text-muted-foreground max-w-md mb-4 leading-relaxed">
@@ -78,7 +78,7 @@ export function AnticeilPlatformStage({
                 onClick={handleOpenNewTab}
                 className="flex items-center gap-1.5 px-4 py-1.5 text-xs rounded-md bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-all cursor-pointer"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="size-3.5" />
                 <span>{t('Buka di Tab Baru')}</span>
               </button>
             </div>

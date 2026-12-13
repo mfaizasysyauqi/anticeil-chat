@@ -74,10 +74,10 @@ export function ChatInputPlusMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="w-7 h-7 rounded-full bg-background dark:bg-muted text-foreground/80 hover:text-foreground hover:bg-background/90 flex items-center justify-center shrink-0 transition-all border border-border/80 shadow-xs cursor-pointer mb-1"
+          className="size-7 rounded-full bg-background dark:bg-muted text-foreground/80 hover:text-foreground hover:bg-background/90 flex items-center justify-center shrink-0 transition-all border border-border/80 shadow-xs cursor-pointer mb-1"
           title={t('Aksi Pesan (Upload, Thread, Poll, Apps, Schedule)')}
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <Plus className="size-4 stroke-[2.5]" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -93,7 +93,7 @@ export function ChatInputPlusMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <Upload className="w-4 h-4 shrink-0" />
+          <Upload className="size-4 shrink-0" />
           <span>{t('Upload a File')}</span>
         </DropdownMenuItem>
 
@@ -105,7 +105,7 @@ export function ChatInputPlusMenu({
           disabled={!activeChannel}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <Mic className="w-4 h-4 shrink-0" />
+          <Mic className="size-4 shrink-0" />
           <span>{t('Voice Message')}</span>
         </DropdownMenuItem>
 
@@ -116,7 +116,7 @@ export function ChatInputPlusMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <MessageSquarePlus className="w-4 h-4 shrink-0" />
+          <MessageSquarePlus className="size-4 shrink-0" />
           <span>{t('Create Thread')}</span>
         </DropdownMenuItem>
 
@@ -127,7 +127,7 @@ export function ChatInputPlusMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <BarChart2 className="w-4 h-4 shrink-0" />
+          <BarChart2 className="size-4 shrink-0" />
           <span>{t('Create Poll')}</span>
         </DropdownMenuItem>
 
@@ -139,7 +139,7 @@ export function ChatInputPlusMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <LayoutGrid className="w-4 h-4 shrink-0" />
+          <LayoutGrid className="size-4 shrink-0" />
           <span>{t('Use Apps')}</span>
         </DropdownMenuItem>
 
@@ -150,13 +150,13 @@ export function ChatInputPlusMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
         >
-          <AtSign className="w-4 h-4 shrink-0" />
+          <AtSign className="size-4 shrink-0" />
           <span>{t('Mention (@)')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold">
-            <CalendarPlus className="w-4 h-4 shrink-0" />
+            <CalendarPlus className="size-4 shrink-0" />
             <span>{t('Schedule Message')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent

@@ -94,7 +94,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
           <>
             <span className={cn('group-hover:hidden transition-colors', isCurrentItem ? 'text-primary' : 'text-muted-foreground')}>
               {isCurrentItem ? (
-                <Play className="w-3.5 h-3.5 fill-current text-primary" />
+                <Play className="size-3.5 fill-current text-primary" />
               ) : (
                 <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                   {idx + 1}
@@ -109,13 +109,13 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
               className="hidden group-hover:flex items-center justify-center text-muted-foreground group-hover:text-foreground cursor-grab active:cursor-grabbing p-1 -m-1 touch-none"
               title={t('Tarik untuk atur urutan')}
             >
-              <Equal className="w-4 h-4 stroke-[2.5]" />
+              <Equal className="size-4 stroke-[2.5]" />
             </span>
           </>
         ) : (
           <span className={isCurrentItem ? 'text-primary' : 'text-muted-foreground'}>
             {isCurrentItem ? (
-              <Play className="w-3.5 h-3.5 fill-current text-primary" />
+              <Play className="size-3.5 fill-current text-primary" />
             ) : (
               <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                 {idx + 1}
@@ -145,7 +145,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
             {t('Playing')}
           </span>
         ) : item.duration ? (
-          <span className="absolute bottom-1 right-1 bg-scrim/90 text-scrim-foreground text-[9px] font-semibold px-1 py-0.2 rounded">
+          <span className="absolute bottom-1 right-1 bg-scrim/90 text-scrim-foreground text-3xs font-semibold px-1 py-0.2 rounded">
             {item.duration}
           </span>
         ) : null}
@@ -195,7 +195,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
                 )}
                 title={t('Opsi video')}
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="size-4" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -211,7 +211,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
                   }}
                   className="flex items-center gap-2 text-xs font-medium text-foreground hover:bg-muted rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
                 >
-                  <ArrowUp className="w-3.5 h-3.5" />
+                  <ArrowUp className="size-3.5" />
                   <span>{t('Pindahkan ke atas')}</span>
                 </DropdownMenuItem>
               )}
@@ -225,7 +225,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
                   }}
                   className="flex items-center gap-2 text-xs font-medium text-foreground hover:bg-muted rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
                 >
-                  <ArrowDown className="w-3.5 h-3.5" />
+                  <ArrowDown className="size-3.5" />
                   <span>{t('Pindahkan ke bawah')}</span>
                 </DropdownMenuItem>
               )}
@@ -239,7 +239,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
                   }}
                   className="flex items-center gap-2 text-xs font-medium text-foreground hover:bg-muted rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
                 >
-                  <ListPlus className="w-3.5 h-3.5" />
+                  <ListPlus className="size-3.5" />
                   <span>{t('Play next')}</span>
                 </DropdownMenuItem>
               )}
@@ -253,7 +253,7 @@ export const YouTubePlaylistItem: React.FC<YouTubePlaylistItemProps> = ({
                   }}
                   className="flex items-center gap-2 text-xs font-semibold text-destructive-text hover:text-destructive-foreground hover:bg-destructive-solid focus:text-destructive-foreground focus:bg-destructive-solid rounded-md py-1.5 px-2.5 cursor-pointer transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                   <span>{t('Delete')}</span>
                 </DropdownMenuItem>
               )}

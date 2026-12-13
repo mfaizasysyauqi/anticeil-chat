@@ -17,9 +17,9 @@ export function HomeSidebarHeader({
     <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1.5 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
       <button
         onClick={onOpenDmSearch}
-        className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground text-2xs transition-colors cursor-pointer border border-border"
+        className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-chip bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground text-2xs transition-colors cursor-pointer border border-border"
       >
-        <Search className="w-3 h-3 shrink-0 opacity-60" />
+        <Search className="size-3 shrink-0 opacity-60" />
         <span className="truncate">{t('Cari atau mulai percakapan...')}</span>
       </button>
       {onToggleCollapseSidebar && (
@@ -29,10 +29,10 @@ export function HomeSidebarHeader({
               variant="ghost"
               size="icon"
               onClick={onToggleCollapseSidebar}
-              className="hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
+              className="hidden md:flex size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               title={t('Tutup Sidebar (Ctrl+B)')}
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className="size-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right" className="text-xs">

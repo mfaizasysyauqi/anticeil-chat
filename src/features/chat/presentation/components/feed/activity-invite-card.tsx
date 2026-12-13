@@ -46,8 +46,8 @@ export function ActivityInviteCard({
       </span>
 
       <div className="flex items-center gap-3.5 mb-4">
-        <div className="w-14 h-14 rounded-2xl bg-scrim-foreground/10 border border-scrim-border flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
-          <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-qr-bg p-1' : itemActInfo.bg)}>
+        <div className="size-14 rounded-2xl bg-scrim-foreground/10 border border-scrim-border flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
+          <div className={cn('size-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-qr-bg p-1' : itemActInfo.bg)}>
             {renderAppIcon(itemActInfo.type, 'md')}
           </div>
         </div>

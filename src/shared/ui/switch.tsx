@@ -72,10 +72,10 @@ const SIZE_CLASSES: Record<NonNullable<SwitchProps['size']>, string> = {
 };
 
 const THUMB_SIZE_CLASSES: Record<NonNullable<SwitchProps['size']>, string> = {
-  sm: 'h-3 w-3 data-[state=checked]:translate-x-4',
-  default: 'h-3.5 w-3.5 data-[state=checked]:translate-x-3.5',
-  lg: 'h-5 w-5 data-[state=checked]:translate-x-6',
-  xl: 'h-6 w-6 data-[state=checked]:translate-x-7',
+  sm: 'size-3 data-[state=checked]:translate-x-4',
+  default: 'size-3.5 data-[state=checked]:translate-x-3.5',
+  lg: 'size-5 data-[state=checked]:translate-x-6',
+  xl: 'size-6 data-[state=checked]:translate-x-7',
 };
 
 const COLOR_CLASSES: Record<NonNullable<SwitchProps['color']>, string> = {

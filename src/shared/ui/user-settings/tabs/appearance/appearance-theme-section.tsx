@@ -1,4 +1,4 @@
-import { Palette, SlidersHorizontal, ChevronRight, Zap } from 'lucide-react';
+import { Palette, SlidersHorizontal, ChevronRight, Zap, Check } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
@@ -123,7 +123,7 @@ export function AppearanceThemeSection({
                 ) : null}
                 {isSelected && (
                   <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xss font-bold shadow-md ring-2 ring-background z-30 pointer-events-none">
-                    ✓
+                    <Check className="size-3" />
                   </span>
                 )}
               </button>
@@ -163,7 +163,7 @@ export function AppearanceThemeSection({
           <div>
             <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <span>{t('Color Themes')}</span>
-              <Zap className="w-3.5 h-3.5 text-primary" />
+              <Zap className="size-3.5 text-primary" />
             </div>
             <div className="text-2xs text-muted-foreground mt-0.5">
               {t('Unlock more themes with')}{' '}
@@ -201,7 +201,7 @@ export function AppearanceThemeSection({
               }}
               className="h-8 text-xs font-bold px-3 bg-linear-to-r from-tier-nectar via-tier-nectar-accent to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 fill-current" />
+              <Zap className="size-3.5 fill-current" />
               <span>{t('Unlock with Nectar')}</span>
             </Button>
           </div>
@@ -275,7 +275,7 @@ export function AppearanceThemeSection({
         >
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
@@ -286,7 +286,7 @@ export function AppearanceThemeSection({
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         </div>
       </div>
     </div>

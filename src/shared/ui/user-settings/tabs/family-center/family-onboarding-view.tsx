@@ -74,7 +74,7 @@ export function FamilyOnboardingView({
                       onClick={() => setShowReportModal(true)}
                       className="text-xs h-8 px-3 font-semibold cursor-pointer gap-1.5"
                     >
-                      <Flag className="w-3.5 h-3.5" />
+                      <Flag className="size-3.5" />
                       <span>{t('Laporkan & Bagikan')}</span>
                     </Button>
                   </div>
@@ -93,7 +93,7 @@ export function FamilyOnboardingView({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <Shield className="w-4 h-4" />
+                    <Shield className="size-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Messages stay private')}</h3>
                   <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -103,7 +103,7 @@ export function FamilyOnboardingView({
 
                 <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <Eye className="w-4 h-4" />
+                    <Eye className="size-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Transparent sharing')}</h3>
                   <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -113,7 +113,7 @@ export function FamilyOnboardingView({
 
                 <div className="p-4 rounded-xl border border-border bg-card space-y-2 shadow-xs">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <QrCode className="w-4 h-4" />
+                    <QrCode className="size-4" />
                   </div>
                   <h3 className="text-xs font-bold text-foreground">{t('Easily connect')}</h3>
                   <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -146,7 +146,7 @@ export function FamilyOnboardingView({
                     { icon: Flag, title: t('Reports shared by your teen'), desc: t("If they choose to share a report they filed, you'll be notified via email") },
                   ].map((row, idx) => (
                     <div key={idx} className="p-3.5 flex items-start gap-3">
-                      <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                      <row.icon className="size-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
                         <div className="text-xs font-semibold text-foreground">{row.title}</div>
                         <div className="text-2xs text-muted-foreground">{row.desc}</div>
@@ -174,7 +174,7 @@ export function FamilyOnboardingView({
                     { icon: Settings, title: t('Teen Account Settings'), desc: t("You can manage certain settings for your teen's account that they can't edit on their own.") },
                   ].map((row, idx) => (
                     <div key={idx} className="p-3.5 flex items-start gap-3">
-                      <row.icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                      <row.icon className="size-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
                         <div className="text-xs font-semibold text-foreground">{row.title}</div>
                         <div className="text-2xs text-muted-foreground">{row.desc}</div>

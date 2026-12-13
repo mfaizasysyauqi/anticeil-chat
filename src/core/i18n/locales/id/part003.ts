@@ -287,7 +287,7 @@ export const idPart003: Record<string, string> = {
   "Colony Boost": "Colony Boost",
   "Colony Boost memberikan peningkatan kapasitas file, kualitas stream, dan ratusan slot emoji.": "Colony Boost memberikan peningkatan kapasitas file, kualitas stream, dan ratusan slot emoji.",
   "Colony Boost Slot Tersedia": "Slot Colony Boost Tersedia",
-  "Colony Booster 💎": "Colony Booster 💎",
+  "Colony Booster": "Colony Booster",
   "Colony Boosting membuka slot stiker ekstra.": "Colony Boosting membuka slot stiker ekstra.",
   "Colony Boosts": "Colony Boosts",
   "Colony default tidak dapat dihapus.": "Colony default tidak dapat dihapus.",

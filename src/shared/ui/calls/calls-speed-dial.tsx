@@ -21,7 +21,7 @@ export function CallsSpeedDial({ friends, onStartCall }: CallsSpeedDialProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className={cn(TEXT_STYLES.SECTION_MUTED, 'flex items-center gap-1.5')}>
-          <Users className="w-3.5 h-3.5 text-primary" />
+          <Users className="size-3.5 text-primary" />
           <span>{t('Panggilan Cepat (Speed Dial)')}</span>
         </h2>
       </div>
@@ -33,12 +33,12 @@ export function CallsSpeedDial({ friends, onStartCall }: CallsSpeedDialProps) {
             className="w-36 p-3 rounded-xl border border-border bg-card flex flex-col items-center text-center gap-2 shrink-0 hover:border-primary/40 transition-all shadow-xs group"
           >
             <div className="relative">
-              <div className="size-11 rounded-[14px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+              <div className="size-11 rounded-panel bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                 <CommunityAvatar
                   name={f.name}
                   imageUrl={f.imageUrl || f.avatar}
                   size={44}
-                  className="rounded-[14px]"
+                  className="rounded-panel"
                   variant="squircle"
                 />
               </div>
@@ -71,7 +71,7 @@ export function CallsSpeedDial({ friends, onStartCall }: CallsSpeedDialProps) {
                 className="flex-1 h-7 px-0 text-2xs gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
                 title={t('Panggilan Suara')}
               >
-                <Phone className="w-3 h-3" />
+                <Phone className="size-3" />
               </Button>
               <Button
                 size="sm"
@@ -80,7 +80,7 @@ export function CallsSpeedDial({ friends, onStartCall }: CallsSpeedDialProps) {
                 className="flex-1 h-7 px-0 text-2xs gap-1 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
                 title={t('Panggilan Video')}
               >
-                <Video className="w-3 h-3" />
+                <Video className="size-3" />
               </Button>
             </div>
           </div>

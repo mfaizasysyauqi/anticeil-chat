@@ -35,49 +35,49 @@ function getActionIcon(kind: AuditActionDescriptor['kind']) {
   switch (kind) {
     case 'role_create':
     case 'role_update':
-      return <Flag className="w-3.5 h-3.5 text-sidebar-primary" />;
+      return <Flag className="size-3.5 text-sidebar-primary" />;
     case 'role_delete':
-      return <Trash2 className="w-3.5 h-3.5 text-destructive-text" />;
+      return <Trash2 className="size-3.5 text-destructive-text" />;
     case 'server_boost':
-      return <Zap className="w-3.5 h-3.5 text-warning-text" />;
+      return <Zap className="size-3.5 text-warning-text" />;
     case 'server_update':
-      return <Settings2 className="w-3.5 h-3.5 text-accent-teal-text" />;
+      return <Settings2 className="size-3.5 text-accent-teal-text" />;
     case 'channel_create':
     case 'channel_update':
-      return <Hash className="w-3.5 h-3.5 text-accent-cyan-text" />;
+      return <Hash className="size-3.5 text-accent-cyan-text" />;
     case 'channel_delete':
-      return <Trash2 className="w-3.5 h-3.5 text-destructive-text" />;
+      return <Trash2 className="size-3.5 text-destructive-text" />;
     case 'message_pin':
-      return <Pin className="w-3.5 h-3.5 text-warning-text" />;
+      return <Pin className="size-3.5 text-warning-text" />;
     case 'member_ban':
-      return <Ban className="w-3.5 h-3.5 text-destructive" />;
+      return <Ban className="size-3.5 text-destructive" />;
     case 'member_unban':
-      return <Shield className="w-3.5 h-3.5 text-success-text" />;
+      return <Shield className="size-3.5 text-success-text" />;
     case 'member_kick':
     case 'automod_block':
-      return <UserX className="w-3.5 h-3.5 text-accent-orange-text" />;
+      return <UserX className="size-3.5 text-accent-orange-text" />;
     case 'member_role':
-      return <KeyRound className="w-3.5 h-3.5 text-accent-teal-text" />;
+      return <KeyRound className="size-3.5 text-accent-teal-text" />;
     case 'member_join':
     case 'invite_create':
     case 'invite_revoke':
-      return <UserPlus className="w-3.5 h-3.5 text-accent-teal-text" />;
+      return <UserPlus className="size-3.5 text-accent-teal-text" />;
     case 'sound_create':
     case 'sound_delete':
-      return <Music className="w-3.5 h-3.5 text-accent-teal-text" />;
+      return <Music className="size-3.5 text-accent-teal-text" />;
     case 'emoji_create':
     case 'emoji_delete':
     case 'sticker_create':
     case 'sticker_delete':
-      return <Smile className="w-3.5 h-3.5 text-sidebar-primary" />;
+      return <Smile className="size-3.5 text-sidebar-primary" />;
     case 'webhook_event':
-      return <Webhook className="w-3.5 h-3.5 text-accent-cyan-text" />;
+      return <Webhook className="size-3.5 text-accent-cyan-text" />;
     case 'app_event':
-      return <Blocks className="w-3.5 h-3.5 text-accent-indigo-text" />;
+      return <Blocks className="size-3.5 text-accent-indigo-text" />;
     case 'integration_event':
-      return <Tv className="w-3.5 h-3.5 text-accent-purple-text" />;
+      return <Tv className="size-3.5 text-accent-purple-text" />;
     default:
-      return <ScrollText className="w-3.5 h-3.5 text-muted-foreground" />;
+      return <ScrollText className="size-3.5 text-muted-foreground" />;
   }
 }
 
@@ -109,7 +109,7 @@ export function AuditLogEntryRow({ log, isExpanded, onToggle, t }: AuditLogEntry
     >
       <div className="p-3.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg border border-border bg-transparent flex items-center justify-center shrink-0">
+          <div className="size-7 rounded-lg border border-border bg-transparent flex items-center justify-center shrink-0">
             {getActionIcon(log.descriptor.kind)}
           </div>
 
@@ -142,9 +142,9 @@ export function AuditLogEntryRow({ log, isExpanded, onToggle, t }: AuditLogEntry
         {hasExpandable && (
           <div className="text-muted-foreground shrink-0 pl-2">
             {isExpanded ? (
-              <ChevronDown className="w-4 h-4 text-primary" />
+              <ChevronDown className="size-4 text-primary" />
             ) : (
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="size-4" />
             )}
           </div>
         )}

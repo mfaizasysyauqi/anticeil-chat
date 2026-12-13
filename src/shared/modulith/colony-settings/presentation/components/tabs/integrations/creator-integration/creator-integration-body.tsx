@@ -42,10 +42,10 @@ export function CreatorIntegrationConnectedCard({
               <img
                 src={configState.avatarUrl}
                 alt={configState.displayTitle || ''}
-                className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
+                className="size-9 rounded-full object-cover border border-border shrink-0"
               />
             ) : (
-              <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+              <CheckCircle2 className="size-5 text-success shrink-0" />
             )}
             <div className="min-w-0">
               <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">

@@ -40,7 +40,7 @@ export function StickerSlotGrid({
                 <img
                   src={sticker.url}
                   alt={sticker.name}
-                  className="w-12 h-12 object-contain mb-1 transition-transform group-hover:scale-105"
+                  className="size-12 object-contain mb-1 transition-transform group-hover:scale-105"
                 />
                 {editingStickerId === sticker.id ? (
                   <div className="flex items-center gap-1 w-full px-1">
@@ -60,7 +60,7 @@ export function StickerSlotGrid({
                       className="p-0.5 rounded border border-border text-primary cursor-pointer"
                       title={t('Simpan')}
                     >
-                      <Check className="w-3 h-3" />
+                      <Check className="size-3" />
                     </button>
                     <button
                       type="button"
@@ -68,7 +68,7 @@ export function StickerSlotGrid({
                       className="p-0.5 rounded border border-border text-muted-foreground cursor-pointer"
                       title={t('Batal')}
                     >
-                      <X className="w-3 h-3" />
+                      <X className="size-3" />
                     </button>
                   </div>
                 ) : (
@@ -86,7 +86,7 @@ export function StickerSlotGrid({
                     className="p-1 rounded border border-border bg-background/90 text-muted-foreground hover:text-foreground cursor-pointer"
                     title={t('Ubah Nama Stiker')}
                   >
-                    <Pencil className="w-3 h-3" />
+                    <Pencil className="size-3" />
                   </button>
                   <button
                     type="button"
@@ -94,7 +94,7 @@ export function StickerSlotGrid({
                     className="p-1 rounded border border-border bg-background/90 text-muted-foreground hover:text-destructive cursor-pointer"
                     title={t('Hapus Stiker')}
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="size-3" />
                   </button>
                 </div>
               </>
@@ -104,7 +104,7 @@ export function StickerSlotGrid({
                 className="flex flex-col items-center justify-center text-center cursor-pointer w-full h-full"
               >
                 <div className="text-2xl opacity-30 mb-1">🏷️</div>
-                <span className="text-[9px] text-muted-foreground/60 font-semibold">
+                <span className="text-3xs text-muted-foreground/60 font-semibold">
                   {t('Empty Slot')}
                 </span>
               </div>

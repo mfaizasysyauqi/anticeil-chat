@@ -81,7 +81,7 @@ export function LanguageTab({
             <span className="text-xs font-medium">{currentLanguage.name}</span>
             <ChevronDown
               className={cn(
-                'w-4 h-4 transition-transform duration-200',
+                'size-4 transition-transform duration-200',
                 isLanguageDropdownOpen && 'rotate-180',
               )}
             />
@@ -117,7 +117,7 @@ export function LanguageTab({
                     <span className="text-xl leading-none">{lang.flag}</span>
                     <span>{lang.name}</span>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-primary" />}
+                  {isSelected && <Check className="size-4 text-primary" />}
                 </button>
               );
             })}

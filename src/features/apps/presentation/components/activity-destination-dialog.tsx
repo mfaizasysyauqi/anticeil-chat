@@ -200,7 +200,7 @@ export function ActivityDestinationDialog({
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <Server className="w-4 h-4" />
+                  <Server className="size-4" />
                   <span>{t('Ke Colony')}</span>
                 </button>
                 <button
@@ -213,14 +213,14 @@ export function ActivityDestinationDialog({
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <MessageSquare className="w-4 h-4" />
+                  <MessageSquare className="size-4" />
                   <span>{t('Pesan Langsung')}</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
-              <Volume2 className="w-4 h-4 shrink-0" />
+              <Volume2 className="size-4 shrink-0" />
               <span>
                 {app.supportsStandalone
                   ? t('Pilih Voice Channel untuk membuka bersama panggilan, atau klik Buka Standalone tanpa channel.')
@@ -269,7 +269,7 @@ export function ActivityDestinationDialog({
                 className="text-xs h-8 font-medium gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
                 title={t('Buka mandiri tanpa masuk ke saluran')}
               >
-                <Laptop className="w-3.5 h-3.5 text-primary" />
+                <Laptop className="size-3.5 text-primary" />
                 <span>{t('Buka Standalone')}</span>
               </Button>
             ) : <div />}
@@ -293,7 +293,7 @@ export function ActivityDestinationDialog({
                 onClick={handleLaunch}
                 className="text-xs h-8 px-4 font-bold gap-1.5 cursor-pointer shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
+                <Play className="size-3.5 fill-current" />
                 <span>{t('Luncurkan ke Saluran')}</span>
               </Button>
             </div>

@@ -38,7 +38,7 @@ export function ShopItemPricing({
               isPaidDewOnly ? 'text-currency-dew-paid-text' : 'text-currency-dew-text',
             )}
           >
-            <Droplet className="w-4 h-4 shrink-0" />
+            <Droplet className="size-4 shrink-0" />
             <span>{itemCostDew} {isPaidDewOnly ? t('Dew Permanen') : 'Dew'}</span>
           </div>
         </>

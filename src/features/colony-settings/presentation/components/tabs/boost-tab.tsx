@@ -145,7 +145,7 @@ export function BoostTab({
         actions={
           <>
             <SettingsBadge tone="primary" className="text-xs px-3 py-1 font-bold gap-1.5">
-              <Gem className="w-3.5 h-3.5" />
+              <Gem className="size-3.5" />
               <span>
                 {t('Level')} {boostTier} • {boostsCount} {t('Boosts')}
               </span>
@@ -157,7 +157,7 @@ export function BoostTab({
               disabled={isBoostingServer}
               onClick={handleBoost}
             >
-              <Zap className="w-3.5 h-3.5" />
+              <Zap className="size-3.5" />
               <span>{isBoostingServer ? t('Memproses...') : t('Boost (+1)')}</span>
             </SettingsButton>
           </>
@@ -277,7 +277,7 @@ export function BoostTab({
           onClick={handleSave}
           className="px-5"
         >
-          {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          {isSaving && <Loader2 className="size-3.5 animate-spin" />}
           {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
         </SettingsButton>
         {onClose && (

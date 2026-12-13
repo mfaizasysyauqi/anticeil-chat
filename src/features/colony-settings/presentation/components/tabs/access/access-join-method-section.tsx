@@ -33,7 +33,7 @@ export function AccessJoinMethodSection({
             }
             className="text-primary hover:underline cursor-pointer inline-flex items-center gap-0.5 font-medium"
           >
-            {t('Learn More')} <ExternalLink className="w-3 h-3 inline" />
+            {t('Learn More')} <ExternalLink className="size-3 inline" />
           </button>
         </p>
       </div>
@@ -44,21 +44,21 @@ export function AccessJoinMethodSection({
           [
             {
               id: 'invite_only',
-              icon: <Lock className="w-4 h-4 text-primary" />,
+              icon: <Lock className="size-4 text-primary" />,
               title: t('Invite Only'),
               desc: t('People can join your colony directly with an invite'),
               badge: 0,
             },
             {
               id: 'apply',
-              icon: <Mail className="w-4 h-4 text-primary" />,
+              icon: <Mail className="size-4 text-primary" />,
               title: t('Apply to Join'),
               desc: t('People must submit an application and be approved to join'),
               badge: pendingCount,
             },
             {
               id: 'discoverable',
-              icon: <Globe className="w-4 h-4 text-primary" />,
+              icon: <Globe className="size-4 text-primary" />,
               title: t('Discoverable'),
               desc: t('Anyone can join your colony directly through Colony Discovery'),
               badge: 0,
@@ -83,17 +83,17 @@ export function AccessJoinMethodSection({
               )}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg border border-border bg-transparent flex items-center justify-center">
+                  <div className="size-8 rounded-lg border border-border bg-transparent flex items-center justify-center">
                     {opt.icon}
                   </div>
                   <div
                     className={cn(
-                      'w-4 h-4 rounded-full border flex items-center justify-center transition-colors bg-transparent',
+                      'size-4 rounded-full border flex items-center justify-center transition-colors bg-transparent',
                       isSelected ? 'border-primary' : 'border-border',
                     )}
                   >
                     {isSelected && (
-                      <div className="w-2 h-2 rounded-full bg-primary" />
+                      <div className="size-2 rounded-full bg-primary" />
                     )}
                   </div>
                 </div>

@@ -54,11 +54,11 @@ export function AtlasPromptPlusMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full cursor-pointer shrink-0 mb-0.5"
+          className="size-8 text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full cursor-pointer shrink-0 mb-0.5"
           title={t('Tambah lampiran, proyek, keterampilan, atau konektor')}
           aria-label={t('Menu tambah lampiran')}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="size-4" />
         </Button>
       </DropdownMenuTrigger>
 
@@ -72,13 +72,13 @@ export function AtlasPromptPlusMenu({
           onClick={onUploadFile}
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
-          <FilePlus2 className="w-4 h-4 text-muted-foreground shrink-0" />
+          <FilePlus2 className="size-4 text-muted-foreground shrink-0" />
           <span>{t('Unggah file')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
-            <Folder className="w-4 h-4 text-muted-foreground shrink-0" />
+            <Folder className="size-4 text-muted-foreground shrink-0" />
             <span>{t('Proyek')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
@@ -94,7 +94,7 @@ export function AtlasPromptPlusMenu({
                   className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer"
                 >
                   <span className="truncate font-medium">{proj.name}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                  {isSelected && <Check className="size-3.5 text-primary shrink-0" />}
                 </DropdownMenuItem>
               );
             })}
@@ -103,7 +103,7 @@ export function AtlasPromptPlusMenu({
               onClick={onOpenCreateProject}
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
             >
-              <FolderPlus className="w-4 h-4 text-muted-foreground shrink-0" />
+              <FolderPlus className="size-4 text-muted-foreground shrink-0" />
               <span>{t('Buat Proyek')}</span>
             </DropdownMenuItem>
           </DropdownMenuSubContent>
@@ -113,13 +113,13 @@ export function AtlasPromptPlusMenu({
           onClick={() => onOpenManageModal('connectors')}
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-muted-foreground shrink-0" />
+          <Plus className="size-4 text-muted-foreground shrink-0" />
           <span>{t('Tambah Konektor')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
-            <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+            <FileText className="size-4 text-muted-foreground shrink-0" />
             <span>{t('Berkas')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
@@ -146,7 +146,7 @@ export function AtlasPromptPlusMenu({
                     onClick={() => onPickRecentFile(file.name)}
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <FileText className="size-3.5 text-primary shrink-0" />
                     <span className="truncate">{file.name}</span>
                   </DropdownMenuItem>
                 ))
@@ -161,7 +161,7 @@ export function AtlasPromptPlusMenu({
           onClick={onOpenCreditsDialog}
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
-          <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0" />
+          <AlertTriangle className="size-4 text-muted-foreground shrink-0" />
           <span>{t('Batas Penggunaan')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

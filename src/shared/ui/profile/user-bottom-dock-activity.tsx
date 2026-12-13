@@ -61,10 +61,10 @@ export function UserBottomDockActivity({
               e.stopPropagation();
               onDisconnectCall?.();
             }}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
+            className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
             title={t('Tinggalkan Aktivitas')}
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="size-4" />
           </Button>
         </div>
       </div>
@@ -80,7 +80,7 @@ export function UserBottomDockActivity({
           title={t('Kembali ke Layar Panggilan')}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Radio className="w-3.5 h-3.5 text-success-text animate-pulse shrink-0" />
+            <Radio className="size-3.5 text-success-text animate-pulse shrink-0" />
             <div className="flex flex-col min-w-0 text-left">
               <span className="text-2xs font-bold text-success-text transition-colors leading-tight">
                 {isActivityChannel ? t('Aktivitas Berjalan') : t('Voice Terhubung')}
@@ -98,10 +98,10 @@ export function UserBottomDockActivity({
                 e.stopPropagation();
                 onReturnToCall?.();
               }}
-              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              className="size-6 text-muted-foreground hover:text-foreground"
               title={t('Kembali ke Layar Panggilan')}
             >
-              <Maximize2 className="w-3.5 h-3.5" />
+              <Maximize2 className="size-3.5" />
             </Button>
             <Button
               variant="ghost"
@@ -110,10 +110,10 @@ export function UserBottomDockActivity({
                 e.stopPropagation();
                 onDisconnectCall?.();
               }}
-              className="h-6 w-6 text-destructive-text hover:text-destructive-text hover:bg-destructive/15"
+              className="size-6 text-destructive-text hover:text-destructive-text hover:bg-destructive/15"
               title={t('Putus Panggilan')}
             >
-              <PhoneOff className="w-3.5 h-3.5" />
+              <PhoneOff className="size-3.5" />
             </Button>
           </div>
         </div>

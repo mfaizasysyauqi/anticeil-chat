@@ -56,7 +56,7 @@ export function ShopItemPreview({
           className="absolute top-2.5 left-2.5 z-30 inline-flex items-center gap-1 text-xss font-semibold px-2 py-1 rounded-full bg-background/80 hover:bg-background border border-border/70 text-foreground backdrop-blur-xs shadow-xs cursor-pointer transition-colors"
           title={t('Putar ulang efek')}
         >
-          <RotateCcw className="w-3 h-3 text-primary" />
+          <RotateCcw className="size-3 text-primary" />
           <span>{t('Putar Efek')}</span>
         </button>
       )}
@@ -120,7 +120,7 @@ export function ShopItemPreview({
             <div className="min-w-0 z-10 space-y-0.5">
               <div className="text-xs font-bold text-scrim-foreground drop-shadow-md flex items-center gap-2 leading-none">
                 <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
-                <span className="text-[8px] px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
+                <span className="text-4xs px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
               </div>
               <p className="text-xss text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>
             </div>
@@ -144,7 +144,7 @@ export function ShopItemPreview({
       ) : item.category === 'profile_badge' ? (
         <div className="relative flex flex-col items-center justify-center gap-2 z-10">
           <div className="relative flex items-center justify-center">
-            <div className="absolute w-24 h-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
+            <div className="absolute size-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
             <BadgeArtwork badgeId="dew_apprentice" size="hero" />
           </div>
           <span className="text-xss font-bold uppercase tracking-wider text-muted-foreground">

@@ -34,7 +34,7 @@ export function PlanPerkList({
     <ul className="space-y-2 text-[11.5px] text-foreground/85">
       {perks.map((perk) => (
         <li key={perk.text} className="flex items-start gap-2">
-          <Check className={cn('w-3.5 h-3.5 shrink-0 mt-0.5', checkClass)} strokeWidth={2} />
+          <Check className={cn('size-3.5 shrink-0 mt-0.5', checkClass)} strokeWidth={2} />
           <span className="leading-snug">{t(perk.text)}</span>
         </li>
       ))}
@@ -102,7 +102,7 @@ export function PlanTierCard({
     <>
       <TierIcon
         className={cn(
-          'w-4 h-4',
+          'size-4',
           onWishlistToggle && (isWishlisted ? 'hidden' : 'group-hover/wish:hidden'),
         )}
         strokeWidth={1.65}
@@ -110,7 +110,7 @@ export function PlanTierCard({
       {onWishlistToggle && (
         <Heart
           className={cn(
-            'w-4 h-4 transition-transform group-hover/wish:scale-110',
+            'size-4 transition-transform group-hover/wish:scale-110',
             isWishlisted
               ? 'block text-accent-pink-text fill-accent-pink-text'
               : 'hidden group-hover/wish:block text-accent-pink-text',

@@ -53,7 +53,7 @@ export function ShopItemCard({
       <div className="relative w-full">
         {/* Badge on top-left if present */}
         {item.badge && (
-          <span className="absolute top-2.5 left-2.5 z-20 text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
+          <span className="absolute top-2.5 left-2.5 z-20 text-3xs font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
             {t(item.badge)}
           </span>
         )}
@@ -65,7 +65,7 @@ export function ShopItemCard({
           className="absolute top-2.5 right-2.5 z-20 size-7 rounded-md bg-background/80 hover:bg-background border border-border/60 flex items-center justify-center text-muted-foreground hover:text-accent-pink-text transition-colors cursor-pointer shadow-xs"
           title={isWishlisted ? t('Hapus dari Wishlist') : t('Tambah ke Wishlist')}
         >
-          <Heart className={cn('w-3.5 h-3.5', isWishlisted && 'text-accent-pink-text fill-accent-pink')} />
+          <Heart className={cn('size-3.5', isWishlisted && 'text-accent-pink-text fill-accent-pink')} />
         </button>
 
         {/* Edit & Delete buttons on card hover (Admin only) */}
@@ -80,7 +80,7 @@ export function ShopItemCard({
               className="size-6 rounded-md bg-background/80 hover:bg-background border border-border/60 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shadow-xs"
               title={t('Edit Item ini')}
             >
-              <Pencil className="w-3 h-3" />
+              <Pencil className="size-3" />
             </button>
             <button
               type="button"
@@ -88,7 +88,7 @@ export function ShopItemCard({
               className="size-6 rounded-md bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-xs backdrop-blur-md"
               title={t('Hapus Item ini dari Database Shop')}
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 className="size-3" />
             </button>
           </div>
         )}
@@ -100,7 +100,7 @@ export function ShopItemCard({
       {/* Card Body */}
       <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         <div>
-          <span className="text-[9px] sm:text-xss font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
+          <span className="text-3xs sm:text-xss font-semibold text-primary block uppercase tracking-wider truncate mb-0.5">
             {t(item.collection || 'ANTICEIL NATIVE')}
           </span>
           <h4 className="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
@@ -121,7 +121,7 @@ export function ShopItemCard({
                   item.paidOnly ? 'text-currency-dew-paid-text' : 'text-currency-dew-text',
                 )}
               >
-                <Droplet className="w-3.5 h-3.5 shrink-0" />
+                <Droplet className="size-3.5 shrink-0" />
                 <span>{item.priceDew ?? item.priceOrbs ?? 0} Dew</span>
               </div>
             ) : (
@@ -132,8 +132,8 @@ export function ShopItemCard({
           </div>
 
           {isOwned ? (
-            <span className="h-7 px-2 sm:px-2.5 rounded-[4px] bg-success/15 border border-success/30 text-success-text text-[9px] sm:text-xss font-bold flex items-center gap-1 shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
+            <span className="h-7 px-2 sm:px-2.5 rounded-chip bg-success/15 border border-success/30 text-success-text text-3xs sm:text-xss font-bold flex items-center gap-1 shrink-0">
+              <Check className="size-3 stroke-[3]" />
               <span>{t('Dimiliki')}</span>
             </span>
           ) : (

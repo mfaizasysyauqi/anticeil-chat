@@ -151,8 +151,8 @@ export function renderPollenAppIcon(
           )}
         >
           {/* Sakura Petals */}
-          <span className="absolute top-1 left-1.5 text-[9px] opacity-70 pointer-events-none">🌸</span>
-          <span className="absolute bottom-1 right-1.5 text-[9px] opacity-70 pointer-events-none">🌸</span>
+          <span className="absolute top-1 left-1.5 text-3xs opacity-70 pointer-events-none">🌸</span>
+          <span className="absolute bottom-1 right-1.5 text-3xs opacity-70 pointer-events-none">🌸</span>
           <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-xs relative z-10">
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>

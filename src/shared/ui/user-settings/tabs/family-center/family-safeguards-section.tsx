@@ -19,7 +19,7 @@ export function FamilySafeguardsSection({
     <div className="p-4 rounded-xl border border-border bg-card space-y-3">
       <div className="flex items-start gap-3 pb-2 border-b border-border/60">
         <div className="size-8 rounded-lg bg-success/10 text-success-text flex items-center justify-center shrink-0 mt-0.5">
-          <Shield className="w-4 h-4" />
+          <Shield className="size-4" />
         </div>
         <div>
           <h4 className="text-sm font-bold text-foreground">{t('Pengaturan Akun & Keamanan Remaja')}</h4>

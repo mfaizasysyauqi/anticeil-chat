@@ -43,7 +43,7 @@ export function OverlayChatWidget({
     <DraggableWidgetCard
       widgetId="chat"
       title={activeChannel ? `#${activeChannel.name}` : t('Overlay Chat')}
-      icon={<MessageSquare className="w-3.5 h-3.5 text-info-text shrink-0" />}
+      icon={<MessageSquare className="size-3.5 text-info-text shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={false}
@@ -84,10 +84,10 @@ export function OverlayChatWidget({
               type="submit"
               size="icon"
               disabled={isSendingChat || !chatInput.trim()}
-              className="h-8 w-8 shrink-0 cursor-pointer"
+              className="size-8 shrink-0 cursor-pointer"
               title={t('Kirim')}
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="size-3.5" />
             </Button>
           </form>
         )}

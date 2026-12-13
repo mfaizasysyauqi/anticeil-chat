@@ -55,14 +55,14 @@ export function SidebarChannelForumItem({
       >
         <MessagesSquare
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             isActiveCh ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground',
           )}
         />
         <span className="truncate flex-1">{ch.name}</span>
         {ch.isPrivate && (
           <span title={t('Private Channel')}>
-            <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+            <Lock className="size-3 text-muted-foreground/60 shrink-0" />
           </span>
         )}
         <SidebarChannelActivityBadge

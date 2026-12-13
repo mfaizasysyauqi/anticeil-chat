@@ -158,7 +158,7 @@ export function AudioDeviceMenu({
                   {getSelectedDeviceLabel()}
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              <ChevronRight className="size-4 text-muted-foreground shrink-0" />
             </button>
 
             {/* Submenu: Devices List */}
@@ -245,7 +245,7 @@ export function AudioDeviceMenu({
                     {getProfileLabel(settings.inputProfile)}
                   </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                <ChevronRight className="size-4 text-muted-foreground shrink-0" />
               </button>
 
               {/* Submenu: Profile Options */}
@@ -314,7 +314,7 @@ export function AudioDeviceMenu({
             }}
             className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-accent hover:text-accent-foreground text-foreground font-semibold text-xs transition-colors cursor-pointer"
           >
-            <Settings className="w-4 h-4 text-muted-foreground" />
+            <Settings className="size-4 text-muted-foreground" />
             <span>{t('Voice Settings')}</span>
           </button>
         </div>

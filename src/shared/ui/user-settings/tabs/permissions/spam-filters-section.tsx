@@ -72,13 +72,13 @@ export function SpamFiltersSection({
                 <div className="flex items-center gap-3">
                   <div
                     className={cn(
-                      'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
+                      'size-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-muted-foreground/40'
                     )}
                   >
-                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-background" />}
+                    {isSelected && <div className="size-1.5 rounded-full bg-background" />}
                   </div>
                   <span className={cn('text-xs', isSelected ? 'font-bold text-foreground' : 'text-foreground/90 font-medium')}>
                     {opt.label}

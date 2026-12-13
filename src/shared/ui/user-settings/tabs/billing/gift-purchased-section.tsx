@@ -53,7 +53,7 @@ export function GiftPurchasedSection({
             >
               <div className="flex items-center gap-3">
                 <div className="size-11 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-sidebar-primary shrink-0">
-                  <Package className="w-5 h-5" />
+                  <Package className="size-5" />
                 </div>
                 <div>
                   <div className="text-xs font-bold text-foreground flex items-center gap-2 flex-wrap">
@@ -84,7 +84,7 @@ export function GiftPurchasedSection({
                       className="h-8 text-xs font-semibold px-2.5 flex items-center gap-1.5"
                       title={t('Salin Kode Voucher')}
                     >
-                      {copiedCode === g.code ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedCode === g.code ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                       <span>{copiedCode === g.code ? t('Tersalin') : t('Salin Kode')}</span>
                     </Button>
                     <Button
@@ -94,7 +94,7 @@ export function GiftPurchasedSection({
                       className="h-8 text-xs font-semibold px-2.5 flex items-center gap-1.5"
                       title={t('Salin Tautan Klaim')}
                     >
-                      <Share2 className="w-3.5 h-3.5" />
+                      <Share2 className="size-3.5" />
                       <span>{t('Bagikan')}</span>
                     </Button>
                   </>

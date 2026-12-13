@@ -57,7 +57,7 @@ export function ActivityCard({
               app.bannerGradient || 'from-scrim/80 to-scrim'
             )}
           >
-            <AppIcon className="w-10 h-10 text-scrim-foreground/30" />
+            <AppIcon className="size-10 text-scrim-foreground/30" />
           </div>
         )}
 
@@ -70,19 +70,19 @@ export function ActivityCard({
             <Badge
               variant="outline"
               className={cn(
-                'text-[9px] font-semibold gap-1 backdrop-blur-md',
+                'text-3xs font-semibold gap-1 backdrop-blur-md',
                 isPublic
                   ? 'bg-info/20 text-info-text border-info/30'
                   : 'bg-warning/20 text-warning-text border-warning/30'
               )}
             >
-              {isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
+              {isPublic ? <Globe className="size-2.5" /> : <Lock className="size-2.5" />}
               <span>{isPublic ? t('Public') : t('Private')}</span>
             </Badge>
             <Badge
               variant="outline"
               className={cn(
-                'text-[9px] backdrop-blur-md',
+                'text-3xs backdrop-blur-md',
                 isVerified
                   ? 'bg-success/20 text-success-text border-success/30'
                   : 'bg-scrim/80 text-scrim-muted border-scrim-border'
@@ -134,7 +134,7 @@ export function ActivityCard({
 
           {showLaunchUrl && app.launchUrl && (
             <div className="mt-2 text-xss font-mono text-muted-foreground/80 bg-muted/40 px-2 py-1 rounded truncate flex items-center gap-1.5">
-              <ExternalLink className="w-3 h-3 shrink-0 text-primary" />
+              <ExternalLink className="size-3 shrink-0 text-primary" />
               <span className="truncate">{app.launchUrl}</span>
             </div>
           )}

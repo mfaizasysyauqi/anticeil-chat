@@ -36,17 +36,17 @@ export function ChannelHeaderTitle({
       ) : isDmMode ? (
         <span className="text-muted-foreground font-bold text-base shrink-0 select-none">@</span>
       ) : activeChannel?.type === 'voice' ? (
-        <Volume2 className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Volume2 className="size-5 text-muted-foreground shrink-0" />
       ) : activeChannel?.type === 'forum' ? (
-        <MessagesSquare className="w-5 h-5 text-muted-foreground shrink-0" />
+        <MessagesSquare className="size-5 text-muted-foreground shrink-0" />
       ) : activeChannel?.type === 'kanban' ? (
-        <Columns3 className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Columns3 className="size-5 text-muted-foreground shrink-0" />
       ) : activeChannel?.type === 'announcement' || activeChannel?.isAnnouncement ? (
-        <Megaphone className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Megaphone className="size-5 text-muted-foreground shrink-0" />
       ) : activeChannel?.type === 'stage' ? (
-        <Podcast className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Podcast className="size-5 text-muted-foreground shrink-0" />
       ) : (
-        <Hash className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Hash className="size-5 text-muted-foreground shrink-0" />
       )}
       <div
         onClick={() => {
@@ -83,7 +83,7 @@ export function ChannelHeaderTitle({
         )}
         {activeChannel?.isPrivate && (
           <span className="px-1.5 py-0.5 rounded bg-warning/10 border border-warning/20 text-warning-text text-xss font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
-            <Lock className="w-2.5 h-2.5" /> {t('Private')}
+            <Lock className="size-2.5" /> {t('Private')}
           </span>
         )}
       </div>

@@ -78,7 +78,7 @@ export function AtlasAgentHeader({
         <SidebarNavToggle onClick={onOpenSidebar} />
 
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-          <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
+          <MessageSquare className="size-4 text-muted-foreground shrink-0" />
           {isEditingTitle ? (
             <div className="flex items-center gap-1.5 min-w-0 max-w-xs sm:max-w-sm flex-1">
               <input
@@ -104,7 +104,7 @@ export function AtlasAgentHeader({
                 className="p-1 rounded text-success-text hover:text-success-text hover:bg-success/10 cursor-pointer shrink-0"
                 title={t('Simpan')}
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="size-3.5" />
               </button>
               <button
                 type="button"
@@ -115,7 +115,7 @@ export function AtlasAgentHeader({
                 className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer shrink-0"
                 title={t('Batal')}
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="size-3.5" />
               </button>
             </div>
           ) : (
@@ -127,7 +127,7 @@ export function AtlasAgentHeader({
                 {displayTitle}
               </span>
               {isPinned && (
-                <Pin className="w-3.5 h-3.5 text-primary shrink-0 rotate-45" />
+                <Pin className="size-3.5 text-primary shrink-0 rotate-45" />
               )}
             </div>
           )}
@@ -147,7 +147,7 @@ export function AtlasAgentHeader({
                 className="h-8 px-2.5 text-xs text-primary font-semibold hover:bg-primary/10 gap-1.5 cursor-pointer rounded-lg border border-primary/20"
                 title={t('Tampilkan / Sembunyikan Panel Artifact')}
               >
-                <Code2 className="w-3.5 h-3.5" />
+                <Code2 className="size-3.5" />
                 <span className="hidden sm:inline">{t('Artifact')}</span>
               </Button>
             </TooltipTrigger>
@@ -166,14 +166,14 @@ export function AtlasAgentHeader({
                 size="icon-xs"
                 onClick={onTogglePin}
                 className={cn(
-                  "h-8 w-8 transition-colors cursor-pointer",
+                  "size-8 transition-colors cursor-pointer",
                   isPinned
                     ? "text-primary hover:text-primary/80 bg-primary/10"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
                 )}
                 title={isPinned ? t('Lepas Sematan Percakapan') : t('Sematkan Percakapan')}
               >
-                {isPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
+                {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -194,12 +194,12 @@ export function AtlasAgentHeader({
                   setIsEditingTitle((prev) => !prev);
                 }}
                 className={cn(
-                  "h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer",
+                  "size-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer",
                   isEditingTitle && "text-primary bg-primary/10"
                 )}
                 title={t('Ubah Judul Percakapan')}
               >
-                <Pencil className="w-4 h-4" />
+                <Pencil className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -216,10 +216,10 @@ export function AtlasAgentHeader({
                 variant="ghost"
                 size="icon-xs"
                 onClick={handleDelete}
-                className="h-8 w-8 text-muted-foreground hover:text-destructive-text hover:bg-accent/50 cursor-pointer"
+                className="size-8 text-muted-foreground hover:text-destructive-text hover:bg-accent/50 cursor-pointer"
                 title={t('Hapus Percakapan Ini')}
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -250,9 +250,9 @@ export function AtlasAgentHeader({
             }
           >
             {creditsStatus.usingDewFallback ? (
-              <Droplet className="w-3 h-3 shrink-0" />
+              <Droplet className="size-3 shrink-0" />
             ) : (
-              <Zap className="w-3 h-3 shrink-0" />
+              <Zap className="size-3 shrink-0" />
             )}
             <span className="font-mono text-xss sm:text-2xs">
               {creditsStatus.isUnlimited

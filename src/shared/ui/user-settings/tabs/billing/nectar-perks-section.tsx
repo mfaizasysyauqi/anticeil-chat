@@ -19,42 +19,42 @@ export function NectarPerksSection({ onOpenGift }: NectarPerksSectionProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             {
-              icon: <Smile className="w-5 h-5 text-accent-indigo-text" />,
+              icon: <Smile className="size-5 text-accent-indigo-text" />,
               title: t('Use Custom Emojis Anywhere'),
               desc: t(
                 'Collect or create your own custom and animated emojis, and use them across any channel or DM.',
               ),
             },
             {
-              icon: <Flame className="w-5 h-5 text-accent-pink-text" />,
+              icon: <Flame className="size-5 text-accent-pink-text" />,
               title: t('Unmatched Video Streaming'),
               desc: t(
                 'Share your screen in crisp 4K 60fps for work presentations or gaming sessions with friends.',
               ),
             },
             {
-              icon: <Tv className="w-5 h-5 text-accent-cyan-text" />,
+              icon: <Tv className="size-5 text-accent-cyan-text" />,
               title: t('Bigger 1GB+ Uploads'),
               desc: t(
                 'Upload large design archives, raw videos, and hi-res project files without external host links.',
               ),
             },
             {
-              icon: <User className="w-5 h-5 text-success-text" />,
+              icon: <User className="size-5 text-success-text" />,
               title: t('Custom Colony Profiles'),
               desc: t(
                 'Be who you want in every colony. Change your avatar, banner, bio, and theme per colony.',
               ),
             },
             {
-              icon: <MonitorPlay className="w-5 h-5 text-warning-text" />,
+              icon: <MonitorPlay className="size-5 text-warning-text" />,
               title: t('2 Free Colony Boosts'),
               desc: t(
                 'Give your favorite communities level badges, extra emoji slots, and top-tier audio quality.',
               ),
             },
             {
-              icon: <Video className="w-5 h-5 text-accent-purple-text" />,
+              icon: <Video className="size-5 text-accent-purple-text" />,
               title: t('Special Badges & Themes'),
               desc: t(
                 'Stand out in member lists with an evolving subscriber badge and exclusive app color themes.',
@@ -96,7 +96,7 @@ export function NectarPerksSection({ onOpenGift }: NectarPerksSectionProps) {
           onClick={onOpenGift}
           className="border-border hover:bg-muted font-bold text-xs h-9 px-4 rounded-xl cursor-pointer flex items-center gap-1.5 text-foreground shrink-0"
         >
-          <Gift className="w-3.5 h-3.5 text-accent-pink-text" />
+          <Gift className="size-3.5 text-accent-pink-text" />
           <span>{t('Gift Nectar')}</span>
         </Button>
       </div>

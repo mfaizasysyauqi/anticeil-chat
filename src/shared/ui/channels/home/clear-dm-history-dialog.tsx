@@ -29,7 +29,7 @@ export function ClearDmHistoryDialog({
       <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="size-4" />
             <span>{t('Hapus Riwayat DM')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">

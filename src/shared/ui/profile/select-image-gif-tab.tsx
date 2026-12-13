@@ -47,7 +47,7 @@ export function SelectImageGifTab({
                     onClick={() => fileInputRef.current?.click()}
                     className="h-8 text-xs font-bold shrink-0 cursor-pointer"
                   >
-                    <ImagePlus className="w-3.5 h-3.5 mr-1.5" />
+                    <ImagePlus className="size-3.5 mr-1.5" />
                     {t('Pilih File GIF')}
                   </Button>
                 </div>
@@ -56,7 +56,7 @@ export function SelectImageGifTab({
               {ownedAnimatedItems.length > 0 ? (
                 <>
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -89,7 +89,7 @@ export function SelectImageGifTab({
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-scrim/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="text-[9px] font-bold text-scrim-foreground text-center px-1 truncate">
+                            <span className="text-3xs font-bold text-scrim-foreground text-center px-1 truncate">
                               {it.name}
                             </span>
                           </div>
@@ -100,7 +100,7 @@ export function SelectImageGifTab({
               ) : (
                 <div className="p-5 rounded-xl border border-border/70 bg-muted/20 text-center space-y-2.5">
                   <div className="size-10 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto">
-                    <Sparkles className="w-5 h-5" />
+                    <Sparkles className="size-5" />
                   </div>
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-foreground">

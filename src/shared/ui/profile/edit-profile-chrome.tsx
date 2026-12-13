@@ -29,7 +29,7 @@ export function EditProfileChrome({
           title={t('Tutup')}
           aria-label={t('Tutup')}
         >
-          <X className="w-4 h-4" />
+          <X className="size-4" />
         </button>
       </div>
 
@@ -44,7 +44,7 @@ export function EditProfileChrome({
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           )}
         >
-          <Pencil className="w-3.5 h-3.5" />
+          <Pencil className="size-3.5" />
           <span>{t('Edit')}</span>
         </button>
         <button
@@ -57,7 +57,7 @@ export function EditProfileChrome({
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           )}
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="size-3.5" />
           <span>{t('Pratinjau')}</span>
         </button>
         <button
@@ -70,7 +70,7 @@ export function EditProfileChrome({
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           )}
         >
-          <Layers className="w-3.5 h-3.5" />
+          <Layers className="size-3.5" />
           <span>{t('Widget')}</span>
         </button>
       </div>
@@ -83,7 +83,7 @@ export function EditProfileChrome({
           title={t('Tutup')}
           aria-label={t('Tutup')}
         >
-          <X className="w-4 h-4 stroke-[2.2]" />
+          <X className="size-4 stroke-[2.2]" />
         </button>
       </div>
     </>

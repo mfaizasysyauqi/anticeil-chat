@@ -29,7 +29,7 @@ export function OverlayVideoWidget({
     <DraggableWidgetCard
       widgetId="video"
       title={t('Video')}
-      icon={<Video className="w-3.5 h-3.5 text-accent-cyan-text shrink-0" />}
+      icon={<Video className="size-3.5 text-accent-cyan-text shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={false}
@@ -86,7 +86,7 @@ export function OverlayStreamsWidget({
     <DraggableWidgetCard
       widgetId="streams"
       title={t('Streams')}
-      icon={<MonitorUp className="w-3.5 h-3.5 text-accent-purple-text shrink-0" />}
+      icon={<MonitorUp className="size-3.5 text-accent-purple-text shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={false}

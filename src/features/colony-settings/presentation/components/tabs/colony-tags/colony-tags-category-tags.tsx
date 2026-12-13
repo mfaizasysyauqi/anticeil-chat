@@ -32,7 +32,7 @@ export function ColonyTagsCategoryTags({
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Tag className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Tag className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <SettingsInput
               value={newTagInput}
               onChange={(e) => setNewTagInput(e.target.value)}
@@ -51,7 +51,7 @@ export function ColonyTagsCategoryTags({
             size="default"
             onClick={onAddTag}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             {t('Tambah Tag')}
           </SettingsButton>
         </div>
@@ -69,7 +69,7 @@ export function ColonyTagsCategoryTags({
                 onClick={() => onRemoveTag(tVal)}
                 className="text-primary/70 hover:text-primary transition-colors cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="size-3" />
               </button>
             </SettingsBadge>
           ))}

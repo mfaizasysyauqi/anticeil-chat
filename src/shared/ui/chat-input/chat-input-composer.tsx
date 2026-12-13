@@ -116,7 +116,7 @@ export function ChatInputComposer({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-[12px] bg-muted/70 dark:bg-card border transition-all shadow-xs px-3 py-2',
+            'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-xl bg-muted/70 dark:bg-card border transition-all shadow-xs px-3 py-2',
             isDraggingOver
               ? 'border-primary ring-2 ring-primary/40 bg-primary/5'
               : 'border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'

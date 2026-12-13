@@ -25,7 +25,7 @@ export function AppDirectorySidebar({
     <div className="w-full lg:w-60 shrink-0 bg-transparent border-b lg:border-b-0 lg:border-r border-border p-4 flex flex-col justify-between">
       <div className="space-y-4">
         <div className="flex items-center gap-2 px-2 py-1">
-          <Compass className="w-5 h-5 text-primary" />
+          <Compass className="size-5 text-primary" />
           <h2 className="text-base font-bold tracking-tight text-foreground">
             {t('App Directory')}
           </h2>
@@ -44,7 +44,7 @@ export function AppDirectorySidebar({
             )}
           >
             <div className="flex items-center gap-3">
-              <Grid className="w-4 h-4 shrink-0" />
+              <Grid className="size-4 shrink-0" />
               <span>{t('Browse Directory')}</span>
             </div>
           </button>
@@ -61,7 +61,7 @@ export function AppDirectorySidebar({
             )}
           >
             <div className="flex items-center gap-3">
-              <Bot className="w-4 h-4 shrink-0" />
+              <Bot className="size-4 shrink-0" />
               <span>{t('Installed Apps')}</span>
             </div>
             <SettingsBadge
@@ -82,7 +82,7 @@ export function AppDirectorySidebar({
                 : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
             )}
           >
-            <Compass className="w-4 h-4 shrink-0" />
+            <Compass className="size-4 shrink-0" />
             <span>{t('Colonies')}</span>
           </button>
 
@@ -97,7 +97,7 @@ export function AppDirectorySidebar({
                 : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
             )}
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
+            <Sparkles className="size-4 shrink-0" />
             <span>{t('Quests')}</span>
           </button>
         </nav>
@@ -129,10 +129,10 @@ export function AppDirectorySidebar({
             className="w-full justify-between px-3"
           >
             <div className="flex items-center gap-2">
-              <Rocket className="w-4 h-4 shrink-0" />
+              <Rocket className="size-4 shrink-0" />
               <span>{t('Buka Aplikasi')}</span>
             </div>
-            <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+            <ExternalLink className="size-3 shrink-0 opacity-70" />
           </SettingsButton>
         </div>
       )}

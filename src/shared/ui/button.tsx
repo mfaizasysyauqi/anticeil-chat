@@ -78,7 +78,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         {...props}
       >
-        {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+        {loading && <Loader2 className="size-4 animate-spin shrink-0" />}
         {children}
       </Comp>
     );

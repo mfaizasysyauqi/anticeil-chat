@@ -25,7 +25,7 @@ export function PermissionsHelpDialog({
       <DialogContent size="md" className="bg-background border border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-primary" />
+            <HelpCircle className="size-5 text-primary" />
             <span>{t('Bagaimana Cara Kerja Izin Channel?')}</span>
           </DialogTitle>
         </DialogHeader>

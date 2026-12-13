@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Bell, Bird, Bug, Hammer, Hand, Megaphone, PartyPopper, Sparkles, Volume2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { Popover, PopoverTrigger, PopoverContent } from '@/shared/ui/popover';
 import { cn } from '@/shared/utils/index';
@@ -7,6 +7,16 @@ import { toast } from 'sonner';
 import { playPreviewSound } from '@/shared/utils/sound-preview';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonySound } from '@/core/types';
+
+const SOUND_ICONS: Record<string, typeof Megaphone> = {
+  airhorn: Megaphone,
+  quack: Bird,
+  tada: PartyPopper,
+  bonk: Hammer,
+  applause: Hand,
+  cricket: Bug,
+  chime: Bell,
+};
 
 const SOUNDBOARD_EFFECTS = [
   { id: 'airhorn', name: 'Airhorn', emoji: '📢', desc: 'Hype horn' },
@@ -95,7 +105,7 @@ export function CallSoundboardPopover({
                 )}
                 aria-label={t('Soundboard')}
               >
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="size-5" />
               </button>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -114,7 +124,7 @@ export function CallSoundboardPopover({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-primary" />
+              <Sparkles className="size-4 text-primary" />
               <span className="text-xs font-bold text-foreground">{t('Soundboard Suara')}</span>
             </div>
             <span className="text-xss text-muted-foreground uppercase tracking-wider font-semibold">
@@ -137,8 +147,8 @@ export function CallSoundboardPopover({
                       : "bg-muted/40 hover:bg-muted/80 border-border/60 hover:border-primary/40"
                   )}
                 >
-                  <span className="text-xl shrink-0 group-hover:scale-110 transition-transform">
-                    {cs.emoji || '🔊'}
+                  <span className="shrink-0 group-hover:scale-110 transition-transform">
+                    {cs.emoji || <Volume2 className="size-4" />}
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-foreground truncate">{cs.name}</p>
@@ -149,6 +159,7 @@ export function CallSoundboardPopover({
             })}
             {SOUNDBOARD_EFFECTS.map((snd) => {
               const isPlaying = activeSoundPlaying === snd.id;
+              const Icon = SOUND_ICONS[snd.id] || Volume2;
               return (
                 <button
                   key={snd.id}
@@ -161,8 +172,8 @@ export function CallSoundboardPopover({
                       : "bg-muted/40 hover:bg-muted/80 border-border/60 hover:border-primary/40"
                   )}
                 >
-                  <span className="text-xl shrink-0 group-hover:scale-110 transition-transform">
-                    {snd.emoji}
+                  <span className="shrink-0 group-hover:scale-110 transition-transform">
+                    <Icon className="size-4" />
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-foreground truncate">{t(snd.name)}</p>

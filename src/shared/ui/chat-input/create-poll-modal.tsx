@@ -142,9 +142,9 @@ export function CreatePollModal({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            className="size-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
 
@@ -199,7 +199,7 @@ export function CreatePollModal({
                   onClick={handleAddAnswer}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border hover:border-border/80 bg-background text-xs text-foreground font-medium hover:bg-muted/50 transition-all cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                   <span>{t('Add another answer')}</span>
                 </button>
               </div>
@@ -253,10 +253,10 @@ export function CreatePollModal({
               <button
                 type="button"
                 onClick={onSchedulePoll}
-                className="w-8 h-8 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                className="size-8 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                 title={t('Jadwalkan Polling')}
               >
-                <CalendarPlus className="w-4 h-4" />
+                <CalendarPlus className="size-4" />
               </button>
 
               <button

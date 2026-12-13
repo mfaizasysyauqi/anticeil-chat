@@ -34,7 +34,7 @@ export function ColonyBoostDialog({
       <DialogContent size="md" className="space-y-4">
         <DialogHeader className="space-y-1 text-left">
           <div className="flex items-center gap-2 text-info-text">
-            <Gem className="w-5 h-5 fill-current" />
+            <Gem className="size-5 fill-current" />
             <DialogTitle className="text-base font-bold text-foreground">
               {targetColonyForBoost
                 ? t('Beli Boost untuk "{{name}}"', { name: targetColonyForBoost.name })
@@ -76,7 +76,7 @@ export function ColonyBoostDialog({
                   <div className="text-xs font-black text-foreground font-mono">
                     {pack.priceFormatted}
                   </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-info-text ml-auto mt-1" />}
+                  {isSelected && <Check className="size-3.5 text-info-text ml-auto mt-1" />}
                 </div>
               </div>
             );
@@ -110,7 +110,7 @@ export function ColonyBoostDialog({
             onClick={onCheckout}
             className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-2 cursor-pointer shadow-xs"
           >
-            <CreditCard className="w-4 h-4" />
+            <CreditCard className="size-4" />
             <span>
               {isPurchasingBoost ? t('Memproses...') : t('Bayar {{price}}', { price: selectedBoostPack.priceFormatted.split(' /')[0] })}
             </span>

@@ -30,7 +30,7 @@ export function KanbanColumn({ column, cards, onAddCard, onMoveCard, onDeleteCar
           onClick={onAddCard}
           className="size-6 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5" />
         </Button>
       </div>
 

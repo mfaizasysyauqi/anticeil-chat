@@ -42,7 +42,7 @@ export function ColonyIcon({ hub, className, isActive }: ColonyIconProps) {
       <img
         src={hub.iconUrl}
         alt={hub.name}
-        className={cn('w-full h-full object-cover rounded-[14px]', className)}
+        className={cn('w-full h-full object-cover rounded-panel', className)}
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = 'none';
         }}
@@ -79,8 +79,8 @@ export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: 
     size === 'xs'
       ? 'size-4 rounded-[5px]'
       : size === 'sm'
-      ? 'w-7 h-7 rounded-[10px]'
-      : 'size-10 rounded-[14px]';
+      ? 'size-7 rounded-control'
+      : 'size-10 rounded-panel';
   return (
     <div
       className={cn(
@@ -97,7 +97,7 @@ export function ColonyAvatar({ hub, size = 'md', isActive = false, className }: 
       <ColonyIcon
         hub={hub}
         isActive={isActive}
-        className={size === 'xs' ? 'rounded-none text-[9px]' : 'rounded-none'}
+        className={size === 'xs' ? 'rounded-none text-3xs' : 'rounded-none'}
       />
     </div>
   );

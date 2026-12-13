@@ -34,7 +34,7 @@ export function SafetySetupHeader({
           onClick={onToggleEmergencyPause}
           className="shrink-0"
         >
-          {invitesPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+          {invitesPaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
           <span>{invitesPaused ? t('Aktifkan Undangan') : t('Jeda Undangan (Darurat)')}</span>
         </SettingsButton>
       }

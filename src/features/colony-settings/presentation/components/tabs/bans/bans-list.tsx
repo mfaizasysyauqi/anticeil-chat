@@ -27,7 +27,7 @@ export function BansList({
     <>
       {filteredBans.length === 0 ? (
         <SettingsEmptyState
-          icon={<Ban className="w-5 h-5" />}
+          icon={<Ban className="size-5" />}
           title={searchQuery ? t('No Bans Found') : t('No Bans')}
           description={
             searchQuery
@@ -45,8 +45,8 @@ export function BansList({
               className="flex-col sm:flex-row sm:items-center items-start"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-full border border-destructive/50 bg-transparent flex items-center justify-center shrink-0 text-destructive">
-                  <Ban className="w-4 h-4" />
+                <div className="size-10 rounded-full border border-destructive/50 bg-transparent flex items-center justify-center shrink-0 text-destructive">
+                  <Ban className="size-4" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">

@@ -55,7 +55,7 @@ export function CalendarSelectedDayAgenda({
         {selectedDayEvents.length === 0 ? (
           <EmptyState
             compact
-            icon={<CalendarIcon className="w-6 h-6 stroke-[1.8] text-primary/80" />}
+            icon={<CalendarIcon className="size-6 stroke-[1.8] text-primary/80" />}
             title={t('Tidak ada jadwal pada tanggal ini')}
             description={t('Klik Jadwalkan Meeting untuk menambahkan jadwal baru.')}
           />
@@ -78,11 +78,11 @@ export function CalendarSelectedDayAgenda({
                     )}
                   >
                     {ev.type === 'meeting' ? (
-                      <Video className="w-3.5 h-3.5" />
+                      <Video className="size-3.5" />
                     ) : ev.type === 'task' ? (
-                      <CheckSquare className="w-3.5 h-3.5" />
+                      <CheckSquare className="size-3.5" />
                     ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="size-3.5" />
                     )}
                   </span>
                   <div>
@@ -90,7 +90,7 @@ export function CalendarSelectedDayAgenda({
                       {ev.title}
                     </h3>
                     <div className="flex items-center gap-1.5 text-2xs text-muted-foreground mt-0.5">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="size-3" />
                       <span>{dayjs(ev.startTime).format('HH:mm')} WIB</span>
                       {ev.hubName && (
                         <>
@@ -117,10 +117,10 @@ export function CalendarSelectedDayAgenda({
                       variant="outline"
                       size="sm"
                       onClick={() => onOpenEdit(ev)}
-                      className="h-7 w-7 p-0 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                      className="size-7 p-0 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                       title={t('Edit Agenda')}
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Pencil className="size-3.5" />
                     </Button>
                   )}
                   {hasDeleteHandler && (
@@ -128,10 +128,10 @@ export function CalendarSelectedDayAgenda({
                       variant="outline"
                       size="sm"
                       onClick={() => onDelete(ev.id, ev.title)}
-                      className="h-7 w-7 p-0 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer"
+                      className="size-7 p-0 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer"
                       title={t('Hapus Agenda')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="size-3.5" />
                     </Button>
                   )}
                 </div>
@@ -145,7 +145,7 @@ export function CalendarSelectedDayAgenda({
 
               {ev.attendees && ev.attendees.length > 0 && (
                 <div className="flex items-center gap-2 pt-1 border-t border-border/40 text-2xs text-muted-foreground">
-                  <Users className="w-3 h-3" />
+                  <Users className="size-3" />
                   <span>{t('Peserta:')}</span>
                   <div className="flex -space-x-1.5 overflow-hidden">
                     {ev.attendees.map((att) => (

@@ -42,7 +42,7 @@ export function CallsPagination({
           onClick={onPrev}
           className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
         >
-          <ChevronLeft className="w-3.5 h-3.5" />
+          <ChevronLeft className="size-3.5" />
           <span className="hidden sm:inline">{t('Sebelumnya')}</span>
         </Button>
         <span className="px-2 text-xs font-semibold text-foreground font-mono">
@@ -56,7 +56,7 @@ export function CallsPagination({
           className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
         >
           <span className="hidden sm:inline">{t('Berikutnya')}</span>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="size-3.5" />
         </Button>
       </div>
     </div>

@@ -131,7 +131,7 @@ export function FamilyControlsPanel({
           onClick={handleSave}
           className="h-8 px-4 text-xs font-bold gap-1.5 cursor-pointer"
         >
-          {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+          {isSaving ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
           <span>{t('Simpan Kontrol Wali')}</span>
         </Button>
       </div>

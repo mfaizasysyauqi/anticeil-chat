@@ -79,18 +79,18 @@ export function MessageCommandSpine({
       title={t('Klik untuk melihat pesan command')}
     >
       <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-border/80 pointer-events-none group-hover/cmd:border-foreground/60 transition-colors" />
-      <div className={cn('w-4 h-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-qr-bg p-0.5' : actInfo.bg)}>
+      <div className={cn('size-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-qr-bg p-0.5' : actInfo.bg)}>
         {renderAppIcon(actInfo.type, 'xs')}
       </div>
-      <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
-        <Check className="w-2 h-2 stroke-[3]" />
+      <span className="bg-primary text-primary-foreground text-3xs font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
+        <Check className="size-2 stroke-[3]" />
         <span>{t('APP')}</span>
       </span>
       <span className="font-semibold text-foreground/90 group-hover/cmd:underline">
         {act.name}
       </span>
       <span className="font-semibold text-primary group-hover/cmd:underline flex items-center gap-1">
-        <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
+        <svg className="size-3 fill-current shrink-0" viewBox="0 0 24 24">
           <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
         </svg>
         {t('Launch')}
@@ -196,18 +196,18 @@ export function MessageHeader({
         />
       )}
       {msg.senderId === 'atlas_agent' ? (
-        <span className="bg-info/20 text-info-text border border-info/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
-          <Bot className="w-2.5 h-2.5" />
+        <span className="bg-info/20 text-info-text border border-info/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs uppercase">
+          <Bot className="size-2.5" />
           <span>{t('AI AGENT')}</span>
         </span>
       ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
-        <span className="bg-success/15 text-success-text border border-success/30 text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1 leading-none shadow-xs uppercase">
-          <Sparkles className="w-2.5 h-2.5" />
+        <span className="bg-success/15 text-success-text border border-success/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs uppercase">
+          <Sparkles className="size-2.5" />
           <span>{t('SYSTEM')}</span>
         </span>
       ) : act ? (
-        <span className="bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] flex items-center gap-0.5 leading-none shadow-xs">
-          <Check className="w-2.5 h-2.5 stroke-[3]" />
+        <span className="bg-primary text-primary-foreground text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-0.5 leading-none shadow-xs">
+          <Check className="size-2.5 stroke-[3]" />
           <span>{t('APP')}</span>
         </span>
       ) : (
@@ -215,7 +215,7 @@ export function MessageHeader({
       )}
       {msg.isPinned && (
         <span className="inline-flex items-center gap-1 text-xss text-primary font-semibold bg-primary/10 px-1.5 py-0.5 rounded">
-          <Pin className="w-2.5 h-2.5" /> {t('Tersemat')}
+          <Pin className="size-2.5" /> {t('Tersemat')}
         </span>
       )}
       {msg.crosspostSource && (
@@ -226,7 +226,7 @@ export function MessageHeader({
             channel: msg.crosspostSource.sourceChannelName,
           })}
         >
-          <Radio className="w-2.5 h-2.5" />
+          <Radio className="size-2.5" />
           <span>
             {t('Diikuti dari #{{channel}} • {{colony}}', {
               channel: msg.crosspostSource.sourceChannelName,

@@ -49,7 +49,7 @@ export function VoiceAudioMicTest({
               isLoopbackEnabled && isMicTesting && 'border-primary text-primary bg-primary/10',
             )}
           >
-            <Headphones className="w-3.5 h-3.5" />
+            <Headphones className="size-3.5" />
             <span>
               {isLoopbackEnabled && isMicTesting
                 ? t('Stop Monitor')

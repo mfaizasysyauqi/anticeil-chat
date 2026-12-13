@@ -168,7 +168,7 @@ export function BillingReceiptDialog({
                   className="text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw
-                    className={cn('w-3.5 h-3.5', verifyingTxId === selectedTxForReceipt.id && 'animate-spin')}
+                    className={cn('size-3.5', verifyingTxId === selectedTxForReceipt.id && 'animate-spin')}
                   />
                   <span>{t('Cek Status Gateway')}</span>
                 </Button>
@@ -180,7 +180,7 @@ export function BillingReceiptDialog({
                 onClick={() => handleDownloadInvoice(selectedTxForReceipt)}
                 className="text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="size-3.5" />
                 <span>{t('Unduh Struk')}</span>
               </Button>
               <Button
@@ -190,7 +190,7 @@ export function BillingReceiptDialog({
                 onClick={() => window.print()}
                 className="text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="size-3.5" />
                 <span>{t('Cetak')}</span>
               </Button>
               <Button

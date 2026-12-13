@@ -1,4 +1,4 @@
-import { CheckCircle2, Play, Send } from 'lucide-react';
+import { CheckCircle2, Play, Send, Megaphone, Mail, GitBranch } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import type {
@@ -26,8 +26,8 @@ export function ToolExecutionCard({
       <div className="p-3 rounded-xl bg-card border border-primary/30 flex flex-col gap-2.5 shadow-sm text-left">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
-              <Play className="w-3.5 h-3.5 fill-current" />
+            <div className="size-7 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
+              <Play className="size-3.5 fill-current" />
             </div>
             <div>
               <span className="text-xs font-bold text-foreground">
@@ -45,7 +45,7 @@ export function ToolExecutionCard({
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Diluncurkan')}
+              <CheckCircle2 className="size-3.5" /> {t('Diluncurkan')}
             </span>
           )}
         </div>
@@ -57,7 +57,7 @@ export function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1.5 cursor-pointer shadow-xs"
             >
-              <Play className="w-3 h-3 fill-current" /> {t('Buka Aplikasi Sekarang')}
+              <Play className="size-3 fill-current" /> {t('Buka Aplikasi Sekarang')}
             </Button>
             <Button
               size="sm"
@@ -79,7 +79,7 @@ export function ToolExecutionCard({
       <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-base">📢</span>
+            <Megaphone className="size-4" />
             <div>
               <span className="text-xs font-bold text-foreground">
                 {t('Kirim Pesan ke Saluran #{{channel}}', { channel: args.channelName })}
@@ -92,7 +92,7 @@ export function ToolExecutionCard({
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
+              <CheckCircle2 className="size-3.5" /> {t('Terkirim')}
             </span>
           )}
         </div>
@@ -108,7 +108,7 @@ export function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
-              <Send className="w-3 h-3" />{' '}
+              <Send className="size-3" />{' '}
               {t('Kirim ke #{{channel}} Sekarang', { channel: args.channelName })}
             </Button>
             <Button
@@ -131,7 +131,7 @@ export function ToolExecutionCard({
       <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-base">✉️</span>
+            <Mail className="size-4" />
             <div>
               <span className="text-xs font-bold text-foreground">
                 {t('Kirim Pesan Langsung (DM)')}
@@ -144,7 +144,7 @@ export function ToolExecutionCard({
 
           {isExecuted && (
             <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Terkirim')}
+              <CheckCircle2 className="size-3.5" /> {t('Terkirim')}
             </span>
           )}
         </div>
@@ -160,7 +160,7 @@ export function ToolExecutionCard({
               onClick={onExecute}
               className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
             >
-              <Send className="w-3 h-3" /> {t('Kirim DM Sekarang')}
+              <Send className="size-3" /> {t('Kirim DM Sekarang')}
             </Button>
             <Button
               size="sm"
@@ -182,7 +182,7 @@ export function ToolExecutionCard({
       <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-base">🐙</span>
+            <GitBranch className="size-4" />
             <div>
               <span className="text-xs font-bold text-foreground">
                 {t('Aksi GitHub MCP ({{action}})', { action: args.action || 'query' })}
@@ -196,7 +196,7 @@ export function ToolExecutionCard({
           </div>
           {isExecuted && (
             <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {t('Dijalankan')}
+              <CheckCircle2 className="size-3.5" /> {t('Dijalankan')}
             </span>
           )}
         </div>

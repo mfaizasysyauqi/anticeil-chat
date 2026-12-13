@@ -94,8 +94,8 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-sidebar select-none overflow-hidden">
       <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1.5 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
-        <div className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-[4px] bg-muted/60 focus-within:bg-muted text-foreground text-2xs transition-colors border border-border">
-          <Search className="w-3 h-3 shrink-0 opacity-60 text-muted-foreground" />
+        <div className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-chip bg-muted/60 focus-within:bg-muted text-foreground text-2xs transition-colors border border-border">
+          <Search className="size-3 shrink-0 opacity-60 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
@@ -110,7 +110,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               className="p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
               title={t('Hapus pencarian')}
             >
-              <X className="w-3 h-3" />
+              <X className="size-3" />
             </button>
           )}
         </div>
@@ -122,10 +122,10 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                 variant="ghost"
                 size="icon"
                 onClick={onToggleCollapseSidebar}
-                className="hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
+                className="hidden md:flex size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
                 title={t('Tutup Sidebar (Ctrl+B)')}
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelLeftClose className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
@@ -142,11 +142,11 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
             onClick={handleCreateNewClick}
             className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-md bg-accent text-accent-foreground hover:bg-accent/80 text-xs font-semibold transition-all cursor-pointer group shadow-2xs"
           >
-            <div className="w-5 h-5 rounded-md bg-primary/20 text-primary flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <div className="size-5 rounded-md bg-primary/20 text-primary flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <Plus className="size-3.5 stroke-[2.5]" />
             </div>
             <span className="flex-1 text-left truncate">{t('Obrolan Baru')}</span>
-            <Sparkles className="w-3.5 h-3.5 text-primary/70 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+            <Sparkles className="size-3.5 text-primary/70 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
           </button>
 
           <Tooltip>
@@ -161,9 +161,9 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                     ? props.onOpenAddonsModal('connectors')
                     : contextValue?.setManageModalSection('connectors')
                 }
-                className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
+                className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               >
-                <LayoutGrid className="w-4 h-4" />
+                <LayoutGrid className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">

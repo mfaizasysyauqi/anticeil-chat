@@ -68,7 +68,7 @@ export function WebhookSettingsCard({
         className="p-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-foreground/[0.025] transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-full border border-border bg-transparent text-primary flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="size-9 rounded-full border border-border bg-transparent text-primary flex items-center justify-center shrink-0 overflow-hidden">
             {currentAvatarUrl ? (
               <img
                 src={currentAvatarUrl}
@@ -76,7 +76,7 @@ export function WebhookSettingsCard({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <DiscordClydeIcon className="w-5 h-5" />
+              <DiscordClydeIcon className="size-5" />
             )}
           </div>
 
@@ -85,7 +85,7 @@ export function WebhookSettingsCard({
               {currentName || 'Spidey Bot'}
             </span>
             <span className="text-2xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-              <Clock className="w-3 h-3 shrink-0" />
+              <Clock className="size-3 shrink-0" />
               {t('Created on {{date}} by {{author}}', {
                 date: formatDate(hook.createdAt),
                 author: authorName,
@@ -96,9 +96,9 @@ export function WebhookSettingsCard({
 
         <div className="text-muted-foreground p-1">
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="size-4" />
           ) : (
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="size-4" />
           )}
         </div>
       </div>
@@ -109,7 +109,7 @@ export function WebhookSettingsCard({
             <div className="flex flex-col items-center sm:items-start shrink-0">
               <div
                 onClick={() => onUploadAvatar(hook.id)}
-                className="w-24 h-24 rounded-2xl border border-border bg-transparent text-primary relative flex items-center justify-center cursor-pointer group overflow-hidden hover:border-primary/60 transition-colors"
+                className="size-24 rounded-2xl border border-border bg-transparent text-primary relative flex items-center justify-center cursor-pointer group overflow-hidden hover:border-primary/60 transition-colors"
                 title={t('Ubah Avatar Webhook')}
               >
                 {currentAvatarUrl ? (
@@ -119,11 +119,11 @@ export function WebhookSettingsCard({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <DiscordClydeIcon className="w-12 h-12" />
+                  <DiscordClydeIcon className="size-12" />
                 )}
 
-                <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full border border-border bg-background/85 text-foreground flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Camera className="w-3.5 h-3.5" />
+                <div className="absolute top-1.5 right-1.5 size-6 rounded-full border border-border bg-background/85 text-foreground flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Camera className="size-3.5" />
                 </div>
               </div>
               <span className="text-xss text-muted-foreground mt-2 font-medium">
@@ -152,7 +152,7 @@ export function WebhookSettingsCard({
                     {availableChannels.map((c) => (
                       <SelectItem key={c.id} value={c.id} className="text-xs">
                         <div className="flex items-center gap-1.5">
-                          <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                          <Hash className="size-3.5 text-muted-foreground shrink-0" />
                           <span>{c.name}</span>
                         </div>
                       </SelectItem>
@@ -185,9 +185,9 @@ export function WebhookSettingsCard({
                 onClick={() => onCopyWebhookUrl(hook)}
               >
                 {isCopied ? (
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="size-3.5" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="size-3.5" />
                 )}
                 {isCopied ? t('Tersalin!') : t('Copy Webhook URL')}
               </SettingsButton>
@@ -196,7 +196,7 @@ export function WebhookSettingsCard({
                 variant="outline"
                 onClick={() => onTestWebhook(hook)}
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="size-3.5" />
                 <span>{t('Test')}</span>
               </SettingsButton>
 
@@ -204,7 +204,7 @@ export function WebhookSettingsCard({
                 variant="outline"
                 onClick={() => onRegenerateToken(hook.id)}
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="size-3.5" />
                 <span>{t('Buat Ulang Token')}</span>
               </SettingsButton>
             </div>

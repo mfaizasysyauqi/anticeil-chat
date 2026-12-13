@@ -83,10 +83,10 @@ export function ChatAvatar({
 
   const roundedClass = isSquircle
     ? size <= 24
-      ? 'rounded-[6px]'
+      ? 'rounded-tag'
       : size <= 32
-        ? 'rounded-[10px]'
-        : 'rounded-[14px]'
+        ? 'rounded-control'
+        : 'rounded-panel'
     : 'rounded-full';
 
   const isLogoPlaceholder = Boolean(
@@ -107,7 +107,7 @@ export function ChatAvatar({
       className={cn(
         'absolute rounded-full ring-2 ring-background z-10 shrink-0 pointer-events-none',
         isSquircle ? '-bottom-0.5 -right-0.5' : 'bottom-0 right-0',
-        size >= 36 ? 'w-3 h-3' : 'w-2.5 h-2.5',
+        size >= 36 ? 'size-3' : 'size-2.5',
         status === 'online' && 'bg-status-online',
         status === 'idle' && 'bg-status-idle',
         status === 'dnd' && 'bg-status-dnd',

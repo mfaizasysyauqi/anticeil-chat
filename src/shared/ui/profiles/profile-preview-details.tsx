@@ -36,7 +36,7 @@ export function ProfilePreviewDetails({
       {/* Amp up your profile Promo banner */}
       <div className="mt-4 p-3 rounded-xl bg-sidebar-primary/10 border border-sidebar-primary/30 space-y-1.5">
         <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-          <Sparkles className="w-3.5 h-3.5 text-sidebar-primary" />
+          <Sparkles className="size-3.5 text-sidebar-primary" />
           <span>{t('Tingkatkan Tampilan Profil Anda')}</span>
         </div>
         <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -63,7 +63,7 @@ export function ProfilePreviewDetails({
         <div className="flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>{t('Tentang Saya')}</span>
           <Pencil
-            className="w-3 h-3 hover:text-sidebar-primary cursor-pointer transition-colors"
+            className="size-3 hover:text-sidebar-primary cursor-pointer transition-colors"
             onClick={() => setIsEditingBioText(true)}
           />
         </div>
@@ -120,7 +120,7 @@ export function ProfilePreviewDetails({
                 className="flex items-center gap-2 p-2 rounded-lg bg-secondary/80 border border-border/60"
               >
                 <div className="size-6 rounded-md bg-secondary border border-border/60 flex items-center justify-center shrink-0">
-                  <PlatformLogo platformId={conn.platformId || conn.icon || 'github'} className="w-3.5 h-3.5" />
+                  <PlatformLogo platformId={conn.platformId || conn.icon || 'github'} className="size-3.5" />
                 </div>
                 <div className="flex flex-col min-w-0 flex-1">
                   <span className="text-xs font-semibold text-foreground truncate">
@@ -130,7 +130,7 @@ export function ProfilePreviewDetails({
                     {conn.platformName}
                   </span>
                 </div>
-                <ExternalLink className="w-3 h-3 text-muted-foreground shrink-0" />
+                <ExternalLink className="size-3 text-muted-foreground shrink-0" />
               </div>
             ))}
           </div>

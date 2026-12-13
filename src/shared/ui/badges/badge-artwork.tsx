@@ -6,11 +6,11 @@ import { AccountAgeBadge, GameVarietyBadge } from '@/shared/ui/badges/badge-artw
 export type BadgeArtworkSize = 'xs' | 'sm' | 'md' | 'lg' | 'hero';
 
 const SIZE_CLASS: Record<BadgeArtworkSize, string> = {
-  xs: 'w-4 h-4',
-  sm: 'w-6 h-6',
-  md: 'w-9 h-9',
-  lg: 'w-12 h-12',
-  hero: 'w-28 h-28',
+  xs: 'size-4',
+  sm: 'size-6',
+  md: 'size-9',
+  lg: 'size-12',
+  hero: 'size-28',
 };
 
 export interface BadgeArtworkProps {

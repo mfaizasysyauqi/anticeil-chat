@@ -24,7 +24,7 @@ export function AccountFamilySection({
         className="rounded-xl border border-border bg-card p-4 flex items-center justify-between hover:bg-muted/30 transition-colors cursor-pointer group shadow-xs"
       >
         <div className="flex items-center gap-3">
-          <Users className="w-4 h-4 text-primary" />
+          <Users className="size-4 text-primary" />
           <div>
             <div className="text-xs font-semibold text-foreground flex items-center gap-2">
               <span>{t('Set up Family Center')}</span>
@@ -41,7 +41,7 @@ export function AccountFamilySection({
             </div>
           </div>
         </div>
-        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+        <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground shrink-0" />
       </div>
     </div>
   );

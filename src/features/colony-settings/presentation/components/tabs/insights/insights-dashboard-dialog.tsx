@@ -45,7 +45,7 @@ export function InsightsDashboardDialog({
       <DialogContent size="md" className="max-h-[85vh] overflow-y-auto custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <LineChart className="w-5 h-5 text-primary" />
+            <LineChart className="size-5 text-primary" />
             <span>{t('Dasbor Lengkap Colony Insights')} - {activeColonyName}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -117,7 +117,7 @@ export function InsightsDashboardDialog({
               size="sm"
               onClick={onExportJson}
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="size-3.5" />
               {t('Unduh JSON')}
             </SettingsButton>
             <SettingsButton
@@ -125,7 +125,7 @@ export function InsightsDashboardDialog({
               size="sm"
               onClick={onExportCsv}
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="size-3.5" />
               {t('Unduh CSV')}
             </SettingsButton>
           </div>

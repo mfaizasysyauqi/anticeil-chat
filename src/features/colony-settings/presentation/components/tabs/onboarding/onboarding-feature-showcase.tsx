@@ -122,7 +122,7 @@ export function OnboardingFeatureShowcase({
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <Hash className="w-3.5 h-3.5 text-muted-foreground" />
+                  <Hash className="size-3.5 text-muted-foreground" />
                   <span className="text-xs text-foreground font-medium">
                     {c.name}
                   </span>

@@ -86,7 +86,7 @@ export function RoleLinksSubtab({
                   }
                   className="hover:text-destructive hover:border-destructive/40"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                 </SettingsButton>
               </SettingsListRow>
             ))}

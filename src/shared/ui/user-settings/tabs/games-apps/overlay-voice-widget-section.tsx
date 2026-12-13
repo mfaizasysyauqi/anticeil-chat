@@ -94,14 +94,14 @@ export function OverlayVoiceWidgetSection({
                   overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
                 )}
               >
-                <Users className="w-3.5 h-3.5" />
+                <Users className="size-3.5" />
               </div>
               {overlayDisplayNames !== 'Never' && (
                 <span className="text-xs font-bold text-success-text truncate">
                   {t('Teman 1')}
                 </span>
               )}
-              <Mic className="w-3.5 h-3.5 text-success-text ml-auto shrink-0" />
+              <Mic className="size-3.5 text-success-text ml-auto shrink-0" />
             </div>
 
             {/* Participant 3 */}
@@ -113,7 +113,7 @@ export function OverlayVoiceWidgetSection({
                     overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
                   )}
                 >
-                  <Users className="w-3.5 h-3.5" />
+                  <Users className="size-3.5" />
                 </div>
                 {overlayDisplayNames !== 'Never' && (
                   <span className="text-xs font-semibold text-foreground/90 truncate">
@@ -132,14 +132,14 @@ export function OverlayVoiceWidgetSection({
                     overlayAvatarSize === 'Large' ? 'size-8' : 'size-6',
                   )}
                 >
-                  <Users className="w-3.5 h-3.5" />
+                  <Users className="size-3.5" />
                 </div>
                 {overlayDisplayNames !== 'Never' && (
                   <span className="text-xs font-semibold text-foreground/90 truncate">
                     {t('Teman 3')}
                   </span>
                 )}
-                <Headphones className="w-3.5 h-3.5 text-destructive-text ml-auto shrink-0" />
+                <Headphones className="size-3.5 text-destructive-text ml-auto shrink-0" />
               </div>
             )}
 
@@ -166,7 +166,7 @@ export function OverlayVoiceWidgetSection({
                 )}
                 title={isVoiceWidgetPinned ? t('Pinned') : t('Unpinned')}
               >
-                <Pin className="w-3 h-3" />
+                <Pin className="size-3" />
               </button>
             </div>
           </div>

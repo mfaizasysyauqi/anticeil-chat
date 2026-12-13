@@ -100,7 +100,7 @@ export function MessageReportDialog({
       <DialogContent size="sm" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
-            <Flag className="w-4 h-4" />
+            <Flag className="size-4" />
             <span>{t('Laporkan Pesan')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

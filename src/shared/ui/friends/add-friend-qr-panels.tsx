@@ -26,10 +26,10 @@ export function AddFriendQrShowPanel({
     <div className="flex flex-col items-center justify-center py-4 text-center space-y-3">
       <div className="p-3 rounded-2xl bg-qr-bg border border-border shadow-sm">
         {qrDataUrl ? (
-          <img src={qrDataUrl} alt="QR Code Pertemanan" className="w-40 h-40 object-contain" />
+          <img src={qrDataUrl} alt="QR Code Pertemanan" className="size-40 object-contain" />
         ) : (
-          <div className="w-40 h-40 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <div className="size-40 flex items-center justify-center">
+            <Loader2 className="size-6 animate-spin text-primary" />
           </div>
         )}
       </div>
@@ -53,7 +53,7 @@ export function AddFriendQrShowPanel({
         onClick={onCopy}
         className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
       >
-        {qrCopied ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+        {qrCopied ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
         <span>{qrCopied ? t('Tersalin') : t('Salin Kode Teman')}</span>
       </Button>
     </div>
@@ -89,7 +89,7 @@ export function AddFriendQrScanPanel({
         </div>
       ) : (
         <div className="w-full p-3 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
-          <CameraOff className="w-6 h-6 mx-auto text-muted-foreground" />
+          <CameraOff className="size-6 mx-auto text-muted-foreground" />
           <p className="text-2xs text-muted-foreground leading-relaxed">{scanError}</p>
         </div>
       )}
@@ -109,7 +109,7 @@ export function AddFriendQrScanPanel({
           onClick={() => fileInputRef.current?.click()}
           className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer shrink-0"
         >
-          <Upload className="w-3.5 h-3.5" />
+          <Upload className="size-3.5" />
           <span>{t('Unggah Gambar QR')}</span>
         </Button>
         <div className="flex items-center gap-1.5 flex-1 min-w-0">

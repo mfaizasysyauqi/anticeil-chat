@@ -25,7 +25,7 @@ export function OverlayEditToolbar({
       <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[76] w-[min(96vw,740px)] rounded-2xl border border-border bg-popover/95 px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-xss font-bold uppercase tracking-wider">
-            <Sparkles className="w-3 h-3" />
+            <Sparkles className="size-3" />
             <span>{overlay.enableLegacyOverlay && !overlay.enableOverlay ? t('Legacy Overlay') : t('App Overlay')}</span>
           </span>
           <span className="text-2xs text-muted-foreground hidden sm:inline">
@@ -66,7 +66,7 @@ export function OverlayEditToolbar({
             onClick={onLock}
             className="h-7 px-2.5 text-2xs font-semibold gap-1.5 cursor-pointer"
           >
-            <Lock className="w-3 h-3" />
+            <Lock className="size-3" />
             <span>{overlay.overlayLockKeybind}</span>
           </Button>
 
@@ -75,10 +75,10 @@ export function OverlayEditToolbar({
             size="icon"
             variant="ghost"
             onClick={onLock}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
             title={t('Tutup')}
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </Button>
         </div>
       </div>

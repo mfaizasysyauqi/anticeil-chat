@@ -39,7 +39,7 @@ export function ColonySettingsBanDialog({
       <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-destructive flex items-center gap-2">
-            <Ban className="w-5 h-5" />
+            <Ban className="size-5" />
             {t('Blokir Anggota dari Colony')}
           </DialogTitle>
           <DialogDescription>

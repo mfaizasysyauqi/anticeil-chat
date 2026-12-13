@@ -98,7 +98,7 @@ export function DecryptedMessageText({
         setPendingLink(null);
         if (target) window.open(target, '_blank', 'noopener,noreferrer');
       }}
-      icon={<AlertTriangle className="w-5 h-5 text-warning shrink-0" />}
+      icon={<AlertTriangle className="size-5 text-warning shrink-0" />}
       title={t('Peringatan Tautan Eksternal')}
       description={t('Tautan ini mengarah ke domain eksternal yang belum terverifikasi. Pastikan Anda memercayainya sebelum membuka: {{url}}', { url: pendingLink })}
       confirmLabel={t('Buka Tautan')}
@@ -181,7 +181,7 @@ function renderInlineText(
               <img
                 src="/atlas-head.png"
                 alt="Atlas"
-                className="w-3.5 h-3.5 rounded-full object-cover shrink-0 inline-block align-middle"
+                className="size-3.5 rounded-full object-cover shrink-0 inline-block align-middle"
               />
             )}
             <span>{token}</span>

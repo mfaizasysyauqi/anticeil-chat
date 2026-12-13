@@ -12,7 +12,7 @@ export function UserSettingsAuthRequired({ onOpenChange, onGoogleSignIn }: UserS
   return (
           <div className="flex flex-col items-center justify-center text-center py-20 px-4 space-y-4">
             <div className="size-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-              <Lock className="w-8 h-8 stroke-[1.8]" />
+              <Lock className="size-8 stroke-[1.8]" />
             </div>
             <div className="max-w-md space-y-1.5">
               <h3 className="text-base font-bold text-foreground">
@@ -34,7 +34,7 @@ export function UserSettingsAuthRequired({ onOpenChange, onGoogleSignIn }: UserS
               }}
               className="h-9 px-5 text-xs font-semibold cursor-pointer gap-2"
             >
-              <LogIn className="w-3.5 h-3.5" />
+              <LogIn className="size-3.5" />
               <span>{t('Masuk ke Anticeil')}</span>
             </Button>
           </div>

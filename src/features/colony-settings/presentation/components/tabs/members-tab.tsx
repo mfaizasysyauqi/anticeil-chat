@@ -208,7 +208,7 @@ export function MembersTab({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SettingsButton variant="outline" size="default" className="px-3">
-                  <ArrowUpDown className="w-3.5 h-3.5" />
+                  <ArrowUpDown className="size-3.5" />
                   <span>{t('Sort')}</span>
                 </SettingsButton>
               </DropdownMenuTrigger>

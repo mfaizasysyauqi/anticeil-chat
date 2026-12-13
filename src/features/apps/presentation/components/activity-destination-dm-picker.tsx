@@ -29,7 +29,7 @@ export function ActivityDestinationDmPicker({
   return (
     <div className="space-y-2.5">
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <Input
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -57,7 +57,7 @@ export function ActivityDestinationDmPicker({
                 )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar className="w-7 h-7 shrink-0">
+                  <Avatar className="size-7 shrink-0">
                     <AvatarImage src={member.avatar || undefined} />
                     <AvatarFallback className="text-xss font-bold bg-secondary text-secondary-foreground">
                       {(member.name || 'U').slice(0, 2).toUpperCase()}
@@ -70,7 +70,7 @@ export function ActivityDestinationDmPicker({
                     </span>
                   </div>
                 </div>
-                {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
+                {isSelected && <Check className="size-4 text-primary shrink-0" />}
               </div>
             );
           })

@@ -56,7 +56,7 @@ export function HomeSidebarNav({
       >
         <Rocket
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && (homeView === 'apps' || !homeView)
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -80,7 +80,7 @@ export function HomeSidebarNav({
       >
         <Globe
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'colonies'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -105,7 +105,7 @@ export function HomeSidebarNav({
       >
         <Calendar
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'calendar'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -129,7 +129,7 @@ export function HomeSidebarNav({
       >
         <Backpack
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'assignments'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -155,7 +155,7 @@ export function HomeSidebarNav({
       >
         <Users
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'friends'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -180,7 +180,7 @@ export function HomeSidebarNav({
       >
         <Mail
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'message-requests'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -205,7 +205,7 @@ export function HomeSidebarNav({
       >
         <Store
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'shop'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',
@@ -229,7 +229,7 @@ export function HomeSidebarNav({
       >
         <MapIcon
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             !activeChannelId && homeView === 'quests'
               ? 'text-primary'
               : 'text-muted-foreground group-hover:text-foreground',

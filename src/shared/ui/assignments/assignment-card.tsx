@@ -46,9 +46,9 @@ export function AssignmentCard({
           title={isDone ? 'Tandai belum selesai' : 'Tandai selesai'}
         >
           {isDone ? (
-            <CheckCircle2 className="w-5 h-5 text-success-text" />
+            <CheckCircle2 className="size-5 text-success-text" />
           ) : (
-            <Circle className="w-5 h-5 hover:stroke-primary" />
+            <Circle className="size-5 hover:stroke-primary" />
           )}
         </button>
 
@@ -65,7 +65,7 @@ export function AssignmentCard({
 
             <span
               className={cn(
-                'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
+                'text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
                 item.priority === 'urgent'
                   ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
                   : item.priority === 'high'
@@ -103,8 +103,8 @@ export function AssignmentCard({
                   isOverdue ? 'text-destructive-text font-bold' : 'text-muted-foreground'
                 )}
               >
-                {isOverdue && <AlertCircle className="w-3 h-3 text-destructive-text" />}
-                <Calendar className="w-3 h-3" />
+                {isOverdue && <AlertCircle className="size-3 text-destructive-text" />}
+                <Calendar className="size-3" />
                 <span>{t('Tenggat:')} {dayjs(item.dueDate).format('DD MMMM YYYY')}</span>
               </span>
             )}
@@ -138,7 +138,7 @@ export function AssignmentCard({
           className="h-8 px-2.5 text-xs font-semibold gap-1.5 cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"
         >
           <span>{t('Buka di Papan')}</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="size-3.5" />
         </Button>
 
         {onEdit && (
@@ -149,7 +149,7 @@ export function AssignmentCard({
             className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer gap-1.5"
             title={t('Edit Tugas')}
           >
-            <Pencil className="w-3.5 h-3.5" />
+            <Pencil className="size-3.5" />
             <span className="hidden sm:inline">{t('Edit')}</span>
           </Button>
         )}
@@ -164,7 +164,7 @@ export function AssignmentCard({
             className="h-8 px-2.5 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer gap-1.5"
             title={t('Hapus tugas')}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
             <span className="hidden sm:inline">{t('Hapus')}</span>
           </Button>
         )}

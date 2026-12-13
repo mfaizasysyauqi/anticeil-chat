@@ -71,7 +71,7 @@ export function AccessibilityAudioSection({
           onClick={previewTtsSpeech}
           className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold px-4 h-8 rounded-md flex items-center gap-1.5 cursor-pointer shadow-xs"
         >
-          <Play className="w-3.5 h-3.5 fill-current" />
+          <Play className="size-3.5 fill-current" />
           <span>{t('Preview')}</span>
         </Button>
       </div>

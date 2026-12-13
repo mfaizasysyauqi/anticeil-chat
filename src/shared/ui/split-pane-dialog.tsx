@@ -66,7 +66,7 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
             onClick={onClose}
             className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="size-5" />
           </button>
         </div>
 

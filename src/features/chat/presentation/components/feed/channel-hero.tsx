@@ -73,7 +73,7 @@ export function ChannelHero({
             onClick={onInviteGroupDm}
             className="font-semibold text-xs shadow-2xs gap-1.5 cursor-pointer"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className="size-4" />
             <span>{t('Invite to Group DM')}</span>
           </Button>
 
@@ -85,7 +85,7 @@ export function ChannelHero({
               onClick={() => onOpenEditChannel(activeChannel)}
               className="font-semibold text-xs shadow-2xs gap-1.5 cursor-pointer"
             >
-              <Pencil className="w-4 h-4" />
+              <Pencil className="size-4" />
               <span>{t('Edit Group')}</span>
             </Button>
           )}
@@ -115,7 +115,7 @@ export function ChannelHero({
             name={dmFriend?.name || activeChannel.name}
             imageUrl={dmFriend?.avatar}
             size={80}
-            className="w-20 h-20 text-3xl font-bold mb-3 shadow-md"
+            className="size-20 text-3xl font-bold mb-3 shadow-md"
           />
           <DisplayNameText
             as="h2"
@@ -145,14 +145,14 @@ export function ChannelHero({
                 {mutualColonies.slice(0, 3).map((colony, idx) => (
                   <div
                     key={colony.id}
-                    className="w-5 h-5 rounded-md border border-background bg-card flex items-center justify-center overflow-hidden shrink-0 shadow-2xs"
+                    className="size-5 rounded-md border border-background bg-card flex items-center justify-center overflow-hidden shrink-0 shadow-2xs"
                     style={{ zIndex: 10 - idx }}
                     title={colony.name}
                   >
                     {colony.iconUrl ? (
                       <img src={colony.iconUrl} alt={colony.name} className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-[9px] font-bold text-foreground">
+                      <span className="text-3xs font-bold text-foreground">
                         {colony.initials || (colony.name || 'C').slice(0, 2).toUpperCase()}
                       </span>
                     )}
@@ -207,7 +207,7 @@ export function ChannelHero({
               onClick={onClearDmHistory}
               className="font-semibold text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 gap-1.5 shadow-2xs cursor-pointer active:scale-95"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
               <span>{t('Hapus Riwayat DM')}</span>
             </Button>
           </div>
@@ -231,15 +231,15 @@ export function ChannelHero({
 
   return (
     <div className="mb-6 pt-4 pb-2">
-      <div className="w-16 h-16 rounded-full bg-muted border border-border/50 flex items-center justify-center text-foreground mb-4">
+      <div className="size-16 rounded-full bg-muted border border-border/50 flex items-center justify-center text-foreground mb-4">
         {activeChannel.type === 'voice' ? (
-          <Volume2 className="w-8 h-8" />
+          <Volume2 className="size-8" />
         ) : activeChannel.type === 'announcement' ? (
-          <Megaphone className="w-8 h-8" />
+          <Megaphone className="size-8" />
         ) : activeChannel.type === 'forum' ? (
-          <MessageSquare className="w-8 h-8" />
+          <MessageSquare className="size-8" />
         ) : (
-          <Hash className="w-8 h-8" />
+          <Hash className="size-8" />
         )}
       </div>
       <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
@@ -260,7 +260,7 @@ export function ChannelHero({
           className="mt-3.5 gap-2 shadow-2xs font-semibold text-xs cursor-pointer"
           title={t('Edit Channel')}
         >
-          <Pencil className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <Pencil className="size-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
           <span>{t('Edit Channel')}</span>
         </Button>
       )}

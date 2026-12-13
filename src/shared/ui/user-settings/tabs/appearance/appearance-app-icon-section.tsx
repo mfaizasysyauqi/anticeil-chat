@@ -55,7 +55,7 @@ export function AppearanceAppIconSection({
             onClick={() => onNavigateSection?.('nitro')}
             className="h-8 text-xs font-bold px-3 bg-linear-to-r from-tier-pollen via-tier-nectar-accent to-tier-nectar hover:opacity-95 text-tier-nectar-foreground shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
-            <Zap className="w-3.5 h-3.5 fill-current" />
+            <Zap className="size-3.5 fill-current" />
             <span>{t('Unlock with Nectar')}</span>
           </Button>
         </div>

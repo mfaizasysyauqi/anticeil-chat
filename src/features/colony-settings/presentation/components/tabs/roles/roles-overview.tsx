@@ -35,7 +35,7 @@ export function RolesOverview({
         className="py-10 flex flex-col items-center justify-center text-center space-y-4"
       >
         <div className="size-12 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
-          <Users className="w-6 h-6" />
+          <Users className="size-6" />
         </div>
 
         <h3 className="text-base font-extrabold text-foreground">
@@ -64,7 +64,7 @@ export function RolesOverview({
       >
         <div className="flex items-center gap-3.5">
           <div className="size-9 rounded-xl border border-border bg-transparent flex items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
-            <Users className="w-4 h-4" />
+            <Users className="size-4" />
           </div>
           <div>
             <span className="text-xs font-bold text-foreground block">

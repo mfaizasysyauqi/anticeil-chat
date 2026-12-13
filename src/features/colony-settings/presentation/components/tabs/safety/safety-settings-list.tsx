@@ -27,8 +27,8 @@ export function SafetySettingsList({
       {/* 1. Raid Protection and CAPTCHA */}
       <SettingsListRow interactive>
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-            <ShieldAlert className="w-5 h-5" />
+          <div className="size-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
+            <ShieldAlert className="size-5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">
@@ -52,8 +52,8 @@ export function SafetySettingsList({
       {/* 2. DM and Spam Protection */}
       <SettingsListRow interactive>
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-            <MessageSquare className="w-5 h-5" />
+          <div className="size-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
+            <MessageSquare className="size-5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">
@@ -77,8 +77,8 @@ export function SafetySettingsList({
       {/* 3. AutoMod */}
       <SettingsListRow interactive>
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-            <Bot className="w-5 h-5" />
+          <div className="size-10 rounded-xl border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
+            <Bot className="size-5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">
@@ -102,8 +102,8 @@ export function SafetySettingsList({
       {/* 4. Permissions */}
       <SettingsListRow interactive>
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl border border-success/50 bg-transparent flex items-center justify-center text-success shrink-0">
-            <ShieldCheck className="w-5 h-5" />
+          <div className="size-10 rounded-xl border border-success/50 bg-transparent flex items-center justify-center text-success shrink-0">
+            <ShieldCheck className="size-5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">

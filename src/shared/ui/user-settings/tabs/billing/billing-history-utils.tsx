@@ -14,9 +14,9 @@ const PROVIDERS_BY_TYPE: Record<PaymentMethodItem['type'], string[]> = {
 };
 
 function renderMethodIcon(type: PaymentMethodItem['type']) {
-  if (type === 'bank_transfer') return <Landmark className="w-4 h-4" />;
-  if (type === 'e-wallet') return <Smartphone className="w-4 h-4" />;
-  return <CreditCard className="w-4 h-4" />;
+  if (type === 'bank_transfer') return <Landmark className="size-4" />;
+  if (type === 'e-wallet') return <Smartphone className="size-4" />;
+  return <CreditCard className="size-4" />;
 }
 
 function getStatusBadgeProps(status: TransactionItem['status']) {

@@ -50,7 +50,7 @@ export function StageControlDockTools({
               isScreenSharing && 'text-primary bg-primary/20',
             )}
           >
-            <Share2 className="w-5 h-5" />
+            <Share2 className="size-5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">
@@ -72,7 +72,7 @@ export function StageControlDockTools({
                 : 'text-foreground hover:bg-muted/60',
             )}
           >
-            <Music className="w-5 h-5" />
+            <Music className="size-5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">
@@ -101,9 +101,9 @@ export function StageControlDockTools({
             className={cn(VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON, 'hidden sm:flex')}
           >
             {userRole === 'moderator' || userRole === 'speaker' ? (
-              <Users className="w-5 h-5" />
+              <Users className="size-5" />
             ) : (
-              <Hand className={cn('w-5 h-5', isHandRaised && 'text-warning-text')} />
+              <Hand className={cn('size-5', isHandRaised && 'text-warning-text')} />
             )}
           </button>
         </TooltipTrigger>

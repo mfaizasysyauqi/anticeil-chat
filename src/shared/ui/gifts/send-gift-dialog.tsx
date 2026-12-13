@@ -1,4 +1,4 @@
-import { X, Gift } from 'lucide-react';
+import { X, Gift, Lock } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -38,7 +38,7 @@ export function SendGiftDialog({
         <div className={cn(LAYOUT_DIALOG_SPACING.HEADER_CONTAINER, 'w-full bg-card/95 border-b border-border/70')}>
           <div className="flex items-center gap-3 min-w-0">
             <div className="size-9 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary shrink-0 shadow-2xs">
-              <Gift className="w-5 h-5" />
+              <Gift className="size-5" />
             </div>
             <div className="min-w-0">
               <DialogTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 truncate">
@@ -57,15 +57,15 @@ export function SendGiftDialog({
             title={t('Tutup')}
             aria-label={t('Tutup')}
           >
-            <X className="w-4 h-4 stroke-[2.2]" />
+            <X className="size-4 stroke-[2.2]" />
           </button>
         </div>
 
         <div className={cn(LAYOUT_DIALOG_SPACING.BODY_PADDING, 'space-y-5 flex-1 min-h-0 w-full overflow-y-auto custom-scrollbar')}>
           <div className="relative p-3 sm:p-4 rounded-xl bg-gradient-to-r from-primary/10 via-accent/30 to-background border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 overflow-hidden">
             <div className="flex items-center gap-3 relative z-10">
-              <div className="size-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary text-base shrink-0">
-                🎁
+              <div className="size-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Gift className="size-4" />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-foreground">{t('Beri Kejutan Spesial untuk Teman Anda')}</h4>
@@ -74,8 +74,9 @@ export function SendGiftDialog({
                 </p>
               </div>
             </div>
-            <div className="text-xss text-muted-foreground font-semibold px-2.5 py-1 rounded-md bg-muted/50 border border-border/60 shrink-0">
-              {t('🔒 QRIS • GoPay • Virtual Account')}
+            <div className="text-xss text-muted-foreground font-semibold px-2.5 py-1 rounded-md bg-muted/50 border border-border/60 shrink-0 flex items-center gap-1">
+              <Lock className="size-3" />
+              {t('QRIS • GoPay • Virtual Account')}
             </div>
           </div>
 
@@ -101,8 +102,8 @@ export function SendGiftDialog({
 
           <div className="p-3 sm:p-3.5 rounded-xl bg-muted/40 border border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-info/20 border border-info/40 flex items-center justify-center text-sm shrink-0">
-                🎁
+              <div className="size-7 rounded-lg bg-info/20 border border-info/40 flex items-center justify-center text-info shrink-0">
+                <Gift className="size-3.5" />
               </div>
               <span className="text-xs text-foreground/90 font-medium">
                 {t('1 hadiah lagi untuk membuka Badge Patron Komunitas!')}
@@ -110,7 +111,8 @@ export function SendGiftDialog({
             </div>
 
             <span className="text-2xs text-muted-foreground flex items-center gap-1.5">
-              <span>{t('🔒 Pembayaran Resmi & Terverifikasi')}</span>
+              <Lock className="size-3" />
+              <span>{t('Pembayaran Resmi & Terverifikasi')}</span>
             </span>
           </div>
         </div>

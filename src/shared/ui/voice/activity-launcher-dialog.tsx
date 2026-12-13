@@ -40,11 +40,11 @@ export function ActivityLauncherDialog({
               className="h-full w-auto object-contain select-none"
             />
           </div>
-          <div className="absolute top-4 right-4 w-9 h-9 rounded-full bg-scrim/50 backdrop-blur-md flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-warning-300 animate-spin-slow" />
+          <div className="absolute top-4 right-4 size-9 rounded-full bg-scrim/50 backdrop-blur-md flex items-center justify-center">
+            <Sparkles className="size-5 text-warning-300 animate-spin-slow" />
           </div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-scrim/60 text-scrim-foreground backdrop-blur-md w-fit mb-1 border border-scrim-border">
-            <Crown className="w-3.5 h-3.5 text-warning-300" /> ANTICEIL NECTAR
+            <Crown className="size-3.5 text-warning-300" /> ANTICEIL NECTAR
           </span>
           <h3 className="text-xl font-extrabold text-tier-nectar-foreground tracking-tight">
             {t('Batas Peserta Tercapai (Free Plan)')}
@@ -58,19 +58,19 @@ export function ActivityLauncherDialog({
 
           <div className="space-y-2 rounded-xl bg-muted/40 p-3.5 border border-border text-xs">
             <div className="flex items-center gap-2 text-foreground/90">
-              <Check className="w-4 h-4 text-primary shrink-0" />
+              <Check className="size-4 text-primary shrink-0" />
               <span>{t('Group Video & Voice Call hingga 25+ peserta bersamaan')}</span>
             </div>
             <div className="flex items-center gap-2 text-foreground/90">
-              <Check className="w-4 h-4 text-primary shrink-0" />
+              <Check className="size-4 text-primary shrink-0" />
               <span>{t('High-Definition 1080p 60FPS Screen Sharing & Activities')}</span>
             </div>
             <div className="flex items-center gap-2 text-foreground/90">
-              <Check className="w-4 h-4 text-primary shrink-0" />
+              <Check className="size-4 text-primary shrink-0" />
               <span>{t('Anticeil Activity: YouTube Watch Together, Games, & Workflow Canvas')}</span>
             </div>
             <div className="flex items-center gap-2 text-foreground/90">
-              <Check className="w-4 h-4 text-primary shrink-0" />
+              <Check className="size-4 text-primary shrink-0" />
               <span>{t('Tanpa batas durasi panggilan (unlimited minutes)')}</span>
             </div>
           </div>
@@ -96,7 +96,7 @@ export function ActivityLauncherDialog({
               }}
               className="bg-gradient-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end hover:opacity-90 text-tier-nectar-foreground font-bold gap-1.5 shadow-md shadow-tier-nectar/25"
             >
-              <Sparkles className="w-4 h-4" /> {t('Upgrade ke Nectar Sekarang')}
+              <Sparkles className="size-4" /> {t('Upgrade ke Nectar Sekarang')}
             </Button>
           </div>
         </div>

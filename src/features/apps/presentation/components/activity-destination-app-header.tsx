@@ -23,7 +23,7 @@ export function ActivityDestinationAppHeader({ app }: ActivityDestinationAppHead
             app.iconColor || 'text-scrim-foreground'
           )}
         >
-          <AppIcon className="w-6 h-6" />
+          <AppIcon className="size-6" />
         </div>
         <div>
           <div className="flex items-center gap-2">

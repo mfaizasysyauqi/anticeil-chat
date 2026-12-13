@@ -117,15 +117,15 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
   return (
     <div
       className={cn(
-        'w-full min-h-[52px] flex items-center justify-between gap-3 px-3 py-2 rounded-[12px] bg-destructive/10 border border-destructive/30 animate-in fade-in zoom-in-95 duration-150',
+        'w-full min-h-[52px] flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-destructive/10 border border-destructive/30 animate-in fade-in zoom-in-95 duration-150',
         className
       )}
     >
       {/* Left: Pulsing Red Recording Indicator & Timer */}
       <div className="flex items-center gap-2.5">
-        <span className="relative flex h-3 w-3">
+        <span className="relative flex size-3">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive-solid" />
+          <span className="relative inline-flex rounded-full size-3 bg-destructive-solid" />
         </span>
         <span className="font-mono text-xs font-bold text-destructive">
           {formatTimer(recordingSeconds)}
@@ -158,7 +158,7 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
           className="h-8 px-2.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg cursor-pointer text-xs flex items-center gap-1.5"
           title={t('Batal merekam')}
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 className="size-3.5" />
           <span className="hidden sm:inline">{t('Batal')}</span>
         </Button>
 
@@ -169,7 +169,7 @@ export function VoiceNoteRecorder({ onSendVoiceNote, onCancel, className }: Voic
           className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs shadow-xs cursor-pointer flex items-center gap-1.5"
           title={t('Kirim pesan suara')}
         >
-          <Send className="w-3.5 h-3.5" />
+          <Send className="size-3.5" />
           <span>{t('Kirim')}</span>
         </Button>
       </div>

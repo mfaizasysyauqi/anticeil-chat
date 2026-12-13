@@ -53,7 +53,7 @@ export function YouTubePlayerStagePlaylistPanel({
               : 'text-muted-foreground hover:bg-muted',
           )}
         >
-          <Search className="w-3.5 h-3.5" />
+          <Search className="size-3.5" />
           <span>{t('Pilih Video')}</span>
         </button>
         <button
@@ -66,7 +66,7 @@ export function YouTubePlayerStagePlaylistPanel({
               : 'text-muted-foreground hover:bg-muted',
           )}
         >
-          <ListVideo className="w-3.5 h-3.5" />
+          <ListVideo className="size-3.5" />
           <span>{t('Playlist ({{count}})', { count: ytPlaylist.length || 1 })}</span>
         </button>
       </div>

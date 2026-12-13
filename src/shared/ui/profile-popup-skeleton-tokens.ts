@@ -28,7 +28,8 @@ interface SizeTokens {
   cta: string;
   actionSquare: string;
   showExtendedSections: boolean;
-}
+}
+
 export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
   xs: {
     card: 'w-[68px] rounded-lg',
@@ -70,22 +71,22 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     avatar: 'size-[17px] ring-2',
     statusDot: 'size-[4.5px] bottom-0 right-0 ring-[1.5px]',
     body: 'px-1.5 pt-1 pb-1.5 space-y-[3.5px]',
-    badgeContainer: 'px-1 py-[2px] gap-[2.5px] rounded-[4px]',
+    badgeContainer: 'px-1 py-[2px] gap-[2.5px] rounded-chip',
     badgeItem: 'size-[4px] rounded-[1.5px]',
-    statusBar: 'h-[7.5px] px-1.5 gap-1 rounded-[4px]',
+    statusBar: 'h-[7.5px] px-1.5 gap-1 rounded-chip',
     statusIcon: 'size-[3.5px]',
     statusText: 'h-[2px] w-9',
     sectionLabel: 'h-[2px] w-7',
     presenceGrid: 'gap-[2.5px]',
-    presencePill: 'h-[8px] px-1 gap-1 rounded-[4px]',
+    presencePill: 'h-[8px] px-1 gap-1 rounded-chip',
     presenceDot: 'size-[3px]',
     presenceText: 'h-[2px] w-4',
     aboutBlock: 'space-y-[2.5px]',
     colonyChips: 'gap-[2.5px]',
     colonyChip: 'h-[6.5px] w-6 rounded-[3px]',
     footer: 'pt-[1px] gap-[3px]',
-    cta: 'h-[10px] rounded-[4px]',
-    actionSquare: 'size-[10px] rounded-[4px]',
+    cta: 'h-[10px] rounded-chip',
+    actionSquare: 'size-[10px] rounded-chip',
     showExtendedSections: false,
   },
   md: {
@@ -146,4 +147,5 @@ export const SIZE_TOKENS: Record<ProfilePopupSkeletonSize, SizeTokens> = {
     actionSquare: 'size-8 rounded-lg',
     showExtendedSections: true,
   },
-};
+};
+

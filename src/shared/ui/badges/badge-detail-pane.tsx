@@ -85,7 +85,7 @@ export function BadgeDetailPane({ activeBadge, onClose }: BadgeDetailPaneProps) 
       <div className="flex flex-col items-center text-center pt-1 space-y-2.5">
         <div className="relative flex items-center justify-center">
           <div
-            className="absolute w-28 h-28 rounded-full blur-2xl opacity-35 pointer-events-none"
+            className="absolute size-28 rounded-full blur-2xl opacity-35 pointer-events-none"
             style={{ backgroundColor: activeBadge.currentTierColor }}
           />
           <BadgeArtwork
@@ -218,7 +218,7 @@ export function BadgeDetailPane({ activeBadge, onClose }: BadgeDetailPaneProps) 
                   {tier.name}
                 </div>
                 <div className="inline-flex items-center gap-1 text-2xs text-muted-foreground leading-none">
-                  {!tier.unlocked && <Lock className="w-2.5 h-2.5 shrink-0" />}
+                  {!tier.unlocked && <Lock className="size-2.5 shrink-0" />}
                   <span>{tier.requirementLabel}</span>
                 </div>
               </div>

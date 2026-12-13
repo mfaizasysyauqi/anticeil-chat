@@ -75,7 +75,7 @@ export function ColonySidebarUncategorizedSection({
           <div className="flex items-center gap-1 min-w-0">
             <ChevronDown
               className={cn(
-                'w-3 h-3 transition-transform duration-200 shrink-0',
+                'size-3 transition-transform duration-200 shrink-0',
                 Boolean(collapsedCategories?.uncategorized) && '-rotate-90',
               )}
             />
@@ -95,7 +95,7 @@ export function ColonySidebarUncategorizedSection({
                 className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
                 title={t('Buat Channel')}
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">

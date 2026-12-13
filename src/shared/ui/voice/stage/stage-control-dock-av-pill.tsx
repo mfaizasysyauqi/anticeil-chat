@@ -31,8 +31,8 @@ export function StageControlDockAvPill({
               isMuted ? 'text-destructive-text hover:bg-destructive/10' : 'text-foreground hover:bg-muted/60',
             )}
           >
-            {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            {isMuted ? <MicOff className="size-5" /> : <Mic className="size-5" />}
+            <ChevronDown className="size-4 text-muted-foreground" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">
@@ -51,8 +51,8 @@ export function StageControlDockAvPill({
               isVideoOff ? 'text-destructive-text hover:bg-destructive/10' : 'text-foreground hover:bg-muted/60',
             )}
           >
-            {isVideoOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
-            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            {isVideoOff ? <VideoOff className="size-5" /> : <Video className="size-5" />}
+            <ChevronDown className="size-4 text-muted-foreground" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">

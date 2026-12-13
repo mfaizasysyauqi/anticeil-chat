@@ -78,7 +78,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
             <div className="flex items-center gap-1 min-w-0">
               <ChevronDown
                 className={cn(
-                  'w-3 h-3 transition-transform duration-200 shrink-0',
+                  'size-3 transition-transform duration-200 shrink-0',
                   isCollapsed && '-rotate-90',
                 )}
               />
@@ -98,7 +98,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
                   className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
                   title={t('Buat Channel')}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
@@ -123,7 +123,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
             }}
             className="cursor-pointer"
           >
-            <CheckCheck className="w-4 h-4 mr-1 text-muted-foreground" />
+            <CheckCheck className="size-4 mr-1 text-muted-foreground" />
             <span>{t('Mark As Read')}</span>
           </ContextMenuItem>
 
@@ -148,7 +148,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
 
           <ContextMenuSub>
             <ContextMenuSubTrigger className="cursor-pointer">
-              <BellOff className="w-4 h-4 mr-1 text-muted-foreground" />
+              <BellOff className="size-4 mr-1 text-muted-foreground" />
               <span>{t('Mute Category')}</span>
             </ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-48 bg-card border-border">
@@ -186,7 +186,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
             onClick={() => onEditCategory(cat)}
             className="cursor-pointer"
           >
-            <Pencil className="w-4 h-4 mr-1 text-muted-foreground" />
+            <Pencil className="size-4 mr-1 text-muted-foreground" />
             <span>{t('Edit Category')}</span>
           </ContextMenuItem>
 
@@ -199,7 +199,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
             }}
             className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
           >
-            <Trash2 className="w-4 h-4 mr-1 text-destructive" />
+            <Trash2 className="size-4 mr-1 text-destructive" />
             <span>{t('Delete Category')}</span>
           </ContextMenuItem>
 
@@ -212,7 +212,7 @@ export const SidebarCategoryGroup: React.FC<SidebarCategoryGroupProps> = ({
             }}
             className="cursor-pointer"
           >
-            <Hash className="w-4 h-4 mr-1 text-muted-foreground" />
+            <Hash className="size-4 mr-1 text-muted-foreground" />
             <span>{t('Copy Category ID')}</span>
           </ContextMenuItem>
         </ContextMenuContent>

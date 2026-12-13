@@ -40,7 +40,7 @@ export function AuditLogToolbar({
           {t('Cari Log')}
         </span>
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -121,7 +121,7 @@ export function AuditLogToolbar({
           className="h-8 px-2.5 text-xs gap-1.5 cursor-pointer"
           title={t('Muat Ulang')}
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`size-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span className="hidden xl:inline">{t('Refresh')}</span>
         </Button>
         {hasFilteredLogs && (
@@ -133,7 +133,7 @@ export function AuditLogToolbar({
             className="h-8 px-2.5 text-xs gap-1.5 cursor-pointer"
             title={t('Ekspor JSON')}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="size-3.5" />
             <span className="hidden xl:inline">{t('Ekspor')}</span>
           </Button>
         )}

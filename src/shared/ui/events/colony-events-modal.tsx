@@ -133,7 +133,7 @@ export function ColonyEventsModal({
         }}
         title={t('All set. Now share your event!')}
         description={t('Copy the event link below to invite people to your event. This also acts as a colony invite link.')}
-        icon={<Sparkles className="w-5 h-5 text-primary" />}
+        icon={<Sparkles className="size-5 text-primary" />}
         footer={
           <Button
             variant="default"
@@ -148,9 +148,9 @@ export function ColonyEventsModal({
         }
       >
         <div className="space-y-4 py-2 text-center">
-          <div className="relative w-14 h-14 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto shadow-inner">
-            <CalendarIcon className="w-7 h-7 text-primary" />
-            <Sparkles className="w-3.5 h-3.5 text-primary absolute top-1 right-1" />
+          <div className="relative size-14 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto shadow-inner">
+            <CalendarIcon className="size-7 text-primary" />
+            <Sparkles className="size-3.5 text-primary absolute top-1 right-1" />
           </div>
 
           <div className="flex items-center gap-2 p-1.5 bg-card border border-border rounded-lg">
@@ -182,7 +182,7 @@ export function ColonyEventsModal({
       onOpenChange={(open) => !open && onClose()}
       title={activeColony ? t('{{name}} Events', { name: activeColony.name }) : t('Colony Events')}
       description={t('Rencanakan dan ikuti jadwal aktivitas komunitas.')}
-      icon={<CalendarIcon className="w-5 h-5 text-primary" />}
+      icon={<CalendarIcon className="size-5 text-primary" />}
       headerContent={
         <div className="flex items-center justify-between pt-1">
           <span className="text-xs font-semibold text-muted-foreground">
@@ -212,7 +212,7 @@ export function ColonyEventsModal({
         {serverEvents.length === 0 ? (
           <EmptyState
             compact
-            icon={<CalendarIcon className="w-6 h-6 stroke-[1.8] text-primary/80" />}
+            icon={<CalendarIcon className="size-6 stroke-[1.8] text-primary/80" />}
             title={t('Belum ada event terjadwal')}
             description={t('Rencanakan acara komunitas, streaming game bareng, atau rapat suara terjadwal di sini.')}
             action={
@@ -261,7 +261,7 @@ export function ColonyEventsModal({
                       size={20}
                     />
                     <div className="flex items-center gap-1 text-2xs">
-                      <Users className="w-3.5 h-3.5" />
+                      <Users className="size-3.5" />
                       <span>{interestedEventIds.has(ev.id) ? 2 : 1}</span>
                     </div>
                   </div>
@@ -280,12 +280,12 @@ export function ColonyEventsModal({
                   <div className="flex items-center gap-1.5 truncate max-w-[200px]">
                     {ev.channelId ? (
                       <>
-                        <Volume2 className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+                        <Volume2 className="size-3.5 shrink-0 text-muted-foreground" />
                         <span className="truncate">{ev.channelName || t('Voice Channel')}</span>
                       </>
                     ) : (
                       <>
-                        <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+                        <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
                         <span className="truncate">{ev.channelName || t('Somewhere Else')}</span>
                       </>
                     )}
@@ -316,7 +316,7 @@ export function ColonyEventsModal({
                       )}
                       onClick={() => toggleInterest(ev.id)}
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="size-3.5" />
                       {interestedEventIds.has(ev.id) ? t('Interested') : t('Interest')}
                     </Button>
                   </div>

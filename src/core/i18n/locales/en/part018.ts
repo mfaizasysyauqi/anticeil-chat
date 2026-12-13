@@ -280,7 +280,7 @@ export const enPart018: Record<string, string> = {
   "Pesan perkenalan opsional (ditampilkan jika penerima mengizinkan pesan personalisasi)...": "Optional intro message (shown if the recipient allows personalized friend requests)...",
   "Riwayat chat dengan {{name}} dibersihkan.": "Chat history with {{name}} cleared.",
   "Pesan perkenalan disembunyikan oleh pengaturan Izin Pesan.": "Intro message hidden by Message Permissions settings.",
-  "🔒 QRIS • GoPay • Virtual Account": "🔒 QRIS • GoPay • Virtual Account",
+  "QRIS • GoPay • Virtual Account": "QRIS • GoPay • Virtual Account",
   "POLLEN 🌼": "POLLEN 🌼",
   "IDR 29,000": "IDR 29,000",
   "/bulan": "/month",
@@ -298,5 +298,5 @@ export const enPart018: Record<string, string> = {
   "Full domain capture & SSO": "Full domain capture & SSO",
   "Kirim Hadiah Royal 👑": "Send Royal Gift 👑",
   "1 hadiah lagi untuk membuka Badge Patron Komunitas!": "1 more gift to unlock the Community Patron Badge!",
-  "🔒 Pembayaran Resmi & Terverifikasi": "🔒 Official & Verified Payment",
+  "Pembayaran Resmi & Terverifikasi": "🔒 Official & Verified Payment",
 };

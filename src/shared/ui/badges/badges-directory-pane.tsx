@@ -57,7 +57,7 @@ export function BadgesDirectoryPane({
             />
             {isSelf && badge.isUnseen && (
               <span
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-background"
+                className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background"
                 aria-label={t('New badge')}
               />
             )}
@@ -78,10 +78,10 @@ export function BadgesDirectoryPane({
             <button
               type="button"
               onClick={onClose}
-              className="md:hidden h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+              className="md:hidden size-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               aria-label={t('Tutup')}
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </button>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -91,7 +91,7 @@ export function BadgesDirectoryPane({
 
         {isLoading && badges.length === 0 ? (
           <div className="flex items-center justify-center py-8 text-muted-foreground">
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="size-5 animate-spin" />
           </div>
         ) : (
           <>
@@ -124,7 +124,7 @@ export function BadgesDirectoryPane({
             onClick={onToggleMode}
             className="w-full h-9 text-xs font-semibold gap-2 cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="size-3.5" />
             <span>{t('Customize Your Badges')}</span>
           </Button>
         </div>

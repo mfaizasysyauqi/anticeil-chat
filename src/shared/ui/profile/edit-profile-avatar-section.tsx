@@ -110,7 +110,7 @@ export function EditProfileAvatarSection({
 
                 <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
                   <div className="size-7 rounded-full bg-secondary border border-border text-secondary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                    <Plus className="w-4 h-4" />
+                    <Plus className="size-4" />
                   </div>
                 </div>
               </div>

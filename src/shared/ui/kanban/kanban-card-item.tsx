@@ -27,7 +27,7 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
       <div className="flex items-center justify-between gap-1">
         <span
           className={cn(
-            'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
+            'text-3xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full',
             card.priority === 'urgent'
               ? 'bg-destructive/15 text-destructive-text border border-destructive/30'
               : card.priority === 'high'
@@ -47,8 +47,8 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
               isOverdue ? 'text-destructive-text font-bold' : 'text-muted-foreground'
             )}
           >
-            {isOverdue && <AlertCircle className="w-2.5 h-2.5" />}
-            <Calendar className="w-2.5 h-2.5" />
+            {isOverdue && <AlertCircle className="size-2.5" />}
+            <Calendar className="size-2.5" />
             <span>{dayjs(card.dueDate).format('DD MMM')}</span>
           </div>
         )}
@@ -69,9 +69,9 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
           {card.tags.map((tag, tIdx) => (
             <span
               key={tIdx}
-              className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground flex items-center gap-1"
+              className="text-3xs font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground flex items-center gap-1"
             >
-              <Tag className="w-2 h-2" />
+              <Tag className="size-2" />
               {tag}
             </span>
           ))}
@@ -99,7 +99,7 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
               title={t('Pindah ke kolom sebelumnya')}
               className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
             >
-              <ArrowLeft className="w-3 h-3" />
+              <ArrowLeft className="size-3" />
             </Button>
           )}
           {columnId !== 'done' && (
@@ -110,7 +110,7 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
               title={t('Pindah ke kolom berikutnya')}
               className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
             >
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="size-3" />
             </Button>
           )}
           <Button
@@ -120,7 +120,7 @@ export function KanbanCardItem({ card, columnId, onMove, onDelete }: KanbanCardI
             title={t('Hapus kartu')}
             className="size-6 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded"
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 className="size-3" />
           </Button>
         </div>
       </div>

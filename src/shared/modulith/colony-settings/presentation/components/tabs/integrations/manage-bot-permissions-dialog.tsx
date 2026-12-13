@@ -55,7 +55,7 @@ export function ManageBotPermissionsDialog({
           <DialogHeader className="p-6 pb-4 border-b border-border">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
+                <div className="size-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
                   {managingApp.icon || '🤖'}
                 </div>
                 <div>
@@ -76,7 +76,7 @@ export function ManageBotPermissionsDialog({
               <div className="flex items-center gap-2 bg-transparent px-3 py-1.5 rounded-lg border border-border shrink-0">
                 <Power
                   className={cn(
-                    'w-3.5 h-3.5',
+                    'size-3.5',
                     editEnabled ? 'text-success' : 'text-muted-foreground',
                   )}
                 />
@@ -93,7 +93,7 @@ export function ManageBotPermissionsDialog({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <SettingsFormLabel className="gap-1.5">
-                    <Terminal className="w-3.5 h-3.5 text-primary" />
+                    <Terminal className="size-3.5 text-primary" />
                     <span>{t('Daftar Perintah Slash')}</span>
                   </SettingsFormLabel>
                   <span className="text-2xs text-muted-foreground">
@@ -109,7 +109,7 @@ export function ManageBotPermissionsDialog({
                       className="p-2 rounded-lg bg-transparent border border-border hover:border-primary/60 text-xs font-mono text-primary flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <span className="truncate">{cmd}</span>
-                      <Copy className="w-3 h-3 text-muted-foreground/60 shrink-0 ml-1" />
+                      <Copy className="size-3 text-muted-foreground/60 shrink-0 ml-1" />
                     </div>
                   ))}
                 </div>
@@ -118,7 +118,7 @@ export function ManageBotPermissionsDialog({
 
             <div className="space-y-3">
               <SettingsFormLabel className="gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-primary" />
+                <Shield className="size-3.5 text-primary" />
                 <span>{t('Izin Bot & Hak Akses Colony')}</span>
               </SettingsFormLabel>
 
@@ -148,7 +148,7 @@ export function ManageBotPermissionsDialog({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <SettingsFormLabel className="gap-1.5">
-                  <Hash className="w-3.5 h-3.5 text-warning" />
+                  <Hash className="size-3.5 text-warning" />
                   <span>{t('Batasan Saluran')}</span>
                 </SettingsFormLabel>
 
@@ -193,7 +193,7 @@ export function ManageBotPermissionsDialog({
                               )
                             }
                           />
-                          <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                          <Hash className="size-3.5 text-muted-foreground shrink-0" />
                           <span className="text-foreground font-medium">{ch.name}</span>
                         </div>
                       );
@@ -211,7 +211,7 @@ export function ManageBotPermissionsDialog({
               disabled={isRevoking}
               onClick={() => onUninstall(managingApp.id, managingApp.name)}
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
               <span>{isRevoking ? t('Mencabut...') : t('Cabut Bot dari Colony')}</span>
             </SettingsButton>
 

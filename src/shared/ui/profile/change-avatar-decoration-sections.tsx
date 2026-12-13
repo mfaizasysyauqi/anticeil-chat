@@ -37,13 +37,13 @@ export function ChangeAvatarDecorationSections({
             type="button"
             onClick={() => onSelectDecoration('none')}
             className={cn(
-              'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
+              'size-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
               selectedDecoration === 'none'
                 ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                 : 'border-border/70 bg-card hover:bg-muted/60'
             )}
           >
-            <Ban className="w-7 h-7 text-muted-foreground" />
+            <Ban className="size-7 text-muted-foreground" />
             <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
           </button>
 
@@ -51,9 +51,9 @@ export function ChangeAvatarDecorationSections({
           <button
             type="button"
             onClick={onShopRedirect}
-            className="w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
+            className="size-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
           >
-            <Store className="w-7 h-7 text-muted-foreground" />
+            <Store className="size-7 text-muted-foreground" />
             <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
           </button>
 
@@ -66,7 +66,7 @@ export function ChangeAvatarDecorationSections({
                 type="button"
                 onClick={() => onSelectDecoration(owned.id)}
                 className={cn(
-                  'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-all border relative overflow-hidden p-2',
+                  'size-20 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-all border relative overflow-hidden p-2',
                   isSelected
                     ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70 bg-card hover:bg-muted/60'
@@ -93,7 +93,7 @@ export function ChangeAvatarDecorationSections({
       {/* Section: Exclusive to Nitro / Nectar */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
-          <Sparkles className="w-3.5 h-3.5 text-accent-pink-text" />
+          <Sparkles className="size-3.5 text-accent-pink-text" />
           <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
             {t('Exclusive to Nitro')}
           </h3>
@@ -116,7 +116,7 @@ export function ChangeAvatarDecorationSections({
               >
                 {/* Top right badge */}
                 <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-accent-pink/85 flex items-center justify-center z-30 shadow-xs">
-                  <Sparkles className="w-2.5 h-2.5 text-accent-pink-foreground" />
+                  <Sparkles className="size-2.5 text-accent-pink-foreground" />
                 </span>
 
                 <div className="relative size-11 flex items-center justify-center">
@@ -145,7 +145,7 @@ export function ChangeAvatarDecorationSections({
             onClick={onShopRedirect}
             className="text-2xs font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
-            <Store className="w-3 h-3" />
+            <Store className="size-3" />
             {t('Buka Shop Katalog')}
           </button>
         </div>
@@ -171,7 +171,7 @@ export function ChangeAvatarDecorationSections({
                 {/* Lock or Owned badge */}
                 {!isOwned && (
                   <span className="absolute top-1.5 right-1.5 size-4 rounded-full bg-scrim/85 flex items-center justify-center z-30 shadow-xs">
-                    <Lock className="w-2.5 h-2.5 text-scrim-muted" />
+                    <Lock className="size-2.5 text-scrim-muted" />
                   </span>
                 )}
 

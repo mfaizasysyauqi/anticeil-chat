@@ -42,7 +42,7 @@ export function UserProfileDetailsSections({ model, onClose, onSelectColony }: U
             )}
             {peerEmail && !profileData?.hideEmail && !profileData?.restrictedByPrivacy && (
               <div className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
-                <Mail className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                <Mail className="size-3.5 text-muted-foreground/70 shrink-0" />
                 <span className="truncate">{peerEmail}</span>
               </div>
             )}
@@ -91,7 +91,7 @@ export function UserProfileDetailsSections({ model, onClose, onSelectColony }: U
 
           <ProfileSectionBox title={t('Anggota Sejak')}>
             <div className="flex items-center gap-2 text-xs text-foreground/90">
-              <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+              <Calendar className="size-3.5 text-primary shrink-0" />
               <span>{memberSinceFormatted}</span>
             </div>
           </ProfileSectionBox>

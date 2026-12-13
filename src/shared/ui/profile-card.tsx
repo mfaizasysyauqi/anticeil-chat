@@ -215,9 +215,9 @@ export function ProfileCardBanner({
               <span className="truncate">{formattedHandle}</span>
               {onCopyUsername &&
                 (isCopiedUsername ? (
-                  <Check className="w-3 h-3 text-success-text shrink-0" />
+                  <Check className="size-3 text-success-text shrink-0" />
                 ) : (
-                  <Copy className="w-3 h-3 opacity-0 group-hover/copy:opacity-100 transition-opacity shrink-0" />
+                  <Copy className="size-3 opacity-0 group-hover/copy:opacity-100 transition-opacity shrink-0" />
                 ))}
             </div>
           )}
@@ -286,7 +286,7 @@ export function ProfileNameplateStrip({
       <span className="text-2xs font-bold text-foreground relative z-10 truncate drop-shadow-xs">
         {displayName}
       </span>
-      <span className="ml-auto text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
+      <span className="ml-auto text-3xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
         {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
       </span>
     </div>

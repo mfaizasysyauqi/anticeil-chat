@@ -89,24 +89,24 @@ export function CallsLogItem({
       <div className="flex items-center gap-3.5 min-w-0">
         <div className="relative shrink-0">
           {isColonyCall ? (
-            <div className="size-10 rounded-[14px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-bold text-xs text-foreground uppercase tracking-wide">
+            <div className="size-10 rounded-panel bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-bold text-xs text-foreground uppercase tracking-wide">
               {colonyIcon ? (
                 <img
                   src={colonyIcon}
                   alt={colonyName}
-                  className="size-10 object-cover rounded-[14px]"
+                  className="size-10 object-cover rounded-panel"
                 />
               ) : (
                 <span>{getColonyInitials(colonyName || call.peerName)}</span>
               )}
             </div>
           ) : (
-            <div className="size-10 rounded-[14px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+            <div className="size-10 rounded-panel bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
               <CommunityAvatar
                 name={avatarName}
                 imageUrl={avatarUrl}
                 size={40}
-                className="rounded-[14px]"
+                className="rounded-panel"
                 variant="squircle"
               />
             </div>
@@ -122,11 +122,11 @@ export function CallsLogItem({
             )}
           >
             {call.type === 'missed' ? (
-              <PhoneMissed className="w-2.5 h-2.5" />
+              <PhoneMissed className="size-2.5" />
             ) : call.type === 'incoming' ? (
-              <PhoneIncoming className="w-2.5 h-2.5" />
+              <PhoneIncoming className="size-2.5" />
             ) : (
-              <PhoneOutgoing className="w-2.5 h-2.5" />
+              <PhoneOutgoing className="size-2.5" />
             )}
           </span>
         </div>
@@ -134,7 +134,7 @@ export function CallsLogItem({
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             {isColonyCall && (
-              <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
+              <Volume2 className="size-3.5 text-primary shrink-0" />
             )}
             <DisplayNameText
               as="h3"
@@ -148,9 +148,9 @@ export function CallsLogItem({
 
             {isColonyCall ? (
               <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-sidebar-accent text-foreground border border-sidebar-border flex items-center gap-1.5 shrink-0">
-                <div className="size-3.5 rounded-[4px] bg-sidebar-accent border border-sidebar-border/40 flex items-center justify-center shrink-0 overflow-hidden text-[8px] font-bold">
+                <div className="size-3.5 rounded-chip bg-sidebar-accent border border-sidebar-border/40 flex items-center justify-center shrink-0 overflow-hidden text-4xs font-bold">
                   {colonyIcon ? (
-                    <img src={colonyIcon} alt={colonyName} className="size-3.5 object-cover rounded-[4px]" />
+                    <img src={colonyIcon} alt={colonyName} className="size-3.5 object-cover rounded-chip" />
                   ) : (
                     <span>{getColonyInitials(colonyName || call.peerName)}</span>
                   )}
@@ -159,14 +159,14 @@ export function CallsLogItem({
               </span>
             ) : (
               <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1 shrink-0">
-                <User className="w-3 h-3 text-primary" />
+                <User className="size-3 text-primary" />
                 <span>{t('DM Langsung')}</span>
               </span>
             )}
 
             {call.isVideo && (
               <span className="text-xss text-info-text font-semibold px-1.5 py-0.2 rounded bg-info/10 flex items-center gap-1 shrink-0">
-                <Video className="w-2.5 h-2.5" /> {t('Video')}
+                <Video className="size-2.5" /> {t('Video')}
               </span>
             )}
           </div>
@@ -215,7 +215,7 @@ export function CallsLogItem({
           }}
           className="h-8 gap-1.5 text-xs font-bold cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition-all"
         >
-          <PhoneCall className="w-3.5 h-3.5" />
+          <PhoneCall className="size-3.5" />
           <span className="hidden sm:inline">{t('Panggil Balik')}</span>
         </Button>
         {onDeleteCall && (
@@ -223,10 +223,10 @@ export function CallsLogItem({
             size="sm"
             variant="ghost"
             onClick={() => onDeleteCall(call.id)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+            className="size-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
             title={t('Hapus riwayat panggilan')}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
           </Button>
         )}
       </div>

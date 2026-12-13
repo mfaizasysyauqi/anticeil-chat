@@ -192,7 +192,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
               onClick={handleShopRedirect}
               className="px-6 py-2 rounded-lg font-semibold text-sm text-warning-foreground bg-gradient-to-r from-warning-solid to-accent-orange hover:opacity-90 transition-opacity cursor-pointer shadow-md flex items-center gap-1.5"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="size-4" />
               <span>{t('Buka di Shop')}</span>
             </button>
           </div>
@@ -210,13 +210,13 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             type="button"
             onClick={() => setSelectedNameplate('none')}
             className={cn(
-              'w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
+              'size-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all border',
               selectedNameplate === 'none'
                 ? 'border-primary bg-primary/15 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                 : 'border-border/70 bg-card hover:bg-muted/60'
             )}
           >
-            <Ban className="w-7 h-7 text-muted-foreground" />
+            <Ban className="size-7 text-muted-foreground" />
             <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
           </button>
 
@@ -224,9 +224,9 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           <button
             type="button"
             onClick={handleShopRedirect}
-            className="w-20 h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
+            className="size-20 rounded-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer border border-border/70 bg-card hover:bg-muted/60 transition-colors"
           >
-            <Store className="w-7 h-7 text-muted-foreground" />
+            <Store className="size-7 text-muted-foreground" />
             <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
           </button>
 
@@ -253,7 +253,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 <span className="text-xss font-bold text-foreground truncate w-full text-center relative z-10">
                   {owned.name}
                 </span>
-                <span className="text-[9px] text-success-text font-semibold relative z-10">
+                <span className="text-3xs text-success-text font-semibold relative z-10">
                   {t('Dimiliki')}
                 </span>
               </button>
@@ -273,7 +273,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
             onClick={handleShopRedirect}
             className="text-2xs font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
-            <Store className="w-3 h-3" />
+            <Store className="size-3" />
             {t('Buka Shop Katalog')}
           </button>
         </div>
@@ -321,7 +321,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                     </span>
                   ) : (
                     <div className="flex items-center gap-1 bg-scrim/80 backdrop-blur-xs px-2 py-0.5 rounded-full border border-scrim-border text-scrim-muted">
-                      <Lock className="w-2.5 h-2.5 text-scrim-muted" />
+                      <Lock className="size-2.5 text-scrim-muted" />
                       <span className="text-xss font-bold text-scrim-foreground">
                         {plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}`}
                       </span>

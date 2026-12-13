@@ -36,7 +36,7 @@ export function PageSectionHeader({
   return (
     <div className={cn(SECTION_HEADER_STYLES.CONTAINER, className)}>
       <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        {Icon && <Icon className="w-4 h-4 text-primary shrink-0" />}
+        {Icon && <Icon className="size-4 text-primary shrink-0" />}
         <span className={cn(TEXT_STYLES.SECTION_TITLE, 'truncate')}>
           {title}
         </span>

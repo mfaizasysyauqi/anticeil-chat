@@ -59,7 +59,7 @@ export function AccountDisableDialog({
           >
             {isDisabling ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                <Loader2 className="size-3.5 animate-spin mr-1.5" />
                 {t('Menonaktifkan...')}
               </>
             ) : (
@@ -96,7 +96,7 @@ export function AccountDeleteDialog({
       <DialogContent size="sm" className="bg-card border-destructive/30 text-foreground">
         <DialogHeader>
           <div className="flex items-center gap-2 text-destructive mb-1">
-            <AlertTriangle className="w-5 h-5 text-destructive" />
+            <AlertTriangle className="size-5 text-destructive" />
             <DialogTitle className="text-base font-bold text-destructive">
               {t('Hapus Akun Secara Permanen?')}
             </DialogTitle>
@@ -145,7 +145,7 @@ export function AccountDeleteDialog({
           >
             {isDeleting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                <Loader2 className="size-3.5 animate-spin mr-1.5" />
                 {t('Menghapus...')}
               </>
             ) : (

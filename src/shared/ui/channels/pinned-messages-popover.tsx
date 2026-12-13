@@ -35,7 +35,7 @@ export function PinnedMessagesPopover({
           variant="ghost"
           size="icon"
           className={cn(
-            'h-8 w-8 transition-colors cursor-pointer relative',
+            'size-8 transition-colors cursor-pointer relative',
             pinnedMessages.length > 0
               ? 'text-sidebar-primary font-semibold'
               : isOpen
@@ -44,9 +44,9 @@ export function PinnedMessagesPopover({
           )}
           title={t('Pesan Tersemat')}
         >
-          <Pin className="w-4 h-4" />
+          <Pin className="size-4" />
           {pinnedMessages.length > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-sidebar-primary ring-1 ring-card animate-pulse" />
+            <span className="absolute top-1 right-1 size-2 rounded-full bg-sidebar-primary ring-1 ring-card animate-pulse" />
           )}
         </Button>
       </PopoverTrigger>
@@ -60,7 +60,7 @@ export function PinnedMessagesPopover({
         <div className="p-3.5 border-b border-border/50 flex items-center justify-between bg-muted/30">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-sidebar-primary/15 text-sidebar-primary">
-              <Pin className="w-3.5 h-3.5" />
+              <Pin className="size-3.5" />
             </div>
             <span className="font-bold text-foreground text-xs">{t('Pesan Tersemat')}</span>
           </div>
@@ -75,8 +75,8 @@ export function PinnedMessagesPopover({
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
           {pinnedMessages.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-              <div className="relative w-20 h-20 rounded-2xl bg-secondary/50 border border-border/60 flex items-center justify-center shadow-inner">
-                <Pin className="w-8 h-8 text-muted-foreground/40 rotate-12" />
+              <div className="relative size-20 rounded-2xl bg-secondary/50 border border-border/60 flex items-center justify-center shadow-inner">
+                <Pin className="size-8 text-muted-foreground/40 rotate-12" />
               </div>
 
               <div className="space-y-1 max-w-xs">
@@ -119,7 +119,7 @@ export function PinnedMessagesPopover({
                         }}
                         className="h-6 px-2.5 text-xss font-bold rounded-lg cursor-pointer flex items-center gap-1 shadow-xs"
                       >
-                        <CornerDownRight className="w-3 h-3" />
+                        <CornerDownRight className="size-3" />
                         <span>{t('Lompat')}</span>
                       </Button>
                       <Button
@@ -127,10 +127,10 @@ export function PinnedMessagesPopover({
                         size="sm"
                         variant="ghost"
                         onClick={() => onTogglePin(pMsg.id)}
-                        className="h-6 w-6 p-0 hover:bg-destructive/15 text-muted-foreground hover:text-destructive rounded-lg transition-colors cursor-pointer"
+                        className="size-6 p-0 hover:bg-destructive/15 text-muted-foreground hover:text-destructive rounded-lg transition-colors cursor-pointer"
                         title={t('Lepas Sematan (Unpin)')}
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="size-3.5" />
                       </Button>
                     </div>
                   </div>
@@ -152,7 +152,7 @@ export function PinnedMessagesPopover({
 
           {/* Protip Box at bottom */}
           <div className="p-3 bg-secondary/20 border-t border-border/50 mt-auto flex items-center gap-2 text-2xs text-muted-foreground">
-            <Sparkles className="w-3.5 h-3.5 text-sidebar-primary shrink-0" />
+            <Sparkles className="size-3.5 text-sidebar-primary shrink-0" />
             <span>
               {t('Tips: Anggota dengan izin moderasi dapat menyematkan pesan langsung dari menu aksi.')}
             </span>

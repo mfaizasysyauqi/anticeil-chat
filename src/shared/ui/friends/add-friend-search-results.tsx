@@ -57,7 +57,7 @@ export function AddFriendSearchResults({
   if (isSearching) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center gap-2 text-muted-foreground">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        <Loader2 className="size-6 animate-spin text-primary" />
         <p className="text-xs">{t('Mencari pengguna...')}</p>
       </div>
     );
@@ -66,8 +66,8 @@ export function AddFriendSearchResults({
   if (hasSearched && searchResults.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-        <div className="w-12 h-12 rounded-xl bg-muted/40 flex items-center justify-center mb-2.5">
-          <AlertCircle className="w-6 h-6 text-muted-foreground/60" />
+        <div className="size-12 rounded-xl bg-muted/40 flex items-center justify-center mb-2.5">
+          <AlertCircle className="size-6 text-muted-foreground/60" />
         </div>
         <h4 className="text-xs font-semibold text-foreground mb-1">{t('Pengguna Tidak Ditemukan')}</h4>
         <p className="text-2xs max-w-xs leading-relaxed text-muted-foreground/80">
@@ -95,7 +95,7 @@ export function AddFriendSearchResults({
               className="flex items-center justify-between p-2 rounded-lg bg-card/80 hover:bg-accent/40 border border-border/40 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                <Avatar className="w-9 h-9 shrink-0 border border-border/50">
+                <Avatar className="size-9 shrink-0 border border-border/50">
                   {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
                   <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
                     {user.name.slice(0, 2).toUpperCase()}
@@ -121,12 +121,12 @@ export function AddFriendSearchResults({
                   </span>
                 ) : isFriend ? (
                   <span className="text-2xs font-medium text-primary px-2.5 py-1 bg-primary/10 rounded border border-primary/20 flex items-center gap-1">
-                    <Check className="w-3 h-3" />
+                    <Check className="size-3" />
                     {t('Teman')}
                   </span>
                 ) : isPending ? (
                   <span className="text-2xs font-medium text-warning-text px-2.5 py-1 bg-warning/10 rounded border border-warning/20 flex items-center gap-1">
-                    <UserCheck className="w-3 h-3" />
+                    <UserCheck className="size-3" />
                     {t('Terkirim')}
                   </span>
                 ) : (
@@ -137,10 +137,10 @@ export function AddFriendSearchResults({
                     className="h-7 px-3 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer transition-all"
                   >
                     {isSendingThis ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <Loader2 className="size-3 animate-spin" />
                     ) : (
                       <>
-                        <UserPlus className="w-3 h-3 mr-1" />
+                        <UserPlus className="size-3 mr-1" />
                         {t('Tambah')}
                       </>
                     )}
@@ -156,8 +156,8 @@ export function AddFriendSearchResults({
 
   return (
     <div className="flex flex-col items-center justify-center py-5 text-center text-muted-foreground">
-      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-2">
-        <Sparkles className="w-5 h-5" />
+      <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-2">
+        <Sparkles className="size-5" />
       </div>
       <p className="text-xs font-semibold text-foreground mb-0.5">{t('Mulai Mencari Teman')}</p>
       <p className="text-2xs max-w-xs leading-relaxed text-muted-foreground/80">

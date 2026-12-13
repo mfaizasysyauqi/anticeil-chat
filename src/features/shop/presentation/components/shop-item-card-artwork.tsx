@@ -50,7 +50,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           )}
         </div>
 
-        <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('DECORATION')}
         </span>
       </div>
@@ -97,7 +97,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
               <DisplayNameText name={currentUser?.name || 'Anticeil Official'} userId={currentUser?.id} className="truncate" />
               {item.badge && (
-                <span className="text-[8px] px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
+                <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
                   {t(item.badge)}
                 </span>
               )}
@@ -106,7 +106,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           </div>
         </div>
 
-        <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('NAMEPLATE')}
         </span>
       </div>
@@ -133,7 +133,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent-indigo to-accent-purple opacity-60" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none" />
-        <span className="absolute bottom-2 left-2 text-[8px] font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
           {t('BANNER')}
         </span>
       </div>
@@ -161,7 +161,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
           )}
         </div>
-        <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('ANIMATED AVATAR')}
         </span>
       </div>
@@ -197,7 +197,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
 
         <span
           className={cn(
-            'absolute bottom-2 text-[8px] font-bold tracking-wider z-20',
+            'absolute bottom-2 text-4xs font-bold tracking-wider z-20',
             isEffect
               ? 'right-2.5 text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs border border-border/40'
               : 'left-2 text-muted-foreground/60',
@@ -216,7 +216,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
           <BadgeArtwork badgeId="dew_apprentice" size="lg" />
         </div>
-        <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('PROFILE BADGE')}
         </span>
       </div>
@@ -258,7 +258,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         )}
       </div>
 
-      <span className="absolute bottom-2 left-2 text-[8px] font-bold text-muted-foreground/60 tracking-wider">
+      <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
         {t('3PC BUNDLE')}
       </span>
     </div>

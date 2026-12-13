@@ -107,7 +107,7 @@ export function QuickAddEmojiDialog({
                       setQuickEmojiCode(`:custom_${Date.now().toString().slice(-4)}:`);
                     }
                   }}
-                  className="w-8 h-8 rounded-lg bg-muted hover:bg-accent border border-border/60 flex items-center justify-center text-sm cursor-pointer transition-colors"
+                  className="size-8 rounded-lg bg-muted hover:bg-accent border border-border/60 flex items-center justify-center text-sm cursor-pointer transition-colors"
                 >
                   {sym}
                 </button>

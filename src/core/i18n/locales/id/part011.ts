@@ -142,7 +142,7 @@ export const idPart011: Record<string, string> = {
   "Playing...": "Memutar...",
   "Please select the channel that hosts your rules. This channel will by default start from the top and will feature a special header.": "Silakan pilih saluran tempat aturan Anda. Saluran ini secara default akan mulai dari atas dan menampilkan header khusus.",
   "Poll berhasil dibuat!": "Poll berhasil dibuat!",
-  "Pollen Tier 🌼": "Pollen Tier 🌼",
+  "Pollen Tier": "Pollen Tier",
   "Pops up preview modal every time you turn on video": "Tampilkan pratinjau setiap kali kamera dinyalakan",
   "POPULAR": "POPULER",
   "Popular Nectar Perks": "Keuntungan Populer Nectar",

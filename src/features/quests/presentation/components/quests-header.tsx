@@ -75,7 +75,7 @@ export function QuestsHeader({
         >
           <span>{t('Quest Diterima')}</span>
           {acceptedCount > 0 && (
-            <span className="size-4 rounded-full bg-primary/20 text-primary border border-primary/40 text-[9px] font-black flex items-center justify-center">
+            <span className="size-4 rounded-full bg-primary/20 text-primary border border-primary/40 text-3xs font-black flex items-center justify-center">
               {acceptedCount}
             </span>
           )}
@@ -87,7 +87,7 @@ export function QuestsHeader({
         >
           <span>{t('Claimed Quests')}</span>
           {claimedCount > 0 && (
-            <span className="size-4 rounded-full bg-primary/20 text-primary border border-primary/40 text-[9px] font-black flex items-center justify-center">
+            <span className="size-4 rounded-full bg-primary/20 text-primary border border-primary/40 text-3xs font-black flex items-center justify-center">
               {claimedCount}
             </span>
           )}
@@ -103,7 +103,7 @@ export function QuestsHeader({
           seasonLabel={seasonLabel}
           seasonEndsAt={seasonEndsAt}
           actionLabel={t('Gunakan Dew di Toko')}
-          actionIcon={<Store className="w-3.5 h-3.5 shrink-0" />}
+          actionIcon={<Store className="size-3.5 shrink-0" />}
           onAction={() => {
             if (onNavigateShop) {
               onNavigateShop();
@@ -116,7 +116,7 @@ export function QuestsHeader({
         {isAdmin && onCreateQuest && (
           <TopBarActionButton
             onClick={onCreateQuest}
-            icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            icon={<Plus className="size-3.5 stroke-[2.5]" />}
             label={t('Tambah Quest')}
             iconOnlyTablet={true}
             title={t('Tambah Quest Baru ke Database')}

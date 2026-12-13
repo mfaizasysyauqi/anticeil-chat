@@ -84,7 +84,7 @@ export function SlashCommandAutocomplete({
       {/* Header */}
       <div className="px-3.5 py-2 border-b border-border/60 bg-card/70 flex items-center justify-between text-xs font-bold text-muted-foreground">
         <div className="flex items-center gap-2">
-          <Terminal className="w-3.5 h-3.5 text-primary" />
+          <Terminal className="size-3.5 text-primary" />
           <span className="uppercase tracking-wider text-2xs">
             {t('Daftar Perintah Slash Command')} ({filteredCommands.length})
           </span>
@@ -110,7 +110,7 @@ export function SlashCommandAutocomplete({
               )}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-card border border-border/60 flex items-center justify-center text-sm shrink-0 shadow-xs">
+                <div className="size-7 rounded-lg bg-card border border-border/60 flex items-center justify-center text-sm shrink-0 shadow-xs">
                   {item.botIcon}
                 </div>
                 <div className="min-w-0">
@@ -122,7 +122,7 @@ export function SlashCommandAutocomplete({
                       <span>•</span>
                       <span>{item.botName}</span>
                     </span>
-                    <span className="text-[9px] px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
+                    <span className="text-3xs px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
                       {t('Bot')}
                     </span>
                   </div>
@@ -134,7 +134,7 @@ export function SlashCommandAutocomplete({
 
               <div className="flex items-center gap-1 text-2xs text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>{t('Pilih')}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="size-3.5" />
               </div>
             </div>
           );

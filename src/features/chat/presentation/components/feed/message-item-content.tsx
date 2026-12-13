@@ -131,7 +131,7 @@ export function MessageContentBlock({
     return (
       <div className="my-1 flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-warning/30 bg-warning/10 text-xs text-warning-text">
         <span className="flex items-center gap-2 min-w-0">
-          <ShieldAlert className="w-3.5 h-3.5 text-warning-text shrink-0" />
+          <ShieldAlert className="size-3.5 text-warning-text shrink-0" />
           <span className="truncate">
             {safeDmTextWarning === 'suspicious'
               ? t('Tautan atau pesan mencurigakan disembunyikan oleh Safe DM.')
@@ -176,9 +176,9 @@ export function MessageContentBlock({
             className="ml-2 inline-flex items-center gap-1 text-xss text-muted-foreground/80 hover:text-primary transition-colors cursor-pointer select-none"
           >
             {isTranslating ? (
-              <Loader2 className="w-2.5 h-2.5 animate-spin" />
+              <Loader2 className="size-2.5 animate-spin" />
             ) : (
-              <Languages className="w-2.5 h-2.5" />
+              <Languages className="size-2.5" />
             )}
             <span>{isTranslating ? t('Menerjemahkan...') : t('Lihat Terjemahan')}</span>
           </button>
@@ -192,7 +192,7 @@ export function MessageContentBlock({
           </p>
           <div className="flex items-center gap-2 text-xss text-muted-foreground select-none">
             <span className="flex items-center gap-1">
-              <Languages className="w-2.5 h-2.5 text-primary" />
+              <Languages className="size-2.5 text-primary" />
               <span>
                 {t('Terjemahan ({{lang}})', {
                   lang: translationEntry.targetLang.toUpperCase(),

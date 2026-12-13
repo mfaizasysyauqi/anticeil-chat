@@ -50,7 +50,7 @@ export function MiniRailTopButtons({
                 <button
                   onClick={() => handleSelect('anticeil')}
                   className={cn(
-                    'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px] group/logo',
+                    'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-panel group/logo',
                     isDefaultIcon
                       ? isDirectMessagesActive
                         ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
@@ -66,7 +66,7 @@ export function MiniRailTopButtons({
                     <AnticeilAppIcon
                       iconId={currentAppIcon}
                       className="w-full h-full"
-                      rounded="rounded-[14px]"
+                      rounded="rounded-panel"
                     />
                   )}
 
@@ -105,13 +105,13 @@ export function MiniRailTopButtons({
                 }
               }}
               className={cn(
-                'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+                'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-panel',
                 isAiCurrentlyActive
                   ? 'bg-primary/20 text-primary border border-primary/30 shadow-xs'
                   : 'bg-sidebar-accent text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground',
               )}
             >
-              <Sparkles className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+              <Sparkles className="size-5 transition-transform duration-200 group-hover:scale-105" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
@@ -127,10 +127,10 @@ export function MiniRailTopButtons({
               <button
                 type="button"
                 onClick={onToggleCollapseSidebar}
-                className="group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground shadow-xs"
+                className="group relative size-10 rounded-panel bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground shadow-xs"
                 aria-label={t('Buka Sidebar (Ctrl+B)')}
               >
-                <PanelLeftOpen className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+                <PanelLeftOpen className="size-5 transition-transform duration-200 group-hover:scale-110" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">

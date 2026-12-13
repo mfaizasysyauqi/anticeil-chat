@@ -161,7 +161,7 @@ export function ColonyTagsTab({
             )}
           />
 
-          <SettingsBanner tone="info" icon={<Info className="w-4 h-4" />}>
+          <SettingsBanner tone="info" icon={<Info className="size-4" />}>
             <span>
               {t(
                 'Tag dan lencana colony akan terlihat di samping profil anggota ketika mereka mengirim pesan di colony ini.'
@@ -187,7 +187,7 @@ export function ColonyTagsTab({
               }}
               className="rounded-full px-5"
             >
-              <Gem className="w-4 h-4" />
+              <Gem className="size-4" />
               <span>{t('Unlocked via Colony Boost Level 2')}</span>
             </SettingsButton>
           </div>

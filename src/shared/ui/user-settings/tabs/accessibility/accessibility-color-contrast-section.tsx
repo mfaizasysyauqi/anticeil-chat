@@ -221,7 +221,7 @@ export function AccessibilityColorContrastSection({
         >
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <Palette className="w-4 h-4" />
+              <Palette className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
@@ -232,7 +232,7 @@ export function AccessibilityColorContrastSection({
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         </div>
       </div>
     </div>

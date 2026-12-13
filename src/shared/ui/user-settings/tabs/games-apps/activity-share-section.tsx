@@ -126,8 +126,8 @@ export function ActivityShareSection({
           className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-muted/70 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
-              <Gamepad2 className="w-5 h-5" />
+            <div className="size-9 rounded-lg bg-muted/70 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
+              <Gamepad2 className="size-5" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground">
@@ -146,13 +146,13 @@ export function ActivityShareSection({
           <div className="flex items-center gap-2">
             {registeredGames[0] && (
               <div
-                className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm shadow-sm"
+                className="size-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm shadow-sm"
                 title={registeredGames[0].name}
               >
                 {registeredGames[0].icon || '🎮'}
               </div>
             )}
-            <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="size-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
       </div>

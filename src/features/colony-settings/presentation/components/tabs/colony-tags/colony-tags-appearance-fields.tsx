@@ -48,7 +48,7 @@ export function ColonyTagsAppearanceFields({
       >
         <div className="relative flex items-center bg-transparent border border-border rounded-lg px-3.5 h-11 focus-within:border-primary transition-colors">
           <div className="mr-3 flex items-center justify-center shrink-0">
-            {activeBadge.icon(selectedColor, 'w-5 h-5')}
+            {activeBadge.icon(selectedColor, 'size-5')}
           </div>
           <input
             type="text"
@@ -67,7 +67,7 @@ export function ColonyTagsAppearanceFields({
         </div>
       </SettingsField>
 
-      <SettingsBanner icon={<Info className="w-4 h-4 text-muted-foreground" />}>
+      <SettingsBanner icon={<Info className="size-4 text-muted-foreground" />}>
         {t(
           'Mengubah Colony Tag akan secara otomatis memperbarui lencana pada semua anggota komunitas.'
         )}
@@ -96,7 +96,7 @@ export function ColonyTagsAppearanceFields({
               >
                 {badge.icon(
                   isSelected ? selectedColor : 'var(--muted-foreground)',
-                  'w-6 h-6 transition-transform',
+                  'size-6 transition-transform',
                 )}
               </button>
             );
@@ -110,9 +110,9 @@ export function ColonyTagsAppearanceFields({
         >
           <span>{showAllBadges ? t('Tampilkan lebih sedikit') : t('Tampilkan semua lencana')}</span>
           {showAllBadges ? (
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="size-4" />
           ) : (
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="size-4" />
           )}
         </button>
       </SettingsField>
@@ -136,7 +136,7 @@ export function ColonyTagsAppearanceFields({
                 )}
                 title={c.name}
               >
-                {activeBadge.icon(c.hex, 'w-5 h-5')}
+                {activeBadge.icon(c.hex, 'size-5')}
               </button>
             );
           })}
@@ -155,7 +155,7 @@ export function ColonyTagsAppearanceFields({
             )}
             title={t('Pilih Warna Kustom')}
           >
-            <Pipette className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+            <Pipette className="size-4 text-muted-foreground hover:text-foreground" />
           </button>
         </div>
       </SettingsField>

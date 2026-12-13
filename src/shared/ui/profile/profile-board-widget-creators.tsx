@@ -61,11 +61,11 @@ export function ProfileBoardWidgetCreators({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Bookmark className="w-3.5 h-3.5 text-sidebar-primary" />
+              <Bookmark className="size-3.5 text-sidebar-primary" />
               {t('Atur Widget Catatan')}
             </span>
             <X
-              className="w-4 h-4 cursor-pointer text-muted-foreground hover:text-foreground"
+              className="size-4 cursor-pointer text-muted-foreground hover:text-foreground"
               onClick={() => {
                 setActiveWidgetCreator(null);
                 setIsEditingNote(false);
@@ -146,11 +146,11 @@ export function ProfileBoardWidgetCreators({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <LinkIcon className="w-3.5 h-3.5 text-sidebar-primary" />
+              <LinkIcon className="size-3.5 text-sidebar-primary" />
               {t('Tambah Tautan Baru')}
             </span>
             <X
-              className="w-4 h-4 cursor-pointer text-muted-foreground hover:text-foreground"
+              className="size-4 cursor-pointer text-muted-foreground hover:text-foreground"
               onClick={() => setActiveWidgetCreator(null)}
             />
           </div>
@@ -209,11 +209,11 @@ export function ProfileBoardWidgetCreators({
           <div className="p-4 rounded-xl border border-sidebar-primary/40 bg-card space-y-3 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-sidebar-primary" />
+                <Shield className="size-3.5 text-sidebar-primary" />
                 {t('Pilih Colony Unggulan')}
               </span>
               <X
-                className="w-4 h-4 cursor-pointer text-muted-foreground hover:text-foreground"
+                className="size-4 cursor-pointer text-muted-foreground hover:text-foreground"
                 onClick={() => setActiveWidgetCreator(null)}
               />
             </div>

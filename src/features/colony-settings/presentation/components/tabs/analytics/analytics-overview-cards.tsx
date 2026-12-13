@@ -43,7 +43,7 @@ export function AnalyticsOverviewCards({
           }}
           className="text-xs h-7 text-muted-foreground hover:text-foreground"
         >
-          <RefreshCw className="w-3 h-3" /> {t('Segarkan')}
+          <RefreshCw className="size-3" /> {t('Segarkan')}
         </SettingsButton>
       </div>
 
@@ -53,7 +53,7 @@ export function AnalyticsOverviewCards({
             <span className="text-xss font-semibold text-muted-foreground">
               {t('Pesan')}
             </span>
-            <MessageSquare className="w-3.5 h-3.5 text-primary" />
+            <MessageSquare className="size-3.5 text-primary" />
           </div>
           <p className="text-lg font-bold text-foreground mt-1">
             {serverStats?.totalMessages ?? 0}
@@ -65,7 +65,7 @@ export function AnalyticsOverviewCards({
             <span className="text-xss font-semibold text-muted-foreground">
               {t('Saluran')}
             </span>
-            <Hash className="w-3.5 h-3.5 text-success" />
+            <Hash className="size-3.5 text-success" />
           </div>
           <p className="text-lg font-bold text-foreground mt-1">
             {serverStats?.totalChannels ?? colonyChannels.length}
@@ -77,7 +77,7 @@ export function AnalyticsOverviewCards({
             <span className="text-xss font-semibold text-muted-foreground">
               {t('Anggota')}
             </span>
-            <Users className="w-3.5 h-3.5 text-primary" />
+            <Users className="size-3.5 text-primary" />
           </div>
           <p className="text-lg font-bold text-foreground mt-1">
             {serverStats?.totalMembers ?? members.length}
@@ -89,7 +89,7 @@ export function AnalyticsOverviewCards({
             <span className="text-xss font-semibold text-muted-foreground">
               {t('Bot Webhook')}
             </span>
-            <Bot className="w-3.5 h-3.5 text-primary" />
+            <Bot className="size-3.5 text-primary" />
           </div>
           <p className="text-lg font-bold text-foreground mt-1">
             {serverStats?.totalBots ?? serverStats?.botMessages ?? 0}

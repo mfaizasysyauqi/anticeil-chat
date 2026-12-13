@@ -32,7 +32,7 @@ export function QuestsClaimedList({ claimedQuests }: QuestsClaimedListProps) {
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-xss font-bold text-success-text uppercase tracking-wider flex items-center gap-1">
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <Check className="size-3.5 stroke-[3]" />
                 <span>{t('SELESAI & DIKLAIM')}</span>
               </span>
               <div className="px-2 py-0.5 rounded-full bg-currency-dew/10 text-currency-dew-text text-xs font-black">

@@ -34,18 +34,18 @@ export function ColonyHeroCard({
     >
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="flex items-start sm:items-center gap-4 min-w-0">
-          <div className="size-14 rounded-[14px] bg-card border border-sidebar-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+          <div className="size-14 rounded-panel bg-card border border-sidebar-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
             <ColonyIcon hub={colony} className="rounded-none" />
           </div>
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xss font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-primary/20 text-sidebar-primary border border-sidebar-primary/40 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
+                <TrendingUp className="size-3" />
                 {t('Colony Pilihan Komunitas')}
               </span>
               {colony.verified && (
                 <span className="text-xss font-bold px-2 py-0.5 rounded-full bg-success/20 text-success-text border border-success/30 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
+                  <ShieldCheck className="size-3" />
                   {t('Terverifikasi')}
                 </span>
               )}
@@ -67,7 +67,7 @@ export function ColonyHeroCard({
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <Users className="w-3 h-3 text-muted-foreground" />
+                <Users className="size-3 text-muted-foreground" />
                 <span>{typeof colony.membersCount === 'number' ? colony.membersCount : 1} {t('Anggota')}</span>
               </span>
             </div>
@@ -83,7 +83,7 @@ export function ColonyHeroCard({
             className="h-8 px-4 text-xs font-semibold cursor-pointer shadow-xs shrink-0 flex items-center gap-1.5"
           >
             <span>{t('Buka Colony')}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="size-3.5" />
           </Button>
         ) : (
           <Button
@@ -95,11 +95,11 @@ export function ColonyHeroCard({
             className="h-8 px-4 text-xs font-semibold cursor-pointer shadow-xs shrink-0 flex items-center gap-1.5"
           >
             {isJoining ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
               <>
                 <span>{t('Gabung Sekarang')}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="size-3.5" />
               </>
             )}
           </Button>

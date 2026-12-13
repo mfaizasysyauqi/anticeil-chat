@@ -54,7 +54,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
               tooltip: `${srv.name} • ${srv.membersCount || 1} ${t('anggota')}`,
               data: srv,
               renderIcon: () => (
-                <ColonyAvatar hub={srv} size="md" className="w-9 h-9 sm:w-10 sm:h-10" />
+                <ColonyAvatar hub={srv} size="md" className="size-9 sm:w-10 sm:h-10" />
               ),
             }))}
           onSelect={(srv) => handleSelectColony(srv.id)}
@@ -88,7 +88,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
                 count={0}
               />
               <EmptyState
-                icon={<Layers className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+                icon={<Layers className="size-8 stroke-[1.8] text-primary/80" />}
                 title={t('Belum Bergabung dengan Colony')}
                 description={t(
                   'Anda belum memiliki atau bergabung dengan colony komunitas. Buat colony baru atau jelajahi komunitas publik yang tersedia!'
@@ -100,7 +100,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
                       onClick={handleOpenCreateColony}
                       className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-8 text-xs cursor-pointer shadow-2xs"
                     >
-                      <Plus className="w-3.5 h-3.5 mr-1" /> {t('Buat Colony')}
+                      <Plus className="size-3.5 mr-1" /> {t('Buat Colony')}
                     </Button>
                     <Button
                       size="sm"
@@ -108,7 +108,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
                       onClick={() => setActiveTab('explore')}
                       className="h-8 text-xs cursor-pointer"
                     >
-                      <Compass className="w-3.5 h-3.5 mr-1" /> {t('Jelajahi Komunitas')}
+                      <Compass className="size-3.5 mr-1" /> {t('Jelajahi Komunitas')}
                     </Button>
                   </div>
                 }

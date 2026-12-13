@@ -131,9 +131,9 @@ export function AnalyticsSystemMessagesSection({
               className="h-7 gap-1.5 text-2xs"
             >
               {btn.kind === 'boost' ? (
-                <Sparkles className="w-3 h-3 text-accent-pink-text" />
+                <Sparkles className="size-3 text-accent-pink-text" />
               ) : (
-                <Send className="w-3 h-3 text-primary" />
+                <Send className="size-3 text-primary" />
               )}
               <span>{btn.label}</span>
             </SettingsButton>

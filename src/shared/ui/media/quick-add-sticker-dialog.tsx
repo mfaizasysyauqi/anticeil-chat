@@ -79,7 +79,7 @@ export function QuickAddStickerDialog({
               <img
                 src={quickStickerUrl}
                 alt="Preview"
-                className="w-20 h-20 object-contain filter drop-shadow-md"
+                className="size-20 object-contain filter drop-shadow-md"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = 'none';
                 }}

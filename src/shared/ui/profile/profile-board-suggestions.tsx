@@ -35,7 +35,7 @@ export function ProfileBoardSuggestions({
               className="text-muted-foreground hover:text-foreground p-1 rounded cursor-pointer transition-colors"
               title={t('Tutup')}
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -59,9 +59,9 @@ export function ProfileBoardSuggestions({
             >
               <div className="flex items-center justify-between">
                 <div className="size-6 rounded-lg bg-sidebar-primary/10 text-sidebar-primary flex items-center justify-center text-xs group-hover:scale-105 transition-transform">
-                  <Tag className="w-3.5 h-3.5" />
+                  <Tag className="size-3.5" />
                 </div>
-                <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
+                <Plus className="size-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">
                 {t('Minat & Keahlian')}
@@ -82,9 +82,9 @@ export function ProfileBoardSuggestions({
             >
               <div className="flex items-center justify-between">
                 <div className="size-6 rounded-lg bg-sidebar-primary/10 text-sidebar-primary flex items-center justify-center text-xs group-hover:scale-105 transition-transform">
-                  <Bookmark className="w-3.5 h-3.5" />
+                  <Bookmark className="size-3.5" />
                 </div>
-                <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
+                <Plus className="size-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">
                 {t('Catatan / Highlight')}
@@ -104,9 +104,9 @@ export function ProfileBoardSuggestions({
             >
               <div className="flex items-center justify-between">
                 <div className="size-6 rounded-lg bg-sidebar-primary/10 text-sidebar-primary flex items-center justify-center text-xs group-hover:scale-105 transition-transform">
-                  <LinkIcon className="w-3.5 h-3.5" />
+                  <LinkIcon className="size-3.5" />
                 </div>
-                <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
+                <Plus className="size-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">
                 {t('Tautan & Jejaring')}
@@ -120,9 +120,9 @@ export function ProfileBoardSuggestions({
             >
               <div className="flex items-center justify-between">
                 <div className="size-6 rounded-lg bg-sidebar-primary/10 text-sidebar-primary flex items-center justify-center text-xs group-hover:scale-105 transition-transform">
-                  <Shield className="w-3.5 h-3.5" />
+                  <Shield className="size-3.5" />
                 </div>
-                <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
+                <Plus className="size-3.5 text-muted-foreground group-hover:text-sidebar-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">
                 {t('Colony Unggulan')}

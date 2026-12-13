@@ -115,7 +115,7 @@ export function ChangeAvatarDecorationPreview({
             onClick={onShopRedirect}
             className="px-2.5 py-1 rounded-lg text-xss font-bold bg-primary text-primary-foreground hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer shrink-0"
           >
-            <ShoppingBag className="w-3 h-3" />
+            <ShoppingBag className="size-3" />
             <span>{t('Beli')}</span>
           </button>
         </div>

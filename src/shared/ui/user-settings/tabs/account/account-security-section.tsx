@@ -152,7 +152,7 @@ export function AccountSecuritySection({
               >
                 {isSavingPassword ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                    <Loader2 className="size-3.5 animate-spin mr-1.5" />
                     {t('Menyimpan...')}
                   </>
                 ) : (
@@ -169,7 +169,7 @@ export function AccountSecuritySection({
           className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <Key className="w-4 h-4 text-primary" />
+            <Key className="size-4 text-primary" />
             <div>
               <div className="text-xs font-semibold text-foreground">
                 {t('Multi-Factor Authentication')}
@@ -182,13 +182,13 @@ export function AccountSecuritySection({
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             {twoFactorEnabled ? (
               <span className="inline-flex items-center gap-1 text-success-text font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                <span className="size-1.5 rounded-full bg-success animate-pulse" />
                 {t('Aktif')}
               </span>
             ) : (
               <span className="text-muted-foreground group-hover:text-foreground">{t('Set up')}</span>
             )}
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground" />
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground" />
           </div>
         </div>
 
@@ -198,7 +198,7 @@ export function AccountSecuritySection({
           className="p-4 flex items-center justify-between hover:bg-muted/30 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <Laptop className="w-4 h-4 text-primary" />
+            <Laptop className="size-4 text-primary" />
             <div>
               <div className="text-xs font-semibold text-foreground">
                 {t('Logged-in Devices')}
@@ -212,7 +212,7 @@ export function AccountSecuritySection({
             <span>
               {sessionCount} {sessionCount > 1 ? t('devices') : t('device')}
             </span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="size-4" />
           </div>
         </div>
       </div>

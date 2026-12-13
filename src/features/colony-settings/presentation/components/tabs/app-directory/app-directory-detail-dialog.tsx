@@ -54,7 +54,7 @@ export function AppDirectoryDetailDialog({
               <div className="flex items-center gap-3">
                 <div
                   className={cn(
-                    'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-border ring-4 ring-background',
+                    'size-16 rounded-2xl flex items-center justify-center text-3xl border border-border ring-4 ring-background',
                     selectedApp.iconBg
                   )}
                 >
@@ -87,14 +87,14 @@ export function AppDirectoryDetailDialog({
               >
                 {isInstalled ? (
                   <span className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="size-3.5" />
                     {t('Added to Colony')}
                   </span>
                 ) : isInstalling ? (
                   t('Adding...')
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="size-3.5" />
                     {t('Add to Colony')}
                   </span>
                 )}
@@ -112,7 +112,7 @@ export function AppDirectoryDetailDialog({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 <div className="flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5" />
+                  <Terminal className="size-3.5" />
                   <span>{t('Slash Commands')}</span>
                 </div>
                 <span className="text-xss text-muted-foreground">
@@ -128,7 +128,7 @@ export function AppDirectoryDetailDialog({
                     className="px-2.5 py-1 rounded-md bg-transparent border border-border hover:border-primary/60 text-2xs text-primary font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span>{cmd}</span>
-                    <Copy className="w-3 h-3 text-muted-foreground/60" />
+                    <Copy className="size-3 text-muted-foreground/60" />
                   </button>
                 ))}
               </div>
@@ -137,7 +137,7 @@ export function AppDirectoryDetailDialog({
             {/* Permissions */}
             <div className="space-y-2 pt-1 border-t border-border">
               <SettingsFormLabel className="gap-1.5">
-                <Shield className="w-3.5 h-3.5" />
+                <Shield className="size-3.5" />
                 <span>{t('Permissions Requested')}</span>
               </SettingsFormLabel>
               <div className="flex flex-wrap gap-1.5">

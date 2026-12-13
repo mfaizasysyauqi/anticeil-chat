@@ -82,7 +82,7 @@ export function EditProfileTabsColumn({
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <Pencil className="w-3.5 h-3.5" />
+          <Pencil className="size-3.5" />
           <span>{t('Edit Profil')}</span>
         </button>
         <button
@@ -95,7 +95,7 @@ export function EditProfileTabsColumn({
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <Layers className="w-3.5 h-3.5" />
+          <Layers className="size-3.5" />
           <span>{t('Widget & Tab')}</span>
         </button>
       </div>

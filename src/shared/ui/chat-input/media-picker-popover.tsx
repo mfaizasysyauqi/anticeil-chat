@@ -167,7 +167,7 @@ export function MediaPickerPopover({
                     onClick={onOpenQuickAddSticker}
                     className="text-xss text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus className="w-3 h-3" /> {t('Tambah')}
+                    <Plus className="size-3" /> {t('Tambah')}
                   </button>
                 </div>
 
@@ -201,7 +201,7 @@ export function MediaPickerPopover({
                           <img
                             src={sticker.url}
                             alt={sticker.name}
-                            className="w-16 h-16 object-contain filter drop-shadow group-hover:scale-110 transition-transform"
+                            className="size-16 object-contain filter drop-shadow group-hover:scale-110 transition-transform"
                             loading="lazy"
                           />
                           <span className="text-xss font-medium text-foreground/90 truncate max-w-full">

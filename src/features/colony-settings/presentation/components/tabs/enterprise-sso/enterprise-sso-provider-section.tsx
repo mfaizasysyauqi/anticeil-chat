@@ -27,7 +27,7 @@ export function EnterpriseSsoProviderSection({
     <>
       {/* Toggle SSO */}
       <SettingsToggleCard
-        icon={<ShieldCheck className="h-4 w-4 text-primary" />}
+        icon={<ShieldCheck className="size-4 text-primary" />}
         title={t('Aktifkan SSO & Domain Auto-Join')}
         description={t(
           'Saat diaktifkan, siapapun yang login dengan email domain yang terdaftar akan otomatis menjadi anggota Colony ini.'
@@ -58,7 +58,7 @@ export function EnterpriseSsoProviderSection({
                   <span className="text-xs font-bold text-foreground truncate pr-2">{p.label}</span>
                   <Radio
                     className={cn(
-                      'h-3.5 w-3.5 shrink-0',
+                      'size-3.5 shrink-0',
                       active ? 'text-primary' : 'text-muted-foreground/30'
                     )}
                   />

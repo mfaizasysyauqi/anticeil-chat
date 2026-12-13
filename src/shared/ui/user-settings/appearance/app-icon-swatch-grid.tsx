@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Lock, Check } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import {
   type AppIconDefinition,
@@ -49,11 +49,11 @@ export function AppIconSwatchGrid({
             aria-label={ic.name}
             aria-pressed={isSelected}
           >
-            <div className="w-full h-full rounded-[14px] overflow-hidden relative">
+            <div className="w-full h-full rounded-panel overflow-hidden relative">
               <AnticeilAppIcon
                 iconId={ic.id}
                 className="w-full h-full"
-                rounded="rounded-[14px]"
+                rounded="rounded-panel"
               />
 
               {showTierLocks && !isUnlocked && (
@@ -70,7 +70,7 @@ export function AppIconSwatchGrid({
                   badgeRingClassName,
                 )}
               >
-                ✓
+                <Check className="size-3" />
               </span>
             )}
           </button>

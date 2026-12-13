@@ -55,7 +55,7 @@ export function TwoPaneSettingsSidebar({
           title={t('Tutup')}
           aria-label={t('Tutup')}
         >
-          <X className="w-4 h-4 stroke-[2.2]" />
+          <X className="size-4 stroke-[2.2]" />
         </button>
       </div>
 
@@ -95,7 +95,7 @@ export function TwoPaneSettingsSidebar({
                         <span className="truncate flex-1">{item.label}</span>
                         {item.badge && <span className="ml-auto mr-1">{item.badge}</span>}
                         {!hasSubItems && (
-                          <ChevronRight className={cn("w-4 h-4 text-muted-foreground/50 md:hidden shrink-0", !item.badge && "ml-auto")} />
+                          <ChevronRight className={cn("size-4 text-muted-foreground/50 md:hidden shrink-0", !item.badge && "ml-auto")} />
                         )}
                       </button>
 
@@ -112,7 +112,7 @@ export function TwoPaneSettingsSidebar({
                         >
                           <ChevronRight
                             className={cn(
-                              'w-3.5 h-3.5 transition-transform duration-200',
+                              'size-3.5 transition-transform duration-200',
                               isExpanded ? 'rotate-90 text-foreground' : 'text-muted-foreground/60'
                             )}
                           />

@@ -28,7 +28,7 @@ export function InsightsActivityChart({
     <SettingsCard padding="lg" className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <LineChart className="w-4 h-4 text-primary" />
+          <LineChart className="size-4 text-primary" />
           <div>
             <h3 className="text-sm font-bold text-foreground">
               {t('Tren Aktivitas Pesan & Percakapan Harian')}

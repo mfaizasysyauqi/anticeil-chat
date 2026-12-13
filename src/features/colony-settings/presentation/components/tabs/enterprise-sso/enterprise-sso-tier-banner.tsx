@@ -21,12 +21,12 @@ export function EnterpriseSsoTierBanner({
     return (
       <SettingsCard tone="warning" padding="lg" className="space-y-4 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-6 pointer-events-none opacity-[0.06] hidden sm:block">
-          <Crown className="w-48 h-48 text-warning" />
+          <Crown className="size-48 text-warning" />
         </div>
 
         <div className="flex flex-col sm:flex-row items-start gap-3">
           <div className="p-2.5 sm:p-3 rounded-xl border border-warning/40 text-warning bg-transparent shrink-0">
-            <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Crown className="size-5 sm:h-6 sm:w-6" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
@@ -43,19 +43,19 @@ export function EnterpriseSsoTierBanner({
         {/* Perks Grid - 1 Col on Mobile, 2 Cols on Tablet & Desktop */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 pt-1">
           <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
-            <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
+            <CheckCircle2 className="size-4 text-warning shrink-0" />
             <span className="truncate">{t('Zero-friction JIT onboarding via email kantor')}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
-            <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
+            <CheckCircle2 className="size-4 text-warning shrink-0" />
             <span className="truncate">{t('Dukungan Google Workspace, Microsoft 365, & Okta')}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
-            <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
+            <CheckCircle2 className="size-4 text-warning shrink-0" />
             <span className="truncate">{t('Verifikasi kepemilikan domain via DNS TXT Record')}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-foreground/90 bg-transparent p-2.5 rounded-lg border border-border">
-            <CheckCircle2 className="h-4 w-4 text-warning shrink-0" />
+            <CheckCircle2 className="size-4 text-warning shrink-0" />
             <span className="truncate">{t('10x Colony Boosts gratis & unlimited cloud storage')}</span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function EnterpriseSsoTierBanner({
     >
       <div className="flex items-start sm:items-center gap-3">
         <div className="p-2 sm:p-2.5 rounded-xl border border-warning/40 text-warning bg-transparent shrink-0">
-          <Crown className="h-5 w-5" />
+          <Crown className="size-5" />
         </div>
         <div className="min-w-0">
           <div className="text-sm font-bold text-foreground flex items-center gap-1.5 flex-wrap">

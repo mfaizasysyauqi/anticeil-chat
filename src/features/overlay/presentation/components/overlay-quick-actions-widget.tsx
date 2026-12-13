@@ -34,7 +34,7 @@ export function OverlayQuickActionsWidget({
     <DraggableWidgetCard
       widgetId="quickActions"
       title={t('Quick Actions')}
-      icon={<Mic className="w-3.5 h-3.5 text-primary shrink-0" />}
+      icon={<Mic className="size-3.5 text-primary shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={false}
@@ -50,7 +50,7 @@ export function OverlayQuickActionsWidget({
           onClick={onToggleMute}
           className="flex-1 h-8 text-xs gap-1.5 cursor-pointer"
         >
-          {isMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+          {isMuted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
           <span>{isMuted ? t('Unmute') : t('Mute')}</span>
         </Button>
 
@@ -61,7 +61,7 @@ export function OverlayQuickActionsWidget({
           onClick={onToggleDeafen}
           className="flex-1 h-8 text-xs gap-1.5 cursor-pointer"
         >
-          <Headphones className="w-3.5 h-3.5" />
+          <Headphones className="size-3.5" />
           <span>{isDeafened ? t('Undeaf') : t('Deaf')}</span>
         </Button>
 
@@ -71,10 +71,10 @@ export function OverlayQuickActionsWidget({
             size="icon"
             variant="destructive"
             onClick={onEndCall}
-            className="h-8 w-8 shrink-0 cursor-pointer"
+            className="size-8 shrink-0 cursor-pointer"
             title={t('Putus Panggilan')}
           >
-            <PhoneOff className="w-3.5 h-3.5" />
+            <PhoneOff className="size-3.5" />
           </Button>
         )}
       </div>

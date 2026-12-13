@@ -20,7 +20,7 @@ export function BoostScheduleCard({
     <SettingsCard padding="md" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-primary shrink-0" />
+          <Clock className="size-4 text-primary shrink-0" />
           <div>
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
               {t('Jadwal Reset Bulanan per Boost & Level')}

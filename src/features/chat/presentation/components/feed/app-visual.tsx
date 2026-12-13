@@ -68,8 +68,8 @@ export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): A
 }
 
 export function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | 'md' | 'lg' = 'md') {
-  const iconClass = size === 'xs' ? 'w-2.5 h-2.5' : size === 'sm' ? 'w-3.5 h-3.5' : size === 'lg' ? 'w-6 h-6' : 'w-5 h-5';
-  const ytClass = size === 'xs' ? 'w-2.5 h-2.5' : size === 'sm' ? 'w-3.5 h-3.5' : size === 'lg' ? 'w-8 h-8' : 'w-6 h-6';
+  const iconClass = size === 'xs' ? 'size-2.5' : size === 'sm' ? 'size-3.5' : size === 'lg' ? 'size-6' : 'size-5';
+  const ytClass = size === 'xs' ? 'size-2.5' : size === 'sm' ? 'size-3.5' : size === 'lg' ? 'size-8' : 'size-6';
 
   if (type === 'youtube') {
     return <YouTubeIcon className={ytClass} />;
@@ -89,20 +89,20 @@ export function renderAppIcon(type: AppVisualInfo['type'], size: 'xs' | 'sm' | '
   if (type === 'wordle') {
     if (size === 'xs') {
   return (
-        <div className="w-2.5 h-2.5 grid grid-cols-2 gap-0.5 p-0.5 bg-scrim rounded-[2px]">
+        <div className="size-2.5 grid grid-cols-2 gap-0.5 p-0.5 bg-scrim rounded-[2px]">
           <div className="bg-success-solid" />
           <div className="bg-warning-solid" />
         </div>
       );
     }
   return (
-      <div className="w-5 h-5 grid grid-cols-3 gap-0.5 p-0.5 bg-scrim rounded-[3px]">
-        <div className="bg-success-solid rounded-[0.5px]" />
-        <div className="bg-success-solid rounded-[0.5px]" />
-        <div className="bg-success-solid rounded-[0.5px]" />
-        <div className="bg-warning-solid rounded-[0.5px]" />
-        <div className="bg-muted-foreground rounded-[0.5px]" />
-        <div className="bg-success-solid rounded-[0.5px]" />
+      <div className="size-5 grid grid-cols-3 gap-0.5 p-0.5 bg-scrim rounded-[3px]">
+        <div className="bg-success-solid rounded-hairline" />
+        <div className="bg-success-solid rounded-hairline" />
+        <div className="bg-success-solid rounded-hairline" />
+        <div className="bg-warning-solid rounded-hairline" />
+        <div className="bg-muted-foreground rounded-hairline" />
+        <div className="bg-success-solid rounded-hairline" />
       </div>
     );
   }

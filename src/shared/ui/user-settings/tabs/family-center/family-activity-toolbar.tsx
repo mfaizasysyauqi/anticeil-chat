@@ -67,7 +67,7 @@ export function FamilyActivityToolbar({
                 : 'bg-muted/30 border-border text-muted-foreground hover:text-foreground',
             )}
           >
-            <Shield className="w-3.5 h-3.5" />
+            <Shield className="size-3.5" />
             <span>{t('Aktivitas Saya (Transparan)')}</span>
           </button>
         )}
@@ -96,7 +96,7 @@ export function FamilyActivityToolbar({
           onClick={onShowGuide}
           className="h-7 px-2.5 text-2xs gap-1 cursor-pointer"
         >
-          <Info className="w-3.5 h-3.5" />
+          <Info className="size-3.5" />
           <span>{t('Panduan')}</span>
         </Button>
         <Button
@@ -107,7 +107,7 @@ export function FamilyActivityToolbar({
           disabled={isLoading}
           className="h-7 px-2.5 text-2xs gap-1 cursor-pointer"
         >
-          <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
+          <RefreshCw className={cn('size-3.5', isLoading && 'animate-spin')} />
         </Button>
       </div>
     </div>

@@ -85,7 +85,7 @@ export function GroupDmMembersSidebar({
       {/* Header */}
       <div className="h-12 px-4 border-b border-sidebar-border flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Users className="w-4 h-4 text-muted-foreground shrink-0" />
+          <Users className="size-4 text-muted-foreground shrink-0" />
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
             {t('Anggota Grup')} ({groupMembers.length})
           </h3>
@@ -97,7 +97,7 @@ export function GroupDmMembersSidebar({
             className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors cursor-pointer"
             title={t('Tutup')}
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         )}
       </div>
@@ -111,7 +111,7 @@ export function GroupDmMembersSidebar({
           onClick={() => setIsAddOpen(true)}
           className="w-full text-xs font-semibold flex items-center justify-center gap-2 border-dashed border-sidebar-border hover:border-primary hover:text-primary cursor-pointer h-8"
         >
-          <UserPlus className="w-3.5 h-3.5" />
+          <UserPlus className="size-3.5" />
           <span>{t('Tambah Teman')}</span>
         </Button>
       </div>
@@ -174,7 +174,7 @@ export function GroupDmMembersSidebar({
                   <span className="text-xss text-muted-foreground truncate flex items-center gap-1">
                     {owner ? (
                       <span className="inline-flex items-center gap-0.5 text-warning-text font-medium">
-                        <Shield className="w-2.5 h-2.5 fill-warning/20" /> {t('Owner')}
+                        <Shield className="size-2.5 fill-warning/20" /> {t('Owner')}
                       </span>
                     ) : (
                       member.customStatus || (member.username ? formatUsername(member.username) : t('Anggota'))
@@ -190,7 +190,7 @@ export function GroupDmMembersSidebar({
                   className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-accent hover:text-foreground text-muted-foreground/70 transition-opacity cursor-pointer shrink-0 ml-1"
                   title={t('Kirim Pesan DM Pribadi')}
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
+                  <MessageSquare className="size-3.5" />
                 </button>
               )}
             </div>
@@ -207,7 +207,7 @@ export function GroupDmMembersSidebar({
           onClick={() => setIsLeaveConfirmOpen(true)}
           className="w-full text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive flex items-center justify-center gap-2 cursor-pointer h-8"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="size-3.5" />
           <span>{t('Tinggalkan Grup')}</span>
         </Button>
       </div>

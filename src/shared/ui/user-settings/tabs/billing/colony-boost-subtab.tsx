@@ -154,7 +154,7 @@ export function ColonyBoostSubtab({
         <div className="space-y-3 max-w-md">
           <div className="flex items-center gap-2.5">
             <div className="size-10 rounded-xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text shadow-xs">
-              <Gem className="w-6 h-6 fill-info/20" />
+              <Gem className="size-6 fill-info/20" />
             </div>
             <h2 className="text-2xl font-black tracking-tight text-foreground">
               {t('Colony Boosts')}
@@ -182,7 +182,7 @@ export function ColonyBoostSubtab({
           {/* User's Boost Slots Status Card */}
           <div className="p-3 rounded-2xl border border-info/30 bg-info/5 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-info-text shrink-0" />
+              <Sparkles className="size-5 text-info-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-foreground flex items-center gap-2">
                   <span>
@@ -215,7 +215,7 @@ export function ColonyBoostSubtab({
                 }}
                 className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-2xs h-7 px-3 rounded-xl shadow-xs cursor-pointer flex items-center gap-1.5"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="size-3.5" />
                 <span>{t('Beli Slot Boost')}</span>
               </Button>
             </div>
@@ -228,7 +228,7 @@ export function ColonyBoostSubtab({
       <div className="rounded-2xl p-4 bg-linear-to-r from-accent-purple/15 via-accent-indigo/15 to-info/15 border border-accent-purple/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3.5">
           <div className="size-10 rounded-xl bg-accent-purple/20 border border-accent-purple/40 flex items-center justify-center text-accent-purple-text shrink-0">
-            <Zap className="w-5 h-5 fill-current text-info-text" />
+            <Zap className="size-5 fill-current text-info-text" />
           </div>
           <div>
             <div className="text-sm font-bold text-foreground">
@@ -252,7 +252,7 @@ export function ColonyBoostSubtab({
           onClick={() => onNavigateSection?.('nitro')}
           className="bg-tier-nectar hover:bg-tier-nectar/90 text-tier-nectar-foreground font-black text-xs h-8 px-4 rounded-xl shadow-md cursor-pointer shrink-0"
         >
-          <Zap className="w-3.5 h-3.5 fill-current mr-1.5" />
+          <Zap className="size-3.5 fill-current mr-1.5" />
           <span>{t('Get Nectar')}</span>
         </Button>
       </div>

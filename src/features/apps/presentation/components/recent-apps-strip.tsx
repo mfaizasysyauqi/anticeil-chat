@@ -36,17 +36,17 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                   >
                     <div
                       className={cn(
-                        'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden',
+                        'size-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden',
                       )}
                     >
                       <div
                         className={cn(
-                          'w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs transition-transform group-hover:scale-105',
+                          'size-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs transition-transform group-hover:scale-105',
                           app.iconBg || 'bg-primary',
                           app.iconColor || 'text-primary-foreground'
                         )}
                       >
-                        <AppIcon className="w-5 h-5 sm:w-5 sm:h-5" />
+                        <AppIcon className="size-5 sm:w-5 sm:h-5" />
                       </div>
 
                       <button
@@ -56,7 +56,7 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                         title={t('Hapus dari riwayat')}
                         aria-label={t('Hapus dari riwayat')}
                       >
-                        <X className="w-2.5 h-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-destructive-foreground group-hover/btn:stroke-current transition-colors" />
+                        <X className="size-2.5 stroke-[2.8] text-foreground/80 group-hover/btn:text-destructive-foreground group-hover/btn:stroke-current transition-colors" />
                       </button>
                     </div>
 

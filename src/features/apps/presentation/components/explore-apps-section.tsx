@@ -37,7 +37,7 @@ export function ExploreAppsSection({
     <>
   {filteredApps.length === 0 ? (
               <EmptyState
-                icon={<Rocket className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+                icon={<Rocket className="size-8 stroke-[1.8] text-primary/80" />}
                 title={t('Tidak Ada Aktivitas Ditemukan')}
                 description={
                   searchQuery

@@ -27,11 +27,11 @@ export function NectarHeroBanner({
     <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-tier-nectar-foreground relative overflow-visible shadow-xl">
       {/* Clipped background accents */}
       <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-        <Sparkles className="w-5 h-5 text-tier-pollen absolute top-5 left-8 animate-pulse" />
-        <Sparkles className="w-4 h-4 text-tier-nectar-foreground/70 absolute top-14 left-1/3 opacity-70" />
-        <Sparkles className="w-6 h-6 text-tier-nectar-foreground/80 absolute bottom-6 right-12 animate-pulse" />
-        <div className="absolute -top-16 -right-16 w-48 h-48 bg-tier-nectar-foreground/10 rounded-full blur-2xl" />
-        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-accent-purple/20 rounded-full blur-2xl" />
+        <Sparkles className="size-5 text-tier-pollen absolute top-5 left-8 animate-pulse" />
+        <Sparkles className="size-4 text-tier-nectar-foreground/70 absolute top-14 left-1/3 opacity-70" />
+        <Sparkles className="size-6 text-tier-nectar-foreground/80 absolute bottom-6 right-12 animate-pulse" />
+        <div className="absolute -top-16 -right-16 size-48 bg-tier-nectar-foreground/10 rounded-full blur-2xl" />
+        <div className="absolute -bottom-16 -left-16 size-48 bg-accent-purple/20 rounded-full blur-2xl" />
       </div>
 
       {/* Left Mascot decoration mirroring right mascot */}
@@ -64,7 +64,7 @@ export function NectarHeroBanner({
         )}
         title={isNectarWishlisted ? t('Hapus dari Wishlist') : t('Simpan ke Wishlist')}
       >
-        <Heart className={cn('w-4 h-4', isNectarWishlisted && 'fill-tier-nectar-accent')} />
+        <Heart className={cn('size-4', isNectarWishlisted && 'fill-tier-nectar-accent')} />
       </button>
 
       <div className="relative z-10 max-w-xl mx-auto text-center space-y-2">
@@ -84,7 +84,7 @@ export function NectarHeroBanner({
             disabled={subscribing !== null}
             className="bg-tier-nectar-foreground hover:bg-tier-nectar-foreground/90 text-tier-nectar font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
           >
-            <Zap className="w-4 h-4 fill-current text-tier-nectar-end" />
+            <Zap className="size-4 fill-current text-tier-nectar-end" />
             <span>{subscribing === 'nectar_boost' ? t('Mengaktifkan...') : t('Subscribe')}</span>
           </Button>
 
@@ -94,7 +94,7 @@ export function NectarHeroBanner({
             onClick={onOpenGift}
             className="bg-tier-nectar-foreground/10 enabled:hover:bg-tier-nectar-foreground/20 text-tier-nectar-foreground enabled:hover:text-tier-nectar-foreground border-tier-nectar-foreground/30 font-bold text-xs sm:text-sm h-9 px-5 rounded-xl backdrop-blur-sm cursor-pointer flex items-center gap-2"
           >
-            <Gift className="w-4 h-4 text-tier-nectar-foreground" />
+            <Gift className="size-4 text-tier-nectar-foreground" />
             <span>{t('Gift Nectar')}</span>
           </Button>
         </div>

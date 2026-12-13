@@ -61,7 +61,7 @@ export function FamilyActivityDetail({
             onClick={onOpenReportModal}
             className="h-7 px-2.5 text-2xs font-bold gap-1 cursor-pointer"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="size-3" />
             <span>{t('Bagikan Laporan Keamanan')}</span>
           </Button>
         )}
@@ -97,7 +97,7 @@ export function FamilyActivityDetail({
             activity!.colonies.map((c) => (
               <div key={c.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-8 rounded-[10px] bg-secondary border border-border flex items-center justify-center font-bold text-2xs overflow-hidden shrink-0">
+                  <div className="size-8 rounded-control bg-secondary border border-border flex items-center justify-center font-bold text-2xs overflow-hidden shrink-0">
                     {c.iconUrl ? (
                       <img src={c.iconUrl} alt={c.name} className="w-full h-full object-cover" />
                     ) : (

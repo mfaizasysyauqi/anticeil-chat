@@ -98,7 +98,7 @@ export function AccountStandingView({
         onClick={onBack}
         className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-semibold transition-colors cursor-pointer"
       >
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft className="size-4" />
         <span>{t('Account / Account Standing')}</span>
       </button>
 
@@ -114,11 +114,11 @@ export function AccountStandingView({
           />
           <div className={cn('absolute -bottom-1 -right-1 size-7 rounded-full border-2 border-background flex items-center justify-center shadow-md', cfg.bgCls)}>
             {currentLevel === 'all_good' ? (
-              <Check className={cn('w-4 h-4 stroke-[3]', cfg.fgCls)} />
+              <Check className={cn('size-4 stroke-[3]', cfg.fgCls)} />
             ) : currentLevel === 'suspended' ? (
-              <Ban className={cn('w-3.5 h-3.5', cfg.fgCls)} />
+              <Ban className={cn('size-3.5', cfg.fgCls)} />
             ) : (
-              <AlertTriangle className={cn('w-3.5 h-3.5', cfg.fgCls)} />
+              <AlertTriangle className={cn('size-3.5', cfg.fgCls)} />
             )}
           </div>
         </div>
@@ -158,7 +158,7 @@ export function AccountStandingView({
                       active ? `${step.bg} ring-4` : 'bg-muted ring-muted/30',
                     )}
                   >
-                    {active && <Check className={cn('w-2.5 h-2.5 stroke-[3]', step.fg)} />}
+                    {active && <Check className={cn('size-2.5 stroke-[3]', step.fg)} />}
                   </div>
                   <span
                     className={cn(
@@ -180,9 +180,9 @@ export function AccountStandingView({
             <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 {standing.twoFactorEnabled ? (
-                  <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
+                  <ShieldCheck className="size-4 text-success-text shrink-0" />
                 ) : (
-                  <ShieldAlert className="w-4 h-4 text-warning-text shrink-0" />
+                  <ShieldAlert className="size-4 text-warning-text shrink-0" />
                 )}
                 <div>
                   <div className="text-xs font-semibold text-foreground">

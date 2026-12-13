@@ -53,8 +53,8 @@ export function ColonyAppStage({
       <div className="flex flex-col p-4 sm:p-6">
         <div className="flex items-center justify-between pb-4 border-b border-border/60 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shadow-md">
-              <Sparkles className="w-5 h-5" />
+            <div className="size-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shadow-md">
+              <Sparkles className="size-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -71,8 +71,8 @@ export function ColonyAppStage({
         </div>
 
         <div className="flex flex-col items-center justify-center text-center py-14 gap-3">
-          <div className="w-16 h-16 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground text-2xl">
-            {installedApp?.icon || <Terminal className="w-8 h-8" />}
+          <div className="size-16 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground text-2xl">
+            {installedApp?.icon || <Terminal className="size-8" />}
           </div>
           <h3 className="text-lg font-bold text-foreground">{appTitle}</h3>
           <p className="text-xs text-muted-foreground max-w-md leading-relaxed">

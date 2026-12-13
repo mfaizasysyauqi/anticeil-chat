@@ -73,7 +73,7 @@ export function VoiceAudioPtt({ settings, updateSetting }: VoiceAudioPttProps) {
               )}
             >
               <span className="inline-flex items-center gap-2">
-                <Keyboard className="w-3.5 h-3.5" />
+                <Keyboard className="size-3.5" />
                 <span>
                   {isRecordingPttKey
                     ? t('Press any key...')

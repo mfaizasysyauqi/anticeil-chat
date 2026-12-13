@@ -65,7 +65,7 @@ export function GiftPurchaseDialog({
       description={t('Pilih paket hadiah untuk teman Anda. Kode voucher otomatis dibuat setelah pembayaran.')}
       icon={
         <div className="size-8 rounded-lg bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-sidebar-primary shrink-0">
-          <Gift className="w-4 h-4" />
+          <Gift className="size-4" />
         </div>
       }
       size="md"

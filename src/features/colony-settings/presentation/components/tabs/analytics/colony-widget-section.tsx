@@ -116,9 +116,9 @@ export function ColonyWidgetSection({
                 className="h-9 px-3 shrink-0"
               >
                 {hasCopiedId ? (
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="size-3.5" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="size-3.5" />
                 )}
                 {hasCopiedId ? t('Disalin') : t('Salin')}
               </SettingsButton>
@@ -146,9 +146,9 @@ export function ColonyWidgetSection({
                 className="h-9 px-3 shrink-0"
               >
                 {hasCopiedApi ? (
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="size-3.5" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="size-3.5" />
                 )}
                 {hasCopiedApi ? t('Disalin') : t('Salin')}
               </SettingsButton>
@@ -176,9 +176,9 @@ export function ColonyWidgetSection({
                 className="absolute right-2.5 bottom-2.5 bg-background"
               >
                 {hasCopiedWidget ? (
-                  <Check className="w-3 h-3" />
+                  <Check className="size-3" />
                 ) : (
-                  <Copy className="w-3 h-3" />
+                  <Copy className="size-3" />
                 )}
                 {hasCopiedWidget ? t('Disalin') : t('Salin Iframe')}
               </SettingsButton>
@@ -198,7 +198,7 @@ export function ColonyWidgetSection({
                   onClick={loadWidgetPreview}
                   disabled={isLoadingPreview}
                 >
-                  <RefreshCw className={isLoadingPreview ? 'w-3 h-3 animate-spin' : 'w-3 h-3'} />
+                  <RefreshCw className={isLoadingPreview ? 'size-3 animate-spin' : 'size-3'} />
                   {t('Uji Endpoint Widget')}
                 </SettingsButton>
                 <a
@@ -208,7 +208,7 @@ export function ColonyWidgetSection({
                   className="inline-flex items-center gap-1 text-2xs font-semibold text-primary hover:underline"
                 >
                   <span>{t('Buka Embed')}</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="size-3" />
                 </a>
               </div>
             </div>

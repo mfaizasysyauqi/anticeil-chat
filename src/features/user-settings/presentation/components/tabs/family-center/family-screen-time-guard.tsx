@@ -58,7 +58,7 @@ export function FamilyScreenTimeGuard() {
     <div className="fixed inset-0 z-[220] bg-background/95 backdrop-blur-md flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center space-y-4 shadow-2xl">
         <div className="mx-auto size-12 rounded-2xl bg-warning/15 border border-warning/30 flex items-center justify-center text-warning-text">
-          <Clock className="w-6 h-6" />
+          <Clock className="size-6" />
         </div>
         <div className="space-y-1.5">
           <h2 className="text-lg font-bold text-foreground">
@@ -101,7 +101,7 @@ export function FamilyScreenTimeGuard() {
             onClick={() => void syncRestrictions()}
             className="h-9 px-3.5 text-xs font-semibold cursor-pointer gap-1.5"
           >
-            <ShieldAlert className="w-3.5 h-3.5" />
+            <ShieldAlert className="size-3.5" />
             <span>{t('Periksa Ulang Jadwal')}</span>
           </Button>
           <Button
@@ -114,7 +114,7 @@ export function FamilyScreenTimeGuard() {
             }}
             className="h-9 px-3.5 text-xs font-semibold cursor-pointer gap-1.5"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="size-3.5" />
             <span>{t('Keluar')}</span>
           </Button>
         </div>

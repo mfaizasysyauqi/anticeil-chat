@@ -38,7 +38,7 @@ export function OverlayNotificationStack({
             (clickableLocked || isUnlocked) && 'cursor-pointer hover:border-primary/60',
           )}
         >
-          <Bell className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          <Bell className="size-4 text-primary shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-foreground truncate">{n.title}</div>
             <div className="text-2xs text-muted-foreground line-clamp-2">{n.body}</div>
@@ -52,7 +52,7 @@ export function OverlayNotificationStack({
               }}
               className="text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
             </button>
           )}
         </div>

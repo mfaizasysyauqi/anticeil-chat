@@ -111,10 +111,10 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
                   <img
                     src={activeColony.iconUrl}
                     alt={activeColony.name}
-                    className="w-5 h-5 rounded-[6px] object-cover shrink-0 border border-scrim-border"
+                    className="size-5 rounded-tag object-cover shrink-0 border border-scrim-border"
                   />
                 ) : activeColony ? (
-                  <div className="w-5 h-5 rounded-[6px] bg-sidebar-accent border border-sidebar-border/60 flex items-center justify-center shrink-0 text-xss font-semibold text-foreground">
+                  <div className="size-5 rounded-tag bg-sidebar-accent border border-sidebar-border/60 flex items-center justify-center shrink-0 text-xss font-semibold text-foreground">
                     {getColonyInitials(activeColony.name)}
                   </div>
                 ) : null}
@@ -131,8 +131,8 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               <ChevronDown
                 className={
                   hasBanner
-                    ? 'w-4 h-4 text-scrim-muted group-hover:text-scrim-foreground shrink-0 ml-1 transition-colors drop-shadow-sm'
-                    : 'w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0 ml-1 transition-colors'
+                    ? 'size-4 text-scrim-muted group-hover:text-scrim-foreground shrink-0 ml-1 transition-colors drop-shadow-sm'
+                    : 'size-4 text-muted-foreground group-hover:text-foreground shrink-0 ml-1 transition-colors'
                 }
               />
             </button>
@@ -162,12 +162,12 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
               onClick={onToggleCollapseSidebar}
               className={
                 hasBanner
-                  ? 'relative z-10 hidden md:flex h-7 w-7 text-scrim-muted hover:text-scrim-foreground hover:bg-scrim/45 cursor-pointer shrink-0 ml-0.5'
-                  : 'hidden md:flex h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5'
+                  ? 'relative z-10 hidden md:flex size-7 text-scrim-muted hover:text-scrim-foreground hover:bg-scrim/45 cursor-pointer shrink-0 ml-0.5'
+                  : 'hidden md:flex size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5'
               }
               title={t('Tutup Sidebar (Ctrl+B)')}
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className="size-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right" className="text-xs">

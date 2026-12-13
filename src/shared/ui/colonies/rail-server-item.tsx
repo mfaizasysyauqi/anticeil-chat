@@ -115,7 +115,7 @@ export function RailServerItem({
               void openColonyNotifModal(srv);
             }}
             className={cn(
-              'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+              'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-panel',
               isTargetOfDrag
                 ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar scale-105 shadow-md'
                 : isActive

@@ -53,7 +53,7 @@ export function SubscriptionCurrentCard({
       ) : !hasVisiblePaidSub || !sub ? (
         <div className="rounded-2xl border border-border bg-card p-10 flex flex-col items-center justify-center text-center space-y-3 shadow-xs">
           <div className="size-14 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground select-none shadow-2xs">
-            <Sparkles className="w-6 h-6" />
+            <Sparkles className="size-6" />
           </div>
           <div className="text-xs font-semibold text-muted-foreground">
             {t('You have no active subscriptions')}
@@ -64,7 +64,7 @@ export function SubscriptionCurrentCard({
               onClick={() => onNavigateSection?.('boost')}
               className="inline-flex items-center gap-1.5 text-2xs font-semibold px-3 py-1 rounded-full bg-info/10 text-info-text border border-info/30 cursor-pointer hover:bg-info/20 transition-colors"
             >
-              <Gem className="w-3.5 h-3.5" />
+              <Gem className="size-3.5" />
               <span>{t('{{count}} Slot Colony Boost Tersedia', { count: sub?.boostSlots ?? 0 })}</span>
             </button>
           )}
@@ -89,7 +89,7 @@ export function SubscriptionCurrentCard({
                     : 'bg-linear-to-tr from-tier-pollen to-warning text-tier-pollen-foreground'
                 }`}
               >
-                <Sparkles className="w-6 h-6" />
+                <Sparkles className="size-6" />
               </div>
               <div className="space-y-1">
                 <div className="text-sm font-bold text-foreground flex flex-wrap items-center gap-2">
@@ -137,7 +137,7 @@ export function SubscriptionCurrentCard({
                 className="text-xs h-8 px-3 rounded-xl cursor-pointer flex items-center gap-1"
               >
                 <span>{t('Ubah Paket')}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="size-3.5" />
               </Button>
               {sub.status === 'canceled' ? (
                 <Button
@@ -146,7 +146,7 @@ export function SubscriptionCurrentCard({
                   disabled={isResuming}
                   className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs h-8 px-3 rounded-xl cursor-pointer flex items-center gap-1.5"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="size-3.5" />
                   <span>{isResuming ? t('Memproses...') : t('Aktifkan Kembali')}</span>
                 </Button>
               ) : (
@@ -165,7 +165,7 @@ export function SubscriptionCurrentCard({
           {sub.boostSlots > 0 && (
             <div className="flex items-center justify-between rounded-xl bg-muted/30 border border-border/50 px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-2">
-                <Gem className="w-4 h-4 text-info-text" />
+                <Gem className="size-4 text-info-text" />
                 <span className="font-semibold text-foreground">
                   {sub.boostSlots} {t('Colony Boost Slot Tersedia')}
                 </span>
@@ -183,7 +183,7 @@ export function SubscriptionCurrentCard({
           <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
             {sub.perks.map((perk, idx) => (
               <div key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Check className="w-3.5 h-3.5 text-success-text shrink-0" />
+                <Check className="size-3.5 text-success-text shrink-0" />
                 <span>{perk}</span>
               </div>
             ))}

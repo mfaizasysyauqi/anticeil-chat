@@ -36,7 +36,7 @@ export function VoiceAudioAdvanced({
         </div>
         <ChevronDown
           className={cn(
-            'w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0',
+            'size-4 text-muted-foreground transition-transform duration-200 shrink-0',
             showAdvancedVoice && 'rotate-180',
           )}
         />

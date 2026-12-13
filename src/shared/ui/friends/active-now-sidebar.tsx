@@ -93,7 +93,7 @@ export function ActiveNowSidebar({
                     className="text-muted-foreground hover:text-primary shrink-0"
                     title={t('Buka Profil')}
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="size-3.5" />
                   </a>
                 )}
               </div>

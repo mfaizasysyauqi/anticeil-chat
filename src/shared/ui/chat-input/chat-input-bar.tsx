@@ -188,7 +188,7 @@ export function ChatInputBar(props: ChatInputBarProps) {
       {/* Active Member Timeout Warning Strip */}
       {myTimeoutUntil && (
         <div className="mb-2 px-3 py-2 rounded-xl border border-warning/35 bg-warning/10 text-warning-text text-xs flex items-center gap-2">
-          <Clock className="w-4 h-4 shrink-0 text-warning-text" />
+          <Clock className="size-4 shrink-0 text-warning-text" />
           <span>
             {t('Anda sedang dalam timeout sementara hingga')} {new Date(myTimeoutUntil).toLocaleString('id-ID')}.
           </span>

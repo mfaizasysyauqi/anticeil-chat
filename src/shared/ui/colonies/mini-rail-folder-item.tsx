@@ -97,7 +97,7 @@ export function MiniRailFolderItem({
                 onClick={() => toggleFolderExpanded(folder.id)}
                 onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
                 className={cn(
-                  'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-[14px]',
+                  'relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-panel',
                   dragOverFolderId === folder.id
                     ? 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/20 scale-105 shadow-md'
                     : isAnyChildActive
@@ -111,7 +111,7 @@ export function MiniRailFolderItem({
                       isFriendsMode ? (
                         <div
                           key={child.id}
-                          className="w-full h-full rounded-full bg-sidebar flex items-center justify-center overflow-hidden text-[8px] font-bold text-foreground"
+                          className="w-full h-full rounded-full bg-sidebar flex items-center justify-center overflow-hidden text-4xs font-bold text-foreground"
                         >
                           {child.imageUrl ? (
                             <img src={child.imageUrl} alt={child.name} className="w-full h-full object-cover" />
@@ -124,7 +124,7 @@ export function MiniRailFolderItem({
                           key={child.id}
                           hub={child}
                           size="sm"
-                          className="w-full h-full rounded-[4px] text-[8px]"
+                          className="w-full h-full rounded-chip text-4xs"
                         />
                       ),
                     )}
@@ -157,7 +157,7 @@ export function MiniRailFolderItem({
     <div
       key={folder.id}
       className={cn(
-        'w-12 py-1.5 px-0.5 rounded-[14px] bg-transparent border border-border flex flex-col items-center gap-2 transition-all duration-200 animate-in fade-in zoom-in-95',
+        'w-12 py-1.5 px-0.5 rounded-panel bg-transparent border border-border flex flex-col items-center gap-2 transition-all duration-200 animate-in fade-in zoom-in-95',
         dragOverFolderId === folder.id && 'ring-2 ring-primary ring-offset-2 ring-offset-sidebar bg-primary/10',
       )}
       onDragOver={(e) => {
@@ -183,7 +183,7 @@ export function MiniRailFolderItem({
               type="button"
               onClick={() => toggleFolderExpanded(folder.id)}
               onContextMenu={(e) => handleDissolveFolder(folder.id, e)}
-              className="relative size-10 rounded-[14px] flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
+              className="relative size-10 rounded-panel flex items-center justify-center cursor-pointer transition-all duration-200 hover:bg-sidebar-accent/80 text-primary"
             >
               <FolderOpen className="size-5 fill-primary/40 text-primary transition-transform duration-200 hover:scale-110" />
             </button>

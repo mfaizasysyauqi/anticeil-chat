@@ -80,7 +80,7 @@ export function ChannelPermissionsTab({
       />
 
       <SettingsToggleCard
-        icon={<Lock className="w-4 h-4" />}
+        icon={<Lock className="size-4" />}
         title={t('Private Channel')}
         description={t('By making a channel private, only select members and roles will be able to view this channel.')}
         checked={isPrivate}
@@ -96,7 +96,7 @@ export function ChannelPermissionsTab({
           <span>{t('Advanced permissions')}</span>
           <ChevronDown
             className={cn(
-              'w-4 h-4 text-muted-foreground transition-transform duration-200',
+              'size-4 text-muted-foreground transition-transform duration-200',
               !isAdvancedOpen && '-rotate-90',
             )}
           />
@@ -118,7 +118,7 @@ export function ChannelPermissionsTab({
                   className="size-6 rounded-full"
                   title={t('Add Role or Member')}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                 </SettingsButton>
               </div>
 
@@ -134,7 +134,7 @@ export function ChannelPermissionsTab({
                   )}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <Users className="w-3.5 h-3.5 shrink-0" />
+                    <Users className="size-3.5 shrink-0" />
                     <span className="truncate">@everyone</span>
                   </div>
                 </button>
@@ -157,9 +157,9 @@ export function ChannelPermissionsTab({
                       >
                         <div className="flex items-center gap-2 truncate">
                           {isMember ? (
-                            <User className="w-3.5 h-3.5 shrink-0" />
+                            <User className="size-3.5 shrink-0" />
                           ) : (
-                            <Shield className="w-3.5 h-3.5 shrink-0" />
+                            <Shield className="size-3.5 shrink-0" />
                           )}
                           <span className="truncate">{ow.name || ow.id}</span>
                         </div>
@@ -172,7 +172,7 @@ export function ChannelPermissionsTab({
                           className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
                           title={t('Hapus Overwrite')}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="size-3.5" />
                         </button>
                       </div>
                     );
@@ -213,7 +213,7 @@ export function ChannelPermissionsTab({
                   variant="destructive"
                   onClick={() => handleDeleteOverwrite(selectedTargetId)}
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="size-3" />
                   {t('Hapus Izin Kustom')}
                 </SettingsButton>
               )}

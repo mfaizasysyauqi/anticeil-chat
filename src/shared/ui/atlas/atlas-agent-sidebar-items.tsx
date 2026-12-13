@@ -85,7 +85,7 @@ export function SessionItem({
           className="p-1 text-success-text hover:text-success-text cursor-pointer"
           title={t('Simpan')}
         >
-          <Check className="w-3 h-3" />
+          <Check className="size-3" />
         </button>
         <button
           type="button"
@@ -96,7 +96,7 @@ export function SessionItem({
           className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
           title={t('Batal')}
         >
-          <X className="w-3 h-3" />
+          <X className="size-3" />
         </button>
       </div>
     );
@@ -113,7 +113,7 @@ export function SessionItem({
       )}
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <MessageSquare className="w-3.5 h-3.5 shrink-0 opacity-70" />
+        <MessageSquare className="size-3.5 shrink-0 opacity-70" />
         <span className="truncate leading-tight">{displayTitle}</span>
       </div>
 
@@ -129,7 +129,7 @@ export function SessionItem({
               title={t('Opsi percakapan')}
               aria-label={t('Opsi percakapan')}
             >
-              <MoreVertical className="w-3.5 h-3.5" />
+              <MoreVertical className="size-3.5" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52 z-[200]">
@@ -137,7 +137,7 @@ export function SessionItem({
               onClick={() => onTogglePin()}
               className="text-xs gap-2 cursor-pointer"
             >
-              <Pin className={cn('w-3.5 h-3.5', session.isPinned && 'text-primary rotate-45')} />
+              <Pin className={cn('size-3.5', session.isPinned && 'text-primary rotate-45')} />
               <span>{session.isPinned ? t('Lepas Sematan') : t('Pin')}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -147,12 +147,12 @@ export function SessionItem({
               }}
               className="text-xs gap-2 cursor-pointer"
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <Pencil className="size-3.5" />
               <span>{t('Edit')}</span>
             </DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="text-xs gap-2 cursor-pointer">
-                <FolderInput className="w-3.5 h-3.5" />
+                <FolderInput className="size-3.5" />
                 <span>{t('Masukan ke dalam proyek')}</span>
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-48 z-[210]">
@@ -169,9 +169,9 @@ export function SessionItem({
                         onClick={() => onAssignProject(isAssigned ? null : proj.id)}
                         className="text-xs gap-2 cursor-pointer"
                       >
-                        <Folder className={cn('w-3.5 h-3.5 shrink-0', isAssigned && 'text-primary')} />
+                        <Folder className={cn('size-3.5 shrink-0', isAssigned && 'text-primary')} />
                         <span className="truncate flex-1">{proj.name}</span>
-                        {isAssigned && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                        {isAssigned && <Check className="size-3.5 text-primary shrink-0" />}
                       </DropdownMenuItem>
                     );
                   })
@@ -183,7 +183,7 @@ export function SessionItem({
               onClick={() => onDelete()}
               className="text-xs gap-2 text-destructive focus:text-destructive cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
               <span>{t('Delete')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -247,7 +247,7 @@ export function ProjectItem({
           className="p-1 text-success-text hover:text-success-text cursor-pointer"
           title={t('Simpan')}
         >
-          <Check className="w-3 h-3" />
+          <Check className="size-3" />
         </button>
         <button
           type="button"
@@ -258,7 +258,7 @@ export function ProjectItem({
           className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
           title={t('Batal')}
         >
-          <X className="w-3 h-3" />
+          <X className="size-3" />
         </button>
       </div>
     );
@@ -271,10 +271,10 @@ export function ProjectItem({
       className="group flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all cursor-pointer"
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <Folder className="w-3.5 h-3.5 shrink-0 text-muted-foreground/70" />
+        <Folder className="size-3.5 shrink-0 text-muted-foreground/70" />
         <span className="truncate text-left">{project.name}</span>
         {isPinned && (
-          <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+          <Pin className="size-3 text-primary shrink-0 rotate-45" />
         )}
       </div>
       <div
@@ -289,7 +289,7 @@ export function ProjectItem({
               title={t('Opsi proyek')}
               aria-label={t('Opsi proyek')}
             >
-              <MoreVertical className="w-3.5 h-3.5" />
+              <MoreVertical className="size-3.5" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44 z-[200]">
@@ -297,7 +297,7 @@ export function ProjectItem({
               onClick={() => onTogglePin()}
               className="text-xs gap-2 cursor-pointer"
             >
-              <Pin className={cn('w-3.5 h-3.5', isPinned && 'text-primary rotate-45')} />
+              <Pin className={cn('size-3.5', isPinned && 'text-primary rotate-45')} />
               <span>{isPinned ? t('Lepas Sematan') : t('Pin')}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -307,7 +307,7 @@ export function ProjectItem({
               }}
               className="text-xs gap-2 cursor-pointer"
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <Pencil className="size-3.5" />
               <span>{t('Edit')}</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -315,7 +315,7 @@ export function ProjectItem({
               onClick={() => onDelete()}
               className="text-xs gap-2 text-destructive focus:text-destructive cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
               <span>{t('Delete')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>

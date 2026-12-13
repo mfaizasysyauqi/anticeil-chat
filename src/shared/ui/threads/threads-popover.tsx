@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { MessagesSquare, Search } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -48,12 +48,12 @@ export function ThreadsPopover({
           variant="ghost"
           size="icon"
           className={cn(
-            "h-8 w-8 transition-colors cursor-pointer",
+            "size-8 transition-colors cursor-pointer",
             open ? "text-foreground bg-accent" : "text-foreground/70 hover:text-foreground hover:bg-accent/60"
           )}
           title={t('Threads')}
         >
-          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <svg className="size-5 fill-current" viewBox="0 0 24 24">
             <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
           </svg>
         </Button>
@@ -67,7 +67,7 @@ export function ThreadsPopover({
         {/* Header */}
         <div className="p-3.5 border-b border-border/40 flex items-center gap-2.5 bg-muted/30">
           <div className="flex items-center gap-2 shrink-0">
-            <svg className="w-5 h-5 text-foreground fill-current" viewBox="0 0 24 24">
+            <svg className="size-5 text-foreground fill-current" viewBox="0 0 24 24">
               <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
             </svg>
             <span className="font-bold text-foreground text-sm">{t('Threads')}</span>
@@ -75,7 +75,7 @@ export function ThreadsPopover({
 
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={threadSearchQuery}
@@ -101,19 +101,19 @@ export function ThreadsPopover({
             /* Empty State */
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
               <div className="relative w-44 h-32 mb-4 flex items-center justify-center">
-                <div className="absolute left-3 top-3 w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent-indigo border-2 border-primary-300/70 shadow-lg flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
+                <div className="absolute left-3 top-3 size-16 rounded-full bg-gradient-to-br from-primary to-accent-indigo border-2 border-primary-300/70 shadow-lg flex items-center justify-center">
+                  <div className="size-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
                     <span className="text-primary-foreground text-xs font-bold">~</span>
                   </div>
                 </div>
-                <div className="absolute right-4 top-2 w-16 h-16 rounded-full bg-gradient-to-br from-accent-indigo to-primary border-2 border-accent-cyan/70 shadow-lg flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
+                <div className="absolute right-4 top-2 size-16 rounded-full bg-gradient-to-br from-accent-indigo to-primary border-2 border-accent-cyan/70 shadow-lg flex items-center justify-center">
+                  <div className="size-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">
                     <span className="text-primary-foreground text-xs font-bold">~</span>
                   </div>
                 </div>
                 <div className="absolute bottom-1 w-20 h-16 rounded-3xl bg-gradient-to-br from-accent-purple to-tier-nectar border-2 border-accent-pink/80 shadow-xl flex items-center justify-center z-10">
                   <div className="w-10 h-7 rounded-2xl border-2 border-primary-foreground/80 flex items-center justify-center">
-                    <span className="text-primary-foreground text-sm font-bold">🧵</span>
+                    <MessagesSquare className="text-primary-foreground size-4" />
                   </div>
                 </div>
               </div>
@@ -144,8 +144,8 @@ export function ThreadsPopover({
                   }}
                   className="w-full flex items-center gap-3 p-3 rounded-xl bg-card hover:bg-accent border border-border transition-all text-left cursor-pointer group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/40 text-primary flex items-center justify-center shrink-0">
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <div className="size-9 rounded-xl bg-primary/20 border border-primary/40 text-primary flex items-center justify-center shrink-0">
+                    <svg className="size-4 fill-current" viewBox="0 0 24 24">
                       <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
                     </svg>
                   </div>
@@ -161,7 +161,7 @@ export function ThreadsPopover({
                     <div className="flex items-center gap-2 mt-0.5 text-xss text-muted-foreground">
                       <span>{t('Oleh {{name}}', { name: th.creatorName })}</span>
                       <span>•</span>
-                      <span className="bg-muted px-1.5 py-0.5 rounded-full font-mono text-[9px] text-muted-foreground">
+                      <span className="bg-muted px-1.5 py-0.5 rounded-full font-mono text-3xs text-muted-foreground">
                         {t('{{count}} pesan', { count: th.messageCount || 1 })}
                       </span>
                     </div>

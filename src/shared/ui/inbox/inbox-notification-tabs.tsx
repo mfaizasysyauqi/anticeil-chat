@@ -14,22 +14,22 @@ dayjs.extend(relativeTime);
 function getActionIcon(type: NotificationItem['type']) {
   switch (type) {
     case 'mention':
-      return <AtSign className="w-3.5 h-3.5 text-info-text" />;
+      return <AtSign className="size-3.5 text-info-text" />;
     case 'reaction':
-      return <Heart className="w-3.5 h-3.5 text-destructive-text" />;
+      return <Heart className="size-3.5 text-destructive-text" />;
     case 'friend_online':
-      return <UserCheck className="w-3.5 h-3.5 text-success-text" />;
+      return <UserCheck className="size-3.5 text-success-text" />;
     case 'friend_profile_update':
     case 'friend_anniversary':
-      return <Sparkles className="w-3.5 h-3.5 text-warning-text" />;
+      return <Sparkles className="size-3.5 text-warning-text" />;
     case 'stream_started':
-      return <Video className="w-3.5 h-3.5 text-accent-purple-text" />;
+      return <Video className="size-3.5 text-accent-purple-text" />;
     case 'activity':
-      return <Gamepad2 className="w-3.5 h-3.5 text-success-text" />;
+      return <Gamepad2 className="size-3.5 text-success-text" />;
     case 'reply':
-      return <MessageSquare className="w-3.5 h-3.5 text-accent-purple-text" />;
+      return <MessageSquare className="size-3.5 text-accent-purple-text" />;
     default:
-      return <MessageSquare className="w-3.5 h-3.5 text-primary" />;
+      return <MessageSquare className="size-3.5 text-primary" />;
   }
 }
 
@@ -47,7 +47,7 @@ export function InboxUnreadTab({ unreadItems, onItemJump, onMarkRead, onDelete }
       {unreadItems.length === 0 ? (
         <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
           <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3 shadow-2xs">
-            <CheckCheck className="w-6 h-6 stroke-[2]" />
+            <CheckCheck className="size-6 stroke-[2]" />
           </div>
           <h3 className="text-sm font-bold text-foreground">{t('Semuanya Bersih')}</h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-relaxed">
@@ -68,7 +68,7 @@ export function InboxUnreadTab({ unreadItems, onItemJump, onMarkRead, onDelete }
                   imageUrl={n.actorAvatar}
                   size={36}
                   variant="squircle"
-                  className="rounded-[10px]"
+                  className="rounded-control"
                 />
                 <div className="absolute -bottom-1 -right-1 size-4 rounded-full bg-background flex items-center justify-center border border-border">
                   {getActionIcon(n.type)}
@@ -102,10 +102,10 @@ export function InboxUnreadTab({ unreadItems, onItemJump, onMarkRead, onDelete }
                     e.stopPropagation();
                     onMarkRead(n.id);
                   }}
-                  className="h-7 w-7 text-muted-foreground hover:text-success-text cursor-pointer"
+                  className="size-7 text-muted-foreground hover:text-success-text cursor-pointer"
                   title={t('Tandai Dibaca')}
                 >
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="size-3.5" />
                 </Button>
                 <Button
                   size="icon-xs"
@@ -114,18 +114,18 @@ export function InboxUnreadTab({ unreadItems, onItemJump, onMarkRead, onDelete }
                     e.stopPropagation();
                     onDelete(n.id);
                   }}
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer"
+                  className="size-7 text-muted-foreground hover:text-destructive cursor-pointer"
                   title={t('Hapus Notifikasi')}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                 </Button>
                 <Button
                   size="icon-xs"
                   variant="ghost"
-                  className="h-7 w-7 text-muted-foreground hover:text-primary cursor-pointer"
+                  className="size-7 text-muted-foreground hover:text-primary cursor-pointer"
                   title={t('Buka')}
                 >
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="size-3.5" />
                 </Button>
               </div>
             </div>
@@ -148,7 +148,7 @@ export function InboxMentionsTab({ mentionItems, onItemJump }: InboxMentionsTabP
       {mentionItems.length === 0 ? (
         <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
           <div className="size-12 rounded-2xl bg-info/10 border border-info/20 flex items-center justify-center text-info-text mb-3 shadow-2xs">
-            <AtSign className="w-6 h-6 stroke-[2]" />
+            <AtSign className="size-6 stroke-[2]" />
           </div>
           <h3 className="text-sm font-bold text-foreground">{t('Belum Ada Sebutan')}</h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-relaxed">
@@ -173,7 +173,7 @@ export function InboxMentionsTab({ mentionItems, onItemJump }: InboxMentionsTabP
                 imageUrl={n.actorAvatar}
                 size={36}
                 variant="squircle"
-                className="rounded-[10px]"
+                className="rounded-control"
               />
 
               <div className="flex-1 min-w-0">
@@ -199,10 +199,10 @@ export function InboxMentionsTab({ mentionItems, onItemJump }: InboxMentionsTabP
                 <Button
                   size="icon-xs"
                   variant="ghost"
-                  className="h-7 w-7 text-muted-foreground hover:text-primary cursor-pointer"
+                  className="size-7 text-muted-foreground hover:text-primary cursor-pointer"
                   title={t('Buka')}
                 >
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="size-3.5" />
                 </Button>
               </div>
             </div>

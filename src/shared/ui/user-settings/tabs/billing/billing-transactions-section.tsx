@@ -67,7 +67,7 @@ export function BillingTransactionsSection({
 
         {/* Search Bar */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -110,7 +110,7 @@ export function BillingTransactionsSection({
       ) : filteredTransactions.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-2 shadow-xs">
           <div className="size-12 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground mx-auto shadow-2xs select-none">
-            <FileText className="w-5 h-5" />
+            <FileText className="size-5" />
           </div>
           <div className="text-xs font-bold text-foreground">
             {searchQuery
@@ -160,20 +160,20 @@ export function BillingTransactionsSection({
                     )}
                   >
                     {isNectar ? (
-                      <Sparkles className="w-5 h-5" />
+                      <Sparkles className="size-5" />
                     ) : isBoost ? (
-                      <Gem className="w-5 h-5 fill-current" />
+                      <Gem className="size-5 fill-current" />
                     ) : isGift ? (
-                      <Gift className="w-5 h-5" />
+                      <Gift className="size-5" />
                     ) : (
-                      <CreditCard className="w-5 h-5" />
+                      <CreditCard className="size-5" />
                     )}
                   </div>
 
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold text-foreground">{tx.description}</span>
-                      <Badge variant="outline" className={cn('text-[9px] px-1.5 py-0 font-bold', st.className)}>
+                      <Badge variant="outline" className={cn('text-3xs px-1.5 py-0 font-bold', st.className)}>
                         {t(st.label)}
                       </Badge>
                     </div>
@@ -187,9 +187,9 @@ export function BillingTransactionsSection({
                       >
                         <span>{tx.id}</span>
                         {copiedId === tx.id ? (
-                          <Check className="w-2.5 h-2.5 text-success-text" />
+                          <Check className="size-2.5 text-success-text" />
                         ) : (
-                          <Copy className="w-2.5 h-2.5 opacity-60" />
+                          <Copy className="size-2.5 opacity-60" />
                         )}
                       </button>
                       <span>•</span>
@@ -230,7 +230,7 @@ export function BillingTransactionsSection({
                           className="text-xs h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
                         >
                           <span>{t('Bayar')}</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <ExternalLink className="size-3" />
                         </Button>
                       )}
                       <Button
@@ -240,7 +240,7 @@ export function BillingTransactionsSection({
                         disabled={verifyingTxId === tx.id}
                         className="text-xs h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
                       >
-                        <RefreshCw className={cn('w-3 h-3', verifyingTxId === tx.id && 'animate-spin')} />
+                        <RefreshCw className={cn('size-3', verifyingTxId === tx.id && 'animate-spin')} />
                         <span>{verifyingTxId === tx.id ? t('Mengecek...') : t('Cek Status')}</span>
                       </Button>
                       <Button
@@ -251,7 +251,7 @@ export function BillingTransactionsSection({
                         className="text-xs h-7 px-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                         title={t('Batalkan tagihan')}
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="size-3.5" />
                       </Button>
                     </>
                   )}
@@ -262,7 +262,7 @@ export function BillingTransactionsSection({
                     onClick={() => onOpenReceipt(tx)}
                     className="text-xs h-7 px-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer hover:bg-muted/60"
                   >
-                    <FileText className="w-3.5 h-3.5 text-primary" />
+                    <FileText className="size-3.5 text-primary" />
                     <span>{t('Invoice')}</span>
                   </Button>
                 </div>

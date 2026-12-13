@@ -15,7 +15,7 @@ export function PermissionsInfoDialog({ infoModalType, setInfoModalType }: Permi
         open={infoModalType !== null}
         onOpenChange={(open) => !open && setInfoModalType(null)}
         variant="default"
-        icon={<ShieldAlert className="w-4 h-4 text-primary shrink-0" />}
+        icon={<ShieldAlert className="size-4 text-primary shrink-0" />}
         title={
           infoModalType === 'content-filter'
             ? t('Tentang Filter Konten Sensitif Anticeil')

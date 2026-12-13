@@ -94,7 +94,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
   const renderGuardianLockBadge = (locked: boolean) =>
     locked ? (
       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold shrink-0">
-        <Lock className="w-2.5 h-2.5" />
+        <Lock className="size-2.5" />
         {t('Dikunci Wali')}
       </span>
     ) : null;
@@ -109,7 +109,7 @@ export function PermissionsTab({ onNavigateSection }: PermissionsTabProps) {
       {hasAnyGuardianLock && (
         <div className="rounded-xl border border-warning/30 bg-warning/5 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Lock className="w-4 h-4 text-warning-text shrink-0 mt-0.5" />
+            <Lock className="size-4 text-warning-text shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div className="text-xs font-bold text-foreground">
                 {t('Beberapa pengaturan dilindungi oleh Kontrol Wali Family Center')}

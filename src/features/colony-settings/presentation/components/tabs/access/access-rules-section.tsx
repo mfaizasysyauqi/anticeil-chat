@@ -74,7 +74,7 @@ export function AccessRulesSection({
               disabled={!newRuleInput.trim()}
               className="shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="size-3.5" />
               <span>{t('Add a rule')}</span>
             </SettingsButton>
           </div>
@@ -124,7 +124,7 @@ export function AccessRulesSection({
                     className="hover:text-destructive hover:border-destructive/40 shrink-0"
                     title={t('Hapus aturan')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </div>
               ))

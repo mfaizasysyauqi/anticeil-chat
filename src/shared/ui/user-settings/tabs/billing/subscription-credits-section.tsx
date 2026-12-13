@@ -76,7 +76,7 @@ export function SubscriptionCreditsSection({
       ) : credits.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-10 flex flex-col items-center justify-center text-center space-y-3 shadow-xs">
           <div className="size-14 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground select-none shadow-2xs">
-            <Gift className="w-6 h-6" />
+            <Gift className="size-6" />
           </div>
           <div className="text-xs font-semibold text-muted-foreground">
             {t('You have no unused credits')}
@@ -91,7 +91,7 @@ export function SubscriptionCreditsSection({
             >
               <div className="flex items-center gap-3">
                 <div className="size-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary shrink-0">
-                  <Gift className="w-5 h-5" />
+                  <Gift className="size-5" />
                 </div>
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +102,7 @@ export function SubscriptionCreditsSection({
                   </div>
                   <div className="text-2xs text-muted-foreground flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="size-3" />
                       <span>
                         {new Date(credit.createdAt).toLocaleDateString('id-ID', {
                           day: 'numeric',

@@ -52,8 +52,8 @@ export function CreateThreadModal({
       <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+              <svg className="size-4 fill-current" viewBox="0 0 24 24">
                 <path d="M5.5 4a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 4h-13zm2 3h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h9a1 1 0 1 1 0 2h-9a1 1 0 1 1 0-2zm0 4h5a1 1 0 1 1 0 2h-5a1 1 0 1 1 0-2z" />
               </svg>
             </div>

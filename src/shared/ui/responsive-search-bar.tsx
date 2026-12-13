@@ -49,7 +49,7 @@ export function ResponsiveSearchBar({
     <div className={cn('flex items-center shrink-0', className)}>
       {/* ── Desktop View (Always Visible on lg+) ────────── */}
       <div className={cn('hidden lg:flex relative items-center', inputWidth)}>
-        <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
         <Input
           id={id}
           type="text"
@@ -66,7 +66,7 @@ export function ResponsiveSearchBar({
             className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
             title={t('Hapus pencarian')}
           >
-            <X className="w-3 h-3" />
+            <X className="size-3" />
           </button>
         )}
       </div>
@@ -80,14 +80,14 @@ export function ResponsiveSearchBar({
             title={resolvedPlaceholder}
             aria-label={resolvedPlaceholder}
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="size-3.5" />
             {value && (
-              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+              <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
             )}
           </TopBarIconButton>
         ) : (
           <div className="fixed inset-x-0 top-7 h-12 bg-background border-b border-border z-50 flex items-center px-3.5 sm:px-4 md:px-5 gap-2 animate-in fade-in slide-in-from-top-1 duration-150 shadow-md">
-            <Search className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
+            <Search className="size-4 text-muted-foreground shrink-0 ml-1" />
             <Input
               ref={inputRef}
               type="text"
@@ -103,10 +103,10 @@ export function ResponsiveSearchBar({
                 variant="ghost"
                 size="icon-xs"
                 onClick={() => onChange('')}
-                className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
                 title={t('Hapus teks')}
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="size-3.5" />
               </Button>
             )}
             <TopBarIconButton
@@ -114,7 +114,7 @@ export function ResponsiveSearchBar({
               title={t('Tutup (ESC)')}
               aria-label={t('Tutup')}
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </TopBarIconButton>
           </div>
         )}

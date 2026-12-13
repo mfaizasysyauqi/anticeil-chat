@@ -100,12 +100,12 @@ export function AiPromptCard({
       {/* Icon Badge */}
       <div
         className={cn(
-          'size-9 rounded-[10px] flex items-center justify-center shrink-0 border transition-all duration-200 group-hover:scale-105 shadow-2xs',
+          'size-9 rounded-control flex items-center justify-center shrink-0 border transition-all duration-200 group-hover:scale-105 shadow-2xs',
           iconBgClass,
           iconColorClass
         )}
       >
-        <Icon className="w-4 h-4 stroke-[2]" />
+        <Icon className="size-4 stroke-[2]" />
       </div>
 
       {/* Content */}
@@ -116,11 +116,11 @@ export function AiPromptCard({
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
             {category && (
-              <span className="text-[9px] font-medium font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-[4px] bg-sidebar-accent text-muted-foreground border border-sidebar-border">
+              <span className="text-3xs font-medium font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-chip bg-sidebar-accent text-muted-foreground border border-sidebar-border">
                 {t(category)}
               </span>
             )}
-            <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-primary opacity-0 group-hover:opacity-100 -translate-x-0.5 translate-y-0.5 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-200" />
+            <ArrowUpRight className="size-3.5 text-muted-foreground/50 group-hover:text-primary opacity-0 group-hover:opacity-100 -translate-x-0.5 translate-y-0.5 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-200" />
           </div>
         </div>
         <p className="text-2xs text-muted-foreground leading-relaxed line-clamp-2 mt-0.5 group-hover:text-muted-foreground/90 transition-colors">

@@ -93,7 +93,7 @@ export function CalendarMonthGrid({
                   </div>
                 ))}
                 {dayEvents.length > 3 && (
-                  <div className="text-[9px] text-muted-foreground font-medium pl-1">
+                  <div className="text-3xs text-muted-foreground font-medium pl-1">
                     {t('+{{count}} lainnya', { count: dayEvents.length - 3 })}
                   </div>
                 )}

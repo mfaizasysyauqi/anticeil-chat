@@ -233,7 +233,7 @@ export function BillingHistorySubtab() {
           disabled={isLoading}
           className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer self-start sm:self-auto"
         >
-          <RefreshCw className={cn('w-3.5 h-3.5 mr-1.5', isLoading && 'animate-spin')} />
+          <RefreshCw className={cn('size-3.5 mr-1.5', isLoading && 'animate-spin')} />
           <span>{t('Muat Ulang')}</span>
         </Button>
       </div>

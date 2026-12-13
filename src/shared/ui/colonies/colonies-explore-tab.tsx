@@ -52,12 +52,12 @@ export function ColoniesExploreTab({
       {/* ── Grid of Discoverable Colony Cards (Reusable ColonyCard) ── */}
       {isLoadingPublic ? (
         <div className="h-56 flex flex-col items-center justify-center text-center p-6 text-muted-foreground bg-card border border-border rounded-xl w-full">
-          <Loader2 className="w-8 h-8 animate-spin text-sidebar-primary mb-2" />
+          <Loader2 className="size-8 animate-spin text-sidebar-primary mb-2" />
           <p className="text-xs font-medium">{t('Memuat direktori colony komunitas...')}</p>
         </div>
       ) : filteredExplore.length === 0 ? (
         <EmptyState
-          icon={<Compass className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+          icon={<Compass className="size-8 stroke-[1.8] text-primary/80" />}
           title={
             filteredExplore.length === 0
               ? t('Belum Ada Colony Publik')
@@ -75,7 +75,7 @@ export function ColoniesExploreTab({
               onClick={handleOpenCreateColony}
               className="h-8 px-4 text-xs font-semibold cursor-pointer shadow-xs gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Plus className="size-3.5 stroke-[2.5]" />
               <span>{t('Buat Colony Baru')}</span>
             </Button>
           }

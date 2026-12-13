@@ -26,7 +26,7 @@ export function TwoFactorBackupCodesView({
   return (
     <div className="space-y-4 pt-2">
       <div className="p-3.5 rounded-xl border border-warning/30 bg-warning/10 flex items-start gap-2.5 text-xs text-warning-text">
-        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-text" />
+        <AlertTriangle className="size-4 shrink-0 mt-0.5 text-warning-text" />
         <div className="leading-relaxed">
           <span className="font-bold">{t('Simpan Kode Cadangan Ini!')}</span>{' '}
           {t('Jika Anda kehilangan akses ke ponsel atau aplikasi autentikator, kode ini adalah satu-satunya cara untuk memulihkan akun.')}
@@ -54,7 +54,7 @@ export function TwoFactorBackupCodesView({
           onClick={onCopyCodes}
           className="flex-1 h-9 text-xs font-semibold gap-1.5 cursor-pointer"
         >
-          {copiedCodes ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+          {copiedCodes ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
           <span>{copiedCodes ? t('Disalin!') : t('Salin Semua')}</span>
         </Button>
 
@@ -65,7 +65,7 @@ export function TwoFactorBackupCodesView({
           onClick={onDownloadCodes}
           className="flex-1 h-9 text-xs font-semibold gap-1.5 cursor-pointer"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="size-3.5" />
           <span>{t('Unduh (.txt)')}</span>
         </Button>
       </div>
@@ -78,7 +78,7 @@ export function TwoFactorBackupCodesView({
           onClick={onRegenerateCodes}
           className="w-full text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="size-3.5" />
           <span>{t('Buat Ulang Kode Cadangan Baru')}</span>
         </Button>
       )}

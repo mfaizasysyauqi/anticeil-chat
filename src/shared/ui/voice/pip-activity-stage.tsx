@@ -37,7 +37,7 @@ export function PiPActivityStage({
           className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer text-left min-w-0 group"
           title={t('Kembali ke {{title}}', { title: currentActiveApp.title })}
         >
-          <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-transform shrink-0" />
+          <ArrowLeft className="size-4 text-muted-foreground group-hover:text-foreground group-hover:-translate-x-0.5 transition-transform shrink-0" />
           <span className="text-sm font-bold text-foreground truncate">
             {currentActiveApp.title}
           </span>
@@ -66,17 +66,17 @@ export function PiPActivityStage({
             imageUrl={currentUser?.imageUrl}
             email={currentUser?.email}
             size={28}
-            className="w-7 h-7 rounded-full shrink-0 ring-1 ring-border"
+            className="size-7 rounded-full shrink-0 ring-1 ring-border"
           />
         </div>
         <Button
           variant="ghost"
           size="icon"
           onClick={onEndCall}
-          className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
+          className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer"
           title={t('Tinggalkan Aktivitas')}
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="size-4" />
         </Button>
       </div>
     </div>

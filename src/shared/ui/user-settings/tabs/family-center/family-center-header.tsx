@@ -35,7 +35,7 @@ export function FamilyCenterHeader({
             className="flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group"
             title={t('Kembali ke Akun')}
           >
-            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            <ArrowLeft className="size-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>{t('Account')}</span>
           </button>
           <span className="text-muted-foreground/40">/</span>
@@ -96,7 +96,7 @@ export function FamilyCenterHeader({
                 : 'text-muted-foreground hover:text-foreground font-semibold',
             )}
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="size-3.5" />
             <span>{t('Kontrol Wali')}</span>
           </button>
         )}

@@ -136,7 +136,7 @@ export function HomeChannelsSidebar({
                 onClick={() => (onOpenCreateGroupDm ? onOpenCreateGroupDm() : onOpenDmSearch())}
                 className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">

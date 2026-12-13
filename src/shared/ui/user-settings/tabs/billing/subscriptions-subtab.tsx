@@ -152,7 +152,7 @@ export function SubscriptionsSubtab({ onNavigateSection }: SubscriptionsSubtabPr
           disabled={isLoading}
           className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`size-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span>{t('Muat Ulang')}</span>
         </Button>
       </div>

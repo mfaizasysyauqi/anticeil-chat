@@ -81,7 +81,7 @@ export function AppDetailHero({
               className="h-11 sm:h-10 px-3.5 font-semibold text-xs gap-1.5 cursor-pointer bg-card hover:bg-accent border-border text-muted-foreground hover:text-foreground justify-center shrink-0 shadow-xs"
               title={t('Ubah deskripsi dan metadata aplikasi ini')}
             >
-              <Edit3 className="w-3.5 h-3.5 text-primary" />
+              <Edit3 className="size-3.5 text-primary" />
               <span>{t('Edit Info')}</span>
             </Button>
           )}
@@ -108,7 +108,7 @@ export function AppDetailHero({
                         : t('Buka atau kirim undangan aktivitas ke saluran colony')
                   }
                 >
-                  <Radio className={!canLaunchStandalone ? 'w-4 h-4' : 'w-4 h-4 text-primary'} />
+                  <Radio className={!canLaunchStandalone ? 'size-4' : 'size-4 text-primary'} />
                   <span>{currentApp.voiceOnly ? t('Buka di Voice Channel') : t('Buka di Saluran')}</span>
                 </Button>
 
@@ -120,7 +120,7 @@ export function AppDetailHero({
                     className="h-11 sm:h-10 px-5 sm:px-6 font-bold text-sm gap-2 cursor-pointer shadow-md transition-transform active:scale-95 justify-center shrink-0 w-full sm:w-auto"
                     title={t('Mulai dan jalankan aktivitas ini secara standalone')}
                   >
-                    <Play className="w-4 h-4 fill-current shrink-0" />
+                    <Play className="size-4 fill-current shrink-0" />
                     <span>{t('Luncurkan')}</span>
                   </Button>
                 )}

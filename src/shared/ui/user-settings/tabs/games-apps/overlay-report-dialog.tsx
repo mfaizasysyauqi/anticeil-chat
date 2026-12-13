@@ -109,7 +109,7 @@ export function OverlayReportDialog({
       <DialogContent className="sm:max-w-md z-[80]" overlayClassName="z-[79]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Bug className="w-4 h-4 text-primary" />
+            <Bug className="size-4 text-primary" />
             <span>{t('Report a Problem')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -189,7 +189,7 @@ export function OverlayReportDialog({
               disabled={isSubmittingReport || !reportDesc.trim()}
               className="text-xs font-semibold gap-1.5 cursor-pointer"
             >
-              {isSubmittingReport && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isSubmittingReport && <Loader2 className="size-3.5 animate-spin" />}
               <span>{t('Kirim Laporan')}</span>
             </Button>
           </DialogFooter>

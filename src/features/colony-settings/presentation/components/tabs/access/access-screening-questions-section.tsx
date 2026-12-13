@@ -31,7 +31,7 @@ export function AccessScreeningQuestionsSection({
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-primary" />
+            <HelpCircle className="size-4 text-primary" />
             <span>{t('Screening Questions (Pertanyaan Seleksi Masuk)')}</span>
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -60,7 +60,7 @@ export function AccessScreeningQuestionsSection({
             disabled={!newQuestionInput.trim()}
             className="shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Tambah')}</span>
           </SettingsButton>
         </div>
@@ -105,7 +105,7 @@ export function AccessScreeningQuestionsSection({
                     className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus pertanyaan')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </div>
               </div>

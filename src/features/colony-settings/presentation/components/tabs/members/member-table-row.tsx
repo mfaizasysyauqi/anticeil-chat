@@ -95,7 +95,7 @@ export function MemberTableRow({
                 className="font-bold text-foreground text-xs truncate"
               />
               {isMe && (
-                <SettingsBadge tone="default" className="text-[9px] py-0 px-1.5">
+                <SettingsBadge tone="default" className="text-3xs py-0 px-1.5">
                   {t('You')}
                 </SettingsBadge>
               )}
@@ -142,7 +142,7 @@ export function MemberTableRow({
                 className="size-5 rounded-full border border-border bg-transparent hover:border-foreground/50 text-muted-foreground hover:text-foreground flex items-center justify-center text-xs transition-colors cursor-pointer"
                 title={t('Ubah peran')}
               >
-                <Plus className="w-3 h-3" />
+                <Plus className="size-3" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-40">
@@ -177,7 +177,7 @@ export function MemberTableRow({
                   className="text-xs capitalize cursor-pointer"
                 >
                   {m.role?.toLowerCase() === r.toLowerCase() && (
-                    <Check className="w-3 h-3 mr-1.5 text-primary" />
+                    <Check className="size-3 mr-1.5 text-primary" />
                   )}
                   {r}
                 </DropdownMenuItem>
@@ -191,7 +191,7 @@ export function MemberTableRow({
         <div className="flex items-center gap-1.5 text-muted-foreground flex-wrap">
           {m.role === 'owner' && (
             <span title={t('Owner')}>
-              <Crown className="w-3.5 h-3.5 text-warning" />
+              <Crown className="size-3.5 text-warning" />
             </span>
           )}
           <span
@@ -204,8 +204,8 @@ export function MemberTableRow({
             title={m.status === 'online' ? t('Online') : t('Offline')}
           />
           {timeoutsMap[m.id] && new Date(timeoutsMap[m.id].until).getTime() > Date.now() && (
-            <SettingsBadge tone="warning" className="text-[9px] py-0 px-1.5">
-              <Clock className="w-2.5 h-2.5 mr-1 inline" />
+            <SettingsBadge tone="warning" className="text-3xs py-0 px-1.5">
+              <Clock className="size-2.5 mr-1 inline" />
               {t('Timeout')}
             </SettingsBadge>
           )}
@@ -219,7 +219,7 @@ export function MemberTableRow({
               variant="ghost"
               size="icon-sm"
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreVertical className="size-4" />
             </SettingsButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
@@ -273,7 +273,7 @@ export function MemberTableRow({
                     }}
                     className="text-xs text-primary cursor-pointer"
                   >
-                    <Clock className="w-3.5 h-3.5 mr-1.5" />
+                    <Clock className="size-3.5 mr-1.5" />
                     {t('Cabut Timeout')}
                   </DropdownMenuItem>
                 ) : (
@@ -285,7 +285,7 @@ export function MemberTableRow({
                     }}
                     className="text-xs text-warning-text cursor-pointer"
                   >
-                    <Clock className="w-3.5 h-3.5 mr-1.5" />
+                    <Clock className="size-3.5 mr-1.5" />
                     {t('Timeout')} {m.name}
                   </DropdownMenuItem>
                 )}
@@ -305,14 +305,14 @@ export function MemberTableRow({
                   }}
                   className="text-xs text-warning cursor-pointer"
                 >
-                  <UserX className="w-3.5 h-3.5 mr-1.5" />
+                  <UserX className="size-3.5 mr-1.5" />
                   {t('Kick')} {m.name}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => onInitiateBan(m)}
                   className="text-xs text-destructive hover:text-destructive cursor-pointer"
                 >
-                  <Ban className="w-3.5 h-3.5 mr-1.5" />
+                  <Ban className="size-3.5 mr-1.5" />
                   {t('Ban')} {m.name}
                 </DropdownMenuItem>
               </>

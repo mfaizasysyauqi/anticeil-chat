@@ -65,7 +65,7 @@ export function KanbanChannelView({
         <div className="flex items-center gap-2 min-w-0">
           <SidebarNavToggle onClick={onOpenSidebar} />
           <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Columns3 className="w-4 h-4" />
+            <Columns3 className="size-4" />
           </div>
           <div>
             <h1 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -89,7 +89,7 @@ export function KanbanChannelView({
             }}
             className="h-8 gap-1.5 text-xs font-semibold shadow-xs cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
             <span className="sm:hidden">{t('Kartu')}</span>
           </Button>
@@ -98,7 +98,7 @@ export function KanbanChannelView({
 
       <div className={cn('py-2.5 border-b border-border/50 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-muted/20', horizontalPadding)}>
         <div className="relative flex-1 max-w-xs min-w-[160px]">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -137,7 +137,7 @@ export function KanbanChannelView({
       <div className={cn('flex-1 min-h-0 overflow-x-auto overflow-y-hidden py-4 sm:py-6 custom-scrollbar', horizontalPadding)}>
         {isLoading ? (
           <div className="h-64 flex flex-col items-center justify-center text-muted-foreground gap-2">
-            <Loader2 className="w-8 h-8 animate-spin text-warning-text" />
+            <Loader2 className="size-8 animate-spin text-warning-text" />
             <span className="text-xs font-medium">{t('Memuat kartu tugas dari database...')}</span>
           </div>
         ) : (
@@ -149,7 +149,7 @@ export function KanbanChannelView({
             if (visibleColumns.length === 0) {
               return (
                 <div className="w-full h-64 flex flex-col items-center justify-center text-muted-foreground gap-3">
-                  <Columns3 className="w-10 h-10 stroke-1 opacity-50" />
+                  <Columns3 className="size-10 stroke-1 opacity-50" />
                   <span className="text-sm font-medium">{t('Belum ada daftar kartu di board ini.')}</span>
                   <Button
                     size="sm"
@@ -159,7 +159,7 @@ export function KanbanChannelView({
                     }}
                     className="gap-1.5 text-xs h-8 cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="size-4" />
                     {t('Tambah Kartu Pertama')}
                   </Button>
                 </div>

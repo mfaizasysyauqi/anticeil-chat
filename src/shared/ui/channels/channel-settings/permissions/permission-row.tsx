@@ -34,7 +34,7 @@ export function PermissionRow({ perm, state, onChange }: PermissionRowProps) {
           )}
           title={t('Tolak')}
         >
-          <X className="w-3.5 h-3.5 stroke-[2.5]" />
+          <X className="size-3.5 stroke-[2.5]" />
         </button>
 
         <button
@@ -48,7 +48,7 @@ export function PermissionRow({ perm, state, onChange }: PermissionRowProps) {
           )}
           title={t('Netral')}
         >
-          <Slash className="w-3 h-3 stroke-[2.5]" />
+          <Slash className="size-3 stroke-[2.5]" />
         </button>
 
         <button
@@ -62,7 +62,7 @@ export function PermissionRow({ perm, state, onChange }: PermissionRowProps) {
           )}
           title={t('Izinkan')}
         >
-          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+          <Check className="size-3.5 stroke-[2.5]" />
         </button>
       </div>
     </div>

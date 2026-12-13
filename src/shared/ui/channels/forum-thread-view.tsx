@@ -41,12 +41,12 @@ export function ForumThreadView({
             onClick={() => setActiveThread(null)}
             className="h-8 px-2.5 gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="size-4" />
             <span>#{activeChannel?.name}</span>
           </Button>
           <Separator orientation="vertical" className="h-4 bg-border" />
           <div className="flex items-center gap-2 min-w-0">
-            <MessagesSquare className="w-4 h-4 text-primary shrink-0" />
+            <MessagesSquare className="size-4 text-primary shrink-0" />
             <span className="font-bold text-sm text-foreground truncate">{activeThread.name}</span>
           </div>
         </div>
@@ -150,7 +150,7 @@ export function ForumThreadView({
             disabled={!threadInputText.trim()}
             className="h-10 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shrink-0"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="size-3.5" />
             <span>{t('Balas')}</span>
           </Button>
         </div>

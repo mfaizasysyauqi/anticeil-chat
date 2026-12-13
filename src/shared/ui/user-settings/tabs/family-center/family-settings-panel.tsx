@@ -65,7 +65,7 @@ export function FamilySettingsPanel({
             <div className="p-4 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-primary" />
+                  <Mail className="size-3.5 text-primary" />
                   <span>{t('Ringkasan Aktivitas Mingguan Wali')}</span>
                 </div>
                 <p className="text-2xs text-muted-foreground">
@@ -80,7 +80,7 @@ export function FamilySettingsPanel({
                 onClick={handleSendWeeklyDigest}
                 className="h-8 px-3 text-xs font-semibold cursor-pointer gap-1.5 shrink-0"
               >
-                <Mail className="w-3.5 h-3.5" />
+                <Mail className="size-3.5" />
                 <span>{isSendingDigest ? t('Memproses...') : t('Kirim & Pratinjau Ringkasan')}</span>
               </Button>
             </div>

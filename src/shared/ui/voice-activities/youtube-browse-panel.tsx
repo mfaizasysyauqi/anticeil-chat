@@ -42,7 +42,7 @@ export function YouTubeBrowsePanel({
       {header}
 
       <div className="flex items-center gap-2 text-foreground font-bold text-sm shrink-0">
-        <Flame className="w-4 h-4 text-accent-orange-text fill-accent-orange" />
+        <Flame className="size-4 text-accent-orange-text fill-accent-orange" />
         <span>{heading}</span>
       </div>
 
@@ -72,7 +72,7 @@ export function YouTubeBrowsePanel({
       <div ref={loadMoreSentinelRef} className={sentinelClassName}>
         {isLoadingMore && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <Loader2 className="size-4 animate-spin text-primary" />
             <span>{t('Memuat video lainnya...')}</span>
           </div>
         )}

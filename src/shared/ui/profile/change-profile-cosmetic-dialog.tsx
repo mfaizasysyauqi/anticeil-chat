@@ -182,7 +182,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
                   : 'border-border hover:border-foreground/40',
               )}
             >
-              <Ban className="w-5 h-5 text-muted-foreground" />
+              <Ban className="size-5 text-muted-foreground" />
               <span className="text-2xs font-semibold text-foreground">{t('None')}</span>
             </button>
 
@@ -191,7 +191,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
               onClick={handleShopRedirect}
               className="aspect-square rounded-xl border border-border bg-card hover:bg-muted/60 p-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
-              <Store className="w-5 h-5 text-muted-foreground" />
+              <Store className="size-5 text-muted-foreground" />
               <span className="text-2xs font-semibold text-foreground">{t('Shop')}</span>
             </button>
 

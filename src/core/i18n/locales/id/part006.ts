@@ -151,7 +151,7 @@ export const idPart006: Record<string, string> = {
   "Get Nectar": "Berlangganan Nectar",
   "Get Nectar and make Anticeil yours with unique colors.": "Dapatkan Nectar dan ubah Anticeil dengan warna unik Anda.",
   "Get Pollen": "Berlangganan Pollen",
-  "Get Royal Enterprise 👑": "Dapatkan Royal Enterprise 👑",
+  "Get Royal Enterprise": "Dapatkan Royal Enterprise",
   "Get Started": "Mulai Sekarang",
   "Get the party started by uploading an emoji": "Mulai keseruan dengan mengunggah emoji pertama",
   "Gift Code": "Kode Hadiah",

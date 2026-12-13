@@ -63,7 +63,7 @@ export function ActivityColonyListSection({
         className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:border-border transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-xs text-primary shrink-0 overflow-hidden">
+          <div className="size-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-xs text-primary shrink-0 overflow-hidden">
             {server.iconUrl ? (
               <img
                 src={server.iconUrl}
@@ -153,7 +153,7 @@ export function ActivityColonyListSection({
 
       {/* Search my colonies Input */}
       <div className="relative pt-2">
-        <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none mt-1" />
+        <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none mt-1" />
         <Input
           type="text"
           placeholder={t('Search my colonies')}
@@ -211,7 +211,7 @@ export function ActivityColonyListSection({
             className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-bold text-primary shadow-inner">
+              <div className="size-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-bold text-primary shadow-inner">
                 +{secondaryActivityServers.length}
               </div>
               <div>
@@ -230,10 +230,10 @@ export function ActivityColonyListSection({
                 </div>
               </div>
             </div>
-            <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:text-foreground">
+            <div className="size-7 rounded-lg bg-muted flex items-center justify-center text-muted-foreground group-hover:text-foreground">
               <ChevronDown
                 className={cn(
-                  'w-4 h-4 transition-transform duration-200',
+                  'size-4 transition-transform duration-200',
                   showMoreActivityServers && 'rotate-180',
                 )}
               />
@@ -259,8 +259,8 @@ export function ActivityColonyListSection({
           className="flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-info/20 border border-info/30 flex items-center justify-center text-info-text">
-              <Shield className="w-4 h-4" />
+            <div className="size-8 rounded-lg bg-info/20 border border-info/30 flex items-center justify-center text-info-text">
+              <Shield className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground">
@@ -271,7 +271,7 @@ export function ActivityColonyListSection({
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         </div>
       </div>
     </div>

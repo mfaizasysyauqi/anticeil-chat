@@ -103,7 +103,7 @@ export function ConnectedAppsConnections({
                 )}
                 title={t(p.description)}
               >
-                <PlatformLogo platformId={p.id} className="w-4 h-4 text-foreground" />
+                <PlatformLogo platformId={p.id} className="size-4 text-foreground" />
                 <span>
                   {isConnecting
                     ? t('Menyambung...')
@@ -190,7 +190,7 @@ export function ConnectedAppsConnections({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="size-9 rounded-full bg-brand-github text-scrim-foreground flex items-center justify-center shadow-sm border border-border/60">
-                    <PlatformLogo platformId={conn.platformId || 'github'} className="w-5 h-5 text-scrim-foreground" />
+                    <PlatformLogo platformId={conn.platformId || 'github'} className="size-5 text-scrim-foreground" />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-foreground">
@@ -215,7 +215,7 @@ export function ConnectedAppsConnections({
                   className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                   title={t('Disconnect')}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="size-4" />
                 </button>
               </div>
 

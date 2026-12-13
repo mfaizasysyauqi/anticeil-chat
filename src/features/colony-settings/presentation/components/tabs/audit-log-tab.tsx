@@ -209,13 +209,13 @@ export function AuditLogTab({
       <div className="space-y-2">
         {auditError ? (
           <SettingsEmptyState
-            icon={<Shield className="w-5 h-5 text-destructive" />}
+            icon={<Shield className="size-5 text-destructive" />}
             title={t('Akses Log Audit Dibatasi')}
             description={auditError}
           />
         ) : serverAuditLogs.length === 0 ? (
           <SettingsEmptyState
-            icon={<ScrollText className="w-5 h-5" />}
+            icon={<ScrollText className="size-5" />}
             title={t('Belum ada log aktivitas')}
             description={t(
               'Setiap perubahan penting seperti pembaruan colony, peran anggota, saluran, dan tindakan moderasi akan dicatat di sini.'

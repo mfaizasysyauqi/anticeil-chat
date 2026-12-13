@@ -27,7 +27,7 @@ export function DmSpamProtectionModal({
       <DialogContent size="md" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-success">
-            <MessageSquare className="w-4 h-4" />
+            <MessageSquare className="size-4" />
             <span>{t('DM and Spam Protection')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

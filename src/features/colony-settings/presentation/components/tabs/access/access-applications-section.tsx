@@ -40,7 +40,7 @@ export function AccessApplicationsSection({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="space-y-0.5">
           <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Users className="w-4 h-4 text-primary" />
+            <Users className="size-4 text-primary" />
             <span>{t('Permohonan Masuk Menunggu Persetujuan')}</span>
             {pendingCount > 0 && (
               <SettingsBadge tone="primary">
@@ -72,7 +72,7 @@ export function AccessApplicationsSection({
           </div>
         ) : filteredApplications.length === 0 ? (
           <SettingsEmptyState
-            icon={<UserCheck className="w-5 h-5" />}
+            icon={<UserCheck className="size-5" />}
             title={t('Tidak ada permohonan keanggotaan')}
             description={
               appFilter === 'pending'
@@ -89,7 +89,7 @@ export function AccessApplicationsSection({
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar className="w-8 h-8 border border-border shrink-0">
+                  <Avatar className="size-8 border border-border shrink-0">
                     <AvatarImage src={app.userAvatar || undefined} />
                     <AvatarFallback className="text-2xs font-bold bg-transparent border border-primary/50 text-primary">
                       {app.userName.substring(0, 2).toUpperCase()}
@@ -105,7 +105,7 @@ export function AccessApplicationsSection({
                       </span>
                     </div>
                     <span className="text-xss text-muted-foreground flex items-center gap-1 mt-0.5">
-                      <Clock className="w-3 h-3 inline" />
+                      <Clock className="size-3 inline" />
                       {new Date(app.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID', {
                         dateStyle: 'medium',
                         timeStyle: 'short',
@@ -136,7 +136,7 @@ export function AccessApplicationsSection({
                         onClick={() => onApprove(app.id)}
                         disabled={processingAppId === app.id}
                       >
-                        <Check className="w-3 h-3" />
+                        <Check className="size-3" />
                         <span>{t('Setujui')}</span>
                       </SettingsButton>
                       <SettingsButton
@@ -145,7 +145,7 @@ export function AccessApplicationsSection({
                         onClick={() => onReject(app.id)}
                         disabled={processingAppId === app.id}
                       >
-                        <X className="w-3 h-3" />
+                        <X className="size-3" />
                         <span>{t('Tolak')}</span>
                       </SettingsButton>
                     </div>

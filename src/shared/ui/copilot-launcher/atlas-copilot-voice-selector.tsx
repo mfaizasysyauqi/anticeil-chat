@@ -26,7 +26,7 @@ export function AtlasCopilotVoiceSelector({
     <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-2xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-          <Volume2 className="w-3.5 h-3.5 text-accent-cyan-text" />
+          <Volume2 className="size-3.5 text-accent-cyan-text" />
           {t('Suara Output Kokoro-82M TTS')}
         </span>
         <span className="text-xss text-muted-foreground">
@@ -45,14 +45,14 @@ export function AtlasCopilotVoiceSelector({
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="size-8 rounded-lg bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center text-accent-cyan-text shrink-0">
-            <Volume2 className="w-4 h-4" />
+            <Volume2 className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-xs font-semibold text-foreground truncate">
                 {selectedVoice.name}
               </span>
-              <Badge variant="outline" className="text-[9px] uppercase shrink-0">
+              <Badge variant="outline" className="text-3xs uppercase shrink-0">
                 {selectedVoice.provider === 'custom_clone'
                   ? 'Clone'
                   : selectedVoice.requiredTier}
@@ -65,7 +65,7 @@ export function AtlasCopilotVoiceSelector({
             </p>
           </div>
         </div>
-        <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+        <ChevronDown className="size-4 text-muted-foreground shrink-0" />
       </button>
     </div>
   );

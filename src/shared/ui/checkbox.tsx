@@ -25,14 +25,14 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
           if (!disabled) onCheckedChange?.(!checked);
         }}
         className={cn(
-          'peer h-4.5 w-4.5 shrink-0 rounded-[5px] border transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer flex items-center justify-center select-none shadow-2xs',
+          'peer size-4.5 shrink-0 rounded-[5px] border transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer flex items-center justify-center select-none shadow-2xs',
           checked
             ? 'bg-primary border-primary text-primary-foreground shadow-xs'
             : 'bg-muted/40 hover:bg-muted/70 border-border/80 hover:border-primary/50',
           className,
         )}
       >
-        {checked && <Check className="h-3 w-3 text-primary-foreground stroke-[3]" />}
+        {checked && <Check className="size-3 text-primary-foreground stroke-[3]" />}
       </button>
     );
   },

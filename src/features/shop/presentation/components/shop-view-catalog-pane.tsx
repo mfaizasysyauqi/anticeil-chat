@@ -145,7 +145,7 @@ export function ShopViewCatalogPane({
           {/* Section Header: Matching AppsView Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-border/50">
             <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-primary shrink-0" />
+              <Flame className="size-4 text-primary shrink-0" />
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 {activeTab === 'featured'
                   ? t('Item Populer & Unggulan')
@@ -214,7 +214,7 @@ export function ShopViewCatalogPane({
                 className="w-fit text-xs font-semibold h-7 px-3 cursor-pointer relative z-10"
               >
                 <span>{col.actionLabel || t('Lihat Koleksi')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <ArrowRight className="size-3.5 ml-1" />
               </Button>
             </div>
           ))}

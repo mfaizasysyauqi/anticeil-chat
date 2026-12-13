@@ -36,7 +36,7 @@ export function resolveTopBarTitle({
     } else {
       title = activeColony.name || t('Colony');
       IconNode = (
-        <span className="size-3.5 rounded bg-primary/20 text-primary font-bold text-[9px] flex items-center justify-center shrink-0">
+        <span className="size-3.5 rounded bg-primary/20 text-primary font-bold text-3xs flex items-center justify-center shrink-0">
           {title.charAt(0).toUpperCase()}
         </span>
       );

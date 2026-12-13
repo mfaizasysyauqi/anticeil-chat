@@ -48,7 +48,7 @@ export function PreviewNectarControls({
           onClick={() => onOpenChange(false)}
           className="flex items-center gap-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer group"
         >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           <span>{t('Preview Nectar')}</span>
         </button>
 
@@ -63,7 +63,7 @@ export function PreviewNectarControls({
           onClick={onRandomizeAll}
           className="w-full h-8 text-xs font-bold bg-muted/60 hover:bg-muted text-foreground border border-border flex items-center justify-center gap-2 rounded-xl cursor-pointer"
         >
-          <Dices className="w-4 h-4 text-warning-text animate-spin-slow" />
+          <Dices className="size-4 text-warning-text animate-spin-slow" />
           <span>{t('Surprise Me!')}</span>
         </Button>
 
@@ -175,7 +175,7 @@ export function PreviewNectarControls({
         onClick={onOpenUpgradePlan}
         className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-md cursor-pointer flex items-center justify-center gap-1.5"
       >
-        <Zap className="w-4 h-4 fill-current" />
+        <Zap className="size-4 fill-current" />
         <span>{t('Get Nectar')}</span>
       </Button>
     </div>

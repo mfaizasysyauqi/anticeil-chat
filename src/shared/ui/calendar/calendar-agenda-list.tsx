@@ -41,7 +41,7 @@ export function CalendarAgendaList({
       <div className="space-y-3">
         {filteredEvents.length === 0 ? (
           <EmptyState
-            icon={<CalendarIcon className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+            icon={<CalendarIcon className="size-8 stroke-[1.8] text-primary/80" />}
             title={t('Belum ada agenda meeting atau tugas')}
             description={t('Jadwalkan rapat komunitas atau buat tugas di Kanban channel.')}
           />
@@ -63,11 +63,11 @@ export function CalendarAgendaList({
                   )}
                 >
                   {ev.type === 'meeting' ? (
-                    <Video className="w-5 h-5" />
+                    <Video className="size-5" />
                   ) : ev.type === 'task' ? (
-                    <CheckSquare className="w-5 h-5" />
+                    <CheckSquare className="size-5" />
                   ) : (
-                    <Compass className="w-5 h-5" />
+                    <Compass className="size-5" />
                   )}
                 </div>
                 <div>
@@ -127,7 +127,7 @@ export function CalendarAgendaList({
                     className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/50 cursor-pointer"
                     title={t('Buka Saluran')}
                   >
-                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                    <ExternalLink className="size-3.5 mr-1.5" />
                     <span>{t('Buka Saluran')}</span>
                   </Button>
                 )}
@@ -138,7 +138,7 @@ export function CalendarAgendaList({
                     onClick={() => onJoinVoiceChannel(ev.channelId!)}
                     className="h-8 px-3 text-xs font-semibold bg-success-solid hover:bg-success-solid/90 text-success-foreground shrink-0 cursor-pointer shadow-xs"
                   >
-                    <Video className="w-3.5 h-3.5 mr-1.5" />
+                    <Video className="size-3.5 mr-1.5" />
                     {t('Gabung Call')}
                   </Button>
                 )}
@@ -150,7 +150,7 @@ export function CalendarAgendaList({
                     className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                     title={t('Edit Agenda')}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="size-3.5" />
                   </Button>
                 )}
                 {hasDeleteHandler && (
@@ -161,7 +161,7 @@ export function CalendarAgendaList({
                     className="h-8 px-2.5 text-xs text-destructive-text hover:text-destructive-text hover:border-destructive/50 cursor-pointer"
                     title={t('Hapus Agenda')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </Button>
                 )}
               </div>

@@ -155,7 +155,7 @@ export function FriendsList({
             className="mb-3"
           />
           <EmptyState
-            icon={<Users className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+            icon={<Users className="size-8 stroke-[1.8] text-primary/80" />}
             title={
               friendsTab === 'online'
                 ? t('Tidak ada teman online')
@@ -173,7 +173,7 @@ export function FriendsList({
                   onClick={onSwitchToAddTab}
                   className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-8 text-xs cursor-pointer shadow-2xs"
                 >
-                  <UserPlus className="w-3.5 h-3.5 mr-1.5" /> {t('Tambah Teman')}
+                  <UserPlus className="size-3.5 mr-1.5" /> {t('Tambah Teman')}
                 </Button>
               ) : undefined
             }

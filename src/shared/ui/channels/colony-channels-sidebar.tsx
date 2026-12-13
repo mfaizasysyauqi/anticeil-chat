@@ -197,10 +197,10 @@ export function ColonyChannelsSidebar({
                     <button
                       type="button"
                       onClick={() => onOpenServerEvents?.()}
-                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-[6px] hover:bg-sidebar-accent/60 text-muted-foreground hover:text-foreground transition-all cursor-pointer group text-xs font-semibold"
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-tag hover:bg-sidebar-accent/60 text-muted-foreground hover:text-foreground transition-all cursor-pointer group text-xs font-semibold"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <Calendar className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+                        <Calendar className="size-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                         <span className="truncate">{count} {count === 1 ? t('Event') : t('Events')}</span>
                       </div>
                     </button>
@@ -210,10 +210,10 @@ export function ColonyChannelsSidebar({
                 <button
                   type="button"
                   onClick={() => onOpenServerSettings('boost')}
-                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-[6px] hover:bg-sidebar-accent/60 text-muted-foreground hover:text-foreground transition-all cursor-pointer group text-xs font-semibold"
+                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-tag hover:bg-sidebar-accent/60 text-muted-foreground hover:text-foreground transition-all cursor-pointer group text-xs font-semibold"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Gem className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+                    <Gem className="size-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                     <span className="truncate">{t('Colony Boosts')}</span>
                   </div>
                 </button>
@@ -232,7 +232,7 @@ export function ColonyChannelsSidebar({
                     onClick={() => onOpenCreateChannel('CHANNELS', 'text')}
                     className="h-7 text-xs px-2.5 gap-1 w-full"
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="size-3" />
                     {t('Buat Channel')}
                   </Button>
                 </div>

@@ -1,4 +1,4 @@
-import { Gift } from 'lucide-react';
+import { Gift, Check } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -44,8 +44,8 @@ export function GiftBadgeSection({ giftingCount, onPurchaseGift }: GiftBadgeSect
                 )}
               >
                 {isUnlocked && (
-                  <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center text-[9px] font-bold">
-                    ✓
+                  <span className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center text-3xs font-bold">
+                    <Check className="size-3" />
                   </span>
                 )}
                 <span className="text-2xl select-none">{badge.icon}</span>
@@ -70,7 +70,7 @@ export function GiftBadgeSection({ giftingCount, onPurchaseGift }: GiftBadgeSect
             onClick={onPurchaseGift}
             className="font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
           >
-            <Gift className="w-4 h-4" />
+            <Gift className="size-4" />
             <span>{t('Send a Gift')}</span>
           </Button>
         </div>

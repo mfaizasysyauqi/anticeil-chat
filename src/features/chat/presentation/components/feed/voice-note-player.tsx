@@ -115,7 +115,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
           className,
         )}
       >
-        <Mic className="w-3.5 h-3.5 shrink-0 opacity-70" />
+        <Mic className="size-3.5 shrink-0 opacity-70" />
         <span className="italic">{t('Media telah kedaluwarsa')}</span>
         {name && <span className="text-2xs opacity-70 truncate max-w-[160px]">• {name}</span>}
       </div>
@@ -137,10 +137,10 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
         size="icon"
         variant="default"
         onClick={togglePlay}
-        className="w-10 h-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
+        className="size-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
         aria-label={isPlaying ? t('Jeda pesan suara') : t('Putar pesan suara')}
       >
-        {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+        {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="size-4 fill-current ml-0.5" />}
       </Button>
 
       {/* Center Waveform & Time */}
@@ -173,7 +173,7 @@ export function VoiceNotePlayer({ url, attachment, duration: initialDuration, na
         {/* Time and Info Row */}
         <div className="flex items-center justify-between text-xss text-muted-foreground font-mono">
           <span className="flex items-center gap-1">
-            <Mic className="w-3 h-3 text-primary/80" />
+            <Mic className="size-3 text-primary/80" />
             <span>{isPlaying ? formatTime(currentTime) : formatTime(duration || currentTime)}</span>
           </span>
           <span className="text-xss truncate max-w-[140px] text-muted-foreground/60">

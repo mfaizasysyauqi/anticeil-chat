@@ -71,7 +71,7 @@ export function EnterpriseSsoDomainSection({
             onClick={onAddDomain}
             className="w-full sm:w-auto shrink-0"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="size-3.5" />
             {t('Tambah Domain')}
           </SettingsButton>
         </div>
@@ -84,7 +84,7 @@ export function EnterpriseSsoDomainSection({
                 key={d}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-transparent border border-border text-xs text-foreground font-medium max-w-full"
               >
-                <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
+                <Globe className="size-3.5 text-primary shrink-0" />
                 <span className="truncate">@{d}</span>
                 <button
                   type="button"
@@ -93,7 +93,7 @@ export function EnterpriseSsoDomainSection({
                   title={t('Hapus domain')}
                   aria-label={t('Hapus domain')}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="size-3.5" />
                 </button>
               </div>
             ))}
@@ -111,7 +111,7 @@ export function EnterpriseSsoDomainSection({
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div className="space-y-0.5">
             <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Globe className="h-4 w-4 text-warning shrink-0" />
+              <Globe className="size-4 text-warning shrink-0" />
               <span>{t('Verifikasi Kepemilikan Domain (DNS TXT Record)')}</span>
             </div>
             <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -120,12 +120,12 @@ export function EnterpriseSsoDomainSection({
           </div>
           {domainVerified ? (
             <SettingsBadge tone="success" className="text-2xs self-start sm:self-auto">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="size-3.5" />
               {t('Terverifikasi')}
             </SettingsBadge>
           ) : (
             <SettingsBadge tone="warning" className="text-2xs self-start sm:self-auto">
-              <Clock className="h-3.5 w-3.5" />
+              <Clock className="size-3.5" />
               {t('Menunggu Verifikasi')}
             </SettingsBadge>
           )}
@@ -155,7 +155,7 @@ export function EnterpriseSsoDomainSection({
             onClick={onCopyToken}
             className="shrink-0 w-full sm:w-auto"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="size-3.5" />
             {t('Salin')}
           </SettingsButton>
         </div>
@@ -168,7 +168,7 @@ export function EnterpriseSsoDomainSection({
             onClick={onVerifyDns}
             className="w-full sm:w-auto"
           >
-            <CheckCircle2 className="h-3.5 w-3.5" />
+            <CheckCircle2 className="size-3.5" />
             {domainVerified
               ? t('Domain Sudah Terverifikasi')
               : isVerifying

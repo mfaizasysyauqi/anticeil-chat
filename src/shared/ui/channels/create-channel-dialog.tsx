@@ -89,7 +89,7 @@ export function CreateChannelDialog({
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
               {stageStep === 2 ? (
                 <span className="flex items-center gap-1 text-foreground font-semibold">
-                  <Podcast className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <Podcast className="size-3.5 text-primary shrink-0" />
                   <span>{newChannelName}</span>
                 </span>
               ) : (

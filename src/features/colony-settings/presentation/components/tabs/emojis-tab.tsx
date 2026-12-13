@@ -219,7 +219,7 @@ export function EmojisTab({
                           onClick={() => void handleRenameEmoji(em)}
                           title={t('Simpan')}
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="size-3.5" />
                         </SettingsButton>
                         <SettingsButton
                           variant="ghost"
@@ -227,7 +227,7 @@ export function EmojisTab({
                           onClick={() => setEditingEmojiId(null)}
                           title={t('Batal')}
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="size-3.5" />
                         </SettingsButton>
                       </div>
                     ) : (
@@ -253,7 +253,7 @@ export function EmojisTab({
                     }}
                     title={t('Ubah Nama Emoji')}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="size-3.5" />
                   </SettingsButton>
                   <SettingsButton
                     variant="ghost"
@@ -262,7 +262,7 @@ export function EmojisTab({
                     className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus Emoji')}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="size-4" />
                   </SettingsButton>
                 </div>
               </SettingsListRow>

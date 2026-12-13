@@ -35,7 +35,7 @@ export function ConnectedGamesSection({
           </div>
           {/* Game badge icon */}
           <div className="size-11 rounded-2xl bg-linear-to-br from-accent-indigo/20 via-accent-purple/20 to-accent-pink/20 border border-primary/30 flex items-center justify-center text-primary shadow-xs shrink-0">
-            <Gamepad2 className="w-5 h-5" />
+            <Gamepad2 className="size-5" />
           </div>
         </div>
 
@@ -99,13 +99,13 @@ export function ConnectedGamesSection({
                 >
                   <div
                     className={cn(
-                      'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
+                      'size-4 rounded-full border flex items-center justify-center shrink-0 transition-all',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-muted-foreground/40'
                     )}
                   >
-                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-background" />}
+                    {isSelected && <div className="size-1.5 rounded-full bg-background" />}
                   </div>
                   <span className={cn('text-xs', isSelected ? 'font-bold text-foreground' : 'text-foreground/90 font-medium')}>
                     {opt.label}
@@ -134,7 +134,7 @@ export function ConnectedGamesSection({
           >
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted text-foreground group-hover:text-primary transition-colors">
-                <Link2 className="w-4 h-4" />
+                <Link2 className="size-4" />
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
@@ -145,7 +145,7 @@ export function ConnectedGamesSection({
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
         </div>
       </div>

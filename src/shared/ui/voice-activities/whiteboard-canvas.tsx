@@ -222,9 +222,9 @@ export function WhiteboardCanvas({
           title={isSynced ? t('Realtime Synced') : t('Syncing...')}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isSynced ? 'bg-success-solid' : 'bg-warning-solid animate-pulse'}`}
+            className={`size-1.5 rounded-full ${isSynced ? 'bg-success-solid' : 'bg-warning-solid animate-pulse'}`}
           />
-          <Users className={`w-3.5 h-3.5 ${iconMutedClass}`} />
+          <Users className={`size-3.5 ${iconMutedClass}`} />
           <span>{t('{{count}} Aktif', { count: participants.length + 1 })}</span>
         </div>
 
@@ -247,10 +247,10 @@ export function WhiteboardCanvas({
                   title={t('Ubah Warna Latar Kanvas')}
                 >
                   <span
-                    className="w-3.5 h-3.5 rounded-full border border-border shrink-0"
+                    className="size-3.5 rounded-full border border-border shrink-0"
                     style={{ backgroundColor: bgColor }}
                   />
-                  <Palette className={`w-3.5 h-3.5 ${iconMutedClass}`} />
+                  <Palette className={`size-3.5 ${iconMutedClass}`} />
                   <span className="hidden sm:inline">{t('Latar')}</span>
                 </button>
                 {showBgPicker && (
@@ -300,7 +300,7 @@ export function WhiteboardCanvas({
                 className="h-9 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors bg-card/95 hover:bg-destructive/15 border border-border hover:border-destructive/40 text-destructive-text shadow-sm"
                 title={t('Bersihkan Semua Gambar')}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="size-3.5" />
                 <span className="hidden sm:inline">{t('Bersihkan')}</span>
               </button>
             </div>

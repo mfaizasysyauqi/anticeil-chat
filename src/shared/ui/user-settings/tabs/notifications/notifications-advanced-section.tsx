@@ -50,7 +50,7 @@ export function NotificationsAdvancedSection({
                   <div className="p-1 rounded-md bg-muted/60 text-muted-foreground">
                     <ChevronDown
                       className={cn(
-                        'w-4 h-4 transition-transform duration-200',
+                        'size-4 transition-transform duration-200',
                         showAdvancedNotifications && 'rotate-180'
                       )}
                     />

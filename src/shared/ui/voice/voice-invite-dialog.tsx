@@ -117,8 +117,8 @@ export function VoiceInviteDialog({
         </span>
       }
       icon={
-        <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <UserPlus className="w-4 h-4" />
+        <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <UserPlus className="size-4" />
         </div>
       }
     >
@@ -158,7 +158,7 @@ export function VoiceInviteDialog({
                   : 'bg-primary hover:bg-primary/90 text-primary-foreground'
               )}
             >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               <span>{copied ? t('Tersalin') : t('Salin')}</span>
             </Button>
           </div>
@@ -177,7 +177,7 @@ export function VoiceInviteDialog({
               onClick={handleShareWhatsApp}
               className="h-8.5 text-xs font-medium gap-1.5 border-border/80 hover:bg-accent hover:text-accent-foreground"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-brand-whatsapp shrink-0" />
+              <MessageSquare className="size-3.5 text-brand-whatsapp shrink-0" />
               <span>WhatsApp</span>
             </Button>
             <Button
@@ -187,7 +187,7 @@ export function VoiceInviteDialog({
               onClick={handleShareTelegram}
               className="h-8.5 text-xs font-medium gap-1.5 border-border/80 hover:bg-accent hover:text-accent-foreground"
             >
-              <Send className="w-3.5 h-3.5 text-brand-telegram shrink-0" />
+              <Send className="size-3.5 text-brand-telegram shrink-0" />
               <span>Telegram</span>
             </Button>
           </div>

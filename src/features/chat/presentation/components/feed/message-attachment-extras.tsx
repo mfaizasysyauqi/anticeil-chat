@@ -21,7 +21,7 @@ export function TemplateAttachmentCard({ att, t }: { att: ColonyAttachment; t: T
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-            <Layers className="w-4 h-4" />
+            <Layers className="size-4" />
           </div>
           <span className="text-xs font-semibold">{template.name}</span>
         </div>
@@ -39,7 +39,7 @@ export function TemplateAttachmentCard({ att, t }: { att: ColonyAttachment; t: T
         <Button size="sm" variant="default" className="h-7 text-xs px-2.5" asChild>
           <Link to="/templates">
             {t('Gunakan Template')}
-            <ExternalLink className="w-3 h-3 ml-1" />
+            <ExternalLink className="size-3 ml-1" />
           </Link>
         </Button>
       </div>
@@ -53,7 +53,7 @@ export function StickerAttachment({ att }: { att: ColonyAttachment }) {
       <img
         src={att.url}
         alt={att.name}
-        className="w-36 h-36 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200 cursor-pointer"
+        className="size-36 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200 cursor-pointer"
       />
     </div>
   );
@@ -107,7 +107,7 @@ export function GiftAttachmentCard({
       <div className="flex items-center gap-3">
         <div
           className={cn(
-            'w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg text-2xl shrink-0',
+            'size-12 rounded-2xl flex items-center justify-center shadow-lg text-2xl shrink-0',
             isRoyalGift
               ? 'bg-gradient-to-tr from-tier-royal to-tier-pollen text-tier-royal-foreground font-black'
               : 'bg-gradient-to-tr from-tier-nectar to-tier-nectar-end text-tier-nectar-foreground',
@@ -141,11 +141,11 @@ export function GiftAttachmentCard({
       <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between">
         {claimed ? (
           <span className="text-2xs text-success-text font-bold flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" /> {t('Telah Diklaim')}
+            <Check className="size-3.5" /> {t('Telah Diklaim')}
           </span>
         ) : (
           <span className="text-xss text-muted-foreground flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> {t('Siap diklaim')}
+            <span className="size-1.5 rounded-full bg-success animate-pulse" /> {t('Siap diklaim')}
           </span>
         )}
         <button

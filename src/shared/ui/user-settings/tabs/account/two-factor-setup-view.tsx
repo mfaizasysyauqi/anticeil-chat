@@ -59,7 +59,7 @@ export function TwoFactorSetupView({
                 className="size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
                 title={t('Salin Kunci')}
               >
-                {copiedSecret ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedSecret ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
               </Button>
             </div>
           </div>

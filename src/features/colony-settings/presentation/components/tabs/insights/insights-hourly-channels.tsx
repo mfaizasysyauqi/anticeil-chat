@@ -24,7 +24,7 @@ export function InsightsHourlyChannels({
       <SettingsCard padding="lg" className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-primary" />
+            <Clock className="size-4 text-primary" />
             <h3 className="text-sm font-bold text-foreground">
               {t('Jam Puncak Komunitas')}
             </h3>
@@ -74,7 +74,7 @@ export function InsightsHourlyChannels({
       <SettingsCard padding="lg" className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BarChart2 className="w-4 h-4 text-primary" />
+            <BarChart2 className="size-4 text-primary" />
             <h3 className="text-sm font-bold text-foreground">
               {t('Saluran Paling Aktif')}
             </h3>
@@ -93,11 +93,11 @@ export function InsightsHourlyChannels({
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 font-medium truncate max-w-[200px]">
                     {isVoice ? (
-                      <Volume2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <Volume2 className="size-3.5 text-primary shrink-0" />
                     ) : isForum ? (
-                      <MessagesSquare className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <MessagesSquare className="size-3.5 text-primary shrink-0" />
                     ) : (
-                      <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                      <Hash className="size-3.5 text-muted-foreground shrink-0" />
                     )}
                     <span className="truncate">{ch.channelName}</span>
                   </div>

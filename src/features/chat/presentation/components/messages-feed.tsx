@@ -174,8 +174,8 @@ export function MessagesFeed({
     >
       {!activeChannel ? (
         <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
-            <Hash className="w-8 h-8 opacity-60" />
+          <div className="size-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
+            <Hash className="size-8 opacity-60" />
           </div>
           <h3 className="text-lg font-semibold text-foreground mb-1">
             {t('Belum Ada Channel')}
@@ -184,7 +184,7 @@ export function MessagesFeed({
             {t('Workspace ini belum memiliki channel. Buat channel pertama untuk mulai berkolaborasi dan berkomunikasi dengan tim.')}
           </p>
           <Button onClick={onOpenCreateChannel} size="sm" className="gap-1.5 shadow-2xs">
-            <Plus className="w-4 h-4" />
+            <Plus className="size-4" />
             {t('Buat Channel Baru')}
           </Button>
         </div>
@@ -220,9 +220,9 @@ export function MessagesFeed({
                 className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
               >
                 {isLoadingOlderMessages ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 ) : (
-                  <ChevronUp className="w-3.5 h-3.5" />
+                  <ChevronUp className="size-3.5" />
                 )}
                 {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
               </Button>

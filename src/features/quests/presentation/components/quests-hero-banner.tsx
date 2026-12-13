@@ -30,7 +30,7 @@ export function QuestsHeroBanner({
       <div className="space-y-2 sm:space-y-2.5 max-w-xl z-10">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary/20 text-primary border border-primary/30">
-            <Sparkles className="w-3 h-3" /> {heroQuest.badge || t('QUEST UNGGULAN')}
+            <Sparkles className="size-3" /> {heroQuest.badge || t('QUEST UNGGULAN')}
           </span>
           <span className="text-2xs font-semibold text-muted-foreground">
             {heroQuest.promoter}
@@ -59,7 +59,7 @@ export function QuestsHeroBanner({
             onClick={() => onClaimReward(heroQuest)}
             className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-success-solid hover:bg-success-solid/90 text-success-foreground animate-pulse justify-center"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="size-4" />
             <span>{t('Klaim 💧')} {heroQuest.rewardDew} {t('Dew')}</span>
           </Button>
         ) : heroQuest.status === 'in_progress' ? (
@@ -68,12 +68,12 @@ export function QuestsHeroBanner({
             onClick={() => onProgressQuest(heroQuest)}
             className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground justify-center"
           >
-            <Play className="w-4 h-4 fill-current" />
+            <Play className="size-4 fill-current" />
             <span>{heroQuest.actionLabel || t('Lanjutkan Quest')}</span>
           </Button>
         ) : heroQuest.status === 'claimed' ? (
           <div className="h-10 sm:h-11 px-4 sm:px-6 rounded-md bg-success/15 border border-success/30 text-success-text font-bold flex items-center gap-2 text-xs sm:text-sm">
-            <Check className="w-4 h-4 stroke-[3]" />
+            <Check className="size-4 stroke-[3]" />
             <span>{t('Hadiah Sudah Diklaim')}</span>
           </div>
         ) : (
@@ -83,7 +83,7 @@ export function QuestsHeroBanner({
             className="flex-1 md:flex-initial font-bold h-10 sm:h-11 px-5 sm:px-6 gap-2 cursor-pointer shadow-lg justify-center"
           >
             <span>{t('Terima Quest')}</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="size-4" />
           </Button>
         )}
 
@@ -96,7 +96,7 @@ export function QuestsHeroBanner({
               className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/60 backdrop-blur-xs"
               title={t('Edit Quest')}
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <Pencil className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -105,7 +105,7 @@ export function QuestsHeroBanner({
               className="h-10 sm:h-11 px-3 text-xs font-semibold gap-1 cursor-pointer bg-card/80 hover:bg-destructive-solid border border-border/70 hover:border-destructive text-destructive-text hover:text-destructive-foreground backdrop-blur-xs transition-colors shadow-xs"
               title={t('Hapus Quest')}
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
             </Button>
           </div>
         )}

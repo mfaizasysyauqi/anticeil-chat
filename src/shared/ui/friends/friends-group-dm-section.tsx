@@ -32,14 +32,14 @@ export function FriendsGroupDmSection({
             onClick={onOpenCreateGroupDm}
             className="h-7 px-2.5 text-xs gap-1 cursor-pointer shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Buat Group DM')}</span>
           </Button>
         )}
       </div>
       {groupDmChannels.length === 0 ? (
         <EmptyState
-          icon={<Users className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+          icon={<Users className="size-8 stroke-[1.8] text-primary/80" />}
           title={t('Belum Ada Group DM')}
           description={t('Buat Group DM untuk mengobrol bersama hingga 9 teman dalam satu ruang obrolan.')}
           action={
@@ -49,7 +49,7 @@ export function FriendsGroupDmSection({
                 onClick={onOpenCreateGroupDm}
                 className="h-8 px-4 text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
                 <span>{t('Buat Group DM')}</span>
               </Button>
             ) : undefined
@@ -83,7 +83,7 @@ export function FriendsGroupDmSection({
                   </div>
                 </div>
                 <span className="size-9 rounded-full bg-muted group-hover:bg-card text-muted-foreground group-hover:text-foreground flex items-center justify-center transition-colors shrink-0">
-                  <MessageSquare className="w-4 h-4" />
+                  <MessageSquare className="size-4" />
                 </span>
               </div>
             );

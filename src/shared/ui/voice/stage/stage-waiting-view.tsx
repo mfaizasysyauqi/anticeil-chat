@@ -37,8 +37,8 @@ export function StageWaitingView({
           className="w-full p-4 rounded-2xl bg-card hover:bg-muted/40 border border-border flex items-center justify-between gap-4 cursor-pointer transition-all text-left group shadow-xs"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Podcast className="w-5 h-5" />
+            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Podcast className="size-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
@@ -49,7 +49,7 @@ export function StageWaitingView({
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+          <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
         </div>
 
         <div
@@ -59,8 +59,8 @@ export function StageWaitingView({
           className="w-full p-4 rounded-2xl bg-card hover:bg-muted/40 border border-border flex items-center justify-between gap-4 cursor-pointer transition-all text-left group shadow-xs"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-warning/10 text-warning-text flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5" />
+            <div className="size-10 rounded-xl bg-warning/10 text-warning-text flex items-center justify-center shrink-0">
+              <Calendar className="size-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-foreground group-hover:text-warning-text transition-colors">
@@ -71,7 +71,7 @@ export function StageWaitingView({
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+          <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
         </div>
 
         <div
@@ -79,8 +79,8 @@ export function StageWaitingView({
           className="w-full p-4 rounded-2xl bg-card hover:bg-muted/40 border border-border flex items-center justify-between gap-4 cursor-pointer transition-all text-left group shadow-xs"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-success/10 text-success-text flex items-center justify-center shrink-0">
-              <Mic className="w-5 h-5" />
+            <div className="size-10 rounded-xl bg-success/10 text-success-text flex items-center justify-center shrink-0">
+              <Mic className="size-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-foreground group-hover:text-success-text transition-colors">
@@ -91,7 +91,7 @@ export function StageWaitingView({
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
+          <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-foreground transition-colors shrink-0" />
         </div>
       </div>
 

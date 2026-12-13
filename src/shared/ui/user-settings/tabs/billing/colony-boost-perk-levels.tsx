@@ -23,7 +23,7 @@ export function ColonyBoostPerkLevels() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-wider text-info-text flex items-center gap-1.5">
-                <Gem className="w-4 h-4 fill-current" />
+                <Gem className="size-4 fill-current" />
                 LEVEL 1
               </span>
               <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-info/10 text-info-text border border-info/20">
@@ -45,7 +45,7 @@ export function ColonyBoostPerkLevels() {
                   key={idx}
                   className="flex items-start gap-2 leading-tight"
                 >
-                  <Check className="w-3.5 h-3.5 text-info-text shrink-0 mt-0.5" />
+                  <Check className="size-3.5 text-info-text shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -70,7 +70,7 @@ export function ColonyBoostPerkLevels() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-wider text-accent-purple-text flex items-center gap-1.5">
-                <Gem className="w-4 h-4 fill-current" />
+                <Gem className="size-4 fill-current" />
                 LEVEL 2
               </span>
               <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-accent-purple/15 text-accent-purple-text border border-accent-purple/30">
@@ -93,7 +93,7 @@ export function ColonyBoostPerkLevels() {
                   key={idx}
                   className="flex items-start gap-2 leading-tight"
                 >
-                  <Check className="w-3.5 h-3.5 text-accent-purple-text shrink-0 mt-0.5" />
+                  <Check className="size-3.5 text-accent-purple-text shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -117,7 +117,7 @@ export function ColonyBoostPerkLevels() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-wider text-warning-text flex items-center gap-1.5">
-                <Gem className="w-4 h-4 fill-current" />
+                <Gem className="size-4 fill-current" />
                 LEVEL 3
               </span>
               <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning-text border border-warning/20">
@@ -137,7 +137,7 @@ export function ColonyBoostPerkLevels() {
                   key={idx}
                   className="flex items-start gap-2 leading-tight"
                 >
-                  <Check className="w-3.5 h-3.5 text-warning-text shrink-0 mt-0.5" />
+                  <Check className="size-3.5 text-warning-text shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </div>
               ))}

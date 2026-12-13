@@ -129,7 +129,7 @@ export function InvitePreviewDialog({
         open={Boolean(inviteCode)}
         onClose={handleDismiss}
         variant="default"
-        icon={<Loader2 className="w-5 h-5 animate-spin text-primary shrink-0" />}
+        icon={<Loader2 className="size-5 animate-spin text-primary shrink-0" />}
         title={t('Undangan Colony')}
         description={t('Memeriksa validitas tautan undangan...')}
         footer={
@@ -147,7 +147,7 @@ export function InvitePreviewDialog({
         open={Boolean(inviteCode)}
         onClose={handleDismiss}
         variant="destructive"
-        icon={<ShieldAlert className="w-5 h-5 text-destructive shrink-0" />}
+        icon={<ShieldAlert className="size-5 text-destructive shrink-0" />}
         title={t('Undangan Tidak Valid')}
         description={
           preview?.message ||
@@ -209,7 +209,7 @@ export function InvitePreviewDialog({
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 border border-border/60 font-medium text-foreground">
-              <Users className="w-3.5 h-3.5 text-success-text" />
+              <Users className="size-3.5 text-success-text" />
               {colony.membersCount || 1} {t('Anggota')}
             </span>
             <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-muted/40 border border-border/50 font-mono text-2xs max-w-full truncate">
@@ -217,7 +217,7 @@ export function InvitePreviewDialog({
             </span>
             {preview?.alreadyMember && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success/15 border border-success/30 text-success-text font-semibold text-2xs">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <CheckCircle2 className="size-3.5" />
                 {t('Sudah Bergabung')}
               </span>
             )}
@@ -225,7 +225,7 @@ export function InvitePreviewDialog({
 
           {!canJoin && preview?.message && (
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-start gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
               <span className="break-words min-w-0">{preview.message}</span>
             </div>
           )}
@@ -233,7 +233,7 @@ export function InvitePreviewDialog({
           {challengeState && (
             <div className="p-3 rounded-xl bg-warning/10 border border-warning/30 space-y-2">
               <p className="text-xs font-semibold text-warning-text flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <ShieldAlert className="size-3.5 shrink-0" />
                 <span>{challengeState.prompt}</span>
               </p>
               <input
@@ -258,7 +258,7 @@ export function InvitePreviewDialog({
             </Button>
             {!currentUser && canJoin ? (
               <Button size="sm" onClick={handleLoginAndJoin} className="text-xs font-semibold gap-1.5">
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="size-3.5" />
                 {t('Masuk untuk Bergabung')}
               </Button>
             ) : (
@@ -270,7 +270,7 @@ export function InvitePreviewDialog({
               >
                 {isJoining ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                    <Loader2 className="size-3.5 mr-1.5 animate-spin" />
                     {t('Memproses...')}
                   </>
                 ) : preview?.alreadyMember ? (

@@ -1,7 +1,7 @@
 import React from 'react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 
-export function YouTubeIcon({ className = 'w-4 h-4' }: { className?: string }) {
+export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   return React.createElement(
     'svg',
     { className, viewBox: '0 0 24 24', fill: 'none' },

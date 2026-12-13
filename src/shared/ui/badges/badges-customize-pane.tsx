@@ -69,7 +69,7 @@ export function BadgesCustomizePane({
                   className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/70 bg-card/50"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-background border border-border/60 flex items-center justify-center shrink-0">
+                    <div className="size-9 rounded-lg bg-background border border-border/60 flex items-center justify-center shrink-0">
                       <BadgeArtwork
                         badgeId={b.id}
                         tierIndex={Math.max(0, b.currentTierIndex)}
@@ -94,10 +94,10 @@ export function BadgesCustomizePane({
                       variant="ghost"
                       disabled={idx === 0}
                       onClick={() => onMoveOrder(b.id, -1)}
-                      className="h-7 w-7 cursor-pointer"
+                      className="size-7 cursor-pointer"
                       title={t('Geser ke atas')}
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
+                      <ArrowUp className="size-3.5" />
                     </Button>
                     <Button
                       type="button"
@@ -105,10 +105,10 @@ export function BadgesCustomizePane({
                       variant="ghost"
                       disabled={idx === orderedCustomizeBadges.length - 1}
                       onClick={() => onMoveOrder(b.id, 1)}
-                      className="h-7 w-7 cursor-pointer"
+                      className="size-7 cursor-pointer"
                       title={t('Geser ke bawah')}
                     >
-                      <ArrowDown className="w-3.5 h-3.5" />
+                      <ArrowDown className="size-3.5" />
                     </Button>
                     <Switch
                       checked={isVisible}
@@ -131,7 +131,7 @@ export function BadgesCustomizePane({
           onClick={onReset}
           className="text-xs gap-1.5 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="size-3.5" />
           <span>{t('Reset Default')}</span>
         </Button>
         <div className="flex items-center gap-2">
@@ -152,9 +152,9 @@ export function BadgesCustomizePane({
             className="text-xs font-semibold gap-1.5 cursor-pointer"
           >
             {isSavingPrefs ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Check className="w-3.5 h-3.5" />
+              <Check className="size-3.5" />
             )}
             <span>{t('Simpan')}</span>
           </Button>

@@ -66,7 +66,7 @@ export function AppAssetInput({
           className="bg-background text-xs flex-1"
         />
         <label className="h-9 px-2.5 inline-flex items-center gap-1 rounded-md border border-input-border bg-background hover:bg-accent text-xs font-medium cursor-pointer shrink-0">
-          <Upload className="w-3.5 h-3.5" />
+          <Upload className="size-3.5" />
           <span>{isUploading ? '...' : t('Upload')}</span>
           <input
             type="file"
@@ -116,7 +116,7 @@ export function AppFormModal({
       <DialogContent size="wide">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-primary" />
+            <Code2 className="size-5 text-primary" />
             <span>{editingAppId ? t('Edit Aplikasi') : t('Daftarkan Aplikasi Baru')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

@@ -145,7 +145,7 @@ export function UserBottomDock({
             }}
             className="flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 cursor-pointer shadow-xs rounded-lg"
           >
-            <LogIn className="w-3.5 h-3.5 shrink-0" />
+            <LogIn className="size-3.5 shrink-0" />
             <span>{t('Login')}</span>
           </Button>
           <button
@@ -161,10 +161,10 @@ export function UserBottomDock({
                 onOpenSettings?.('account');
               }
             }}
-            className="h-8 w-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 rounded-lg cursor-pointer transition-colors shrink-0"
+            className="size-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 rounded-lg cursor-pointer transition-colors shrink-0"
             title={t('Pengaturan Pengguna')}
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="size-4" />
           </button>
         </div>
       ) : (

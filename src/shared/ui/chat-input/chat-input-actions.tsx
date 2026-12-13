@@ -97,10 +97,10 @@ export function ChatInputActions({
           }
           onOpenGiftModal();
         }}
-        className="flex w-6 h-6 text-muted-foreground/90 hover:text-foreground items-center justify-center transition-colors cursor-pointer"
+        className="flex size-6 text-muted-foreground/90 hover:text-foreground items-center justify-center transition-colors cursor-pointer"
         title={t('Kirim Hadiah (Send a Gift)')}
       >
-        <Gift className="w-5 h-5" />
+        <Gift className="size-5" />
       </button>
 
       <MediaPickerPopover
@@ -176,7 +176,7 @@ export function ChatInputActions({
           }}
           disabled={!activeChannel || inputText.length > maxMessageChars}
           className={cn(
-            'w-6 h-6 ml-1 flex items-center justify-center transition-colors cursor-pointer animate-in zoom-in-75 duration-150',
+            'size-6 ml-1 flex items-center justify-center transition-colors cursor-pointer animate-in zoom-in-75 duration-150',
             inputText.length > maxMessageChars
               ? 'text-muted-foreground/30 cursor-not-allowed'
               : 'text-primary hover:text-primary/80 disabled:opacity-40',
@@ -187,7 +187,7 @@ export function ChatInputActions({
               : t('Kirim Pesan (Enter)')
           }
         >
-          <Send className="w-4 h-4 fill-current" />
+          <Send className="size-4 fill-current" />
         </button>
       )}
     </div>

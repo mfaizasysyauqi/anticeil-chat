@@ -147,7 +147,7 @@ export function CommunityWelcomeDialog({
           {/* Welcome Message Card */}
           <div className="p-4 rounded-xl bg-secondary/40 border border-border/70 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Sparkles className="w-3.5 h-3.5 text-sidebar-primary" />
+              <Sparkles className="size-3.5 text-sidebar-primary" />
               <span>{t('Pesan Sambutan dari Pengelola')}</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed italic bg-background/50 p-3 rounded-lg border border-border/50">
@@ -159,7 +159,7 @@ export function CommunityWelcomeDialog({
           {questions.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-sidebar-primary" />
+                <HelpCircle className="size-4 text-sidebar-primary" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('Personalisasi Pengalaman Anda')}
                 </h3>
@@ -189,13 +189,13 @@ export function CommunityWelcomeDialog({
                           </div>
                           <div
                             className={cn(
-                              'w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ml-2',
+                              'size-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ml-2',
                               isSelected
                                 ? 'bg-sidebar-primary border-sidebar-primary text-sidebar-primary-foreground'
                                 : 'border-muted-foreground/40'
                             )}
                           >
-                            {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                            {isSelected && <Check className="size-2.5 stroke-[3]" />}
                           </div>
                         </div>
                       );
@@ -220,9 +220,9 @@ export function CommunityWelcomeDialog({
                   >
                     <div className="p-1 rounded-md bg-sidebar-primary/10 text-sidebar-primary">
                       {ch.type === 'voice' ? (
-                        <Volume2 className="w-3.5 h-3.5" />
+                        <Volume2 className="size-3.5" />
                       ) : (
-                        <Hash className="w-3.5 h-3.5" />
+                        <Hash className="size-3.5" />
                       )}
                     </div>
                     <div className="min-w-0">
@@ -242,7 +242,7 @@ export function CommunityWelcomeDialog({
           {/* Community Rules Agreement */}
           <div className="p-4 rounded-xl border border-border/70 bg-card space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <ShieldCheck className="w-4 h-4 text-sidebar-primary" />
+              <ShieldCheck className="size-4 text-sidebar-primary" />
               <span>{t('Peraturan Komunitas Colony')}</span>
             </div>
 
@@ -291,7 +291,7 @@ export function CommunityWelcomeDialog({
             className="text-xs font-bold px-5 h-9 rounded-xl shadow-xs cursor-pointer flex items-center gap-2"
           >
             <span>{isSubmitting ? t('Menyimpan...') : t('Mulai Menjelajah Saluran')}</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="size-4" />
           </Button>
         </DialogFooter>
       </DialogContent>

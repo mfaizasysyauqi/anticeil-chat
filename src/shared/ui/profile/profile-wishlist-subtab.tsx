@@ -40,7 +40,7 @@ export function ProfileWishlistSubtab({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 text-accent-pink-text fill-current" />
+              <Heart className="size-3.5 text-accent-pink-text fill-current" />
               {t('Item Favorit Anda')}
             </span>
             <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4 font-semibold">
@@ -84,7 +84,7 @@ export function ProfileWishlistSubtab({
                     className="h-7 px-2 text-destructive hover:bg-destructive/10 cursor-pointer"
                     title={t('Hapus dari Wishlist')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </Button>
                 </div>
               </div>
@@ -95,7 +95,7 @@ export function ProfileWishlistSubtab({
         /* Empty Wishlist Card */
         <div className="p-8 rounded-2xl border border-border/70 bg-card text-center space-y-4 shadow-xs">
           <div className="size-11 rounded-2xl bg-secondary/80 flex items-center justify-center text-xl mx-auto text-accent-pink-text">
-            <Heart className="w-5 h-5" />
+            <Heart className="size-5" />
           </div>
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-foreground">
@@ -112,7 +112,7 @@ export function ProfileWishlistSubtab({
             onClick={onOpenShop}
             className="text-xs h-8 px-4 font-bold cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+            <Sparkles className="size-3.5 mr-1.5" />
             {t('Jelajahi Toko')}
           </Button>
         </div>
@@ -145,7 +145,7 @@ export function ProfileWishlistSubtab({
                     title={isHearted ? t('Hapus dari Wishlist') : t('Tambah ke Wishlist')}
                   >
                     <Heart
-                      className={cn('w-4 h-4', isHearted && 'fill-current')}
+                      className={cn('size-4', isHearted && 'fill-current')}
                     />
                   </button>
                 </div>

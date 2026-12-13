@@ -106,8 +106,8 @@ export function ChatChannelFeed({
   if (isBlockedOnIosAgeColony) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none">
-        <div className="w-14 h-14 rounded-2xl bg-warning/10 border border-warning/30 flex items-center justify-center text-warning-text mb-3">
-          <ShieldAlert className="w-7 h-7" />
+        <div className="size-14 rounded-2xl bg-warning/10 border border-warning/30 flex items-center justify-center text-warning-text mb-3">
+          <ShieldAlert className="size-7" />
         </div>
         <h3 className="text-base font-bold text-foreground mb-1">
           {t('Colony Terbatas Usia (18+) di iOS')}
@@ -163,7 +163,7 @@ export function ChatChannelFeed({
         <div className={cn('shrink-0 py-1.5', isSplit ? 'px-3 sm:px-4' : CHANNEL_HORIZONTAL_PADDING)}>
           <div className="p-3 rounded-xl border border-primary/30 bg-primary/10 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-200">
             <div className="flex items-center gap-2.5 min-w-0">
-              <ShieldAlert className="w-5 h-5 text-primary shrink-0" />
+              <ShieldAlert className="size-5 text-primary shrink-0" />
               <div className="min-w-0">
                 <span className="font-bold text-foreground">
                   {tx('Permintaan Pesan dari {{name}}:', { name: pendingDmRequest.name })}{' '}

@@ -35,7 +35,7 @@ export function CreateChannelStageModerators({
       {/* Search Box */}
       <div className="space-y-1">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={modSearch}
             onChange={(e) => setModSearch(e.target.value)}
@@ -79,7 +79,7 @@ export function CreateChannelStageModerators({
                       );
                     }}
                   />
-                  <Shield className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <Shield className="size-3.5 text-primary shrink-0" />
                   <span className="text-xs font-semibold text-foreground">
                     {role.name}
                   </span>

@@ -63,7 +63,7 @@ export function EditChannelDialog({
                       : 'border-border/60 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
-                  <Hash className="w-4 h-4" />
+                  <Hash className="size-4" />
                   <span>{t('Text')}</span>
                 </button>
                 <button
@@ -76,7 +76,7 @@ export function EditChannelDialog({
                       : 'border-border/60 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="size-4" />
                   <span>{t('Voice')}</span>
                 </button>
                 <button
@@ -89,7 +89,7 @@ export function EditChannelDialog({
                       : 'border-border/60 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
-                  <MessagesSquare className="w-4 h-4" />
+                  <MessagesSquare className="size-4" />
                   <span>{t('Forum')}</span>
                 </button>
                 <button
@@ -102,7 +102,7 @@ export function EditChannelDialog({
                       : 'border-border/60 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
-                  <Megaphone className="w-4 h-4" />
+                  <Megaphone className="size-4" />
                   <span>{t('Announce')}</span>
                 </button>
                 <button
@@ -115,7 +115,7 @@ export function EditChannelDialog({
                       : 'border-border/60 text-muted-foreground hover:bg-muted/50'
                   )}
                 >
-                  <Podcast className="w-4 h-4" />
+                  <Podcast className="size-4" />
                   <span>{t('Stage')}</span>
                 </button>
               </div>

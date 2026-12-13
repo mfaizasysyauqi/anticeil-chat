@@ -10,7 +10,7 @@ export function ChatInputOverlimitBanner({ overBy, onOpenSubscription, t }: Chat
   return (
     <div className="mt-1.5 flex items-center justify-between px-3 py-2 rounded-lg bg-card/95 border border-destructive/40 shadow-sm text-xs animate-in fade-in slide-in-from-top-1 select-none">
       <div className="flex items-center gap-2 min-w-0">
-        <Sparkles className="w-4 h-4 text-primary shrink-0 animate-pulse" />
+        <Sparkles className="size-4 text-primary shrink-0 animate-pulse" />
         <span className="text-muted-foreground font-medium truncate">
           {t('Kirim pesan lebih panjang dengan')}{' '}
           <button

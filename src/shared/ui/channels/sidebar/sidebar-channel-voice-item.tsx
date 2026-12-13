@@ -89,7 +89,7 @@ export function SidebarChannelVoiceItem({
       >
         <Volume2
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             isActiveCh
               ? 'text-primary'
               : isFull
@@ -100,7 +100,7 @@ export function SidebarChannelVoiceItem({
         <span className="truncate flex-1">{ch.name}</span>
         {ch.isPrivate && (
           <span title={t('Private Channel')}>
-            <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+            <Lock className="size-3 text-muted-foreground/60 shrink-0" />
           </span>
         )}
 
@@ -118,9 +118,9 @@ export function SidebarChannelVoiceItem({
             title={isFull ? t('Saluran suara penuh') : t('Kapasitas peserta saluran suara')}
           >
             {isFull ? (
-              <Lock className="w-2.5 h-2.5 text-destructive-text" />
+              <Lock className="size-2.5 text-destructive-text" />
             ) : callCount > 0 ? (
-              <Radio className="w-2.5 h-2.5 animate-pulse" />
+              <Radio className="size-2.5 animate-pulse" />
             ) : null}
             <span>
               {callCount}/{effectiveLimit}
@@ -128,7 +128,7 @@ export function SidebarChannelVoiceItem({
           </span>
         ) : callCount > 0 ? (
           <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
-            <Radio className="w-2.5 h-2.5" />
+            <Radio className="size-2.5" />
             {callCount}
           </span>
         ) : null}

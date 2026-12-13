@@ -24,7 +24,7 @@ export function AppDirectoryQuestsView({
     <div className="p-6 space-y-6">
       <SettingsPageHeader
         className="border-b border-border pb-5"
-        icon={<Sparkles className="w-5 h-5 text-primary" />}
+        icon={<Sparkles className="size-5 text-primary" />}
         title={t('Community Quests & Dew Rewards')}
         description={t('Selesaikan tantangan aktif komunitas untuk mendapatkan hadiah Dew langsung ke saldo Anda.')}
       />
@@ -34,7 +34,7 @@ export function AppDirectoryQuestsView({
       ) : quests.length === 0 ? (
         <SettingsEmptyState
           className="py-16"
-          icon={<Award className="w-6 h-6" />}
+          icon={<Award className="size-6" />}
           title={t('Belum Ada Quest Aktif')}
           description={t('Quest komunitas baru yang dibuat akan muncul otomatis di sini.')}
         />

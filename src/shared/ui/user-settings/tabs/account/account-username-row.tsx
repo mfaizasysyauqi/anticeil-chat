@@ -59,7 +59,7 @@ export function AccountUsernameRow({
             <span>{t('Username')}</span>
             {isUsernameCooldownActive && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold normal-case">
-                <Clock className="w-2.5 h-2.5" />
+                <Clock className="size-2.5" />
                 {t('Masa tunggu 14 hari')}
               </span>
             )}
@@ -96,7 +96,7 @@ export function AccountUsernameRow({
                       }}
                       className="inline-flex items-center gap-1 text-primary hover:underline font-semibold cursor-pointer"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="size-3" />
                       <span>{t('Kembalikan ke {{handle}}', { handle: formatUsername(previousUsername) })}</span>
                     </button>
                   )}
@@ -145,7 +145,7 @@ export function AccountUsernameRow({
                     : 'text-destructive-text',
               )}
             >
-              {usernameAvail.checking && <Loader2 className="w-3 h-3 animate-spin" />}
+              {usernameAvail.checking && <Loader2 className="size-3 animate-spin" />}
               <span>{usernameAvail.message}</span>
             </div>
           )}

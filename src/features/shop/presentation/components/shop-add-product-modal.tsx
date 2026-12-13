@@ -83,7 +83,7 @@ export function ShopAddProductModal({
     <MediumDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={editingProduct ? <Pencil className="w-4 h-4 text-primary" /> : <Plus className="w-4 h-4 text-primary" />}
+      icon={editingProduct ? <Pencil className="size-4 text-primary" /> : <Plus className="size-4 text-primary" />}
       title={editingProduct ? t('Edit Item Katalog Shop') : t('Tambah Produk ke Database Shop')}
       onSubmit={onSaveProduct}
       className="sm:max-w-lg"
@@ -104,7 +104,7 @@ export function ShopAddProductModal({
             disabled={isCreatingProduct}
             className="h-8 px-4 text-xs font-bold gap-1.5 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
           >
-            {isCreatingProduct ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+            {isCreatingProduct ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
             <span>{t('Simpan ke Database')}</span>
           </Button>
         </>
@@ -148,7 +148,7 @@ export function ShopAddProductModal({
       <div className="flex items-center justify-between p-2.5 rounded-lg border border-border/80 bg-muted/20">
         <div className="space-y-0.5 pr-2">
           <label className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
-            <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
+            <Droplet className="size-3.5 text-currency-dew-text shrink-0" />
             <span>{t('Eksklusif Toko Dew (Beli dengan Dew)')}</span>
           </label>
           <p className="text-2xs text-muted-foreground">

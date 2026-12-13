@@ -36,7 +36,7 @@ export function AppDetailOverview({
             onClick={onOpenEditDialog}
             className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
           >
-            <Edit3 className="w-3 h-3 text-primary" />
+            <Edit3 className="size-3 text-primary" />
             <span>{t('Edit (Database)')}</span>
           </Button>
         </div>
@@ -63,7 +63,7 @@ export function AppDetailOverview({
         </h3>
         <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
           <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
-            <ShieldCheck className="w-4 h-4 text-success-text" />
+            <ShieldCheck className="size-4 text-success-text" />
             <span>{t('Izin Akses Aplikasi Standar')}</span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -108,7 +108,7 @@ export function AppDetailOverview({
                           rel.bannerGradient || 'from-scrim/80 to-scrim'
                         )}
                       >
-                        <RelIcon className="w-8 h-8 text-scrim-foreground/30" />
+                        <RelIcon className="size-8 text-scrim-foreground/30" />
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent pointer-events-none" />
@@ -156,9 +156,9 @@ export function AppDetailOverview({
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
               >
-                <LinkIcon className="w-3.5 h-3.5" />
+                <LinkIcon className="size-3.5" />
                 <span>{item.label}</span>
-                <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                <ExternalLink className="size-2.5 opacity-60" />
               </a>
             );
           })}

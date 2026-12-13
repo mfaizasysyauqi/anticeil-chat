@@ -32,7 +32,7 @@ export function StageControlDockDisconnect({
             }}
             className="h-11 px-3.5 sm:px-4 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <PhoneOff className="w-5 h-5" />
+            <PhoneOff className="size-5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-bold text-destructive">
@@ -47,7 +47,7 @@ export function StageControlDockDisconnect({
             className="h-11 px-2.5 hover:bg-scrim/25 flex items-center justify-center transition-colors cursor-pointer border-l border-destructive-foreground/25"
             aria-label={t('Opsi Putus')}
           >
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="size-4" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -60,7 +60,7 @@ export function StageControlDockDisconnect({
             onClick={() => setIsEndStageModalOpen(true)}
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
           >
-            <X className="w-4 h-4 text-destructive" />
+            <X className="size-4 text-destructive" />
             <span>{t('End Stage for Everyone')}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

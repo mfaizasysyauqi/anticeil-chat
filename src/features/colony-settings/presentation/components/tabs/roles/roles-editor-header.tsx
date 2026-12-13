@@ -37,7 +37,7 @@ export function RolesEditorHeader({
             className="hover:text-destructive hover:border-destructive/40"
             title={t('Hapus Peran')}
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="size-4" />
           </SettingsButton>
         )}
       </div>

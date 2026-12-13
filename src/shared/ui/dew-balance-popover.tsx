@@ -66,7 +66,7 @@ export function DewBalancePopover({
             title={t('Lihat Saldo Dew')}
           >
             <div className="flex items-center gap-1.5 text-currency-dew-text">
-              <Droplet className="w-3.5 h-3.5 shrink-0" />
+              <Droplet className="size-3.5 shrink-0" />
               <span>{dewBalance.toLocaleString()}</span>
             </div>
           </button>
@@ -83,7 +83,7 @@ export function DewBalancePopover({
             <div className="flex justify-between items-start gap-2">
               <div className="min-w-0">
                 <div className="font-bold text-currency-dew-paid-text flex items-center gap-1.5">
-                  <Droplet className="w-3.5 h-3.5 shrink-0" />
+                  <Droplet className="size-3.5 shrink-0" />
                   <span>{t('Dew Permanen')}</span>
                 </div>
                 <div className="text-xss text-muted-foreground mt-0.5">
@@ -96,10 +96,10 @@ export function DewBalancePopover({
             <div className="flex justify-between items-start gap-2">
               <div className="min-w-0">
                 <div className="font-bold text-currency-dew-text flex items-center gap-1.5 flex-wrap">
-                  <Droplet className="w-3.5 h-3.5 shrink-0" />
+                  <Droplet className="size-3.5 shrink-0" />
                   <span>{t('Dew Musiman')}</span>
                   {seasonLabel && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-currency-dew/15 border border-currency-dew/30 font-mono">
+                    <span className="text-3xs px-1.5 py-0.2 rounded bg-currency-dew/15 border border-currency-dew/30 font-mono">
                       {seasonLabel}
                     </span>
                   )}
@@ -122,7 +122,7 @@ export function DewBalancePopover({
             className="text-xs cursor-pointer text-currency-dew-paid-text font-bold flex items-center justify-between"
           >
             <span>{t('Top Up Dew')}</span>
-            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <Plus className="size-3.5 shrink-0" />
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onAction}

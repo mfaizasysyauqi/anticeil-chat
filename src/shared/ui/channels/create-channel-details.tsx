@@ -110,18 +110,18 @@ export function CreateChannelDetails({
                 {/* Radio dot */}
                 <div
                   className={cn(
-                    'w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
+                    'size-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
                     isSelected
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-muted-foreground/40',
                   )}
                 >
-                  {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />}
+                  {isSelected && <div className="size-1.5 rounded-full bg-primary-foreground" />}
                 </div>
 
                 <Icon
                   className={cn(
-                    'w-4 h-4 shrink-0 transition-colors',
+                    'size-4 shrink-0 transition-colors',
                     isSelected ? 'text-primary' : 'text-muted-foreground',
                   )}
                 />
@@ -181,12 +181,12 @@ export function CreateChannelDetails({
         </label>
         <div className="relative">
           <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-            {newChannelType === 'text' && <Hash className="w-3.5 h-3.5" />}
-            {newChannelType === 'voice' && <Volume2 className="w-3.5 h-3.5" />}
-            {newChannelType === 'forum' && <MessagesSquare className="w-3.5 h-3.5" />}
-            {newChannelType === 'kanban' && <Columns3 className="w-3.5 h-3.5" />}
-            {newChannelType === 'announcement' && <Megaphone className="w-3.5 h-3.5" />}
-            {newChannelType === 'stage' && <Podcast className="w-3.5 h-3.5" />}
+            {newChannelType === 'text' && <Hash className="size-3.5" />}
+            {newChannelType === 'voice' && <Volume2 className="size-3.5" />}
+            {newChannelType === 'forum' && <MessagesSquare className="size-3.5" />}
+            {newChannelType === 'kanban' && <Columns3 className="size-3.5" />}
+            {newChannelType === 'announcement' && <Megaphone className="size-3.5" />}
+            {newChannelType === 'stage' && <Podcast className="size-3.5" />}
           </div>
           <Input
             value={newChannelName}
@@ -198,7 +198,7 @@ export function CreateChannelDetails({
             className="pl-8 pr-8 bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground rounded-lg h-9 text-xs focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary"
             required
           />
-          <Smile className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
+          <Smile className="size-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
         </div>
       </div>
 
@@ -206,7 +206,7 @@ export function CreateChannelDetails({
       <div className="pt-2 border-t border-border/40">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-start gap-2">
-            <Lock className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+            <Lock className="size-3.5 text-muted-foreground mt-0.5 shrink-0" />
             <div>
               <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 {t('Private Channel')}

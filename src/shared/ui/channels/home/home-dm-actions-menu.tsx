@@ -51,7 +51,7 @@ export function HomeDmActionsMenu({
             className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 p-0.5 rounded hover:bg-sidebar hover:text-foreground text-muted-foreground/60 transition-opacity shrink-0 cursor-pointer"
             title={t('Menu Aksi')}
           >
-            <MoreVertical className="w-3.5 h-3.5" />
+            <MoreVertical className="size-3.5" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -80,9 +80,9 @@ export function HomeDmActionsMenu({
               className="gap-2 text-xs cursor-pointer"
             >
               {isPinned ? (
-                <PinOff className="w-3.5 h-3.5" />
+                <PinOff className="size-3.5" />
               ) : (
-                <Pin className="w-3.5 h-3.5" />
+                <Pin className="size-3.5" />
               )}
               <span>{isPinned ? t('Lepas Pin') : t('Pasang Pin')}</span>
             </DropdownMenuItem>
@@ -102,7 +102,7 @@ export function HomeDmActionsMenu({
                 }}
                 className="gap-2 text-xs cursor-pointer"
               >
-                <UserMinus className="w-3.5 h-3.5" />
+                <UserMinus className="size-3.5" />
                 <span>{t('Remove Friend')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -118,7 +118,7 @@ export function HomeDmActionsMenu({
                 }}
                 className="gap-2 text-xs cursor-pointer"
               >
-                <ShieldBan className="w-3.5 h-3.5" />
+                <ShieldBan className="size-3.5" />
                 <span>{t('Block')}</span>
               </DropdownMenuItem>
             </>
@@ -136,7 +136,7 @@ export function HomeDmActionsMenu({
               }}
               className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="size-3.5" />
               <span>{t('Keluar dari Group DM')}</span>
             </DropdownMenuItem>
           )}
@@ -153,7 +153,7 @@ export function HomeDmActionsMenu({
             }
             className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
             <span>{t('Hapus Riwayat DM')}</span>
           </DropdownMenuItem>
 
@@ -162,7 +162,7 @@ export function HomeDmActionsMenu({
               onClick={() => onCloseDM(dm.id)}
               className="gap-2 text-xs cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
               <span>{t('Tutup Percakapan')}</span>
             </DropdownMenuItem>
           )}
@@ -170,7 +170,7 @@ export function HomeDmActionsMenu({
       </DropdownMenu>
 
       {isPinned && (
-        <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+        <Pin className="size-3 text-primary shrink-0 rotate-45" />
       )}
     </>
   );

@@ -89,7 +89,7 @@ export function ChannelInvitesTab({
                 setIsSecurityModalOpen(true);
               }}
             >
-              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+              {isPaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
               <span>{isPaused ? t('Invites Paused ({{duration}})', { duration: pauseDuration }) : t('Pause Invites')}</span>
             </SettingsButton>
 
@@ -104,7 +104,7 @@ export function ChannelInvitesTab({
       />
 
       {isPaused && (
-        <SettingsBanner tone="warning" icon={<AlertTriangle className="w-4 h-4" />}>
+        <SettingsBanner tone="warning" icon={<AlertTriangle className="size-4" />}>
           {t('Undangan colony sedang dijeda. Pengguna baru tidak dapat bergabung menggunakan tautan undangan.')}
         </SettingsBanner>
       )}

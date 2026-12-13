@@ -65,7 +65,7 @@ export function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) 
                 className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors cursor-pointer"
                 title={t('Buka dan Pratinjau sebagai Artifact')}
               >
-                <Eye className="w-3 h-3" />
+                <Eye className="size-3" />
                 <span>{t('Artifact')}</span>
               </button>
             )}
@@ -74,7 +74,7 @@ export function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) 
               onClick={handleCopy}
               className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
+              {copied ? <Check className="size-3 text-success-text" /> : <Copy className="size-3" />}
               <span>{copied ? t('Tersalin') : t('Salin')}</span>
             </button>
         </div>

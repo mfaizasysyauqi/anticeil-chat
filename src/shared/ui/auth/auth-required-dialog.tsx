@@ -36,7 +36,7 @@ export interface AuthRequiredDialogProps {
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className || 'w-4 h-4 shrink-0'} viewBox="0 0 24 24">
+    <svg className={className || 'size-4 shrink-0'} viewBox="0 0 24 24">
       <path
         fill="var(--brand-google-blue)"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -59,7 +59,7 @@ function GoogleIcon({ className }: { className?: string }) {
 
 function MicrosoftIcon({ className }: { className?: string }) {
   return (
-    <svg className={className || 'w-4 h-4 shrink-0'} viewBox="0 0 23 23">
+    <svg className={className || 'size-4 shrink-0'} viewBox="0 0 23 23">
       <path fill="var(--brand-ms-red)" d="M1 1h10v10H1z" />
       <path fill="var(--brand-ms-green)" d="M12 1h10v10H12z" />
       <path fill="var(--brand-ms-blue)" d="M1 12h10v10H1z" />
@@ -70,7 +70,7 @@ function MicrosoftIcon({ className }: { className?: string }) {
 
 function OktaIcon({ className }: { className?: string }) {
   return (
-    <svg className={className || 'w-4 h-4 shrink-0'} viewBox="0 0 24 24" fill="currentColor">
+    <svg className={className || 'size-4 shrink-0'} viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
     </svg>
   );
@@ -259,7 +259,7 @@ export function AuthRequiredDialog({
                   <Bot className="size-3" />
                   <span>{t('AI Testing / Dev Bypass')}</span>
                 </span>
-                <Badge variant="outline" className="text-[9px] border-warning/40 text-warning-text py-0 h-4">
+                <Badge variant="outline" className="text-3xs border-warning/40 text-warning-text py-0 h-4">
                   {t('DEV ONLY')}
                 </Badge>
               </div>

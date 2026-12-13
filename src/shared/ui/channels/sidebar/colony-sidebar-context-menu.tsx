@@ -43,13 +43,13 @@ export function ColonySidebarContextMenu({
         <span>{t('Hide Muted Channels')}</span>
         <div
           className={cn(
-            'w-4 h-4 rounded border flex items-center justify-center transition-colors',
+            'size-4 rounded border flex items-center justify-center transition-colors',
             hideMutedChannels
               ? 'bg-primary border-primary text-primary-foreground'
               : 'border-muted-foreground/60',
           )}
         >
-          {hideMutedChannels && <Check className="w-3 h-3 stroke-[3]" />}
+          {hideMutedChannels && <Check className="size-3 stroke-[3]" />}
         </div>
       </ContextMenuItem>
 

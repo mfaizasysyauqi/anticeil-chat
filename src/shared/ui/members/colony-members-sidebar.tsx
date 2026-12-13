@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Users, Plus, Activity } from 'lucide-react';
+import { Users, Plus, Activity, Gem, Crown, Droplet, Flower2 } from 'lucide-react';
 import { eventBus } from '@/core/events/eventBus';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
@@ -173,11 +173,11 @@ export function ColonyMembersSidebar({
         <Button
           variant="ghost"
           size="icon"
-          className="h-6 w-6 text-muted-foreground hover:text-foreground cursor-pointer"
+          className="size-6 text-muted-foreground hover:text-foreground cursor-pointer"
           onClick={onInviteClick}
           title={t('Undang Anggota')}
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5" />
         </Button>
       </div>
 
@@ -187,7 +187,7 @@ export function ColonyMembersSidebar({
           <div className="mb-4 px-1">
             <div className="px-1 mb-1.5 text-xss font-bold text-primary uppercase tracking-wider flex items-center justify-between">
               <span className="flex items-center gap-1">
-                <Activity className="w-3 h-3" />
+                <Activity className="size-3" />
                 {t('Aktivitas Terkini')}
               </span>
               <span>{activityFeedItems.length}</span>
@@ -198,7 +198,7 @@ export function ColonyMembersSidebar({
                   key={`${item.userId}-${item.appId || item.title}`}
                   className="p-2 rounded-lg border border-border/60 bg-card/70 flex items-center gap-2 text-xs"
                 >
-                  <div className="w-7 h-7 rounded-md bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-sm">
+                  <div className="size-7 rounded-md bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-sm">
                     {item.icon || '🎮'}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -217,7 +217,7 @@ export function ColonyMembersSidebar({
 
         {displayMembers.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4 text-center py-8">
-            <Users className="w-8 h-8 text-muted-foreground/30 mb-2" />
+            <Users className="size-8 text-muted-foreground/30 mb-2" />
             <p className="text-xs text-muted-foreground/60">{t('Belum ada anggota')}</p>
           </div>
         ) : (
@@ -290,23 +290,23 @@ export function ColonyMembersSidebar({
                           />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />
                           {member.isBooster && (
-                            <span title={t('Colony Booster 💎')} className="text-accent-pink-text shrink-0 text-xs">
-                              💎
+                            <span title={t('Colony Booster')} className="text-accent-pink-text shrink-0">
+                              <Gem className="size-3" />
                             </span>
                           )}
                           {member.subscriptionPlan === 'royal_enterprise' && (
-                            <span title={t('Royal Enterprise 👑')} className="text-tier-royal-text shrink-0 text-xs">
-                              👑
+                            <span title={t('Royal Enterprise')} className="text-tier-royal-text shrink-0">
+                              <Crown className="size-3" />
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_boost' && (
-                            <span title={t('Nectar VIP 🍯')} className="text-tier-nectar-text shrink-0 text-xs">
-                              🍯
+                            <span title={t('Nectar VIP')} className="text-tier-nectar-text shrink-0">
+                              <Droplet className="size-3" />
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_basic' && (
-                            <span title={t('Pollen Tier 🌼')} className="text-tier-pollen-text shrink-0 text-xs">
-                              🌼
+                            <span title={t('Pollen Tier')} className="text-tier-pollen-text shrink-0">
+                              <Flower2 className="size-3" />
                             </span>
                           )}
                         </div>

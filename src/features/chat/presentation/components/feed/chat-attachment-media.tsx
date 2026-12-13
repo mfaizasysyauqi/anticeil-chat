@@ -19,7 +19,7 @@ export function ChatAttachmentMedia({ att, t, filterDecision }: ChatAttachmentMe
 
   const renderExpiredBadge = () => (
     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/40 border border-dashed border-border/60 text-xs text-muted-foreground select-none">
-      <Paperclip className="w-3.5 h-3.5 shrink-0 opacity-70" />
+      <Paperclip className="size-3.5 shrink-0 opacity-70" />
       <span className="italic">{t('Media telah kedaluwarsa')}</span>
       {att.name && (
         <span className="text-2xs opacity-70 truncate max-w-[180px]">
@@ -43,7 +43,7 @@ export function ChatAttachmentMedia({ att, t, filterDecision }: ChatAttachmentMe
   if (filterDecision?.action === 'block' && (att.type === 'image' || att.type === 'video')) {
     return (
       <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive-text select-none max-w-sm">
-        <ShieldAlert className="w-4 h-4 shrink-0 text-destructive-text" />
+        <ShieldAlert className="size-4 shrink-0 text-destructive-text" />
         <div className="min-w-0">
           <div className="font-semibold text-2xs text-destructive-text">
             {filterDecision.sensitivity === 'graphic'
@@ -93,7 +93,7 @@ export function ChatAttachmentMedia({ att, t, filterDecision }: ChatAttachmentMe
                 : 'absolute top-2 right-2 bg-scrim/85 hover:bg-scrim text-scrim-foreground px-2 py-1 rounded-md text-xss',
             )}
           >
-            {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
+            {shouldBlur ? <Eye className="size-4 shrink-0" /> : <EyeOff className="size-3.5 shrink-0" />}
             <span>
               {shouldBlur
                 ? t('Konten Sensitif — Klik untuk Tampilkan')
@@ -135,7 +135,7 @@ export function ChatAttachmentMedia({ att, t, filterDecision }: ChatAttachmentMe
                 : 'absolute top-2 right-2 bg-scrim/85 hover:bg-scrim text-scrim-foreground px-2 py-1 rounded-md text-xss',
             )}
           >
-            {shouldBlur ? <Eye className="w-4 h-4 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
+            {shouldBlur ? <Eye className="size-4 shrink-0" /> : <EyeOff className="size-3.5 shrink-0" />}
             <span>
               {shouldBlur
                 ? t('Video Sensitif — Klik untuk Tampilkan')
@@ -171,12 +171,12 @@ export function ChatAttachmentMedia({ att, t, filterDecision }: ChatAttachmentMe
       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/60 hover:bg-muted/80 border border-border/40 text-xs transition-colors cursor-pointer"
       title={isLocalCached ? t('Tersimpan di perangkat') : t('Unduh & simpan lokal')}
     >
-      <Paperclip className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+      <Paperclip className="size-3.5 text-muted-foreground shrink-0" />
       <span className="truncate max-w-[220px]">{att.name}</span>
       {att.size && <span className="text-xss text-muted-foreground shrink-0">({att.size})</span>}
       <Download
         className={cn(
-          'w-3.5 h-3.5 shrink-0',
+          'size-3.5 shrink-0',
           isDownloading
             ? 'animate-bounce text-primary'
             : isLocalCached

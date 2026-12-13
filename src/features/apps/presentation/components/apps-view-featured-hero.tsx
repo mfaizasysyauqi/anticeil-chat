@@ -29,7 +29,7 @@ export function AppsViewFeaturedHero({ featuredApp, onOpen }: AppsViewFeaturedHe
       <div className="relative z-10 flex items-center justify-between gap-4 w-full">
         <div className="space-y-2 max-w-2xl min-w-0 flex-1">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary text-primary-foreground shadow-sm">
-            <Flame className="w-3 h-3 fill-current" /> {t('UNGGULAN')}
+            <Flame className="size-3 fill-current" /> {t('UNGGULAN')}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-scrim-foreground tracking-tight drop-shadow-md group-hover:text-primary transition-colors">
             {featuredApp.title}
@@ -62,7 +62,7 @@ export function AppsViewFeaturedHero({ featuredApp, onOpen }: AppsViewFeaturedHe
               ) : (
                 (() => {
                   const FeaturedIcon = resolveValidAppIcon(featuredApp);
-                  return <FeaturedIcon className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />;
+                  return <FeaturedIcon className="size-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />;
                 })()
               )}
             </div>

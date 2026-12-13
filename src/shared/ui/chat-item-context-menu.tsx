@@ -85,7 +85,7 @@ export function ChatItemContextMenu({
           )}
           title={t('Lainnya')}
         >
-          <MoreVertical className="w-4 h-4" />
+          <MoreVertical className="size-4" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -98,7 +98,7 @@ export function ChatItemContextMenu({
           onClick={() => onAction(targetId, isArchived ? 'unarchive' : 'archive')}
           className="text-xs cursor-pointer gap-2.5 py-2"
         >
-          {isArchived ? <ArchiveRestore className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
+          {isArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
           <span>{isArchived ? t('Keluarkan dari Arsip') : t('Arsipkan')}</span>
         </DropdownMenuItem>
 
@@ -108,7 +108,7 @@ export function ChatItemContextMenu({
             onClick={() => onAction(targetId, 'unmute')}
             className="text-xs cursor-pointer gap-2.5 py-2"
           >
-            <Bell className="w-4 h-4 shrink-0" />
+            <Bell className="size-4 shrink-0" />
             <div className="flex flex-col min-w-0">
               <span>{t('Bunyikan Notifikasi')}</span>
               <span className="text-xss text-muted-foreground">
@@ -119,7 +119,7 @@ export function ChatItemContextMenu({
         ) : (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger className="text-xs cursor-pointer gap-2.5 py-2">
-              <BellOff className="w-4 h-4" />
+              <BellOff className="size-4" />
               <span>{t('Bisukan Notifikasi')}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-40 bg-popover border-border z-[170] p-1">
@@ -151,7 +151,7 @@ export function ChatItemContextMenu({
             onClick={onTogglePin}
             className="text-xs cursor-pointer gap-2.5 py-2"
           >
-            {isPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
+            {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
             <span>{isPinned ? t('Lepas Pin') : t('Sematkan (Pin)')}</span>
           </DropdownMenuItem>
         )}
@@ -161,7 +161,7 @@ export function ChatItemContextMenu({
           onClick={() => onAction(targetId, isUnread ? 'mark_read' : 'mark_unread')}
           className="text-xs cursor-pointer gap-2.5 py-2"
         >
-          {isUnread ? <MailOpen className="w-4 h-4" /> : <Mail className="w-4 h-4" />}
+          {isUnread ? <MailOpen className="size-4" /> : <Mail className="size-4" />}
           <span>{isUnread ? t('Tandai sudah dibaca') : t('Tandai belum dibaca')}</span>
         </DropdownMenuItem>
 
@@ -170,14 +170,14 @@ export function ChatItemContextMenu({
           onClick={() => onAction(targetId, isFavourite ? 'unfavourite' : 'favourite')}
           className="text-xs cursor-pointer gap-2.5 py-2"
         >
-          <Heart className={cn('w-4 h-4', isFavourite && 'fill-accent-pink text-accent-pink-text')} />
+          <Heart className={cn('size-4', isFavourite && 'fill-accent-pink text-accent-pink-text')} />
           <span>{isFavourite ? t('Hapus dari Favorit') : t('Tambah ke Favorit')}</span>
         </DropdownMenuItem>
 
         {/* 6. Add to list -> Existing Lists + New List */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="text-xs cursor-pointer gap-2.5 py-2">
-            <ListPlus className="w-4 h-4" />
+            <ListPlus className="size-4" />
             <span>{t('Tambahkan ke list')}</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-48 bg-popover border-border z-[170] p-1">
@@ -190,7 +190,7 @@ export function ChatItemContextMenu({
                   className="text-xs cursor-pointer justify-between py-2"
                 >
                   <span className="truncate">{list.name}</span>
-                  {inList && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                  {inList && <Check className="size-3.5 text-primary shrink-0" />}
                 </DropdownMenuItem>
               );
             })}
@@ -199,7 +199,7 @@ export function ChatItemContextMenu({
               onClick={() => onOpenNewList(targetId)}
               className="text-xs cursor-pointer gap-2 py-2 font-semibold text-primary focus:text-primary"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="size-3.5" />
               <span>{t('New list')}</span>
             </DropdownMenuItem>
           </DropdownMenuSubContent>
@@ -213,7 +213,7 @@ export function ChatItemContextMenu({
             onClick={onBlock}
             className="text-xs cursor-pointer gap-2.5 py-2 text-destructive focus:text-destructive"
           >
-            <ShieldBan className="w-4 h-4" />
+            <ShieldBan className="size-4" />
             <span>{t('Blokir')}</span>
           </DropdownMenuItem>
         )}
@@ -224,7 +224,7 @@ export function ChatItemContextMenu({
             onClick={onClearChat}
             className="text-xs cursor-pointer gap-2.5 py-2"
           >
-            <Eraser className="w-4 h-4" />
+            <Eraser className="size-4" />
             <span>{t('Bersihkan chat')}</span>
           </DropdownMenuItem>
         )}
@@ -235,7 +235,7 @@ export function ChatItemContextMenu({
             onClick={onRemoveOrExit}
             className="text-xs cursor-pointer gap-2.5 py-2 text-destructive focus:text-destructive"
           >
-            {kind === 'colony' ? <LogOut className="w-4 h-4" /> : <UserMinus className="w-4 h-4" />}
+            {kind === 'colony' ? <LogOut className="size-4" /> : <UserMinus className="size-4" />}
             <span>{kind === 'colony' ? t('Keluar Colony') : t('Hapus Teman')}</span>
           </DropdownMenuItem>
         )}

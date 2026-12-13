@@ -117,7 +117,7 @@ export const SmartGifImage: React.FC<SmartGifImageProps> = ({
       {isGif && !shouldPlay && showGifBadge && (
         <span
           className={cn(
-            'pointer-events-none select-none z-20 inline-flex items-center px-1.5 py-0.5 rounded bg-scrim text-[9px] font-bold tracking-wider text-scrim-foreground/90 border border-scrim-border backdrop-blur-xs',
+            'pointer-events-none select-none z-20 inline-flex items-center px-1.5 py-0.5 rounded bg-scrim text-3xs font-bold tracking-wider text-scrim-foreground/90 border border-scrim-border backdrop-blur-xs',
             badgeClassName,
           )}
         >

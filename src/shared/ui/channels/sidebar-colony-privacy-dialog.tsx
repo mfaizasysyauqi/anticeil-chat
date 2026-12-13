@@ -73,7 +73,7 @@ export function SidebarColonyPrivacyDialog({
       <DialogContent size="md" className="bg-background border-border">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Shield className="w-4 h-4 text-primary" />
+            <Shield className="size-4 text-primary" />
             <span>{t('Pengaturan Privasi Colony')} — {activeColony.name}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">

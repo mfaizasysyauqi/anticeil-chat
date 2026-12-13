@@ -56,7 +56,7 @@ export function QuestEditorDialog({
         <MediumDialog
           open={isQuestModalOpen}
           onOpenChange={setIsQuestModalOpen}
-          icon={editingQuest ? <Pencil className="w-4 h-4 text-primary" /> : <Plus className="w-4 h-4 text-primary" />}
+          icon={editingQuest ? <Pencil className="size-4 text-primary" /> : <Plus className="size-4 text-primary" />}
           title={editingQuest ? t('Edit Quest Database') : t('Tambah Quest Baru ke Database')}
           onSubmit={handleSaveQuest}
           className="sm:max-w-lg"
@@ -77,7 +77,7 @@ export function QuestEditorDialog({
                 disabled={isSubmittingQuest}
                 className="h-8 px-4 text-xs font-semibold gap-1.5 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
               >
-                {isSubmittingQuest && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {isSubmittingQuest && <Loader2 className="size-3.5 animate-spin" />}
                 <span>{editingQuest ? t('Simpan Perubahan') : t('Tambah Quest')}</span>
               </Button>
             </>
@@ -227,7 +227,7 @@ export function QuestEditorDialog({
                           onClick={() => questFileInputRef.current?.click()}
                           className="h-7 text-xs gap-1.5 shadow-md cursor-pointer"
                         >
-                          <UploadCloud className="w-3.5 h-3.5" />
+                          <UploadCloud className="size-3.5" />
                           <span>{t('Ganti Gambar')}</span>
                         </Button>
                         <Button
@@ -237,7 +237,7 @@ export function QuestEditorDialog({
                           onClick={handleRemoveQuestCover}
                           className="h-7 text-xs gap-1.5 shadow-md cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="size-3.5" />
                           <span>{t('Hapus')}</span>
                         </Button>
                       </div>
@@ -258,7 +258,7 @@ export function QuestEditorDialog({
                     className="w-full h-24 border-2 border-dashed border-border/70 hover:border-primary/60 rounded-xl bg-muted/20 hover:bg-muted/40 transition-colors flex flex-col items-center justify-center gap-1.5 cursor-pointer p-3 group"
                   >
                     <div className="p-1.5 rounded-full bg-primary/10 text-primary group-hover:scale-105 transition-transform">
-                      <UploadCloud className="w-4 h-4" />
+                      <UploadCloud className="size-4" />
                     </div>
                     <div className="text-center">
                       <p className="text-xs font-medium text-foreground">

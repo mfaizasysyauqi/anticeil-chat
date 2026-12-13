@@ -34,7 +34,7 @@ export function FamilyActivityStatusStrip({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div className="p-3.5 rounded-xl border border-success/30 bg-success/10 flex items-start gap-3">
-        <Shield className="w-4 h-4 text-success-text shrink-0 mt-0.5" />
+        <Shield className="size-4 text-success-text shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <div className="text-xs font-bold text-success-text">
             {t('Privasi Pesan & Berbagi Transparan')}
@@ -49,7 +49,7 @@ export function FamilyActivityStatusStrip({
       <div className="p-3.5 rounded-xl border border-border bg-card flex flex-col justify-between gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-            <Coins className="w-4 h-4 text-warning-text" />
+            <Coins className="size-4 text-warning-text" />
             <span>{t('Pengawasan Batas Waktu & Belanja')}</span>
           </div>
           {isGuardianViewing && activity?.member?.id && (
@@ -60,7 +60,7 @@ export function FamilyActivityStatusStrip({
               onClick={() => onOpenControls(activity.member.id)}
               className="h-6 px-2 text-xss font-semibold gap-1 cursor-pointer"
             >
-              <Sliders className="w-3 h-3" />
+              <Sliders className="size-3" />
               <span>{t('Atur Kontrol')}</span>
             </Button>
           )}
@@ -69,7 +69,7 @@ export function FamilyActivityStatusStrip({
         <div className="space-y-1.5 text-2xs text-muted-foreground">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
+              <Clock className="size-3" />
               {t('Waktu Layar Hari Ini')}
             </span>
             <span className="font-semibold text-foreground">

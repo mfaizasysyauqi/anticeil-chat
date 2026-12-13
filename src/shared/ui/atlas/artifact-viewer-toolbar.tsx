@@ -57,17 +57,17 @@ export function ArtifactViewerToolbar({
     <div className={cn("h-12 border-b border-border flex items-center justify-between shrink-0 bg-card gap-2", LAYOUT_PAGE_SPACING.HORIZONTAL)}>
       {/* Left: Icon, Title & Type */}
       <div className="flex items-center gap-2.5 min-w-0 pr-2">
-        <div className="w-6 h-6 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
+        <div className="size-6 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
           {type.includes('html') ? (
-            <Globe className="w-3.5 h-3.5 text-info-text" />
+            <Globe className="size-3.5 text-info-text" />
           ) : type.includes('svg') ? (
-            <Palette className="w-3.5 h-3.5 text-accent-pink-text" />
+            <Palette className="size-3.5 text-accent-pink-text" />
           ) : type.includes('markdown') ? (
-            <FileText className="w-3.5 h-3.5 text-warning-text" />
+            <FileText className="size-3.5 text-warning-text" />
           ) : type.includes('mermaid') ? (
-            <GitFork className="w-3.5 h-3.5 text-success-text" />
+            <GitFork className="size-3.5 text-success-text" />
           ) : (
-            <Code2 className="w-3.5 h-3.5 text-primary" />
+            <Code2 className="size-3.5 text-primary" />
           )}
         </div>
         <span className="font-semibold text-xs truncate text-foreground max-w-[160px] sm:max-w-[240px]">
@@ -91,7 +91,7 @@ export function ArtifactViewerToolbar({
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Code2 className="w-3.5 h-3.5" />
+            <Code2 className="size-3.5" />
             <span>{t('Code')}</span>
           </button>
           <button
@@ -104,7 +104,7 @@ export function ArtifactViewerToolbar({
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="size-3.5" />
             <span>{t('Preview')}</span>
           </button>
         </div>
@@ -119,7 +119,7 @@ export function ArtifactViewerToolbar({
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
             title={t('Muat Ulang Preview')}
           >
-            <RotateCw className="w-3.5 h-3.5" />
+            <RotateCw className="size-3.5" />
           </button>
         )}
 
@@ -129,7 +129,7 @@ export function ArtifactViewerToolbar({
           className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
           title={copied ? t('Tersalin!') : t('Salin Kode')}
         >
-          {copied ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
         </button>
 
         <button
@@ -138,7 +138,7 @@ export function ArtifactViewerToolbar({
           className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
           title={t('Unduh Berkas')}
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="size-3.5" />
         </button>
 
         {canPreview && (
@@ -148,7 +148,7 @@ export function ArtifactViewerToolbar({
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
             title={t('Buka di Tab Baru')}
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="size-3.5" />
           </button>
         )}
 
@@ -158,7 +158,7 @@ export function ArtifactViewerToolbar({
           className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer hidden sm:flex"
           title={isFullscreen ? t('Keluar Layar Penuh') : t('Layar Penuh')}
         >
-          {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
         </button>
 
         <button
@@ -167,7 +167,7 @@ export function ArtifactViewerToolbar({
           className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer ml-1"
           title={t('Tutup Artifact')}
         >
-          <X className="w-4 h-4" />
+          <X className="size-4" />
         </button>
       </div>
     </div>

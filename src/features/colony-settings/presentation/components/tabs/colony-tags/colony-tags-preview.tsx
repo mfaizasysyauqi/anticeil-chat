@@ -67,7 +67,7 @@ export function ColonyTagsPreview({
 
                 {/* LIVE SERVER TAG BADGE */}
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-transparent border border-border text-xss font-bold">
-                  {activeBadge.icon(selectedColor, 'w-3.5 h-3.5')}
+                  {activeBadge.icon(selectedColor, 'size-3.5')}
                   <span
                     className="tracking-wider uppercase font-black"
                     style={{ color: selectedColor }}

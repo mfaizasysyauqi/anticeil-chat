@@ -96,7 +96,7 @@ export function FloatingSaveBar({
       )}
     >
       <div className="flex items-center gap-2 text-xs font-semibold text-foreground min-w-0">
-        {icon ?? <AlertTriangle className="w-4 h-4 text-warning-text shrink-0" />}
+        {icon ?? <AlertTriangle className="size-4 text-warning-text shrink-0" />}
         <span className="hidden sm:inline truncate">{resolvedMessage}</span>
         <span className="sm:hidden truncate">{resolvedShortMessage}</span>
       </div>

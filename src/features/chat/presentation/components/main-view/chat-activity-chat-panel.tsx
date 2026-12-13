@@ -94,7 +94,7 @@ export function ChatActivityChatPanel({
           >
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/50 bg-card/60 backdrop-blur-xs shrink-0">
               <div className="flex items-center gap-2 min-w-0 flex-1 mr-2 overflow-hidden">
-                <MessageSquare className="w-3.5 h-3.5 text-primary shrink-0" />
+                <MessageSquare className="size-3.5 text-primary shrink-0" />
                 <span
                   className="text-xs font-semibold text-foreground truncate min-w-0 block"
                   title={
@@ -116,7 +116,7 @@ export function ChatActivityChatPanel({
                   className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
                   title={t('Tutup Obrolan')}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="size-3.5" />
                 </button>
               </div>
             </div>

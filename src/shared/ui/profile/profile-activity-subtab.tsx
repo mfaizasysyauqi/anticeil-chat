@@ -90,7 +90,7 @@ export function ProfileActivitySubtab({
                   <img
                     src={resolvedActivity.icon}
                     alt={resolvedActivity.title}
-                    className="w-6 h-6 object-contain rounded"
+                    className="size-6 object-contain rounded"
                   />
                 ) : resolvedActivity.type === 'connection' ||
                   ['github'].includes(
@@ -100,7 +100,7 @@ export function ProfileActivitySubtab({
                     platformId={
                       (resolvedActivity.icon || resolvedActivity.title || '').toLowerCase()
                     }
-                    className="w-5 h-5"
+                    className="size-5"
                   />
                 ) : (
                   resolvedActivity.icon || '🚀'
@@ -109,7 +109,7 @@ export function ProfileActivitySubtab({
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
                   <span className="truncate">{resolvedActivity.title}</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-success-text shrink-0" />
+                  <CheckCircle2 className="size-3.5 text-success-text shrink-0" />
                 </div>
                 <div className="text-2xs text-muted-foreground truncate">
                   {resolvedActivity.subtitle ||
@@ -128,7 +128,7 @@ export function ProfileActivitySubtab({
                 className="text-2xs text-primary hover:underline flex items-center gap-1 shrink-0"
               >
                 <span>{t('Profil')}</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="size-3" />
               </a>
             )}
           </div>
@@ -136,7 +136,7 @@ export function ProfileActivitySubtab({
       ) : (
         <div className="p-5 rounded-2xl border border-border/70 bg-card text-center space-y-2.5 shadow-xs">
           <div className="size-10 rounded-2xl bg-secondary/80 flex items-center justify-center mx-auto text-sidebar-primary">
-            <ActivityIcon className="w-5 h-5" />
+            <ActivityIcon className="size-5" />
           </div>
           <div className="space-y-1">
             <h3 className="text-xs font-bold text-foreground">

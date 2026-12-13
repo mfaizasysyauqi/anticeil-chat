@@ -90,7 +90,7 @@ export function ShopViewHeader({
                 <span>{t('Browse')}</span>
                 <ChevronDown
                   className={cn(
-                    'w-3 h-3 transition-transform duration-200 opacity-70',
+                    'size-3 transition-transform duration-200 opacity-70',
                     isBrowseOpen && 'rotate-180'
                   )}
                 />
@@ -154,7 +154,7 @@ export function ShopViewHeader({
                 <span>{selectedApp ? `${selectedApp}` : t('App Shops')}</span>
                 <ChevronDown
                   className={cn(
-                    'w-3 h-3 transition-transform duration-200 opacity-70',
+                    'size-3 transition-transform duration-200 opacity-70',
                     isAppShopsOpen && 'rotate-180'
                   )}
                 />
@@ -175,12 +175,12 @@ export function ShopViewHeader({
                   className="flex items-center gap-2.5 px-2 py-1.5 text-xs rounded-md cursor-pointer hover:bg-muted font-medium transition-colors"
                 >
                   <div className={cn('size-6 rounded-md border flex items-center justify-center text-xs shrink-0 shadow-xs p-1', app.iconBg)}>
-                    <app.icon className="w-3.5 h-3.5 shrink-0" />
+                    <app.icon className="size-3.5 shrink-0" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="truncate text-xs font-semibold text-foreground">{app.name}</div>
                   </div>
-                  <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0', app.tagColor)}>
+                  <span className={cn('text-3xs font-bold px-1.5 py-0.5 rounded border shrink-0', app.tagColor)}>
                     {app.tag}
                   </span>
                 </DropdownMenuItem>
@@ -203,7 +203,7 @@ export function ShopViewHeader({
                 <span>{t('More')}</span>
                 <ChevronDown
                   className={cn(
-                    'w-3 h-3 transition-transform duration-200 opacity-70',
+                    'size-3 transition-transform duration-200 opacity-70',
                     isMoreOpen && 'rotate-180'
                   )}
                 />
@@ -222,9 +222,9 @@ export function ShopViewHeader({
           title={t('Wishlist Anda')}
           aria-label={t('Wishlist Anda')}
         >
-          <Heart className={cn('w-4 h-4', currentUser && wishlist.length > 0 && 'text-accent-pink-text fill-accent-pink')} />
+          <Heart className={cn('size-4', currentUser && wishlist.length > 0 && 'text-accent-pink-text fill-accent-pink')} />
           {Boolean(currentUser && wishlist.length > 0) && (
-            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-accent-pink text-accent-pink-foreground text-[8px] font-black flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-accent-pink text-accent-pink-foreground text-4xs font-black flex items-center justify-center">
               {wishlist.length}
             </span>
           )}
@@ -239,7 +239,7 @@ export function ShopViewHeader({
           seasonEndsAt={balance?.seasonEndsAt}
           onTopup={onOpenDewTopup}
           actionLabel={t('Dapatkan Dew dari Quests')}
-          actionIcon={<Target className="w-3.5 h-3.5 shrink-0" />}
+          actionIcon={<Target className="size-3.5 shrink-0" />}
           onAction={() => {
             if (onNavigateSection) {
               onNavigateSection('quests');
@@ -252,7 +252,7 @@ export function ShopViewHeader({
         {isAdmin && (
           <TopBarActionButton
             onClick={handleOpenCreateProduct}
-            icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            icon={<Plus className="size-3.5 stroke-[2.5]" />}
             label={t('Tambah Item')}
             iconOnlyTablet={true}
             title={t('Tambah Produk Baru ke Database Shop')}

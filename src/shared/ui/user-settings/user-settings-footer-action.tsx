@@ -26,7 +26,7 @@ export function UserSettingsFooterAction({
             }}
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer text-left"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="size-4" />
             <span>{t('Log Out')}</span>
           </button>
         ) : (
@@ -42,7 +42,7 @@ export function UserSettingsFooterAction({
             }}
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer text-left"
           >
-            <AtSign className="w-4 h-4" />
+            <AtSign className="size-4" />
             <span>{t('Login')}</span>
           </button>
         )

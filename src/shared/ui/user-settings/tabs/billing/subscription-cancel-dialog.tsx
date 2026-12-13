@@ -26,7 +26,7 @@ export function SubscriptionCancelDialog({
       <DialogContent size="sm" className="space-y-4">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-sm font-bold text-foreground flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-warning-text" />
+            <AlertTriangle className="size-4 text-warning-text" />
             <span>{t('Batalkan Langganan?')}</span>
           </DialogTitle>
         </DialogHeader>

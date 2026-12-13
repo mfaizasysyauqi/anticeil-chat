@@ -37,7 +37,7 @@ export function FamilyQrDialog({
           open={showQrModal}
           onOpenChange={setShowQrModal}
           variant="default"
-          icon={<QrCode className="w-4 h-4 text-primary shrink-0" />}
+          icon={<QrCode className="size-4 text-primary shrink-0" />}
           title={t('QR Code Pairing Keluarga')}
           description={t('Pindai atau masukkan kode unik ini untuk mengirim permintaan pairing Family Center.')}
           footer={
@@ -61,7 +61,7 @@ export function FamilyQrDialog({
                 }}
                 className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                <RefreshCw className={cn('w-3.5 h-3.5', isRegeneratingCode && 'animate-spin')} />
+                <RefreshCw className={cn('size-3.5', isRegeneratingCode && 'animate-spin')} />
                 <span>{t('Buat Ulang')}</span>
               </Button>
               <Button

@@ -276,8 +276,16 @@ body {
 
   --text-2xs: 0.6875rem;
   --text-xss: 0.65rem;
+  --text-3xs: 0.5625rem;
+  --text-4xs: 0.5rem;
   --text-3xl: 1.75rem;
   --text-4xl: 2rem;
+
+  --radius-tag: 6px;
+  --radius-chip: 4px;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-hairline: 0.5px;
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;

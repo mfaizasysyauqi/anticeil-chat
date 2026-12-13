@@ -75,7 +75,7 @@ export function ForumBoardView({
       <div className={`${channelPaddingClass} py-3 border-b border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card/40 shrink-0`}>
         {/* Search or create a post input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
             value={forumSearchQuery}
             onChange={(e) => setForumSearchQuery(e.target.value)}
@@ -93,11 +93,11 @@ export function ForumBoardView({
                 size="sm"
                 className="h-9 text-xs gap-1.5 bg-muted border-border text-foreground hover:bg-accent cursor-pointer"
               >
-                <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                <TrendingUp className="size-3.5 text-muted-foreground" />
                 <span>
                   {forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
                 </span>
-                <ChevronDown className="w-3 h-3 text-muted-foreground" />
+                <ChevronDown className="size-3 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="text-xs bg-background border-border text-foreground">
@@ -120,7 +120,7 @@ export function ForumBoardView({
             onClick={() => setIsForumComposerOpen((prev) => !prev)}
             className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="size-4" />
             <span>{t('New Post')}</span>
           </Button>
         </div>
@@ -135,7 +135,7 @@ export function ForumBoardView({
           >
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                <MessagesSquare className="w-3.5 h-3.5 text-primary" />
+                <MessagesSquare className="size-3.5 text-primary" />
                 <span>{t('Create a Post in')} #{activeChannel?.name}</span>
               </h4>
               <button
@@ -143,7 +143,7 @@ export function ForumBoardView({
                 onClick={() => setIsForumComposerOpen(false)}
                 className="text-muted-foreground hover:text-foreground p-1 rounded"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="size-3.5" />
               </button>
             </div>
 
@@ -208,8 +208,8 @@ export function ForumBoardView({
       >
         {filteredForumPosts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-4">
-              <MessagesSquare className="w-8 h-8" />
+            <div className="size-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-4">
+              <MessagesSquare className="size-8" />
             </div>
             <h3 className="text-base font-bold text-foreground mb-1">
               {forumSearchQuery
@@ -226,7 +226,7 @@ export function ForumBoardView({
                 onClick={() => setIsForumComposerOpen(true)}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="size-4" />
                 <span>{t('Create a Post')}</span>
               </Button>
             )}
@@ -258,7 +258,7 @@ export function ForumBoardView({
                 </div>
                 <div className="flex items-center gap-2.5 text-2xs text-muted-foreground pt-2 border-t border-border/50">
                   <div className="flex items-center gap-1.5 text-foreground font-medium">
-                    <MessagesSquare className="w-3.5 h-3.5 text-primary" />
+                    <MessagesSquare className="size-3.5 text-primary" />
                     <span>{post.messageCount || 0}</span>
                   </div>
                   <span>•</span>

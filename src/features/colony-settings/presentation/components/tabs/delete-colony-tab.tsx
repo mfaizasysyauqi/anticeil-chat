@@ -55,7 +55,7 @@ export function DeleteColonyTab({
       />
 
       <SettingsCard tone="destructive" padding="lg" className="space-y-5">
-        <SettingsBanner tone="warning" icon={<AlertTriangle className="w-4 h-4" />}>
+        <SettingsBanner tone="warning" icon={<AlertTriangle className="size-4" />}>
           {t(
             'Are you sure you want to delete {{name}}? This action cannot be undone.',
             { name: activeColony.name }
@@ -90,7 +90,7 @@ export function DeleteColonyTab({
             onClick={handleDelete}
             disabled={!isConfirmed || isDeleting}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
             {isDeleting ? t('Deleting...') : t('Delete Colony')}
           </SettingsButton>
         </div>

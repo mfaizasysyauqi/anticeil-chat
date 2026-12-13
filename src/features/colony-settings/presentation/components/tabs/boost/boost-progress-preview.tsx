@@ -42,22 +42,22 @@ export function BoostProgressPreview({
       <div className="rounded-2xl border border-border/80 bg-sidebar shadow-2xl overflow-hidden flex h-[296px] select-none">
         {/* Left miniature Anticeil Mini Rail */}
         <div className="w-12 bg-background flex flex-col items-center py-2.5 gap-2 border-r border-sidebar-border shrink-0">
-          <div className="size-8 rounded-[10px] bg-sidebar-accent flex items-center justify-center">
-            <AnticeilLogo className="w-4 h-4" />
+          <div className="size-8 rounded-control bg-sidebar-accent flex items-center justify-center">
+            <AnticeilLogo className="size-4" />
           </div>
-          <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
-            <LayoutGrid className="w-3.5 h-3.5" />
+          <div className="size-8 rounded-control bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+            <LayoutGrid className="size-3.5" />
           </div>
-          <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
-            <Compass className="w-3.5 h-3.5" />
+          <div className="size-8 rounded-control bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+            <Compass className="size-3.5" />
           </div>
-          <div className="size-8 rounded-[10px] bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
-            <Plus className="w-3.5 h-3.5" />
+          <div className="size-8 rounded-control bg-sidebar-accent/70 flex items-center justify-center text-muted-foreground">
+            <Plus className="size-3.5" />
           </div>
           <div className="w-5 h-px bg-sidebar-border my-0.5" />
           <div className="relative flex items-center justify-center w-full">
             <div className="absolute left-0 w-[3px] h-5 bg-foreground rounded-r-full" />
-            <ColonyAvatar hub={activeColony} size="sm" className="size-8 rounded-[10px]" />
+            <ColonyAvatar hub={activeColony} size="sm" className="size-8 rounded-control" />
           </div>
         </div>
 
@@ -75,27 +75,27 @@ export function BoostProgressPreview({
               />
               <div className="absolute inset-0 bg-gradient-to-b from-scrim via-scrim/25 to-scrim/50 pointer-events-none" />
               <div className="relative z-10 flex items-center gap-1.5 min-w-0 text-scrim-foreground">
-                <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
+                <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-3xs" />
                 <span className="text-xs font-bold truncate drop-shadow-sm">
                   {activeColony?.name || t('Colony')}
                 </span>
               </div>
               <div className="relative z-10 flex items-center gap-1 text-scrim-muted shrink-0">
-                <ChevronDown className="w-3.5 h-3.5" />
-                <PanelLeftClose className="w-3.5 h-3.5" />
+                <ChevronDown className="size-3.5" />
+                <PanelLeftClose className="size-3.5" />
               </div>
             </div>
           ) : (
             <div className="h-10 px-2.5 border-b border-sidebar-border flex items-center justify-between gap-1.5 shrink-0">
               <div className="flex items-center gap-1.5 min-w-0">
-                <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-[9px]" />
+                <ColonyAvatar hub={activeColony} size="sm" className="size-5 rounded-md text-3xs" />
                 <span className="text-xs font-bold text-foreground truncate">
                   {activeColony?.name || t('Colony')}
                 </span>
               </div>
               <div className="flex items-center gap-1 text-muted-foreground shrink-0">
-                <ChevronDown className="w-3.5 h-3.5" />
-                <PanelLeftClose className="w-3.5 h-3.5" />
+                <ChevronDown className="size-3.5" />
+                <PanelLeftClose className="size-3.5" />
               </div>
             </div>
           )}
@@ -130,31 +130,31 @@ export function BoostProgressPreview({
           <div className="p-2 space-y-2.5 overflow-hidden flex-1 text-xs">
             <div className="space-y-0.5 text-muted-foreground">
               <div className="flex items-center gap-2 px-1.5 py-1 rounded text-2xs font-semibold">
-                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                <Calendar className="size-3.5 shrink-0" />
                 <span>{t('0 Events')}</span>
               </div>
               <div className="flex items-center gap-2 px-1.5 py-1 rounded text-2xs font-semibold">
-                <Gem className="w-3.5 h-3.5 shrink-0" />
+                <Gem className="size-3.5 shrink-0" />
                 <span>{t('Colony Boosts')}</span>
               </div>
             </div>
 
             <div className="space-y-1">
-              <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
+              <div className="px-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">
                 {t('TEXT CHANNELS')} (1)
               </div>
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-sidebar-accent text-foreground text-2xs font-semibold">
-                <Hash className="w-3.5 h-3.5 text-primary shrink-0" />
+                <Hash className="size-3.5 text-primary shrink-0" />
                 <span>general</span>
               </div>
             </div>
 
             <div className="space-y-1">
-              <div className="px-1.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">
+              <div className="px-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">
                 {t('VOICE CHANNELS')} (1)
               </div>
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-muted-foreground text-2xs font-medium">
-                <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                <Volume2 className="size-3.5 shrink-0" />
                 <span>General</span>
               </div>
             </div>

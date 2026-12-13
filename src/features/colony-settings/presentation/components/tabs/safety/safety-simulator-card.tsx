@@ -26,7 +26,7 @@ export function SafetySimulatorCard({
   return (
     <SettingsCard padding="lg" className="space-y-3">
       <div className="flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-primary" />
+        <Sparkles className="size-4 text-primary" />
         <h3 className="text-sm font-bold text-foreground">
           {t('Simulator Uji Coba AutoMod')}
         </h3>
@@ -60,9 +60,9 @@ export function SafetySimulatorCard({
           tone={testResult.allowed ? 'success' : 'destructive'}
           icon={
             testResult.allowed ? (
-              <Check className="w-4 h-4" />
+              <Check className="size-4" />
             ) : (
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle className="size-4" />
             )
           }
         >

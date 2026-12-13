@@ -106,7 +106,7 @@ export function AtlasCopilotVoiceDialog({
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Volume2 className="w-4 h-4 text-accent-cyan-text" />
+            <Volume2 className="size-4 text-accent-cyan-text" />
             <span>{t('Pilih Template Suara Kokoro-82M')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -142,7 +142,7 @@ export function AtlasCopilotVoiceDialog({
             </div>
 
             <div className="relative sm:w-48">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 value={voiceSearch}
                 onChange={(e) => setVoiceSearch(e.target.value)}
@@ -189,7 +189,7 @@ export function AtlasCopilotVoiceDialog({
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-1.5">
                           {!v.unlocked && (
-                            <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                            <Lock className="size-3.5 text-muted-foreground shrink-0" />
                           )}
                           <span className="text-xs font-semibold text-foreground leading-snug">
                             {v.name}
@@ -206,14 +206,14 @@ export function AtlasCopilotVoiceDialog({
                         <Badge
                           variant="outline"
                           className={cn(
-                            'text-[9px] uppercase',
+                            'text-3xs uppercase',
                             v.requiredTier === 'free' &&
                               'border-accent-teal/40 text-accent-teal-text bg-accent-teal/10',
                           )}
                         >
                           {v.provider === 'custom_clone' ? 'Clone' : v.requiredTier}
                         </Badge>
-                        {active && <CheckCircle2 className="w-3.5 h-3.5 text-accent-cyan-text" />}
+                        {active && <CheckCircle2 className="size-3.5 text-accent-cyan-text" />}
                         {v.provider === 'custom_clone' &&
                           v.ownerUserId === state?.wallet?.userId && (
                             <button
@@ -225,7 +225,7 @@ export function AtlasCopilotVoiceDialog({
                               className="p-0.5 text-muted-foreground hover:text-destructive cursor-pointer"
                               title={t('Hapus clone')}
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="size-3" />
                             </button>
                           )}
                       </div>
@@ -293,7 +293,7 @@ export function AtlasCopilotVoiceDialog({
                   disabled={isCloningVoice || !cloneName.trim()}
                   className="h-8 text-xs bg-accent-teal text-accent-teal-foreground hover:bg-accent-teal/90 shrink-0 cursor-pointer"
                 >
-                  {isCloningVoice ? <Loader2 className="w-3 h-3 animate-spin" /> : t('+ Clone')}
+                  {isCloningVoice ? <Loader2 className="size-3 animate-spin" /> : t('+ Clone')}
                 </Button>
               </div>
             </div>

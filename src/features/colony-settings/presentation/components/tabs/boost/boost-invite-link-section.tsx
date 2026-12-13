@@ -28,7 +28,7 @@ export function BoostInviteLinkSection({
           {t('Custom Invite Link')}
         </h3>
         <SettingsBadge tone="primary" className="font-extrabold">
-          <Gem className="w-3 h-3" />
+          <Gem className="size-3" />
           {t('LVL 3')}
         </SettingsBadge>
       </div>
@@ -74,7 +74,7 @@ export function BoostInviteLinkSection({
             onClick={onUnlock}
             className="rounded-full px-5"
           >
-            <Gem className="w-4 h-4" />
+            <Gem className="size-4" />
             <span>{t('Unlock with Boosting')}</span>
           </SettingsButton>
         )}

@@ -78,7 +78,7 @@ export function ColonyCard({
       onFocus={() => setIsCardHovered(true)}
       onBlur={() => setIsCardHovered(false)}
       className={cn(
-        'relative overflow-hidden p-4 rounded-[14px] border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
+        'relative overflow-hidden p-4 rounded-panel border border-border/80 bg-card hover:border-sidebar-primary/50 transition-all flex flex-col justify-between gap-3.5 shadow-xs group hover:shadow-md cursor-pointer',
         hasBanner && 'border-scrim-border',
         className
       )}
@@ -127,15 +127,15 @@ export function ColonyCard({
               {colony.tier === 'royal' && (
                 <span
                   title={t('Colony Enterprise Tier Royal')}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-warning/20 text-warning-text border border-warning/30 shrink-0"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-bold bg-warning/20 text-warning-text border border-warning/30 shrink-0"
                 >
-                  <Crown className="w-2.5 h-2.5 fill-warning" />
+                  <Crown className="size-2.5 fill-warning" />
                   ROYAL
                 </span>
               )}
-              {isJoined && isPinned && <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />}
-              {isJoined && isFavourite && <Heart className="w-3 h-3 text-accent-pink-text fill-accent-pink shrink-0" />}
-              {isJoined && isMuted && <BellOff className="w-3 h-3 text-muted-foreground shrink-0" />}
+              {isJoined && isPinned && <Pin className="size-3 text-primary shrink-0 rotate-45" />}
+              {isJoined && isFavourite && <Heart className="size-3 text-accent-pink-text fill-accent-pink shrink-0" />}
+              {isJoined && isMuted && <BellOff className="size-3 text-muted-foreground shrink-0" />}
               {isJoined && isUnread && (
                 <span className="size-2 rounded-full bg-success shrink-0" title={t('Belum dibaca')} />
               )}
@@ -156,7 +156,7 @@ export function ColonyCard({
 
           <div
             className={cn(
-              'size-12 rounded-[14px] border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
+              'size-12 rounded-panel border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
               hasBanner ? 'bg-scrim/70 border-scrim-border backdrop-blur-sm' : 'bg-secondary/60 border-border',
             )}
           >
@@ -202,7 +202,7 @@ export function ColonyCard({
           </span>
           <span>•</span>
           <span className="flex items-center gap-1">
-            <Users className={cn('w-3 h-3', hasBanner ? 'text-scrim-muted' : 'text-muted-foreground')} />
+            <Users className={cn('size-3', hasBanner ? 'text-scrim-muted' : 'text-muted-foreground')} />
             <span>{typeof colony.membersCount === 'number' ? colony.membersCount : 1}</span>
           </span>
         </div>
@@ -219,7 +219,7 @@ export function ColonyCard({
               className="h-7 px-3 text-xs font-bold gap-1 cursor-pointer rounded-lg shadow-xs"
             >
               <span>{t('Buka Colony')}</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="size-3" />
             </Button>
             {onPrefsAction && (
               <ChatItemContextMenu
@@ -248,9 +248,9 @@ export function ColonyCard({
             className="h-7 px-3 text-xs font-bold gap-1 cursor-pointer rounded-lg shadow-xs"
           >
             {isJoining ? (
-              <Loader2 className="w-3 h-3 animate-spin" />
+              <Loader2 className="size-3 animate-spin" />
             ) : (
-              <Plus className="w-3 h-3 stroke-[2.5]" />
+              <Plus className="size-3 stroke-[2.5]" />
             )}
             <span>{t('Gabung')}</span>
           </Button>

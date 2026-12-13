@@ -20,7 +20,7 @@ export function CommunityOverviewBanner({
         onClick={onDismiss}
         className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
       >
-        <X className="w-4 h-4" />
+        <X className="size-4" />
       </button>
 
       <div className="space-y-1.5 pr-8">

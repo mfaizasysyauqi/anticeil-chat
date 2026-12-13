@@ -80,7 +80,7 @@ export function AddPermissionTargetDialog({
                     className="w-full flex items-center justify-between p-2 rounded-lg border border-transparent hover:border-border text-xs font-semibold cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                      <User className="size-3.5 text-muted-foreground shrink-0" />
                       <DisplayNameText name={member.name} userId={member.id} />
                     </div>
                     <span className="text-xss text-muted-foreground font-mono">

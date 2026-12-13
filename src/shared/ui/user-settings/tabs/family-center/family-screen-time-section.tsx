@@ -38,7 +38,7 @@ export function FamilyScreenTimeSection({
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-            <Clock className="w-4 h-4" />
+            <Clock className="size-4" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-foreground">{t('Batas Waktu Layar (Screen Time Limits)')}</h4>

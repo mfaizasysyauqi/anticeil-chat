@@ -41,7 +41,7 @@ export function OverlayVoiceWidget({
     <DraggableWidgetCard
       widgetId="voice"
       title={activeCallChannel?.name || t('Voice Widget')}
-      icon={<Headphones className="w-3.5 h-3.5 text-success-text shrink-0" />}
+      icon={<Headphones className="size-3.5 text-success-text shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={!isUnlocked}
@@ -55,23 +55,23 @@ export function OverlayVoiceWidget({
               type="button"
               onClick={onTogglePin}
               className={cn(
-                'h-5 w-5 rounded flex items-center justify-center transition-colors cursor-pointer',
+                'size-5 rounded flex items-center justify-center transition-colors cursor-pointer',
                 overlay.isVoiceWidgetPinned
                   ? 'bg-primary/20 text-primary'
                   : 'text-muted-foreground hover:text-foreground',
               )}
               title={overlay.isVoiceWidgetPinned ? t('Pinned') : t('Unpinned')}
             >
-              {overlay.isVoiceWidgetPinned ? <Pin className="w-3 h-3" /> : <PinOff className="w-3 h-3" />}
+              {overlay.isVoiceWidgetPinned ? <Pin className="size-3" /> : <PinOff className="size-3" />}
             </button>
             {!isUnlocked && (
               <button
                 type="button"
                 onClick={onUnlock}
-                className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                className="size-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
                 title={t('Buka Pengaturan Overlay')}
               >
-                <Unlock className="w-3 h-3" />
+                <Unlock className="size-3" />
               </button>
             )}
           </div>
@@ -113,7 +113,7 @@ export function OverlayVoiceWidget({
                   />
                 )}
                 {p.hasAudio === false && (
-                  <MicOff className="w-3.5 h-3.5 text-destructive-text shrink-0 ml-auto" />
+                  <MicOff className="size-3.5 text-destructive-text shrink-0 ml-auto" />
                 )}
               </div>
             );

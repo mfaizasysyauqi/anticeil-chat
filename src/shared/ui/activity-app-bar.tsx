@@ -88,11 +88,11 @@ export function ActivityAppBar({
           <button
             type="button"
             onClick={onOpenMobileChannels}
-            className="md:hidden h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
+            className="md:hidden size-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
             title={t('Buka Menu Sidebar')}
             aria-label={t('Buka Menu Sidebar')}
           >
-            <Menu className="w-5 h-5 text-foreground" />
+            <Menu className="size-5 text-foreground" />
           </button>
         )}
 
@@ -126,14 +126,14 @@ export function ActivityAppBar({
                   size="sm"
                   onClick={onToggleChat}
                   className={cn(
-                    'h-8 w-8 p-0 rounded-lg cursor-pointer transition-colors',
+                    'size-8 p-0 rounded-lg cursor-pointer transition-colors',
                     isChatOpen
                       ? 'bg-primary/15 text-primary hover:bg-primary/25'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                   aria-label={isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan')}
                 >
-                  <MessageSquare className="w-4 h-4" />
+                  <MessageSquare className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
@@ -149,10 +149,10 @@ export function ActivityAppBar({
                 variant="ghost"
                 size="sm"
                 onClick={handleCopyLink}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
                 aria-label={t('Salin Tautan Aktivitas')}
               >
-                {copied ? <Check className="w-4 h-4 text-success-text" /> : <Share2 className="w-4 h-4" />}
+                {copied ? <Check className="size-4 text-success-text" /> : <Share2 className="size-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">
@@ -168,10 +168,10 @@ export function ActivityAppBar({
                   variant="ghost"
                   size="sm"
                   onClick={onToggleTheaterMode}
-                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
                   aria-label={t('Mode Sinematik (Layar Penuh)')}
                 >
-                  <Maximize2 className="w-4 h-4" />
+                  <Maximize2 className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
@@ -187,10 +187,10 @@ export function ActivityAppBar({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer ml-0.5"
+                className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer ml-0.5"
                 aria-label={t('Tutup Aktivitas')}
               >
-                <X className="w-4 h-4" />
+                <X className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">

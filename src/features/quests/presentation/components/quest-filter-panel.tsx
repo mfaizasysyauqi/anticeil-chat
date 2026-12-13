@@ -64,13 +64,13 @@ export function QuestFilterPanel({
                 >
                   <div
                     className={cn(
-                      'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                      'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                       isSelected
                         ? 'bg-primary border-primary text-primary-foreground'
                         : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
                     )}
                   >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                    {isSelected && <Check className="size-3 stroke-[3]" />}
                   </div>
                   <span className="truncate">{opt.label}</span>
                 </button>
@@ -96,13 +96,13 @@ export function QuestFilterPanel({
                 >
                   <div
                     className={cn(
-                      'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                      'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                       isSelected
                         ? 'bg-primary border-primary text-primary-foreground'
                         : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
                     )}
                   >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                    {isSelected && <Check className="size-3 stroke-[3]" />}
                   </div>
                   <span className="truncate">{opt.label}</span>
                 </button>
@@ -125,13 +125,13 @@ export function QuestFilterPanel({
             >
               <div
                 className={cn(
-                  'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                  'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                   showOnlyHighReward
                     ? 'bg-primary border-primary text-primary-foreground'
                     : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
                 )}
               >
-                {showOnlyHighReward && <Check className="w-3 h-3 stroke-[3]" />}
+                {showOnlyHighReward && <Check className="size-3 stroke-[3]" />}
               </div>
               <span className="truncate flex items-center gap-1.5">
                 <span>{t('Hadiah Dew Tinggi (≥ 75)')}</span>
@@ -147,13 +147,13 @@ export function QuestFilterPanel({
             >
               <div
                 className={cn(
-                  'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                  'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                   showOnlyFeatured
                     ? 'bg-primary border-primary text-primary-foreground'
                     : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
                 )}
               >
-                {showOnlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
+                {showOnlyFeatured && <Check className="size-3 stroke-[3]" />}
               </div>
               <span className="truncate flex items-center gap-1.5">
                 <span>{t('Quest Unggulan')}</span>

@@ -22,7 +22,7 @@ export function StageControlDockInviteButton() {
             className={VOICE_BOTTOM_BAR_STYLES.SIDE_BUTTON}
             title={t('Undang Teman ke Stage')}
           >
-            <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />
+            <UserPlus className="size-4 sm:w-5 sm:h-5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">

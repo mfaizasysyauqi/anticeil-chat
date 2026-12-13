@@ -38,7 +38,7 @@ export function MediaPickerEmojiTab({
             onClick={onOpenQuickAddEmoji}
             className="text-xss text-foreground/80 hover:text-foreground hover:underline font-semibold flex items-center gap-1 cursor-pointer"
           >
-            <Plus className="w-3 h-3" /> {t('Tambah')}
+            <Plus className="size-3" /> {t('Tambah')}
           </button>
         </div>
 
@@ -66,11 +66,11 @@ export function MediaPickerEmojiTab({
                     onOpenChange(false);
                   }}
                   onMouseEnter={() => setHoveredEmoji(emoji)}
-                  className="w-10 h-10 rounded-lg hover:bg-accent/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer relative group"
+                  className="size-10 rounded-lg hover:bg-accent/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer relative group"
                   title={emoji.hubName ? `${emoji.code} • ${emoji.hubName}` : emoji.code}
                 >
                   {emoji.url.startsWith('http') || emoji.url.startsWith('data:') ? (
-                    <img src={emoji.url} alt={emoji.name} className="w-7 h-7 object-contain" />
+                    <img src={emoji.url} alt={emoji.name} className="size-7 object-contain" />
                   ) : (
                     <span className="text-2xl">{emoji.url}</span>
                   )}
@@ -96,7 +96,7 @@ export function MediaPickerEmojiTab({
                 onOpenChange(false);
               }}
               onMouseEnter={() => setHoveredEmoji(emoji)}
-              className="w-10 h-10 rounded-lg hover:bg-accent/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer text-2xl select-none"
+              className="size-10 rounded-lg hover:bg-accent/50 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer text-2xl select-none"
               title={emoji.code}
             >
               {emoji.url}

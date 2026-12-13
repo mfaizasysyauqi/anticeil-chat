@@ -124,12 +124,12 @@ export function PrivacyDataSection({
           >
             {isExportingData ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin" />
                 {t('Menyiapkan Data...')}
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5" />
+                <Download className="size-3.5" />
                 {t('Minta Data')}
               </>
             )}

@@ -110,7 +110,7 @@ export function ColonyTemplateTab({
   return (
     <div className="space-y-6 w-full text-foreground">
       <SettingsPageHeader
-        icon={<Layers className="w-5 h-5 text-primary" />}
+        icon={<Layers className="size-5 text-primary" />}
         title={t('Colony Template & Blueprint')}
         description={t(
           'Templat colony memungkinkan siapapun membuat colony persis seperti ini! Perubahan baru tidak akan mengubah tautan templat Anda sampai Anda melakukan sinkronisasi manual.'
@@ -151,12 +151,12 @@ export function ColonyTemplateTab({
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="size-3.5" />
                   <span>{t('Tersalin!')}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="size-3.5" />
                   <span>{t('Salin Tautan')}</span>
                 </>
               )}
@@ -177,7 +177,7 @@ export function ColonyTemplateTab({
             onClick={handleDeleteTemplate}
             disabled={isDeleting}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
             <span>{isDeleting ? t('Menghapus...') : t('Hapus Templat')}</span>
           </SettingsButton>
 
@@ -187,7 +187,7 @@ export function ColonyTemplateTab({
             onClick={handleSyncTemplate}
             disabled={isSyncing}
           >
-            <RefreshCw className={cn('w-3.5 h-3.5', isSyncing && 'animate-spin')} />
+            <RefreshCw className={cn('size-3.5', isSyncing && 'animate-spin')} />
             <span>{isSyncing ? t('Menyinkronkan...') : t('Sinkronkan Templat')}</span>
           </SettingsButton>
         </div>
@@ -207,7 +207,7 @@ export function ColonyTemplateTab({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <SettingsCard padding="sm" className="flex items-center gap-3">
             <div className="p-2 rounded-lg border border-primary/50 text-primary bg-transparent">
-              <Hash className="w-4 h-4" />
+              <Hash className="size-4" />
             </div>
             <div>
               <span className="text-sm font-bold text-foreground block">
@@ -219,7 +219,7 @@ export function ColonyTemplateTab({
 
           <SettingsCard padding="sm" className="flex items-center gap-3">
             <div className="p-2 rounded-lg border border-success/50 text-success bg-transparent">
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="size-4" />
             </div>
             <div>
               <span className="text-sm font-bold text-foreground block">
@@ -231,7 +231,7 @@ export function ColonyTemplateTab({
 
           <SettingsCard padding="sm" className="flex items-center gap-3">
             <div className="p-2 rounded-lg border border-border text-foreground bg-transparent">
-              <LayoutGrid className="w-4 h-4" />
+              <LayoutGrid className="size-4" />
             </div>
             <div>
               <span className="text-sm font-bold text-foreground block">
@@ -254,11 +254,11 @@ export function ColonyTemplateTab({
               >
                 <div className="flex items-center gap-2 truncate">
                   {ch.type === 'voice' ? (
-                    <Volume2 className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Volume2 className="size-3.5 text-muted-foreground" />
                   ) : ch.type === 'kanban' ? (
-                    <LayoutGrid className="w-3.5 h-3.5 text-muted-foreground" />
+                    <LayoutGrid className="size-3.5 text-muted-foreground" />
                   ) : (
-                    <Hash className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Hash className="size-3.5 text-muted-foreground" />
                   )}
                   <span className="truncate">{ch.name}</span>
                 </div>

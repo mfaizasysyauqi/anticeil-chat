@@ -98,7 +98,7 @@ export function ColoniesView({
             <button
               onClick={() => setActiveTab('joined')}
               className={cn(
-                'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'joined'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -113,7 +113,7 @@ export function ColoniesView({
             <button
               onClick={() => setActiveTab('pending')}
               className={cn(
-                'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'pending'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -121,7 +121,7 @@ export function ColoniesView({
             >
               <span>{t('Tertunda')}</span>
               {colonyInvitations.length > 0 && (
-                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-3xs font-bold flex items-center justify-center">
                   {colonyInvitations.length}
                 </span>
               )}
@@ -130,7 +130,7 @@ export function ColoniesView({
             <button
               onClick={() => setActiveTab('explore')}
               className={cn(
-                'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'explore'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -147,7 +147,7 @@ export function ColoniesView({
                 title={t('Gabung via Tautan atau Kode Undangan')}
                 aria-label={t('Gabung Kode')}
               >
-                <LinkIcon className="w-3.5 h-3.5" />
+                <LinkIcon className="size-3.5" />
               </TopBarIconButton>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 p-3 space-y-2.5">
@@ -174,7 +174,7 @@ export function ColoniesView({
                   className="h-8 px-3 text-xs font-semibold shrink-0 cursor-pointer"
                 >
                   {isJoiningByCode ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
                     t('Gabung')
                   )}
@@ -185,7 +185,7 @@ export function ColoniesView({
 
           <TopBarActionButton
             onClick={handleOpenCreateColony}
-            icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+            icon={<Plus className="size-3.5 stroke-[2.5]" />}
             label={t('Buat Colony')}
             iconOnlyTablet={true}
             title={t('Buat Colony')}

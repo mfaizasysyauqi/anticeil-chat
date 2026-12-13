@@ -120,17 +120,17 @@ export function ChannelOverviewTab({
         <div className="relative flex items-center">
           <span className="absolute left-3.5 text-muted-foreground font-semibold pointer-events-none">
             {channelType === 'voice' ? (
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="size-4" />
             ) : channelType === 'forum' ? (
-              <MessagesSquare className="w-4 h-4" />
+              <MessagesSquare className="size-4" />
             ) : channelType === 'kanban' ? (
-              <Columns3 className="w-4 h-4" />
+              <Columns3 className="size-4" />
             ) : channelType === 'announcement' ? (
-              <Megaphone className="w-4 h-4" />
+              <Megaphone className="size-4" />
             ) : channelType === 'stage' ? (
-              <Podcast className="w-4 h-4" />
+              <Podcast className="size-4" />
             ) : (
-              <Hash className="w-4 h-4" />
+              <Hash className="size-4" />
             )}
           </span>
           <SettingsInput
@@ -146,7 +146,7 @@ export function ChannelOverviewTab({
             className="absolute right-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title={t('Emoji')}
           >
-            <Smile className="w-4 h-4" />
+            <Smile className="size-4" />
           </button>
         </div>
       </SettingsField>
@@ -280,7 +280,7 @@ export function ChannelOverviewTab({
           )}
         </div>
 
-        <SettingsBanner tone="info" icon={<Info className="w-4 h-4" />}>
+        <SettingsBanner tone="info" icon={<Info className="size-4" />}>
           <span className="text-2xs">
             {t('By creating an announcement channel, your colony profile will be visible to others outside your colony members. You can control Profile privacy in Colony Settings > Profile.')}
           </span>

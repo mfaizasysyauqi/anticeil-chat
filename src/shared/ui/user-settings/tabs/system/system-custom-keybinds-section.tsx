@@ -62,14 +62,14 @@ export function SystemCustomKeybindsSection({
 
               {/* Info Banner */}
               <div className="p-3 rounded-xl border border-info/30 bg-info/10 flex items-center gap-3 text-xs text-info-text">
-                <Info className="w-4 h-4 shrink-0 text-info-text" />
+                <Info className="size-4 shrink-0 text-info-text" />
                 <span>{t('Keybinds are disabled while this page is visible.')}</span>
               </div>
 
               {/* Warning Banner: System Helper */}
               <div className="p-3.5 rounded-xl border border-warning/30 bg-warning/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-warning-text mt-0.5" />
+                  <AlertCircle className="size-4 shrink-0 text-warning-text mt-0.5" />
                   <div>
                     <span className="text-warning-text">
                       {t("Due to system permissions, keybinds won't work in certain games. To enable, install Anticeil System Helper.")}{' '}
@@ -206,7 +206,7 @@ export function SystemCustomKeybindsSection({
                             }}
                             className="text-muted-foreground hover:text-destructive-text p-1 rounded transition-colors cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="size-3.5" />
                           </button>
                         )}
                       </div>

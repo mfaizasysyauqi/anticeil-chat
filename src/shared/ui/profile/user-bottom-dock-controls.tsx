@@ -38,7 +38,7 @@ export function UserBottomDockControls({
           className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
           title={isMuted ? t('Bunyikan') : t('Bisu')}
         >
-          {isMuted ? <MicOff className="w-3.5 h-3.5 text-destructive-text" /> : <Mic className="w-3.5 h-3.5" />}
+          {isMuted ? <MicOff className="size-3.5 text-destructive-text" /> : <Mic className="size-3.5" />}
         </button>
         <AudioDeviceMenu type="input" onOpenFullSettings={() => onOpenSettings?.('voice')}>
           <button
@@ -46,7 +46,7 @@ export function UserBottomDockControls({
             className="h-7 w-4 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer pr-1"
             title={t('Pengaturan Perangkat Masukan')}
           >
-            <ChevronUp className="w-3 h-3" />
+            <ChevronUp className="size-3" />
           </button>
         </AudioDeviceMenu>
       </div>
@@ -68,7 +68,7 @@ export function UserBottomDockControls({
           className="h-7 w-6 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
           title={isDeafened ? t('Batal Tulikan') : t('Tulikan')}
         >
-          <Headphones className={cn('w-3.5 h-3.5', isDeafened && 'text-destructive-text')} />
+          <Headphones className={cn('size-3.5', isDeafened && 'text-destructive-text')} />
         </button>
         <AudioDeviceMenu type="output" onOpenFullSettings={() => onOpenSettings?.('voice')}>
           <button
@@ -76,7 +76,7 @@ export function UserBottomDockControls({
             className="h-7 w-4 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer pr-1"
             title={t('Pengaturan Perangkat Keluaran')}
           >
-            <ChevronUp className="w-3 h-3" />
+            <ChevronUp className="size-3" />
           </button>
         </AudioDeviceMenu>
       </div>
@@ -85,10 +85,10 @@ export function UserBottomDockControls({
       <button
         type="button"
         onClick={() => onOpenSettings?.('account')}
-        className="h-7 w-7 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 rounded-md cursor-pointer transition-colors"
+        className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 rounded-md cursor-pointer transition-colors"
         title={t('Pengaturan Pengguna')}
       >
-        <Settings className="w-3.5 h-3.5" />
+        <Settings className="size-3.5" />
       </button>
     </div>
   );

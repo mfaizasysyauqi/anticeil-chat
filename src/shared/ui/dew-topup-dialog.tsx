@@ -126,7 +126,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
     <div className="space-y-2.5">
       {isLoadingPacks && effectivePacks.length === 0 ? (
         <div className="py-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="w-4 h-4 animate-spin text-currency-dew-paid-text" />
+          <Loader2 className="size-4 animate-spin text-currency-dew-paid-text" />
           <span>{t('Memuat paket Dew...')}</span>
         </div>
       ) : effectivePacks.length === 0 ? (
@@ -164,9 +164,9 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
               className="w-full h-8 text-2xs font-semibold border-currency-dew-paid/40 hover:bg-currency-dew-paid/10 text-currency-dew-paid-text cursor-pointer"
             >
               {topupBusyPack === pack.id ? (
-                <Loader2 className="w-3 h-3 animate-spin mr-1.5" />
+                <Loader2 className="size-3 animate-spin mr-1.5" />
               ) : (
-                <ExternalLink className="w-3 h-3 mr-1.5" />
+                <ExternalLink className="size-3 mr-1.5" />
               )}
               {t('Top Up {{amount}} Dew', { amount: pack.dewAmount })}
             </Button>
@@ -198,7 +198,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
             className="h-7 text-xs bg-currency-dew-paid text-currency-dew-paid-foreground cursor-pointer"
           >
             {topupBusyPack === 'verify' ? (
-              <Loader2 className="w-3 h-3 animate-spin mr-1" />
+              <Loader2 className="size-3 animate-spin mr-1" />
             ) : null}
             {t('Verifikasi')}
           </Button>
@@ -228,7 +228,7 @@ export function DewTopupDialog({
       <DialogContent className="bg-card border-border text-foreground max-w-md z-[220]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Droplet className="w-4 h-4 text-currency-dew-paid-text" />
+            <Droplet className="size-4 text-currency-dew-paid-text" />
             <span>{t('Isi Saldo Dew')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

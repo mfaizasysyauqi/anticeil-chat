@@ -38,7 +38,7 @@ export function QuestsEmptyState({
   if (searchQuery && searchQuery.trim().length > 0) {
     return (
       <EmptyState
-        icon={<Search className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Search className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Quest Ditemukan')}
         description={t('Tidak ada quest yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })}
         action={
@@ -61,7 +61,7 @@ export function QuestsEmptyState({
   if (hasActiveFilters && activeTab === 'all') {
     return (
       <EmptyState
-        icon={<Compass className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Compass className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Quest yang Cocok')}
         description={t('Tidak ada quest yang sesuai dengan filter yang dipilih. Coba atur ulang filter Anda.')}
         action={
@@ -84,7 +84,7 @@ export function QuestsEmptyState({
   if (activeTab === 'accepted') {
     return (
       <EmptyState
-        icon={<Clock className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Clock className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Belum Ada Quest yang Diterima')}
         description={t('Ambil dan terima quest dari tab Semua Quest untuk mulai menjalankan misi dan mengumpulkan Dew gratis.')}
         action={
@@ -106,7 +106,7 @@ export function QuestsEmptyState({
   if (activeTab === 'claimed') {
     return (
       <EmptyState
-        icon={<Trophy className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Trophy className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Belum Ada Quest yang Diklaim')}
         description={t('Selesaikan quest di tab Semua Quest untuk mengumpulkan Dew gratis dan membuka kosmetik profil.')}
         action={
@@ -128,7 +128,7 @@ export function QuestsEmptyState({
   // Default: activeTab === 'all' with no quests in database
   return (
     <EmptyState
-      icon={<Compass className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+      icon={<Compass className="size-8 text-primary/80 stroke-[1.8]" />}
       title={t('Belum Ada Quest')}
       description={t('Database quest kosong saat ini. Quest baru akan muncul di sini saat tersedia.')}
       action={
@@ -138,7 +138,7 @@ export function QuestsEmptyState({
             onClick={onCreateQuest}
             className="gap-1.5 text-xs font-semibold cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Tambah Quest Pertama')}</span>
           </Button>
         ) : undefined

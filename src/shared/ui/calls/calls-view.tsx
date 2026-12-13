@@ -100,7 +100,7 @@ export function CallsView({
               setCurrentPage(1);
             }}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold cursor-pointer transition-colors shrink-0',
               activeTab === 'all'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -114,7 +114,7 @@ export function CallsView({
               setCurrentPage(1);
             }}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
               activeTab === 'missed'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -131,7 +131,7 @@ export function CallsView({
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1.5 bg-muted/40 border border-border rounded-lg px-2 h-8 text-xs shrink-0 focus-within:border-primary transition-colors">
-            <Calendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <Calendar className="size-3.5 text-muted-foreground shrink-0" />
             <input
               type="date"
               value={filterDate}
@@ -152,7 +152,7 @@ export function CallsView({
                 className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 rounded hover:bg-muted"
                 title={t('Hapus filter tanggal')}
               >
-                <X className="w-3 h-3" />
+                <X className="size-3" />
               </button>
             )}
           </div>
@@ -196,7 +196,7 @@ export function CallsView({
 
           {filteredCalls.length === 0 ? (
             <EmptyState
-              icon={<Phone className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+              icon={<Phone className="size-8 stroke-[1.8] text-primary/80" />}
               title={
                 filterDate
                   ? t('Tidak ada panggilan pada tanggal ini')
@@ -215,7 +215,7 @@ export function CallsView({
               {groupedCalls.map((group) => (
                 <div key={group.dateKey} className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <Calendar className="size-3.5 text-primary shrink-0" />
                     <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                       {group.title}
                     </span>

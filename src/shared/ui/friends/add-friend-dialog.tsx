@@ -161,7 +161,7 @@ export function AddFriendDialog({
       <DialogContent size="md">
         <DialogHeader className="pb-1 text-left">
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <UserPlus className="w-5 h-5 text-primary" />
+            <UserPlus className="size-5 text-primary" />
             <span>{t('Tambah Teman')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -174,26 +174,26 @@ export function AddFriendDialog({
             <TopBarIconButton
               active={qrMode === 'show'}
               onClick={() => setQrMode((prev) => (prev === 'show' ? 'none' : 'show'))}
-              className="h-10 w-10 rounded-lg"
+              className="size-10 rounded-lg"
               title={t('Tampilkan QR Code Saya')}
               aria-label={t('Tampilkan QR Code Saya')}
             >
-              <QrCode className="w-4 h-4" />
+              <QrCode className="size-4" />
             </TopBarIconButton>
             <TopBarIconButton
               active={qrMode === 'scan'}
               onClick={() => setQrMode((prev) => (prev === 'scan' ? 'none' : 'scan'))}
-              className="h-10 w-10 rounded-lg"
+              className="size-10 rounded-lg"
               title={t('Pindai QR Code Teman')}
               aria-label={t('Pindai QR Code Teman')}
             >
-              <ScanLine className="w-4 h-4" />
+              <ScanLine className="size-4" />
             </TopBarIconButton>
           </div>
 
           <form onSubmit={handleSearch} className="flex-1 min-w-0">
             <div className="relative flex items-center rounded-lg bg-background border border-border focus-within:border-primary/80 transition-colors p-1 shadow-2xs">
-              <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
+              <Search className="size-4 text-muted-foreground ml-2 shrink-0" />
               <Input
                 value={query}
                 onChange={(e) => {
@@ -214,7 +214,7 @@ export function AddFriendDialog({
                 disabled={!query.trim() || isSearching}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
               >
-                {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('Cari')}
+                {isSearching ? <Loader2 className="size-3.5 animate-spin" /> : t('Cari')}
               </Button>
             </div>
           </form>

@@ -171,7 +171,7 @@ function CreatorIntegrationModal({
       <DialogContent size="md" className="max-h-[88vh] overflow-y-auto bg-background border border-border text-foreground custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Tv className={cn('w-4 h-4', isTwitch ? 'text-brand-twitch' : 'text-destructive')} />
+            <Tv className={cn('size-4', isTwitch ? 'text-brand-twitch' : 'text-destructive')} />
             <span>{t(isTwitch ? 'Integrasi Kreator Twitch' : 'Integrasi Kreator YouTube')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -221,7 +221,7 @@ function CreatorIntegrationModal({
                 disabled={isSyncing}
                 onClick={handleSyncNow}
               >
-                <RefreshCw className={cn('w-3.5 h-3.5', isSyncing && 'animate-spin')} />
+                <RefreshCw className={cn('size-3.5', isSyncing && 'animate-spin')} />
                 <span>{isSyncing ? t('Menyinkronkan...') : t('Sinkronkan Sekarang')}</span>
               </SettingsButton>
 
@@ -233,7 +233,7 @@ function CreatorIntegrationModal({
                   disabled={isTestingLive}
                   onClick={handleTestLive}
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="size-3.5" />
                   <span>{isTestingLive ? t('Mengirim...') : t('Uji Notifikasi Live')}</span>
                 </SettingsButton>
               )}

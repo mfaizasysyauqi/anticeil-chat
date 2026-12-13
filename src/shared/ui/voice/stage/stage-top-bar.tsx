@@ -34,7 +34,7 @@ export function StageTopBar({
     <div className={cn('h-12 border-b border-border flex items-center justify-between shrink-0 bg-background select-none z-10', CHANNEL_HORIZONTAL_PADDING)}>
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-1.5 text-sm font-bold text-foreground truncate">
-          <Podcast className="w-4 h-4 text-primary shrink-0" />
+          <Podcast className="size-4 text-primary shrink-0" />
           <span className="truncate">{stageStatus === 'live' ? stageTopic : channelName}</span>
         </div>
 
@@ -42,7 +42,7 @@ export function StageTopBar({
 
         <div className="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
-            <Mic className="w-3.5 h-3.5 text-success-text" />
+            <Mic className="size-3.5 text-success-text" />
             <span>
               {activeSpeakingCount > 0
                 ? t('{{count}} sedang berbicara', { count: activeSpeakingCount })
@@ -50,7 +50,7 @@ export function StageTopBar({
             </span>
           </div>
           <div className="flex items-center gap-1 font-mono">
-            <Users className="w-3.5 h-3.5 text-muted-foreground/60" />
+            <Users className="size-3.5 text-muted-foreground/60" />
             <span>{t('{{count}}/{{max}} pendengar', { count: audienceCount, max: maxStageAudience })}</span>
           </div>
         </div>
@@ -63,13 +63,13 @@ export function StageTopBar({
               type="button"
               onClick={onToggleHandRaise}
               className={cn(
-                'w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
+                'size-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
                 isHandRaised
                   ? 'bg-warning/20 text-warning-text'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )}
             >
-              <Hand className="w-4 h-4" />
+              <Hand className="size-4" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-xs">
@@ -83,13 +83,13 @@ export function StageTopBar({
               type="button"
               onClick={onToggleChat}
               className={cn(
-                'w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
+                'size-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
                 isChatOpen
                   ? 'bg-primary/20 text-primary'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )}
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="size-4" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-xs">

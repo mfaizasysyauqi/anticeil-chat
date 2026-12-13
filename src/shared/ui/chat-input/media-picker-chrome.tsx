@@ -1,4 +1,4 @@
-import { Smile } from 'lucide-react';
+import { Smile, X } from 'lucide-react';
 import { PopoverTrigger } from '@/shared/ui/popover';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -44,7 +44,7 @@ export function MediaPickerTrigger({
             )}
             title={t('Buka pemilih GIF')}
           >
-            <span className="text-[9px] font-black tracking-tight border-[1.5px] border-current px-1 py-0.5 rounded-[4px] leading-none select-none">
+            <span className="text-3xs font-black tracking-tight border-[1.5px] border-current px-1 py-0.5 rounded-chip leading-none select-none">
               GIF
             </span>
           </button>
@@ -60,12 +60,12 @@ export function MediaPickerTrigger({
               onOpenChange(true);
             }}
             className={cn(
-              "hidden lg:flex w-6 h-6 items-center justify-center transition-colors cursor-pointer",
+              "hidden lg:flex size-6 items-center justify-center transition-colors cursor-pointer",
               open && activeMediaTab === 'stickers' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
             title={t('Buka pemilih stiker')}
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8l6-6V4a2 2 0 0 0-2-2z" />
               <path d="M14 2v6h6" />
               <circle cx="9" cy="11" r="1" fill="currentColor" />
@@ -84,12 +84,12 @@ export function MediaPickerTrigger({
             onOpenChange(true);
           }}
           className={cn(
-            "flex w-6 h-6 items-center justify-center transition-colors cursor-pointer",
+            "flex size-6 items-center justify-center transition-colors cursor-pointer",
             open && activeMediaTab === 'emojis' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
           )}
           title={t('Pilih emoji')}
         >
-          <Smile className="w-5 h-5" />
+          <Smile className="size-5" />
         </button>
       </div>
     </PopoverTrigger>
@@ -155,7 +155,7 @@ export function MediaPickerHeader({
           </div>
         ) : (
           <div className="flex items-center gap-1.5 px-1 py-0.5 text-xs font-bold text-foreground">
-            <Smile className="w-4 h-4 text-primary" />
+            <Smile className="size-4 text-primary" />
             <span>{t('Pilih Emoji')}</span>
           </div>
         )}
@@ -184,7 +184,7 @@ export function MediaPickerHeader({
             onClick={() => setMediaSearchQuery('')}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
           >
-            ✕
+            <X className="size-3" />
           </button>
         )}
         {selectedGifCategory && !mediaSearchQuery && (
@@ -225,7 +225,7 @@ export function MediaPickerPreviewBar({
         hoveredEmoji ? (
           <div className="flex items-center gap-2">
             {hoveredEmoji.url.startsWith('http') || hoveredEmoji.url.startsWith('data:') ? (
-              <img src={hoveredEmoji.url} alt={hoveredEmoji.name} className="w-6 h-6 object-contain" />
+              <img src={hoveredEmoji.url} alt={hoveredEmoji.name} className="size-6 object-contain" />
             ) : (
               <span className="text-xl">{hoveredEmoji.url}</span>
             )}
@@ -239,7 +239,7 @@ export function MediaPickerPreviewBar({
       {activeMediaTab === 'stickers' && (
         hoveredSticker ? (
           <div className="flex items-center gap-2">
-            <img src={hoveredSticker.url} alt={hoveredSticker.name} className="w-6 h-6 object-contain" />
+            <img src={hoveredSticker.url} alt={hoveredSticker.name} className="size-6 object-contain" />
             <span className="text-foreground font-semibold">{hoveredSticker.name}</span>
             <span className="text-xss text-muted-foreground">({hoveredSticker.server})</span>
           </div>

@@ -43,7 +43,7 @@ export function MemberTimeoutDialog({
       <DialogContent size="sm" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-warning-text">
-            <Clock className="w-4 h-4" />
+            <Clock className="size-4" />
             <span>{t('Timeout Anggota')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

@@ -62,7 +62,7 @@ export function CustomScheduleModal({
       <DialogContent size="md" className="bg-background text-foreground border border-border">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <CalendarPlus className="w-5 h-5 text-primary" />
+            <CalendarPlus className="size-5 text-primary" />
             {t('Jadwalkan Pesan')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -74,7 +74,7 @@ export function CustomScheduleModal({
           <DialogBody className="space-y-3.5">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-primary" />
+                <Clock className="size-3.5 text-primary" />
                 {t('Tanggal & Waktu')}
               </label>
               <Input

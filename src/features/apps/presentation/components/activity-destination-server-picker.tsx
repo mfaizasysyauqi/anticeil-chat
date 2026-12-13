@@ -70,7 +70,7 @@ export function ActivityDestinationServerPicker({
                     <span className="text-xs font-semibold truncate leading-tight flex-1">
                       {hub.name}
                     </span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                    {isSelected && <Check className="size-3.5 text-primary shrink-0" />}
                   </div>
                 );
               })}
@@ -100,15 +100,15 @@ export function ActivityDestinationServerPicker({
                     )}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <Volume2 className="w-4 h-4 text-primary shrink-0" />
+                      <Volume2 className="size-4 text-primary shrink-0" />
                       <span className="text-xs font-semibold truncate text-foreground">
                         {ch.name}
                       </span>
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-primary/10 text-primary border-primary/30">
+                      <Badge variant="outline" className="text-3xs px-1.5 py-0 bg-primary/10 text-primary border-primary/30">
                         {t('Voice')}
                       </Badge>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
+                    {isSelected && <Check className="size-4 text-primary shrink-0" />}
                   </div>
                 );
               })}
@@ -127,12 +127,12 @@ export function ActivityDestinationServerPicker({
                     )}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <Hash className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <Hash className="size-4 text-muted-foreground shrink-0" />
                       <span className="text-xs font-medium truncate text-foreground">
                         {ch.name}
                       </span>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
+                    {isSelected && <Check className="size-4 text-primary shrink-0" />}
                   </div>
                 );
               })}

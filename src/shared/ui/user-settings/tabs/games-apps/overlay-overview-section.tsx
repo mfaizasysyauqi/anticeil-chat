@@ -66,7 +66,7 @@ export function OverlayOverviewSection({
             }}
             className="h-8 px-3 text-xs gap-1.5 cursor-pointer"
           >
-            <BellRing className="w-3.5 h-3.5 text-primary" />
+            <BellRing className="size-3.5 text-primary" />
             <span>{t('Uji Notifikasi')}</span>
           </Button>
 
@@ -78,7 +78,7 @@ export function OverlayOverviewSection({
             onClick={() => dispatchOverlayCommand({ type: 'open-unlocked' })}
             className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="size-3.5" />
             <span>{t('Buka Overlay')}</span>
           </Button>
         </div>
@@ -106,7 +106,7 @@ export function OverlayOverviewSection({
               );
             }}
           />
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          <ChevronRight className="size-4 text-muted-foreground" />
         </div>
       </div>
 
@@ -132,7 +132,7 @@ export function OverlayOverviewSection({
               );
             }}
           />
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          <ChevronRight className="size-4 text-muted-foreground" />
         </div>
       </div>
 
@@ -141,7 +141,7 @@ export function OverlayOverviewSection({
         <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-card hover:border-border transition-colors">
           <div className="space-y-1 pr-4">
             <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Monitor className="w-4 h-4 text-primary" />
+              <Monitor className="size-4 text-primary" />
               <span>{t('Pin Desktop Overlay (Always on Top)')}</span>
             </div>
             <div className="text-xs text-muted-foreground">
@@ -200,7 +200,7 @@ export function OverlayOverviewSection({
                     {rep.title}
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-xss font-bold uppercase shrink-0">
-                    <CheckCircle2 className="w-2.5 h-2.5" />
+                    <CheckCircle2 className="size-2.5" />
                     {rep.status}
                   </span>
                 </div>
@@ -240,10 +240,10 @@ export function OverlayOverviewSection({
                   onClick={() =>
                     onTempOverlayKeybindChange(DEFAULT_USER_SETTINGS.overlay.overlayLockKeybind)
                   }
-                  className="h-8 w-8 cursor-pointer"
+                  className="size-8 cursor-pointer"
                   title={t('Reset Default')}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="size-3.5" />
                 </Button>
                 <Button
                   type="button"

@@ -106,7 +106,7 @@ export function SettingsSearchInput({
   const resolvedPlaceholder = placeholder ?? t('Cari...');
   return (
     <div className={cn('relative w-full', containerClassName)}>
-      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+      <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       <SettingsInput
         type="text"
         value={value}
@@ -122,7 +122,7 @@ export function SettingsSearchInput({
           aria-label={t('Clear search')}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="size-3.5" />
         </button>
       )}
     </div>
@@ -211,7 +211,7 @@ export const SettingsCheckbox = React.forwardRef<
       if (!disabled) onCheckedChange?.(!checked);
     }}
     className={cn(
-      'size-4 shrink-0 rounded-[4px] border bg-transparent flex items-center justify-center transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-45 disabled:cursor-not-allowed',
+      'size-4 shrink-0 rounded-chip border bg-transparent flex items-center justify-center transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-45 disabled:cursor-not-allowed',
       checked
         ? 'border-primary text-primary'
         : 'border-border hover:border-foreground/50 text-transparent',

@@ -83,7 +83,7 @@ export function CalendarScheduleDialog({
       <DialogContent size="md" className="p-0 flex flex-col overflow-hidden max-h-[85vh]">
         <DialogHeader className="px-5 sm:px-6 pt-5 pb-3 border-b border-border/50 shrink-0 text-left">
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <CalendarIcon className="w-5 h-5 text-primary" />
+            <CalendarIcon className="size-5 text-primary" />
             <span>{t('Jadwalkan Acara / Meeting')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground mt-0.5">

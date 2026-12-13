@@ -50,7 +50,7 @@ export function ConnectedAppsAuthorized({
 
       {/* Search Installed Apps */}
       <div className="relative pt-1">
-        <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none mt-0.5" />
+        <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none mt-0.5" />
         <Input
           type="text"
           placeholder={t('Search installed apps')}
@@ -99,7 +99,7 @@ export function ConnectedAppsAuthorized({
                         aria-label={t('Opsi Aplikasi')}
                         className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                       >
-                        <MoreHorizontal className="w-4 h-4" />
+                        <MoreHorizontal className="size-4" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
@@ -154,7 +154,7 @@ export function ConnectedAppsAuthorized({
                     </span>
                     <ChevronDown
                       className={cn(
-                        'w-4 h-4 text-muted-foreground transition-transform duration-200',
+                        'size-4 text-muted-foreground transition-transform duration-200',
                         isAboutOpen && 'rotate-180',
                       )}
                     />
@@ -172,7 +172,7 @@ export function ConnectedAppsAuthorized({
                             className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                           >
                             {t('Terms & Privacy Policy')}
-                            <ExternalLink className="w-3 h-3 inline" />
+                            <ExternalLink className="size-3 inline" />
                           </a>
                         </div>
                       )}
@@ -201,7 +201,7 @@ export function ConnectedAppsAuthorized({
                     </div>
                     <ChevronDown
                       className={cn(
-                        'w-4 h-4 text-muted-foreground transition-transform duration-200',
+                        'size-4 text-muted-foreground transition-transform duration-200',
                         isPermsOpen && 'rotate-180',
                       )}
                     />
@@ -214,7 +214,7 @@ export function ConnectedAppsAuthorized({
                           key={idx}
                           className="flex items-center gap-2 text-xs text-foreground/80"
                         >
-                          <Check className="w-3.5 h-3.5 text-success-text shrink-0" />
+                          <Check className="size-3.5 text-success-text shrink-0" />
                           <span>{perm}</span>
                         </div>
                       ))}

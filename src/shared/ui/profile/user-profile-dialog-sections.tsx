@@ -81,17 +81,17 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Award className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <Award className="size-3.5 text-primary shrink-0" />
                     <span>{t('Badges')}</span>
                     {Boolean(badgesSummary?.unseenCount) && (
-                      <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                      <span className="size-2 rounded-full bg-primary shrink-0" />
                     )}
                   </span>
                   <span className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                     {typeof badgesSummary?.unlockedCount === 'number' && (
                       <span>{badgesSummary.unlockedCount}</span>
                     )}
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="size-3.5" />
                   </span>
                 </button>
 
@@ -104,17 +104,17 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
+                    <Droplet className="size-3.5 text-currency-dew-text shrink-0" />
                     <span>{(badgesSummary?.dewBalance ?? 0).toLocaleString()} Dew</span>
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                  <ChevronRight className="size-3.5 text-muted-foreground" />
                 </button>
               </div>
 
               <div>
                 {isEditingThought ? (
                   <div className="flex items-center gap-1.5 bg-card/80 p-2 rounded-xl border border-primary/50 shadow-inner">
-                    <Smile className="w-4 h-4 text-primary shrink-0" />
+                    <Smile className="size-4 text-primary shrink-0" />
                     <Input
                       value={statusThoughtInput}
                       onChange={(e) => setStatusThoughtInput(e.target.value)}
@@ -139,9 +139,9 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                       size="sm"
                       variant="ghost"
                       onClick={() => setIsEditingThought(false)}
-                      className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                      className="size-6 p-0 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="size-3" />
                     </Button>
                   </div>
                 ) : currentThought ? (
@@ -151,10 +151,10 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                     title={t('Klik untuk mengubah status')}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Smile className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <Smile className="size-3.5 text-primary shrink-0" />
                       <span className="truncate italic">"{currentThought}"</span>
                     </div>
-                    <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover/thought:opacity-100 transition-opacity shrink-0" />
+                    <Pencil className="size-3 text-muted-foreground opacity-0 group-hover/thought:opacity-100 transition-opacity shrink-0" />
                   </div>
                 ) : (
                   <button
@@ -162,7 +162,7 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                     onClick={() => setIsEditingThought(true)}
                     className="w-full flex items-center gap-2 p-2 rounded-xl border border-dashed border-border/60 hover:border-primary/50 text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors text-left"
                   >
-                    <Smile className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Smile className="size-3.5 text-muted-foreground" />
                     <span>+ {t('Pasang status kustom...')}</span>
                   </button>
                 )}
@@ -185,7 +185,7 @@ export function UserProfileSelfSections({ model, onClose }: UserProfileSelfSecti
                             : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground hover:bg-card/70',
                         )}
                       >
-                        <span className={cn('w-2 h-2 rounded-full shrink-0', opt.dotColor)} />
+                        <span className={cn('size-2 rounded-full shrink-0', opt.dotColor)} />
                         <span className="truncate">{t(opt.label)}</span>
                       </button>
                     );
@@ -233,7 +233,7 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                         }}
                         className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
                       >
-                        <Phone className="w-3.5 h-3.5 text-success-text" />
+                        <Phone className="size-3.5 text-success-text" />
                         <span>{t('Suara')}</span>
                       </Button>
 
@@ -247,7 +247,7 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                         }}
                         className="h-8 px-2.5 rounded-lg bg-card/60 hover:bg-accent gap-1.5 text-xs font-semibold cursor-pointer"
                       >
-                        <Video className="w-3.5 h-3.5 text-accent-cyan-text" />
+                        <Video className="size-3.5 text-accent-cyan-text" />
                         <span>{t('Video')}</span>
                       </Button>
                     </>
@@ -261,12 +261,12 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                         size="icon"
                         disabled={!isFriend && localPendingSent}
                         onClick={handleToggleFriend}
-                        className="h-8 w-8 rounded-lg cursor-pointer"
+                        className="size-8 rounded-lg cursor-pointer"
                       >
                         {isFriend ? (
-                          <UserMinus className="w-3.5 h-3.5" />
+                          <UserMinus className="size-3.5" />
                         ) : (
-                          <UserPlus className="w-3.5 h-3.5" />
+                          <UserPlus className="size-3.5" />
                         )}
                       </Button>
                     </TooltipTrigger>
@@ -282,24 +282,24 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                       type="button"
                       variant="outline"
                       size="icon"
-                      className="h-8 w-8 rounded-lg bg-card/60 hover:bg-accent cursor-pointer shrink-0"
+                      className="size-8 rounded-lg bg-card/60 hover:bg-accent cursor-pointer shrink-0"
                       title={t('Menu Aksi')}
                     >
-                      <MoreHorizontal className="w-4 h-4" />
+                      <MoreHorizontal className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 z-[150]">
                     <DropdownMenuItem onClick={handleCopyId} className="gap-2 text-xs cursor-pointer">
                       {isCopiedId ? (
-                        <Check className="w-3.5 h-3.5 text-success-text" />
+                        <Check className="size-3.5 text-success-text" />
                       ) : (
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="size-3.5" />
                       )}
                       <span>{isCopiedId ? t('ID Pengguna Tersalin!') : t('Salin ID Pengguna')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleToggleBlock} className="gap-2 text-xs cursor-pointer">
-                      <ShieldBan className="w-3.5 h-3.5" />
+                      <ShieldBan className="size-3.5" />
                       <span>{isBlocked ? t('Unblock') : t('Block')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
@@ -309,7 +309,7 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                       }}
                       className="gap-2 text-xs text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="size-3.5" />
                       <span>{t('Hapus Riwayat DM')}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>

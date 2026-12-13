@@ -26,17 +26,17 @@ export function MessageRequestsEmptyState({
     requests: {
       title: t('Tidak ada permintaan pesan'),
       description: t('Saat orang yang bukan teman Anda mengirim pesan langsung, pesannya akan muncul di sini.'),
-      icon: <Inbox className="w-8 h-8 stroke-[1.8] text-primary/80" />,
+      icon: <Inbox className="size-8 stroke-[1.8] text-primary/80" />,
     },
     non_contacts: {
       title: t('Tidak ada permintaan dari luar kontak'),
       description: t('Semua pesan dari pengguna di luar daftar kontak Anda difilter dan dikelompokkan di sini.'),
-      icon: <UserX className="w-8 h-8 stroke-[1.8] text-primary/80" />,
+      icon: <UserX className="size-8 stroke-[1.8] text-primary/80" />,
     },
     spam: {
       title: t('Tidak ada pesan spam'),
       description: t('Pesan mencurigakan atau yang ditandai sebagai spam akan dikarantina di tab ini.'),
-      icon: <ShieldAlert className="w-8 h-8 stroke-[1.8] text-primary/80" />,
+      icon: <ShieldAlert className="size-8 stroke-[1.8] text-primary/80" />,
     },
   };
 

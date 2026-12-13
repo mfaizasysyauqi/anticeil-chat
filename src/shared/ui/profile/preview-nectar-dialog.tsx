@@ -143,7 +143,7 @@ export function PreviewNectarDialog({
               onClick={onOpenUpgradePlan}
               className="h-8 px-5 bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground font-bold text-xs rounded-xl shadow-md cursor-pointer flex items-center gap-1.5"
             >
-              <Zap className="w-3.5 h-3.5 fill-current" />
+              <Zap className="size-3.5 fill-current" />
               <span>{t('Get Nectar')}</span>
             </Button>
           </div>

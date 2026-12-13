@@ -192,7 +192,7 @@ export function CommunityOverviewTab({
       <FloatingSaveBar
         open={isDirty}
         message={t('Careful — you have unsaved changes!')}
-        icon={<AlertCircle className="w-4 h-4 text-warning shrink-0" />}
+        icon={<AlertCircle className="size-4 text-warning shrink-0" />}
         onReset={handleReset}
         onSave={handleSave}
         saveLabel={t('Save Changes')}

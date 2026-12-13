@@ -20,7 +20,7 @@ export function CallControlsBarInvite({ onOpenInvite }: CallControlsBarInvitePro
               onClick={onOpenInvite}
               className={VOICE_BOTTOM_BAR_STYLES.SIDE_BUTTON}
             >
-              <UserPlus className="w-5 h-5" />
+              <UserPlus className="size-5" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs font-semibold">

@@ -29,7 +29,7 @@ export function CopilotHudQuestionZone({
             {activeTab === 'warm_up' ? t('AI Mock Interviewer') : t('Pertanyaan Pewawancara (ID)')}
           </span>
           {latestQuestion?.latencyMs ? (
-            <Badge variant="outline" className="text-[9px] px-1 py-0 border-accent-teal/40 text-accent-teal-text">
+            <Badge variant="outline" className="text-3xs px-1 py-0 border-accent-teal/40 text-accent-teal-text">
               {latestQuestion.latencyMs}ms
             </Badge>
           ) : null}

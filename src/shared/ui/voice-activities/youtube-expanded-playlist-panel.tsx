@@ -56,7 +56,7 @@ export function YouTubeExpandedPlaylistPanel({
               className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
               title={t('Tutup Playlist')}
             >
-              <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+              <ChevronLeft className="size-5 stroke-[2.5]" />
             </button>
             <div>
               <h3 className="text-sm font-bold text-foreground leading-tight">
@@ -82,7 +82,7 @@ export function YouTubeExpandedPlaylistPanel({
               onClick={onClose}
               className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </button>
           </div>
         </div>

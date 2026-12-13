@@ -31,15 +31,15 @@ export function MiniRailSwitcher({
               type="button"
               onClick={onToggleMode}
               className={cn(
-                'group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold',
+                'group relative size-10 rounded-panel bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold',
                 isFriendsMode ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
               )}
               aria-label={isFriendsMode ? t('Mode Teman. Klik untuk ganti ke Mode Colony') : t('Mode Colony. Klik untuk ganti ke Mode Teman')}
             >
               {isFriendsMode ? (
-                <Users className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-foreground" />
+                <Users className="size-5 transition-transform duration-200 group-hover:scale-110 text-foreground" />
               ) : (
-                <Globe className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
+                <Globe className="size-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
               )}
 
               <CountBadge
@@ -65,12 +65,12 @@ export function MiniRailSwitcher({
             <button
               type="button"
               onClick={isFriendsMode ? onOpenAddFriend : handleCreate}
-              className="group relative size-10 rounded-[14px] bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground"
+              className="group relative size-10 rounded-panel bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground"
             >
               {isFriendsMode ? (
-                <UserPlus className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
+                <UserPlus className="size-5 transition-transform duration-200 group-hover:scale-110 text-muted-foreground group-hover:text-foreground" />
               ) : (
-                <Plus className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90 text-muted-foreground group-hover:text-foreground" />
+                <Plus className="size-5 transition-transform duration-200 group-hover:rotate-90 text-muted-foreground group-hover:text-foreground" />
               )}
             </button>
           </TooltipTrigger>

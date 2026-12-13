@@ -38,7 +38,7 @@ export function ProfileThemeColorPicker({
           onClick={onClose}
           className="text-muted-foreground hover:text-foreground transition-colors p-0.5 cursor-pointer rounded-md hover:bg-muted"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="size-3.5" />
         </button>
       </div>
 

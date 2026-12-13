@@ -16,8 +16,8 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
           <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
             {t('Communicators')}
           </span>
-          <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-            <Users className="w-3.5 h-3.5" />
+          <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
+            <Users className="size-3.5" />
           </div>
         </div>
         <div className="flex items-baseline gap-2">
@@ -25,7 +25,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
             {overview.communicators}
           </span>
           <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-            <TrendingUp className="w-3 h-3" />
+            <TrendingUp className="size-3" />
             {overview.communicatorsTrend}
           </span>
         </div>
@@ -40,8 +40,8 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
           <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
             {t('Member Retention')}
           </span>
-          <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-            <CheckCircle className="w-3.5 h-3.5" />
+          <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
+            <CheckCircle className="size-3.5" />
           </div>
         </div>
         <div className="flex items-baseline gap-2">
@@ -49,7 +49,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
             {overview.memberRetention}
           </span>
           <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-            <TrendingUp className="w-3 h-3" />
+            <TrendingUp className="size-3" />
             {overview.memberRetentionTrend}
           </span>
         </div>
@@ -64,8 +64,8 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
           <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
             {t('Onboarding Flow')}
           </span>
-          <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
+            <Sparkles className="size-3.5" />
           </div>
         </div>
         <div className="flex items-baseline gap-2">
@@ -73,7 +73,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
             {overview.welcomeCompletion}
           </span>
           <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-            <TrendingUp className="w-3 h-3" />
+            <TrendingUp className="size-3" />
             {overview.welcomeCompletionTrend}
           </span>
         </div>
@@ -88,8 +88,8 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
           <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
             {t('Announcement Views')}
           </span>
-          <div className="w-7 h-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
-            <Eye className="w-3.5 h-3.5" />
+          <div className="size-7 rounded-lg border border-border bg-transparent text-primary flex items-center justify-center">
+            <Eye className="size-3.5" />
           </div>
         </div>
         <div className="flex items-baseline gap-2">
@@ -97,7 +97,7 @@ export function InsightsMetricCards({ overview, t }: InsightsMetricCardsProps) {
             {overview.announcementViews}
           </span>
           <span className="text-xs font-semibold text-success flex items-center gap-0.5">
-            <TrendingUp className="w-3 h-3" />
+            <TrendingUp className="size-3" />
             {overview.announcementViewsTrend}
           </span>
         </div>

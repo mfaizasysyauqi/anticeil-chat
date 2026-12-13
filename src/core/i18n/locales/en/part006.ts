@@ -151,7 +151,7 @@ export const enPart006: Record<string, string> = {
   "Get Nectar": "Get Nectar",
   "Get Nectar and make Anticeil yours with unique colors.": "Get Nectar and make Anticeil yours with unique colors.",
   "Get Pollen": "Get Pollen",
-  "Get Royal Enterprise 👑": "Get Royal Enterprise 👑",
+  "Get Royal Enterprise": "Get Royal Enterprise",
   "Get Started": "Get Started",
   "Get the party started by uploading an emoji": "Get the party started by uploading an emoji",
   "Gift Code": "Gift Code",

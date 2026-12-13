@@ -171,7 +171,7 @@ export function ColonyInsightsTab({
               disabled={refreshing}
               title={t('Segarkan data')}
             >
-              <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
+              <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin text-primary')} />
             </SettingsButton>
 
             <SettingsButton
@@ -182,7 +182,7 @@ export function ColonyInsightsTab({
               className="hidden sm:inline-flex"
               title={t('Ekspor CSV')}
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="size-3.5" />
               <span>{t('Ekspor')}</span>
             </SettingsButton>
           </>
@@ -191,7 +191,7 @@ export function ColonyInsightsTab({
 
       {loading ? (
         <SettingsCard padding="lg" className="p-16 text-center flex flex-col items-center justify-center space-y-3 animate-in fade-in-50">
-          <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+          <RefreshCw className="size-8 animate-spin text-primary" />
           <p className="text-xs text-muted-foreground font-medium">
             {t('Memuat data analitik komunitas...')}
           </p>
@@ -200,7 +200,7 @@ export function ColonyInsightsTab({
         <SettingsEmptyState
           dashed={false}
           className="py-16 animate-in fade-in-50"
-          icon={<BarChart2 className="w-6 h-6" />}
+          icon={<BarChart2 className="size-6" />}
           title={t('Belum ada data analitik')}
           description={t(
             'Aktivitas percakapan, retensi anggota, dan statistik saluran akan muncul secara otomatis setelah anggota mulai berinteraksi di colony ini.',
@@ -212,7 +212,7 @@ export function ColonyInsightsTab({
               onClick={() => fetchInsights(days, true)}
               disabled={refreshing}
             >
-              <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-primary')} />
+              <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin text-primary')} />
               {t('Segarkan Analitik')}
             </SettingsButton>
           }
@@ -228,8 +228,8 @@ export function ColonyInsightsTab({
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl border border-primary/40 bg-transparent text-primary flex items-center justify-center shrink-0">
-                <Flame className="w-5 h-5 text-primary" />
+              <div className="size-10 rounded-xl border border-primary/40 bg-transparent text-primary flex items-center justify-center shrink-0">
+                <Flame className="size-5 text-primary" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -252,7 +252,7 @@ export function ColonyInsightsTab({
               onClick={() => setShowDashboardModal(true)}
               className="px-4 shrink-0"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="size-3.5" />
               <span>{t('Buka Dasbor Lengkap')}</span>
             </SettingsButton>
           </SettingsCard>

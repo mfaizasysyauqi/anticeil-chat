@@ -66,7 +66,7 @@ export function FamilyCenterFamilyTab({
                           onClick={() => void handleRespondRequest(req.id, 'accept')}
                           className="h-7 px-3 text-xs font-bold cursor-pointer gap-1"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <CheckCircle2 className="size-3.5" />
                           <span>{t('Terima')}</span>
                         </Button>
                         <Button
@@ -76,7 +76,7 @@ export function FamilyCenterFamilyTab({
                           onClick={() => void handleRespondRequest(req.id, 'decline')}
                           className="h-7 px-3 text-xs font-semibold text-destructive cursor-pointer gap-1"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="size-3.5" />
                           <span>{t('Tolak')}</span>
                         </Button>
                       </div>
@@ -155,7 +155,7 @@ export function FamilyCenterFamilyTab({
                     onClick={() => setShowQrModal(true)}
                     className="text-xs h-8 px-3 font-semibold cursor-pointer gap-1.5 shadow-xs"
                   >
-                    <QrCode className="w-3.5 h-3.5" />
+                    <QrCode className="size-3.5" />
                     <span>{t('Tampilkan QR Code Pairing')}</span>
                   </Button>
                   <Button
@@ -167,7 +167,7 @@ export function FamilyCenterFamilyTab({
                     }}
                     className="text-xs h-8 px-3 font-semibold cursor-pointer gap-1.5"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="size-3.5" />
                     <span>{t('Hubungkan Keluarga')}</span>
                   </Button>
                 </div>

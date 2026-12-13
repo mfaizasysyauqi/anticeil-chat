@@ -27,7 +27,7 @@ export function PiPParticipantsList({ participants }: PiPParticipantsListProps) 
               <div className="relative">
                 <div
                   className={cn(
-                    'w-12 h-12 rounded-full flex items-center justify-center transition-all',
+                    'size-12 rounded-full flex items-center justify-center transition-all',
                     peer.isSpeaking
                       ? 'ring-2 ring-success ring-offset-2 ring-offset-background'
                       : 'ring-1 ring-border',
@@ -51,14 +51,14 @@ export function PiPParticipantsList({ participants }: PiPParticipantsListProps) 
           <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-card/85 backdrop-blur-xs flex items-center gap-1.5 text-xss font-semibold text-foreground border border-border z-10">
             <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[120px]" />
             {!peer.hasAudio ? (
-              <MicOff className="w-2.5 h-2.5 text-destructive-text" />
+              <MicOff className="size-2.5 text-destructive-text" />
             ) : (
-              <Mic className="w-2.5 h-2.5 text-success-text" />
+              <Mic className="size-2.5 text-success-text" />
             )}
           </div>
           {peer.isScreenSharing && (
-            <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-primary text-[9px] font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
-              <Monitor className="w-2.5 h-2.5" /> {t('Share')}
+            <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-primary text-3xs font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
+              <Monitor className="size-2.5" /> {t('Share')}
             </div>
           )}
         </div>

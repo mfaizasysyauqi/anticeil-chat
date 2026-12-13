@@ -72,7 +72,7 @@ export function ColonyInviteDialog({
         {/* Header */}
         <DialogHeader className="pb-1 text-left">
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <UserPlus className="w-5 h-5 text-primary" />
+            <UserPlus className="size-5 text-primary" />
             <span>
               {t('Undang Teman ke Colony')} {currentServer?.name || t('Colony')}
             </span>
@@ -85,7 +85,7 @@ export function ColonyInviteDialog({
         {/* Search bar */}
         <form onSubmit={handleDirectInviteSubmit} className="mt-2">
           <div className="relative flex items-center rounded-lg bg-background border border-border focus-within:border-primary/80 transition-colors p-1.5 shadow-2xs">
-            <Search className="w-4 h-4 text-muted-foreground ml-2 shrink-0" />
+            <Search className="size-4 text-muted-foreground ml-2 shrink-0" />
             <Input
               value={searchQuery}
               onChange={(e) => {
@@ -102,7 +102,7 @@ export function ColonyInviteDialog({
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs h-8 px-3.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
             >
               {invitingId === 'manual' ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin" />
               ) : (
                 t('Undang')
               )}
@@ -114,14 +114,14 @@ export function ColonyInviteDialog({
         <div className="pt-2">
           <div className="text-2xs font-bold text-muted-foreground/80 tracking-wider uppercase mb-2 flex items-center justify-between">
             <span>{t('PILIH PENGGUNA')} ({filteredUsers.length})</span>
-            {isLoadingUsers && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
+            {isLoadingUsers && <Loader2 className="size-3.5 animate-spin text-primary" />}
           </div>
 
           <div className="max-h-[220px] overflow-y-auto space-y-1 pr-1 custom-scrollbar">
             {filteredUsers.length === 0 ? (
               <EmptyState
                 compact
-                icon={<Users className="w-6 h-6 stroke-[1.8] text-primary/80" />}
+                icon={<Users className="size-6 stroke-[1.8] text-primary/80" />}
                 title={
                   searchQuery.trim()
                     ? t('Tidak ada pengguna yang cocok dengan pencarian.')
@@ -169,7 +169,7 @@ export function ColonyInviteDialog({
                     <div className="shrink-0 ml-2">
                       {isAlreadyMember ? (
                         <span className="text-2xs font-semibold text-success-text px-2.5 py-1 rounded-md bg-success/10 border border-success/20 flex items-center gap-1">
-                          <Check className="w-3 h-3 stroke-[2.5]" />
+                          <Check className="size-3 stroke-[2.5]" />
                           <span>{t('Anggota')}</span>
                         </span>
                       ) : isSent ? (
@@ -184,10 +184,10 @@ export function ColonyInviteDialog({
                           className="h-7 px-3 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-2xs gap-1"
                         >
                           {isInvitingThis ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <Loader2 className="size-3 animate-spin" />
                           ) : (
                             <>
-                              <UserCheck className="w-3 h-3" />
+                              <UserCheck className="size-3" />
                               <span>{t('Undang')}</span>
                             </>
                           )}
@@ -204,7 +204,7 @@ export function ColonyInviteDialog({
           {userNotFound && (
             <div className="mt-3 p-3 rounded-lg border border-warning/30 bg-warning/10 text-xs space-y-2 animate-in fade-in-50 duration-200">
               <div className="flex items-start gap-2 text-warning-text font-semibold">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertCircle className="size-4 shrink-0 mt-0.5" />
                 <span>
                   {t('Pengguna')} @{userNotFound} {t('tidak ditemukan')}
                 </span>
@@ -219,7 +219,7 @@ export function ColonyInviteDialog({
                 className="w-full text-xs gap-1.5 h-8 border-warning/40 hover:bg-warning/20 text-foreground cursor-pointer"
                 onClick={handleCopyLink}
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
                 <span>{copiedLink ? t('Link Tersalin!') : t('Salin Link Undangan Otomatis')}</span>
               </Button>
             </div>
@@ -229,7 +229,7 @@ export function ColonyInviteDialog({
           <div className="mt-3 pt-3 border-t border-border space-y-2">
             <label className="text-xs font-semibold text-foreground flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Share2 className="w-3.5 h-3.5 text-primary" />
+                <Share2 className="size-3.5 text-primary" />
                 {t('Tautan Undangan Colony')}
               </span>
               <span className="text-xss text-muted-foreground font-normal">
@@ -250,7 +250,7 @@ export function ColonyInviteDialog({
                 className="gap-1.5 shrink-0 cursor-pointer h-8 bg-muted hover:bg-muted/80 text-foreground border border-border"
                 onClick={handleCopyLink}
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-success-text" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedLink ? <Check className="size-3.5 text-success-text" /> : <Copy className="size-3.5" />}
                 <span>{copiedLink ? t('Tersalin!') : t('Salin')}</span>
               </Button>
             </div>

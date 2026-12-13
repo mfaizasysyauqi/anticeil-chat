@@ -17,7 +17,7 @@ export const enPart010: Record<string, string> = {
   "Navigation": "Navigation",
   "Nectar & Pollen": "Nectar & Pollen",
   "Nectar users get 2 Boosts included with their membership.": "Nectar users get 2 Boosts included with their membership.",
-  "Nectar VIP 🍯": "Nectar VIP 🍯",
+  "Nectar VIP": "Nectar VIP",
   "Need help with permissions?": "Need help with permissions?",
   "Need help? Check out our": "Need help? Check out our",
   "Netral": "Neutral",
@@ -296,7 +296,7 @@ export const enPart010: Record<string, string> = {
   "Permohonan telah ditolak": "Application rejected",
   "Perpanjang Nectar VIP": "Perpanjang Nectar VIP",
   "Perpanjang Pollen": "Perpanjang Pollen",
-  "Perpanjang Royal Enterprise 👑": "Perpanjang Royal Enterprise 👑",
+  "Perpanjang Royal Enterprise": "Perpanjang Royal Enterprise",
   "Personalisasi Pengalaman Anda": "Personalize Your Experience",
   "Pertanyaan": "Pertanyaan",
 };

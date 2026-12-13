@@ -34,7 +34,7 @@ export function PendingRequestsTab({
 
       {friendRequests.length === 0 ? (
         <EmptyState
-          icon={<Inbox className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+          icon={<Inbox className="size-8 stroke-[1.8] text-primary/80" />}
           title={t('Tidak Ada Permintaan Tertunda')}
           description={t('Saat seseorang mengirimkan permintaan pertemanan, permintaannya akan muncul di sini.')}
         />
@@ -81,7 +81,7 @@ export function PendingRequestsTab({
                           onClick={() => onAcceptRequest(req)}
                           className="size-9 rounded-full bg-success/10 hover:bg-success-solid text-success-text hover:text-success-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
-                          <UserCheck className="w-4 h-4" />
+                          <UserCheck className="size-4" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
@@ -95,7 +95,7 @@ export function PendingRequestsTab({
                           onClick={() => onRejectRequest(req)}
                           className="size-9 rounded-full bg-destructive/10 hover:bg-destructive-solid text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
-                          <UserX className="w-4 h-4" />
+                          <UserX className="size-4" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">
@@ -106,7 +106,7 @@ export function PendingRequestsTab({
                 ) : (
                   <>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-2xs font-semibold bg-warning/10 text-warning-text border border-warning/20">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="size-3" />
                       <span>{t('Menunggu')}</span>
                     </span>
 
@@ -116,7 +116,7 @@ export function PendingRequestsTab({
                           onClick={() => onCancelRequest(req)}
                           className="size-9 rounded-full bg-destructive/10 hover:bg-destructive-solid text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-colors cursor-pointer"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="size-4" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="top" sideOffset={4} className="font-semibold text-xs">

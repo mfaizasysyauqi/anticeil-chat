@@ -80,7 +80,7 @@ export function OnboardingBuilderDialog({
       <DialogContent size="md" className="max-h-[85vh] flex flex-col p-0 overflow-hidden bg-background border-border text-foreground shadow-2xl">
         <DialogHeader className="p-5 border-b border-border shrink-0">
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Sparkles className="w-4 h-4 text-primary" />
+            <Sparkles className="size-4 text-primary" />
             <span>{t('Konfigurasi Onboarding Colony')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -134,7 +134,7 @@ export function OnboardingBuilderDialog({
           <div className="space-y-2.5 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-primary" />
+                <HelpCircle className="size-3.5 text-primary" />
                 <span>{t('Pertanyaan Preferensi Anggota')}</span>
               </label>
               <span className="text-xss text-muted-foreground">
@@ -156,7 +156,7 @@ export function OnboardingBuilderDialog({
                       className="hover:text-destructive"
                       title={t('Hapus pertanyaan')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="size-3.5" />
                     </SettingsButton>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -182,7 +182,7 @@ export function OnboardingBuilderDialog({
                   variant="primary"
                   className="shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                   {t('Tambah')}
                 </SettingsButton>
               </form>
@@ -193,7 +193,7 @@ export function OnboardingBuilderDialog({
           <div className="space-y-2.5 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                <ShieldCheck className="size-3.5 text-primary" />
                 <span>{t('Peraturan Komunitas Colony')}</span>
               </label>
               <label
@@ -226,7 +226,7 @@ export function OnboardingBuilderDialog({
                     className="hover:text-destructive"
                     title={t('Hapus aturan')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </SettingsCard>
               ))}
@@ -244,7 +244,7 @@ export function OnboardingBuilderDialog({
                   variant="primary"
                   className="shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                   {t('Tambah')}
                 </SettingsButton>
               </form>

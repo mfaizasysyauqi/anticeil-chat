@@ -296,7 +296,7 @@ export function HomeDmList({
             )}
             {activeCallCounts[dm.id] && activeCallCounts[dm.id] > 0 ? (
               <span className="px-1.5 py-0.5 rounded text-xss font-bold bg-success/20 text-success-text flex items-center gap-1 shrink-0 animate-pulse">
-                <Radio className="w-2.5 h-2.5" />
+                <Radio className="size-2.5" />
                 {activeCallCounts[dm.id]}
               </span>
             ) : null}

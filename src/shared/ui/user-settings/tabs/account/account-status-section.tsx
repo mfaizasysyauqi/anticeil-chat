@@ -29,7 +29,7 @@ export function AccountStatusSection({
       {/* Age Group Alert Banner */}
       {!isAgeNoticeDismissed && (
         <div className="p-3.5 rounded-xl bg-info/10 border border-info/20 text-info-text flex items-start gap-3 relative shadow-xs">
-          <Info className="w-4 h-4 mt-0.5 shrink-0 text-info-text" />
+          <Info className="size-4 mt-0.5 shrink-0 text-info-text" />
           <div className="text-xs leading-relaxed flex-1">
             <span>
               {t(
@@ -50,7 +50,7 @@ export function AccountStatusSection({
             onClick={onDismissAgeNotice}
             className="text-info-text/70 hover:text-info-text p-0.5 cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
       )}
@@ -59,7 +59,7 @@ export function AccountStatusSection({
         {/* Age Group */}
         <div className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <UserCheck className="w-4 h-4 text-muted-foreground" />
+            <UserCheck className="size-4 text-muted-foreground" />
             <div>
               <div className="text-xs font-semibold text-foreground">
                 {t('Age Group')}
@@ -86,7 +86,7 @@ export function AccountStatusSection({
           <div className="flex items-center gap-3">
             <CheckCircle2
               className={cn(
-                'w-4 h-4',
+                'size-4',
                 !standing || standing.level === 'all_good'
                   ? 'text-success-text'
                   : standing.level === 'limited'
@@ -126,7 +126,7 @@ export function AccountStatusSection({
                 ? t('Limited')
                 : t('All good')}
             </span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="size-4" />
           </div>
         </div>
       </div>

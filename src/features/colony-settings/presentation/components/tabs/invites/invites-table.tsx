@@ -88,9 +88,9 @@ export function InvitesTable({
                     onClick={() => onCopy(primaryInviteCode)}
                   >
                     {copiedCode === primaryInviteCode ? (
-                      <Check className="w-3.5 h-3.5 text-success" />
+                      <Check className="size-3.5 text-success" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="size-3.5" />
                     )}
                     {copiedCode === primaryInviteCode ? t('Copied') : t('Copy')}
                   </SettingsButton>
@@ -103,9 +103,9 @@ export function InvitesTable({
                   title={t('Acak ulang kode undangan utama')}
                 >
                   {isRegenerating ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <RefreshCw className="w-3.5 h-3.5" />
+                    <RefreshCw className="size-3.5" />
                   )}
                 </SettingsButton>
               </div>
@@ -151,9 +151,9 @@ export function InvitesTable({
                     onClick={() => onCopy(inv.code)}
                   >
                     {copiedCode === inv.code ? (
-                      <Check className="w-3.5 h-3.5 text-success" />
+                      <Check className="size-3.5 text-success" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="size-3.5" />
                     )}
                   </SettingsButton>
                   <SettingsButton
@@ -172,7 +172,7 @@ export function InvitesTable({
                     }}
                     className="hover:text-destructive hover:border-destructive/40"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </div>
               </SettingsTableCell>

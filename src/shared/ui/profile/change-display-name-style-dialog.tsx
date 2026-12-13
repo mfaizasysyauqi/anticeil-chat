@@ -150,7 +150,7 @@ export function ChangeDisplayNameStyleDialog({
                 >
                   {currentUserName}
                 </span>
-                <span className="text-[9px] text-muted-foreground font-mono">10:49</span>
+                <span className="text-3xs text-muted-foreground font-mono">10:49</span>
               </div>
               <p className="text-2xs text-muted-foreground mt-0.5 leading-snug">
                 {t('does anyone read this?')}
@@ -183,9 +183,9 @@ export function ChangeDisplayNameStyleDialog({
           title={t('Toggle Light/Dark Preview')}
         >
           {previewTheme === 'dark' ? (
-            <Sun className="w-3.5 h-3.5 text-warning-text" />
+            <Sun className="size-3.5 text-warning-text" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-foreground" />
+            <Moon className="size-3.5 text-foreground" />
           )}
         </button>
       </div>
@@ -200,7 +200,7 @@ export function ChangeDisplayNameStyleDialog({
         onClick={handleSurpriseMe}
         className="text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted flex items-center gap-1.5 cursor-pointer h-8"
       >
-        <Dices className="w-4 h-4 text-warning-text animate-spin-slow" />
+        <Dices className="size-4 text-warning-text animate-spin-slow" />
         <span>{t('Surprise Me')}</span>
       </Button>
 
@@ -237,7 +237,7 @@ export function ChangeDisplayNameStyleDialog({
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>{t('Choose Font')}</span>
-          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+          <Eye className="size-3.5 text-muted-foreground" />
         </div>
 
         {/* 4x3 Font Grid */}
@@ -273,7 +273,7 @@ export function ChangeDisplayNameStyleDialog({
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>{t('Choose Effect')}</span>
-          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+          <Eye className="size-3.5 text-muted-foreground" />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -302,7 +302,7 @@ export function ChangeDisplayNameStyleDialog({
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           <span>{t('Choose Color')}</span>
-          <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+          <Eye className="size-3.5 text-muted-foreground" />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -313,7 +313,7 @@ export function ChangeDisplayNameStyleDialog({
               title={t('Ambil Warna Layar')}
               className="size-7 rounded-lg bg-card border border-border/80 hover:border-primary text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
             >
-              <Pipette className="w-3.5 h-3.5" />
+              <Pipette className="size-3.5" />
             </button>
           )}
 

@@ -94,7 +94,7 @@ export function ChatStageChatPanel({
 
           <div className="h-12 border-b border-border/40 px-3 flex items-center justify-between shrink-0 font-bold text-xs text-foreground">
             <span className="flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-primary" />
+              <MessageSquare className="size-3.5 text-primary" />
               <span>{t('Chat Stage')}</span>
             </span>
             <button
@@ -103,7 +103,7 @@ export function ChatStageChatPanel({
               className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               title={t('Tutup Chat Stage')}
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </button>
           </div>
           <div className="flex-1 min-h-0 flex flex-col">

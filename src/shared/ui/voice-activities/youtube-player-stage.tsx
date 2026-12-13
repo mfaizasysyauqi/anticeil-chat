@@ -128,7 +128,7 @@ export function YouTubePlayerStage({
               onClick={handleUnlockAutoplay}
               className="px-4 py-2 rounded-xl bg-warning-solid hover:bg-warning-solid/90 text-warning-foreground font-bold text-xs flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current" />
+              <Play className="size-4 fill-current" />
               <span>{t('Klik untuk Sinkronkan Video')}</span>
             </button>
           </div>
@@ -145,7 +145,7 @@ export function YouTubePlayerStage({
               className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title={t('Pengaturan Video (Kualitas, Kecepatan, Teks)')}
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="size-4" />
             </button>
             <button
               type="button"
@@ -153,7 +153,7 @@ export function YouTubePlayerStage({
               className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground text-xs font-bold backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title={t('Perbesar Layar')}
             >
-              <Maximize2 className="w-3.5 h-3.5" />
+              <Maximize2 className="size-3.5" />
               <span>{t('Expand')}</span>
             </button>
           </div>
@@ -170,7 +170,7 @@ export function YouTubePlayerStage({
               className="p-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground hover:text-primary backdrop-blur-md border border-scrim-border shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title={t('Pengaturan Video')}
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="size-4" />
             </button>
             <button
               type="button"
@@ -181,7 +181,7 @@ export function YouTubePlayerStage({
               className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground font-bold text-xs shadow-2xl backdrop-blur-md border border-scrim-border transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title={t('Tampilan Normal')}
             >
-              <Minimize2 className="w-3.5 h-3.5" />
+              <Minimize2 className="size-3.5" />
               <span className="hidden sm:inline">{t('Normal')}</span>
             </button>
           </div>
@@ -217,7 +217,7 @@ export function YouTubePlayerStage({
               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/pill:max-w-[80px] group-hover/pill:opacity-100 transition-all duration-300 text-xs font-semibold">
                 {t('Playlist')}
               </span>
-              <ChevronRight className="w-4 h-4 stroke-[2.5] shrink-0" />
+              <ChevronRight className="size-4 stroke-[2.5] shrink-0" />
             </button>
           </div>
         )}

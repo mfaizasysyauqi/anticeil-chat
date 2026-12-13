@@ -188,7 +188,7 @@ export function InboxPopover({
               variant="ghost"
               size="icon"
               className={cn(
-                'h-8 w-8 transition-colors cursor-pointer relative',
+                'size-8 transition-colors cursor-pointer relative',
                 totalBadgeCount > 0
                   ? 'text-foreground'
                   : isOpen
@@ -198,7 +198,7 @@ export function InboxPopover({
               )}
               aria-label={t('Kotak Masuk (Inbox)')}
             >
-              <Inbox className="w-4 h-4" />
+              <Inbox className="size-4" />
               {showUnreadBadges && (
                 <CountBadge
                   count={totalBadgeCount > 9 ? '9+' : totalBadgeCount}

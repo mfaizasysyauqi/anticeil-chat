@@ -139,11 +139,11 @@ export function ChannelTopHeaderBar({
                 variant="ghost"
                 size="icon"
                 onClick={() => onOpenEditChannel(activeChannel)}
-                className="h-8 w-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
                 title={t('Pengaturan Channel')}
                 aria-label={t('Pengaturan Channel')}
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -160,12 +160,12 @@ export function ChannelTopHeaderBar({
                 size="icon"
                 onClick={onStartVoiceCall}
                 className={cn(
-                  'h-8 w-8 transition-colors cursor-pointer',
+                  'size-8 transition-colors cursor-pointer',
                   isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
                 )}
                 aria-label={t('Mulai Panggilan Suara')}
               >
-                <Phone className="w-4 h-4" />
+                <Phone className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -183,12 +183,12 @@ export function ChannelTopHeaderBar({
                 size="icon"
                 onClick={onStartVideoCall}
                 className={cn(
-                  'h-8 w-8 transition-colors cursor-pointer',
+                  'size-8 transition-colors cursor-pointer',
                   isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
                 )}
                 aria-label={t('Mulai Panggilan Video')}
               >
-                <Video className="w-4 h-4" />
+                <Video className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">

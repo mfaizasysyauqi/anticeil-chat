@@ -57,7 +57,7 @@ export function YouTubePlayerSettingsDialog({
           <div className="space-y-1 overflow-hidden">
             <div className="flex items-center justify-between pb-2 mb-1 border-b border-border/60">
               <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Settings className="w-3.5 h-3.5 text-primary" />
+                <Settings className="size-3.5 text-primary" />
                 {t('Pengaturan Pemutar')}
               </span>
               <button
@@ -65,7 +65,7 @@ export function YouTubePlayerSettingsDialog({
                 onClick={() => setIsSettingsOpen(false)}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="size-4" />
               </button>
             </div>
 
@@ -75,12 +75,12 @@ export function YouTubePlayerSettingsDialog({
               className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
             >
               <div className="flex items-center gap-3">
-                <SlidersHorizontal className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                <SlidersHorizontal className="size-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                 <span className="text-xs font-medium text-foreground">{t('Kualitas')}</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <span>{currentQualityLabel}</span>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
+                <ChevronRight className="size-3.5 text-muted-foreground/70" />
               </div>
             </button>
 
@@ -90,12 +90,12 @@ export function YouTubePlayerSettingsDialog({
               className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
             >
               <div className="flex items-center gap-3">
-                <Gauge className="w-4 h-4 text-muted-foreground group-hover:text-warning-text transition-colors shrink-0" />
+                <Gauge className="size-4 text-muted-foreground group-hover:text-warning-text transition-colors shrink-0" />
                 <span className="text-xs font-medium text-foreground">{t('Kecepatan')}</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <span>{currentSpeedLabel}</span>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
+                <ChevronRight className="size-3.5 text-muted-foreground/70" />
               </div>
             </button>
 
@@ -105,12 +105,12 @@ export function YouTubePlayerSettingsDialog({
               className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent transition-colors cursor-pointer group text-left"
             >
               <div className="flex items-center gap-3">
-                <Subtitles className="w-4 h-4 text-muted-foreground group-hover:text-success-text transition-colors shrink-0" />
+                <Subtitles className="size-4 text-muted-foreground group-hover:text-success-text transition-colors shrink-0" />
                 <span className="text-xs font-medium text-foreground">{t('Teks')}</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <span>{currentCaptionLabel}</span>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/70" />
+                <ChevronRight className="size-3.5 text-muted-foreground/70" />
               </div>
             </button>
           </div>
@@ -124,7 +124,7 @@ export function YouTubePlayerSettingsDialog({
                 onClick={() => setActiveSettingsTab('main')}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
               </button>
               <span className="text-xs font-bold text-foreground">{t('Kualitas Video')}</span>
             </div>
@@ -143,7 +143,7 @@ export function YouTubePlayerSettingsDialog({
                   )}
                 >
                   <span>{getQualityLabel(q)}</span>
-                  {currentQuality === q.value && <Check className="w-4 h-4 text-primary" />}
+                  {currentQuality === q.value && <Check className="size-4 text-primary" />}
                 </button>
               ))}
             </div>
@@ -158,7 +158,7 @@ export function YouTubePlayerSettingsDialog({
                 onClick={() => setActiveSettingsTab('main')}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
               </button>
               <span className="text-xs font-bold text-foreground">{t('Kecepatan Pemutaran')}</span>
             </div>
@@ -177,7 +177,7 @@ export function YouTubePlayerSettingsDialog({
                   )}
                 >
                   <span>{getSpeedLabel(s)}</span>
-                  {currentSpeed === s.value && <Check className="w-4 h-4 text-warning-text" />}
+                  {currentSpeed === s.value && <Check className="size-4 text-warning-text" />}
                 </button>
               ))}
             </div>
@@ -192,7 +192,7 @@ export function YouTubePlayerSettingsDialog({
                 onClick={() => setActiveSettingsTab('main')}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
               </button>
               <span className="text-xs font-bold text-foreground">{t('Teks (Subtitel)')}</span>
             </div>
@@ -211,7 +211,7 @@ export function YouTubePlayerSettingsDialog({
                   )}
                 >
                   <span>{t(c.label)}</span>
-                  {currentCaption === c.value && <Check className="w-4 h-4 text-success-text" />}
+                  {currentCaption === c.value && <Check className="size-4 text-success-text" />}
                 </button>
               ))}
             </div>

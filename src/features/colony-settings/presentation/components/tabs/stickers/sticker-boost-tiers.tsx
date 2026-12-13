@@ -25,7 +25,7 @@ export function StickerBoostTiers({
             </span>
             <div className="flex items-center gap-1.5">
               <span>{t('2 Boosts')}</span>
-              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+              <Lock className="size-3.5 text-muted-foreground" />
             </div>
           </div>
 
@@ -57,7 +57,7 @@ export function StickerBoostTiers({
             </span>
             <div className="flex items-center gap-1.5">
               <span>{t('7 Boosts')}</span>
-              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+              <Lock className="size-3.5 text-muted-foreground" />
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export function StickerBoostTiers({
             </span>
             <div className="flex items-center gap-1.5">
               <span>{t('14 Boosts')}</span>
-              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+              <Lock className="size-3.5 text-muted-foreground" />
             </div>
           </div>
 

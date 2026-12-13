@@ -44,7 +44,7 @@ export function ChannelNotificationDropdown({
           variant="ghost"
           size="icon"
           className={cn(
-            "h-8 w-8 transition-colors cursor-pointer",
+            "size-8 transition-colors cursor-pointer",
             channelNotification.isMuted
               ? "text-destructive-text hover:text-destructive-text"
               : open
@@ -53,7 +53,7 @@ export function ChannelNotificationDropdown({
           )}
           title={channelNotification.isMuted ? t('Channel Muted') : t('Notification Settings')}
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="size-5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -142,10 +142,10 @@ export function ChannelNotificationDropdown({
 
                 {/* Radio Dot */}
                 <div className={cn(
-                  "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all shrink-0",
+                  "size-4 rounded-full border-2 flex items-center justify-center transition-all shrink-0",
                   isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border group-hover:border-foreground/60"
                 )}>
-                  {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-primary-foreground" />}
+                  {isSelected && <div className="size-1.5 rounded-full bg-primary-foreground" />}
                 </div>
               </button>
             );

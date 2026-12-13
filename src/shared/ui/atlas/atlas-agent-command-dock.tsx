@@ -84,7 +84,7 @@ export function AtlasAgentCommandDock({
             e.preventDefault();
             onSubmit();
           }}
-          className="relative flex flex-col justify-center min-h-[52px] max-h-[50vh] rounded-[12px] bg-muted/70 dark:bg-card border border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 px-3 py-1.5 transition-all shadow-xs w-full"
+          className="relative flex flex-col justify-center min-h-[52px] max-h-[50vh] rounded-xl bg-muted/70 dark:bg-card border border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 px-3 py-1.5 transition-all shadow-xs w-full"
         >
           <input
             ref={fileInputRef}
@@ -101,7 +101,7 @@ export function AtlasAgentCommandDock({
                 if (!proj) return null;
                 return (
                   <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/30 rounded-lg text-xs text-primary">
-                    <Folder className="w-3.5 h-3.5 shrink-0" />
+                    <Folder className="size-3.5 shrink-0" />
                     <span className="max-w-[140px] truncate font-medium">{proj.name}</span>
                     <button
                       type="button"
@@ -109,7 +109,7 @@ export function AtlasAgentCommandDock({
                       className="hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
                       title={t('Lepas proyek')}
                     >
-                      <X className="w-3 h-3" />
+                      <X className="size-3" />
                     </button>
                   </div>
                 );
@@ -119,7 +119,7 @@ export function AtlasAgentCommandDock({
                   key={skillId}
                   className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground"
                 >
-                  <SlidersHorizontal className="w-3 h-3 text-primary shrink-0" />
+                  <SlidersHorizontal className="size-3 text-primary shrink-0" />
                   <span className="font-medium uppercase">{skillId}</span>
                   <button
                     type="button"
@@ -127,7 +127,7 @@ export function AtlasAgentCommandDock({
                     className="text-muted-foreground hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
                     title={t('Hapus keterampilan')}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="size-3" />
                   </button>
                 </div>
               ))}
@@ -136,7 +136,7 @@ export function AtlasAgentCommandDock({
                   key={idx}
                   className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground animate-in fade-in duration-150"
                 >
-                  <Paperclip className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <Paperclip className="size-3.5 text-primary shrink-0" />
                   <span className="max-w-[140px] truncate font-medium">{file.name}</span>
                   <span className="text-xss text-muted-foreground">({formatFileSize(file.size)})</span>
                   <button
@@ -145,7 +145,7 @@ export function AtlasAgentCommandDock({
                     className="text-muted-foreground hover:text-foreground ml-1 p-0.5 rounded-full hover:bg-background cursor-pointer"
                     title={t('Hapus file')}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="size-3" />
                   </button>
                 </div>
               ))}
@@ -209,7 +209,7 @@ export function AtlasAgentCommandDock({
                     <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
                       {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
+                    <ChevronDown className="size-3.5 opacity-70 shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
@@ -236,7 +236,7 @@ export function AtlasAgentCommandDock({
                                 {model.name}
                               </span>
                               {isLockedPro && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
+                                <span className="text-3xs px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
                                   🔒 Pro (Nectar+)
                                 </span>
                               )}
@@ -245,7 +245,7 @@ export function AtlasAgentCommandDock({
                               {model.desc}
                             </p>
                           </div>
-                          {isSelected && <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />}
+                          {isSelected && <Check className="size-4 text-primary shrink-0 mt-0.5" />}
                         </DropdownMenuItem>
                       );
                     })
@@ -255,7 +255,7 @@ export function AtlasAgentCommandDock({
                     onClick={onOpenCreditsDialog}
                     className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
                   >
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <Sparkles className="size-3.5 shrink-0" />
                     <span>{t('Lihat Kredit AI')}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -265,13 +265,13 @@ export function AtlasAgentCommandDock({
                 type="submit"
                 size="icon"
                 disabled={(!inputPrompt.trim() && attachedFiles.length === 0) || isLoading}
-                className="h-8 w-8 bg-primary text-primary-foreground hover:opacity-90 rounded-full cursor-pointer shrink-0 disabled:opacity-40 shadow-xs"
+                className="size-8 bg-primary text-primary-foreground hover:opacity-90 rounded-full cursor-pointer shrink-0 disabled:opacity-40 shadow-xs"
                 title={t('Kirim Perintah')}
               >
                 {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  <Send className="w-4 h-4" />
+                  <Send className="size-4" />
                 )}
               </Button>
             </div>

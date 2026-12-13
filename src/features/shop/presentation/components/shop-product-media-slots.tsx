@@ -81,14 +81,14 @@ export function ShopProductMediaSlots({
               <div className="flex items-start justify-between gap-1.5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 text-2xs font-semibold text-foreground">
-                    <SlotIcon className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <SlotIcon className="size-3.5 text-primary shrink-0" />
                     <span className="truncate">{t(slot.titleKey)}</span>
                   </div>
                   <p className="text-xss text-muted-foreground leading-snug mt-0.5 line-clamp-2">
                     {t(slot.descKey)}
                   </p>
                 </div>
-                <span className="px-1.5 py-0.5 rounded bg-muted text-[9px] font-bold text-muted-foreground shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-muted text-3xs font-bold text-muted-foreground shrink-0">
                   {badge}
                 </span>
               </div>
@@ -116,7 +116,7 @@ export function ShopProductMediaSlots({
                     className="p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
                     title={t('Hapus')}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="size-3" />
                   </button>
                 </div>
               ) : (
@@ -124,7 +124,7 @@ export function ShopProductMediaSlots({
                   htmlFor={inputId}
                   className="mt-auto w-full py-1.5 px-2 rounded-md border border-dashed border-border hover:border-primary/60 bg-muted/30 hover:bg-primary/5 text-xss font-semibold text-muted-foreground hover:text-primary flex items-center justify-center gap-1 cursor-pointer transition-colors"
                 >
-                  <UploadCloud className="w-3 h-3" />
+                  <UploadCloud className="size-3" />
                   <span>{t('Unggah')}</span>
                 </label>
               )}

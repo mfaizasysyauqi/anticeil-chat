@@ -42,7 +42,7 @@ export function CallStageFloatingCopilot({
           onCollapse={() => setIsFloatingPopupOpen((v) => !v)}
           enableEscape={false}
           initialY={typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 112) : 400}
-          icon={<Sparkles className="w-5 h-5 text-accent-cyan-text pointer-events-none" />}
+          icon={<Sparkles className="size-5 text-accent-cyan-text pointer-events-none" />}
           tooltipText={t('Atlas Copilot (Klik untuk buka/minimize, drag ke tepi layar)')}
           className="border-accent-cyan/50 hover:border-accent-cyan"
         />
@@ -59,10 +59,10 @@ export function CallStageFloatingCopilot({
             <button
               type="button"
               onClick={() => setIsFloatingPopupOpen(false)}
-              className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
+              className="size-7 rounded-lg bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
               title={t('Minimize ke Floating Button')}
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="size-4" />
             </button>
             <button
               type="button"
@@ -75,10 +75,10 @@ export function CallStageFloatingCopilot({
                   void gamesAppsApi.setActiveActivity(null);
                 }
               }}
-              className="w-7 h-7 rounded-lg bg-muted/80 hover:bg-destructive/20 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
+              className="size-7 rounded-lg bg-muted/80 hover:bg-destructive/20 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
               title={t('Tutup Aplikasi')}
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </button>
           </div>
           <div className="flex-1 min-h-0 w-full overflow-hidden">

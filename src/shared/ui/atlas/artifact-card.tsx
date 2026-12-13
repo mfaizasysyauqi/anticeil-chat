@@ -16,21 +16,21 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
 
   const getIcon = () => {
     if (type.includes('svg') || lang === 'svg') {
-      return <Palette className="w-5 h-5 text-accent-pink-text" />;
+      return <Palette className="size-5 text-accent-pink-text" />;
     }
     if (type.includes('html') || lang === 'html') {
-      return <Globe className="w-5 h-5 text-info-text" />;
+      return <Globe className="size-5 text-info-text" />;
     }
     if (type.includes('react') || lang === 'jsx' || lang === 'tsx') {
-      return <Globe className="w-5 h-5 text-accent-cyan-text" />;
+      return <Globe className="size-5 text-accent-cyan-text" />;
     }
     if (type.includes('markdown') || lang === 'md') {
-      return <FileText className="w-5 h-5 text-warning-text" />;
+      return <FileText className="size-5 text-warning-text" />;
     }
     if (type.includes('mermaid') || lang === 'mermaid') {
-      return <GitFork className="w-5 h-5 text-success-text" />;
+      return <GitFork className="size-5 text-success-text" />;
     }
-    return <Code2 className="w-5 h-5 text-primary" />;
+    return <Code2 className="size-5 text-primary" />;
   };
 
   const getTypeLabel = () => {
@@ -55,7 +55,7 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
       )}
     >
       <div className="flex items-center gap-3 min-w-0 pr-3">
-        <div className="w-10 h-10 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+        <div className="size-10 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           {getIcon()}
         </div>
         <div className="flex flex-col min-w-0">
@@ -80,9 +80,9 @@ export function ArtifactCard({ artifact, onClick, isActive }: ArtifactCardProps)
           type="button"
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-primary hover:text-primary-foreground transition-all text-muted-foreground group-hover:text-foreground"
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="size-3.5" />
           <span className="hidden sm:inline">{t('Buka')}</span>
-          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
     </div>

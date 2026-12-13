@@ -30,7 +30,7 @@ export function RolesSidebar({
           onClick={onBack}
           className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="size-3.5" />
           <span>{t('Back')}</span>
         </button>
 
@@ -40,7 +40,7 @@ export function RolesSidebar({
           onClick={onCreateRole}
           title={t('Buat Peran')}
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5" />
         </SettingsButton>
       </div>
 

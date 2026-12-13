@@ -61,7 +61,7 @@ export function EventWizardStepLocation({
         </div>
         <div className="space-y-0.5 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-            <Volume2 className="w-4 h-4 text-muted-foreground" />
+            <Volume2 className="size-4 text-muted-foreground" />
             <span>{t('Voice Channel')}</span>
           </div>
           <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -90,7 +90,7 @@ export function EventWizardStepLocation({
         </div>
         <div className="space-y-0.5 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-            <MapPin className="w-4 h-4 text-muted-foreground" />
+            <MapPin className="size-4 text-muted-foreground" />
             <span>{t('Somewhere Else')}</span>
           </div>
           <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -118,7 +118,7 @@ export function EventWizardStepLocation({
                 voiceChannels.map((vc) => (
                   <SelectItem key={vc.id} value={vc.id}>
                     <div className="flex items-center gap-2">
-                      <Volume2 className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Volume2 className="size-3.5 text-muted-foreground" />
                       <span>{vc.name}</span>
                     </div>
                   </SelectItem>

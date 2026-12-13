@@ -87,7 +87,7 @@ export function AtlasAgentSidebarSessionSection({
               onClick={onCreateNew}
               className="text-xs h-7 gap-1 cursor-pointer"
             >
-              <Plus className="w-3 h-3" /> {t('Buat Obrolan')}
+              <Plus className="size-3" /> {t('Buat Obrolan')}
             </Button>
           </div>
         ) : (

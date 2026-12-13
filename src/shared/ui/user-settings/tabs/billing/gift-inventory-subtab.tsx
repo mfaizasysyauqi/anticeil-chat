@@ -129,7 +129,7 @@ export function GiftInventorySubtab() {
           onClick={() => setIsPurchaseGiftOpen(true)}
           className="h-9 font-semibold text-xs flex items-center gap-2 cursor-pointer shadow-sm"
         >
-          <Gift className="w-4 h-4" />
+          <Gift className="size-4" />
           <span>{t('Beli Hadiah Baru')}</span>
         </Button>
       </div>

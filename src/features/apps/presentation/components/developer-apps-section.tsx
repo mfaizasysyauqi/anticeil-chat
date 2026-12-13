@@ -56,7 +56,7 @@ export function DeveloperAppsSection({
                     onClick={openCreateModal}
                     className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer h-8 text-xs"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="size-3.5" />
                     <span>{t('Buat Aplikasi Baru')}</span>
                   </Button>
                 </div>
@@ -65,7 +65,7 @@ export function DeveloperAppsSection({
               {/* List or Empty State */}
               {filteredApps.length === 0 && filteredMyWebhooks.length === 0 && !isLoadingMyWebhooks ? (
                 <EmptyState
-                  icon={<Code2 className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+                  icon={<Code2 className="size-8 stroke-[1.8] text-primary/80" />}
                   title={searchQuery ? t('Tidak Ada Aplikasi Cocok') : t('Belum Ada Aplikasi Kustom')}
                   description={
                     searchQuery
@@ -77,7 +77,7 @@ export function DeveloperAppsSection({
                       onClick={openCreateModal}
                       className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="size-4" />
                       <span>{t('Buat Aplikasi Pertama')}</span>
                     </Button>
                   }
@@ -104,7 +104,7 @@ export function DeveloperAppsSection({
                                       onClick={() => handleLaunchStandalone(app)}
                                       className="h-7 px-2.5 text-2xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1 cursor-pointer"
                                     >
-                                      <Play className="w-3 h-3" />
+                                      <Play className="size-3" />
                                       <span>{t('Uji Coba')}</span>
                                     </Button>
                                   )}
@@ -123,10 +123,10 @@ export function DeveloperAppsSection({
                                     <Button
                                       size="sm"
                                       variant="ghost"
-                                      className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                                      className="size-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
                                       title={t('Menu Aksi')}
                                     >
-                                      <MoreVertical className="w-4 h-4" />
+                                      <MoreVertical className="size-4" />
                                     </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end" className="w-44">
@@ -134,14 +134,14 @@ export function DeveloperAppsSection({
                                       onClick={() => openEditModal(app)}
                                       className="gap-2 text-xs cursor-pointer"
                                     >
-                                      <Pencil className="w-3.5 h-3.5" />
+                                      <Pencil className="size-3.5" />
                                       <span>{t('Edit Aplikasi')}</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => handleToggleVisibility(app.id)}
                                       className="gap-2 text-xs cursor-pointer"
                                     >
-                                      {isPublic ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                                      {isPublic ? <Lock className="size-3.5" /> : <Globe className="size-3.5" />}
                                       <span>{isPublic ? t('Ubah ke Private') : t('Ubah ke Public')}</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
@@ -149,7 +149,7 @@ export function DeveloperAppsSection({
                                       onClick={() => handleDeleteCustomApp(app.id)}
                                       className="gap-2 text-xs text-destructive-text focus:text-destructive-text focus:bg-destructive/10 cursor-pointer"
                                     >
-                                      <Trash2 className="w-3.5 h-3.5" />
+                                      <Trash2 className="size-3.5" />
                                       <span>{t('Hapus')}</span>
                                     </DropdownMenuItem>
                                   </DropdownMenuContent>
@@ -181,7 +181,7 @@ export function DeveloperAppsSection({
                                 {wh.avatarUrl ? (
                                   <img src={wh.avatarUrl} alt={wh.name} className="w-full h-full object-cover" />
                                 ) : (
-                                  <Webhook className="w-5 h-5 text-primary" />
+                                  <Webhook className="size-5 text-primary" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1 space-y-1">
@@ -189,7 +189,7 @@ export function DeveloperAppsSection({
                                   <h4 className="text-sm font-bold text-foreground truncate">{wh.name}</h4>
                                   <Badge
                                     variant="outline"
-                                    className="text-[9px] font-semibold bg-success/15 text-success-text border-success/30"
+                                    className="text-3xs font-semibold bg-success/15 text-success-text border-success/30"
                                   >
                                     {t('Bot / Webhook')}
                                   </Badge>
@@ -216,7 +216,7 @@ export function DeveloperAppsSection({
                                   }}
                                   className="h-7 px-2.5 text-2xs font-medium gap-1 cursor-pointer"
                                 >
-                                  <Copy className="w-3 h-3" />
+                                  <Copy className="size-3" />
                                   <span>{t('Salin URL')}</span>
                                 </Button>
                                 <Button
@@ -236,7 +236,7 @@ export function DeveloperAppsSection({
                                   }}
                                   className="h-7 px-2.5 text-2xs font-medium gap-1 cursor-pointer"
                                 >
-                                  <Send className="w-3 h-3" />
+                                  <Send className="size-3" />
                                   <span>{t('Tes')}</span>
                                 </Button>
                               </div>
@@ -252,10 +252,10 @@ export function DeveloperAppsSection({
                                     toast.error(t('Gagal menghapus webhook'));
                                   }
                                 }}
-                                className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive-text cursor-pointer shrink-0"
+                                className="size-7 p-0 text-muted-foreground hover:text-destructive-text cursor-pointer shrink-0"
                                 title={t('Hapus Webhook')}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="size-3.5" />
                               </Button>
                             </div>
                           </div>

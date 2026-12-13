@@ -42,9 +42,9 @@ export function CallControlsOptionsMenu({
           className="h-9 w-10 flex items-center justify-center rounded-lg text-foreground hover:bg-muted/60 transition-colors cursor-pointer relative"
           aria-label={t('Opsi Lainnya')}
         >
-          <MoreHorizontal className="w-5 h-5" />
+          <MoreHorizontal className="size-5" />
           {(isScreenSharing || activeAppId !== null) && (
-            <span className="md:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+            <span className="md:hidden absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
           )}
         </button>
       </DropdownMenuTrigger>
@@ -61,12 +61,12 @@ export function CallControlsOptionsMenu({
           >
             {isScreenSharing ? (
               <>
-                <MonitorOff className="w-4 h-4 text-primary shrink-0" />
+                <MonitorOff className="size-4 text-primary shrink-0" />
                 <span className="text-primary font-semibold">{t('Hentikan Berbagi Layar')}</span>
               </>
             ) : (
               <>
-                <Monitor className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
+                <Monitor className="size-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
                 <span>{t('Berbagi Layar (Screen Share)')}</span>
               </>
             )}
@@ -78,7 +78,7 @@ export function CallControlsOptionsMenu({
           >
             <Shapes
               className={cn(
-                'w-4 h-4 shrink-0',
+                'size-4 shrink-0',
                 activeAppId !== null ? 'text-primary' : 'text-muted-foreground group-hover:text-accent-foreground',
               )}
             />
@@ -96,7 +96,7 @@ export function CallControlsOptionsMenu({
             onClick={onOpenSoundboard}
             className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors group"
           >
-            <Sparkles className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
+            <Sparkles className="size-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
             <span>{t('Soundboard & Efek Suara')}</span>
           </DropdownMenuItem>
 
@@ -107,7 +107,7 @@ export function CallControlsOptionsMenu({
           onClick={onOpenInvite}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors group"
         >
-          <UserPlus className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
+          <UserPlus className="size-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
           <span>{t('Undang Teman ke Panggilan')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

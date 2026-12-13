@@ -31,7 +31,7 @@ export function FamilyConnectDialog({
       <MediumDialog
         open={showConnectModal}
         onOpenChange={setShowConnectModal}
-        icon={<UserPlus className="w-4 h-4 text-primary shrink-0" />}
+        icon={<UserPlus className="size-4 text-primary shrink-0" />}
         title={t('Hubungkan Akun Keluarga')}
         description={t('Masukkan @username, email, atau kode pairing (ATC-...) akun yang ingin dihubungkan.')}
         onSubmit={handleConnectSubmit}

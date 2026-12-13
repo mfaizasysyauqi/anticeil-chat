@@ -30,7 +30,7 @@ export function SidebarNavToggle({
           size="icon-xs"
           onClick={onClick}
           className={cn(
-            'sidebar-toggle-btn h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer shrink-0 transition-colors mr-1.5 lg:mr-0',
+            'sidebar-toggle-btn size-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer shrink-0 transition-colors mr-1.5 lg:mr-0',
             // Only on mobile and tablet (< 1024px)
             'lg:hidden',
             className
@@ -39,7 +39,7 @@ export function SidebarNavToggle({
           aria-label={tooltipText}
         >
           {/* Burger icon ONLY on mobile and tablet (< 1024px) */}
-          <Menu className="w-5 h-5 block" />
+          <Menu className="size-5 block" />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="text-xs">

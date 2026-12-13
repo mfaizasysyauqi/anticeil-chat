@@ -47,11 +47,11 @@ export function ChangeProfileCosmeticTile({
     >
       {badgeType === 'nectar' ? (
         <span className="self-end size-4 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center z-10">
-          <Sparkles className="w-2.5 h-2.5 text-primary" />
+          <Sparkles className="size-2.5 text-primary" />
         </span>
       ) : badgeType === 'lock' ? (
         <span className="self-end size-4 rounded-full bg-background/80 border border-border flex items-center justify-center z-10">
-          <Lock className="w-2.5 h-2.5 text-muted-foreground" />
+          <Lock className="size-2.5 text-muted-foreground" />
         </span>
       ) : (
         <span className="h-3" />

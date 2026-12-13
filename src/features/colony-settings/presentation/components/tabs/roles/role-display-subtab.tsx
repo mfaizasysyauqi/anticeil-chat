@@ -72,7 +72,7 @@ export function RoleDisplaySubtab({
               label={
                 <span className="inline-flex items-center gap-2">
                   <span>{t('Role Style')}</span>
-                  <SettingsBadge tone="primary" className="text-[9px] px-1.5 py-0">
+                  <SettingsBadge tone="primary" className="text-3xs px-1.5 py-0">
                     {t('NEW')}
                   </SettingsBadge>
                 </span>
@@ -112,7 +112,7 @@ export function RoleDisplaySubtab({
                   }}
                   className="rounded-full"
                 >
-                  <Gem className="w-3 h-3" />
+                  <Gem className="size-3" />
                   <span>{t('Unlock with Boosting')}</span>
                 </SettingsButton>
               </SettingsCard>
@@ -155,7 +155,7 @@ export function RoleDisplaySubtab({
                   )}
                   title={t('Clear / Default')}
                 >
-                  <Check className="w-4 h-4" />
+                  <Check className="size-4" />
                 </button>
 
                 {/* 16 Role Colors */}

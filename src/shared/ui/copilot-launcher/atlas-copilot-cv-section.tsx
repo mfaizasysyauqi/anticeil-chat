@@ -118,7 +118,7 @@ export function AtlasCopilotCvSection({
               disabled={isParsingCv}
               className="h-7 text-xs bg-accent-cyan text-accent-cyan-foreground hover:bg-accent-cyan/90"
             >
-              {isParsingCv ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
+              {isParsingCv ? <Loader2 className="size-3.5 animate-spin mr-1" /> : null}
               {t('Simpan & Ringkas CV')}
             </Button>
           </div>
@@ -157,18 +157,18 @@ export function AtlasCopilotCvSection({
           />
           {isParsingCv ? (
             <div className="flex items-center justify-center gap-2 text-xs text-accent-cyan-text py-1">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
               <span>{t('Mengekstrak & meringkas CV dengan Llama 3.3 70B...')}</span>
             </div>
           ) : cvProfile ? (
             <div className="text-left space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
-                  <FileText className="w-3.5 h-3.5 text-accent-cyan-text shrink-0" />
+                  <FileText className="size-3.5 text-accent-cyan-text shrink-0" />
                   <span className="truncate">{cvProfile.fileName || cvProfile.headline}</span>
                 </span>
                 <span className="text-xss text-accent-teal-text font-semibold shrink-0 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
+                  <CheckCircle2 className="size-3" />
                   {t('Siap (<400ms)')}
                 </span>
               </div>
@@ -185,7 +185,7 @@ export function AtlasCopilotCvSection({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1 py-1 text-muted-foreground">
-              <Upload className="w-4 h-4 text-accent-cyan-text" />
+              <Upload className="size-4 text-accent-cyan-text" />
               <span className="text-xs font-medium text-foreground">
                 {t('Drop CV PDF / DOCX / TXT di sini atau klik untuk pilih')}
               </span>

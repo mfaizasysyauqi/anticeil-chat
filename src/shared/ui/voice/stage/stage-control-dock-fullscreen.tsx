@@ -22,7 +22,7 @@ export function StageControlDockFullscreen() {
             className={VOICE_BOTTOM_BAR_STYLES.SIDE_BUTTON}
             title={t('Layar Penuh')}
           >
-            <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
+            <Maximize className="size-4 sm:w-5 sm:h-5" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">

@@ -93,7 +93,8 @@ export function TwoPaneSettingsDialog({
       setExpandedSectionId(activeItem.id);
     }
   }, [activeItem?.id]);
-
+
+
   useSettingsScrollSpy({
     activeItem,
     activeSection,
@@ -175,7 +176,8 @@ export function TwoPaneSettingsDialog({
         )}
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
-
+
+
         <TwoPaneSettingsSidebar
           title={title}
           onOpenChange={onOpenChange}
@@ -210,7 +212,7 @@ export function TwoPaneSettingsDialog({
                 onClick={() => setMobileView('menu')}
                 className="md:hidden h-8 px-2 gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground -ml-2 cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
                 <span>{t('Menu')}</span>
               </Button>
               <div className="flex items-center gap-2 min-w-0">
@@ -229,7 +231,7 @@ export function TwoPaneSettingsDialog({
               title={t('Tutup')}
               aria-label={t('Tutup')}
             >
-              <X className="w-4 h-4 stroke-[2.2]" />
+              <X className="size-4 stroke-[2.2]" />
             </button>
           </div>
 

@@ -40,7 +40,7 @@ export function StageLiveView({
 
       <div className="space-y-3.5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <Mic className="w-3.5 h-3.5 text-primary" />
+          <Mic className="size-3.5 text-primary" />
           <span>{t('Speakers — {{count}}', { count: speakers.length })}</span>
         </div>
 
@@ -81,15 +81,15 @@ export function StageLiveView({
 
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-background/80 backdrop-blur-sm border border-border/40 text-xs font-semibold text-foreground max-w-[80%] truncate z-10">
                 <DisplayNameText name={speaker.name} userId={speaker.id} className="truncate" />
-                {speaker.isMuted && <MicOff className="w-3 h-3 text-destructive shrink-0" />}
+                {speaker.isMuted && <MicOff className="size-3 text-destructive shrink-0" />}
               </div>
 
               {speaker.isModerator && (
                 <div
-                  className="absolute top-3 right-3 w-6 h-6 rounded-full bg-background/80 border border-border/40 text-primary flex items-center justify-center shadow z-10"
+                  className="absolute top-3 right-3 size-6 rounded-full bg-background/80 border border-border/40 text-primary flex items-center justify-center shadow z-10"
                   title={t('Stage Moderator')}
                 >
-                  <Shield className="w-3.5 h-3.5 text-primary" />
+                  <Shield className="size-3.5 text-primary" />
                 </div>
               )}
             </div>
@@ -99,7 +99,7 @@ export function StageLiveView({
 
       <div className="space-y-3.5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <Users className="w-3.5 h-3.5 text-primary" />
+          <Users className="size-3.5 text-primary" />
           <span>{t('Audience — {{count}}', { count: audience.length })}</span>
         </div>
 
@@ -128,7 +128,7 @@ export function StageLiveView({
                       size={44}
                     />
                     {member.isHandRaised && (
-                      <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-warning-solid text-warning-foreground flex items-center justify-center shadow text-xs">
+                      <div className="absolute -top-1 -right-1 size-5 rounded-full bg-warning-solid text-warning-foreground flex items-center justify-center shadow text-xs">
                         ✋
                       </div>
                     )}
@@ -145,7 +145,7 @@ export function StageLiveView({
           </div>
         ) : (
           <div className="flex items-center gap-2.5 py-3 px-4 rounded-xl bg-card border border-border text-xs text-muted-foreground">
-            <Users className="w-4 h-4 text-muted-foreground/60 shrink-0" />
+            <Users className="size-4 text-muted-foreground/60 shrink-0" />
             <span>{t('Belum ada audiens yang bergabung di panggung ini.')}</span>
           </div>
         )}

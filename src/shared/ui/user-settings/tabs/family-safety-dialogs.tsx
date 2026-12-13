@@ -62,7 +62,7 @@ export function FamilySafetyDialogs({
       <MediumDialog
         open={showReportModal}
         onOpenChange={setShowReportModal}
-        icon={<Flag className="w-4 h-4 text-destructive-text shrink-0" />}
+        icon={<Flag className="size-4 text-destructive-text shrink-0" />}
         title={t('Buat Laporan Keamanan')}
         description={t('Laporkan perilaku tidak aman dan bagikan ringkasannya kepada Wali di Family Center.')}
         onSubmit={handleSubmitSafetyReport}

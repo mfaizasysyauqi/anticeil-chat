@@ -27,7 +27,7 @@ export function PermissionsModal({
       <DialogContent size="md" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="size-4" />
             <span>{t('Permissions Security')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

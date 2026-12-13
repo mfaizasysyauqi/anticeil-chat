@@ -47,7 +47,7 @@ export function ChatInputAttachmentStrip({
   if (attachments.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-3 overflow-x-auto custom-scrollbar p-2 mb-2 max-w-full rounded-[14px] bg-muted/40 border border-border/60 animate-in slide-in-from-bottom-1">
+    <div className="flex items-center gap-3 overflow-x-auto custom-scrollbar p-2 mb-2 max-w-full rounded-panel bg-muted/40 border border-border/60 animate-in slide-in-from-bottom-1">
       {attachments.map((att, idx) => {
         const isImage = isImageAttachment(att);
         const isVideo = isVideoAttachment(att);
@@ -56,7 +56,7 @@ export function ChatInputAttachmentStrip({
         return (
           <div
             key={idx}
-            className="relative w-44 h-36 shrink-0 rounded-[12px] bg-card border border-border/80 shadow-xs flex flex-col justify-between overflow-hidden p-2 group hover:border-primary/50 transition-all select-none"
+            className="relative w-44 h-36 shrink-0 rounded-xl bg-card border border-border/80 shadow-xs flex flex-col justify-between overflow-hidden p-2 group hover:border-primary/50 transition-all select-none"
           >
             <div className="absolute top-2 right-2 flex items-center bg-background/90 backdrop-blur-md rounded-md p-0.5 border border-border/60 shadow-sm opacity-90 group-hover:opacity-100 transition-opacity z-20">
               <button
@@ -70,7 +70,7 @@ export function ChatInputAttachmentStrip({
                 )}
                 title={att.isSpoiler ? t('Hapus Spoiler') : t('Tandai sebagai Spoiler')}
               >
-                {att.isSpoiler ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {att.isSpoiler ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
               </button>
 
               <button
@@ -82,7 +82,7 @@ export function ChatInputAttachmentStrip({
                 className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                 title={t('Ubah Nama Lampiran')}
               >
-                <Pencil className="w-3.5 h-3.5" />
+                <Pencil className="size-3.5" />
               </button>
 
               <button
@@ -91,7 +91,7 @@ export function ChatInputAttachmentStrip({
                 className="p-1 rounded text-destructive/80 hover:text-destructive hover:bg-destructive/20 transition-colors cursor-pointer"
                 title={t('Hapus Lampiran')}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="size-3.5" />
               </button>
             </div>
 
@@ -113,7 +113,7 @@ export function ChatInputAttachmentStrip({
                 </div>
               ) : isVideo ? (
                 <div className="w-full h-full relative flex items-center justify-center bg-surface-elevated">
-                  <Film className="w-8 h-8 text-muted-foreground" />
+                  <Film className="size-8 text-muted-foreground" />
                   {att.isSpoiler && (
                     <div className="absolute inset-0 bg-scrim/85 flex items-center justify-center">
                       <span className="text-xss font-black tracking-wider px-2 py-0.5 rounded bg-scrim text-scrim-foreground border border-scrim-border">
@@ -124,11 +124,11 @@ export function ChatInputAttachmentStrip({
                 </div>
               ) : isAudio ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-primary">
-                  <Music className="w-8 h-8" />
+                  <Music className="size-8" />
                 </div>
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-muted-foreground">
-                  <FileText className="w-8 h-8" />
+                  <FileText className="size-8" />
                 </div>
               )}
             </div>

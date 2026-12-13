@@ -51,7 +51,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
             <span>{t('Browse')}</span>
             <ChevronDown
               className={cn(
-                'w-3.5 h-3.5 transition-transform duration-200 opacity-70',
+                'size-3.5 transition-transform duration-200 opacity-70',
                 expandedMoreSubmenu === 'browse' && 'rotate-180'
               )}
             />
@@ -110,7 +110,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
           )}
         >
           <div className="flex items-center gap-1.5">
-            <Droplet className="w-3.5 h-3.5 text-currency-dew-text shrink-0" />
+            <Droplet className="size-3.5 text-currency-dew-text shrink-0" />
             <span>{t('Dew Shop')}</span>
           </div>
         </DropdownMenuItem>
@@ -134,7 +134,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
             <span>{selectedApp ? `${selectedApp}` : t('App Shops')}</span>
             <ChevronDown
               className={cn(
-                'w-3.5 h-3.5 transition-transform duration-200 opacity-70',
+                'size-3.5 transition-transform duration-200 opacity-70',
                 expandedMoreSubmenu === 'app_shops' && 'rotate-180'
               )}
             />
@@ -156,12 +156,12 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
                   className="flex items-center gap-2.5 px-2 py-1.5 text-xs rounded-md cursor-pointer hover:bg-muted font-medium transition-colors"
                 >
                   <div className={cn('size-6 rounded-md border flex items-center justify-center text-xs shrink-0 shadow-xs p-1', app.iconBg)}>
-                    <app.icon className="w-3.5 h-3.5 shrink-0" />
+                    <app.icon className="size-3.5 shrink-0" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="truncate text-xs font-semibold text-foreground">{app.name}</div>
                   </div>
-                  <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0', app.tagColor)}>
+                  <span className={cn('text-3xs font-bold px-1.5 py-0.5 rounded border shrink-0', app.tagColor)}>
                     {app.tag}
                   </span>
                 </DropdownMenuItem>

@@ -26,7 +26,7 @@ export function AppDetailSidebar({
           {t('Jumlah Colony')}
         </span>
         <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
-          <Users className="w-4 h-4 text-muted-foreground" />
+          <Users className="size-4 text-muted-foreground" />
           <span>{colonyCountLabel}</span>
         </div>
       </div>
@@ -58,7 +58,7 @@ export function AppDetailSidebar({
         <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
           <span>{t(currentApp.developer)}</span>
           <span title={t('Verified Creator')}>
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+            <ShieldCheck className="size-4 text-primary shrink-0" />
           </span>
         </div>
       </div>
@@ -79,9 +79,9 @@ export function AppDetailSidebar({
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 >
-                  <LinkIcon className="w-3.5 h-3.5" />
+                  <LinkIcon className="size-3.5" />
                   <span>{item.label}</span>
-                  <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                  <ExternalLink className="size-2.5 opacity-60" />
                 </a>
               );
             })}

@@ -29,7 +29,7 @@ export function ChannelTopicField({
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
               title={t('Bold')}
             >
-              <Bold className="w-3.5 h-3.5" />
+              <Bold className="size-3.5" />
             </button>
             <button
               type="button"
@@ -37,7 +37,7 @@ export function ChannelTopicField({
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
               title={t('Italic')}
             >
-              <Italic className="w-3.5 h-3.5" />
+              <Italic className="size-3.5" />
             </button>
             <button
               type="button"
@@ -45,7 +45,7 @@ export function ChannelTopicField({
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
               title={t('Underline')}
             >
-              <Underline className="w-3.5 h-3.5" />
+              <Underline className="size-3.5" />
             </button>
             <button
               type="button"
@@ -53,7 +53,7 @@ export function ChannelTopicField({
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
               title={t('Strikethrough')}
             >
-              <Strikethrough className="w-3.5 h-3.5" />
+              <Strikethrough className="size-3.5" />
             </button>
             <div className="w-px h-3.5 bg-border mx-1" />
             <button
@@ -62,7 +62,7 @@ export function ChannelTopicField({
               className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer"
               title={t('Spoiler')}
             >
-              <Eye className="w-3.5 h-3.5" />
+              <Eye className="size-3.5" />
             </button>
           </div>
 
@@ -72,7 +72,7 @@ export function ChannelTopicField({
             className="p-1 rounded border border-transparent hover:border-border hover:text-foreground transition-colors cursor-pointer text-muted-foreground"
             title={t('Emoji / Sticker')}
           >
-            <Smile className="w-3.5 h-3.5" />
+            <Smile className="size-3.5" />
           </button>
         </div>
 

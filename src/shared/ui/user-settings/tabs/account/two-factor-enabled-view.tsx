@@ -42,7 +42,7 @@ export function TwoFactorEnabledView({
           className="w-full justify-between h-10 text-xs font-semibold cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <Key className="w-4 h-4 text-primary" />
+            <Key className="size-4 text-primary" />
             <span>{t('Lihat Kode Cadangan (Backup Codes)')}</span>
           </div>
           <span className="text-2xs text-muted-foreground">

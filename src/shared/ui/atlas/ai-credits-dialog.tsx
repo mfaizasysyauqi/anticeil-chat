@@ -34,7 +34,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
       <div className="relative rounded-xl border border-border/60 overflow-hidden">
         <div className="relative p-5 pb-4 bg-gradient-to-b from-primary/15 via-background to-background border-b border-border/40">
           <div className="size-11 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary mb-3 shadow-inner">
-            <Zap className="w-5 h-5" />
+            <Zap className="size-5" />
           </div>
           <div className="text-left">
             <h2 className="text-lg font-black text-foreground flex items-center gap-2 flex-wrap">
@@ -72,7 +72,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-currency-dew-paid-text flex items-center gap-1.5">
-                  <Droplet className="w-3.5 h-3.5 shrink-0" />
+                  <Droplet className="size-3.5 shrink-0" />
                   {t('Gunakan Dew Permanen')}
                 </span>
                 <span className="text-xss px-1.5 py-0.2 rounded bg-currency-dew-paid/15 text-currency-dew-paid-text border border-currency-dew-paid/30 font-bold">
@@ -96,7 +96,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
               onClick={() => (onTopUp ? onTopUp() : setIsTopupOpen(true))}
               className="bg-currency-dew-paid hover:bg-currency-dew-paid/90 text-currency-dew-paid-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 mr-1" />
+              <Plus className="size-3.5 mr-1" />
               <span>{t('Top Up Dew')}</span>
             </Button>
           </div>
@@ -151,11 +151,11 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
                 >
                   <span>{t(isNectar ? 'Upgrade' : 'Pilih')}</span>
                   {isNectar ? (
-                    <Sparkles className="w-3.5 h-3.5 ml-1" />
+                    <Sparkles className="size-3.5 ml-1" />
                   ) : isRoyal ? (
-                    <Crown className="w-3.5 h-3.5 ml-1" />
+                    <Crown className="size-3.5 ml-1" />
                   ) : (
-                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    <ArrowRight className="size-3.5 ml-1" />
                   )}
                 </Button>
               </div>
@@ -165,7 +165,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
 
         <div className="px-4 py-2.5 bg-muted/30 border-t border-border/40 flex items-center justify-between">
           <span className="text-xss text-muted-foreground flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-success-text" />
+            <ShieldCheck className="size-3 text-success-text" />
             {t('Reset harian pukul 00:00 WIB')}
           </span>
         </div>

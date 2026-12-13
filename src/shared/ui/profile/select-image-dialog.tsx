@@ -132,7 +132,7 @@ export function SelectImageDialog({
                 className="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
                 title={t('Kembali')}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="size-5" />
               </button>
               <div>
                 <h2 className="text-base font-bold tracking-tight text-foreground">
@@ -166,7 +166,7 @@ export function SelectImageDialog({
             onClick={() => onOpenChange(false)}
             className="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="size-5" />
           </button>
         </div>
 
@@ -212,7 +212,7 @@ export function SelectImageDialog({
           {canUploadGif ? (
             <div className="p-3 rounded-xl bg-success/10 border border-success/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-success-text fill-current shrink-0" />
+                <Zap className="size-4 text-success-text fill-current shrink-0" />
                 <span className="text-xs font-semibold text-foreground">
                   {t('Paket Nectar / Royal aktif — Upload GIF kustom terbuka')}
                 </span>
@@ -230,7 +230,7 @@ export function SelectImageDialog({
           ) : (
             <div className="p-3 rounded-xl bg-gradient-to-r from-primary/15 via-tier-nectar/15 to-tier-nectar-end/15 border border-primary/25 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-tier-royal-text fill-current shrink-0" />
+                <Zap className="size-4 text-tier-royal-text fill-current shrink-0" />
                 <span className="text-xs font-semibold text-foreground">
                   {isAvatar
                     ? t('Animate your avatar with Nectar')

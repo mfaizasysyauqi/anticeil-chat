@@ -96,7 +96,7 @@ export function MediumDialog({
                 disabled={isLoading}
                 className="h-8 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer active:scale-95 transition-all"
               >
-                {isLoading && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+                {isLoading && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
                 {confirmLabel ?? t('Simpan')}
               </Button>
             )}

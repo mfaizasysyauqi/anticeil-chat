@@ -116,11 +116,11 @@ export function AtlasCopilotPresetSelector({
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={cn(
-                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
+                        'size-7 rounded-lg flex items-center justify-center shrink-0',
                         isSelected ? 'bg-accent-cyan/20 text-accent-cyan-text' : 'bg-muted text-muted-foreground'
                       )}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="size-4" />
                     </span>
                     <span className="font-bold text-xs sm:text-sm truncate">{t(card.titleKey)}</span>
                   </div>
@@ -163,7 +163,7 @@ export function AtlasCopilotPresetSelector({
                     : 'bg-muted/20 border-border text-muted-foreground hover:text-foreground hover:bg-muted/40'
                 )}
               >
-                <AppIcon className="w-3.5 h-3.5 shrink-0" />
+                <AppIcon className="size-3.5 shrink-0" />
                 <span className="truncate">{t(appItem.labelKey)}</span>
               </button>
             );

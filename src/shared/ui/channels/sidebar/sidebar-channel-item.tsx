@@ -112,14 +112,14 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
         >
           <Columns3
             className={cn(
-              'w-4 h-4 shrink-0 transition-colors',
+              'size-4 shrink-0 transition-colors',
               isActiveCh ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground',
             )}
           />
           <span className="truncate flex-1">{ch.name}</span>
           {ch.isPrivate && (
             <span title={t('Private Channel')}>
-              <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+              <Lock className="size-3 text-muted-foreground/60 shrink-0" />
             </span>
           )}
           <SidebarChannelItemActions
@@ -158,7 +158,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
       >
         <ChannelIcon
           className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
+            'size-4 shrink-0 transition-colors',
             isActiveCh ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground',
           )}
         />
@@ -166,8 +166,8 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
           <div className="flex items-center gap-1.5 truncate">
             <span className="truncate">{ch.name}</span>
             {ch.type === 'stage' && isActiveCh && (
-              <span className="px-1.5 py-0.2 rounded-full bg-success/15 text-success-text text-[9px] font-bold shrink-0 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+              <span className="px-1.5 py-0.2 rounded-full bg-success/15 text-success-text text-3xs font-bold shrink-0 flex items-center gap-1">
+                <span className="size-1.5 rounded-full bg-success animate-pulse" />
                 {t('Live')}
               </span>
             )}
@@ -175,7 +175,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
         </div>
         {ch.isPrivate && (
           <span title={t('Private Channel')}>
-            <Lock className="w-3 h-3 text-muted-foreground/60 shrink-0" />
+            <Lock className="size-3 text-muted-foreground/60 shrink-0" />
           </span>
         )}
         <SidebarChannelActivityBadge

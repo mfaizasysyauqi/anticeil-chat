@@ -62,8 +62,8 @@ export function WebhookDialog({
       <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <Webhook className="w-4 h-4" />
+            <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+              <Webhook className="size-4" />
             </div>
             <div>
               <DialogTitle className="text-base flex items-center gap-1.5">
@@ -85,8 +85,8 @@ export function WebhookDialog({
           {!effectiveChannel ? (
             /* Empty state: No channel in server */
             <div className="py-6 px-4 text-center rounded-lg border border-dashed border-border/80 bg-muted/20 space-y-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto">
-                <Hash className="w-5 h-5" />
+              <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto">
+                <Hash className="size-5" />
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-foreground">{t('Belum Ada Saluran di Colony Ini')}</h4>
@@ -103,7 +103,7 @@ export function WebhookDialog({
                   }}
                   className="gap-1.5"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="size-4" />
                   {t('Buat Saluran Pertama')}
                 </Button>
               )}
@@ -129,7 +129,7 @@ export function WebhookDialog({
                       setTimeout(() => setIsCopiedHubId(false), 2000);
                     }}
                   >
-                    {isCopiedHubId ? <Check className="w-3 h-3 text-success-text" /> : <Copy className="w-3 h-3" />}
+                    {isCopiedHubId ? <Check className="size-3 text-success-text" /> : <Copy className="size-3" />}
                   </Button>
                 </div>
               </div>
@@ -140,7 +140,7 @@ export function WebhookDialog({
               {colonyChannels.length > 1 && (
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                    <Hash className="w-3.5 h-3.5" />
+                    <Hash className="size-3.5" />
                     {t('Pilih Saluran Target Webhook')}
                   </label>
                   <Select
@@ -188,12 +188,12 @@ export function WebhookDialog({
                   >
                     {isCopiedWebhook ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-success-text" />
+                        <Check className="size-3.5 text-success-text" />
                         {t('Tersalin')}
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="size-3.5" />
                         {t('Salin URL')}
                       </>
                     )}
@@ -230,9 +230,9 @@ export function WebhookDialog({
                       }}
                     >
                       {isCopiedChannelId ? (
-                        <Check className="w-3 h-3 text-success-text" />
+                        <Check className="size-3 text-success-text" />
                       ) : (
-                        <Copy className="w-3 h-3" />
+                        <Copy className="size-3" />
                       )}
                     </Button>
                   </div>
@@ -260,9 +260,9 @@ export function WebhookDialog({
                       }}
                     >
                       {isCopiedHubId ? (
-                        <Check className="w-3 h-3 text-success-text" />
+                        <Check className="size-3 text-success-text" />
                       ) : (
-                        <Copy className="w-3 h-3" />
+                        <Copy className="size-3" />
                       )}
                     </Button>
                   </div>
@@ -273,7 +273,7 @@ export function WebhookDialog({
               <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-semibold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-primary" />
+                    <Sparkles className="size-3.5 text-primary" />
                     <span>{t('Uji Coba Pengiriman Bot')}</span>
                   </div>
                   <Button
@@ -302,9 +302,9 @@ export function WebhookDialog({
                     className="h-7 text-xs px-2.5 gap-1.5"
                   >
                     {isTestingWebhook ? (
-                      <Clock className="w-3 h-3 animate-spin" />
+                      <Clock className="size-3 animate-spin" />
                     ) : (
-                      <Send className="w-3 h-3" />
+                      <Send className="size-3" />
                     )}
                     {isTestingWebhook ? t('Mengirim...') : t('Kirim Pesan Tes')}
                   </Button>

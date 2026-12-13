@@ -39,7 +39,7 @@ export function OverlayActivityWidget({
     <DraggableWidgetCard
       widgetId="activity"
       title={t('Activity')}
-      icon={<Gamepad2 className="w-3.5 h-3.5 text-warning-text shrink-0" />}
+      icon={<Gamepad2 className="size-3.5 text-warning-text shrink-0" />}
       position={position}
       opacity={opacity}
       lockedMode={false}
@@ -69,7 +69,7 @@ export function OverlayActivityWidget({
                 }}
                 className="h-7 px-2.5 text-2xs shrink-0 cursor-pointer"
               >
-                <ExternalLink className="w-3 h-3 mr-1" />
+                <ExternalLink className="size-3 mr-1" />
                 {t('Buka')}
               </Button>
             )}

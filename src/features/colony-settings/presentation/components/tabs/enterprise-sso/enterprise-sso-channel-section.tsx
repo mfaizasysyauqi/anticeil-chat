@@ -43,7 +43,7 @@ export function EnterpriseSsoChannelSection({
 
       {/* Enforce SSO Switch */}
       <SettingsToggleCard
-        icon={<Lock className="h-4 w-4 text-warning" />}
+        icon={<Lock className="size-4 text-warning" />}
         title={t('Wajibkan Autentikasi SSO (Enforce SSO)')}
         description={t(
           'Tolak akses bagi siapapun yang masuk tanpa email perusahaan yang terverifikasi. Link undangan publik akan dinonaktifkan.'

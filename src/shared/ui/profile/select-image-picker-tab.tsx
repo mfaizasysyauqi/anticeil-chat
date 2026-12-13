@@ -35,12 +35,12 @@ export function SelectImagePickerTab({
                   className="h-32 rounded-xl bg-card border border-border/80 hover:border-primary/60 flex flex-col items-center justify-center gap-1.5 px-3 transition-all cursor-pointer group shadow-xs relative"
                 >
                   {canUploadGif && (
-                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-success-solid/90 text-success-foreground shadow-xs">
+                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-4xs font-black tracking-widest bg-success-solid/90 text-success-foreground shadow-xs">
                       {t('GIF READY')}
                     </span>
                   )}
                   <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                    <ImagePlus className="w-5 h-5" />
+                    <ImagePlus className="size-5" />
                   </div>
                   <span className="text-xs font-bold text-foreground">
                     {canUploadGif ? t('Upload Image / GIF') : t('Upload Image')}
@@ -68,14 +68,14 @@ export function SelectImagePickerTab({
                   <div className="absolute inset-0 bg-scrim/60 backdrop-blur-2xs" />
 
                   {/* Top-right badge */}
-                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest bg-warning-solid/90 text-warning-foreground shadow-xs z-10">
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-4xs font-black tracking-widest bg-warning-solid/90 text-warning-foreground shadow-xs z-10">
                     {canUploadGif ? t('NECTAR / SHOP') : t('SHOP')}
                   </span>
 
                   {/* Centered label */}
                   <div className="relative z-10 flex flex-col items-center gap-1.5">
                     <div className="size-9 rounded-full bg-background/85 flex items-center justify-center text-accent-pink-text group-hover:scale-110 transition-transform shadow-xs">
-                      <Sparkles className="w-5 h-5" />
+                      <Sparkles className="size-5" />
                     </div>
                     <span className="text-xs font-bold text-scrim-foreground drop-shadow-sm">
                       {isAvatar ? t('Animated Avatars') : t('Animated Banners')}
@@ -120,7 +120,7 @@ export function SelectImagePickerTab({
                           <img src={url} alt={`Recent ${idx}`} className="size-full object-cover" />
                           {isCurrent && (
                             <div className="absolute inset-0 bg-primary/70 flex items-center justify-center">
-                              <Check className="w-4 h-4 text-primary-foreground" />
+                              <Check className="size-4 text-primary-foreground" />
                             </div>
                           )}
                         </button>
@@ -140,9 +140,9 @@ export function SelectImagePickerTab({
                         title={t('Unggah ke slot ini')}
                       >
                         {isAvatar ? (
-                          <User className="w-5 h-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
+                          <User className="size-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
                         ) : (
-                          <ImageIcon className="w-5 h-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
+                          <ImageIcon className="size-5 text-muted-foreground/35 group-hover:text-primary/70 transition-colors" />
                         )}
                       </button>
                     );

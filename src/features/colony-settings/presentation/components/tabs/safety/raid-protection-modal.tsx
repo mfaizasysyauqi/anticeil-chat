@@ -27,7 +27,7 @@ export function RaidProtectionModal({
       <DialogContent size="md" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
-            <ShieldAlert className="w-4 h-4" />
+            <ShieldAlert className="size-4" />
             <span>{t('Raid Protection and CAPTCHA')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

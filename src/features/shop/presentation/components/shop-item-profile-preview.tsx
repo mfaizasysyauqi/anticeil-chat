@@ -186,14 +186,14 @@ export function ShopItemProfilePreview({
           <UserBadgeStrip badges={badges} size="xs" />
 
           <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-xss text-foreground">
-            <Smile className="w-3 h-3 text-primary shrink-0" />
+            <Smile className="size-3 text-primary shrink-0" />
             <span className="truncate italic">"{resolvedThought}"</span>
           </div>
 
           <div className="h-px bg-border/60" />
 
           <div className="space-y-0.5">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-3xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('TENTANG SAYA')}
             </div>
             {resolvedBio ? (
@@ -208,11 +208,11 @@ export function ShopItemProfilePreview({
           </div>
 
           <div className="space-y-0.5">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="text-3xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('Anggota Sejak')}
             </div>
             <div className="flex items-center gap-1.5 text-xss text-foreground/90">
-              <Calendar className="w-3 h-3 text-primary shrink-0" />
+              <Calendar className="size-3 text-primary shrink-0" />
               <span>{memberSinceFormatted}</span>
             </div>
           </div>

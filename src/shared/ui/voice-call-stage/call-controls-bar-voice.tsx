@@ -106,9 +106,9 @@ export function CallControlsBarVoice({
                     )}
                   >
                     {isMuted ? (
-                      <MicOff className="w-5 h-5 text-destructive" />
+                      <MicOff className="size-5 text-destructive" />
                     ) : (
-                      <Mic className="w-5 h-5 text-foreground" />
+                      <Mic className="size-5 text-foreground" />
                     )}
                   </button>
                 </TooltipTrigger>
@@ -126,7 +126,7 @@ export function CallControlsBarVoice({
                 aria-label={t('Pilih Perangkat Input Audio')}
                 className="h-9 px-1 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className="size-4" />
               </button>
             </AudioDeviceMenu>
           </div>
@@ -143,11 +143,11 @@ export function CallControlsBarVoice({
                   )}
                 >
                   {isVideoOff ? (
-                    <VideoOff className="w-5 h-5 text-destructive" />
+                    <VideoOff className="size-5 text-destructive" />
                   ) : (
-                    <Video className="w-5 h-5 text-foreground" />
+                    <Video className="size-5 text-foreground" />
                   )}
-                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  <ChevronDown className="size-4 text-muted-foreground" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
@@ -171,7 +171,7 @@ export function CallControlsBarVoice({
                       : 'text-foreground hover:bg-muted/60',
                   )}
                 >
-                  {isScreenSharing ? <MonitorOff className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+                  {isScreenSharing ? <MonitorOff className="size-5" /> : <Monitor className="size-5" />}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
@@ -205,9 +205,9 @@ export function CallControlsBarVoice({
                       : 'text-foreground hover:bg-muted/60',
                   )}
                 >
-                  <Shapes className="w-5 h-5" />
+                  <Shapes className="size-5" />
                   {activeAppId !== null && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
                   )}
                 </button>
               }
@@ -226,9 +226,9 @@ export function CallControlsBarVoice({
                         : 'text-foreground hover:bg-muted/60',
                     )}
                   >
-                    <Shapes className="w-5 h-5" />
+                    <Shapes className="size-5" />
                     {activeAppId !== null && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+                      <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
                     )}
                   </button>
                 </TooltipTrigger>
@@ -269,7 +269,7 @@ export function CallControlsBarVoice({
                 onClick={onEndCall}
                 className={VOICE_BOTTOM_BAR_STYLES.DISCONNECT_BUTTON}
               >
-                <PhoneOff className="w-5 h-5" />
+                <PhoneOff className="size-5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-bold text-destructive">

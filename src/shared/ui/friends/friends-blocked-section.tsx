@@ -28,7 +28,7 @@ export function FriendsBlockedSection({
       />
       {blockedUsers.length === 0 ? (
         <EmptyState
-          icon={<ShieldBan className="w-8 h-8 stroke-[1.8] text-primary/80" />}
+          icon={<ShieldBan className="size-8 stroke-[1.8] text-primary/80" />}
           title={t('Belum Ada Pengguna Diblokir')}
           description={t('Pengguna yang Anda blokir akan muncul di sini dan tidak dapat mengirim pesan atau permintaan pertemanan.')}
         />
@@ -37,7 +37,7 @@ export function FriendsBlockedSection({
           {blockedUsers.map((u) => (
             <div key={u.id} className="flex items-center justify-between px-4 py-3 hover:bg-accent/30 transition-colors">
               <div className="flex items-center gap-3 min-w-0">
-                <Avatar className="w-9 h-9 shrink-0 border border-border/50">
+                <Avatar className="size-9 shrink-0 border border-border/50">
                   {u.avatar ? <AvatarImage src={u.avatar} alt={u.name} /> : null}
                   <AvatarFallback className="text-xs font-bold bg-destructive/10 text-destructive">
                     {u.name.slice(0, 2).toUpperCase()}

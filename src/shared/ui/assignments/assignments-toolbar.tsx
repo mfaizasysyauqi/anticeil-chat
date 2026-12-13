@@ -61,7 +61,7 @@ export function AssignmentsToolbar({
               key={tab.id}
               onClick={() => onTabChange(tab.id as AssignmentTab)}
               className={cn(
-                'px-2.5 py-1 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+                'px-2.5 py-1 rounded-chip text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
                 active
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -99,9 +99,9 @@ export function AssignmentsToolbar({
               }
               aria-label={t('Filter Colony')}
             >
-              <Filter className="w-3.5 h-3.5" />
+              <Filter className="size-3.5" />
               {selectedColonyFilter !== 'all' && (
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+                <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
               )}
             </TopBarIconButton>
           </DropdownMenuTrigger>
@@ -114,7 +114,7 @@ export function AssignmentsToolbar({
               )}
             >
               <span>{t('Semua Colony')}</span>
-              {selectedColonyFilter === 'all' && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5]" />}
+              {selectedColonyFilter === 'all' && <Check className="size-3.5 text-primary stroke-[2.5]" />}
             </DropdownMenuItem>
             {colonies.map((h) => (
               <DropdownMenuItem
@@ -126,7 +126,7 @@ export function AssignmentsToolbar({
                 )}
               >
                 <span className="truncate">{h.name}</span>
-                {selectedColonyFilter === h.id && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5] shrink-0" />}
+                {selectedColonyFilter === h.id && <Check className="size-3.5 text-primary stroke-[2.5] shrink-0" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

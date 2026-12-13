@@ -193,8 +193,8 @@ export function DiscordPollCard({
                   {ans.text}
                 </span>
                 {showResultsActive && isUserVote && (
-                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-primary-foreground shrink-0" title={t('Pilihan Anda')}>
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  <span className="inline-flex items-center justify-center size-4 rounded-full bg-primary text-primary-foreground shrink-0" title={t('Pilihan Anda')}>
+                    <Check className="size-2.5 stroke-[3]" />
                   </span>
                 )}
               </div>
@@ -211,25 +211,25 @@ export function DiscordPollCard({
                       /* Checkbox for Multiple Choice */
                       <div
                         className={cn(
-                          'w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all',
+                          'size-5 rounded-md border-2 flex items-center justify-center transition-all',
                           isSelected
                             ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-muted-foreground/60 group-hover:border-foreground'
                         )}
                       >
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        {isSelected && <Check className="size-3.5 stroke-[3]" />}
                       </div>
                     ) : (
                       /* Radio Circle for Single Choice */
                       <div
                         className={cn(
-                          'w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all',
+                          'size-5 rounded-full border-2 flex items-center justify-center transition-all',
                           isSelected
                             ? 'border-primary bg-primary'
                             : 'border-muted-foreground/60 group-hover:border-foreground'
                         )}
                       >
-                        {isSelected && <div className="w-2 h-2 rounded-full bg-primary-foreground" />}
+                        {isSelected && <div className="size-2 rounded-full bg-primary-foreground" />}
                       </div>
                     )}
                   </>

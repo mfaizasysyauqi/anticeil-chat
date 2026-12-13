@@ -76,10 +76,10 @@ export function PreviewNectarProfileCard({
 
             {/* Badges */}
             <div className="flex items-center gap-1.5 bg-muted/60 border border-border px-2.5 py-1 rounded-full shadow-xs">
-              <span title={t('Enterprise')}><Crown className="w-3.5 h-3.5 text-tier-royal-text" /></span>
-              <span title={t('Nectar')}><Zap className="w-3.5 h-3.5 text-accent-pink-text fill-accent-pink" /></span>
-              <span title={t('Verified')}><Shield className="w-3.5 h-3.5 text-success-text" /></span>
-              <span title={t('Gamer')}><Gamepad2 className="w-3.5 h-3.5 text-accent-cyan-text" /></span>
+              <span title={t('Enterprise')}><Crown className="size-3.5 text-tier-royal-text" /></span>
+              <span title={t('Nectar')}><Zap className="size-3.5 text-accent-pink-text fill-accent-pink" /></span>
+              <span title={t('Verified')}><Shield className="size-3.5 text-success-text" /></span>
+              <span title={t('Gamer')}><Gamepad2 className="size-3.5 text-accent-cyan-text" /></span>
             </div>
           </div>
 
@@ -143,7 +143,7 @@ export function PreviewNectarProfileCard({
                 <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="size-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
-                      {liveActivity.icon || <Gamepad2 className="w-4 h-4" />}
+                      {liveActivity.icon || <Gamepad2 className="size-4" />}
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-foreground truncate">
@@ -184,7 +184,7 @@ export function PreviewNectarProfileCard({
             {/* Member Since & Connected platforms */}
             <div className="pt-2 border-t border-border flex items-center justify-between text-2xs text-muted-foreground font-medium">
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                <Calendar className="size-3.5 text-muted-foreground" />
                 <span>{t('Anggota Anticeil')}</span>
               </div>
               {connections.length > 0 && (

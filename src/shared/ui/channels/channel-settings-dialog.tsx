@@ -121,33 +121,33 @@ export function ChannelSettingsDialog({
             label: t('Overview'),
             icon:
               channel?.type === 'voice' ? (
-                <Volume2 className="w-4 h-4 shrink-0" />
+                <Volume2 className="size-4 shrink-0" />
               ) : channel?.type === 'forum' ? (
-                <MessagesSquare className="w-4 h-4 shrink-0" />
+                <MessagesSquare className="size-4 shrink-0" />
               ) : channel?.type === 'kanban' ? (
-                <Columns3 className="w-4 h-4 shrink-0" />
+                <Columns3 className="size-4 shrink-0" />
               ) : isAnnouncementCh ? (
-                <Megaphone className="w-4 h-4 shrink-0" />
+                <Megaphone className="size-4 shrink-0" />
               ) : channel?.type === 'stage' ? (
-                <Podcast className="w-4 h-4 shrink-0" />
+                <Podcast className="size-4 shrink-0" />
               ) : (
-                <Hash className="w-4 h-4 shrink-0" />
+                <Hash className="size-4 shrink-0" />
               ),
           },
           {
             id: 'permissions',
             label: t('Permissions'),
-            icon: <Shield className="w-4 h-4 shrink-0" />,
+            icon: <Shield className="size-4 shrink-0" />,
           },
           {
             id: 'invites',
             label: t('Invites'),
-            icon: <UserPlus className="w-4 h-4 shrink-0" />,
+            icon: <UserPlus className="size-4 shrink-0" />,
           },
           {
             id: 'integrations',
             label: t('Integrations'),
-            icon: <Webhook className="w-4 h-4 shrink-0" />,
+            icon: <Webhook className="size-4 shrink-0" />,
           },
         ],
       },
@@ -168,19 +168,19 @@ export function ChannelSettingsDialog({
       initialMobileView="menu"
       sidebarHeader={
         <div className="flex items-center gap-2.5 p-2 rounded-xl bg-sidebar-accent/50 border border-sidebar-border">
-          <div className="size-8 rounded-[10px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-semibold text-xs text-foreground">
+          <div className="size-8 rounded-control bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-semibold text-xs text-foreground">
             {channel.type === 'voice' ? (
-              <Volume2 className="w-4 h-4 text-muted-foreground" />
+              <Volume2 className="size-4 text-muted-foreground" />
             ) : channel.type === 'forum' ? (
-              <MessagesSquare className="w-4 h-4 text-muted-foreground" />
+              <MessagesSquare className="size-4 text-muted-foreground" />
             ) : channel.type === 'kanban' ? (
-              <Columns3 className="w-4 h-4 text-muted-foreground" />
+              <Columns3 className="size-4 text-muted-foreground" />
             ) : isAnnouncementCh ? (
-              <Megaphone className="w-4 h-4 text-muted-foreground" />
+              <Megaphone className="size-4 text-muted-foreground" />
             ) : channel.type === 'stage' ? (
-              <Podcast className="w-4 h-4 text-muted-foreground" />
+              <Podcast className="size-4 text-muted-foreground" />
             ) : (
-              <Hash className="w-4 h-4 text-muted-foreground" />
+              <Hash className="size-4 text-muted-foreground" />
             )}
           </div>
           <div className="min-w-0 flex-1">
@@ -203,7 +203,7 @@ export function ChannelSettingsDialog({
           className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer group"
         >
           <span>{t('Hapus Channel')}</span>
-          <Trash2 className="w-3.5 h-3.5 text-destructive/80 group-hover:text-destructive shrink-0" />
+          <Trash2 className="size-3.5 text-destructive/80 group-hover:text-destructive shrink-0" />
         </button>
       }
       saveBar={

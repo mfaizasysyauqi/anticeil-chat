@@ -92,7 +92,7 @@ export function CreateOrJoinColonyDialog({
         <Tabs defaultValue="create" className="w-full">
           <DialogHeader className="pb-2">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <Server className="w-5 h-5 text-primary" />
+              <Server className="size-5 text-primary" />
               <span>{t('Buat Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">

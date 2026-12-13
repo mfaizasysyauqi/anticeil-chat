@@ -152,7 +152,7 @@ export function AtlasAgentChatFeed({
                 <img src="/atlas-head.png" alt={t('Atlas')} className="size-full object-contain animate-bounce" />
               </div>
               <div className="flex items-center gap-1.5 bg-card px-3 py-2 rounded-xl border border-border/40">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                <Loader2 className="size-3.5 animate-spin text-primary" />
                 <span>{t('Atlas sedang memproses perintah dengan Groq LPU...')}</span>
               </div>
             </div>

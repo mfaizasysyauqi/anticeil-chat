@@ -104,14 +104,14 @@ export function CallControlsTextChannel({
                   type="button"
                   onClick={onToggleChat || onTogglePiP}
                   className={cn(
-                    'h-9 w-9 rounded-lg transition-colors flex items-center justify-center cursor-pointer active:scale-95',
+                    'size-9 rounded-lg transition-colors flex items-center justify-center cursor-pointer active:scale-95',
                     isChatOpen
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/80',
                   )}
                   title={isChatOpen ? t('Sembunyikan Obrolan') : t('Buka Obrolan')}
                 >
-                  <MessageSquare className="w-5 h-5" />
+                  <MessageSquare className="size-5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
@@ -126,10 +126,10 @@ export function CallControlsTextChannel({
                 <button
                   type="button"
                   onClick={onTogglePiP}
-                  className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+                  className="size-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
                   title={t('Perkecil Aktivitas')}
                 >
-                  <ChevronDown className="w-5 h-5" />
+                  <ChevronDown className="size-5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-semibold">
@@ -147,7 +147,7 @@ export function CallControlsTextChannel({
                   className="h-9 px-3 rounded-lg bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 ml-0.5"
                   title={t('Tinggalkan Aktivitas')}
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="size-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-xs font-bold text-destructive">
@@ -165,10 +165,10 @@ export function CallControlsTextChannel({
               <button
                 type="button"
                 onClick={onTogglePiP}
-                className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                className="size-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 title={t('Popout (Picture-in-Picture)')}
               >
-                <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ExternalLink className="size-4 sm:w-5 sm:h-5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold">
@@ -183,10 +183,10 @@ export function CallControlsTextChannel({
               <button
                 type="button"
                 onClick={onToggleFullscreen}
-                className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                className="size-9 sm:h-10 sm:w-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 title={t('Layar Penuh')}
               >
-                <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Maximize className="size-4 sm:w-5 sm:h-5" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs font-semibold">

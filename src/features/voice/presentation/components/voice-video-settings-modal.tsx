@@ -53,7 +53,7 @@ export function VoiceVideoSettingsModal({
         <div className={cn('flex-1 overflow-y-auto h-full max-md:scrollbar-none custom-scrollbar space-y-6', LAYOUT_DIALOG_SPACING.PANE_HORIZONTAL, LAYOUT_DIALOG_SPACING.PANE_VERTICAL)}>
           <DialogHeader id="quick-vv-voice" className="p-0 text-left border-b border-border pb-3">
             <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Mic className="w-5 h-5 text-primary" />
+              <Mic className="size-5 text-primary" />
               <span>{t('Voice Settings')}</span>
             </DialogTitle>
           </DialogHeader>

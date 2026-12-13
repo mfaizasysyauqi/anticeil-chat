@@ -58,7 +58,7 @@ export const idPart012: Record<string, string> = {
   "Roles & Permissions": "Peran & Izin",
   "Roles/Members": "Peran/Anggota",
   "ROYAL ENTERPRISE": "ROYAL ENTERPRISE",
-  "Royal Enterprise 👑": "Royal Enterprise 👑",
+  "Royal Enterprise": "Royal Enterprise",
   "Royal Enterprise Custom Contract": "Kontrak Kustom Royal Enterprise",
   "ROYAL ENTERPRISE GIFT!": "HADIAH ROYAL ENTERPRISE!",
   "Ruang diskusi untuk alur kerja dan bot...": "Ruang diskusi untuk alur kerja dan bot...",

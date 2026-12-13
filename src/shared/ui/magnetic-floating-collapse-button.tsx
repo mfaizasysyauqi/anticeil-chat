@@ -203,7 +203,7 @@ export function MagneticFloatingCollapseButton({
               )}
               aria-label={tooltipText}
             >
-              {icon || <Minimize2 className="w-5 h-5 pointer-events-none" />}
+              {icon || <Minimize2 className="size-5 pointer-events-none" />}
             </button>
           </TooltipTrigger>
           <TooltipContent

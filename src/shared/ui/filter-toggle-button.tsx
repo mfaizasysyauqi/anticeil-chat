@@ -44,10 +44,10 @@ export function FilterToggleButton({
       )}
       {...props}
     >
-      <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+      <SlidersHorizontal className="size-3.5 text-muted-foreground shrink-0" />
       <span>{text}</span>
       {activeCount > 0 && (
-        <span className="size-4 rounded-full bg-primary text-primary-foreground text-[9px] font-black flex items-center justify-center shrink-0">
+        <span className="size-4 rounded-full bg-primary text-primary-foreground text-3xs font-black flex items-center justify-center shrink-0">
           {activeCount}
         </span>
       )}

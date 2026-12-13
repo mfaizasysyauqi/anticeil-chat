@@ -31,7 +31,7 @@ export function AutoModModal({
       <DialogContent size="md" className="bg-background border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
-            <Bot className="w-4 h-4" />
+            <Bot className="size-4" />
             <span>{t('AutoMod Rules')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -122,7 +122,7 @@ export function AutoModModal({
                 variant="primary"
                 onClick={onAddKeyword}
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
               </SettingsButton>
             </div>
 
@@ -139,7 +139,7 @@ export function AutoModModal({
                     onClick={() => onRemoveKeyword(kw)}
                     className="text-muted-foreground hover:text-destructive p-0.5 cursor-pointer"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="size-3" />
                   </button>
                 </SettingsBadge>
               ))}

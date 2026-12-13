@@ -184,7 +184,7 @@ export function AccountContactRows({
             >
               {isSavingEmail ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  <Loader2 className="size-3.5 animate-spin mr-1.5" />
                   {t('Menyimpan...')}
                 </>
               ) : (
@@ -248,7 +248,7 @@ export function AccountContactRows({
             >
               {isSavingPhone ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  <Loader2 className="size-3.5 animate-spin mr-1.5" />
                   {t('Menyimpan...')}
                 </>
               ) : (

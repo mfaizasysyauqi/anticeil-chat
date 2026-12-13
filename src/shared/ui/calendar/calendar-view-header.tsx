@@ -60,7 +60,7 @@ export function CalendarViewHeader({
           <button
             onClick={() => setViewMode('month')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
               viewMode === 'month'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -72,7 +72,7 @@ export function CalendarViewHeader({
           <button
             onClick={() => setViewMode('agenda')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
               viewMode === 'agenda'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -94,10 +94,10 @@ export function CalendarViewHeader({
                 variant="ghost"
                 size="icon-xs"
                 onClick={handlePrevMonth}
-                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="size-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                 title={t('Bulan Sebelumnya')}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="size-3.5" />
               </Button>
               <span className="text-xs font-bold text-foreground px-1 whitespace-nowrap">
                 {currentDate.format('MMM YYYY')}
@@ -107,10 +107,10 @@ export function CalendarViewHeader({
                 variant="ghost"
                 size="icon-xs"
                 onClick={handleNextMonth}
-                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="size-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                 title={t('Bulan Berikutnya')}
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="size-3.5" />
               </Button>
               <Button
                 type="button"
@@ -134,9 +134,9 @@ export function CalendarViewHeader({
               title={filterType === 'all' ? t('Filter Jadwal: Semua') : t('Filter: {{type}}', { type: t(filterType) })}
               aria-label={t('Filter Jadwal')}
             >
-              <Filter className="w-3.5 h-3.5" />
+              <Filter className="size-3.5" />
               {filterType !== 'all' && (
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
+                <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
               )}
             </TopBarIconButton>
           </DropdownMenuTrigger>
@@ -156,7 +156,7 @@ export function CalendarViewHeader({
                 )}
               >
                 <span>{pill.label}</span>
-                {filterType === pill.id && <Check className="w-3.5 h-3.5 text-primary stroke-[2.5]" />}
+                {filterType === pill.id && <Check className="size-3.5 text-primary stroke-[2.5]" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -164,7 +164,7 @@ export function CalendarViewHeader({
 
         <TopBarActionButton
           onClick={handleOpenSchedule}
-          icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+          icon={<Plus className="size-3.5 stroke-[2.5]" />}
           label={t('Jadwalkan Meeting')}
           shortLabel={t('Meeting')}
           iconOnlyTablet={true}

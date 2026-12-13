@@ -5,6 +5,9 @@ import {
   MicOff,
   UserPlus,
   Shapes,
+  Turtle,
+  Trophy,
+  Gem,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
@@ -64,7 +67,7 @@ export function CallParticipantGrid({
             <ScreenVideoView stream={activeScreenStream} className="w-full h-full" />
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <Monitor className="w-12 h-12 text-primary/60 animate-pulse" />
+              <Monitor className="size-12 text-primary/60 animate-pulse" />
               <span className="text-sm font-medium">{t('Menghubungkan streaming layar...')}</span>
             </div>
           )}
@@ -72,8 +75,8 @@ export function CallParticipantGrid({
           {/* Top Badge Overlay - Hidden by default, visible on video hover, expands on badge hover */}
           <div className="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
             <div className="group/badge flex items-center gap-2 px-3 py-1.5 rounded-full bg-scrim/90 hover:bg-scrim text-scrim-foreground border border-scrim-border backdrop-blur-md shadow-xl transition-all duration-200 cursor-default">
-              <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
-              <Monitor className="w-4 h-4 text-success-text shrink-0" />
+              <span className="size-2 rounded-full bg-destructive animate-pulse shrink-0" />
+              <Monitor className="size-4 text-success-text shrink-0" />
               <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/badge:max-w-[200px] group-hover/badge:opacity-100 transition-all duration-300 text-xs font-bold text-scrim-foreground tracking-wide">
                 {isScreenSharing
                   ? t('Layar Anda (Live)')
@@ -93,7 +96,7 @@ export function CallParticipantGrid({
                 className="group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-destructive-solid/90 hover:bg-destructive-solid text-destructive-foreground border border-scrim-border backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 title={t('Hentikan Berbagi')}
               >
-                <MonitorOff className="w-4 h-4 shrink-0" />
+                <MonitorOff className="size-4 shrink-0" />
                 <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover/btn:max-w-[140px] group-hover/btn:opacity-100 transition-all duration-300 text-xs font-semibold">
                   {t('Hentikan Berbagi')}
                 </span>
@@ -126,7 +129,7 @@ export function CallParticipantGrid({
             )}
             <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-xss font-semibold text-scrim-foreground border border-scrim-border">
               <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate max-w-[90px]" />
-              {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
+              {isMuted ? <MicOff className="size-2.5 text-destructive-text" /> : <Mic className="size-2.5 text-success-text" />}
             </div>
           </div>
 
@@ -161,7 +164,7 @@ export function CallParticipantGrid({
               )}
               <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-scrim/85 backdrop-blur-xs flex items-center gap-1 text-xss font-semibold text-scrim-foreground border border-scrim-border">
                 <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[90px]" />
-                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-text" /> : <Mic className="w-2.5 h-2.5 text-success-text" />}
+                {!peer.hasAudio ? <MicOff className="size-2.5 text-destructive-text" /> : <Mic className="size-2.5 text-success-text" />}
               </div>
             </div>
           ))}
@@ -212,12 +215,12 @@ export function CallParticipantGrid({
           {/* Status Pill Bottom-Left */}
           <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
             <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate max-w-[140px]" />
-            {isMuted && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
+            {isMuted && <MicOff className="size-3.5 text-destructive-text" />}
           </div>
 
           {isScreenSharing && (
             <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-xss font-bold text-primary-foreground flex items-center gap-1 z-10 shadow-xs">
-              <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
+              <Monitor className="size-3" /> {t('Berbagi Layar')}
             </div>
           )}
         </div>
@@ -227,17 +230,11 @@ export function CallParticipantGrid({
           <div className="relative flex-1 min-h-0 w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl bg-card border border-border/60 overflow-hidden flex flex-col items-center justify-center p-6 text-center shadow-xl">
             {/* Discord Activity Illustration: Purple Turtle, Star Trophy, Green Polyhedron */}
             <div className="relative mb-5 flex items-center justify-center">
-              <div className="w-28 h-28 rounded-full bg-primary/10 blur-2xl absolute -inset-2" />
+              <div className="size-28 rounded-full bg-primary/10 blur-2xl absolute -inset-2" />
               <div className="relative flex items-center justify-center gap-3">
-                <span className="text-4xl sm:text-5xl filter drop-shadow-2xl hover:scale-110 transition-transform cursor-default select-none">
-                  🐢
-                </span>
-                <span className="text-4xl sm:text-5xl filter drop-shadow-2xl -mt-4 hover:scale-110 transition-transform cursor-default select-none">
-                  🏆
-                </span>
-                <span className="text-4xl sm:text-5xl filter drop-shadow-2xl hover:scale-110 transition-transform cursor-default select-none">
-                  💎
-                </span>
+                <Turtle className="size-12 sm:size-14 text-primary drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
+                <Trophy className="size-12 sm:size-14 text-tier-royal-text -mt-4 drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
+                <Gem className="size-12 sm:size-14 text-tier-nectar-text drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
               </div>
             </div>
 
@@ -253,7 +250,7 @@ export function CallParticipantGrid({
                 onClick={() => setIsInviteVoiceOpen(true)}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="size-4" />
                 <span>{t('Undang Teman')}</span>
               </Button>
               <Button
@@ -261,7 +258,7 @@ export function CallParticipantGrid({
                 onClick={() => setIsAppLauncherOpen(true)}
                 className="border-border hover:bg-muted text-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <Shapes className="w-4 h-4 text-success-text" />
+                <Shapes className="size-4 text-success-text" />
                 <span>{t('Mulai Aktivitas')}</span>
               </Button>
             </div>
@@ -303,12 +300,12 @@ export function CallParticipantGrid({
 
             <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-card/85 backdrop-blur-xs flex items-center gap-2 text-xs font-semibold text-foreground border border-border/60 z-10 shadow-xs">
               <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[140px]" />
-              {!peer.hasAudio && <MicOff className="w-3.5 h-3.5 text-destructive-text" />}
+              {!peer.hasAudio && <MicOff className="size-3.5 text-destructive-text" />}
             </div>
 
             {peer.isScreenSharing && (
               <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-primary text-xss font-bold text-primary-foreground flex items-center gap-1 z-10">
-                <Monitor className="w-3 h-3" /> {t('Berbagi Layar')}
+                <Monitor className="size-3" /> {t('Berbagi Layar')}
               </div>
             )}
           </div>

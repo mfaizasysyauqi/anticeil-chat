@@ -17,7 +17,7 @@ export const TopBarTabButton = React.forwardRef<HTMLButtonElement, TopBarTabButt
         ref={ref}
         type="button"
         className={cn(
-          'px-2.5 py-1 rounded-[4px] text-xs font-semibold cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 select-none outline-none',
+          'px-2.5 py-1 rounded-chip text-xs font-semibold cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 select-none outline-none',
           active
             ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',

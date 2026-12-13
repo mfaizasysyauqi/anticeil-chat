@@ -192,7 +192,7 @@ export function ColonySettingsDialog({
         initialMobileView={initialSection && initialSection !== 'profile' ? 'detail' : 'menu'}
         sidebarHeader={
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-sidebar-accent/50 border border-sidebar-border">
-            <div className="size-8 rounded-[10px] bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-semibold text-xs text-foreground">
+            <div className="size-8 rounded-control bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-semibold text-xs text-foreground">
               {activeColony && <ColonyIcon hub={activeColony} className="rounded-none" />}
             </div>
             <div className="min-w-0 flex-1">
@@ -215,7 +215,7 @@ export function ColonySettingsDialog({
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer text-left"
             >
-              <Trash2 className="h-4 w-4 shrink-0" />
+              <Trash2 className="size-4 shrink-0" />
               <span>{t('Hapus Colony')}</span>
             </button>
           ) : (
@@ -227,7 +227,7 @@ export function ColonySettingsDialog({
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer text-left"
             >
-              <LogOut className="h-4 w-4 shrink-0" />
+              <LogOut className="size-4 shrink-0" />
               <span>{t('Tinggalkan Colony')}</span>
             </button>
           )

@@ -86,7 +86,7 @@ export function ChatInputReplyBanner({
   const content = resolveReplyContent({ replyingTo, activeChannel, t, tx });
 
   return (
-    <div className="px-3 py-1.5 rounded-[12px] bg-popover border border-border/80 shadow-lg flex items-center justify-between text-xs animate-in slide-in-from-bottom-1 select-none">
+    <div className="px-3 py-1.5 rounded-xl bg-popover border border-border/80 shadow-lg flex items-center justify-between text-xs animate-in slide-in-from-bottom-1 select-none">
       <div className="flex items-center gap-2 min-w-0 pr-2">
         <span className="text-muted-foreground shrink-0">
           {t('Membalas')} <span className="font-semibold text-primary">@{username}</span>:
@@ -99,10 +99,10 @@ export function ChatInputReplyBanner({
         variant="ghost"
         size="icon"
         onClick={onCancelReply}
-        className="h-5 w-5 text-muted-foreground hover:text-foreground cursor-pointer rounded-full"
+        className="size-5 text-muted-foreground hover:text-foreground cursor-pointer rounded-full"
         title={t('Batalkan Balasan')}
       >
-        <X className="w-3 h-3" />
+        <X className="size-3" />
       </Button>
     </div>
   );

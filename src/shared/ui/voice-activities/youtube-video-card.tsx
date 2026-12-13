@@ -41,8 +41,8 @@ export const YouTubeVideoCard: React.FC<YouTubeVideoCardProps> = ({
 
         {isQueuedOrPlaying ? (
           <div className="absolute inset-0 bg-scrim/45 flex items-center justify-center">
-            <div className="w-9 h-9 rounded-full bg-success-solid flex items-center justify-center text-success-foreground shadow-xl">
-              <Check className="w-5 h-5 stroke-[3]" />
+            <div className="size-9 rounded-full bg-success-solid flex items-center justify-center text-success-foreground shadow-xl">
+              <Check className="size-5 stroke-[3]" />
             </div>
           </div>
         ) : (
@@ -50,9 +50,9 @@ export const YouTubeVideoCard: React.FC<YouTubeVideoCardProps> = ({
             type="button"
             onClick={(e) => onAddToQueue(e, video)}
             title={t('Add to queue')}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg cursor-pointer"
+            className="absolute top-2 right-2 size-7 rounded-full bg-scrim/85 hover:bg-scrim text-scrim-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <Plus className="size-4 stroke-[2.5]" />
           </button>
         )}
 

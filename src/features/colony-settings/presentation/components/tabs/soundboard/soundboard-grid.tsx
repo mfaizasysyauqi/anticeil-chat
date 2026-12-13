@@ -78,7 +78,7 @@ export function SoundboardGrid({
                       onClick={() => void onRename(snd)}
                       title={t('Simpan')}
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="size-3.5" />
                     </SettingsButton>
                     <SettingsButton
                       variant="ghost"
@@ -86,7 +86,7 @@ export function SoundboardGrid({
                       onClick={() => setEditingSoundId(null)}
                       title={t('Batal')}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="size-3.5" />
                     </SettingsButton>
                   </div>
                 ) : (
@@ -95,7 +95,7 @@ export function SoundboardGrid({
                       {snd.name}
                     </span>
                     <span className="text-xss text-muted-foreground flex items-center gap-1">
-                      <Volume2 className="w-3 h-3" />
+                      <Volume2 className="size-3" />
                       {isPlaying ? (
                         <span className="text-primary font-semibold">
                           {t('Playing...')}
@@ -117,9 +117,9 @@ export function SoundboardGrid({
                 title={t('Putar Suara')}
               >
                 {isPlaying ? (
-                  <Pause className="w-3.5 h-3.5" />
+                  <Pause className="size-3.5" />
                 ) : (
-                  <Play className="w-3.5 h-3.5" />
+                  <Play className="size-3.5" />
                 )}
               </SettingsButton>
 
@@ -134,7 +134,7 @@ export function SoundboardGrid({
                     }}
                     title={t('Ubah Nama Suara')}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="size-3.5" />
                   </SettingsButton>
                   <SettingsButton
                     variant="ghost"
@@ -143,7 +143,7 @@ export function SoundboardGrid({
                     className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus Suara')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </>
               )}

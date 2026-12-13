@@ -36,7 +36,7 @@ export function InboxPopoverHeader({
     <>
       <div className="p-3 px-4 border-b border-border/60 flex items-center justify-between bg-muted/20 shrink-0">
         <div className="flex items-center gap-2">
-          <Inbox className="w-4 h-4 text-primary" />
+          <Inbox className="size-4 text-primary" />
           <h2 className="text-sm font-bold text-foreground tracking-tight">{t('Kotak Masuk')}</h2>
         </div>
 
@@ -49,7 +49,7 @@ export function InboxPopoverHeader({
               className="h-7 px-2 text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
               title={t('Tandai semua telah dibaca')}
             >
-              <CheckCheck className="w-3.5 h-3.5" />
+              <CheckCheck className="size-3.5" />
               <span className="hidden sm:inline text-2xs font-medium">{t('Tandai Dibaca')}</span>
             </Button>
           )}
@@ -58,19 +58,19 @@ export function InboxPopoverHeader({
               variant="ghost"
               size="icon"
               onClick={onClearAllNotifications}
-              className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-lg"
+              className="size-7 text-muted-foreground hover:text-destructive cursor-pointer rounded-lg"
               title={t('Hapus semua notifikasi')}
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
             </Button>
           )}
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="h-7 w-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
+            className="size-7 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-3.5" />
           </Button>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function InboxPopoverHeader({
         <button
           onClick={() => setActiveTab('unread')}
           className={cn(
-            'px-2.5 py-1 rounded-[6px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+            'px-2.5 py-1 rounded-tag text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
             activeTab === 'unread'
               ? 'bg-accent text-accent-foreground font-bold shadow-2xs'
               : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
@@ -92,7 +92,7 @@ export function InboxPopoverHeader({
         <button
           onClick={() => setActiveTab('mentions')}
           className={cn(
-            'px-2.5 py-1 rounded-[6px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+            'px-2.5 py-1 rounded-tag text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
             activeTab === 'mentions'
               ? 'bg-accent text-accent-foreground font-bold shadow-2xs'
               : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
@@ -100,7 +100,7 @@ export function InboxPopoverHeader({
         >
           <span>@Mentions</span>
           {mentionsCount > 0 && (
-            <span className="min-w-[16px] h-4 px-1 rounded-full bg-info-solid text-info-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="min-w-[16px] h-4 px-1 rounded-full bg-info-solid text-info-foreground text-3xs font-bold flex items-center justify-center">
               {mentionsCount}
             </span>
           )}
@@ -109,7 +109,7 @@ export function InboxPopoverHeader({
         <button
           onClick={() => setActiveTab('calls')}
           className={cn(
-            'px-2.5 py-1 rounded-[6px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+            'px-2.5 py-1 rounded-tag text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
             activeTab === 'calls'
               ? 'bg-accent text-accent-foreground font-bold shadow-2xs'
               : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
@@ -117,7 +117,7 @@ export function InboxPopoverHeader({
         >
           <span>{t('Panggilan')}</span>
           {missedCallsCount > 0 && (
-            <span className="min-w-[16px] h-4 px-1 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="min-w-[16px] h-4 px-1 rounded-full bg-destructive-solid text-destructive-foreground text-3xs font-bold flex items-center justify-center">
               {missedCallsCount}
             </span>
           )}
@@ -126,7 +126,7 @@ export function InboxPopoverHeader({
         <button
           onClick={() => setActiveTab('scheduled')}
           className={cn(
-            'px-2.5 py-1 rounded-[6px] text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
+            'px-2.5 py-1 rounded-tag text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0',
             activeTab === 'scheduled'
               ? 'bg-accent text-accent-foreground font-bold shadow-2xs'
               : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
@@ -134,7 +134,7 @@ export function InboxPopoverHeader({
         >
           <span>{t('Terjadwal')}</span>
           {pendingTasksCount > 0 && (
-            <span className="min-w-[16px] h-4 px-1 rounded-full bg-warning/20 text-warning-text text-[9px] font-bold flex items-center justify-center border border-warning/30">
+            <span className="min-w-[16px] h-4 px-1 rounded-full bg-warning/20 text-warning-text text-3xs font-bold flex items-center justify-center border border-warning/30">
               {pendingTasksCount}
             </span>
           )}

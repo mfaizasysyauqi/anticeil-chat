@@ -16,7 +16,7 @@ export function buildArtifactIntent(prompt: string): LocalIntentResult | null {
   <div class="w-full max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 shadow-2xl">
     <div class="text-xs text-[var(--muted-foreground)] font-semibold mb-1 flex items-center justify-between">
       <span>ANTICEIL CALC</span>
-      <span class="w-2 h-2 rounded-full bg-[var(--success-solid)]"></span>
+      <span class="size-2 rounded-full bg-[var(--success-solid)]"></span>
     </div>
     <div id="display" class="w-full bg-[var(--surface-elevated)] border border-[var(--border)] rounded-2xl px-4 py-3 text-right text-3xl font-mono text-[var(--foreground)] mb-5 overflow-hidden text-ellipsis select-all">
       0

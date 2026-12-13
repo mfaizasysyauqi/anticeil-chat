@@ -36,7 +36,7 @@ export function SidebarChannelItemActions({
         aria-label={t('Buat Undangan')}
         className="p-1 sm:p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted active:bg-muted/80 transition-colors"
       >
-        <UserPlus className="w-3.5 h-3.5" />
+        <UserPlus className="size-3.5" />
       </button>
       <button
         type="button"
@@ -48,7 +48,7 @@ export function SidebarChannelItemActions({
         aria-label={t('Pengaturan Channel')}
         className="p-1 sm:p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted active:bg-muted/80 transition-colors"
       >
-        <Settings className="w-3.5 h-3.5" />
+        <Settings className="size-3.5" />
       </button>
     </div>
   );

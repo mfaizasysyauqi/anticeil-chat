@@ -138,7 +138,7 @@ export function NotificationsSoundsSection({
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-muted text-foreground group-hover:text-primary transition-colors">
-                      <Mic className="w-4 h-4" />
+                      <Mic className="size-4" />
                     </div>
                     <div>
                       <div className="text-xs font-bold text-foreground">
@@ -149,7 +149,7 @@ export function NotificationsSoundsSection({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                 </button>
               </div>
             </div>

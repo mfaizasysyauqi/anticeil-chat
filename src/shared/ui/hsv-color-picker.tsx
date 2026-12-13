@@ -198,7 +198,7 @@ export function HsvColorPicker({
             title={t('Ambil Warna Layar')}
             className="size-8 rounded-lg bg-muted border border-border hover:border-primary text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors shrink-0"
           >
-            <Pipette className="w-3.5 h-3.5" />
+            <Pipette className="size-3.5" />
           </button>
         )}
       </form>

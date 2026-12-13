@@ -38,70 +38,70 @@ export const ALL_TAG_BADGES: ServerTagBadge[] = [
   {
     id: 'leaf',
     name: 'Leaf',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Leaf className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'sword',
     name: 'Sword',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Sword className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'heart',
     name: 'Heart',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Heart className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'flame',
     name: 'Flame',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Flame className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'droplet',
     name: 'Droplet',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Droplets className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'skull',
     name: 'Skull',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Skull className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'moon',
     name: 'Moon',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Moon className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'bolt',
     name: 'Lightning',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Zap className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'gem',
     name: 'Gem',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Sparkles className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'mushroom',
     name: 'Mushroom',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <svg
         viewBox="0 0 24 24"
         className={cn('fill-current', cls)}
@@ -115,70 +115,70 @@ export const ALL_TAG_BADGES: ServerTagBadge[] = [
   {
     id: 'shield',
     name: 'Shield',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Shield className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'star',
     name: 'Star',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Star className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'crown',
     name: 'Crown',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Crown className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'gamepad',
     name: 'Gamepad',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Gamepad2 className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'potion',
     name: 'Potion',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <FlaskConical className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'ghost',
     name: 'Ghost',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Ghost className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'paw',
     name: 'Paw',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <PawPrint className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'coffee',
     name: 'Coffee',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Coffee className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'rocket',
     name: 'Rocket',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Rocket className={cn('fill-current', cls)} style={{ color }} />
     ),
   },
   {
     id: 'key',
     name: 'Key',
-    icon: (color, cls = 'w-5 h-5') => (
+    icon: (color, cls = 'size-5') => (
       <Key className={cn('fill-current', cls)} style={{ color }} />
     ),
   },

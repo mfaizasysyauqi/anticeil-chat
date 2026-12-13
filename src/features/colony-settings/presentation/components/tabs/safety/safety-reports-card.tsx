@@ -30,7 +30,7 @@ export function SafetyReportsCard({
     <SettingsCard padding="lg" className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Flag className="w-4 h-4 text-destructive" />
+          <Flag className="size-4 text-destructive" />
           <h3 className="text-sm font-bold text-foreground">
             {t('Antrean Laporan Pesan Masuk')}
           </h3>
@@ -45,7 +45,7 @@ export function SafetyReportsCard({
 
       {reports.length === 0 ? (
         <SettingsEmptyState
-          icon={<Flag className="w-5 h-5 text-muted-foreground" />}
+          icon={<Flag className="size-5 text-muted-foreground" />}
           title={t('Belum Ada Laporan Pesan')}
           description={t('Laporan anggota terhadap pesan di saluran colony akan muncul di sini untuk ditinjau moderator.')}
           className="py-6"
@@ -85,7 +85,7 @@ export function SafetyReportsCard({
                       disabled={resolvingReportId === rep.id}
                       onClick={() => onResolve(rep, 'resolved', true)}
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="size-3" />
                       <span>{t('Hapus Pesan')}</span>
                     </SettingsButton>
                     <SettingsButton
@@ -94,7 +94,7 @@ export function SafetyReportsCard({
                       disabled={resolvingReportId === rep.id}
                       onClick={() => onResolve(rep, 'resolved', false)}
                     >
-                      <CheckCircle2 className="w-3 h-3" />
+                      <CheckCircle2 className="size-3" />
                     </SettingsButton>
                     <SettingsButton
                       size="sm"
@@ -102,7 +102,7 @@ export function SafetyReportsCard({
                       disabled={resolvingReportId === rep.id}
                       onClick={() => onResolve(rep, 'dismissed', false)}
                     >
-                      <XCircle className="w-3 h-3" />
+                      <XCircle className="size-3" />
                     </SettingsButton>
                   </div>
                 )}

@@ -14,7 +14,7 @@ export function FamilyLearnMoreDialog({ open, onOpenChange }: FamilyLearnMoreDia
       open={open}
       onOpenChange={onOpenChange}
       variant="default"
-      icon={<Shield className="w-4 h-4 text-primary shrink-0" />}
+      icon={<Shield className="size-4 text-primary shrink-0" />}
       title={t('Tentang Privasi Family Center')}
       description={t(
         'Family Center dirancang agar orang tua dan remaja saling membangun kepercayaan digital secara terbuka.',

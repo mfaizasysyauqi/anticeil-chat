@@ -54,14 +54,14 @@ export function VoiceStageHeader({
           <button
             type="button"
             onClick={onOpenMobileChannels}
-            className="md:hidden h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
+            className="md:hidden size-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mr-0.5 cursor-pointer shrink-0"
             title={t('Buka Menu Sidebar')}
             aria-label={t('Buka Menu Sidebar')}
           >
-            <Menu className="w-5 h-5 text-foreground" />
+            <Menu className="size-5 text-foreground" />
           </button>
         )}
-        <Volume2 className="w-5 h-5 text-muted-foreground shrink-0" />
+        <Volume2 className="size-5 text-muted-foreground shrink-0" />
         <span className="text-sm font-bold text-foreground truncate max-w-[140px] sm:max-w-[200px]">
           {channel.name}
         </span>
@@ -90,11 +90,11 @@ export function VoiceStageHeader({
               }
             >
               {isStandaloneChannel ? (
-                <Sparkles className="w-3 h-3 shrink-0" />
+                <Sparkles className="size-3 shrink-0" />
               ) : isVoiceE2eeActive || voiceTransportMode === 'dtls_srtp' ? (
-                <ShieldCheck className="w-3 h-3 shrink-0" />
+                <ShieldCheck className="size-3 shrink-0" />
               ) : (
-                <ShieldOff className="w-3 h-3 shrink-0" />
+                <ShieldOff className="size-3 shrink-0" />
               )}
               <span className="hidden sm:inline">
                 {isStandaloneChannel
@@ -111,7 +111,7 @@ export function VoiceStageHeader({
             {isStandaloneChannel ? (
               <>
                 <div className="flex items-center gap-2 font-bold text-foreground">
-                  <Sparkles className="w-4 h-4 text-accent-cyan-text shrink-0" />
+                  <Sparkles className="size-4 text-accent-cyan-text shrink-0" />
                   <span>{t('Mode Standalone (Non-Channel)')}</span>
                 </div>
                 <p className="text-2xs text-muted-foreground leading-relaxed">
@@ -122,11 +122,11 @@ export function VoiceStageHeader({
               <>
                 <div className="flex items-center gap-2 font-bold text-foreground">
                   {isVoiceE2eeActive ? (
-                    <ShieldCheck className="w-4 h-4 text-success-text shrink-0" />
+                    <ShieldCheck className="size-4 text-success-text shrink-0" />
                   ) : voiceTransportMode === 'dtls_srtp' ? (
-                    <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
+                    <ShieldCheck className="size-4 text-info-text shrink-0" />
                   ) : (
-                    <ShieldOff className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <ShieldOff className="size-4 text-muted-foreground shrink-0" />
                   )}
                   <span>
                     {isVoiceE2eeActive
@@ -155,7 +155,7 @@ export function VoiceStageHeader({
                         }}
                         className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer"
                       >
-                        <Copy className="w-2.5 h-2.5" />
+                        <Copy className="size-2.5" />
                         {t('Salin')}
                       </button>
                     </div>
@@ -224,7 +224,7 @@ export function VoiceStageHeader({
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
                 )}
               >
-                <MessageSquare className="w-4 h-4" />
+                <MessageSquare className="size-4" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs font-semibold">

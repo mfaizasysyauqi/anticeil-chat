@@ -52,7 +52,7 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
             className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             title={t('Hapus pencarian')}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-3.5" />
           </button>
         )}
         <button
@@ -61,7 +61,7 @@ export const YouTubeSearchBar: React.FC<YouTubeSearchBarProps> = ({
           title={t('Cari (Enter)')}
           aria-label={t('Cari')}
         >
-          <Search className="w-4 h-4" />
+          <Search className="size-4" />
         </button>
       </div>
     </form>

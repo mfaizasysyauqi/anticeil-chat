@@ -83,7 +83,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
           </div>
           <ChevronDown
             className={cn(
-              'w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0',
+              'size-4 text-muted-foreground transition-transform duration-200 shrink-0',
               showDiagnostics && 'rotate-180',
             )}
           />
@@ -155,7 +155,7 @@ export const VoiceDiagnosticsSection: React.FC<VoiceDiagnosticsSectionProps> = (
                 onClick={handleExportSnapshot}
                 className="h-8 text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="size-3.5" />
                 <span>{t('Export Diagnostic Snapshot')}</span>
               </Button>
             </div>

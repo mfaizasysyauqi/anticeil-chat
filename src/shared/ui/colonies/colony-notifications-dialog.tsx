@@ -34,7 +34,7 @@ export function ColonyNotificationsDialog({
         <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <Bell className="w-4 h-4 text-primary" />
+              <Bell className="size-4 text-primary" />
               <span>{t('Pengaturan Notifikasi Colony')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">

@@ -191,12 +191,12 @@ export function EnterpriseSsoTab({
     <div className="space-y-6 w-full max-w-full min-w-0">
       {/* Header - Responsive across Mobile, Tablet, Desktop */}
       <SettingsPageHeader
-        icon={<Building2 className="h-5 w-5 text-warning" />}
+        icon={<Building2 className="size-5 text-warning" />}
         title={<span className="truncate">{t('Enterprise SSO & Domain Capture')}</span>}
         badge={
           isRoyal ? (
             <SettingsBadge tone="warning" className="px-2.5 py-0.5 text-xs">
-              <Crown className="h-3 w-3" />
+              <Crown className="size-3" />
               {t('ROYAL TIER')}
             </SettingsBadge>
           ) : undefined

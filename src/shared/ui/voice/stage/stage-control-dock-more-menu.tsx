@@ -62,9 +62,9 @@ export function StageControlDockMoreMenu({
           className={cn(VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON, 'relative')}
           aria-label={t('Opsi Lainnya')}
         >
-          <MoreHorizontal className="w-5 h-5" />
+          <MoreHorizontal className="size-5" />
           {(isScreenSharing || isMusicPlaying || isHandRaised) && (
-            <span className="md:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+            <span className="md:hidden absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card" />
           )}
         </button>
       </DropdownMenuTrigger>
@@ -96,12 +96,12 @@ export function StageControlDockMoreMenu({
             >
               {userRole === 'moderator' || userRole === 'speaker' ? (
                 <>
-                  <Users className="w-4 h-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
+                  <Users className="size-4 text-muted-foreground group-hover:text-accent-foreground shrink-0" />
                   <span>{t('Leave the Stage')}</span>
                 </>
               ) : (
                 <>
-                  <Hand className={cn('w-4 h-4 shrink-0', isHandRaised ? 'text-warning-text' : 'text-muted-foreground group-hover:text-accent-foreground')} />
+                  <Hand className={cn('size-4 shrink-0', isHandRaised ? 'text-warning-text' : 'text-muted-foreground group-hover:text-accent-foreground')} />
                   <span>{isHandRaised ? t('Batal Angkat Tangan') : t('Request to Speak')}</span>
                 </>
               )}
@@ -115,7 +115,7 @@ export function StageControlDockMoreMenu({
           >
             <Share2
               className={cn(
-                'w-4 h-4 shrink-0',
+                'size-4 shrink-0',
                 isScreenSharing ? 'text-primary' : 'text-muted-foreground group-hover:text-accent-foreground',
               )}
             />
@@ -136,7 +136,7 @@ export function StageControlDockMoreMenu({
           >
             <Music
               className={cn(
-                'w-4 h-4 shrink-0',
+                'size-4 shrink-0',
                 isMusicPlaying ? 'text-success-text' : 'text-muted-foreground group-hover:text-accent-foreground',
               )}
             />
@@ -211,7 +211,7 @@ export function StageControlDockMoreMenu({
           className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
         >
           <span>{t('Show My Own Camera')}</span>
-          {showOwnCamera && <Check className="w-3.5 h-3.5 text-primary" />}
+          {showOwnCamera && <Check className="size-3.5 text-primary" />}
         </DropdownMenuItem>
 
         <DropdownMenuItem
@@ -228,7 +228,7 @@ export function StageControlDockMoreMenu({
           className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
         >
           <span>{t('Show New Message Previews')}</span>
-          {showMessagePreviews && <Check className="w-3.5 h-3.5 text-primary" />}
+          {showMessagePreviews && <Check className="size-3.5 text-primary" />}
         </DropdownMenuItem>
 
         <DropdownMenuSeparator className="bg-border my-1" />
@@ -243,7 +243,7 @@ export function StageControlDockMoreMenu({
           }}
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
         >
-          <Settings className="w-3.5 h-3.5 text-muted-foreground" />
+          <Settings className="size-3.5 text-muted-foreground" />
           <span>{t('Voice & Video Settings')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

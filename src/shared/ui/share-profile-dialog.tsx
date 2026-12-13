@@ -218,7 +218,7 @@ export function ShareProfileDialog({
                 className="p-1 hover:text-foreground cursor-pointer rounded transition-colors"
                 title={t('Tambahkan emoji')}
               >
-                <Smile className="w-3.5 h-3.5" />
+                <Smile className="size-3.5" />
               </button>
               <button
                 type="button"
@@ -229,7 +229,7 @@ export function ShareProfileDialog({
                 className="p-1 hover:text-foreground cursor-pointer rounded transition-colors"
                 title={t('Sematkan tautan profil')}
               >
-                <Paperclip className="w-3.5 h-3.5" />
+                <Paperclip className="size-3.5" />
               </button>
             </div>
           </div>
@@ -242,11 +242,11 @@ export function ShareProfileDialog({
             className="h-8 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md cursor-pointer shadow-xs flex items-center gap-1.5 shrink-0"
           >
             {isSending ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
               <>
                 <span>{t('Kirim')}</span>
-                <Send className="w-3.5 h-3.5" />
+                <Send className="size-3.5" />
               </>
             )}
           </Button>
@@ -256,7 +256,7 @@ export function ShareProfileDialog({
       {/* Search Bar */}
       <div className="px-4 py-2.5 border-b border-border bg-muted/20 shrink-0">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -271,7 +271,7 @@ export function ShareProfileDialog({
         {filteredDestinations.length === 0 ? (
           <EmptyState
             compact
-            icon={<Users className="w-6 h-6 stroke-[1.8] text-primary/80" />}
+            icon={<Users className="size-6 stroke-[1.8] text-primary/80" />}
             title={t('Tidak ada saluran atau obrolan ditemukan.')}
           />
         ) : (
@@ -289,7 +289,7 @@ export function ShareProfileDialog({
                 <div className="flex items-center gap-2.5 min-w-0">
                   {dest.type === 'channel' ? (
                     <div className="size-8 rounded-lg bg-muted/60 border border-border flex items-center justify-center shrink-0 text-muted-foreground">
-                      <Hash className="w-4 h-4" />
+                      <Hash className="size-4" />
                     </div>
                   ) : (
                     <div className="size-8 rounded-full bg-muted border border-border flex items-center justify-center shrink-0 overflow-hidden font-bold text-xs text-foreground">
@@ -323,7 +323,7 @@ export function ShareProfileDialog({
                       : 'border-border bg-background/60 group-hover:border-foreground/40'
                   )}
                 >
-                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  {isSelected && <Check className="size-3.5 stroke-[3]" />}
                 </div>
               </div>
             );

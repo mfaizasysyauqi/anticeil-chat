@@ -44,8 +44,8 @@ export function IntegrationsWebhooksSection({
     <>
       <SettingsCard padding="md" className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
-            <Webhook className="w-5 h-5" />
+          <div className="size-9 rounded-lg border border-primary/50 bg-transparent flex items-center justify-center text-primary shrink-0">
+            <Webhook className="size-5" />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">{t('Webhooks')}</h3>
@@ -113,7 +113,7 @@ export function IntegrationsWebhooksSection({
                     onClick={() => onSendTest(wh)}
                     disabled={isSendingTestId === wh.id}
                   >
-                    <Send className="w-3 h-3" />
+                    <Send className="size-3" />
                     <span>{isSendingTestId === wh.id ? '...' : t('Test')}</span>
                   </SettingsButton>
                   <SettingsButton
@@ -121,7 +121,7 @@ export function IntegrationsWebhooksSection({
                     variant={copiedUrl === wh.url ? 'success' : 'outline'}
                     onClick={() => onCopyUrl(wh.url)}
                   >
-                    {copiedUrl === wh.url ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    {copiedUrl === wh.url ? <Check className="size-3" /> : <Copy className="size-3" />}
                     <span>{t('Copy URL')}</span>
                   </SettingsButton>
                   <SettingsButton
@@ -130,7 +130,7 @@ export function IntegrationsWebhooksSection({
                     onClick={() => onEdit(wh)}
                     title={t('Edit Webhook')}
                   >
-                    <Pencil className="w-3 h-3" />
+                    <Pencil className="size-3" />
                     <span>{t('Edit')}</span>
                   </SettingsButton>
                   <SettingsButton
@@ -140,7 +140,7 @@ export function IntegrationsWebhooksSection({
                     className="hover:text-destructive hover:border-destructive/40"
                     title={t('Hapus Webhook')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </div>
               </SettingsCard>

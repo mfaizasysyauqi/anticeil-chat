@@ -49,7 +49,7 @@ export function DirectMessagesSection({
           <Select value={selectedColonyScope} onValueChange={setSelectedColonyScope}>
             <SelectTrigger className="w-fit min-w-[200px] h-8 text-xs font-semibold bg-card border-border gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
+                <Globe className="size-3.5 text-primary shrink-0" />
                 <SelectValue placeholder={t('All colonies / colonies')} />
               </div>
             </SelectTrigger>
@@ -112,7 +112,7 @@ export function DirectMessagesSection({
                         className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-xss font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                         title={t('Kembalikan ke pengaturan default global')}
                       >
-                        <RotateCcw className="w-2.5 h-2.5" />
+                        <RotateCcw className="size-2.5" />
                         <span>{t('Reset ke default')}</span>
                       </button>
                     )}

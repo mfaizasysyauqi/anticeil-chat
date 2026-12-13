@@ -75,10 +75,10 @@ function UserBadgesModalContent({
           <button
             type="button"
             onClick={onClose}
-            className="hidden md:flex absolute top-3.5 right-3.5 z-20 h-8 w-8 rounded-full items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+            className="hidden md:flex absolute top-3.5 right-3.5 z-20 size-8 rounded-full items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
             aria-label={t('Tutup')}
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
 
           {mode === 'customize' && isSelf ? (

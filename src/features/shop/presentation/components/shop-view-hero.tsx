@@ -28,7 +28,7 @@ export function ShopCollectionHero({
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/20 via-card to-background border border-primary/20 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
       <div className="space-y-2 max-w-xl z-10">
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-primary/20 text-primary border border-primary/30">
-          <Sparkles className="w-3 h-3" /> {heroCollection.tagline || t('KOLEKSI UNGGULAN')}
+          <Sparkles className="size-3" /> {heroCollection.tagline || t('KOLEKSI UNGGULAN')}
         </span>
         <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
           {heroCollection.name}
@@ -44,7 +44,7 @@ export function ShopCollectionHero({
         className="w-full sm:w-auto font-bold h-10 px-6 gap-2 cursor-pointer z-10 shadow-lg shrink-0 justify-center"
       >
         <span>{heroCollection.actionLabel || t('Lihat Koleksi')}</span>
-        <ArrowRight className="w-4 h-4" />
+        <ArrowRight className="size-4" />
       </Button>
 
       <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-primary/10 to-transparent pointer-events-none" />
@@ -77,7 +77,7 @@ export function ShopDewHero({
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-currency-dew/20 via-card to-background border border-currency-dew/30 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 shadow-xl">
       <div className="space-y-2 max-w-xl z-10">
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xss font-bold bg-currency-dew/20 text-currency-dew-text border border-currency-dew/30">
-          <Droplets className="w-3 h-3" /> {t('DEW & SALDO POIN')}
+          <Droplets className="size-3" /> {t('DEW & SALDO POIN')}
         </span>
         <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
           {t('Tukarkan Dew dengan Item Eksklusif')}
@@ -93,7 +93,7 @@ export function ShopDewHero({
           onClick={onTopup}
           className="w-full sm:w-auto font-bold h-9 px-4 gap-1.5 cursor-pointer shadow-md bg-currency-dew hover:opacity-90 text-currency-dew-foreground justify-center"
         >
-          <Droplet className="w-3.5 h-3.5" />
+          <Droplet className="size-3.5" />
           <span>{t('Top Up Dew')}</span>
         </Button>
         <Button
@@ -108,7 +108,7 @@ export function ShopDewHero({
           }}
           className="w-full sm:w-auto font-semibold h-9 px-4 gap-1.5 cursor-pointer border-border bg-background/70 hover:bg-accent justify-center"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <Sparkles className="size-3.5" />
           <span>{t('Dapatkan Dew dari Quests')}</span>
         </Button>
       </div>

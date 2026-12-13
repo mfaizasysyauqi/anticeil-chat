@@ -45,7 +45,7 @@ export function NectarLockedSection({
   return (
     <div className="relative mt-4 pt-5 p-3.5 rounded-2xl bg-gradient-to-b from-primary/20 via-tier-nectar/15 to-card border border-primary/35 space-y-4 shadow-sm">
       <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 size-7 rounded-full bg-card border border-primary/40 shadow-md flex items-center justify-center">
-        <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+        <Lock className="size-3.5 text-muted-foreground" />
       </div>
 
       <div className="space-y-2.5">
@@ -65,7 +65,7 @@ export function NectarLockedSection({
           onClick={onPreviewNectar}
           className="w-full text-xs h-8 font-bold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-sm rounded-lg flex items-center justify-center gap-1.5 transition-all"
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="size-3.5" />
           <span>{t('Preview Nectar')}</span>
         </Button>
       </div>

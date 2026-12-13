@@ -167,19 +167,19 @@ export function ContentFiltersSection({
                       <SelectContent>
                         <SelectItem value="show" disabled={isCurrentFilterSoftLocked}>
                           <span className="flex items-center gap-1.5">
-                            <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+                            <Eye className="size-3.5 text-muted-foreground" />
                             <span>{t('Show')}</span>
                           </span>
                         </SelectItem>
                         <SelectItem value="blur">
                           <span className="flex items-center gap-1.5">
-                            <EyeOff className="w-3.5 h-3.5 text-warning-text" />
+                            <EyeOff className="size-3.5 text-warning-text" />
                             <span>{t('Blur')}</span>
                           </span>
                         </SelectItem>
                         <SelectItem value="block">
                           <span className="flex items-center gap-1.5">
-                            <Ban className="w-3.5 h-3.5 text-destructive-text" />
+                            <Ban className="size-3.5 text-destructive-text" />
                             <span>{t('Block')}</span>
                           </span>
                         </SelectItem>
@@ -256,7 +256,7 @@ export function ContentFiltersSection({
           >
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted text-foreground group-hover:text-primary transition-colors">
-                <Palette className="w-4 h-4" />
+                <Palette className="size-4" />
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
@@ -267,7 +267,7 @@ export function ContentFiltersSection({
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
         </div>
       </div>

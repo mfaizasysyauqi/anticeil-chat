@@ -142,7 +142,7 @@ export const enPart011: Record<string, string> = {
   "Playing...": "Playing...",
   "Please select the channel that hosts your rules. This channel will by default start from the top and will feature a special header.": "Please select the channel that hosts your rules. This channel will by default start from the top and will feature a special header.",
   "Poll berhasil dibuat!": "Poll created successfully!",
-  "Pollen Tier 🌼": "Pollen Tier 🌼",
+  "Pollen Tier": "Pollen Tier",
   "Pops up preview modal every time you turn on video": "Pops up preview modal every time you turn on video",
   "POPULAR": "POPULAR",
   "Popular Nectar Perks": "Popular Nectar Perks",

@@ -107,7 +107,7 @@ export function MessageActionBar({
           className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
           title={t('Balas Pesan (Reply)')}
         >
-          <Reply className="w-3.5 h-3.5" />
+          <Reply className="size-3.5" />
         </button>
       )}
 
@@ -118,7 +118,7 @@ export function MessageActionBar({
           className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors cursor-pointer"
           title={t('Edit Pesan')}
         >
-          <Pencil className="w-3.5 h-3.5" />
+          <Pencil className="size-3.5" />
         </button>
       )}
 
@@ -132,7 +132,7 @@ export function MessageActionBar({
         )}
         title={msg.isPinned ? t('Lepas Sematan (Unpin)') : t('Sematkan Pesan (Pin)')}
       >
-        <Pin className="w-3.5 h-3.5" />
+        <Pin className="size-3.5" />
       </button>
 
       {onTranslateMessage && msg.content && !isTriviallyUntranslatableText(msg.content) && (
@@ -152,7 +152,7 @@ export function MessageActionBar({
               : t('Lihat Terjemahan')
           }
         >
-          <Languages className="w-3.5 h-3.5" />
+          <Languages className="size-3.5" />
         </button>
       )}
 
@@ -166,7 +166,7 @@ export function MessageActionBar({
         className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition-colors"
         title={t('Mulai Thread Baru')}
       >
-        <MessageSquare className="w-3.5 h-3.5" />
+        <MessageSquare className="size-3.5" />
       </button>
 
       {!isOwnMessage && msg.senderRole !== 'system' && (
@@ -176,7 +176,7 @@ export function MessageActionBar({
           className="p-1 hover:bg-warning/10 text-muted-foreground hover:text-warning-text rounded transition-colors cursor-pointer"
           title={t('Laporkan Pesan')}
         >
-          <Flag className="w-3.5 h-3.5" />
+          <Flag className="size-3.5" />
         </button>
       )}
 
@@ -189,7 +189,7 @@ export function MessageActionBar({
             className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive-text rounded transition-colors cursor-pointer"
             title={t('Hapus Pesan')}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="size-3.5" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
@@ -197,7 +197,7 @@ export function MessageActionBar({
             onClick={() => onDeleteMessage(msg.id, 'me')}
             className="gap-2 text-xs cursor-pointer"
           >
-            <EyeOff className="w-3.5 h-3.5" />
+            <EyeOff className="size-3.5" />
             <span>{t('Hapus untuk saya')}</span>
           </DropdownMenuItem>
           {(isOwnMessage ||
@@ -207,7 +207,7 @@ export function MessageActionBar({
               onClick={() => onDeleteMessage(msg.id, 'everyone')}
               className="gap-2 text-xs text-destructive-text focus:text-destructive-text focus:bg-destructive/10 cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
               <span>{t('Hapus untuk semua orang')}</span>
             </DropdownMenuItem>
           )}

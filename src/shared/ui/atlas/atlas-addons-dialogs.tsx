@@ -27,7 +27,7 @@ const CONNECTOR_APPS: ConnectorApp[] = [
     name: 'GitHub',
     desc: 'Cari kode, issue, dan pull request di repositori Anda melalui GitHub OAuth.',
     category: 'Developer',
-    icon: <PlatformLogo platformId="github" className="w-5 h-5 text-foreground" />,
+    icon: <PlatformLogo platformId="github" className="size-5 text-foreground" />,
   },
 ];
 
@@ -75,7 +75,7 @@ export function AtlasAddonsDialogs({
         {
           id: 'connectors',
           label: t('Connect Apps'),
-          icon: <Plug className="w-4 h-4 shrink-0" />,
+          icon: <Plug className="size-4 shrink-0" />,
           badge: connectedApps.length > 0 ? (
             <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
               {connectedApps.length}
@@ -85,7 +85,7 @@ export function AtlasAddonsDialogs({
         {
           id: 'ai-credits',
           label: t('Kredit AI & Saldo Dew'),
-          icon: <Zap className="w-4 h-4 shrink-0" />,
+          icon: <Zap className="size-4 shrink-0" />,
           badge: creditsStatus && !creditsStatus.isUnlimited ? (
             <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4">
               {creditsStatus.remainingToday}
@@ -95,7 +95,7 @@ export function AtlasAddonsDialogs({
         {
           id: 'dew',
           label: t('Isi Saldo Dew'),
-          icon: <Droplet className="w-4 h-4 shrink-0" />,
+          icon: <Droplet className="size-4 shrink-0" />,
         },
       ],
     },
@@ -123,7 +123,7 @@ export function AtlasAddonsDialogs({
         }}
         title={t('Buat Proyek Baru')}
         description={t('Kelompokkan percakapan dan instruksi khusus untuk proyek ini.')}
-        icon={<FolderPlus className="w-5 h-5 text-primary" />}
+        icon={<FolderPlus className="size-5 text-primary" />}
         variant="default"
         confirmLabel={t('Buat Proyek')}
         onConfirm={() => {
@@ -189,7 +189,7 @@ export function AtlasAddonsDialogs({
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={appSearch}
                 onChange={(e) => setAppSearch(e.target.value)}

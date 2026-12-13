@@ -104,7 +104,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
           </div>
           <ChevronDown
             className={cn(
-              'w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0',
+              'size-4 text-muted-foreground transition-transform duration-200 shrink-0',
               showMoreSounds && 'rotate-180',
             )}
           />
@@ -151,7 +151,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
         >
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <Bell className="w-4 h-4" />
+              <Bell className="size-4" />
             </div>
             <div>
               <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
@@ -162,7 +162,7 @@ export const VoiceSoundsSection: React.FC<VoiceSoundsSectionProps> = ({
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
         </button>
       </div>
     </div>

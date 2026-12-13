@@ -63,7 +63,7 @@ export function BanMemberDialog({
       <DialogContent size="md" className="bg-background border border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <ShieldAlert className="w-4 h-4 text-destructive" />
+            <ShieldAlert className="size-4 text-destructive" />
             <span>{t('Blokir Pengguna dari Colony')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

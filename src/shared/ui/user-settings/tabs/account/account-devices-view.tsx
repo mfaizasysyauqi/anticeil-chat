@@ -116,11 +116,11 @@ export function AccountDevicesView({
     switch (platform) {
       case 'android':
       case 'ios':
-        return <Smartphone className="w-5 h-5 text-primary" />;
+        return <Smartphone className="size-5 text-primary" />;
       case 'browser':
-        return <Globe className="w-5 h-5 text-primary" />;
+        return <Globe className="size-5 text-primary" />;
       default:
-        return <Laptop className="w-5 h-5 text-primary" />;
+        return <Laptop className="size-5 text-primary" />;
     }
   };
 
@@ -136,7 +136,7 @@ export function AccountDevicesView({
           onClick={onBack}
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-semibold transition-colors cursor-pointer"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="size-4" />
           <span>{t('Account / Logged-in Devices')}</span>
         </button>
 
@@ -148,7 +148,7 @@ export function AccountDevicesView({
           disabled={isLoading}
           className="text-xs text-muted-foreground hover:text-foreground gap-1.5"
         >
-          <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} />
+          <RefreshCw className={cn('size-3.5', isLoading && 'animate-spin')} />
           <span>{t('Segarkan')}</span>
         </Button>
       </div>
@@ -191,11 +191,11 @@ export function AccountDevicesView({
                     {currentSession.browser}
                   </span>
                   <span className="flex items-center gap-1 text-2xs">
-                    <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
+                    <MapPin className="size-3 text-muted-foreground shrink-0" />
                     {currentSession.location} ({currentSession.ipAddress})
                   </span>
                   <span className="flex items-center gap-1 text-2xs">
-                    <Clock className="w-3 h-3 text-muted-foreground shrink-0" />
+                    <Clock className="size-3 text-muted-foreground shrink-0" />
                     {currentSession.lastActive}
                   </span>
                 </div>
@@ -204,7 +204,7 @@ export function AccountDevicesView({
 
             <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               <span className="text-xs text-success-text font-medium flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="size-4" />
                 {t('Aman & Aktif')}
               </span>
             </div>
@@ -232,7 +232,7 @@ export function AccountDevicesView({
               disabled={isRevokingAll}
               className="h-8 text-xs font-bold gap-1.5 bg-destructive-solid hover:bg-destructive-solid/90 text-destructive-foreground cursor-pointer shadow-xs"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="size-3.5" />
               <span>{t('Keluar dari Semua Perangkat Lain')}</span>
             </Button>
           )}
@@ -267,11 +267,11 @@ export function AccountDevicesView({
                         {session.browser}
                       </span>
                       <span className="flex items-center gap-1 text-2xs">
-                        <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
+                        <MapPin className="size-3 text-muted-foreground shrink-0" />
                         {session.location} ({session.ipAddress})
                       </span>
                       <span className="flex items-center gap-1 text-2xs">
-                        <Clock className="w-3 h-3 text-muted-foreground shrink-0" />
+                        <Clock className="size-3 text-muted-foreground shrink-0" />
                         {session.lastActive}
                       </span>
                     </div>
@@ -287,7 +287,7 @@ export function AccountDevicesView({
                     disabled={revokingId === session.id}
                     className="h-8 text-xs font-semibold hover:border-destructive/50 hover:text-destructive-text gap-1.5 cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="size-3.5" />
                     <span>
                       {revokingId === session.id ? t('Mengeluarkan...') : t('Keluar')}
                     </span>
@@ -301,7 +301,7 @@ export function AccountDevicesView({
 
       {/* Security Info notice */}
       <div className="p-4 rounded-xl border border-border/80 bg-muted/20 flex items-start gap-3 text-xs text-muted-foreground leading-relaxed">
-        <ShieldAlert className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <ShieldAlert className="size-4 text-primary shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-foreground">
             {t('Melihat perangkat yang tidak dikenal?')}

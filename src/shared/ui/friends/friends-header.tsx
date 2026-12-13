@@ -54,7 +54,7 @@ export function FriendsHeader({
           <button
             onClick={() => onTabChange('all')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
               friendsTab === 'all'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -69,7 +69,7 @@ export function FriendsHeader({
           <button
             onClick={() => onTabChange('online')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
               friendsTab === 'online'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -84,7 +84,7 @@ export function FriendsHeader({
           <button
             onClick={() => onTabChange('group_dm')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
               friendsTab === 'group_dm'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -99,7 +99,7 @@ export function FriendsHeader({
           <button
             onClick={() => onTabChange('pending')}
             className={cn(
-              'px-2.5 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+              'px-2.5 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
               friendsTab === 'pending'
                 ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -107,7 +107,7 @@ export function FriendsHeader({
           >
             <span>{t('Tertunda')}</span>
             {pendingCount > 0 && (
-              <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+              <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-3xs font-bold flex items-center justify-center">
                 {pendingCount}
               </span>
             )}
@@ -123,7 +123,7 @@ export function FriendsHeader({
               onClick={onOpenCreateGroupDm ?? onOpenDmSearch}
               aria-label={t('Buat Group DM')}
             >
-              <Users className="w-4 h-4" />
+              <Users className="size-4" />
             </TopBarIconButton>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
@@ -134,7 +134,7 @@ export function FriendsHeader({
         {/* Primary Theme Action Button: Tambah Teman */}
         <TopBarActionButton
           onClick={onOpenAddFriendDialog}
-          icon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
+          icon={<Plus className="size-3.5 stroke-[2.5]" />}
           label={t('Tambah Teman')}
           shortLabel={t('Teman')}
           iconOnlyTablet={true}

@@ -26,7 +26,7 @@ export function FamilySpendingCapSection({
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="size-8 rounded-lg bg-warning/10 text-warning-text flex items-center justify-center shrink-0 mt-0.5">
-            <Coins className="w-4 h-4" />
+            <Coins className="size-4" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-foreground">{t('Batas Pengeluaran Bulanan (Spending Cap)')}</h4>
@@ -78,7 +78,7 @@ export function FamilySpendingCapSection({
           </div>
           <div className="flex items-center justify-between gap-4 pt-1">
             <div className="flex items-center gap-2 text-xs text-foreground">
-              <Bell className="w-3.5 h-3.5 text-muted-foreground" />
+              <Bell className="size-3.5 text-muted-foreground" />
               <span>{t('Beri notifikasi instan ke Wali tiap remaja membeli item')}</span>
             </div>
             <Switch

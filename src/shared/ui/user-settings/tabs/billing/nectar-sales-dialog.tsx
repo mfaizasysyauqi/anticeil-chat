@@ -30,7 +30,7 @@ export function NectarSalesDialog({ open, onOpenChange }: NectarSalesDialogProps
       <DialogContent size="md">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-base font-bold flex items-center gap-2 text-tier-royal-text">
-            <Building2 className="w-5 h-5" />
+            <Building2 className="size-5" />
             <span>{t('Royal Enterprise Custom Contract')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -97,7 +97,7 @@ export function NectarSalesDialog({ open, onOpenChange }: NectarSalesDialogProps
               }}
               className="h-8 text-xs gap-1.5 cursor-pointer"
             >
-              <Copy className="w-3.5 h-3.5" />
+              <Copy className="size-3.5" />
               <span>{t('Salin Ringkasan')}</span>
             </Button>
             <Button

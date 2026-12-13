@@ -67,13 +67,13 @@ export function FriendItem({
               className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate"
             />
             {isPinned && (
-              <Pin className="w-3 h-3 text-primary shrink-0 rotate-45" />
+              <Pin className="size-3 text-primary shrink-0 rotate-45" />
             )}
             {isFavourite && (
-              <Heart className="w-3 h-3 text-accent-pink-text fill-accent-pink shrink-0" />
+              <Heart className="size-3 text-accent-pink-text fill-accent-pink shrink-0" />
             )}
             {isMuted && (
-              <BellOff className="w-3 h-3 text-muted-foreground shrink-0" />
+              <BellOff className="size-3 text-muted-foreground shrink-0" />
             )}
             {isUnread && (
               <span className="size-2 rounded-full bg-success shrink-0" title={t('Belum dibaca')} />

@@ -29,7 +29,7 @@ export function VoiceVideoSettingsSidebar({
               activeTab === 'voice' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <Mic className="w-4 h-4 text-primary" />
+            <Mic className="size-4 text-primary" />
             <span>{t('Voice')}</span>
           </button>
           <button
@@ -40,7 +40,7 @@ export function VoiceVideoSettingsSidebar({
               activeTab === 'camera' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <Video className="w-4 h-4 text-primary" />
+            <Video className="size-4 text-primary" />
             <span>{t('Camera')}</span>
           </button>
           <button
@@ -51,7 +51,7 @@ export function VoiceVideoSettingsSidebar({
               activeTab === 'advanced' ? "bg-accent text-foreground font-bold shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <Sliders className="w-4 h-4 text-primary" />
+            <Sliders className="size-4 text-primary" />
             <span>{t('Advanced')}</span>
           </button>
         </div>

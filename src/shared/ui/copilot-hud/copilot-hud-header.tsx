@@ -49,7 +49,7 @@ export function CopilotHudHeader({
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className={cn(
-              'w-2 h-2 rounded-full shrink-0',
+              'size-2 rounded-full shrink-0',
               wsConnected || effectiveMode === 'warm_up' ? 'bg-accent-teal animate-pulse' : 'bg-amber-400'
             )}
             title={wsConnected ? t('WebSocket terhubung') : t('Mode HTTP / lokal')}
@@ -57,7 +57,7 @@ export function CopilotHudHeader({
           <span className="text-xs font-bold truncate">{t('Atlas Copilot')}</span>
           <Badge
             variant="outline"
-            className="text-[9px] uppercase border-accent-cyan/40 text-accent-cyan-text px-1.5 py-0"
+            className="text-3xs uppercase border-accent-cyan/40 text-accent-cyan-text px-1.5 py-0"
           >
             {effectiveMode === 'full_assist'
               ? 'Full Assist'
@@ -75,7 +75,7 @@ export function CopilotHudHeader({
               className="px-2 py-0.5 rounded-md bg-accent-teal/10 border border-accent-teal/40 text-xss font-bold text-accent-teal-text flex items-center gap-1"
               title={t('Sisa kuota harian Warm-up')}
             >
-              <Sparkles className="w-3 h-3" />
+              <Sparkles className="size-3" />
               <span>{warmupSecondsRemaining === null ? '∞' : formatCopilotCountdown(warmupSecondsRemaining)}</span>
             </div>
           ) : isTrialSession && dewMinutesRemaining <= 0 ? (
@@ -89,7 +89,7 @@ export function CopilotHudHeader({
               className="px-2 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-xss font-bold text-currency-dew-paid-text flex items-center gap-1 cursor-pointer"
               title={t('Saldo Dew — klik untuk isi ulang')}
             >
-              <Droplet className="w-3 h-3" />
+              <Droplet className="size-3" />
               <span>{dewMinutesRemaining.toLocaleString()} Dew</span>
             </button>
           )}
@@ -109,27 +109,27 @@ export function CopilotHudHeader({
                 : t('Mode HUD privat (tab terpisah dari screen share)')
             }
           >
-            {stealthEnabled ? <Shield className="w-3 h-3" /> : <ShieldOff className="w-3 h-3" />}
+            {stealthEnabled ? <Shield className="size-3" /> : <ShieldOff className="size-3" />}
             <span className="hidden sm:inline">{t('Stealth')}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenLauncher}
-            className="w-6 h-6 rounded-md bg-muted/60 hover:bg-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+            className="size-6 rounded-md bg-muted/60 hover:bg-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
             title={t('Pengaturan / Ganti Preset & CV')}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="size-3.5" />
           </button>
 
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="w-6 h-6 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+              className="size-6 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
               title={t('Tutup HUD')}
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
             </button>
           )}
         </div>

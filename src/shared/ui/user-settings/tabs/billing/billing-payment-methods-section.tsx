@@ -31,7 +31,7 @@ export function BillingPaymentMethodsSection({
           <h3 className="text-sm font-bold text-foreground">{t('Payment Methods')}</h3>
           <div className="text-2xs text-muted-foreground flex items-center gap-1 mt-0.5">
             <span>{t('Country/Region: Indonesia (Mayar Gateway)')}</span>
-            <Info className="w-3 h-3 text-muted-foreground" />
+            <Info className="size-3 text-muted-foreground" />
           </div>
         </div>
       </div>
@@ -61,7 +61,7 @@ export function BillingPaymentMethodsSection({
                     <div className="text-xs font-bold text-foreground flex items-center gap-2 flex-wrap">
                       <span className="truncate">{pm.name}</span>
                       {pm.isDefault && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
+                        <span className="text-3xs font-bold px-1.5 py-0.2 rounded-full bg-primary/15 text-primary border border-primary/30">
                           {t('Utama')}
                         </span>
                       )}
@@ -78,7 +78,7 @@ export function BillingPaymentMethodsSection({
                       className="px-2 py-1 rounded-lg text-xss font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer inline-flex items-center gap-1"
                       title={t('Jadikan metode utama')}
                     >
-                      <Star className="w-3 h-3" />
+                      <Star className="size-3" />
                       <span className="hidden sm:inline">{t('Jadikan Utama')}</span>
                     </button>
                   )}
@@ -89,7 +89,7 @@ export function BillingPaymentMethodsSection({
                     className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                     title={t('Hapus metode pembayaran')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </button>
                 </div>
               </div>

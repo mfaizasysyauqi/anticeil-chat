@@ -71,7 +71,7 @@ export function EditProfileFormColumn({
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <Pencil className="w-3.5 h-3.5" />
+          <Pencil className="size-3.5" />
           <span>{t('Edit Profil')}</span>
         </button>
         <button
@@ -84,7 +84,7 @@ export function EditProfileFormColumn({
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <Layers className="w-3.5 h-3.5" />
+          <Layers className="size-3.5" />
           <span>{t('Widget & Tab')}</span>
         </button>
       </div>
@@ -105,7 +105,7 @@ export function EditProfileFormColumn({
 
             <div className="flex items-center gap-3 relative z-10 pointer-events-none">
               <div className="size-8 rounded-full bg-secondary border border-border flex items-center justify-center relative">
-                <Gamepad2 className="w-4 h-4 text-muted-foreground" />
+                <Gamepad2 className="size-4 text-muted-foreground" />
                 <div className="absolute bottom-0 right-0 size-2 rounded-full bg-status-offline border border-card" />
               </div>
               {profileNameplate && profileNameplate !== 'none' ? (
@@ -118,7 +118,7 @@ export function EditProfileFormColumn({
             </div>
 
             <div className="size-7 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center border border-border group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all relative z-10">
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
             </div>
           </div>
         </div>
@@ -176,7 +176,7 @@ export function EditProfileFormColumn({
               onClick={() => onSelectImage('banner')}
               className="flex-1 text-xs h-8 font-semibold cursor-pointer"
             >
-              <ImageIcon className="w-3.5 h-3.5 mr-1" />
+              <ImageIcon className="size-3.5 mr-1" />
               {t('Pilih Banner')}
             </Button>
             {profileBannerUrl && (
@@ -187,7 +187,7 @@ export function EditProfileFormColumn({
                 className="h-8 px-2 text-destructive hover:bg-destructive/10"
                 title={t('Hapus Gambar Banner')}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="size-3.5" />
               </Button>
             )}
           </div>
@@ -209,11 +209,11 @@ export function EditProfileFormColumn({
               </div>
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                 <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                  <Plus className="w-4 h-4" />
+                  <Plus className="size-4" />
                 </div>
               </div>
               {profileEffect && profileEffect !== 'none' && (
-                <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
+                <span className="absolute bottom-1.5 inset-x-1.5 text-3xs font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
                   {EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label || profileEffect}
                 </span>
               )}
@@ -238,11 +238,11 @@ export function EditProfileFormColumn({
               </div>
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                 <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                  <Plus className="w-4 h-4" />
+                  <Plus className="size-4" />
                 </div>
               </div>
               {profileFrame && profileFrame !== 'none' && (
-                <span className="absolute bottom-1.5 inset-x-1.5 text-[9px] font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
+                <span className="absolute bottom-1.5 inset-x-1.5 text-3xs font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
                   {FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label || profileFrame}
                 </span>
               )}
@@ -271,7 +271,7 @@ export function EditProfileFormColumn({
           onClick={onNectarCta}
           className="w-full h-9 rounded-xl font-bold text-xs bg-gradient-to-r from-primary via-tier-nectar to-tier-nectar-end hover:opacity-95 text-tier-nectar-foreground shadow-lg cursor-pointer flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02]"
         >
-          <Zap className="w-4 h-4 fill-current" />
+          <Zap className="size-4 fill-current" />
           <span>{t('Get Nectar')}</span>
         </Button>
       </div>

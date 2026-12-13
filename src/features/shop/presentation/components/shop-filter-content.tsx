@@ -61,13 +61,13 @@ export function ShopFilterContent({
               >
                 <div
                   className={cn(
-                    'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                    'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                     isSelected
                       ? 'bg-primary border-primary text-primary-foreground'
                       : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
                   )}
                 >
-                  {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                  {isSelected && <Check className="size-3 stroke-[3]" />}
                 </div>
                 <span className="truncate">{opt.label}</span>
               </button>
@@ -90,17 +90,17 @@ export function ShopFilterContent({
           >
             <div
               className={cn(
-                'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                 showOnlyDew
                   ? 'bg-primary border-primary text-primary-foreground'
                   : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
               )}
             >
-              {showOnlyDew && <Check className="w-3 h-3 stroke-[3]" />}
+              {showOnlyDew && <Check className="size-3 stroke-[3]" />}
             </div>
             <span className="truncate flex items-center gap-1.5">
               <span>{t('Dew Eligible')}</span>
-              <Droplet className="w-3 h-3 text-currency-dew-text shrink-0" />
+              <Droplet className="size-3 text-currency-dew-text shrink-0" />
             </span>
           </button>
 
@@ -112,13 +112,13 @@ export function ShopFilterContent({
           >
             <div
               className={cn(
-                'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                 showOnlyFeatured
                   ? 'bg-primary border-primary text-primary-foreground'
                   : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
               )}
             >
-              {showOnlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
+              {showOnlyFeatured && <Check className="size-3 stroke-[3]" />}
             </div>
             <span className="truncate">{t('Featured')}</span>
           </button>
@@ -131,13 +131,13 @@ export function ShopFilterContent({
           >
             <div
               className={cn(
-                'size-4 rounded-[4px] border flex items-center justify-center transition-colors shrink-0',
+                'size-4 rounded-chip border flex items-center justify-center transition-colors shrink-0',
                 showOnlyDiscount
                   ? 'bg-primary border-primary text-primary-foreground'
                   : 'border-muted-foreground/40 bg-muted/20 group-hover:border-foreground/60'
               )}
             >
-              {showOnlyDiscount && <Check className="w-3 h-3 stroke-[3]" />}
+              {showOnlyDiscount && <Check className="size-3 stroke-[3]" />}
             </div>
             <span className="truncate">{t('Diskon / Promo')}</span>
           </button>
@@ -187,7 +187,7 @@ export function ShopFilterContent({
                 {isSelected && (
                   <Check
                     className={cn(
-                      'w-3.5 h-3.5 stroke-[3]',
+                      'size-3.5 stroke-[3]',
                       isLight ? 'text-qr-fg' : 'text-scrim-foreground'
                     )}
                   />

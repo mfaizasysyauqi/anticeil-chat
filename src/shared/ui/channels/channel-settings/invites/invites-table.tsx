@@ -73,9 +73,9 @@ export function InvitesTable({
                   >
                     <span className="font-medium">{inv.code}</span>
                     {copiedCode === inv.code ? (
-                      <Check className="w-3.5 h-3.5 text-success" />
+                      <Check className="size-3.5 text-success" />
                     ) : (
-                      <Copy className="w-3 h-3 opacity-0 group-hover/code:opacity-100 text-muted-foreground transition-opacity" />
+                      <Copy className="size-3 opacity-0 group-hover/code:opacity-100 text-muted-foreground transition-opacity" />
                     )}
                   </button>
                 </SettingsTableCell>
@@ -100,7 +100,7 @@ export function InvitesTable({
                     className="hover:text-destructive hover:border-destructive/40 opacity-70 group-hover:opacity-100"
                     title={t('Batalkan Undangan (Revoke)')}
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="size-3.5" />
                   </SettingsButton>
                 </SettingsTableCell>
               </SettingsTableRow>

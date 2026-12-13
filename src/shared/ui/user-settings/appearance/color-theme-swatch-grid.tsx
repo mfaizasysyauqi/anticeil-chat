@@ -1,4 +1,4 @@
-import { Lock, Palette } from 'lucide-react';
+import { Lock, Palette, Check } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import {
@@ -49,7 +49,7 @@ export function ColorThemeSwatchGrid({
         )}
       >
         <div
-          className="w-full h-full rounded-[14px] overflow-hidden relative bg-card flex items-center justify-center"
+          className="w-full h-full rounded-panel overflow-hidden relative bg-card flex items-center justify-center"
           style={
             isCustomSelected && customGradient
               ? { background: customGradient }
@@ -57,7 +57,7 @@ export function ColorThemeSwatchGrid({
           }
         >
           {isCustomSelected && customGradient && (
-            <div className="absolute inset-[2px] rounded-[12px] bg-card/85 backdrop-blur-xs" />
+            <div className="absolute inset-[2px] rounded-xl bg-card/85 backdrop-blur-xs" />
           )}
           <Palette className="size-5 text-foreground relative z-10 group-hover:text-primary transition-colors" />
         </div>
@@ -69,7 +69,7 @@ export function ColorThemeSwatchGrid({
               badgeRingClassName,
             )}
           >
-            ✓
+            <Check className="size-3" />
           </span>
         )}
       </button>
@@ -93,7 +93,7 @@ export function ColorThemeSwatchGrid({
             title={`${sw.name} (${sw.tier.toUpperCase()})`}
           >
             <div
-              className="w-full h-full rounded-[14px] overflow-hidden relative"
+              className="w-full h-full rounded-panel overflow-hidden relative"
               style={{ background: sw.gradient }}
             >
               {showTierLocks && !isUnlocked && (
@@ -110,7 +110,7 @@ export function ColorThemeSwatchGrid({
                   badgeRingClassName,
                 )}
               >
-                ✓
+                <Check className="size-3" />
               </span>
             )}
           </button>

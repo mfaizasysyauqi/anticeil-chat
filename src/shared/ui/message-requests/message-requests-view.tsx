@@ -85,7 +85,7 @@ export function MessageRequestsView({
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'px-3 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-3 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === tab.id
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -126,7 +126,7 @@ export function MessageRequestsView({
                   <CommunityAvatar
                     imageUrl={item.avatar}
                     name={item.name}
-                    className="w-10 h-10 shrink-0 border border-border/50 rounded-full"
+                    className="size-10 shrink-0 border border-border/50 rounded-full"
                   />
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 flex-wrap">
@@ -179,7 +179,7 @@ export function MessageRequestsView({
                         onClick={() => onAccept(item)}
                         className="px-3.5 py-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-md transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
                       >
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="size-3.5" />
                         <span>{t('Terima DM')}</span>
                       </button>
                     </>
@@ -195,7 +195,7 @@ export function MessageRequestsView({
                         onClick={() => onReportSpam(item)}
                         className="px-3.5 py-1.5 text-xs font-semibold bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-md transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="size-3.5" />
                         <span>{t('Laporkan Spam')}</span>
                       </button>
                     </>

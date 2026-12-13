@@ -126,7 +126,7 @@ export function SmallDialog({
                       : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                   )}
                 >
-                  {isLoading && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+                  {isLoading && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
                   {confirmLabel ?? (variant === 'destructive' ? t('Hapus') : t('Konfirmasi'))}
                 </Button>
               )}

@@ -33,7 +33,7 @@ export function InboxCallsTab({
         <button
           onClick={() => setCallsFilter('all')}
           className={cn(
-            'px-2 py-0.5 rounded-[4px] text-2xs font-semibold cursor-pointer transition-colors',
+            'px-2 py-0.5 rounded-chip text-2xs font-semibold cursor-pointer transition-colors',
             callsFilter === 'all'
               ? 'bg-accent text-accent-foreground font-bold'
               : 'text-muted-foreground hover:text-foreground'
@@ -44,7 +44,7 @@ export function InboxCallsTab({
         <button
           onClick={() => setCallsFilter('missed')}
           className={cn(
-            'px-2 py-0.5 rounded-[4px] text-2xs font-semibold cursor-pointer transition-colors flex items-center gap-1',
+            'px-2 py-0.5 rounded-chip text-2xs font-semibold cursor-pointer transition-colors flex items-center gap-1',
             callsFilter === 'missed'
               ? 'bg-accent text-accent-foreground font-bold'
               : 'text-muted-foreground hover:text-foreground'
@@ -52,7 +52,7 @@ export function InboxCallsTab({
         >
           <span>{t('Terlewat')}</span>
           {missedCallsCount > 0 && (
-            <span className="size-3.5 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="size-3.5 rounded-full bg-destructive-solid text-destructive-foreground text-3xs font-bold flex items-center justify-center">
               {missedCallsCount}
             </span>
           )}
@@ -63,7 +63,7 @@ export function InboxCallsTab({
         {filteredCalls.length === 0 ? (
           <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
             <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3 shadow-2xs">
-              <Phone className="w-6 h-6 stroke-[2]" />
+              <Phone className="size-6 stroke-[2]" />
             </div>
             <h3 className="text-sm font-bold text-foreground">
               {callsFilter === 'missed' ? t('Tidak Ada Panggilan Terlewat') : t('Belum Ada Riwayat')}
@@ -95,11 +95,11 @@ export function InboxCallsTab({
                         imageUrl={validAvatar}
                         size={36}
                         variant="squircle"
-                        className="rounded-[10px]"
+                        className="rounded-control"
                       />
                       <div
                         className={cn(
-                          'absolute -bottom-1 -right-1 size-4 rounded-full flex items-center justify-center border border-background text-[9px]',
+                          'absolute -bottom-1 -right-1 size-4 rounded-full flex items-center justify-center border border-background text-3xs',
                           isMissed
                             ? 'bg-destructive-solid text-destructive-foreground'
                             : isIncoming
@@ -108,11 +108,11 @@ export function InboxCallsTab({
                         )}
                       >
                         {isMissed ? (
-                          <PhoneMissed className="w-2.5 h-2.5" />
+                          <PhoneMissed className="size-2.5" />
                         ) : isIncoming ? (
-                          <PhoneIncoming className="w-2.5 h-2.5" />
+                          <PhoneIncoming className="size-2.5" />
                         ) : (
-                          <PhoneOutgoing className="w-2.5 h-2.5" />
+                          <PhoneOutgoing className="size-2.5" />
                         )}
                       </div>
                     </div>
@@ -151,19 +151,19 @@ export function InboxCallsTab({
                       size="icon-xs"
                       variant="outline"
                       onClick={() => onCallback(call, false)}
-                      className="h-7 w-7 rounded-lg text-muted-foreground hover:text-primary hover:border-primary/50 cursor-pointer"
+                      className="size-7 rounded-lg text-muted-foreground hover:text-primary hover:border-primary/50 cursor-pointer"
                       title={t('Panggilan Suara')}
                     >
-                      <Phone className="w-3.5 h-3.5" />
+                      <Phone className="size-3.5" />
                     </Button>
                     <Button
                       size="icon-xs"
                       variant="outline"
                       onClick={() => onCallback(call, true)}
-                      className="h-7 w-7 rounded-lg text-muted-foreground hover:text-primary hover:border-primary/50 cursor-pointer"
+                      className="size-7 rounded-lg text-muted-foreground hover:text-primary hover:border-primary/50 cursor-pointer"
                       title={t('Panggilan Video')}
                     >
-                      <Video className="w-3.5 h-3.5" />
+                      <Video className="size-3.5" />
                     </Button>
                   </div>
                 </div>

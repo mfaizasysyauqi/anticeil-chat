@@ -34,8 +34,8 @@ export function CreateCategoryDialog({
       <DialogContent size="md" className="bg-card border-border text-foreground">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-              <FolderPlus className="w-4 h-4" />
+            <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+              <FolderPlus className="size-4" />
             </div>
             <DialogTitle className="text-base font-bold">
               {t('Buat Kategori')}

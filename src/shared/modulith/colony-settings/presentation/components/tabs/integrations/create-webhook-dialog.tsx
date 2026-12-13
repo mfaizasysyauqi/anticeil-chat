@@ -111,7 +111,7 @@ export function CreateWebhookDialog({
       <DialogContent size="md" className="bg-background border border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Webhook className="w-4 h-4 text-primary" />
+            <Webhook className="size-4 text-primary" />
             <span>{initialWebhook ? t('Edit Webhook') : t('Create New Webhook')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -150,7 +150,7 @@ export function CreateWebhookDialog({
                 className="shrink-0"
                 title={t('Unggah Gambar')}
               >
-                <Upload className="w-3.5 h-3.5" />
+                <Upload className="size-3.5" />
               </SettingsButton>
             </div>
           </SettingsField>
@@ -200,7 +200,7 @@ export function CreateWebhookDialog({
                         variant="outline"
                         onClick={() => copyText(displayUrl, t('URL Webhook berhasil disalin! 📋'))}
                       >
-                        <Copy className="w-3 h-3" />
+                        <Copy className="size-3" />
                         <span>{t('Copy URL')}</span>
                       </SettingsButton>
                       <SettingsButton
@@ -210,7 +210,7 @@ export function CreateWebhookDialog({
                         disabled={isRegenerating}
                         onClick={handleRegenerateToken}
                       >
-                        <RefreshCw className={cn('w-3 h-3', isRegenerating && 'animate-spin')} />
+                        <RefreshCw className={cn('size-3', isRegenerating && 'animate-spin')} />
                         <span>{isRegenerating ? t('Membuat ulang...') : t('Buat Ulang Token')}</span>
                       </SettingsButton>
                     </div>

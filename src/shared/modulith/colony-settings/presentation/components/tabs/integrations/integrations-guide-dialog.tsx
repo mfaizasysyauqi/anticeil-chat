@@ -35,7 +35,7 @@ export function IntegrationsGuideDialog({
       <DialogContent size="lg" className="max-h-[88vh] overflow-y-auto bg-background border border-border text-foreground custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <BookOpen className="w-4 h-4 text-primary" />
+            <BookOpen className="size-4 text-primary" />
             <span>{t('Panduan Mengelola Integrasi Colony')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -52,7 +52,7 @@ export function IntegrationsGuideDialog({
                 variant="outline"
                 onClick={() => copyText(curlSnippet, t('Contoh cURL webhook berhasil disalin!'))}
               >
-                <Copy className="w-3 h-3" />
+                <Copy className="size-3" />
                 <span>{t('Salin cURL')}</span>
               </SettingsButton>
             </div>

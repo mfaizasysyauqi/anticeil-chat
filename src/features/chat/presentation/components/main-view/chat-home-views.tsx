@@ -95,8 +95,8 @@ export const ChatHomeViews: React.FC<ChatHomeViewsProps> = (props) => {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground p-8 text-center select-none bg-background">
-      <div className="w-16 h-16 rounded-3xl bg-muted/40 flex items-center justify-center mb-4">
-        <MessageSquare className="w-8 h-8 opacity-40 text-foreground" />
+      <div className="size-16 rounded-3xl bg-muted/40 flex items-center justify-center mb-4">
+        <MessageSquare className="size-8 opacity-40 text-foreground" />
       </div>
       <h3 className="text-base font-semibold text-foreground mb-1">
         {t('Tidak ada obrolan yang dipilih')}

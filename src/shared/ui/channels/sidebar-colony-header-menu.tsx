@@ -62,7 +62,7 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer font-medium text-primary focus:text-primary-foreground focus:bg-primary"
       >
-        <Camera className="w-4 h-4 mr-2 text-current" /> {t('Ubah Foto Colony')}
+        <Camera className="size-4 mr-2 text-current" /> {t('Ubah Foto Colony')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Boost */}
@@ -72,7 +72,7 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer font-medium text-primary focus:text-primary-foreground focus:bg-primary"
       >
-        <Zap className="w-4 h-4 mr-2 text-current" /> {t('Colony Boost')}
+        <Zap className="size-4 mr-2 text-current" /> {t('Colony Boost')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Invite & Settings */}
@@ -88,7 +88,7 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer"
       >
-        <UserPlus className="w-4 h-4 mr-2" /> {t('Undang ke Colony')}
+        <UserPlus className="size-4 mr-2" /> {t('Undang ke Colony')}
       </DropdownMenuItem>
       <DropdownMenuItem
         onClick={() => {
@@ -96,18 +96,18 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer"
       >
-        <Settings className="w-4 h-4 mr-2" /> {t('Pengaturan Colony')}
+        <Settings className="size-4 mr-2" /> {t('Pengaturan Colony')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Channel & Category */}
       <DropdownMenuItem onClick={() => onOpenCreateChannel('CHANNELS', 'text')} className="cursor-pointer">
-        <Plus className="w-4 h-4 mr-2" /> {t('Buat Channel')}
+        <Plus className="size-4 mr-2" /> {t('Buat Channel')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => onOpenCreateCategory?.()} className="cursor-pointer">
-        <FolderPlus className="w-4 h-4 mr-2" /> {t('Buat Kategori')}
+        <FolderPlus className="size-4 mr-2" /> {t('Buat Kategori')}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => onOpenCreateColony?.()} className="cursor-pointer">
-        <Layers className="w-4 h-4 mr-2" /> {t('Buat Colony Baru')}
+        <Layers className="size-4 mr-2" /> {t('Buat Colony Baru')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Notification & Privacy */}
@@ -117,7 +117,7 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer"
       >
-        <ScrollText className="w-4 h-4 mr-2" /> {t('Log Audit Colony')}
+        <ScrollText className="size-4 mr-2" /> {t('Log Audit Colony')}
       </DropdownMenuItem>
       <DropdownMenuItem
         onClick={() => {
@@ -125,7 +125,7 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer"
       >
-        <Webhook className="w-4 h-4 mr-2" /> {t('Integrasi & Bot')}
+        <Webhook className="size-4 mr-2" /> {t('Integrasi & Bot')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Per-server profile */}
@@ -135,19 +135,19 @@ export function SidebarColonyHeaderMenu({
         }}
         className="cursor-pointer"
       >
-        <Edit2 className="w-4 h-4 mr-2" /> {t('Edit Profil Colony')}
+        <Edit2 className="size-4 mr-2" /> {t('Edit Profil Colony')}
       </DropdownMenuItem>
       {activeColony && activeColony.id !== 'anticeil' && (
         <DropdownMenuItem
           onClick={onOpenPrivacy}
           className="cursor-pointer"
         >
-          <Shield className="w-4 h-4 mr-2" /> {t('Pengaturan Privasi')}
+          <Shield className="size-4 mr-2" /> {t('Pengaturan Privasi')}
         </DropdownMenuItem>
       )}
       <DropdownMenuItem asChild>
         <Link to="/templates" className="flex items-center">
-          <ExternalLink className="w-4 h-4 mr-2" /> {t('Jelajahi Marketplace')}
+          <ExternalLink className="size-4 mr-2" /> {t('Jelajahi Marketplace')}
         </Link>
       </DropdownMenuItem>
 
@@ -159,14 +159,14 @@ export function SidebarColonyHeaderMenu({
               onClick={() => (onOpenDeleteColony ? onOpenDeleteColony(activeColony) : onOpenServerSettings('delete'))}
               className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
             >
-              <Trash2 className="w-4 h-4 mr-2" /> {t('Hapus Colony')}
+              <Trash2 className="size-4 mr-2" /> {t('Hapus Colony')}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
               onClick={() => onLeaveColony?.(activeColony)}
               className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
             >
-              <LogOut className="w-4 h-4 mr-2" /> {t('Tinggalkan Colony')}
+              <LogOut className="size-4 mr-2" /> {t('Tinggalkan Colony')}
             </DropdownMenuItem>
           )}
         </>

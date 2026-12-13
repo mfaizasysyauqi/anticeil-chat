@@ -23,7 +23,7 @@ export function VoiceVideoSettingsAdvancedSection({
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-warning-text" />
+            <Sparkles className="size-3.5 text-warning-text" />
             <span>{t('Noise Suppression')}</span>
           </h4>
           <p className="text-2xs text-muted-foreground">

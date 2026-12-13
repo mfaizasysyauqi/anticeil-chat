@@ -70,29 +70,29 @@ export function AppTopTitleBar({
             <button
               type="button"
               onClick={() => window.history.back()}
-              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              className="size-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
               title={t('Kembali')}
               aria-label={t('Kembali')}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="size-3.5" />
             </button>
             <button
               type="button"
               onClick={() => window.history.forward()}
-              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              className="size-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
               title={t('Maju')}
               aria-label={t('Maju')}
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="size-3.5" />
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="h-5 w-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
+              className="size-5 rounded hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center cursor-pointer"
               title={t('Muat Ulang')}
               aria-label={t('Muat Ulang')}
             >
-              <RotateCw className="w-3 h-3" />
+              <RotateCw className="size-3" />
             </button>
           </div>
         )}
@@ -115,7 +115,7 @@ export function AppTopTitleBar({
       <div className="flex items-center justify-end gap-1 min-w-16 sm:min-w-48 shrink-0">
         {/* Global Inbox Popover */}
         <InboxPopover
-          triggerClassName="h-6 w-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded"
+          triggerClassName="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded"
         />
 
         {/* Global Help & Docs Trigger */}
@@ -125,7 +125,7 @@ export function AppTopTitleBar({
               variant="ghost"
               size="icon"
               onClick={handleDocsClick}
-              className="h-6 w-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded cursor-pointer"
+              className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded cursor-pointer"
               aria-label={t('Bantuan & Dokumentasi (Docs)')}
             >
               <HelpCircle className="size-3.5" />
@@ -152,7 +152,7 @@ export function AppTopTitleBar({
               onMouseDown={(e) => e.stopPropagation()}
               aria-label={t('Minimize')}
               title={t('Minimize')}
-              className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
+              className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
               <Minus className="size-3" />
@@ -167,7 +167,7 @@ export function AppTopTitleBar({
               onMouseDown={(e) => e.stopPropagation()}
               aria-label={t('Maximize')}
               title={t('Maximize')}
-              className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
+              className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
               <Square className="size-2.5" />
@@ -182,7 +182,7 @@ export function AppTopTitleBar({
               onMouseDown={(e) => e.stopPropagation()}
               aria-label={t('Close')}
               title={t('Close')}
-              className="h-7 w-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive-foreground hover:bg-destructive transition-colors select-none cursor-pointer"
+              className="size-7 inline-flex items-center justify-center text-muted-foreground hover:text-destructive-foreground hover:bg-destructive transition-colors select-none cursor-pointer"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
             >
               <X className="size-3" />

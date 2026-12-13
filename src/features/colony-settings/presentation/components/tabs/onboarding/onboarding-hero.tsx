@@ -33,8 +33,8 @@ export function OnboardingHero({
       </div>
 
       {/* Signpost SVG in Anticeil Teal tokens */}
-      <div className="relative w-36 h-36 flex items-center justify-center">
-        <svg className="w-32 h-32 drop-shadow-xl" viewBox="0 0 140 140" fill="none">
+      <div className="relative size-36 flex items-center justify-center">
+        <svg className="size-32 drop-shadow-xl" viewBox="0 0 140 140" fill="none">
           {/* Wooden post in Teal/Emerald */}
           <path d="M64 40H76V130H64V40Z" fill="hsl(var(--accent-teal))" rx="4" />
           <path d="M67 40H73V130H67V40Z" fill="hsl(var(--success-700))" />
@@ -89,7 +89,7 @@ export function OnboardingHero({
           onClick={onOpenBuilder}
           className="h-9 px-5"
         >
-          <Settings className="w-4 h-4" />
+          <Settings className="size-4" />
           <span>{t('Atur Konfigurasi')}</span>
         </SettingsButton>
 
@@ -99,7 +99,7 @@ export function OnboardingHero({
           onClick={onOpenPreview}
           className="h-9 px-4"
         >
-          <Eye className="w-4 h-4" />
+          <Eye className="size-4" />
           <span>{t('Lihat Live Preview')}</span>
         </SettingsButton>
       </div>

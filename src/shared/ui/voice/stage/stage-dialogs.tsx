@@ -50,8 +50,8 @@ export function StageDialogs({
         title={t('What will you be talking about?')}
         description={t('Write a topic to start your Stage.')}
         icon={
-          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
-            <Mic className="w-5 h-5" />
+          <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
+            <Mic className="size-5" />
           </div>
         }
         confirmLabel={t('Start Stage')}
@@ -110,8 +110,8 @@ export function StageDialogs({
         title={t('Change the topic')}
         description={t('Update the live discussion topic for all audience members.')}
         icon={
-          <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
-            <Podcast className="w-4 h-4" />
+          <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
+            <Podcast className="size-4" />
           </div>
         }
         confirmLabel={t('Simpan Topik')}

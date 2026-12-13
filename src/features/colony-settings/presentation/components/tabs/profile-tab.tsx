@@ -187,7 +187,7 @@ export function ProfileTab({
                       setServerSettingsEditColor(e.target.value);
                     }}
                     aria-label={t('Pilih Warna Banner Kustom')}
-                    className="w-6 h-6 rounded border-0 bg-transparent p-0 cursor-pointer"
+                    className="size-6 rounded border-0 bg-transparent p-0 cursor-pointer"
                   />
                   <input
                     type="text"
@@ -224,7 +224,7 @@ export function ProfileTab({
                     >
                       {isSelected && (
                         <div className="absolute inset-0 flex items-center justify-center bg-scrim/35">
-                          <CheckCircle2 className="w-4 h-4 text-scrim-foreground drop-shadow" />
+                          <CheckCircle2 className="size-4 text-scrim-foreground drop-shadow" />
                         </div>
                       )}
                     </button>
@@ -245,7 +245,7 @@ export function ProfileTab({
                   key={idx}
                   className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-transparent focus-within:border-primary transition-colors"
                 >
-                  <Smile className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Smile className="size-4 text-muted-foreground shrink-0" />
                   <input
                     type="text"
                     placeholder={t('Add a trait...')}
@@ -305,7 +305,7 @@ export function ProfileTab({
                 }
               }}
             >
-              {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isSaving && <Loader2 className="size-3.5 animate-spin" />}
               {isSaving ? t('Menyimpan...') : t('Simpan Perubahan')}
             </SettingsButton>
             <SettingsButton

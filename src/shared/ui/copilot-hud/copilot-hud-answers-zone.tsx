@@ -43,7 +43,7 @@ export function CopilotHudAnswersZone({
             {t('Poin Jawaban Berbasis CV')}
           </span>
           {effectiveMode === 'live_dub' && !showCvZone && (
-            <Badge variant="outline" className="text-[9px] text-muted-foreground">
+            <Badge variant="outline" className="text-3xs text-muted-foreground">
               {t('Ringkas (Live Dub)')}
             </Badge>
           )}
@@ -55,15 +55,15 @@ export function CopilotHudAnswersZone({
                 e.stopPropagation();
                 onToggleAnswerLanguage();
               }}
-              className="px-1.5 py-0.5 rounded bg-background/70 border border-border text-[9px] font-bold uppercase text-foreground hover:border-accent-cyan"
+              className="px-1.5 py-0.5 rounded bg-background/70 border border-border text-3xs font-bold uppercase text-foreground hover:border-accent-cyan"
             >
               {answerLanguage}
             </span>
           )}
           {showCvZone ? (
-            <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+            <ChevronUp className="size-3.5 text-muted-foreground" />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            <ChevronDown className="size-3.5 text-muted-foreground" />
           )}
         </div>
       </button>
@@ -87,9 +87,9 @@ export function CopilotHudAnswersZone({
                   title={t('Salin poin')}
                 >
                   {copiedIdx === i ? (
-                    <Check className="w-3 h-3 text-accent-teal-text" />
+                    <Check className="size-3 text-accent-teal-text" />
                   ) : (
-                    <Copy className="w-3 h-3" />
+                    <Copy className="size-3" />
                   )}
                 </button>
               </div>

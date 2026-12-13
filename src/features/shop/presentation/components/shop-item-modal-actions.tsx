@@ -98,7 +98,7 @@ export function ShopItemModalActions({
             }}
             className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="size-3.5" />
             <span>{t('Lihat di Lencana Anda')}</span>
           </Button>
         ) : (
@@ -109,7 +109,7 @@ export function ShopItemModalActions({
             onClick={() => onEquip(item)}
             className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            {isEquipping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+            {isEquipping ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
             <span>{t('Pasang ke Profil Anda')}</span>
           </Button>
         )
@@ -126,10 +126,10 @@ export function ShopItemModalActions({
                   className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   {isPurchasing ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
                     <>
-                      <Droplet className="w-3.5 h-3.5 shrink-0" />
+                      <Droplet className="size-3.5 shrink-0" />
                       <span className="truncate">
                         {t('Beli')} ({itemCostDew} {isPaidDewOnly ? t('Dew Permanen') : 'Dew'})
                       </span>
@@ -149,7 +149,7 @@ export function ShopItemModalActions({
                         : 'border-currency-dew/50 text-currency-dew-text hover:bg-currency-dew/10',
                     )}
                   >
-                    <Droplet className="w-3.5 h-3.5 shrink-0" />
+                    <Droplet className="size-3.5 shrink-0" />
                     <span>{isPaidDewOnly ? t('Dew Permanen kurang — Top Up Dew') : t('Saldo Dew kurang — Top Up Dew')}</span>
                   </Button>
                 )}
@@ -162,7 +162,7 @@ export function ShopItemModalActions({
                 onClick={() => onPurchase(item, 'idr')}
                 className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="size-3.5" />
                 <span className="truncate">{t('Beli')} IDR {(item?.priceIdr ?? 0).toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}</span>
               </Button>
             )}
@@ -182,7 +182,7 @@ export function ShopItemModalActions({
               >
                 <Heart
                   className={cn(
-                    'w-3.5 h-3.5',
+                    'size-3.5',
                     wishlistedItemIds.has(item.id) && 'text-accent-pink-text fill-accent-pink'
                   )}
                 />
@@ -199,7 +199,7 @@ export function ShopItemModalActions({
                   isGiftPanelOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Gift className="w-3.5 h-3.5" />
+                <Gift className="size-3.5" />
                 <span>{t('Hadiahkan')}</span>
               </Button>
             </div>
@@ -217,7 +217,7 @@ export function ShopItemModalActions({
                   className="h-8 px-2.5 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground gap-1"
                   title={t('Edit Item')}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil className="size-3.5" />
                   <span className="hidden sm:inline">{t('Edit')}</span>
                 </Button>
 
@@ -233,7 +233,7 @@ export function ShopItemModalActions({
                   className="h-8 px-2.5 text-xs font-semibold cursor-pointer text-destructive-text hover:text-destructive-foreground hover:bg-destructive-solid hover:border-destructive border border-border/80 bg-background/80 shrink-0 transition-colors gap-1"
                   title={t('Hapus Item')}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                   <span className="hidden sm:inline">{t('Hapus')}</span>
                 </Button>
               </div>

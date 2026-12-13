@@ -128,7 +128,7 @@ export function FollowedChannelsDialog({
       <DialogContent size="lg" className="bg-background border border-border text-foreground max-h-[88vh] overflow-y-auto custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Radio className="w-4 h-4 text-primary" />
+            <Radio className="size-4 text-primary" />
             <span>{t('Channels Followed')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -182,7 +182,7 @@ export function FollowedChannelsDialog({
                   disabled={!selectedSourceId || selectedSourceId === '__none__' || !selectedTargetId}
                   onClick={handleFollow}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="size-3.5" />
                   <span>{t('Follow Channel')}</span>
                 </SettingsButton>
               </div>
@@ -253,7 +253,7 @@ export function FollowedChannelsDialog({
                         onClick={() => handleTestFollow(item.id)}
                         title={t('Kirim pesan uji penerusan pengumuman sekarang')}
                       >
-                        <Send className="w-3 h-3" />
+                        <Send className="size-3" />
                         <span>{t('Test')}</span>
                       </SettingsButton>
 
@@ -269,7 +269,7 @@ export function FollowedChannelsDialog({
                         className="hover:text-destructive hover:border-destructive/40 shrink-0"
                         title={t('Unfollow')}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="size-3.5" />
                       </SettingsButton>
                     </div>
                   </SettingsListRow>

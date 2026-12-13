@@ -35,7 +35,7 @@ export function IntegrationsAppsSection({
             onClick={() => onNavigateSection('app-directory')}
             className="text-primary hover:text-primary"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Add Apps')}</span>
           </SettingsButton>
         )}
@@ -44,7 +44,7 @@ export function IntegrationsAppsSection({
       {installedApps.length === 0 ? (
         <SettingsEmptyState
           dashed={false}
-          icon={<Search className="w-5 h-5 text-primary" />}
+          icon={<Search className="size-5 text-primary" />}
           title={t("You don't have any apps yet!")}
           description={
             <>
@@ -72,7 +72,7 @@ export function IntegrationsAppsSection({
                 className="flex-col sm:flex-row sm:items-center items-start gap-3"
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div className="w-10 h-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-lg shrink-0">
+                  <div className="size-10 rounded-xl border border-border bg-transparent flex items-center justify-center text-lg shrink-0">
                     {app.icon || '🤖'}
                   </div>
                   <div className="min-w-0">
@@ -85,11 +85,11 @@ export function IntegrationsAppsSection({
                       )}
                       <SettingsBadge className="rounded-sm py-0">{app.category}</SettingsBadge>
                       <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
-                        <span className={cn('w-1.5 h-1.5 rounded-full', isEnabled ? 'bg-success' : 'bg-muted-foreground')} />
+                        <span className={cn('size-1.5 rounded-full', isEnabled ? 'bg-success' : 'bg-muted-foreground')} />
                         {isEnabled ? t('Active') : t('Disabled')}
                       </SettingsBadge>
                       <span className="inline-flex items-center gap-1 text-xss text-muted-foreground">
-                        <Hash className="w-3 h-3" />
+                        <Hash className="size-3" />
                         {scopeCount === 0
                           ? t('All Channels')
                           : t('{{count}} saluran', { count: scopeCount })}
@@ -107,7 +107,7 @@ export function IntegrationsAppsSection({
                     variant="outline"
                     onClick={() => onManageApp(app)}
                   >
-                    <Sliders className="w-3.5 h-3.5" />
+                    <Sliders className="size-3.5" />
                     <span>{t('Manage')}</span>
                   </SettingsButton>
                   <SettingsButton
@@ -115,7 +115,7 @@ export function IntegrationsAppsSection({
                     variant="destructive"
                     onClick={() => onRemoveApp(app.id, app.name)}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                     <span>{t('Remove')}</span>
                   </SettingsButton>
                 </div>

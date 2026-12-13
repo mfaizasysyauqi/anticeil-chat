@@ -111,7 +111,7 @@ export function RoleMembersSubtab({
       {/* Member List or Empty State */}
       {roleMembers.length === 0 ? (
         <SettingsEmptyState
-          icon={<Users className="w-5 h-5" />}
+          icon={<Users className="size-5" />}
           description={
             <>
               {t('No members were found.')}{' '}
@@ -154,7 +154,7 @@ export function RoleMembersSubtab({
                 className="hover:text-destructive hover:border-destructive/40"
                 title={t('Hapus dari Peran')}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="size-3.5" />
               </SettingsButton>
             </SettingsListRow>
           ))}
@@ -202,7 +202,7 @@ export function RoleMembersSubtab({
                     <DisplayNameText name={m.name} userId={m.id} className="font-semibold" />
                   </div>
                   {isAlreadyAssigned && (
-                    <Check className="w-4 h-4 text-primary" />
+                    <Check className="size-4 text-primary" />
                   )}
                 </div>
               );

@@ -74,7 +74,7 @@ export function PrivacyProfileSection({
                   )}
                 >
                   <div className="flex items-center gap-1.5 text-xs">
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <Icon className="size-3.5 shrink-0" />
                     <span>{opt.label}</span>
                   </div>
                   <div className="text-xss opacity-75 font-normal">{opt.desc}</div>
@@ -157,13 +157,13 @@ export function PrivacyProfileSection({
             className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Shield className="w-4 h-4 text-primary shrink-0" />
+              <Shield className="size-4 text-primary shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground truncate">{t('Izin Pesan')}</div>
                 <div className="text-xss text-muted-foreground truncate">{t('Atur DM per colony & filter spam')}</div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground shrink-0" />
           </button>
           <button
             type="button"
@@ -171,13 +171,13 @@ export function PrivacyProfileSection({
             className="flex items-center justify-between p-3 rounded-xl border border-border/80 bg-card hover:bg-muted/40 transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Users className="w-4 h-4 text-success-text shrink-0" />
+              <Users className="size-4 text-success-text shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground truncate">{t('Privasi Aktivitas')}</div>
                 <div className="text-xss text-muted-foreground truncate">{t('Atur visibilitas game & voice joining')}</div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground shrink-0" />
           </button>
         </div>
       )}

@@ -42,7 +42,7 @@ export function AppDetailEditDialog({
       <DialogContent size="wide">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-foreground font-bold text-lg">
-            <Edit3 className="w-5 h-5 text-primary" />
+            <Edit3 className="size-5 text-primary" />
             <span>{t('Edit Detail Aplikasi')}</span>
           </DialogTitle>
         </DialogHeader>
@@ -182,7 +182,7 @@ export function AppDetailEditDialog({
             disabled={isSaving}
             className="cursor-pointer gap-2"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+            {isSaving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
             <span>{t('Simpan Perubahan')}</span>
           </Button>
         </DialogFooter>

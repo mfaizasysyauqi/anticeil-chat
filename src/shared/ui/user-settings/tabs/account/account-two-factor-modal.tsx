@@ -217,7 +217,7 @@ export function AccountTwoFactorModal({
         <DialogHeader className="space-y-1.5 text-left">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-primary/10 border border-primary/20 text-primary">
-              <ShieldCheck className="w-5 h-5" />
+              <ShieldCheck className="size-5" />
             </div>
             <DialogTitle className="text-base font-bold text-foreground">
               {t('Autentikasi Dua Faktor (2FA)')}

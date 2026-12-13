@@ -163,7 +163,7 @@ export function CreateGroupDmDialog({
       }}
       title={t('Buat Group DM')}
       description={t('Pilih hingga 9 teman untuk bergabung dalam obrolan grup.')}
-      icon={<Users className="w-4 h-4 text-primary" />}
+      icon={<Users className="size-4 text-primary" />}
       bodyClassName="p-0 space-y-0"
       footer={
         <div className="w-full flex items-center justify-between gap-2">
@@ -219,7 +219,7 @@ export function CreateGroupDmDialog({
                   className="hover:bg-primary/25 p-0.5 rounded-full transition-colors cursor-pointer"
                   title={t('Hapus')}
                 >
-                  <X className="w-3 h-3" />
+                  <X className="size-3" />
                 </button>
               </span>
             );
@@ -247,7 +247,7 @@ export function CreateGroupDmDialog({
       {/* Search Friend Input */}
       <div className="px-4 py-2.5 border-b border-border/50 bg-background">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
             type="text"
             value={searchQuery}
@@ -263,13 +263,13 @@ export function CreateGroupDmDialog({
       <div className="max-h-[260px] min-h-[140px] overflow-y-auto custom-scrollbar divide-y divide-border/20 px-2 py-1">
         {isLoadingFriends && availableFriends.length === 0 ? (
           <div className="py-10 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" />
+            <Loader2 className="size-5 animate-spin text-primary" />
             <span className="text-xs">{t('Memuat daftar teman...')}</span>
           </div>
         ) : filteredFriends.length === 0 ? (
           <div className="py-10 px-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2 text-muted-foreground">
-              <Users className="w-5 h-5" />
+            <div className="size-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2 text-muted-foreground">
+              <Users className="size-5" />
             </div>
             <p className="text-xs font-medium text-foreground">
               {availableFriends.length === 0
@@ -319,13 +319,13 @@ export function CreateGroupDmDialog({
                 {/* Custom Checkbox */}
                 <div
                   className={cn(
-                    'w-5 h-5 rounded border flex items-center justify-center transition-colors shrink-0 ml-2',
+                    'size-5 rounded border flex items-center justify-center transition-colors shrink-0 ml-2',
                     isSelected
                       ? 'bg-primary border-primary text-primary-foreground'
                       : 'border-muted-foreground/40 hover:border-muted-foreground'
                   )}
                 >
-                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                  {isSelected && <Check className="size-3.5 stroke-[2.5]" />}
                 </div>
               </div>
             );

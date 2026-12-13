@@ -39,7 +39,7 @@ export const YouTubePlaylistView: React.FC<YouTubePlaylistViewProps> = ({
   if (playlist.length === 0) {
     return (
       <div className="flex items-center gap-3 p-2.5 rounded-xl bg-card border border-border">
-        <Play className="w-3.5 h-3.5 fill-current text-foreground shrink-0 ml-1" />
+        <Play className="size-3.5 fill-current text-foreground shrink-0 ml-1" />
         <div className="relative w-24 aspect-video rounded-lg overflow-hidden shrink-0 bg-scrim">
           <img
             src={`https://i.ytimg.com/vi/${activeVideoId}/hqdefault.jpg`}

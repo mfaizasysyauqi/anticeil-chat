@@ -99,31 +99,31 @@ export function AppDetailView({
             aria-label={t('Bagikan')}
           >
             {isCopied ? (
-              <Check className="w-4 h-4 text-success-text" />
+              <Check className="size-4 text-success-text" />
             ) : (
-              <Share2 className="w-4 h-4" />
+              <Share2 className="size-4" />
             )}
           </TopBarIconButton>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <TopBarIconButton title={t('Opsi lainnya')} aria-label={t('Opsi lainnya')}>
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="size-4" />
               </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               {canEdit && (
                 <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)} className="gap-2 cursor-pointer text-xs">
-                  <Edit3 className="w-3.5 h-3.5 text-primary" />
+                  <Edit3 className="size-3.5 text-primary" />
                   <span>{t('Edit Deskripsi & Info (DB)')}</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={handleShare} className="gap-2 cursor-pointer text-xs">
-                <Share2 className="w-3.5 h-3.5 text-muted-foreground" />
+                <Share2 className="size-3.5 text-muted-foreground" />
                 <span>{t('Salin Tautan Aktivitas')}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onOpenSendToChannel(currentApp)} className="gap-2 cursor-pointer text-xs">
-                <Radio className="w-3.5 h-3.5 text-muted-foreground" />
+                <Radio className="size-3.5 text-muted-foreground" />
                 <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -131,7 +131,7 @@ export function AppDetailView({
                 onClick={() => toast.info(t('Aplikasi ini terhubung langsung ke database aktif Anticeil.'))}
                 className="gap-2 cursor-pointer text-xs"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-success-text" />
+                <ShieldCheck className="size-3.5 text-success-text" />
                 <span>{t('Status Keamanan: Terverifikasi')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -142,7 +142,7 @@ export function AppDetailView({
             title={t('Tutup Detail')}
             aria-label={t('Tutup Detail')}
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </TopBarIconButton>
         </div>
       </div>
@@ -161,28 +161,28 @@ export function AppDetailView({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:hidden">
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <Users className="w-4 h-4 text-primary shrink-0" />
+              <Users className="size-4 text-primary shrink-0" />
               <div className="min-w-0">
                 <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Colony')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{colonyCountLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <Gamepad2 className="w-4 h-4 text-success-text shrink-0" />
+              <Gamepad2 className="size-4 text-success-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Kategori')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{categoryLabel}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-info-text shrink-0" />
+              <ShieldCheck className="size-4 text-info-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Pengembang')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">{t(currentApp.developer)}</span>
               </div>
             </div>
             <div className="p-3 rounded-xl bg-card/60 border border-border/60 flex items-center gap-2.5">
-              <Globe className="w-4 h-4 text-warning-text shrink-0" />
+              <Globe className="size-4 text-warning-text shrink-0" />
               <div className="min-w-0">
                 <span className="text-xss uppercase font-semibold text-muted-foreground block truncate">{t('Bahasa')}</span>
                 <span className="text-xs font-bold text-foreground block truncate">

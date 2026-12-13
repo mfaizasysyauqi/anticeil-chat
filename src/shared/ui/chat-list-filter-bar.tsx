@@ -119,7 +119,7 @@ export function ChatListFilterBar({
                 className="ml-0.5 rounded-full p-0.5 opacity-60 hover:opacity-100 hover:bg-background/60 cursor-pointer"
                 title={t('Hapus list')}
               >
-                <X className="w-3 h-3" />
+                <X className="size-3" />
               </button>
             )}
           </div>
@@ -133,7 +133,7 @@ export function ChatListFilterBar({
           className="h-7 px-2.5 rounded-full text-xs font-semibold border border-dashed border-border text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0"
           title={t('Buat List Baru')}
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5" />
           <span>{t('New list')}</span>
         </button>
       )}

@@ -87,22 +87,22 @@ export function NotificationsView({
   const getActionIcon = (type: NotificationItem['type']) => {
     switch (type) {
       case 'mention':
-        return <AtSign className="w-3.5 h-3.5 text-info-text" />;
+        return <AtSign className="size-3.5 text-info-text" />;
       case 'reaction':
-        return <Heart className="w-3.5 h-3.5 text-destructive-text" />;
+        return <Heart className="size-3.5 text-destructive-text" />;
       case 'friend_online':
-        return <UserCheck className="w-3.5 h-3.5 text-success-text" />;
+        return <UserCheck className="size-3.5 text-success-text" />;
       case 'friend_profile_update':
       case 'friend_anniversary':
-        return <Sparkles className="w-3.5 h-3.5 text-warning-text" />;
+        return <Sparkles className="size-3.5 text-warning-text" />;
       case 'stream_started':
-        return <Video className="w-3.5 h-3.5 text-accent-purple-text" />;
+        return <Video className="size-3.5 text-accent-purple-text" />;
       case 'activity':
-        return <Gamepad2 className="w-3.5 h-3.5 text-success-text" />;
+        return <Gamepad2 className="size-3.5 text-success-text" />;
       case 'reply':
-        return <MessageSquare className="w-3.5 h-3.5 text-accent-purple-text" />;
+        return <MessageSquare className="size-3.5 text-accent-purple-text" />;
       default:
-        return <Bell className="w-3.5 h-3.5 text-primary" />;
+        return <Bell className="size-3.5 text-primary" />;
     }
   };
 
@@ -122,7 +122,7 @@ export function NotificationsView({
             <button
               onClick={() => setActiveTab('all')}
               className={cn(
-                'px-3 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-3 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'all'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -137,7 +137,7 @@ export function NotificationsView({
             <button
               onClick={() => setActiveTab('mentions')}
               className={cn(
-                'px-3 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-3 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'mentions'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -152,7 +152,7 @@ export function NotificationsView({
             <button
               onClick={() => setActiveTab('unread')}
               className={cn(
-                'px-3 py-1 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
+                'px-3 py-1 rounded-chip text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0',
                 activeTab === 'unread'
                   ? 'bg-accent text-accent-foreground shadow-2xs font-bold'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -160,7 +160,7 @@ export function NotificationsView({
             >
               <span>{t('Belum Dibaca')}</span>
               {unreadCount > 0 && (
-                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+                <span className="size-4 rounded-full bg-destructive-solid text-destructive-foreground text-3xs font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -176,7 +176,7 @@ export function NotificationsView({
             className="h-7 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 shrink-0"
             title={t('Tandai Semua Sudah Dibaca')}
           >
-            <CheckCheck className="w-3.5 h-3.5" />
+            <CheckCheck className="size-3.5" />
             <span className="hidden sm:inline">{t('Tandai Semua Dibaca')}</span>
           </Button>
         )}
@@ -190,7 +190,7 @@ export function NotificationsView({
             <InlineFetchError onRetry={onRetry} />
           ) : (
           <EmptyState
-            icon={<BellOff className="w-8 h-8 stroke-[1.8] text-primary" />}
+            icon={<BellOff className="size-8 stroke-[1.8] text-primary" />}
             title={
               activeTab === 'unread'
                 ? t('Tidak ada notifikasi belum dibaca')
@@ -226,7 +226,7 @@ export function NotificationsView({
                   <CommunityAvatar
                     imageUrl={item.actorAvatar}
                     name={item.actorName}
-                    className="w-10 h-10 border border-border/50 rounded-full"
+                    className="size-10 border border-border/50 rounded-full"
                   />
                   {!item.isRead && (
                     <span className="absolute -top-0.5 -left-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background z-10" />
@@ -282,11 +282,11 @@ export function NotificationsView({
                       className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                       title={t('Tandai sudah dibaca')}
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="size-3.5" />
                     </button>
                   )}
                   <div className="p-1.5 rounded-md text-primary group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="size-4" />
                   </div>
                 </div>
               </div>

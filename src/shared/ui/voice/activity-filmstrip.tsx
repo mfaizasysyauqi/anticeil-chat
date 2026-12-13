@@ -61,14 +61,14 @@ export function ActivityFilmstrip({
       >
         {isFilmstripCollapsed ? (
           <>
-            <ChevronUp className="w-3 h-3 text-primary" />
-            <Users className="w-2.5 h-2.5" />
+            <ChevronUp className="size-3 text-primary" />
+            <Users className="size-2.5" />
             <span>{t('Kamera & Peserta ({{count}})', { count: totalInCall })}</span>
           </>
         ) : (
           <>
-            <ChevronDown className="w-3 h-3 text-muted-foreground" />
-            <Users className="w-2.5 h-2.5" />
+            <ChevronDown className="size-3 text-muted-foreground" />
+            <Users className="size-2.5" />
             <span>{t('Sembunyikan ({{count}})', { count: totalInCall })}</span>
           </>
         )}
@@ -95,13 +95,13 @@ export function ActivityFilmstrip({
                       : 'ring-1 ring-border',
                   )}
                 />
-                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="text-[9px] sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
+                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="text-3xs sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
               </div>
             )}
             {/* Bottom tag */}
-            <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
+            <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-4xs sm:text-3xs font-semibold text-scrim-foreground border border-scrim-border">
               <span>{t('Anda')}</span>
-              {isMuted ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
+              {isMuted ? <MicOff className="size-2.5 text-destructive-400" /> : <Mic className="size-2.5 text-success-400" />}
             </div>
           </div>
 
@@ -133,13 +133,13 @@ export function ActivityFilmstrip({
                         : 'ring-1 ring-border',
                     )}
                   />
-                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-[9px] sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
+                  <DisplayNameText name={peer.userName} userId={peer.userId} className="text-3xs sm:text-xss text-muted-foreground font-medium truncate max-w-[75px] sm:max-w-[90px]" />
                 </div>
               )}
               {/* Bottom tag */}
-              <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-[8px] sm:text-[9px] font-semibold text-scrim-foreground border border-scrim-border">
+              <div className="absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 px-1.5 py-0.5 rounded bg-scrim backdrop-blur-xs flex items-center gap-1 text-4xs sm:text-3xs font-semibold text-scrim-foreground border border-scrim-border">
                 <DisplayNameText name={peer.userName} userId={peer.userId} className="truncate max-w-[65px] sm:max-w-[75px]" />
-                {!peer.hasAudio ? <MicOff className="w-2.5 h-2.5 text-destructive-400" /> : <Mic className="w-2.5 h-2.5 text-success-400" />}
+                {!peer.hasAudio ? <MicOff className="size-2.5 text-destructive-400" /> : <Mic className="size-2.5 text-success-400" />}
               </div>
             </div>
           ))}
@@ -151,8 +151,8 @@ export function ActivityFilmstrip({
                 stream={screenStream}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-destructive-solid text-[8px] font-extrabold text-destructive-foreground flex items-center gap-1 shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-destructive-foreground animate-pulse" />
+              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded bg-destructive-solid text-4xs font-extrabold text-destructive-foreground flex items-center gap-1 shadow-xs">
+                <span className="size-1.5 rounded-full bg-destructive-foreground animate-pulse" />
                 {t('LIVE')}
               </div>
             </div>
@@ -170,7 +170,7 @@ export function ActivityFilmstrip({
                 onClick={onCopyCallLink}
                 className="h-7 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-xs gap-1.5 transition-colors cursor-pointer border-0 shrink-0"
               >
-                <Copy className="w-3 h-3 fill-current" /> {t('Salin Link')}
+                <Copy className="size-3 fill-current" /> {t('Salin Link')}
               </Button>
             </div>
           )}

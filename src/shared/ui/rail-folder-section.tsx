@@ -175,7 +175,7 @@ export function FolderSectionHeader({
           }}
           className="flex items-center gap-1.5"
         >
-          <Folder className="w-4 h-4 text-primary fill-primary/25 shrink-0" />
+          <Folder className="size-4 text-primary fill-primary/25 shrink-0" />
           <Input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -194,7 +194,7 @@ export function FolderSectionHeader({
             title={t('Simpan')}
             className="p-1 rounded hover:bg-muted text-primary transition-colors cursor-pointer"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="size-3.5" />
           </button>
           <button
             type="button"
@@ -202,7 +202,7 @@ export function FolderSectionHeader({
             title={t('Batal')}
             className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="size-3.5" />
           </button>
         </form>
       ) : (
@@ -212,7 +212,7 @@ export function FolderSectionHeader({
             onClick={onToggleCollapse}
             className="flex items-center gap-2 text-left group cursor-pointer"
           >
-            <Folder className="w-4 h-4 text-primary fill-primary/25 shrink-0" />
+            <Folder className="size-4 text-primary fill-primary/25 shrink-0" />
             <span className="text-xs font-bold uppercase tracking-wider text-foreground group-hover:text-primary transition-colors">
               {folder.name || t('Folder')}
             </span>
@@ -220,9 +220,9 @@ export function FolderSectionHeader({
               ({count})
             </span>
             {isCollapsed ? (
-              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+              <ChevronRight className="size-3.5 text-muted-foreground" />
             ) : (
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+              <ChevronDown className="size-3.5 text-muted-foreground" />
             )}
           </button>
           <button
@@ -235,7 +235,7 @@ export function FolderSectionHeader({
             aria-label={t('Ubah Nama Folder')}
             className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground opacity-0 group-hover/sec:opacity-100 transition-opacity cursor-pointer"
           >
-            <Pencil className="w-3 h-3" />
+            <Pencil className="size-3" />
           </button>
         </>
       )}
@@ -302,15 +302,15 @@ export function RecentItemsStrip<T>({
                     e.stopPropagation();
                     onRemove(item.id);
                   }}
-                  className="absolute -top-1 right-1 z-10 w-4 h-4 rounded-full bg-background/90 border border-border text-muted-foreground hover:text-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-xs"
+                  className="absolute -top-1 right-1 z-10 size-4 rounded-full bg-background/90 border border-border text-muted-foreground hover:text-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-xs"
                   title={removeTitle}
                   aria-label={removeTitle}
                 >
-                  <X className="w-2.5 h-2.5" />
+                  <X className="size-2.5" />
                 </button>
                 <div className={cn(
                   'size-14 border border-border/80 bg-card/80 group-hover:border-primary/50 group-hover:scale-105 transition-all flex items-center justify-center overflow-hidden shadow-xs',
-                  variant === 'squircle' ? 'rounded-[14px]' : 'rounded-full',
+                  variant === 'squircle' ? 'rounded-panel' : 'rounded-full',
                 )}>
                   {item.renderIcon()}
                 </div>

@@ -38,7 +38,7 @@ export function AtlasSidebarProjectsDialog({
     <MediumDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<FolderOpen className="w-4 h-4 text-primary" />}
+      icon={<FolderOpen className="size-4 text-primary" />}
       title={t('Semua Proyek')}
       description={t('Pilih proyek atau sematkan hingga 3 proyek untuk tampil di sidebar.')}
       bodyClassName="p-0 space-y-0"
@@ -61,7 +61,7 @@ export function AtlasSidebarProjectsDialog({
     >
       <div className="px-4 py-2.5 border-b border-border/50 bg-background">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
             type="text"
             value={searchQuery}
@@ -96,7 +96,7 @@ export function AtlasSidebarProjectsDialog({
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <Folder
                     className={cn(
-                      'w-4 h-4 shrink-0',
+                      'size-4 shrink-0',
                       isActiveProj ? 'text-primary' : 'text-muted-foreground',
                     )}
                   />
@@ -128,7 +128,7 @@ export function AtlasSidebarProjectsDialog({
                         : t('Sematkan proyek (maks. 3)')
                     }
                   >
-                    <Pin className={cn('w-3.5 h-3.5', isPinnedProj && 'rotate-45')} />
+                    <Pin className={cn('size-3.5', isPinnedProj && 'rotate-45')} />
                   </button>
                   <button
                     type="button"
@@ -139,7 +139,7 @@ export function AtlasSidebarProjectsDialog({
                     className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                     title={t('Hapus proyek')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </button>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export function AtlasSidebarProjectChatsDialog({
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
-      icon={<FolderOpen className="w-4 h-4 text-primary" />}
+      icon={<FolderOpen className="size-4 text-primary" />}
       title={target?.name || t('Proyek')}
       description={
         target?.description ||
@@ -206,7 +206,7 @@ export function AtlasSidebarProjectChatsDialog({
       <div className="max-h-[320px] min-h-[160px] overflow-y-auto custom-scrollbar divide-y divide-border/20 px-2 py-2">
         {projectSessions.length === 0 ? (
           <div className="py-10 px-4 text-center space-y-1.5">
-            <MessageSquare className="w-6 h-6 text-muted-foreground/50 mx-auto" />
+            <MessageSquare className="size-6 text-muted-foreground/50 mx-auto" />
             <p className="text-xs font-medium text-foreground">
               {t('Belum ada percakapan di proyek ini')}
             </p>
@@ -234,7 +234,7 @@ export function AtlasSidebarProjectChatsDialog({
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <MessageSquare
                     className={cn(
-                      'w-3.5 h-3.5 shrink-0',
+                      'size-3.5 shrink-0',
                       isCurrent ? 'text-primary' : 'text-muted-foreground',
                     )}
                   />
@@ -249,7 +249,7 @@ export function AtlasSidebarProjectChatsDialog({
                   className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer shrink-0"
                   title={t('Keluarkan dari proyek')}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="size-3.5" />
                 </button>
               </div>
             );

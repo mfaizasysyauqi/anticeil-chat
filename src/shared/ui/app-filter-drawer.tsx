@@ -41,7 +41,7 @@ export function AppFilterDrawer({
         onClick={onReset}
         className="text-2xs text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer normal-case tracking-normal shrink-0 mr-1"
       >
-        <RotateCcw className="w-3 h-3" />
+        <RotateCcw className="size-3" />
         <span>{t('Reset')}</span>
       </button>
     ) : null;
@@ -74,7 +74,7 @@ export function AppFilterDrawer({
             onClick={() => onOpenChange(false)}
             title={t('Tutup')}
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </Button>
         </PageSectionHeader>
         <div className={SECTION_HEADER_STYLES.SIDEBAR_BODY}>
@@ -97,7 +97,7 @@ export function AppFilterDrawer({
         <SheetHeader className={cn('p-0 text-left pr-8', SECTION_HEADER_STYLES.CONTAINER)}>
           <SheetTitle className="flex items-center justify-between gap-1.5 w-full">
             <div className="flex items-center gap-1.5 min-w-0">
-              <SlidersHorizontal className="w-4 h-4 text-primary shrink-0" />
+              <SlidersHorizontal className="size-4 text-primary shrink-0" />
               <span className={cn(TEXT_STYLES.SECTION_TITLE, 'truncate')}>{title}</span>
               {activeFilterCount > 0 && (
                 <span className={TEXT_STYLES.COUNTER_LABEL}>({activeFilterCount})</span>

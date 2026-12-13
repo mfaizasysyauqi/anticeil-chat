@@ -204,7 +204,7 @@ export function QuestsView({
                         ? t('Hadiah Tertinggi')
                         : t('Nama (A-Z)')}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
+                    <ChevronDown className="size-3.5 opacity-70 shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40 bg-card border-border z-[150] text-foreground">

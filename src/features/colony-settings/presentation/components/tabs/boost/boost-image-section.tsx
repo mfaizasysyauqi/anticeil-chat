@@ -44,7 +44,7 @@ export function BoostImageSection({
             {title}
           </h3>
           <SettingsBadge tone="primary" className="font-extrabold">
-            <Gem className="w-3 h-3" />
+            <Gem className="size-3" />
             {t('LVL 1')}
           </SettingsBadge>
           <SettingsBadge tone="warning" className="font-bold">
@@ -77,7 +77,7 @@ export function BoostImageSection({
                 size="default"
                 onClick={onUploadClick}
               >
-                <Camera className="w-3.5 h-3.5" />
+                <Camera className="size-3.5" />
                 {value ? t('Change Background') : t('Upload Background')}
               </SettingsButton>
               {value && (
@@ -86,7 +86,7 @@ export function BoostImageSection({
                   size="default"
                   onClick={onRemove}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                   {t('Hapus')}
                 </SettingsButton>
               )}
@@ -98,7 +98,7 @@ export function BoostImageSection({
               onClick={onUnlock}
               className="rounded-full px-5"
             >
-              <Gem className="w-4 h-4" />
+              <Gem className="size-4" />
               <span>{t('Unlock with Boosting')}</span>
             </SettingsButton>
           )}
@@ -131,7 +131,7 @@ export function BoostImageSection({
             </span>
           )}
           <div className="absolute top-3 right-3 z-20 p-1.5 rounded-lg border border-border bg-background/80 text-muted-foreground group-hover:text-foreground transition-colors">
-            <ImagePlus className="w-4 h-4" />
+            <ImagePlus className="size-4" />
           </div>
         </div>
       </div>

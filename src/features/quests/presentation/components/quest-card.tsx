@@ -41,7 +41,7 @@ export function QuestCard({
           <div className="absolute inset-0 bg-gradient-to-t from-card via-card/60 to-transparent" />
 
           {quest.badge && (
-            <span className="absolute top-2.5 left-2.5 text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
+            <span className="absolute top-2.5 left-2.5 text-3xs font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
               {quest.badge}
             </span>
           )}
@@ -58,7 +58,7 @@ export function QuestCard({
                 className="size-6 sm:size-7 rounded-md bg-background/80 hover:bg-background border border-border/60 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shadow-xs backdrop-blur-md"
                 title={t('Edit Quest')}
               >
-                <Pencil className="w-3 h-3" />
+                <Pencil className="size-3" />
               </button>
               <button
                 type="button"
@@ -66,12 +66,12 @@ export function QuestCard({
                 className="size-6 sm:size-7 rounded-md bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive text-destructive-text hover:text-destructive-foreground flex items-center justify-center transition-all cursor-pointer shadow-sm hover:shadow-destructive/30 backdrop-blur-md"
                 title={t('Hapus Quest')}
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="size-3.5" />
               </button>
             </div>
           )}
 
-          <span className="absolute bottom-2.5 left-2.5 text-[9px] sm:text-xss font-semibold text-muted-foreground uppercase tracking-wider truncate max-w-[70%]">
+          <span className="absolute bottom-2.5 left-2.5 text-3xs sm:text-xss font-semibold text-muted-foreground uppercase tracking-wider truncate max-w-[70%]">
             {quest.promoter}
           </span>
         </div>
@@ -97,12 +97,12 @@ export function QuestCard({
                 <div className="text-2xs sm:text-xs font-black text-currency-dew-text truncate">
                   {t('Claim {{amount}} Dew', { amount: quest.rewardDew })}
                 </div>
-                <div className="text-[9px] sm:text-xss font-semibold text-muted-foreground truncate">
+                <div className="text-3xs sm:text-xss font-semibold text-muted-foreground truncate">
                   {t('Free-to-Play Currency')}
                 </div>
               </div>
             </div>
-            <span className="text-[9px] sm:text-xss font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+            <span className="text-3xs sm:text-xss font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
               1.0x
             </span>
           </div>
@@ -131,7 +131,7 @@ export function QuestCard({
                 onClick={() => handleClaimReward(quest)}
                 className="w-full h-8 text-xs font-bold bg-success-solid hover:bg-success-solid/90 text-success-foreground cursor-pointer shadow-md animate-bounce"
               >
-                <Sparkles className="w-3.5 h-3.5 mr-1" />
+                <Sparkles className="size-3.5 mr-1" />
                 <span>{t('Klaim 💧')} {quest.rewardDew} {t('Dew')}</span>
               </Button>
             ) : quest.status === 'in_progress' ? (
@@ -157,7 +157,7 @@ export function QuestCard({
               </div>
             ) : quest.status === 'claimed' ? (
               <div className="w-full h-8 rounded-md bg-muted/50 border border-border/60 text-muted-foreground font-semibold flex items-center justify-center gap-1.5 text-xs">
-                <Check className="w-3.5 h-3.5 text-success-text stroke-[3]" />
+                <Check className="size-3.5 text-success-text stroke-[3]" />
                 <span>{t('Hadiah Telah Diklaim')}</span>
               </div>
             ) : (

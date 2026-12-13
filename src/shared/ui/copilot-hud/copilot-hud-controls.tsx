@@ -80,11 +80,11 @@ export function CopilotHudControls({
         >
           <div className="flex items-center justify-between gap-2 text-xss">
             <span className="font-bold text-accent-teal-text flex items-center gap-1">
-              <Volume2 className="w-3 h-3" />
+              <Volume2 className="size-3" />
               {t('Subtitle Dubbing Keluar')} ({targetApp.replace('_', ' ')})
             </span>
             {hasVirtualMicDetected && (
-              <Badge variant="outline" className="text-[9px] border-accent-teal/40 text-accent-teal-text px-1 py-0">
+              <Badge variant="outline" className="text-3xs border-accent-teal/40 text-accent-teal-text px-1 py-0">
                 VB-Cable Ready
               </Badge>
             )}
@@ -93,7 +93,7 @@ export function CopilotHudControls({
             <div className="text-xs space-y-0.5">
               <div className="text-2xs text-muted-foreground flex items-center gap-1 truncate">
                 <span>{latestSubtitle.sourceText}</span>
-                <ArrowRight className="w-3 h-3 shrink-0" />
+                <ArrowRight className="size-3 shrink-0" />
               </div>
               <div className="font-semibold text-foreground">{latestSubtitle.translatedText}</div>
             </div>
@@ -126,7 +126,7 @@ export function CopilotHudControls({
                     : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
                 )}
               >
-                <Icon className="w-3 h-3 shrink-0" />
+                <Icon className="size-3 shrink-0" />
                 <span>{src.label}</span>
               </button>
             );
@@ -159,14 +159,14 @@ export function CopilotHudControls({
             type="button"
             onClick={onToggleBypassDub}
             className={cn(
-              'h-7 w-7 rounded-md border flex items-center justify-center cursor-pointer',
+              'size-7 rounded-md border flex items-center justify-center cursor-pointer',
               bypassDubAudio
                 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                 : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
             )}
             title={bypassDubAudio ? t('Audio dubbing di-mute/bypass') : t('Audio dubbing aktif')}
           >
-            {bypassDubAudio ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            {bypassDubAudio ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
           </button>
 
           <Button
@@ -181,11 +181,11 @@ export function CopilotHudControls({
             )}
           >
             {isProcessing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+              <Loader2 className="size-3.5 animate-spin mr-1" />
             ) : isRecording ? (
-              <MicOff className="w-3.5 h-3.5 mr-1" />
+              <MicOff className="size-3.5 mr-1" />
             ) : (
-              <Radio className="w-3.5 h-3.5 mr-1" />
+              <Radio className="size-3.5 mr-1" />
             )}
             {isRecording ? t('Stop') : t('Dengar')}
           </Button>
@@ -218,9 +218,9 @@ export function CopilotHudControls({
           size="sm"
           variant="outline"
           disabled={!quickInput.trim() || isProcessing}
-          className="h-7 w-7 p-0 shrink-0"
+          className="size-7 p-0 shrink-0"
         >
-          <Send className="w-3 h-3" />
+          <Send className="size-3" />
         </Button>
       </form>
     </div>

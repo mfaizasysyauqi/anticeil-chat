@@ -65,7 +65,7 @@ export function ColonyBoostColonyList({
                     onClick={() => onBoostColony(colony)}
                     className="bg-info-solid hover:bg-info-solid/90 text-info-foreground font-bold text-xs h-8 px-3 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
-                    <Gem className="w-3.5 h-3.5 fill-current" />
+                    <Gem className="size-3.5 fill-current" />
                     <span>{t('Boost Colony')}</span>
                   </Button>
                 </div>

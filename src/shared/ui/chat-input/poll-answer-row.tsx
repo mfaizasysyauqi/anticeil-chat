@@ -47,13 +47,13 @@ export function PollAnswerRow({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
+            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
             title={t('Pilih Emoji')}
           >
             {ans.emoji ? (
               <span className="text-base leading-none">{ans.emoji}</span>
             ) : (
-              <Smile className="w-4 h-4 opacity-70 hover:opacity-100" />
+              <Smile className="size-4 opacity-70 hover:opacity-100" />
             )}
           </button>
         </PopoverTrigger>
@@ -71,7 +71,7 @@ export function PollAnswerRow({
                 key={emoji}
                 type="button"
                 onClick={() => onSelectEmoji(i, emoji)}
-                className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-base cursor-pointer transition-colors"
+                className="size-7 rounded hover:bg-muted flex items-center justify-center text-base cursor-pointer transition-colors"
               >
                 {emoji}
               </button>
@@ -107,7 +107,7 @@ export function PollAnswerRow({
           className="p-1 text-muted-foreground hover:text-destructive hover:bg-muted rounded transition-colors cursor-pointer shrink-0"
           title={t('Hapus opsi')}
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 className="size-3.5" />
         </button>
       )}
     </div>

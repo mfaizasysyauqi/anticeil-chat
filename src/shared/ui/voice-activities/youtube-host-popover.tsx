@@ -70,7 +70,7 @@ export function YouTubeHostPopover({
         </span>
         <ChevronDown
           className={cn(
-            'w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 shrink-0',
+            'size-3.5 text-muted-foreground transition-transform duration-200 shrink-0',
             isHostMenuOpen && 'rotate-180',
           )}
         />
@@ -91,7 +91,7 @@ export function YouTubeHostPopover({
             {/* Permission Card */}
             <div className="flex items-center justify-between p-3 rounded-xl border border-primary/20 bg-primary/5">
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                <Lock className="w-4 h-4 text-primary shrink-0" />
+                <Lock className="size-4 text-primary shrink-0" />
                 <span className="text-xs text-foreground font-medium leading-tight">
                   {t('Allow everyone to edit the playlist and video state')}
                 </span>
@@ -110,7 +110,7 @@ export function YouTubeHostPopover({
               >
                 <span
                   className={cn(
-                    'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-primary-foreground shadow-lg ring-0 transition duration-200 ease-in-out',
+                    'pointer-events-none inline-block size-4 transform rounded-full bg-primary-foreground shadow-lg ring-0 transition duration-200 ease-in-out',
                     allowEveryoneEdit ? 'translate-x-4' : 'translate-x-0',
                   )}
                 />

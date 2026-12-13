@@ -52,7 +52,7 @@ export function ShopEmptyState({
   if (variant === 'wishlist') {
     return (
       <EmptyState
-        icon={<Heart className="w-8 h-8 text-accent-pink-text/80 stroke-[1.8]" />}
+        icon={<Heart className="size-8 text-accent-pink-text/80 stroke-[1.8]" />}
         title={isGuest ? t('Masuk untuk Melihat Wishlist') : t('Wishlist Masih Kosong')}
         description={
           isGuest
@@ -79,7 +79,7 @@ export function ShopEmptyState({
   if (searchQuery && searchQuery.trim().length > 0) {
     return (
       <EmptyState
-        icon={<Search className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Search className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Item Ditemukan')}
         description={t('Tidak ada item yang cocok dengan "{{query}}". Coba kata kunci lain.', { query: searchQuery })}
         action={
@@ -103,7 +103,7 @@ export function ShopEmptyState({
   if (hasActiveFilters || variant === 'filter') {
     return (
       <EmptyState
-        icon={<ShoppingBag className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<ShoppingBag className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Tidak Ada Item yang Cocok')}
         description={t('Tidak ada item yang cocok dengan filter yang Anda pilih. Coba atur ulang filter Anda.')}
         action={
@@ -113,7 +113,7 @@ export function ShopEmptyState({
               onClick={onResetFilters}
               className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="size-3.5" />
               <span>{t('Reset Filter')}</span>
             </Button>
           ) : undefined
@@ -127,7 +127,7 @@ export function ShopEmptyState({
   if (variant === 'dew') {
     return (
       <EmptyState
-        icon={<Sparkles className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Sparkles className="size-8 text-primary/80 stroke-[1.8]" />}
         title={t('Belum Ada Item Dew Shop')}
         description={t('Item eksklusif yang dapat dibeli dengan Dew akan segera hadir di sini.')}
         action={
@@ -137,7 +137,7 @@ export function ShopEmptyState({
               onClick={onOpenAddProduct}
               className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="size-3.5" />
               <span>{t('Tambah Produk Dew')}</span>
             </Button>
           ) : undefined
@@ -151,7 +151,7 @@ export function ShopEmptyState({
   if (variant === 'app_shops') {
     return (
       <EmptyState
-        icon={<Store className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+        icon={<Store className="size-8 text-primary/80 stroke-[1.8]" />}
         title={selectedApp ? t('Toko {{app}} Kosong', { app: selectedApp }) : t('Toko Aplikasi Kosong')}
         description={t('Belum ada item kosmetik yang tersedia untuk aplikasi ini.')}
         action={
@@ -161,7 +161,7 @@ export function ShopEmptyState({
               onClick={onOpenAddProduct}
               className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="size-3.5" />
               <span>{t('Tambah Produk Aplikasi')}</span>
             </Button>
           ) : undefined
@@ -175,7 +175,7 @@ export function ShopEmptyState({
   // Default: 'featured', 'browse', 'all'
   return (
     <EmptyState
-      icon={<ShoppingBag className="w-8 h-8 text-primary/80 stroke-[1.8]" />}
+      icon={<ShoppingBag className="size-8 text-primary/80 stroke-[1.8]" />}
       title={t('Belum Ada Item di Toko')}
       description={t('Belum ada item yang tersedia saat ini. Koleksi kosmetik baru akan segera hadir.')}
       action={
@@ -185,7 +185,7 @@ export function ShopEmptyState({
             onClick={onOpenAddProduct}
             className="gap-1.5 text-xs font-semibold cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Tambah Produk Pertama')}</span>
           </Button>
         ) : undefined

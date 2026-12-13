@@ -55,7 +55,7 @@ export function AccountDisplayNameRow({
             <span>{t('Display Name')}</span>
             {isDisplayNameCooldownActive && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-warning/15 text-warning-text text-xss font-semibold normal-case">
-                <Clock className="w-2.5 h-2.5" />
+                <Clock className="size-2.5" />
                 {t('Masa tunggu 14 hari')}
               </span>
             )}
@@ -80,7 +80,7 @@ export function AccountDisplayNameRow({
                   }}
                   className="inline-flex items-center gap-1 text-primary hover:underline font-semibold cursor-pointer"
                 >
-                  <RotateCcw className="w-3 h-3" />
+                  <RotateCcw className="size-3" />
                   <span>{t('Kembalikan ke "{{name}}"', { name: previousDisplayName })}</span>
                 </button>
               )}

@@ -84,7 +84,7 @@ export function GroupDmInviteDialog({
 
         <div className="px-5 py-2.5 border-b border-border/50">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
               value={inviteSearchQuery}
@@ -127,13 +127,13 @@ export function GroupDmInviteDialog({
                   </div>
                   <div
                     className={cn(
-                      'w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ml-2',
+                      'size-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ml-2',
                       isSelected
                         ? 'bg-primary border-primary text-primary-foreground'
                         : 'border-muted-foreground/40'
                     )}
                   >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                    {isSelected && <Check className="size-3 stroke-[3]" />}
                   </div>
                 </div>
               );
@@ -207,7 +207,7 @@ export function ClearDmHistoryDialog({
       <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold flex items-center gap-2 text-destructive">
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="size-4" />
             <span>{t('Hapus Riwayat DM')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">

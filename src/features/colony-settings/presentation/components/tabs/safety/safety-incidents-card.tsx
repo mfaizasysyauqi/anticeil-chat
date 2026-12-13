@@ -21,7 +21,7 @@ export function SafetyIncidentsCard({
     <SettingsCard padding="lg" className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-warning" />
+          <ShieldAlert className="size-4 text-warning" />
           <h3 className="text-sm font-bold text-foreground">
             {t('Log Insiden AutoMod & Peringatan Keamanan')}
           </h3>
@@ -39,7 +39,7 @@ export function SafetyIncidentsCard({
 
       {incidents.length === 0 ? (
         <SettingsEmptyState
-          icon={<ShieldCheck className="w-5 h-5 text-success" />}
+          icon={<ShieldCheck className="size-5 text-success" />}
           title={t('Tidak Ada Insiden Pelanggaran')}
           description={t('Colony Anda aman dan seluruh pesan yang dikirim mematuhi standar keamanan komunitas.')}
           className="py-6"
@@ -55,11 +55,11 @@ export function SafetyIncidentsCard({
                   <div
                     className={
                       isBlock
-                        ? 'w-7 h-7 rounded-lg border border-destructive/50 text-destructive flex items-center justify-center shrink-0'
-                        : 'w-7 h-7 rounded-lg border border-primary/50 text-primary flex items-center justify-center shrink-0'
+                        ? 'size-7 rounded-lg border border-destructive/50 text-destructive flex items-center justify-center shrink-0'
+                        : 'size-7 rounded-lg border border-primary/50 text-primary flex items-center justify-center shrink-0'
                     }
                   >
-                    {isBlock ? <AlertTriangle className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                    {isBlock ? <AlertTriangle className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">

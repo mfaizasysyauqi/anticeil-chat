@@ -96,11 +96,11 @@ export function AppsActivityPopover({
   const defaultTrigger = (
     <button
       type="button"
-      className="w-6 h-6 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+      className="size-6 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
       title={t('Aplikasi')}
     >
       {/* Discord 4-shapes Activity icon */}
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+      <svg className="size-5 fill-current" viewBox="0 0 24 24">
         <path d="M7 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm-10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm10 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
       </svg>
     </button>
@@ -119,7 +119,7 @@ export function AppsActivityPopover({
         {/* Header */}
         <div className="pb-3 flex items-center justify-between border-b border-border/40 shrink-0 gap-2">
           <div className="text-sm font-bold flex items-center gap-2">
-            <Gamepad2 className="w-4 h-4 text-primary" />
+            <Gamepad2 className="size-4 text-primary" />
             <span>{t('Aplikasi')}</span>
           </div>
           {activeAppId && onStopActivity && (
@@ -133,7 +133,7 @@ export function AppsActivityPopover({
               }}
               className="h-7 px-2.5 text-2xs font-semibold gap-1 cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
               <span>{t('Hentikan Aktivitas')}</span>
             </Button>
           )}
@@ -141,7 +141,7 @@ export function AppsActivityPopover({
 
         {/* Search Apps & Commands */}
         <div className="relative w-full my-3 shrink-0">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={appsSearchQuery}
@@ -172,19 +172,19 @@ export function AppsActivityPopover({
                           onOpenChange(false);
                         }}
                         className={cn(
-                          'w-12 h-12 rounded-xl bg-card border flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0 group',
+                          'size-12 rounded-xl bg-card border flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-xs cursor-pointer shrink-0 group',
                           isActive ? 'border-primary ring-1 ring-primary/40' : 'border-border hover:border-primary/50'
                         )}
                         title={app.title}
                       >
                         <div
                           className={cn(
-                            'w-8 h-8 rounded-lg flex items-center justify-center shadow-xs',
+                            'size-8 rounded-lg flex items-center justify-center shadow-xs',
                             app.iconBg || 'bg-primary',
                             app.iconColor || 'text-primary-foreground'
                           )}
                         >
-                          <AppIcon className="w-4 h-4" />
+                          <AppIcon className="size-4" />
                         </div>
                       </button>
                     );
@@ -210,7 +210,7 @@ export function AppsActivityPopover({
                       }}
                       className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-card hover:bg-accent/40 border border-border hover:border-primary/40 transition-all text-left cursor-pointer group shadow-2xs"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 text-base">
+                      <div className="size-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0 text-base">
                         {cApp.icon || '🧩'}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -256,12 +256,12 @@ export function AppsActivityPopover({
                       >
                         <div
                           className={cn(
-                            'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs',
+                            'size-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs',
                             app.iconBg || 'bg-primary',
                             app.iconColor || 'text-primary-foreground'
                           )}
                         >
-                          <AppIcon className="w-5 h-5" />
+                          <AppIcon className="size-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">

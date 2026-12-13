@@ -28,7 +28,7 @@ export function AppDirectoryInstalledView({
     <div className="p-6 space-y-6">
       <SettingsPageHeader
         className="border-b border-border pb-5"
-        icon={<Bot className="w-5 h-5 text-primary" />}
+        icon={<Bot className="size-5 text-primary" />}
         title={t('Installed Colony Apps & Bots')}
         badge={
           <SettingsBadge tone="primary" className="font-bold">
@@ -44,7 +44,7 @@ export function AppDirectoryInstalledView({
             size="sm"
             onClick={onBrowseApps}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="size-3.5" />
             <span>{t('Add More Apps')}</span>
           </SettingsButton>
         }
@@ -53,7 +53,7 @@ export function AppDirectoryInstalledView({
       {installedApps.length === 0 ? (
         <SettingsEmptyState
           className="py-16"
-          icon={<Bot className="w-6 h-6" />}
+          icon={<Bot className="size-6" />}
           title={t('Belum Ada Aplikasi Terpasang')}
           description={t('Tingkatkan keseruan koloni Anda dengan menambahkan game, musik, atau auto-moderasi dari App Directory.')}
           action={
@@ -78,7 +78,7 @@ export function AppDirectoryInstalledView({
                 className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-foreground/40"
               >
                 <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
+                  <div className="size-12 rounded-xl bg-transparent border border-border flex items-center justify-center text-2xl shrink-0">
                     {app.icon || '🤖'}
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -97,7 +97,7 @@ export function AppDirectoryInstalledView({
                       <SettingsBadge tone={isEnabled ? 'success' : 'default'}>
                         <span
                           className={cn(
-                            'w-1.5 h-1.5 rounded-full',
+                            'size-1.5 rounded-full',
                             isEnabled ? 'bg-success' : 'bg-muted-foreground'
                           )}
                         />
@@ -113,7 +113,7 @@ export function AppDirectoryInstalledView({
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       {app.slashCommands && app.slashCommands.length > 0 && (
                         <div className="flex items-center gap-1 text-2xs text-primary font-mono">
-                          <Terminal className="w-3 h-3 text-muted-foreground" />
+                          <Terminal className="size-3 text-muted-foreground" />
                           <span>{app.slashCommands[0]}</span>
                           {app.slashCommands.length > 1 && (
                             <span className="text-xss text-muted-foreground">
@@ -126,7 +126,7 @@ export function AppDirectoryInstalledView({
                       <span className="text-xss text-muted-foreground">•</span>
 
                       <div className="flex items-center gap-1 text-xss text-muted-foreground">
-                        <Hash className="w-3 h-3" />
+                        <Hash className="size-3" />
                         <span>
                           {allowedChannelsCount === 0
                             ? t('All Channels')
@@ -144,7 +144,7 @@ export function AppDirectoryInstalledView({
                     variant="outline"
                     onClick={() => onOpenManage(app)}
                   >
-                    <Sliders className="w-3.5 h-3.5" />
+                    <Sliders className="size-3.5" />
                     <span>{t('Manage & Permissions')}</span>
                   </SettingsButton>
 
@@ -155,7 +155,7 @@ export function AppDirectoryInstalledView({
                     className="hover:text-destructive hover:border-destructive/60"
                     title={t('Hapus dari Colony')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                   </SettingsButton>
                 </div>
               </SettingsCard>
