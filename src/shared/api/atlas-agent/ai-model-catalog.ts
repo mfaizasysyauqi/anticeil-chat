@@ -8,6 +8,7 @@ const STORAGE_KEY_GROQ_KEY = 'anticeil_groq_api_key';
 const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 const STORAGE_KEY_AI_PROVIDER_BASE_URLS = 'anticeil_ai_provider_base_urls_v1';
+const STORAGE_KEY_AI_LAST_PROVIDER = 'anticeil_ai_last_provider';
 
 export const DEFAULT_GROQ_API_KEY = '';
 export const DEFAULT_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
@@ -52,7 +53,25 @@ export function getStoredProviderKey(provider: AiProviderId): string {
   return '';
 }
 
+export function getStoredProviderPreference(): AiProviderId | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AI_LAST_PROVIDER);
+    const match = AI_PROVIDERS.find((item) => item.id === raw);
+    if (match) return match.id;
+  } catch {}
+  return null;
+}
+
+export function saveStoredProviderPreference(provider: AiProviderId): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY_AI_LAST_PROVIDER, provider);
+  } catch {}
+}
+
 export function saveStoredProviderKey(provider: AiProviderId, apiKey: string): void {
+  saveStoredProviderPreference(provider);
   if (typeof window === 'undefined') return;
   try {
     const raw = localStorage.getItem(STORAGE_KEY_AI_PROVIDER_KEYS);

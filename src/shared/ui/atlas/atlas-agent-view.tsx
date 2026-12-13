@@ -79,7 +79,12 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
   const [aiModelsVersion, setAiModelsVersion] = useState(0);
   useEffect(() => {
-    const sync = () => setAiModelsVersion((v) => v + 1);
+    const sync = () => {
+      setAiModelsVersion((v) => v + 1);
+      const cfg = getStoredAiConfig();
+      setAiConfig(cfg);
+      setSelectedModel(cfg.model);
+    };
     window.addEventListener('anticeil_ai_models_changed', sync);
     window.addEventListener('anticeil_subscription_changed', sync);
     return () => {

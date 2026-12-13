@@ -24,11 +24,14 @@ import {
   AI_PROVIDERS,
   clearStoredProviderKey,
   getProviderMeta,
+  getStoredAiConfig,
   getStoredProviderBaseUrl,
   getStoredProviderKey,
+  getStoredProviderPreference,
   getVerifiedModelsForProvider,
   saveStoredProviderBaseUrl,
   saveStoredProviderKey,
+  saveStoredProviderPreference,
   verifyAndFilterProviderModels,
 } from '@/shared/api/atlas-agent/ai-storage';
 
@@ -55,7 +58,9 @@ export function AtlasByokDialog({
 }) {
   const { t } = useTranslation();
   const hasAccess = useByokAccess();
-  const [provider, setProvider] = useState<AiProviderId>('openrouter');
+  const [provider, setProvider] = useState<AiProviderId>(
+    () => getStoredProviderPreference() || getStoredAiConfig().provider,
+  );
   const [apiKey, setApiKey] = useState('');
   const [baseUrl, setBaseUrl] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -122,7 +127,10 @@ export function AtlasByokDialog({
               <Select
                 value={provider}
                 onValueChange={(value) => {
-                  if (isAiProviderId(value)) setProvider(value);
+                  if (isAiProviderId(value)) {
+                    setProvider(value);
+                    saveStoredProviderPreference(value);
+                  }
                 }}
               >
                 <SelectTrigger className="h-8 text-xs">
