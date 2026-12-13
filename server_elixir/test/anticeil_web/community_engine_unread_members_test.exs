@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityEngineUnreadMembersTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{Members, Unread}
+  alias Anticeil.Features.Community.Engine.{ChannelReads, Members, Unread}
 
   setup do
     for table <- [
@@ -131,19 +131,29 @@ defmodule AnticeilWeb.CommunityEngineUnreadMembersTest do
     assert result.unreadCounts["ch_unread"] == 2
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_community_channel_reads (user_id, channel_id, last_read_at) VALUES ($1, $2, NOW())|,
-      [user_a["id"], "ch_unread"]
+      ~s|INSERT INTO anticeil_notifications (id, user_id, channel_id, actor_name, title, is_read) VALUES ($1, $2, $3, 'Tester', 'Notif channel', FALSE)|,
+      ["notif_channel_unread", user_a["id"], "ch_unread"]
     )
 
-    Repo.query!(
-      ~s|INSERT INTO anticeil_notifications (id, user_id, actor_name, title, is_read) VALUES ($1, $2, 'Tester', 'Notif', FALSE)|,
-      ["notif_unread", user_a["id"]]
-    )
+    {:ok, _} = ChannelReads.mark_channel_read(user_a["id"], "ch_unread")
+
+    assert Repo.query!(
+             ~s|SELECT is_read FROM anticeil_notifications WHERE id = 'notif_channel_unread'|
+           ).rows ==
+             [[true]]
 
     {:ok, after_read} = Unread.get_unread_counts(user_a["id"])
     assert after_read.counts.channels["ch_unread"] == nil
-    assert after_read.counts.anticeil == 2
+    assert after_read.counts.anticeil == 1
     assert after_read.counts.total == 1
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_notifications (id, user_id, actor_name, title, is_read) VALUES ($1, $2, 'Tester', 'Notif lain', FALSE)|,
+      ["notif_unrelated", user_a["id"]]
+    )
+
+    {:ok, with_unrelated} = Unread.get_unread_counts(user_a["id"])
+    assert with_unrelated.counts.anticeil == 2
   end
 
   test "platform members list joins project roles, boosters and subscriptions" do

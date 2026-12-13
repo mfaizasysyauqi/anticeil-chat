@@ -40,6 +40,19 @@ export function useUnreadCountsSync({
     } catch {}
   }, [currentUserId, setUnreadCounts]);
 
+  const markChannelRead = useCallback(
+    (channelId: string) => {
+      channelApi
+        .markChannelRead(channelId, currentUserId)
+        .then(() => {
+          window.dispatchEvent(new CustomEvent('anticeil_notification_updated'));
+          return refreshUnreadCounts();
+        })
+        .catch(() => undefined);
+    },
+    [currentUserId, refreshUnreadCounts],
+  );
+
   useEffect(() => {
     refreshUnreadCounts();
   }, [refreshUnreadCounts]);
@@ -56,11 +69,8 @@ export function useUnreadCountsSync({
     setUnreadCounts((prev) =>
       clearChannelUnreadCounts(prev, { channel: activeChannel || undefined, channelId, currentUserId }),
     );
-    channelApi
-      .markChannelRead(channelId, currentUserId)
-      .then(() => refreshUnreadCounts())
-      .catch(() => undefined);
-  }, [activeChannel, currentUserId, refreshUnreadCounts, setUnreadCounts]);
+    markChannelRead(channelId);
+  }, [activeChannel, currentUserId, markChannelRead, setUnreadCounts]);
 
   useEffect(() => {
     if (!socket) return;
@@ -69,7 +79,7 @@ export function useUnreadCountsSync({
       if (!message?.channelId) return;
       if (String(message.senderId) === currentUserId) return;
       if (message.channelId === activeChannel?.id) {
-        channelApi.markChannelRead(message.channelId, currentUserId).catch(() => undefined);
+        markChannelRead(message.channelId);
         return;
       }
       const channel = channels.find((item) => item.id === message.channelId);
@@ -93,7 +103,7 @@ export function useUnreadCountsSync({
       socket.off('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
       socket.off('COMMUNITY_CHANNEL_READ', handleChannelRead);
     };
-  }, [socket, activeChannel?.id, channels, currentUserId, refreshUnreadCounts, setUnreadCounts]);
+  }, [socket, activeChannel?.id, channels, currentUserId, markChannelRead, refreshUnreadCounts, setUnreadCounts]);
 
   return { refreshUnreadCounts };
 }
