@@ -37,17 +37,19 @@ defmodule Anticeil.Config.Env do
     if configured != "" do
       configured
     else
-      ephemeral = :persistent_term.get({__MODULE__, :ephemeral_jwt_secret}, nil)
+      key = {__MODULE__, :ephemeral_jwt_secret}
 
-      case ephemeral do
-        nil ->
-          secret = :crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)
-          :persistent_term.put({__MODULE__, :ephemeral_jwt_secret}, secret)
-          secret
+      :global.trans({key, self()}, fn ->
+        case :persistent_term.get(key, nil) do
+          nil ->
+            secret = :crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)
+            :persistent_term.put(key, secret)
+            secret
 
-        secret ->
-          secret
-      end
+          secret ->
+            secret
+        end
+      end)
     end
   end
 

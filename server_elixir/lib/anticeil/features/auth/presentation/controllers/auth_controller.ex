@@ -4,6 +4,7 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
   alias Anticeil.Config.Env
   alias Anticeil.Core.{Db, Hash, Ids, Kv, Users}
   alias Anticeil.Features.Auth.Service
+  alias Anticeil.Features.Auth.Domain.UseCases.MintFlowSsoToken
 
   def federated_login(conn, params) do
     provider_name = params["providerName"] || "google"
@@ -241,6 +242,25 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
                 })
               end
             end
+        end
+    end
+  end
+
+  def flow_sso(conn, _params) do
+    case require_auth_user_id(conn) do
+      {:error, conn} ->
+        conn
+
+      {:ok, _user_id, conn} ->
+        case MintFlowSsoToken.execute(conn.assigns[:principal] || %{}) do
+          {:ok, %{token: token, expiresIn: ttl}} ->
+            json(conn, %{token: token, expiresIn: ttl})
+
+          {:error, :platform_required} ->
+            conn |> put_status(400) |> json(%{error: "PLATFORM_REQUIRED"})
+
+          {:error, _reason} ->
+            conn |> put_status(401) |> json(%{error: "AUTHENTICATION_REQUIRED"})
         end
     end
   end

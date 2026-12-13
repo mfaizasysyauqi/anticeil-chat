@@ -57,7 +57,7 @@ defmodule Anticeil.Features.Media.MediaCleanArchitectureTest do
   end
 
   test "media data repository implements the behaviour" do
-    key = "community/media/ca_test_#{System.unique_integer([:positive])}.bin"
+    key = "community/media/ca_test_#{System.unique_integer([:positive])}_#{System.system_time(:microsecond)}.bin"
 
     assert nil == MediaRepository.get_retention_info(key)
 

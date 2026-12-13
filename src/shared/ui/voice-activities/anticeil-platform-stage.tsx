@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import type { ColonyChannel } from '@/core/types';
-import { getPlatformSsoUrl } from '@/shared/utils/platform-sso.ts';
+import { getFlowSsoUrl, getPlatformSsoUrl } from '@/shared/utils/platform-sso.ts';
 import { useTranslation } from '@/core/i18n/index';
 import { ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
 
@@ -23,7 +23,17 @@ export function AnticeilPlatformStage({
   const { t } = useTranslation();
   const [hasError, setHasError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
-  const ssoUrl = getPlatformSsoUrl();
+  const [ssoUrl, setSsoUrl] = useState(() => getPlatformSsoUrl());
+
+  useEffect(() => {
+    let active = true;
+    void getFlowSsoUrl().then((url) => {
+      if (active) setSsoUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [iframeKey]);
 
   const handleOpenNewTab = () => {
     window.open(ssoUrl, '_blank', 'noopener,noreferrer');

@@ -12,4 +12,5 @@ defmodule AnticeilWeb.AuthController do
   def qr_ticket(conn, params), do: Impl.qr_ticket(conn, params)
   def qr_ticket_status(conn, params), do: Impl.qr_ticket_status(conn, params)
   def qr_authorize(conn, params), do: Impl.qr_authorize(conn, params)
+  def flow_sso(conn, params), do: Impl.flow_sso(conn, params)
 end
