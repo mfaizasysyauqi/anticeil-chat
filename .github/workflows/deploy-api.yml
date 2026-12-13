@@ -100,9 +100,8 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          source: 'server/,Dockerfile.api'
+          source: 'server_elixir/,Dockerfile.api'
           target: 'anticeil/api-build-dev'
-          exclude: 'server/node_modules/**,server/dist/**'
           overwrite: true
           rm: true
 
