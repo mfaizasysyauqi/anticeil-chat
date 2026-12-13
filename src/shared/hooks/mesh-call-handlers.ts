@@ -2,6 +2,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
+import { applyPeerDescription } from '@/shared/hooks/call-peer-connection';
 
 export interface RegisterMeshCallHandlersOptions {
   socket: Socket;
@@ -125,7 +126,7 @@ export function registerMeshCallHandlers({
     fromSocketId: string;
     targetSocketId?: string;
     fromUserId?: string;
-    signal: any;
+    signal: PeerSignal;
   }) => {
     if (data.targetSocketId && socket?.id && data.targetSocketId !== socket.id) {
       return;
@@ -145,42 +146,43 @@ export function registerMeshCallHandlers({
       pc = createPeerConnection(peerSocketId, dummyPeer, false, getLocalMediaStream());
     }
 
-    if (data.signal?.type === 'offer') {
-      if (pc.signalingState !== 'stable') {
-        try {
-          await pc.setLocalDescription({ type: 'rollback' });
-        } catch (e) {
-          console.warn('Rollback failed:', e);
-        }
+    if (data.signal.type === 'offer' && pc.remoteDescription) {
+      const currentFingerprint = extractFingerprint(pc.remoteDescription.sdp);
+      const incomingFingerprint = extractFingerprint(data.signal.sdp);
+      if (currentFingerprint && incomingFingerprint && currentFingerprint !== incomingFingerprint) {
+        pc.close();
+        delete peerConnections.current[peerSocketId];
+        delete iceCandidateQueues.current[peerSocketId];
+        setParticipants((prev) =>
+          prev.map((participant) =>
+            participant.socketId === peerSocketId ? { ...participant, stream: undefined } : participant,
+          ),
+        );
+        const restartedPeer: CallParticipant = {
+          socketId: peerSocketId,
+          userId: data.fromUserId || 'unknown',
+          userName: 'Rekan Panggilan',
+          hasVideo: true,
+          hasAudio: true,
+        };
+        pc = createPeerConnection(peerSocketId, restartedPeer, false, getLocalMediaStream());
       }
-      await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
-      if (iceCandidateQueues.current[peerSocketId]) {
-        for (const cand of iceCandidateQueues.current[peerSocketId]) {
+    }
+
+    if (data.signal.type === 'offer' || data.signal.type === 'answer') {
+      await applyPeerDescription({ pc, description: { type: data.signal.type, sdp: data.signal.sdp } });
+      const queued = iceCandidateQueues.current[peerSocketId];
+      if (queued) {
+        for (const candidate of queued) {
           try {
-            await pc.addIceCandidate(new RTCIceCandidate(cand));
-          } catch (e) {}
+            await pc.addIceCandidate(new RTCIceCandidate(candidate));
+          } catch (e) {
+            console.warn('ICE candidate addition failed:', e);
+          }
         }
         delete iceCandidateQueues.current[peerSocketId];
       }
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      socket.emit('COMMUNITY_CALL_SIGNAL', {
-        channelId,
-        targetSocketId: peerSocketId,
-        fromSocketId: socket.id,
-        signal: answer,
-      });
-    } else if (data.signal?.type === 'answer') {
-      await pc.setRemoteDescription(new RTCSessionDescription(data.signal));
-      if (iceCandidateQueues.current[peerSocketId]) {
-        for (const cand of iceCandidateQueues.current[peerSocketId]) {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(cand));
-          } catch (e) {}
-        }
-        delete iceCandidateQueues.current[peerSocketId];
-      }
-    } else if (data.signal?.candidate) {
+    } else if (data.signal.candidate) {
       if (!pc.remoteDescription) {
         if (!iceCandidateQueues.current[peerSocketId]) {
           iceCandidateQueues.current[peerSocketId] = [];
@@ -227,4 +229,16 @@ export function registerMeshCallHandlers({
     socket.off('COMMUNITY_CALL_SIGNAL', handleSignal);
     socket.off('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMediaUpdated);
   };
+}
+
+interface PeerSignal {
+  type?: RTCSdpType;
+  sdp?: string;
+  candidate?: RTCIceCandidateInit;
+}
+
+function extractFingerprint(sdp?: string): string | null {
+  if (!sdp) return null;
+  const match = /a=fingerprint:[^\r\n]+/i.exec(sdp);
+  return match ? match[0].trim() : null;
 }
