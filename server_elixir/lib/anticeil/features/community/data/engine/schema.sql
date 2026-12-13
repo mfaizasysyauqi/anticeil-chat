@@ -220,7 +220,16 @@ CREATE TABLE IF NOT EXISTS anticeil_assignments (
                     );
                     CREATE INDEX IF NOT EXISTS idx_colony_templates_hub ON anticeil_colony_templates(hub_id);
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS template_settings TEXT DEFAULT '{}';
-                    ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS installed_apps TEXT DEFAULT '[]';
+                    DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'anticeil_community_hubs' AND column_name = 'installed_apps'
+    ) THEN
+        ALTER TABLE anticeil_community_hubs RENAME COLUMN installed_apps TO installed_ant_apps;
+    END IF;
+END $$;
+ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS installed_ant_apps TEXT DEFAULT '[]';
 
                     DO $$
 BEGIN

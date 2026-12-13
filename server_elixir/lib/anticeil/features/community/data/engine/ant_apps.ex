@@ -37,11 +37,11 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
 
         _ ->
           case Db.query(
-                 "SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
+                 "SELECT installed_ant_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
                  [hub_id]
                ) do
             {:ok, [hub_row | _]} ->
-              case parse_json(hub_row["installed_apps"], []) do
+              case parse_json(hub_row["installed_ant_apps"], []) do
                 list when is_list(list) and list != [] -> list
                 _ -> nil
               end
@@ -140,7 +140,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
           ]
         )
 
-        sync_hub_installed_apps(hub_id, app_id, app_data, :install)
+        sync_hub_installed_ant_apps(hub_id, app_id, app_data, :install)
         sync_bot_member(hub_id, app_id, :install)
         sync_kv_apps(hub_id, app_id, app_data, :install)
 
@@ -191,7 +191,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
           app_id
         ])
 
-        sync_hub_installed_apps(hub_id, app_id, nil, :uninstall)
+        sync_hub_installed_ant_apps(hub_id, app_id, nil, :uninstall)
         sync_bot_member(hub_id, app_id, :uninstall)
         sync_kv_apps(hub_id, app_id, nil, :uninstall)
 
@@ -221,9 +221,9 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
     end
   end
 
-  defp sync_hub_installed_apps(hub_id, app_id, app_data, mode) do
+  defp sync_hub_installed_ant_apps(hub_id, app_id, app_data, mode) do
     hub_row =
-      case Db.query("SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [
+      case Db.query("SELECT installed_ant_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [
              hub_id
            ]) do
         {:ok, [row | _]} -> row
@@ -231,7 +231,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
       end
 
     current =
-      case hub_row && parse_json(hub_row["installed_apps"], []) do
+      case hub_row && parse_json(hub_row["installed_ant_apps"], []) do
         list when is_list(list) -> list
         _ -> []
       end
@@ -247,7 +247,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
       end
 
     Db.query(
-      "UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2",
+      "UPDATE anticeil_community_hubs SET installed_ant_apps = $1, updated_at = NOW() WHERE id = $2",
       [
         Jason.encode!(next),
         hub_id
@@ -342,7 +342,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
           ]
         )
 
-        sync_installed_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings)
+        sync_installed_ant_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings)
         sync_kv(hub_id, app_id, permissions, allowed_channels, enabled, settings)
 
         Anticeil.Features.Community.Audit.action(
@@ -379,12 +379,12 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
     end
   end
 
-  defp sync_installed_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings) do
-    case Db.query("SELECT installed_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [
+  defp sync_installed_ant_apps(hub_id, app_id, permissions, allowed_channels, enabled, settings) do
+    case Db.query("SELECT installed_ant_apps FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [
            hub_id
          ]) do
       {:ok, [row | _]} ->
-        case parse_json(row["installed_apps"], []) do
+        case parse_json(row["installed_ant_apps"], []) do
           list when is_list(list) ->
             updated =
               Enum.map(list, fn app ->
@@ -407,7 +407,7 @@ defmodule Anticeil.Features.Community.Engine.AntApps do
               end)
 
             Db.query(
-              "UPDATE anticeil_community_hubs SET installed_apps = $1, updated_at = NOW() WHERE id = $2",
+              "UPDATE anticeil_community_hubs SET installed_ant_apps = $1, updated_at = NOW() WHERE id = $2",
               [
                 Jason.encode!(updated),
                 hub_id

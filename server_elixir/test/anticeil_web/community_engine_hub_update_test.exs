@@ -33,7 +33,7 @@ defmodule AnticeilWeb.CommunityEngineHubUpdateTest do
       safety_settings TEXT,
       server_tag TEXT,
       access_settings TEXT,
-      installed_apps TEXT,
+      installed_ant_apps TEXT,
       engagement_settings TEXT,
       community_settings TEXT,
       integrations TEXT,

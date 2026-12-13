@@ -252,7 +252,7 @@ defmodule Anticeil.Features.Community.Engine.Hubs do
       "accessSettings" =>
         parse_json_field(get(h, :access_settings, get(h, :accessSettings, nil)), :undefined),
       "installedApps" =>
-        parse_json_field(get(h, :installed_apps, get(h, :installedApps, nil)), []),
+        parse_json_field(get(h, :installed_ant_apps, get(h, :installedApps, nil)), []),
       "templateSettings" =>
         parse_json_field(get(h, :template_settings, get(h, :templateSettings, nil)), :undefined),
       "integrations" => parse_json_field(get(h, :integrations, nil), :undefined),

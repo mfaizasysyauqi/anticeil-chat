@@ -27,7 +27,7 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
       id VARCHAR(128) PRIMARY KEY,
       owner_id VARCHAR(128),
       name VARCHAR,
-      installed_apps TEXT,
+      installed_ant_apps TEXT,
       platform_id VARCHAR(128),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
       updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

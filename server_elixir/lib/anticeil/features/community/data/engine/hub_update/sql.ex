@@ -33,7 +33,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate.Sql do
           safety_settings = CASE WHEN $11::text IS NOT NULL THEN $11 ELSE safety_settings END,
           server_tag = CASE WHEN $12::text IS NOT NULL THEN $12 ELSE server_tag END,
           access_settings = CASE WHEN $13::text IS NOT NULL THEN $13 ELSE access_settings END,
-          installed_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_apps END,
+          installed_ant_apps = CASE WHEN $14::text IS NOT NULL THEN $14 ELSE installed_ant_apps END,
           engagement_settings = CASE WHEN $26::text IS NOT NULL THEN $26 ELSE engagement_settings END,
           community_settings = CASE WHEN $27::text IS NOT NULL THEN $27 ELSE community_settings END,
           integrations = CASE WHEN $28::text IS NOT NULL THEN $28 ELSE integrations END,
