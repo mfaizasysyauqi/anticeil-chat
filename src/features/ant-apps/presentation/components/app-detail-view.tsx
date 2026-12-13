@@ -126,10 +126,14 @@ export function AppDetailView({
                 <Radio className="size-3.5 text-muted-foreground" />
                 <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
-              {currentApp.manageUrl && (
+              {currentApp.manageSection && (
                 <DropdownMenuItem
                   onClick={() => {
-                    window.open(currentApp.manageUrl, '_blank', 'noopener,noreferrer');
+                    window.dispatchEvent(
+                      new CustomEvent('anticeil_open_user_settings', {
+                        detail: { section: currentApp.manageSection },
+                      })
+                    );
                   }}
                   className="gap-2 cursor-pointer text-xs"
                 >
