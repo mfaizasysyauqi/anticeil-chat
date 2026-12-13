@@ -250,7 +250,14 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Routes do
     {:post, ["users", "me", "2fa", "enable"], :twofa_enable},
     {:post, ["users", "me", "2fa", "disable"], :twofa_disable},
     {:get, ["users", "me", "2fa", "backup-codes"], :twofa_backup_codes},
-    {:post, ["users", "me", "2fa", "backup-codes", "regenerate"], :twofa_regenerate}
+    {:post, ["users", "me", "2fa", "backup-codes", "regenerate"], :twofa_regenerate},
+    {:put, ["colonies", ":hubId", "integrations", ":provider"], :save_creator_integration},
+    {:post, ["colonies", ":hubId", "integrations", ":provider", "sync"],
+     :sync_creator_integration},
+    {:post, ["colonies", ":hubId", "integrations", ":provider", "announce-test"],
+     :announce_creator_live_test},
+    {:delete, ["colonies", ":hubId", "integrations", ":provider"],
+     :disconnect_creator_integration}
   ]
 
   def routes, do: @routes

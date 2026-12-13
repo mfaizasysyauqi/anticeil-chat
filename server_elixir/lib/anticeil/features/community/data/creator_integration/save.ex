@@ -2,9 +2,15 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Save do
   alias Anticeil.Features.Community.CreatorIntegration.Channels
   alias Anticeil.Features.Community.CreatorIntegration.Store
 
-  def save_creator_integration(hub_id, provider, body, actor_name \\ nil) do
+  def save_creator_integration(hub_id, provider, body, actor_name \\ nil, opts \\ %{}) do
+    oauth = oauth_identity(provider, opts[:user_id])
+
     raw_input =
-      body["channelUrl"] || body["accountName"] || body["channelName"] || body["input"] || ""
+      if is_map(oauth) do
+        oauth["profileUrl"] || oauth["accountName"] || ""
+      else
+        body["channelUrl"] || body["accountName"] || body["channelName"] || body["input"] || ""
+      end
 
     case Channels.normalize_creator_channel(provider, raw_input) do
       {:error, error} ->
@@ -15,9 +21,17 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Save do
         prev = if is_map(all_integrations[provider]), do: all_integrations[provider], else: %{}
 
         public_meta =
-          Channels.verify_creator_channel_public(provider, normalized, %{
-            skipLookup: body["skipPublicLookup"] == true
-          })
+          if is_map(oauth) do
+            %{
+              verifiedOnline: true,
+              displayTitle: oauth["displayName"] || normalized.accountName,
+              avatarUrl: oauth["avatarUrl"]
+            }
+          else
+            Channels.verify_creator_channel_public(provider, normalized, %{
+              skipLookup: body["skipPublicLookup"] == true
+            })
+          end
 
         now_iso = Anticeil.Core.Time.now_iso()
 
@@ -40,6 +54,19 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Save do
             public_meta[:avatarUrl] || body["avatarUrl"] || prev["avatarUrl"] || nil
           )
           |> Map.put("verifiedOnline", public_meta.verifiedOnline)
+          |> Map.put(
+            "oauthConnected",
+            is_map(oauth) or
+              (normalized.channelUrl == prev["channelUrl"] and prev["oauthConnected"] == true)
+          )
+          |> Map.put(
+            "oauthUserId",
+            oauth_field(oauth, opts, prev, normalized, "oauthUserId", "userId")
+          )
+          |> Map.put(
+            "oauthAccountId",
+            oauth_field(oauth, opts, prev, normalized, "oauthAccountId", "accountId")
+          )
           |> Map.put(
             "roleId",
             if(Map.has_key?(body, "roleId"), do: body["roleId"] || nil, else: prev["roleId"])
@@ -103,11 +130,38 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Save do
           details: %{
             "provider" => provider,
             "channelUrl" => normalized.channelUrl,
-            "verifiedOnline" => public_meta.verifiedOnline
+            "verifiedOnline" => public_meta.verifiedOnline,
+            "oauthConnected" => is_map(oauth)
           }
         })
 
         {:ok, %{provider: provider, integration: entry, integrations: next_all}}
+    end
+  end
+
+  defp oauth_identity(_provider, user_id) when user_id in [nil, ""], do: nil
+
+  defp oauth_identity(provider, user_id) do
+    case Anticeil.Core.Kv.get("#{provider}_connector_#{user_id}", nil) do
+      connector when is_map(connector) ->
+        if connector["accessToken"] not in [nil, ""], do: connector, else: nil
+
+      _ ->
+        nil
+    end
+  end
+
+  defp oauth_field(oauth, opts, prev, normalized, stored_key, oauth_key) do
+    cond do
+      is_map(oauth) ->
+        key = if oauth_key == "userId", do: opts[:user_id], else: oauth[oauth_key]
+        if key in [nil, ""], do: nil, else: to_string(key)
+
+      normalized.channelUrl == prev["channelUrl"] ->
+        prev[stored_key]
+
+      true ->
+        nil
     end
   end
 

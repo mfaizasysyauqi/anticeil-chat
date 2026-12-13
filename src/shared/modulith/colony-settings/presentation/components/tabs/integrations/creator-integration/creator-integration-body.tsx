@@ -80,6 +80,7 @@ export function CreatorIntegrationConnectedCard({
 
 interface CreatorIntegrationFormFieldsProps {
   isTwitch: boolean;
+  channelLocked?: boolean;
   channelInput: string;
   setChannelInput: Dispatch<SetStateAction<string>>;
   roleId: string;
@@ -101,6 +102,7 @@ interface CreatorIntegrationFormFieldsProps {
 
 export function CreatorIntegrationFormFields({
   isTwitch,
+  channelLocked = false,
   channelInput,
   setChannelInput,
   roleId,
@@ -128,6 +130,7 @@ export function CreatorIntegrationFormFields({
       >
         <SettingsInput
           value={channelInput}
+          readOnly={channelLocked}
           onChange={(e) => setChannelInput(e.target.value)}
           placeholder={t(
             isTwitch

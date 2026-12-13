@@ -19,7 +19,7 @@ defmodule Anticeil.Config.Env do
   def frontend_url do
     strip_trailing_slashes(
       System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") ||
-        "https://chat.anticeil.com"
+        "https://app.anticeil.com"
     )
   end
 
@@ -167,14 +167,12 @@ defmodule Anticeil.Config.Env do
     if configured != "" do
       configured
     else
-      "#{strip_trailing_slashes(System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") || "https://chat.anticeil.com")}/api/v1/connectors/github/callback"
+      "#{frontend_url()}/api/v1/connectors/github/callback"
     end
   end
 
   def twitch_client_id do
-    String.trim(
-      System.get_env("TWITCH_CLIENT_ID") || System.get_env("AP_TWITCH_CLIENT_ID") || ""
-    )
+    String.trim(System.get_env("TWITCH_CLIENT_ID") || System.get_env("AP_TWITCH_CLIENT_ID") || "")
   end
 
   def twitch_client_secret do
@@ -189,7 +187,7 @@ defmodule Anticeil.Config.Env do
     if configured != "" do
       configured
     else
-      "#{strip_trailing_slashes(System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") || "https://chat.anticeil.com")}/api/v1/connectors/creator/twitch/callback"
+      "#{frontend_url()}/api/v1/connectors/creator/twitch/callback"
     end
   end
 
@@ -213,7 +211,7 @@ defmodule Anticeil.Config.Env do
     if configured != "" do
       configured
     else
-      "#{strip_trailing_slashes(System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") || "https://chat.anticeil.com")}/api/v1/connectors/creator/youtube/callback"
+      "#{frontend_url()}/api/v1/connectors/creator/youtube/callback"
     end
   end
 

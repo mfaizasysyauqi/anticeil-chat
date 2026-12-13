@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, Send, Tv } from 'lucide-react';
-import { SettingsButton } from '@/shared/ui/settings-ui';
+import { Link2, RefreshCw, Send, Tv } from 'lucide-react';
+import { SettingsBadge, SettingsButton } from '@/shared/ui/settings-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import type { Colony, ColonyChannel, ColonyCreatorIntegration } from '@/core/types';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
+import {
+  connectCreatorWithOAuth,
+  disconnectCreatorPlatform,
+  getCreatorConnectorStatus,
+  type CreatorConnectorStatus,
+} from '@/shared/api/auth/creator-oauth';
 import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 import {
   CreatorIntegrationConnectedCard,
@@ -46,6 +52,9 @@ function CreatorIntegrationModal({
   const [isSyncing, setIsSyncing] = useState(false);
   const [isTestingLive, setIsTestingLive] = useState(false);
   const [configState, setConfigState] = useState<ColonyCreatorIntegration | undefined>(initialConfig);
+  const [oauthStatus, setOauthStatus] = useState<CreatorConnectorStatus | null>(null);
+  const [isOauthBusy, setIsOauthBusy] = useState(false);
+  const platformLabel = isTwitch ? 'Twitch' : 'YouTube';
 
   useEffect(() => {
     if (isOpen) {
@@ -64,8 +73,79 @@ function CreatorIntegrationModal({
     }
   }, [isOpen, initialConfig, isTwitch, channels]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+
+    getCreatorConnectorStatus(provider)
+      .then((status) => {
+        if (!active) return;
+        setOauthStatus(status);
+        if (status.connected && status.accountName) {
+          setChannelInput(status.accountName);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, provider]);
+
+  const handleOAuthConnect = async () => {
+    setIsOauthBusy(true);
+    try {
+      const status = await connectCreatorWithOAuth(provider);
+      setOauthStatus(status);
+      if (status.accountName) setChannelInput(status.accountName);
+      toast.success(
+        t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
+          platform: platformLabel,
+          login: status.accountName || platformLabel,
+        }),
+      );
+    } catch (e) {
+      toast.error(
+        e instanceof Error
+          ? e.message
+          : t('Gagal menghubungkan {{platform}} via OAuth.', { platform: platformLabel }),
+      );
+    } finally {
+      setIsOauthBusy(false);
+    }
+  };
+
+  const handleOAuthDisconnect = async () => {
+    setIsOauthBusy(true);
+    try {
+      await disconnectCreatorPlatform(provider);
+      setOauthStatus((prev) =>
+        prev
+          ? {
+              ...prev,
+              connected: false,
+              accountName: null,
+              displayName: null,
+              avatarUrl: null,
+              profileUrl: null,
+            }
+          : prev,
+      );
+      setChannelInput('');
+      toast.info(t('Akun {{platform}} diputuskan.', { platform: platformLabel }));
+    } catch (e) {
+      toast.error(
+        e instanceof Error
+          ? e.message
+          : t('Gagal memutuskan akun {{platform}}.', { platform: platformLabel }),
+      );
+    } finally {
+      setIsOauthBusy(false);
+    }
+  };
+
   const handleSave = async () => {
-    if (!channelInput.trim()) {
+    if (!channelInput.trim() && !oauthStatus?.connected) {
       toast.error(t(isTwitch ? 'Masukkan username atau URL Twitch terlebih dahulu.' : 'Masukkan handle atau URL YouTube terlebih dahulu.'));
       return;
     }
@@ -191,8 +271,65 @@ function CreatorIntegrationModal({
             t={t}
           />
 
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {oauthStatus?.connected && oauthStatus.avatarUrl ? (
+                <img
+                  src={oauthStatus.avatarUrl}
+                  alt={oauthStatus.displayName || platformLabel}
+                  className="size-8 rounded-full object-cover border border-border shrink-0"
+                />
+              ) : (
+                <div className="size-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <Link2 className="size-4 text-muted-foreground" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
+                  <span className="truncate">
+                    {oauthStatus?.connected
+                      ? oauthStatus.displayName || oauthStatus.accountName
+                      : t('Hubungkan akun {{platform}} via OAuth', { platform: platformLabel })}
+                  </span>
+                  {oauthStatus?.connected && (
+                    <SettingsBadge tone="success">{t('Terverifikasi')}</SettingsBadge>
+                  )}
+                </div>
+                <div className="text-2xs text-muted-foreground truncate">
+                  {oauthStatus?.connected
+                    ? t('Akun platform asli terverifikasi kepemilikannya.')
+                    : oauthStatus?.configured === false
+                      ? t('OAuth belum dikonfigurasi di server.')
+                      : t('Verifikasi channel dengan login resmi, tanpa mengetik manual.')}
+                </div>
+              </div>
+            </div>
+            {oauthStatus?.connected ? (
+              <SettingsButton
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isOauthBusy}
+                onClick={handleOAuthDisconnect}
+              >
+                {t('Putuskan')}
+              </SettingsButton>
+            ) : (
+              <SettingsButton
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isOauthBusy || oauthStatus?.configured === false}
+                onClick={handleOAuthConnect}
+              >
+                {isOauthBusy ? t('Menyambung...') : t('Hubungkan')}
+              </SettingsButton>
+            )}
+          </div>
+
           <CreatorIntegrationFormFields
             isTwitch={isTwitch}
+            channelLocked={Boolean(oauthStatus?.connected)}
             channelInput={channelInput}
             setChannelInput={setChannelInput}
             roleId={roleId}

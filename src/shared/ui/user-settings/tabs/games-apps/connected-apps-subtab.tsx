@@ -25,8 +25,6 @@ export function ConnectedAppsSubtab({
   }, []);
 
   const [isConnecting, setIsConnecting] = useState(false);
-  const [pendingPlatformId, setPendingPlatformId] = useState<'twitch' | 'youtube' | null>(null);
-  const [platformHandleInput, setPlatformHandleInput] = useState('');
 
   return (
     <div className="space-y-8 divide-y divide-border/50">
@@ -35,10 +33,6 @@ export function ConnectedAppsSubtab({
         setUserConnections={setUserConnections}
         isConnecting={isConnecting}
         setIsConnecting={setIsConnecting}
-        pendingPlatformId={pendingPlatformId}
-        setPendingPlatformId={setPendingPlatformId}
-        platformHandleInput={platformHandleInput}
-        setPlatformHandleInput={setPlatformHandleInput}
       />
 
       <ConnectedAppsAuthorized

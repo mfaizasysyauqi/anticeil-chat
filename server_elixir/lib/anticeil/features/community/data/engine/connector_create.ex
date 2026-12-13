@@ -77,8 +77,14 @@ defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
   end
 
   defp create_creator(user_id, provider, body) do
+    oauth = oauth_identity(user_id, provider)
+
     raw_input =
-      body["channelUrl"] || body["accountName"] || body["channelName"] || body["input"] || ""
+      if is_map(oauth) do
+        oauth["profileUrl"] || oauth["accountName"] || ""
+      else
+        body["channelUrl"] || body["accountName"] || body["channelName"] || body["input"] || ""
+      end
 
     case CreatorIntegration.normalize_creator_channel(provider, raw_input) do
       {:error, message} ->
@@ -86,9 +92,17 @@ defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
 
       {:ok, normalized} ->
         meta =
-          CreatorIntegration.verify_creator_channel_public(provider, normalized, %{
-            skipLookup: body["skipPublicLookup"] == true
-          })
+          if is_map(oauth) do
+            %{
+              verifiedOnline: true,
+              displayTitle: oauth["displayName"] || normalized.accountName,
+              avatarUrl: oauth["avatarUrl"]
+            }
+          else
+            CreatorIntegration.verify_creator_channel_public(provider, normalized, %{
+              skipLookup: body["skipPublicLookup"] == true
+            })
+          end
 
         verified = %{
           "platformId" => provider,
@@ -99,10 +113,22 @@ defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
           "profileUrl" => normalized.channelUrl,
           "avatarUrl" => meta[:avatarUrl] || nil,
           "verifiedOnline" => meta.verifiedOnline,
-          "oauthConnected" => false
+          "oauthConnected" => is_map(oauth)
         }
 
         save_connector(user_id, provider, verified, body)
+    end
+  end
+
+  defp oauth_identity(user_id, _provider) when user_id in [nil, ""], do: nil
+
+  defp oauth_identity(user_id, provider) do
+    case Kv.get("#{provider}_connector_#{user_id}", nil) do
+      connector when is_map(connector) ->
+        if connector["accessToken"] not in [nil, ""], do: connector, else: nil
+
+      _ ->
+        nil
     end
   end
 

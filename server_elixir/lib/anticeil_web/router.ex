@@ -84,6 +84,18 @@ defmodule AnticeilWeb.Router do
     ConnectorsRoutes.github_connector_routes()
   end
 
+  scope "/v1/connectors/creator" do
+    pipe_through(:api)
+
+    ConnectorsRoutes.creator_connector_routes()
+  end
+
+  scope "/api/v1/connectors/creator" do
+    pipe_through(:api)
+
+    ConnectorsRoutes.creator_connector_routes()
+  end
+
   scope "/v1/community", AnticeilWeb do
     pipe_through(:api)
 

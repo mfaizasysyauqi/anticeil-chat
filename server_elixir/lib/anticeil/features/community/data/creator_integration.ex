@@ -20,8 +20,8 @@ defmodule Anticeil.Features.Community.CreatorIntegration do
   def persist_hub_integrations_record(hub_id, integrations),
     do: Store.persist_hub_integrations_record(hub_id, integrations)
 
-  def save_creator_integration(hub_id, provider, body, actor_name \\ nil),
-    do: Save.save_creator_integration(hub_id, provider, body, actor_name)
+  def save_creator_integration(hub_id, provider, body, actor_name \\ nil, opts \\ %{}),
+    do: Save.save_creator_integration(hub_id, provider, body, actor_name, opts)
 
   def announce_creator_live_test(hub_id, provider, body \\ %{}, actor_name \\ nil),
     do: Live.announce_creator_live_test(hub_id, provider, body, actor_name)
@@ -66,6 +66,6 @@ defmodule Anticeil.Features.Community.CreatorIntegration do
           skip_public_lookup
         )
 
-  def sync_creator_integration(hub_id, provider, body \\ %{}, actor_name \\ nil),
-    do: Sync.sync_creator_integration(hub_id, provider, body, actor_name)
+  def sync_creator_integration(hub_id, provider, body \\ %{}, actor_name \\ nil, opts \\ %{}),
+    do: Sync.sync_creator_integration(hub_id, provider, body, actor_name, opts)
 end
