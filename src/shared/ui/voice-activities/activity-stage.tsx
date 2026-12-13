@@ -7,6 +7,8 @@ import { ChessGame } from '@/shared/ui/voice-activities/chess-game';
 import { ScreenShareView } from '@/shared/ui/voice-activities/screen-share-view';
 import { AnticeilPlatformStage } from '@/shared/ui/voice-activities/anticeil-platform-stage';
 import { AtlasCopilotStage } from '@/shared/ui/voice-activities/atlas-copilot-stage';
+import { NotetakerActivityStage } from '@/features/notetaker/presentation/components/notetaker-activity-stage';
+import { PdfToolkitStage } from '@/features/pdf-toolkit/presentation/components/pdf-toolkit-stage';
 import { ColonyAppStage } from '@/shared/ui/voice-activities/colony-app-stage';
 
 export interface ActivityStageProps {
@@ -103,6 +105,12 @@ export function ActivityStage({
         />
       )}
 
+      {activeAppId === 'notetaker' && (
+        <NotetakerActivityStage participants={participants} />
+      )}
+
+      {activeAppId === 'pdf-toolkit' && <PdfToolkitStage />}
+
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
         activeAppId !== 'whiteboard' &&
@@ -115,7 +123,9 @@ export function ActivityStage({
         activeAppId !== 'platform' &&
         activeAppId !== 'atlas-copilot' &&
         activeAppId !== 'atlas-interview' &&
-        activeAppId !== 'atlas-live-dub' && (
+        activeAppId !== 'atlas-live-dub' &&
+        activeAppId !== 'notetaker' &&
+        activeAppId !== 'pdf-toolkit' && (
           <ColonyAppStage
             appId={activeAppId}
             channel={channel}

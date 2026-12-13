@@ -22,8 +22,10 @@ import { enPart021 } from './en/part021';
 import { enPart022 } from './en/part022';
 import { enPart023 } from './en/part023';
 import { enPart024 } from './en/part024';
+import { enPart025 } from './en/part025';
+import { enPart026 } from './en/part026';
 
 export const enTranslations: Record<string, string> = Object.assign(
   {},
-  enPart001, enPart002, enPart003, enPart004, enPart005, enPart006, enPart007, enPart008, enPart009, enPart010, enPart011, enPart012, enPart013, enPart014, enPart015, enPart016, enPart017, enPart018, enPart019, enPart020, enPart021, enPart022, enPart023, enPart024
+  enPart001, enPart002, enPart003, enPart004, enPart005, enPart006, enPart007, enPart008, enPart009, enPart010, enPart011, enPart012, enPart013, enPart014, enPart015, enPart016, enPart017, enPart018, enPart019, enPart020, enPart021, enPart022, enPart023, enPart024, enPart025, enPart026
 );

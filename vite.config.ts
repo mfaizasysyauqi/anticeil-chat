@@ -7,6 +7,9 @@ export default defineConfig(async () => {
 
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      'process.env.IS_PREACT': JSON.stringify('true'),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

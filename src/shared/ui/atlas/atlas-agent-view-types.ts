@@ -1,4 +1,11 @@
-import type { AiMessage, AiSession } from '@/shared/contracts/atlas-agent/index';
+import type {
+  AiMessage,
+  AiSession,
+  GetMeetingNoteArgs,
+  MeetingNoteContent,
+  MeetingNoteSearchHit,
+  SearchMeetingNotesArgs,
+} from '@/shared/contracts/atlas-agent/index';
 
 export interface AtlasAgentViewProps {
   sessions?: AiSession[];
@@ -23,5 +30,8 @@ export interface AtlasAgentViewProps {
   onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
   onNavigateToChannel?: (colonyId: string, channelId: string) => void;
   onNavigateToDM?: (memberId: string) => void;
+  onOpenMeetingNotes?: () => void;
+  onSearchMeetingNotes?: (args: SearchMeetingNotesArgs) => MeetingNoteSearchHit[];
+  onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }

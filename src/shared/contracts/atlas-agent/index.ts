@@ -2,7 +2,9 @@ export type AiToolName =
   | 'launch_application'
   | 'send_direct_message'
   | 'send_colony_channel_message'
-  | 'github_mcp_action';
+  | 'github_mcp_action'
+  | 'search_meeting_notes'
+  | 'get_meeting_note';
 
 export interface LaunchAppArgs {
   appId: string;
@@ -34,11 +36,35 @@ export interface GithubMcpArgs {
   [key: string]: any;
 }
 
+export interface SearchMeetingNotesArgs {
+  query: string;
+  limit?: number;
+}
+
+export interface GetMeetingNoteArgs {
+  meetingId: string;
+  includeTranscript?: boolean;
+}
+
+export interface MeetingNoteSearchHit {
+  id: string;
+  title: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface MeetingNoteContent {
+  title: string;
+  content: string;
+}
+
 export type AiToolArgs =
   | LaunchAppArgs
   | SendDirectMessageArgs
   | SendColonyChannelMessageArgs
-  | GithubMcpArgs;
+  | GithubMcpArgs
+  | SearchMeetingNotesArgs
+  | GetMeetingNoteArgs;
 
 export interface AiToolCall {
   id: string;

@@ -1,5 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Trash2, Code2, MessageSquare, Pencil, Pin, PinOff, Zap, Check, X, Droplet } from 'lucide-react';
+import {
+  Trash2,
+  Code2,
+  MessageSquare,
+  Pencil,
+  Pin,
+  PinOff,
+  Zap,
+  Check,
+  X,
+  Droplet,
+  NotebookPen,
+} from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
@@ -25,6 +37,7 @@ export interface AtlasAgentHeaderProps {
   onRename?: (newTitle: string) => void;
   creditsStatus?: AiCreditsStatus;
   onOpenCreditsDialog?: () => void;
+  onOpenMeetingNotes?: () => void;
 }
 
 /**
@@ -45,6 +58,7 @@ export function AtlasAgentHeader({
   onRename,
   creditsStatus,
   onOpenCreditsDialog: _onOpenCreditsDialog,
+  onOpenMeetingNotes,
 }: AtlasAgentHeaderProps) {
   const { t } = useTranslation();
 
@@ -136,6 +150,26 @@ export function AtlasAgentHeader({
 
       {/* Right: Actions */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {onOpenMeetingNotes && (
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onOpenMeetingNotes}
+                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-lg"
+                title={t('Meeting Notes')}
+              >
+                <NotebookPen className="size-3.5" />
+                <span className="hidden sm:inline">{t('Meeting Notes')}</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+              {t('Buka library catatan meeting')}
+            </TooltipContent>
+          </Tooltip>
+        )}
+
         {/* Toggle Artifact Panel Button */}
         {hasActiveArtifact && onToggleArtifactPanel && (
           <Tooltip delayDuration={150}>
