@@ -151,6 +151,7 @@ export const enPart002: Record<string, string> = {
   "Bagikan": "Bagikan",
   "Bagikan apa yang sedang Anda kerjakan (seperti coding, riset, atau mendengarkan audio) kepada kawan satu komunitas.": "Share what you're currently working on (such as coding, research, or listening to audio) with community friends.",
   "Bagikan Layar": "Share Screen",
+  "Bagikan Pengguna": "Share User",
   "Bagikan Profil": "Share Profile",
   "Bagikan username Anda kepada teman atau masukkan username mereka di atas untuk mulai mengobrol dan berkolaborasi.": "Share your username with friends or enter their username above to start chatting and collaborating.",
   "Bagus! Akun Anda tidak memiliki catatan pelanggaran aktif.": "Great! Your account has no active violations.",

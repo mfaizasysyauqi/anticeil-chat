@@ -4,6 +4,7 @@ import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import { webhooksApi, type ColonyWebhook } from '@/shared/webhooks';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { resolveRecentApps } from '@/features/ant-apps/domain/usecases/resolve-recent-apps';
+import { rankApps } from '@/features/ant-apps/domain/usecases/rank-apps';
 import { MAX_RECENT_APPS } from '@/features/ant-apps/presentation/components/apps-view-data';
 
 export interface UseAppsCatalogParams {
@@ -30,16 +31,13 @@ export function useAppsCatalog({
   const [appList, setAppList] = useState<VoiceAppDefinition[]>(ANTICEIL_APPS);
   const [myColonyWebhooks, setMyColonyWebhooks] = useState<ColonyWebhook[]>([]);
   const [isLoadingMyWebhooks, setIsLoadingMyWebhooks] = useState(false);
+  const [selectedDetailAppId, setSelectedDetailAppId] = useState<string | null>(readAppIdFromUrl);
 
-  const [selectedDetailApp, setSelectedDetailApp] = useState<VoiceAppDefinition | null>(() => {
-    if (typeof window !== 'undefined') {
-      const appParam = new URLSearchParams(window.location.search).get('app');
-      if (appParam) {
-        return ANTICEIL_APPS.find((a) => a.id === appParam) || null;
-      }
-    }
-    return null;
-  });
+  useEffect(() => {
+    const handlePopState = () => setSelectedDetailAppId(readAppIdFromUrl());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -63,10 +61,6 @@ export function useAppsCatalog({
             });
           }
         }
-        setSelectedDetailApp((prev) => {
-          if (!prev) return null;
-          return apps.find((a) => a.id === prev.id) || prev;
-        });
       }
     });
     return () => {
@@ -105,6 +99,15 @@ export function useAppsCatalog({
     return [...appList, ...newCustom];
   }, [appList, myApps]);
 
+  const selectedDetailApp = useMemo(() => {
+    if (!selectedDetailAppId) return null;
+    return (
+      allCombinedApps.find((app) => app.id === selectedDetailAppId) ||
+      ANTICEIL_APPS.find((app) => app.id === selectedDetailAppId) ||
+      null
+    );
+  }, [selectedDetailAppId, allCombinedApps]);
+
   const recentApps = useMemo(
     () => resolveRecentApps({ recentAppIds, apps: appList, limit: MAX_RECENT_APPS }),
     [recentAppIds, appList],
@@ -132,7 +135,7 @@ export function useAppsCatalog({
       });
     }
 
-    return allCombinedApps.filter((app: any) => {
+    return rankApps(allCombinedApps.filter((app: any) => {
       const isMyCustom = myApps.some((m) => m.id === app.id);
       const isPublic = app.visibility === 'public' || (!app.visibility && !isMyCustom);
 
@@ -154,26 +157,23 @@ export function useAppsCatalog({
 
       const matchesCat = activeCategory === 'all' || app.category === activeCategory;
       return matchesCat;
-    });
+    }));
   }, [allCombinedApps, myApps, searchQuery, activeCategory]);
+
+  const setSelectedDetailApp = (app: VoiceAppDefinition | null) => {
+    setSelectedDetailAppId(app?.id ?? null);
+    writeAppDetailUrl({ appId: app?.id ?? null });
+  };
 
   const handleOpenDetail = (app: VoiceAppDefinition) => {
     trackRecentApp(app.id);
-    setSelectedDetailApp(app);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('app', app.id);
-      window.history.replaceState(null, '', url.toString());
-    }
+    setSelectedDetailAppId(app.id);
+    writeAppDetailUrl({ appId: app.id });
   };
 
   const handleBackFromDetail = () => {
-    setSelectedDetailApp(null);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('app');
-      window.history.replaceState(null, '', url.toString());
-    }
+    setSelectedDetailAppId(null);
+    writeAppDetailUrl({ appId: null });
   };
 
   return {
@@ -192,4 +192,23 @@ export function useAppsCatalog({
     filteredMyWebhooks,
     filteredApps,
   };
+}
+
+function readAppIdFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get('app');
+}
+
+function writeAppDetailUrl({ appId }: { appId: string | null }): void {
+  if (typeof window === 'undefined') return;
+
+  const url = new URL(window.location.href);
+  if (appId) {
+    url.searchParams.set('app', appId);
+  } else {
+    url.searchParams.delete('app');
+  }
+  if (url.toString() === window.location.href) return;
+
+  window.history.replaceState(window.history.state, '', url.toString());
 }

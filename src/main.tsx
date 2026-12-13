@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import '@excalidraw/excalidraw'
 import App from './App.tsx'
+import { deepLink } from './shared/utils/deep-link'
 import { isOverlayWindowMode } from './shared/utils/overlay-window'
+
+deepLink.restoreParams()
 
 if (isOverlayWindowMode()) {
   document.documentElement.classList.add('overlay-window-mode')

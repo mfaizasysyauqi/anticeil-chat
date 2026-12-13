@@ -59,7 +59,7 @@ defmodule Anticeil.Features.Billing.Plans do
         "Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari",
         "Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%",
         "10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown",
-        "Saldo Dew untuk Atlas AI",
+        "1.000 Kredit AI Atlas / hari + Saldo Dew",
         "Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     }
@@ -76,7 +76,7 @@ defmodule Anticeil.Features.Billing.Plans do
     "free" => 20,
     "nectar_basic" => 100,
     "nectar_boost" => 500,
-    "royal_enterprise" => 500
+    "royal_enterprise" => 1000
   }
 
   def subscription_plans, do: @subscription_plans

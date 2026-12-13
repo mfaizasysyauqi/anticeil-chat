@@ -23,7 +23,7 @@ export function useAtlasSendMessage({
   activeSession,
   onCreateNewSession,
   onUpdateSessionMessages,
-  setIsCreditsDialogOpen,
+  onOpenCredits,
   setCreditsStatus,
   setActiveArtifact,
   aiConfig,
@@ -42,7 +42,7 @@ export function useAtlasSendMessage({
   activeSession: AiSession;
   onCreateNewSession?: (title?: string) => Promise<AiSession | null> | AiSession | null;
   onUpdateSessionMessages: (sessionId: string, messages: AiMessage[]) => void;
-  setIsCreditsDialogOpen: Dispatch<SetStateAction<boolean>>;
+  onOpenCredits: () => void;
   setCreditsStatus: Dispatch<SetStateAction<AiCreditsStatus>>;
   setActiveArtifact: Dispatch<SetStateAction<AiArtifact | null>>;
   aiConfig: AiEngineConfig;
@@ -63,7 +63,7 @@ export function useAtlasSendMessage({
 
     const currentCredits = getAiCreditsStatus();
     if (!currentCredits.canSend) {
-      setIsCreditsDialogOpen(true);
+      onOpenCredits();
       toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
       return;
     }
@@ -128,7 +128,7 @@ export function useAtlasSendMessage({
       });
 
       if (response.errorStatus === 402 || response.errorStatus === 403) {
-        setIsCreditsDialogOpen(true);
+        onOpenCredits();
       }
       syncAiCreditsFromServer().then(setCreditsStatus).catch(() => {});
 

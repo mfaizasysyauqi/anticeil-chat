@@ -10,6 +10,7 @@ import type {
 } from '@/core/types';
 import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import type { ColonyCategory } from '@/shared/api/channels/categories-api.ts';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface ChannelsSidebarProps {
   currentUser?: any;
@@ -61,6 +62,8 @@ export interface ChannelsSidebarProps {
   userBottomDock?: React.ReactNode;
   selectedActivityAppId?: string | null;
   onToggleCollapseSidebar?: () => void;
+  onOpenAddonsSection?: (section: AtlasAddonsSection) => void;
+  onOpenChat?: () => void;
   unreadCounts?: Record<string, number | string>;
   coloniesUnreadCount?: number;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
@@ -78,6 +81,8 @@ export function ChannelsSidebar(props: ChannelsSidebarProps) {
           onToggleCollapseSidebar={props.onToggleCollapseSidebar}
           currentUser={currentUser}
           requireAuth={requireAuth}
+          onOpenAddonsModal={props.onOpenAddonsSection}
+          onOpenChat={props.onOpenChat}
         />
       ) : isHome ? (
         <HomeChannelsSidebar {...props} />

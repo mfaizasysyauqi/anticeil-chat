@@ -17,7 +17,7 @@ export interface AnticeilAppIconProps {
  * across 22+ Discord-parity aesthetic themes.
  */
 export function AnticeilAppIcon({
-  iconId = 'classic',
+  iconId = 'default',
   className,
   rounded = 'rounded-xl',
 }: AnticeilAppIconProps) {
@@ -25,6 +25,7 @@ export function AnticeilAppIcon({
 
   switch (normalizedId) {
     case 'default':
+    default:
       return (
         <div
           className={cn(
@@ -98,32 +99,6 @@ export function AnticeilAppIcon({
         </div>
       );
 
-    case 'classic':
-    default:
-      return (
-        <div
-          className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-surface-elevated border border-primary/40 shadow-[0_0_12px_hsl(var(--primary)/0.25)]',
-            rounded,
-            className,
-          )}
-        >
-          <svg
-            viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_8px_hsl(var(--primary)/0.5)]"
-          >
-            <defs>
-              <linearGradient id="classicCyanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="var(--brand-gradient-1)" />
-                <stop offset="40%" stopColor="var(--brand-gradient-2)" />
-                <stop offset="70%" stopColor="var(--brand-gradient-4)" />
-                <stop offset="100%" stopColor="var(--brand-gradient-5)" />
-              </linearGradient>
-            </defs>
-            <path d={ANTICEIL_LOGO_PATH} fill="url(#classicCyanGrad)" fillRule="evenodd" />
-          </svg>
-        </div>
-      );
   }
 }
 

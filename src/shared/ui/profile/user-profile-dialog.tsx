@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/shared/ui/profile-card';
 import type {
@@ -17,6 +17,7 @@ import {
   UserProfilePeerSections,
 } from '@/shared/ui/profile/user-profile-dialog-sections';
 import { UserProfileDetailsSections } from '@/shared/ui/profile/user-profile-dialog-details.tsx';
+import { ShareUserQrDialog } from '@/shared/ui/profile/share-user-qr-dialog.tsx';
 
 export type {
   UserPresenceStatus,
@@ -107,21 +108,23 @@ function UserProfileDialogContent({
     handleCopyUsername,
     nameplate,
     badgesSummary,
-    isCopiedId,
-    handleCopyId,
+    handleSendFriendRequest,
     peerMemberPayload,
   } = model;
 
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const handleOpenShare = () => setIsShareOpen(true);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isShareOpen) {
         e.stopPropagation();
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, isShareOpen]);
 
   const topRightActions = (
     <UserProfileTopRightActions
@@ -138,8 +141,7 @@ function UserProfileDialogContent({
       onOpenSettings={onOpenSettings}
       onClose={onClose}
       targetUserId={targetUserId}
-      isCopiedId={isCopiedId}
-      handleCopyId={handleCopyId}
+      onOpenShare={handleOpenShare}
       showDmAction={showDmAction}
       onStartDM={onStartDM}
       peerMemberPayload={peerMemberPayload}
@@ -208,8 +210,7 @@ function UserProfileDialogContent({
           />
 
           {(isSelfMode ||
-            (badgesSummary &&
-              badgesSummary.badges.some((b) => b.unlocked && b.visibleOnProfile))) && (
+            Boolean(badgesSummary?.badges?.some((b) => b.unlocked && b.visibleOnProfile))) && (
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <UserBadgeStrip
                 badges={badgesSummary?.badges || []}
@@ -227,12 +228,27 @@ function UserProfileDialogContent({
           {isSelfMode ? (
             <UserProfileSelfSections model={model} onClose={onClose} />
           ) : (
-            <UserProfilePeerSections model={model} onStartCall={onStartCall} onClose={onClose} />
+            <UserProfilePeerSections
+              model={model}
+              onStartCall={onStartCall}
+              onClose={onClose}
+              onOpenShare={handleOpenShare}
+            />
           )}
 
           <UserProfileDetailsSections model={model} onClose={onClose} onSelectColony={onSelectColony} />
         </div>
       </ProfileCardSurface>
+
+      <ShareUserQrDialog
+        open={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        userId={targetUserId}
+        displayName={resolvedDisplayName}
+        username={username}
+        currentUserId={currentUser?.id}
+        onSendFriendRequest={handleSendFriendRequest}
+      />
     </>,
     document.body,
   );

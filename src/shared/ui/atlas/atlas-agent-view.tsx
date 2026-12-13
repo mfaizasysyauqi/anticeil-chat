@@ -24,6 +24,8 @@ import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credi
 import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
 import { AtlasAgentWorkspace } from '@/shared/ui/atlas/atlas-agent-workspace.tsx';
+import { AtlasAddonsPage } from '@/shared/ui/atlas/atlas-addons-page.tsx';
+import { useAtlasConnectorActions } from '@/shared/hooks/atlas/use-atlas-connector-actions.ts';
 import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
@@ -124,9 +126,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
-  const [localManageModalSection, setLocalManageModalSection] = useState<'connectors' | 'ai-credits' | 'dew' | null>(null);
-  const manageModalSection = contextValue ? contextValue.manageModalSection : localManageModalSection;
-  const setManageModalSection = contextValue?.setManageModalSection ?? setLocalManageModalSection;
 
   const recentFiles = useMemo(
     () => collectRecentFiles({ attachedFiles, sessions }),
@@ -134,7 +133,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   );
 
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
-  const [isCreditsDialogOpen, setIsCreditsDialogOpen] = useState(false);
 
   useAtlasWorkspaceSync({
     currentUser,
@@ -149,6 +147,16 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   });
 
   useAtlasAiCreditsEvents({ setCreditsStatus });
+
+  const { handleToggleConnector } = useAtlasConnectorActions({
+    currentUser,
+    connectedApps,
+    setConnectedApps,
+    connectingAppId,
+    setConnectingAppId,
+    setGithubAccount,
+    t,
+  });
 
   const handleSelectModel = (modelId: string) => {
     setSelectedModel(modelId);
@@ -212,7 +220,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     activeSession,
     onCreateNewSession,
     onUpdateSessionMessages,
-    setIsCreditsDialogOpen,
+    onOpenCredits: () => props.onOpenAddons?.('ai-credits'),
     setCreditsStatus,
     setActiveArtifact,
     aiConfig,
@@ -240,6 +248,23 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     t,
   });
 
+  if (props.addonsSection && props.onOpenAddons && props.onCloseAddons) {
+    return (
+      <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
+        <AtlasAddonsPage
+          section={props.addonsSection}
+          onSectionChange={props.onOpenAddons}
+          onBack={props.onCloseAddons}
+          creditsStatus={creditsStatus}
+          connectedApps={connectedApps}
+          connectingAppId={connectingAppId}
+          githubAccount={githubAccount}
+          onToggleConnector={handleToggleConnector}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
       <AtlasAgentHeader
@@ -256,7 +281,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         hasActiveArtifact={Boolean(activeArtifact || latestArtifact)}
         onToggleArtifactPanel={() => setActiveArtifact((prev) => (prev ? null : latestArtifact))}
         creditsStatus={creditsStatus}
-        onOpenCreditsDialog={() => setIsCreditsDialogOpen(true)}
+        onOpenCreditsDialog={() => props.onOpenAddons?.('ai-credits')}
       />
 
       <AtlasAgentWorkspace
@@ -288,8 +313,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         handleSelectModel={handleSelectModel}
         fileInputRef={fileInputRef}
         textareaRef={textareaRef}
-        setManageModalSection={setManageModalSection}
-        setIsCreditsDialogOpen={setIsCreditsDialogOpen}
+        onOpenAddons={props.onOpenAddons}
+        onOpenCredits={() => props.onOpenAddons?.('ai-credits')}
         setIsCreateProjectOpen={setIsCreateProjectOpen}
         recentFiles={recentFiles}
         requireAuth={requireAuth}
@@ -300,24 +325,12 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       />
 
       <AtlasAgentOverlays
-        isCreditsDialogOpen={isCreditsDialogOpen}
-        setIsCreditsDialogOpen={setIsCreditsDialogOpen}
-        creditsStatus={creditsStatus}
         isCreateProjectOpen={isCreateProjectOpen}
         setIsCreateProjectOpen={setIsCreateProjectOpen}
         contextValue={contextValue}
         projects={projects}
         setLocalProjects={setLocalProjects}
         setActiveProjectId={setActiveProjectId}
-        manageModalSection={manageModalSection}
-        setManageModalSection={setManageModalSection}
-        connectedApps={connectedApps}
-        setConnectedApps={setConnectedApps}
-        connectingAppId={connectingAppId}
-        setConnectingAppId={setConnectingAppId}
-        githubAccount={githubAccount}
-        setGithubAccount={setGithubAccount}
-        currentUser={currentUser}
       />
     </div>
   );

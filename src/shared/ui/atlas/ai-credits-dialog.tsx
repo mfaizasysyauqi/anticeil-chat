@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Zap, Sparkles, Crown, ArrowRight, ShieldCheck, Droplet, Plus } from 'lucide-react';
+import { AlertCircle, ArrowRight, Crown, Droplet, Plus, Sparkles, Zap } from 'lucide-react';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { DewTopupDialog } from '@/shared/ui/dew-topup-dialog';
 import { useTranslation } from '@/core/i18n/index';
+import { cn } from '@/shared/utils/index';
 import {
   getAiCreditsStatus,
   openUpgradeSubscription,
+  PLAN_CREDITS_CONFIG,
   setCachedDewBalance,
   type AiCreditsStatus,
 } from '@/shared/api/atlas-agent/ai-credits-service';
@@ -20,10 +23,19 @@ export interface AiCreditsPanelProps {
 }
 
 export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const numberLocale = locale === 'id' ? 'id-ID' : 'en-US';
   const [isTopupOpen, setIsTopupOpen] = useState(false);
   const status = initialStatus || getAiCreditsStatus();
   const isExhausted = !status.isUnlimited && status.remainingToday === 0 && status.dewBalance < 1;
+  const paidDew = Math.floor(status.dewBalance);
+  const seasonalDew = Math.floor(status.seasonalDewBalance);
+  const totalDew = paidDew + seasonalDew;
+  const paidShare = totalDew > 0 ? (paidDew / totalDew) * 100 : 0;
+  const seasonalShare = totalDew > 0 ? (seasonalDew / totalDew) * 100 : 0;
+  const usedPercent = status.isUnlimited
+    ? 0
+    : Math.min(100, Math.max(0, status.percentageUsed));
 
   const handleUpgradeClick = (plan: 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => {
     openUpgradeSubscription(plan);
@@ -31,145 +43,219 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
 
   return (
     <div className="space-y-4">
-      <div className="relative rounded-xl border border-border/60 overflow-hidden">
-        <div className="relative p-5 pb-4 bg-gradient-to-b from-primary/15 via-background to-background border-b border-border/40">
-          <div className="size-11 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary mb-3 shadow-inner">
-            <Zap className="size-5" />
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
+        <header className="flex items-start justify-between gap-3 border-b border-border/60 p-4 sm:p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+              <Zap className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-foreground">
+                {isExhausted ? t('Kredit AI & Saldo Dew Habis') : t('Kredit AI & Saldo Dew')}
+              </h2>
+              <p className="mt-0.5 truncate text-2xs text-muted-foreground">
+                {t('Paket {{plan}}', { plan: t(status.planName) })} · {t('Reset 00:00 WIB')}
+              </p>
+            </div>
           </div>
-          <div className="text-left">
-            <h2 className="text-lg font-black text-foreground flex items-center gap-2 flex-wrap">
-              <span>{isExhausted ? t('Kredit AI & Saldo Dew Habis') : t('Kredit AI & Saldo Dew')}</span>
-              {!status.isUnlimited && (
-                <span
-                  className={
-                    status.remainingToday === 0
-                      ? 'text-xs px-2 py-0.5 rounded-full bg-destructive/15 border border-destructive/30 text-destructive-text font-bold'
-                      : 'text-xs px-2 py-0.5 rounded-full bg-success/15 border border-success/30 text-success-text font-bold'
-                  }
-                >
-                  {status.remainingToday}/{status.dailyLimit} {t('Tersisa')}
-                </span>
+          {status.isUnlimited ? (
+            <Badge variant="accent" className="shrink-0 px-2 py-0.5 text-2xs font-bold">
+              <Crown className="size-3" />
+              {t('Tanpa batas')}
+            </Badge>
+          ) : (
+            <Badge
+              variant={isExhausted ? 'destructive' : 'success'}
+              className="shrink-0 px-2 py-0.5 text-2xs font-bold tabular-nums"
+            >
+              {status.remainingToday.toLocaleString(numberLocale)}/
+              {status.dailyLimit.toLocaleString(numberLocale)}
+            </Badge>
+          )}
+        </header>
+
+        <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
+          <div className="flex min-w-0 flex-col p-4">
+            <div className="flex h-5 items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+              <Zap className="size-3.5 shrink-0 text-primary" />
+              <span className="truncate">{t('Kredit AI hari ini')}</span>
+            </div>
+            <div className="mt-2 flex h-7 items-baseline gap-1">
+              {status.isUnlimited ? (
+                <span className="text-xl font-black leading-none text-foreground">∞</span>
+              ) : (
+                <>
+                  <span className="text-xl font-black leading-none tabular-nums text-foreground">
+                    {status.remainingToday.toLocaleString(numberLocale)}
+                  </span>
+                  <span className="text-2xs tabular-nums text-muted-foreground">
+                    / {status.dailyLimit.toLocaleString(numberLocale)}
+                  </span>
+                </>
               )}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              {isExhausted
-                ? t(
-                    'Kuota harian ({{limit}} kredit) dan saldo Dew Anda habis. Isi saldo Dew (1 Dew/pesan) untuk langsung lanjut atau upgrade paket.',
-                    { limit: status.dailyLimit },
-                  )
-                : status.usingDewFallback
-                ? t('Kuota kredit AI harian sudah habis. Pesan berikutnya akan otomatis memakai saldo Dew yang tersedia (1 Dew/pesan).')
-                : t(
-                    'Anda memiliki kuota harian {{limit}} kredit gratis. Jika habis, Atlas Agent otomatis memakai saldo Dew (1 Dew/pesan).',
-                    { limit: status.dailyLimit },
-                  )}
+            </div>
+            <div
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={status.isUnlimited ? 100 : usedPercent}
+            >
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  status.isUnlimited
+                    ? 'bg-success'
+                    : usedPercent >= 100
+                      ? 'bg-destructive'
+                      : usedPercent >= 80
+                        ? 'bg-warning'
+                        : 'bg-primary',
+                )}
+                style={{ width: status.isUnlimited ? '100%' : `${usedPercent}%` }}
+              />
+            </div>
+            <p className="mt-1.5 truncate text-2xs text-muted-foreground">
+              {status.isUnlimited
+                ? t('Fair use')
+                : t('{{used}} terpakai', { used: status.usedToday.toLocaleString(numberLocale) })}
+            </p>
+          </div>
+
+          <div className="flex min-w-0 flex-col p-4">
+            <div className="flex h-5 items-center justify-between gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+                <Droplet className="size-3.5 shrink-0 text-currency-dew-paid-text" />
+                <span className="truncate">{t('Saldo Dew')}</span>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => (onTopUp ? onTopUp() : setIsTopupOpen(true))}
+                className="h-5 shrink-0 px-1.5 text-2xs font-bold text-currency-dew-paid-text hover:bg-currency-dew-paid/10 hover:text-currency-dew-paid-text"
+              >
+                <Plus className="size-3" />
+                {t('Top Up')}
+              </Button>
+            </div>
+            <div className="mt-2 flex h-7 items-baseline gap-1">
+              <span className="text-xl font-black leading-none tabular-nums text-currency-dew-paid-text">
+                {paidDew.toLocaleString(numberLocale)}
+              </span>
+              <span className="text-2xs text-muted-foreground">Dew</span>
+            </div>
+            <div className="mt-2 flex h-1.5 gap-px overflow-hidden rounded-full bg-muted">
+              {paidShare > 0 && (
+                <div className="h-full bg-currency-dew-paid" style={{ width: `${paidShare}%` }} />
+              )}
+              {seasonalShare > 0 && (
+                <div className="h-full bg-currency-dew" style={{ width: `${seasonalShare}%` }} />
+              )}
+            </div>
+            <p className="mt-1.5 truncate text-2xs text-muted-foreground">
+              {seasonalDew > 0
+                ? t('{{seasonal}} Dew musiman', { seasonal: seasonalDew.toLocaleString(numberLocale) })
+                : t('1 Dew / pesan AI')}
             </p>
           </div>
         </div>
 
-        <div className="p-4 space-y-3 max-h-[52vh] overflow-y-auto custom-scrollbar">
-          <div className="rounded-xl border border-currency-dew-paid/40 bg-currency-dew-paid/[0.06] p-3.5 flex items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-currency-dew-paid-text flex items-center gap-1.5">
-                  <Droplet className="size-3.5 shrink-0" />
-                  {t('Gunakan Dew Permanen')}
-                </span>
-                <span className="text-xss px-1.5 py-0.2 rounded bg-currency-dew-paid/15 text-currency-dew-paid-text border border-currency-dew-paid/30 font-bold">
-                  {Math.floor(status.dewBalance).toLocaleString()} Dew
-                </span>
-              </div>
-              <p className="text-2xs text-muted-foreground">
-                {t('Otomatis terpakai 1 Dew/pesan saat kredit harian habis — tanpa perlu langganan.')}
-              </p>
-              {status.seasonalDewBalance > 0 && status.dewBalance < 1 && (
-                <p className="text-xss text-currency-dew-text">
-                  {t('Catatan: {{seasonal}} Dew Musiman dari Misi hanya dapat dipakai di Toko Dew.', {
-                    seasonal: Math.floor(status.seasonalDewBalance).toLocaleString(),
-                  })}
-                </p>
+        <div className="space-y-3 p-4">
+          {(isExhausted || status.usingDewFallback) && (
+            <div
+              className={cn(
+                'flex items-start gap-2 rounded-lg border p-2.5 text-2xs leading-relaxed',
+                isExhausted
+                  ? 'border-destructive/30 bg-destructive/10 text-destructive-text'
+                  : 'border-currency-dew-paid/30 bg-currency-dew-paid/10 text-currency-dew-paid-text',
               )}
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => (onTopUp ? onTopUp() : setIsTopupOpen(true))}
-              className="bg-currency-dew-paid hover:bg-currency-dew-paid/90 text-currency-dew-paid-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer"
             >
-              <Plus className="size-3.5 mr-1" />
-              <span>{t('Top Up Dew')}</span>
-            </Button>
-          </div>
-          {PAID_PLAN_CATALOG.map((plan) => {
-            const isNectar = plan.id === 'nectar_boost';
-            const isRoyal = plan.id === 'royal_enterprise';
-            return (
-              <div
-                key={plan.id}
-                className={
-                  isNectar
-                    ? 'rounded-xl border border-info/40 bg-primary/[0.05] p-3.5 transition-colors flex items-center justify-between gap-3'
-                    : 'rounded-xl border border-border/80 hover:border-border bg-card p-3.5 transition-colors flex items-center justify-between gap-3'
-                }
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className={
-                        isNectar
-                          ? 'text-xs font-bold text-info-text'
-                          : 'text-xs font-bold text-foreground'
-                      }
-                    >
-                      {t(plan.landingTitle)}
-                    </span>
-                    {isNectar && (
-                      <span className="text-xss font-mono px-2 py-0.2 rounded-full bg-primary/15 text-info-text border border-info/35">
-                        {t('Paling Populer')}
-                      </span>
-                    )}
-                    <span className="text-xss px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-medium">
-                      {t(plan.aiCreditsTag)}
-                    </span>
-                  </div>
-                  <p className="text-2xs text-muted-foreground">
-                    {formatPlanIdr(plan.monthlyPriceIdr)}
-                    {t('/bulan')} • {t(plan.summaryShort)}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={isNectar ? 'default' : 'outline'}
-                  onClick={() => handleUpgradeClick(plan.id)}
-                  className={
-                    isNectar
-                      ? 'bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 rounded-lg shrink-0 cursor-pointer'
-                      : isRoyal
-                        ? 'bg-foreground hover:bg-foreground/90 text-background border-foreground font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
-                        : 'border-border text-foreground hover:bg-muted font-semibold text-xs h-8 px-3 rounded-lg shrink-0 cursor-pointer'
-                  }
-                >
-                  <span>{t(isNectar ? 'Upgrade' : 'Pilih')}</span>
-                  {isNectar ? (
-                    <Sparkles className="size-3.5 ml-1" />
-                  ) : isRoyal ? (
-                    <Crown className="size-3.5 ml-1" />
-                  ) : (
-                    <ArrowRight className="size-3.5 ml-1" />
-                  )}
-                </Button>
-              </div>
-            );
-          })}
-        </div>
+              <AlertCircle className="mt-px size-3.5 shrink-0" />
+              <p className="min-w-0">
+                {isExhausted
+                  ? t('Kuota harian dan saldo Dew habis. Isi saldo Dew atau upgrade paket untuk lanjut.')
+                  : t('Kuota harian habis. Pesan berikutnya memakai saldo Dew (1 Dew/pesan).')}
+              </p>
+            </div>
+          )}
 
-        <div className="px-4 py-2.5 bg-muted/30 border-t border-border/40 flex items-center justify-between">
-          <span className="text-xss text-muted-foreground flex items-center gap-1">
-            <ShieldCheck className="size-3 text-success-text" />
-            {t('Reset harian pukul 00:00 WIB')}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-2xs font-bold label-caps text-muted-foreground">
+              {t('Paket Langganan')}
+            </span>
+            <span className="truncate text-2xs text-muted-foreground">
+              {t('Kredit harian lebih besar')}
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {PAID_PLAN_CATALOG.map((plan) => {
+              const isFeatured = plan.id === 'nectar_boost';
+              const isRoyal = plan.id === 'royal_enterprise';
+              const dailyCredits = PLAN_CREDITS_CONFIG[plan.id]?.dailyCredits ?? 0;
+              const creditsLabel =
+                dailyCredits === 0
+                  ? t(plan.aiCreditsTag)
+                  : Number.isFinite(dailyCredits)
+                    ? t('{{credits}} Kredit AI / hari', {
+                        credits: dailyCredits.toLocaleString(numberLocale),
+                      })
+                    : t('Kredit AI tanpa batas');
+              return (
+                <div
+                  key={plan.id}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors',
+                    isFeatured
+                      ? 'border-primary/40 bg-primary/[0.04]'
+                      : 'border-border bg-background/40',
+                  )}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-bold text-foreground">
+                        {t(plan.landingTitle)}
+                      </span>
+                      {isFeatured && (
+                        <Badge
+                          variant="accent"
+                          className="px-1.5 py-0 text-3xs font-bold"
+                        >
+                          <Sparkles className="size-2.5" />
+                          {t('Paling Populer')}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="truncate text-2xs text-muted-foreground">
+                      <span className="font-semibold text-foreground">
+                        {formatPlanIdr(plan.monthlyPriceIdr)}
+                      </span>
+                      {t('/bulan')} · {creditsLabel}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isFeatured ? 'default' : 'outline'}
+                    onClick={() => handleUpgradeClick(plan.id)}
+                    className="h-8 w-[120px] shrink-0 cursor-pointer rounded-lg px-0 text-xs font-semibold"
+                  >
+                    {isRoyal ? (
+                      <Crown className="size-3.5" />
+                    ) : isFeatured ? (
+                      <Sparkles className="size-3.5" />
+                    ) : (
+                      <ArrowRight className="size-3.5" />
+                    )}
+                    {t(isFeatured ? 'Upgrade' : 'Pilih')}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
 
       <DewTopupDialog
         open={isTopupOpen}

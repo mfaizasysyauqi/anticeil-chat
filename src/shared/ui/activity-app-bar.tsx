@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
-import { Share2, Maximize2, X, Check, Menu, MessageSquare } from 'lucide-react';
+import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AppLogo } from '@/shared/ui/app-logo';
 import {
@@ -28,6 +28,7 @@ export interface ActivityAppBarProps {
   onClose: () => void;
   onToggleTheaterMode?: () => void;
   onCopyLink?: () => void;
+  onPopOut?: () => void;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
   onOpenMobileChannels?: () => void;
@@ -40,6 +41,7 @@ export function ActivityAppBar({
   onClose,
   onToggleTheaterMode,
   onCopyLink,
+  onPopOut,
   isChatOpen,
   onToggleChat,
   onOpenMobileChannels,
@@ -160,6 +162,26 @@ export function ActivityAppBar({
               {t('Salin Tautan Aktivitas')}
             </TooltipContent>
           </Tooltip>
+
+          {onPopOut && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onPopOut}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Buka di Tab Mandiri')}
+                >
+                  <ExternalLink className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Buka di Tab Mandiri')}
+              </TooltipContent>
+            </Tooltip>
+          )}
 
           {onToggleTheaterMode && (
             <Tooltip>

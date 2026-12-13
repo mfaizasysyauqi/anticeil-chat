@@ -1,4 +1,4 @@
-import { Pencil, X, Settings, Check, Copy, MessageSquare } from 'lucide-react';
+import { Pencil, X, Settings, Share2, MessageSquare } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
@@ -57,8 +57,7 @@ interface UserProfileDialogFooterProps {
   onOpenSettings?: (section?: string) => void;
   onClose: () => void;
   targetUserId: string;
-  isCopiedId: boolean;
-  handleCopyId: () => void;
+  onOpenShare?: () => void;
   showDmAction: boolean;
   onStartDM?: (member: any) => void;
   peerMemberPayload: UserProfileDialogModel['peerMemberPayload'];
@@ -70,8 +69,7 @@ export function UserProfileDialogFooter({
   onOpenSettings,
   onClose,
   targetUserId,
-  isCopiedId,
-  handleCopyId,
+  onOpenShare,
   showDmAction,
   onStartDM,
   peerMemberPayload,
@@ -110,24 +108,21 @@ export function UserProfileDialogFooter({
         </Button>
       )}
 
-      {targetUserId && (
+      {targetUserId && onOpenShare && (
         <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
             <Button
               size="sm"
               variant="outline"
-              onClick={handleCopyId}
+              onClick={onOpenShare}
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              aria-label={t('Bagikan Pengguna')}
             >
-              {isCopiedId ? (
-                <Check className="size-3.5 text-success-text" />
-              ) : (
-                <Copy className="size-3.5" />
-              )}
+              <Share2 className="size-3.5" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">
-            {t('Salin ID Pengguna')}
+            {t('Bagikan Pengguna')}
           </TooltipContent>
         </Tooltip>
       )}
@@ -145,24 +140,21 @@ export function UserProfileDialogFooter({
         <MessageSquare className="size-3.5" />
         <span>{t('Kirim Pesan')}</span>
       </Button>
-      {targetUserId && (
+      {targetUserId && onOpenShare && (
         <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
             <Button
               size="sm"
               variant="outline"
-              onClick={handleCopyId}
+              onClick={onOpenShare}
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              aria-label={t('Bagikan Pengguna')}
             >
-              {isCopiedId ? (
-                <Check className="size-3.5 text-success-text" />
-              ) : (
-                <Copy className="size-3.5" />
-              )}
+              <Share2 className="size-3.5" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">
-            {t('Salin ID Pengguna')}
+            {t('Bagikan Pengguna')}
           </TooltipContent>
         </Tooltip>
       )}

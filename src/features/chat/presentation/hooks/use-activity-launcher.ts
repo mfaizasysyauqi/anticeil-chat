@@ -52,7 +52,7 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
       setSelectedActivityAppId(appId);
       setIsTemplatePopoverOpen(false);
 
-      const { isFloatingAiApp, isVoiceOnlyApp, app } = resolveActivityApp({ appId, t });
+      const { isVoiceOnlyApp, app } = resolveActivityApp({ appId, t });
 
       // 1. Determine target channel and whether it's a DM
       const targetChannel =
@@ -76,10 +76,8 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         t,
       });
 
-      // Enforce strictly 1 active stage activity: avoid emitting ACTIVITY_STOP on the destination
-      // channel when launching a personal floating AI overlay into the current voice channel.
       const isSameVoiceDest = Boolean(voiceDest && activeCallChannelId === voiceDest.id);
-      if (activeCallChannelId && (!isSameVoiceDest || !isFloatingAiApp)) {
+      if (activeCallChannelId) {
         socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,
           action: 'ACTIVITY_STOP',
@@ -101,13 +99,11 @@ export function useActivityLauncher(options: UseActivityLauncherOptions) {
         setIsActivityOpen(true);
         setIsCallPiP(false);
 
-        if (!isFloatingAiApp) {
-          socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-            channelId: voiceDest.id,
-            action: 'START_ACTIVITY',
-            payload: { appId },
-          });
-        }
+        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+          channelId: voiceDest.id,
+          action: 'START_ACTIVITY',
+          payload: { appId },
+        });
 
         void gamesAppsApi.setActiveActivity({
           appId,

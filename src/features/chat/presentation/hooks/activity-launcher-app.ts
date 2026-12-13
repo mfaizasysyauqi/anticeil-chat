@@ -10,7 +10,6 @@ export function resolveActivityApp({
   t: (key: string, params?: Record<string, any>) => string;
 }) {
   const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
-  const isFloatingAiApp = canonicalAppId === 'atlas-copilot';
   const appDef =
     getNativeApp(canonicalAppId) ||
     EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);
@@ -30,5 +29,5 @@ export function resolveActivityApp({
       : 'from-primary to-accent-indigo',
   };
 
-  return { isFloatingAiApp, isVoiceOnlyApp, app };
+  return { isVoiceOnlyApp, app };
 }

@@ -131,10 +131,10 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     yearlyPriceIdr: 4990000,
     yearlyMonthlyEquivalentIdr: 415833,
     dewMonthlyPrice: 2000,
-    aiCreditsTag: '500 Kredit + Dew',
-    summaryShort: 'AI via Dew, Auto-Translate DM + 10 Boost, Custom Voice Clone, SSO & +1.000 Honey Dew',
+    aiCreditsTag: '1.000 Kredit AI / hari',
+    summaryShort: '1.000 Kredit AI, Auto-Translate DM + 10 Boost, Custom Voice Clone, SSO & +1.000 Honey Dew',
     summaryDescription:
-      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, Kuota AI harian + Dew, Voice Cloning (2 slot) & +1.000 Honey Dew.',
+      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, 1.000 Kredit AI Atlas/hari + Dew, Voice Cloning (2 slot) & +1.000 Honey Dew.',
     perks: [
       { icon: 'star', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
       { icon: 'upload', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
@@ -142,7 +142,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: 'hourglass', text: 'Media DM aman (+90 hari), Emoji kustom & Super Reactions' },
       { icon: 'gem', text: '10 Free Colony Boosts & Custom Banner / Avatar / GIF' },
       { icon: 'clipboard', text: 'Retensi Audit Log 365 hari, Dedicated SLA 99.9% & Badge Sovereign Crown' },
-      { icon: 'zap', text: 'Kuota AI harian + saldo Dew', emphasis: 'royal' },
+      { icon: 'zap', text: '1.000 Kredit AI Atlas / hari + saldo Dew', emphasis: 'royal' },
       { icon: 'mic', text: 'Copilot: Warm-up Unlimited, Custom Voice Cloning (2 slot) & diskon 15% Honey Dew' },
       { icon: 'droplet', text: '+1.000 Honey Dew per pembelian (hingga 2.000 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],

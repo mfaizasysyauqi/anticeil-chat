@@ -213,6 +213,108 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
           )
 
         %{success: true, result: result}
+      end,
+      get_friends: fn ctx -> E.Social.get_friends(ctx.user_id) end,
+      get_friend_requests: fn ctx -> E.Social.get_friend_requests(ctx.user_id) end,
+      send_friend_request: fn ctx ->
+        E.FriendRequests.send_friend_request(ctx.user_id, ctx.body)
+      end,
+      accept_friend_request: fn ctx ->
+        E.FriendRequests.accept_friend_request(ctx.user_id, ctx.params["id"])
+      end,
+      ignore_friend_request: fn ctx ->
+        E.SocialPrefs.ignore_friend_request(ctx.user_id, ctx.params["id"])
+      end,
+      delete_friend: fn ctx ->
+        E.SocialPrefs.delete_friend(ctx.user_id, ctx.params["friendId"])
+      end,
+      get_blocked_users: fn ctx -> E.BlocksInvites.get_blocked_users(ctx.user_id) end,
+      block_user: fn ctx -> E.BlocksInvites.block_user(ctx.user_id, ctx.body["targetUserId"]) end,
+      unblock_user: fn ctx ->
+        E.BlocksInvites.unblock_user(ctx.user_id, ctx.params["targetUserId"])
+      end,
+      get_message_requests: fn ctx -> E.MessageRequests.get_message_requests(ctx.user_id) end,
+      create_message_request: fn ctx ->
+        E.MessageRequests.create_message_request(ctx.user_id, ctx.body)
+      end,
+      accept_message_request: fn ctx ->
+        E.MessageRequests.accept_message_request(ctx.user_id, ctx.params["id"])
+      end,
+      ignore_message_request: fn ctx ->
+        E.MessageRequests.ignore_message_request(ctx.params["id"])
+      end,
+      spam_message_request: fn ctx -> E.MessageRequests.spam_message_request(ctx.params["id"]) end,
+      get_hubs: fn ctx -> E.Hubs.get_hubs(ctx.user_id, nil) end,
+      create_hub: fn ctx -> E.HubCreate.create_hub(ctx.user_id, ctx.body) end,
+      update_hub: fn ctx -> E.HubUpdate.update_hub(ctx.user_id, ctx.params["id"], ctx.body) end,
+      delete_hub: fn ctx -> E.HubDelete.delete_hub(ctx.user_id, ctx.params["id"]) end,
+      leave_hub: fn ctx -> E.HubLifecycle.leave_hub(ctx.user_id, ctx.params["id"]) end,
+      boost_hub: fn ctx -> E.HubLifecycle.boost_hub(ctx.user_id, ctx.params["id"]) end,
+      get_hub_boost_status: fn ctx -> E.HubLifecycle.get_hub_boost_status(ctx.params["id"]) end,
+      join_colony: fn ctx -> E.ColonyJoin.join_colony(ctx.user_id, ctx.body) end,
+      reset_all_colonies: fn ctx -> E.HubLifecycle.reset_all_colonies(ctx.user_id) end,
+      get_colony_members: fn ctx ->
+        E.ColonyMembers.get_members(ctx.params["hubId"], ctx.user_id)
+      end,
+      get_stats: fn ctx -> E.ModerationActions.get_stats(ctx.user_id, ctx.params["hubId"]) end,
+      get_insights: fn ctx ->
+        E.Insights.get_insights(ctx.user_id, ctx.params["hubId"], ctx.query["days"])
+      end,
+      get_audit_log: fn ctx ->
+        E.ModerationActions.get_audit_log(ctx.user_id, ctx.params["hubId"], ctx.query)
+      end,
+      get_bans: fn ctx -> E.ModerationActions.get_bans(ctx.user_id, ctx.params["hubId"]) end,
+      create_ban: fn ctx ->
+        E.ModerationActions.create_ban(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      delete_ban: fn ctx ->
+        E.ModerationActions.delete_ban(ctx.user_id, ctx.params["hubId"], ctx.params["userId"])
+      end,
+      get_timeouts: fn ctx ->
+        E.ModerationActions.get_timeouts(ctx.user_id, ctx.params["hubId"])
+      end,
+      timeout_member: fn ctx ->
+        E.ModerationActions.timeout_member(
+          ctx.user_id,
+          ctx.params["hubId"],
+          ctx.params["userId"],
+          ctx.body
+        )
+      end,
+      remove_timeout: fn ctx ->
+        E.ModerationActions.remove_timeout(ctx.user_id, ctx.params["hubId"], ctx.params["userId"])
+      end,
+      update_member_role: fn ctx ->
+        E.HubLifecycle.update_member_role(
+          ctx.user_id,
+          ctx.params["hubId"],
+          ctx.params["userId"],
+          ctx.body["role"]
+        )
+      end,
+      kick_member: fn ctx ->
+        E.HubLifecycle.kick_member(ctx.user_id, ctx.params["hubId"], ctx.params["userId"])
+      end,
+      get_roles: fn ctx -> E.Roles.get_roles(ctx.params["hubId"]) end,
+      create_role: fn ctx -> E.Roles.create_role(ctx.user_id, ctx.params["hubId"], ctx.body) end,
+      update_role: fn ctx ->
+        E.Roles.update_role(ctx.user_id, ctx.params["hubId"], ctx.params["roleId"], ctx.body)
+      end,
+      delete_role: fn ctx ->
+        E.Roles.delete_role(ctx.user_id, ctx.params["hubId"], ctx.params["roleId"])
+      end,
+      get_invites: fn ctx -> E.InviteManagement.get_invites(ctx.user_id, ctx.params["hubId"]) end,
+      create_invite: fn ctx ->
+        E.InviteManagement.create_invite(ctx.user_id, ctx.params["hubId"], ctx.body)
+      end,
+      delete_invite: fn ctx ->
+        E.InviteManagement.delete_invite(ctx.user_id, ctx.params["hubId"], ctx.params["inviteId"])
+      end,
+      regenerate_primary_invite: fn ctx ->
+        E.InviteManagement.regenerate_primary_invite(ctx.user_id, ctx.params["hubId"])
+      end,
+      resolve_invite: fn ctx ->
+        E.InviteManagement.resolve_invite(ctx.params["code"], ctx.user_id)
       end
     }
   end

@@ -5,7 +5,6 @@ import { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 import { CallControlsBar } from '@/shared/ui/voice-call-stage/call-controls-bar';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
 import { useTranslation } from '@/core/i18n/i18n-context';
-import { useFloatingAiApp, isFloatingAiAppId } from '@/shared/ui/voice-call-stage/use-floating-ai-app';
 import { createCallStageHandlers } from '@/shared/ui/voice-call-stage/call-stage-handlers';
 import { CallStageDialogs } from '@/shared/ui/voice-call-stage/call-stage-dialogs';
 import { CallStagePip } from '@/shared/ui/voice-call-stage/call-stage-pip';
@@ -120,7 +119,6 @@ function CallStageView({
   socket,
   isCallActive,
   isPiP,
-  initialAppId,
   isChatOpen,
   onToggleChat,
   onToggleActivity,
@@ -214,19 +212,6 @@ function CallStageView({
     channel.id,
   ]);
 
-  const floating = useFloatingAiApp({
-    channel,
-    initialAppId,
-    activeAppId,
-    isStandaloneChannel,
-  });
-
-  const { openFloatingApp } = floating;
-
-  const isFloatingStageBypass = channel.type === 'voice' && isFloatingAiAppId(activeAppId);
-  const stageAppId = isFloatingStageBypass ? null : activeAppId;
-  const stageActiveApp = isFloatingStageBypass ? null : currentActiveApp;
-
   const {
     handleLaunchVoiceApp,
     handleCopyCallLink,
@@ -234,8 +219,8 @@ function CallStageView({
     handleToggleFullscreen,
   } = createCallStageHandlers({
     t,
-    openFloatingApp,
     handleLaunchApp,
+    handleToggleScreenShare,
     setIsInviteVoiceOpen,
     setCopiedVoiceCallLink,
     callInviteUrl,
@@ -250,8 +235,8 @@ function CallStageView({
       <CallStagePip
         channel={channel}
         totalInCall={totalInCall}
-        stageAppId={stageAppId}
-        stageActiveApp={stageActiveApp}
+        stageAppId={activeAppId}
+        stageActiveApp={currentActiveApp}
         isScreenSharing={isScreenSharing}
         screenStream={screenStream}
         screenSharePeer={call.screenSharePeer}
@@ -276,8 +261,8 @@ function CallStageView({
       <CallStageHeader
         channel={channel}
         isTheaterMode={isTheaterMode}
-        stageAppId={stageAppId}
-        stageActiveApp={stageActiveApp}
+        stageAppId={activeAppId}
+        stageActiveApp={currentActiveApp}
         isChatOpen={isChatOpen}
         onToggleChat={onToggleChat}
         onOpenMobileChannels={onOpenMobileChannels}
@@ -309,8 +294,8 @@ function CallStageView({
         socket={socket}
         isTheaterMode={isTheaterMode}
         setIsTheaterMode={setIsTheaterMode}
-        stageAppId={stageAppId}
-        stageActiveApp={stageActiveApp}
+        stageAppId={activeAppId}
+        stageActiveApp={currentActiveApp}
         totalInCall={totalInCall}
         handleStopActivity={handleStopActivity}
         isFilmstripCollapsed={isFilmstripCollapsed}
@@ -331,8 +316,8 @@ function CallStageView({
         isMuted={isMuted}
         isVideoOff={isVideoOff}
         isScreenSharing={isScreenSharing}
-        activeAppId={stageAppId}
-        currentActiveApp={stageActiveApp}
+        activeAppId={activeAppId}
+        currentActiveApp={currentActiveApp}
         isChatOpen={isChatOpen}
         onToggleMute={handleToggleMute}
         onToggleVideo={handleToggleVideo}
@@ -382,15 +367,13 @@ function CallStageView({
         activeColony={activeColony}
         onNavigateToBilling={onNavigateToBilling}
         call={call}
-        floating={floating}
         isAppLauncherOpen={isAppLauncherOpen}
         setIsAppLauncherOpen={setIsAppLauncherOpen}
-        stageAppId={stageAppId}
-        stageActiveApp={stageActiveApp}
+        stageAppId={activeAppId}
+        stageActiveApp={currentActiveApp}
         isInviteVoiceOpen={isInviteVoiceOpen}
         setIsInviteVoiceOpen={setIsInviteVoiceOpen}
         copiedVoiceCallLink={copiedVoiceCallLink}
-        isTheaterMode={isTheaterMode}
         handleLaunchVoiceApp={handleLaunchVoiceApp}
         handleExecuteCopyCallLink={handleExecuteCopyCallLink}
       />

@@ -10,6 +10,7 @@ export interface AnticeilAvatarMannequinProps {
   avatarUrl?: string | null;
   avatarWebpUrl?: string | null;
   avatarStaticUrl?: string | null;
+  avatarVisible?: boolean;
   statusDot?: boolean;
   statusColor?: string;
   decorationId?: string | null;
@@ -63,6 +64,7 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
   avatarUrl,
   avatarWebpUrl,
   avatarStaticUrl,
+  avatarVisible = true,
   statusDot = false,
   statusColor = 'hsl(var(--status-online))',
   decorationId,
@@ -87,20 +89,27 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
       )}
     >
       {/* Inner avatar circular clipping with themed surface */}
-      <div className="size-full rounded-full overflow-hidden bg-muted border border-border/60 flex items-center justify-center">
-        {avatarUrl ? (
+      <div className="size-full rounded-full overflow-hidden bg-muted border border-border/60 flex items-center justify-center relative">
+        <div
+          className={cn(
+            'text-muted-foreground/60 flex items-center justify-center pointer-events-none select-none transition-opacity duration-300 ease-out motion-reduce:transition-none',
+            config.logo,
+            avatarUrl && avatarVisible && 'opacity-0'
+          )}        >
+          <AnticeilLogo className="size-full fill-current" useGradient={useGradientLogo} />
+        </div>
+        {avatarUrl && (
           <CosmeticMedia
             src={avatarUrl}
             webpSrc={avatarWebpUrl}
             staticSrc={avatarStaticUrl}
             preferWebp={preferWebp}
             alt={alt}
-            className="size-full object-cover"
+            className={cn(
+              'absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none',
+              avatarVisible ? 'opacity-100' : 'opacity-0'
+            )}
           />
-        ) : (
-          <div className={cn('text-muted-foreground/60 flex items-center justify-center pointer-events-none select-none', config.logo)}>
-            <AnticeilLogo className="size-full fill-current" useGradient={useGradientLogo} />
-          </div>
         )}
       </div>
 

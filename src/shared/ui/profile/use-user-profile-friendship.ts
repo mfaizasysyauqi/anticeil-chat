@@ -65,6 +65,22 @@ export function useUserProfileFriendship({
     }
   };
 
+  const handleSendFriendRequest = async ({
+    username: targetUsername,
+    userId,
+  }: {
+    username: string;
+    userId?: string;
+  }) => {
+    if (!targetUsername && !userId) return;
+    if (!Array.isArray(friends) && friends?.onAddFriend) {
+      await friends.onAddFriend(targetUsername, userId);
+    } else {
+      await friendsApi.sendFriendRequest(targetUsername, userId);
+      toast.success(t('Permintaan pertemanan terkirim ke') + ` ${targetUsername}!`);
+    }
+  };
+
   const handleToggleBlock = async () => {
     if (!targetUserId || isSelfMode) return;
     if (isBlocked) {
@@ -108,5 +124,6 @@ export function useUserProfileFriendship({
     localPendingSent,
     handleToggleFriend,
     handleToggleBlock,
+    handleSendFriendRequest,
   };
 }

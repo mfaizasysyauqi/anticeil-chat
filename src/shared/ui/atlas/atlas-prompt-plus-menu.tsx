@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, FilePlus2, Folder, FolderPlus, FileText, Check, AlertTriangle } from 'lucide-react';
+import { Plus, FilePlus2, Folder, FolderPlus, FileText, Check, AlertTriangle, AudioLines } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface AtlasPromptPlusMenuProps {
   onUploadFile: () => void;
@@ -21,7 +22,7 @@ export interface AtlasPromptPlusMenuProps {
   activeProjectId: string | null;
   onSelectProject: (projectId: string | null) => void;
   onOpenCreateProject: () => void;
-  onOpenManageModal: (section: 'connectors') => void;
+  onOpenManageModal?: (section: AtlasAddonsSection) => void;
   onOpenCreditsDialog: () => void;
   recentFiles: { name: string; size?: number }[];
   onPickRecentFile: (fileName: string) => void;
@@ -110,11 +111,19 @@ export function AtlasPromptPlusMenu({
         </DropdownMenuSub>
 
         <DropdownMenuItem
-          onClick={() => onOpenManageModal('connectors')}
+          onClick={() => onOpenManageModal?.('connectors')}
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
           <Plus className="size-4 text-muted-foreground shrink-0" />
           <span>{t('Tambah Konektor')}</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onClick={() => onOpenManageModal?.('voice')}
+          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
+        >
+          <AudioLines className="size-4 text-muted-foreground shrink-0" />
+          <span>{t('Suara Atlas')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>

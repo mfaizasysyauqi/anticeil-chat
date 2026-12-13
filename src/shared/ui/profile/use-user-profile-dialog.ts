@@ -71,7 +71,6 @@ export function useUserProfileDialog({
   const noteSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isCopiedUsername, setIsCopiedUsername] = useState(false);
-  const [isCopiedId, setIsCopiedId] = useState(false);
 
   useEffect(() => {
     if (!targetUserId) return;
@@ -215,14 +214,6 @@ export function useUserProfileDialog({
     setTimeout(() => setIsCopiedUsername(false), 2000);
   };
 
-  const handleCopyId = () => {
-    if (!targetUserId) return;
-    navigator.clipboard?.writeText(targetUserId);
-    setIsCopiedId(true);
-    toast.success(t('ID Pengguna berhasil disalin!'));
-    setTimeout(() => setIsCopiedId(false), 2000);
-  };
-
   const surface = resolveProfileThemeSurface(profileTheme, bannerUrl, bannerColor);
   const peerMemberPayload = useMemo(
     () =>
@@ -252,13 +243,12 @@ export function useUserProfileDialog({
     userNote,
     handleSaveNote,
     isCopiedUsername,
-    isCopiedId,
     handleSelectPresence,
     handleSaveThought,
     handleToggleFriend: friendship.handleToggleFriend,
     handleToggleBlock: friendship.handleToggleBlock,
+    handleSendFriendRequest: friendship.handleSendFriendRequest,
     handleCopyUsername,
-    handleCopyId,
     resolvedDisplayName,
     username,
     bannerColor,

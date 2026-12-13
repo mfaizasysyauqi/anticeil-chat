@@ -6,6 +6,7 @@ import type {
   MeetingNoteSearchHit,
   SearchMeetingNotesArgs,
 } from '@/shared/contracts/atlas-agent/index';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface AtlasAgentViewProps {
   sessions?: AiSession[];
@@ -33,5 +34,8 @@ export interface AtlasAgentViewProps {
   onOpenMeetingNotes?: () => void;
   onSearchMeetingNotes?: (args: SearchMeetingNotesArgs) => MeetingNoteSearchHit[];
   onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
+  addonsSection?: AtlasAddonsSection | null;
+  onOpenAddons?: (section: AtlasAddonsSection) => void;
+  onCloseAddons?: () => void;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }

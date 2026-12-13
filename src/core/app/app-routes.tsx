@@ -6,6 +6,8 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/applications" replace />} />
       <Route path="/ai" element={<CommunityPage />} />
+      <Route path="/ai/addons" element={<CommunityPage />} />
+      <Route path="/ai/addons/:section" element={<CommunityPage />} />
       <Route path="/ai-center" element={<Navigate to="/ai" replace />} />
       <Route path="/command-center" element={<Navigate to="/ai" replace />} />
       <Route path="/applications" element={<CommunityPage />} />

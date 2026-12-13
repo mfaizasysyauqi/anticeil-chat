@@ -1,4 +1,4 @@
-import { Award, ChevronRight, Droplet, Smile, X, Pencil, Phone, Video, UserPlus, UserMinus, ShieldBan, Trash2, MoreHorizontal, Copy, Check } from 'lucide-react';
+import { Award, ChevronRight, Droplet, Smile, X, Pencil, Phone, Video, UserPlus, UserMinus, ShieldBan, Trash2, MoreHorizontal, Share2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
@@ -201,9 +201,10 @@ interface UserProfilePeerSectionsProps {
   model: UserProfileDialogModel;
   onStartCall?: (type: 'voice' | 'video', targetMember?: any) => void;
   onClose: () => void;
+  onOpenShare?: () => void;
 }
 
-export function UserProfilePeerSections({ model, onStartCall, onClose }: UserProfilePeerSectionsProps) {
+export function UserProfilePeerSections({ model, onStartCall, onClose, onOpenShare }: UserProfilePeerSectionsProps) {
   const { t } = useTranslation();
   const {
     isFriend,
@@ -211,8 +212,6 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
     handleToggleFriend,
     isBlocked,
     handleToggleBlock,
-    handleCopyId,
-    isCopiedId,
     currentThought,
     peerMemberPayload,
   } = model;
@@ -289,13 +288,9 @@ export function UserProfilePeerSections({ model, onStartCall, onClose }: UserPro
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 z-[150]">
-                    <DropdownMenuItem onClick={handleCopyId} className="gap-2 text-xs cursor-pointer">
-                      {isCopiedId ? (
-                        <Check className="size-3.5 text-success-text" />
-                      ) : (
-                        <Copy className="size-3.5" />
-                      )}
-                      <span>{isCopiedId ? t('ID Pengguna Tersalin!') : t('Salin ID Pengguna')}</span>
+                    <DropdownMenuItem onClick={onOpenShare} className="gap-2 text-xs cursor-pointer">
+                      <Share2 className="size-3.5" />
+                      <span>{t('Bagikan Pengguna')}</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleToggleBlock} className="gap-2 text-xs cursor-pointer">

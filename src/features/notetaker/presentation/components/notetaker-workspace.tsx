@@ -17,20 +17,32 @@ export function NotetakerOverlay() {
   return <NotetakerWorkspace onClose={close} />;
 }
 
-function NotetakerWorkspace({ onClose }: { onClose: () => void }) {
+export function NotetakerPanel() {
+  return <NotetakerWorkspace variant="inline" />;
+}
+
+function NotetakerWorkspace({
+  onClose,
+  variant = 'overlay',
+}: {
+  onClose?: () => void;
+  variant?: 'overlay' | 'inline';
+}) {
   const { t } = useTranslation();
   const controller = useNotetaker();
   const [isRecordPanelOpen, setIsRecordPanelOpen] = useState(false);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
+  const isInline = variant === 'inline';
 
   const handleClose = () => {
     if (controller.isRecording) controller.stopRecording();
-    onClose();
+    onClose?.();
   };
   const closeRef = useRef(handleClose);
   closeRef.current = handleClose;
 
   useEffect(() => {
+    if (isInline) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -39,7 +51,7 @@ function NotetakerWorkspace({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isInline]);
 
   const handleSelect = (id: string) => {
     if (controller.isRecording) {
@@ -94,6 +106,37 @@ function NotetakerWorkspace({ onClose }: { onClose: () => void }) {
     </div>
   );
 
+  const workspaceBody = (
+    <div className="flex min-h-0 flex-1">
+      <aside className="hidden w-72 shrink-0 flex-col border-r md:flex">
+        <NotetakerMeetingList
+          meetings={controller.meetings}
+          activeId={controller.activeMeetingId}
+          onSelect={handleSelect}
+          onNew={handleNew}
+        />
+      </aside>
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <div className={cn('min-h-0 flex-1 flex-col md:hidden', isMobileDetailOpen ? 'hidden' : 'flex')}>
+          <NotetakerMeetingList
+            meetings={controller.meetings}
+            activeId={controller.activeMeetingId}
+            onSelect={handleSelect}
+            onNew={handleNew}
+          />
+        </div>
+        <div className={cn('min-h-0 flex-1 flex-col', isMobileDetailOpen ? 'flex' : 'hidden md:flex')}>
+          {content}
+        </div>
+      </main>
+    </div>
+  );
+
+  if (isInline) {
+    return <div className="flex h-full min-h-0 flex-col overflow-hidden">{workspaceBody}</div>;
+  }
+
   return (
     <div className="fixed inset-0 z-[400] flex items-stretch justify-center overflow-hidden bg-background/80 backdrop-blur-sm md:p-6">
       <div className="flex h-full w-full max-w-6xl flex-col overflow-hidden border bg-background shadow-2xl md:rounded-2xl">
@@ -122,30 +165,7 @@ function NotetakerWorkspace({ onClose }: { onClose: () => void }) {
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-72 shrink-0 flex-col border-r md:flex">
-            <NotetakerMeetingList
-              meetings={controller.meetings}
-              activeId={controller.activeMeetingId}
-              onSelect={handleSelect}
-              onNew={handleNew}
-            />
-          </aside>
-
-          <main className="flex min-w-0 flex-1 flex-col">
-            <div className={cn('min-h-0 flex-1 flex-col md:hidden', isMobileDetailOpen ? 'hidden' : 'flex')}>
-              <NotetakerMeetingList
-                meetings={controller.meetings}
-                activeId={controller.activeMeetingId}
-                onSelect={handleSelect}
-                onNew={handleNew}
-              />
-            </div>
-            <div className={cn('min-h-0 flex-1 flex-col', isMobileDetailOpen ? 'flex' : 'hidden md:flex')}>
-              {content}
-            </div>
-          </main>
-        </div>
+        {workspaceBody}
       </div>
     </div>
   );

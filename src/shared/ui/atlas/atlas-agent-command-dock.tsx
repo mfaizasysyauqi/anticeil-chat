@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type React from 'react';
 import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, KeyRound, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { AtlasByokDialog, useByokAccess } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
+import { AtlasByokDialog } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
+import { useByokAccess } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
 
@@ -63,7 +65,7 @@ export function AtlasAgentCommandDock({
   onRemoveFile: (index: number) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  onOpenManageModal: (section: 'connectors' | 'ai-credits' | 'dew') => void;
+  onOpenManageModal?: (section: AtlasAddonsSection) => void;
   onOpenCreditsDialog: () => void;
   onCreateProject: () => void;
   recentFiles: Array<{ name: string; size?: number }>;

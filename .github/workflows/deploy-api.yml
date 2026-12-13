@@ -69,6 +69,9 @@ jobs:
             upsert_env_file ".env.chat-api" "CLONE_TTS_URL" "http://${GW}:8070"
             upsert_env_file ".env.chat-api" "CLONE_TTS_TIMEOUT_MS" "600000"
             upsert_env_file ".env.chat-api" "KOKORO_TTS_URL" "http://anticeil-kokoro-tts:8880"
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_IS_PRODUCTION" "true"
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SERVER_KEY }}'
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_CLIENT_KEY }}'
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -139,6 +142,9 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "CLONE_TTS_URL" "http://${GW}:8070"
             upsert_env_file ".env.chat-api.dev" "CLONE_TTS_TIMEOUT_MS" "600000"
             upsert_env_file ".env.chat-api.dev" "KOKORO_TTS_URL" "http://${GW}:8880"
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_IS_PRODUCTION" "false"
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.DEV_AP_MIDTRANS_SERVER_KEY }}'
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.DEV_AP_MIDTRANS_CLIENT_KEY }}'
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \

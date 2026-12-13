@@ -8,6 +8,7 @@ import { appsApi } from '@/shared/api/apps/apps-api';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
+import { rankApps } from '@/features/ant-apps/domain/usecases/rank-apps';
 
 export interface AppEditFormState {
   title: string;
@@ -150,7 +151,7 @@ export function useAppDetail({ app, allApps, colonies = [], currentUser, onAppUp
   };
 
   const appPool = allApps && allApps.length > 0 ? allApps : ANTICEIL_APPS;
-  const relatedApps = appPool.filter((a) => a.id !== currentApp.id).slice(0, 3);
+  const relatedApps = rankApps(appPool.filter((a) => a.id !== currentApp.id)).slice(0, 3);
 
   const handleShare = () => {
     if (typeof window !== 'undefined') {

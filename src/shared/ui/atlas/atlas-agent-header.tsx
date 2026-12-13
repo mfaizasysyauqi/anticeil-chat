@@ -60,7 +60,8 @@ export function AtlasAgentHeader({
   onOpenCreditsDialog: _onOpenCreditsDialog,
   onOpenMeetingNotes,
 }: AtlasAgentHeaderProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const numberLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
   const handleDelete = onDeleteSession || onClearSessionMessages;
   const canDelete = Boolean(onDeleteSession || (hasMessages && onClearSessionMessages));
@@ -280,7 +281,7 @@ export function AtlasAgentHeader({
                 ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
                 : creditsStatus.usingDewFallback
                 ? `${t('Kredit AI harian habis • Memakai saldo Dew (1 Dew/pesan)')} (${Math.floor(creditsStatus.dewBalance)} Dew)`
-                : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday}/${creditsStatus.dailyLimit} (${creditsStatus.planName})`
+                : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday.toLocaleString(numberLocale)}/${creditsStatus.dailyLimit.toLocaleString(numberLocale)} (${creditsStatus.planName})`
             }
           >
             {creditsStatus.usingDewFallback ? (
@@ -293,7 +294,7 @@ export function AtlasAgentHeader({
                 ? t('Unlimited')
                 : creditsStatus.usingDewFallback
                 ? `${Math.floor(creditsStatus.dewBalance)} Dew`
-                : `${creditsStatus.remainingToday}/${creditsStatus.dailyLimit}`}
+                : `${creditsStatus.remainingToday.toLocaleString(numberLocale)}/${creditsStatus.dailyLimit.toLocaleString(numberLocale)}`}
             </span>
           </span>
         )}

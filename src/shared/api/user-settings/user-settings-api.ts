@@ -21,6 +21,20 @@ let draftSessionActive = false;
 let draftUserEdited = false;
 let draftBaseline: SettingsDraftSnapshot | null = null;
 let pendingDraftUpdates: Partial<UserSettings> = {};
+let inFlightSettingsFetch: Promise<UserSettings | null> | null = null;
+
+function fetchRemoteSettingsOnce(): Promise<UserSettings | null> {
+  if (!inFlightSettingsFetch) {
+    inFlightSettingsFetch = api
+      .get<UserSettings>('/v1/users/me/settings')
+      .then((remote) => (remote && typeof remote === 'object' ? remote : null))
+      .catch(() => null)
+      .finally(() => {
+        inFlightSettingsFetch = null;
+      });
+  }
+  return inFlightSettingsFetch;
+}
 
 export const userSettingsApi = {
   getCachedSettings: readCachedUserSettings,
@@ -105,9 +119,9 @@ export const userSettingsApi = {
       return cached;
     }
 
-    // Fetch fresh from backend
+    // Fetch fresh from backend (concurrent callers share one request)
     try {
-      const remote = await api.get<UserSettings>('/v1/users/me/settings');
+      const remote = await fetchRemoteSettingsOnce();
       if (remote && typeof remote === 'object' && !(draftSessionActive && draftUserEdited)) {
         const merged = mergeUserSettings(cached, remote);
         safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(merged));

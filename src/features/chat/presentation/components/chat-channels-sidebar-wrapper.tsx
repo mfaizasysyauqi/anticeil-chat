@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import type { Colony, ColonyChannel } from '@/core/types';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface ChannelsSidebarWrapperProps {
   currentUser: any;
@@ -59,6 +60,8 @@ export interface ChannelsSidebarWrapperProps {
   onCloseDM?: (id: string) => void;
   onLeaveGroupDM?: (id: string) => void;
   onToggleCollapseSidebar?: () => void;
+  onOpenAddonsSection?: (section: AtlasAddonsSection) => void;
+  onOpenChat?: () => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -115,6 +118,8 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
   onCloseDM,
   onLeaveGroupDM,
   onToggleCollapseSidebar,
+  onOpenAddonsSection,
+  onOpenChat,
   t,
 }) => {
   return (
@@ -125,6 +130,8 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       activeColony={activeColony}
       channels={channels}
       onToggleCollapseSidebar={onToggleCollapseSidebar}
+      onOpenAddonsSection={onOpenAddonsSection}
+      onOpenChat={onOpenChat}
       activeChannelId={activeChannelId}
       setActiveChannelId={setActiveChannelId}
       activeCallChannelId={activeCallChannelId}
