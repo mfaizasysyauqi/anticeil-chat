@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261207_r2';
+const COSMETIC_ASSET_VERSION = '20261213_r1';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -123,6 +123,7 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   froggy_lily: blenderMediaSet('froggy_lily'),
   cherry_breeze: blenderMediaSet('cherry_breeze'),
   dew_orbit: blenderMediaSet('dew_orbit'),
+  paper_charm: blenderMediaSet('paper_charm'),
   midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
   koi_serenity: blenderMediaSet('koi_serenity'),
   cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
@@ -163,6 +164,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
   { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
   { id: 'dew_orbit', label: 'Dew Orbit', icon: 'sparkles' },
+  { id: 'paper_charm', label: 'Paper Charm', icon: 'star' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
