@@ -264,7 +264,7 @@ export const idPart021: Record<string, string> = {
   "Masukkan pesan setelah perintah /tts.": "Masukkan pesan setelah perintah /tts.",
   "Perintah aplikasi terbatas usia (18+) dinonaktifkan di pengaturan Izin Pesan Anda.": "Perintah aplikasi terbatas usia (18+) dinonaktifkan di pengaturan Izin Pesan Anda.",
   "Pesan dikirim ke Permintaan Pesan penerima menunggu persetujuan.": "Pesan dikirim ke Permintaan Pesan penerima menunggu persetujuan.",
-  "Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.": "Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.",
+  "Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → App Directory.": "Bot {{name}} belum dipasang di colony ini. Tambahkan melalui Pengaturan Colony → Direktori AntApps.",
   "Bot {{name}} sedang dinonaktifkan di server ini.": "Bot {{name}} sedang dinonaktifkan di server ini.",
   "Bot {{name}} tidak memiliki izin di saluran ini.": "Bot {{name}} tidak memiliki izin di saluran ini.",
   "Hadiah {{name}} berhasil dibayar via {{gateway}} dan terkirim! 🎉": "Hadiah {{name}} berhasil dibayar via {{gateway}} dan terkirim! 🎉",

@@ -216,7 +216,7 @@ export const idPart011: Record<string, string> = {
   "Profile saved successfully!": "Profil berhasil disimpan!",
   "Profile Theme": "Tema Profil",
   "Promosi": "Promosi",
-  "Promoted Apps & Games": "Promoted Apps & Games",
+  "Promoted Apps & Games": "Aplikasi & Game Unggulan",
   "Promoter / Penyelenggara": "Promoter / Penyelenggara",
   "Prompt members to reply to welcome messages with a sticker.": "Tampilkan tombol cepat bagi anggota untuk membalas pesan sambutan dengan stiker.",
   "Pronouns": "Kata Ganti",

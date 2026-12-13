@@ -16,7 +16,7 @@ export const idPart006: Record<string, string> = {
   "Gagal menerima quest": "Gagal menerima quest",
   "Gagal menerima undangan colony": "Gagal menerima undangan colony",
   "Gagal menerjemahkan suara.": "Gagal menerjemahkan suara.",
-  "Gagal mengaktifkan App ID": "Gagal mengaktifkan App ID",
+  "Gagal mengaktifkan App ID": "Gagal mengaktifkan ID Aplikasi",
   "Gagal mengaktifkan Community Mode": "Gagal mengaktifkan Community Mode",
   "Gagal mengaktifkan kembali langganan": "Gagal mengaktifkan kembali langganan",
   "Gagal mengaktifkan kredit langganan": "Gagal mengaktifkan kredit langganan",

@@ -33,7 +33,7 @@ export const idPart009: Record<string, string> = {
   "Masukan ke dalam proyek": "Masukan ke dalam proyek",
   "Masukkan 6 Digit Kode dari Aplikasi": "Masukkan 6 Digit Kode dari Aplikasi",
   "Masukkan 6 digit kode dari aplikasi autentikator Anda": "Masukkan 6 digit kode dari aplikasi autentikator Anda",
-  "Masukkan Application ID terlebih dahulu": "Masukkan Application ID terlebih dahulu",
+  "Masukkan Application ID terlebih dahulu": "Masukkan ID Aplikasi terlebih dahulu",
   "Masukkan email Microsoft 365 / Entra ID Anda:": "Masukkan email Microsoft 365 / Entra ID Anda:",
   "Masukkan email Microsoft 365 / Entra ID kantor Anda (contoh: user@company.com):": "Masukkan email Microsoft 365 / Entra ID kantor Anda (contoh: user@company.com):",
   "Masukkan email Okta / SSO Anda:": "Masukkan email Okta / SSO Anda:",

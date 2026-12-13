@@ -145,7 +145,7 @@ export const idPart004: Record<string, string> = {
   "dalam group call bersama tim Anda, silakan tingkatkan ke paket": "dalam group call bersama tim Anda, silakan tingkatkan ke paket",
   "Dalam Wishlist": "Dalam Wishlist",
   "dan": "dan",
-  "Dapat berupa URL web app yang akan dijalankan langsung di layar panggung Anticeil.": "Dapat berupa URL web app yang akan dijalankan langsung di layar panggung Anticeil.",
+  "Dapat berupa URL web app yang akan dijalankan langsung di layar panggung Anticeil.": "Dapat berupa URL aplikasi web yang akan dijalankan langsung di layar panggung Anticeil.",
   "Dapatkan Dew dari Quests": "Dapatkan Dew dari Misi",
   "Dapatkan Nectar": "Dapatkan Nectar",
   "dari Anda": "dari Anda",

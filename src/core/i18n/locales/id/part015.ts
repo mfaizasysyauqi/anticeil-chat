@@ -111,7 +111,7 @@ export const idPart015: Record<string, string> = {
   "URL Ketentuan Layanan (Opsional)": "URL Ketentuan Layanan (Opsional)",
   "URL Pusat Bantuan (Opsional)": "URL Pusat Bantuan (Opsional)",
   "URL Tautan": "URL Tautan",
-  "URL Web App / Embed (Opsional)": "URL Web App / Embed (Opsional)",
+  "URL Web App / Embed (Opsional)": "URL Aplikasi Web / Embed (Opsional)",
   "URL Webhook berhasil disalin!": "URL Webhook berhasil disalin!",
   "URL Webhook Khusus": "URL Webhook Khusus",
   "URL Webhook Masuk": "URL Webhook Masuk",

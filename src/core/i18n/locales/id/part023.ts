@@ -317,7 +317,7 @@ export const idPart023: Record<string, string> = {
   "Di Meet/Zoom/Teams, pilih mikrofon CABLE Output (VB-Audio Virtual Cable).": "Di Meet/Zoom/Teams, pilih mikrofon CABLE Output (VB-Audio Virtual Cable).",
   "Aktifkan VMic di HUD. Mic fisik otomatis dibisukan selama injeksi aktif.": "Aktifkan VMic di HUD. Mic fisik otomatis dibisukan selama injeksi aktif.",
   "Di browser: buka meeting di tab, lalu pilih sumber \"Tab\" untuk menangkap suara interviewer. Suara dub hanya diputar lewat speaker.": "Di browser: buka meeting di tab, lalu pilih sumber \"Tab\" untuk menangkap suara interviewer. Suara dub hanya diputar lewat speaker.",
-  "Untuk bicara ke meeting dengan suara terjemahan, butuh app desktop Windows + VB-Cable.": "Untuk bicara ke meeting dengan suara terjemahan, butuh app desktop Windows + VB-Cable.",
+  "Untuk bicara ke meeting dengan suara terjemahan, butuh app desktop Windows + VB-Cable.": "Untuk bicara ke meeting dengan suara terjemahan, butuh aplikasi desktop Windows + VB-Cable.",
   "Di HP: pakai mode Warm-up atau panggilan Colony. Injeksi ke aplikasi meeting eksternal belum tersedia di mobile.": "Di HP: pakai mode Warm-up atau panggilan Colony. Injeksi ke aplikasi meeting eksternal belum tersedia di mobile.",
   "Virtual audio cable tidak terdeteksi di perangkat ini.": "Virtual audio cable tidak terdeteksi di perangkat ini.",
   "Injeksi dub dimatikan - mikrofon normal aktif kembali.": "Injeksi dub dimatikan - mikrofon normal aktif kembali.",
