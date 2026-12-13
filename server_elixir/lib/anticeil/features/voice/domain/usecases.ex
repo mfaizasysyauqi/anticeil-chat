@@ -33,21 +33,7 @@ defmodule Anticeil.Features.Voice.Usecases do
       |> merge_boolean(patch, :broadcastToCall)
       |> merge_boolean(patch, :listenToPeers)
     end)
-    |> then(fn prefs ->
-      case fetch_any(patch, :ttsEngine, nil) do
-        value when value in ["browser", "openai", "elevenlabs"] ->
-          Map.put(prefs, :ttsEngine, value)
-
-        _ ->
-          prefs
-      end
-    end)
-    |> then(fn prefs ->
-      case fetch_any(patch, :elevenLabsKey, nil) do
-        value when is_binary(value) -> Map.put(prefs, :elevenLabsKey, String.trim(value))
-        _ -> prefs
-      end
-    end)
+    |> then(fn prefs -> Map.put(prefs, :ttsEngine, "browser") end)
   end
 
   def merge_interview_context(opts) do

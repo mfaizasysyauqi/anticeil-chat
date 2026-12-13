@@ -1,29 +1,7 @@
-import { getStoredProviderKey } from '@/shared/api/atlas-agent/ai-storage';
-import { atlasVoiceApi, isBackendUnavailableError } from '@/shared/api/voice/atlas-voice-api';
-
-export type TtsEngine = 'browser' | 'openai' | 'elevenlabs';
-
-const ELEVENLABS_KEY_STORAGE = 'anticeil_elevenlabs_api_key_v1';
-const DEFAULT_ELEVENLABS_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'; // Rachel (multilingual v2)
+export type TtsEngine = 'browser';
 
 let activeAudioElement: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
-
-export function getStoredElevenLabsKey(): string {
-  if (typeof window === 'undefined') return '';
-  try {
-    return localStorage.getItem(ELEVENLABS_KEY_STORAGE) || '';
-  } catch {
-    return '';
-  }
-}
-
-export function saveStoredElevenLabsKey(key: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(ELEVENLABS_KEY_STORAGE, key.trim());
-  } catch {}
-}
 
 export function stopTtsPlayback(): void {
   if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -106,84 +84,15 @@ function splitSpeechChunks(text: string, maxLen = 190): string[] {
 export async function speakWithTtsEngine({
   text,
   bcp47Lang,
-  engine,
-  elevenLabsKey,
-  openAiKey,
 }: {
   text: string;
   bcp47Lang: string;
-  engine: TtsEngine;
-  elevenLabsKey?: string;
-  openAiKey?: string;
 }): Promise<void> {
   const clean = text.trim();
   if (!clean) return;
 
   stopTtsPlayback();
 
-  if (engine === 'openai' || engine === 'elevenlabs') {
-    const resolvedOpenAiKey = (openAiKey || getStoredProviderKey('openai')).trim();
-    const resolvedElKey = (elevenLabsKey || getStoredElevenLabsKey()).trim();
-
-    try {
-      const serverTts = await atlasVoiceApi.synthesizeSpeech({
-        text: clean,
-        engine,
-        apiKey: engine === 'openai' ? resolvedOpenAiKey || undefined : undefined,
-        elevenLabsKey: engine === 'elevenlabs' ? resolvedElKey || undefined : undefined,
-      });
-      await playAudioBase64(serverTts.audioBase64, serverTts.mimeType || 'audio/mpeg');
-      return;
-    } catch (err) {
-      if (!isBackendUnavailableError(err)) {
-        throw err;
-      }
-    }
-
-    // Strictly offline fallback when backend isn't running
-    if (engine === 'openai') {
-      if (!resolvedOpenAiKey) {
-        throw new Error('API Key OpenAI belum diisi di Pengaturan AI Atlas.');
-      }
-      const res = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${resolvedOpenAiKey}`,
-        },
-        body: JSON.stringify({ model: 'tts-1', voice: 'nova', input: clean }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message || `OpenAI TTS error (HTTP ${res.status})`);
-      }
-      await playAudioBlob(await res.blob());
-      return;
-    }
-
-    if (!resolvedElKey) {
-      throw new Error('API Key ElevenLabs belum diisi.');
-    }
-    const res = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${DEFAULT_ELEVENLABS_VOICE_ID}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'xi-api-key': resolvedElKey,
-        },
-        body: JSON.stringify({ text: clean, model_id: 'eleven_multilingual_v2' }),
-      },
-    );
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.detail?.message || `ElevenLabs TTS error (HTTP ${res.status})`);
-    }
-    await playAudioBlob(await res.blob());
-    return;
-  }
-
-  // Default: Browser / OS Voice (waits for async voiceschanged & chunks long speech)
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   const voices = await getSpeechVoicesAsync();
   const langPrefix = bcp47Lang.split('-')[0].toLowerCase();

@@ -6,7 +6,7 @@ on:
       - main
       - dev
     paths:
-      - 'server/**'
+      - 'server_elixir/**'
       - 'Dockerfile.api'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          source: 'server/,Dockerfile.api'
+          source: 'server_elixir/,Dockerfile.api'
           target: 'anticeil/api-build'
           exclude: 'server/node_modules/**,server/dist/**'
           overwrite: true
@@ -65,6 +65,9 @@ jobs:
             touch .env.chat-api
             upsert_env_file ".env.chat-api" "AP_OMNIROUTE_API_KEY" "$AP_OMNIROUTE_API_KEY"
             upsert_env_file ".env.chat-api" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
+            upsert_env_file ".env.chat-api" "CLONE_TTS_URL" "http://${GW}:8070"
+            upsert_env_file ".env.chat-api" "CLONE_TTS_TIMEOUT_MS" "600000"
+            upsert_env_file ".env.chat-api" "KOKORO_TTS_URL" "http://anticeil-kokoro-tts:8880"
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -132,6 +135,9 @@ jobs:
             touch .env.chat-api.dev
             upsert_env_file ".env.chat-api.dev" "AP_OMNIROUTE_API_KEY" "$AP_OMNIROUTE_API_KEY"
             upsert_env_file ".env.chat-api.dev" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
+            upsert_env_file ".env.chat-api.dev" "CLONE_TTS_URL" "http://${GW}:8070"
+            upsert_env_file ".env.chat-api.dev" "CLONE_TTS_TIMEOUT_MS" "600000"
+            upsert_env_file ".env.chat-api.dev" "KOKORO_TTS_URL" "http://${GW}:8880"
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \

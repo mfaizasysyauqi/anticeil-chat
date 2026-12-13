@@ -5,7 +5,6 @@ import type { VoiceRepository } from '@/shared/contracts/voice/voice-repository'
 export const voiceRepository: VoiceRepository = {
   getCapabilities: () => atlasVoiceApi.getCapabilities(),
   transcribeAudio: (payload) => atlasVoiceApi.transcribeAudio(payload),
-  synthesizeSpeech: (payload) => atlasVoiceApi.synthesizeSpeech(payload),
   getDubState: (channelId) => atlasVoiceApi.getDubState(channelId),
   saveDubPreferences: (prefs) => atlasVoiceApi.saveDubPreferences(prefs),
   translateAndDub: (payload) => atlasVoiceApi.translateAndDub(payload),

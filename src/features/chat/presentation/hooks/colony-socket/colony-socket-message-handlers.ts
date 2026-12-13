@@ -162,7 +162,6 @@ export function createMessageHandlers(ctx: ColonySocketContext) {
             void speakWithTtsEngine({
               text: t('{{sender}} berkata: {{text}}', { sender, text: newMsg.content.trim() }),
               bcp47Lang: getActiveLocale() === 'en' ? 'en-US' : 'id-ID',
-              engine: 'browser',
             }).catch(() => {});
           }
         });

@@ -96,102 +96,145 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
 
   @impl true
   def translate_batch(items, target_lang) do
-    groq_key = Env.groq_api_key()
-    target_lang_name = Constants.lang_name_map()[target_lang]
+    context = %{
+      items: items,
+      targetLang: target_lang,
+      targetLangName: Constants.lang_name_map()[target_lang]
+    }
 
-    if groq_key == "" or items == [] do
-      %{
-        results:
-          Map.new(items, fn it ->
-            {it.key, %{translatedText: it.text, detectedLang: "unknown"}}
-          end),
-        provider: "fallback"
-      }
+    if items == [] do
+      fallback_batch(items)
     else
-      Enum.find_value(["llama-3.1-8b-instant", "llama-3.3-70b-versatile"], fn model_id ->
-        case call_groq_model(groq_key, model_id, items, target_lang, target_lang_name) do
-          %{} = mapped when map_size(mapped) > 0 -> %{results: mapped, provider: "groq"}
-          _ -> nil
-        end
-      end) ||
-        %{
-          results:
-            Map.new(items, fn it ->
-              {it.key, %{translatedText: it.text, detectedLang: "unknown"}}
-            end),
-          provider: "fallback"
-        }
+      translate_with_groq(context) || translate_with_omniroute(context) || fallback_batch(items)
     end
   end
 
-  defp call_groq_model(groq_key, model_id, items, target_lang, target_lang_name) do
+  defp translate_with_groq(context) do
+    groq_key = Env.groq_api_key()
+
+    if groq_key == "" do
+      nil
+    else
+      Enum.find_value(["llama-3.1-8b-instant", "llama-3.3-70b-versatile"], fn model_id ->
+        case call_chat_completion(%{
+               context: context,
+               url: "https://api.groq.com/openai/v1/chat/completions",
+               apiKey: groq_key,
+               model: model_id,
+               timeoutMs: 7_500
+             }) do
+          %{} = mapped when map_size(mapped) > 0 -> %{results: mapped, provider: "groq"}
+          _ -> nil
+        end
+      end)
+    end
+  end
+
+  defp translate_with_omniroute(context) do
+    api_key = Env.omniroute_api_key()
+
+    if api_key == "" do
+      nil
+    else
+      case call_chat_completion(%{
+             context: context,
+             url: "#{Env.omniroute_base_url()}/chat/completions",
+             apiKey: api_key,
+             model: Env.omniroute_text_model(),
+             timeoutMs: 15_000
+           }) do
+        %{} = mapped when map_size(mapped) > 0 -> %{results: mapped, provider: "omniroute"}
+        _ -> nil
+      end
+    end
+  end
+
+  defp call_chat_completion(params) do
     body = %{
-      model: model_id,
+      model: params.model,
       temperature: 0.15,
-      max_tokens: min(2048, length(items) * 220),
+      max_tokens: min(2048, length(params.context.items) * 220),
       response_format: %{type: "json_object"},
-      messages: [
-        %{
-          role: "system",
-          content:
-            "You are a fast, accurate chat translator. Translate each message naturally into #{target_lang_name} (code \"#{target_lang}\"). Preserve @mentions, URLs, markdown formatting, emojis, and technical terms cleanly. If a message is already in #{target_lang_name}, return its exact text untouched and set detectedLang=\"#{target_lang}\". Return strict JSON ONLY in shape: {\"items\":[{\"key\":\"...\",\"detectedLang\":\"en|id|...\",\"translatedText\":\"...\"}]}"
-        },
-        %{
-          role: "user",
-          content:
-            Jason.encode!(%{
-              targetLang: target_lang,
-              items:
-                Enum.map(items, fn it ->
-                  %{
-                    key: it.key,
-                    text: String.slice(to_string(it.text), 0, Constants.max_item_chars())
-                  }
-                end)
-            })
-        }
-      ]
+      messages: translation_messages(params.context)
     }
 
-    case Req.post("https://api.groq.com/openai/v1/chat/completions",
+    case Req.post(params.url,
            json: body,
-           headers: [{"authorization", "Bearer #{groq_key}"}],
-           receive_timeout: 7_500,
+           headers: [{"authorization", "Bearer #{params.apiKey}"}],
+           receive_timeout: params.timeoutMs,
            retry: false
          ) do
       {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
-        content =
-          data["choices"]
-          |> List.wrap()
-          |> List.first()
-          |> then(fn choice -> is_map(choice) and get_in(choice, ["message", "content"]) end)
-
-        case Jason.decode(to_string(content || "{}")) do
-          {:ok, %{"items" => rows}} when is_list(rows) ->
-            rows
-            |> Enum.reduce(%{}, fn row, acc ->
-              if is_map(row) and row["key"] not in [nil, ""] do
-                Map.put(acc, to_string(row["key"]), %{
-                  translatedText: to_string(row["translatedText"] || "") |> String.trim(),
-                  detectedLang:
-                    to_string(row["detectedLang"] || "unknown")
-                    |> String.downcase()
-                    |> String.trim()
-                    |> String.slice(0, 5)
-                })
-              else
-                acc
-              end
-            end)
-
-          _ ->
-            nil
-        end
+        data
+        |> get_in(["choices", Access.at(0), "message", "content"])
+        |> parse_translation_items()
 
       _ ->
         nil
     end
   rescue
     _ -> nil
+  end
+
+  defp translation_messages(%{
+         items: items,
+         targetLang: target_lang,
+         targetLangName: target_lang_name
+       }) do
+    [
+      %{
+        role: "system",
+        content:
+          "You are a fast, accurate chat translator. Translate each message naturally into #{target_lang_name} (code \"#{target_lang}\"). Preserve @mentions, URLs, markdown formatting, emojis, and technical terms cleanly. If a message is already in #{target_lang_name}, return its exact text untouched and set detectedLang=\"#{target_lang}\". Return strict JSON ONLY in shape: {\"items\":[{\"key\":\"...\",\"detectedLang\":\"en|id|...\",\"translatedText\":\"...\"}]}"
+      },
+      %{
+        role: "user",
+        content:
+          Jason.encode!(%{
+            targetLang: target_lang,
+            items:
+              Enum.map(items, fn it ->
+                %{
+                  key: it.key,
+                  text: String.slice(to_string(it.text), 0, Constants.max_item_chars())
+                }
+              end)
+          })
+      }
+    ]
+  end
+
+  defp parse_translation_items(content) do
+    case Jason.decode(to_string(content || "{}")) do
+      {:ok, %{"items" => rows}} when is_list(rows) ->
+        rows
+        |> Enum.reduce(%{}, fn row, acc ->
+          if is_map(row) and row["key"] not in [nil, ""] do
+            Map.put(acc, to_string(row["key"]), %{
+              translatedText: to_string(row["translatedText"] || "") |> String.trim(),
+              detectedLang:
+                to_string(row["detectedLang"] || "unknown")
+                |> String.downcase()
+                |> String.trim()
+                |> String.slice(0, 5)
+            })
+          else
+            acc
+          end
+        end)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp fallback_batch(items) do
+    %{
+      results:
+        Map.new(items, fn it ->
+          {it.key, %{translatedText: it.text, detectedLang: "unknown"}}
+        end),
+      provider: "fallback"
+    }
   end
 end

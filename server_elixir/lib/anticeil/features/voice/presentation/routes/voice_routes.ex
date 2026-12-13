@@ -1,5 +1,5 @@
 defmodule Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes do
-  @moduledoc "Route voice: token LiveKit dan Atlas Voice (STT/TTS/dub/interview)."
+  @moduledoc "Route voice: token LiveKit dan Atlas Voice (STT/dub/interview)."
 
   defmacro livekit_token_route do
     quote do
@@ -11,7 +11,6 @@ defmodule Anticeil.Features.Voice.Presentation.Routes.VoiceRoutes do
     quote do
       get("/capabilities", VoiceController, :capabilities)
       post("/transcribe", VoiceController, :transcribe)
-      post("/tts", VoiceController, :tts)
       get("/dub/state", VoiceController, :dub_state)
       put("/dub/preferences", VoiceController, :dub_update_preferences)
       post("/dub/translate", VoiceController, :dub_translate)

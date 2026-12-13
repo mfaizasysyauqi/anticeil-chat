@@ -1,0 +1,18 @@
+services:
+  clone-tts-adapter:
+    build: .
+    container_name: anticeil-clone-tts
+    restart: unless-stopped
+    ports:
+      - "8070:8070"
+    networks:
+      - anticeil_activepieces
+    environment:
+      VOXCPM_SERVER_URL: ${VOXCPM_SERVER_URL:-http://anticeil-voxcpm-tts:8090}
+      VOXCPM_SERVER_MODEL: ${VOXCPM_SERVER_MODEL:-voxcpm}
+      PORT: ${PORT:-8070}
+      VOXCPM_SERVER_TIMEOUT: ${VOXCPM_SERVER_TIMEOUT:-300}
+
+networks:
+  anticeil_activepieces:
+    external: true

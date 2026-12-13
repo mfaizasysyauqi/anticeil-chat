@@ -50,21 +50,6 @@ export const atlasVoiceApi = {
     return assertObjectResponse<{ text: string; model?: string }>(res);
   },
 
-  async synthesizeSpeech(payload: {
-    text: string;
-    engine: 'openai' | 'elevenlabs';
-    apiKey?: string;
-    elevenLabsKey?: string;
-    voiceId?: string;
-  }): Promise<{ audioBase64: string; mimeType: string }> {
-    const res = await api.request<{ audioBase64: string; mimeType: string }>('POST', '/v1/atlas-voice/tts', payload);
-    const valid = assertObjectResponse<{ audioBase64: string; mimeType: string }>(res);
-    if (!valid.audioBase64) {
-      throw new Error('Server TTS tidak mengembalikan data audio.');
-    }
-    return valid;
-  },
-
   async getDubState(channelId?: string): Promise<{
     preferences: AtlasDubPreferences;
     history: AtlasDubEntry[];
@@ -93,19 +78,15 @@ export const atlasVoiceApi = {
     targetLang: string;
     channelId?: string;
     speakerName?: string;
-    ttsEngine?: 'browser' | 'openai' | 'elevenlabs';
+    ttsEngine?: 'browser';
     generateAudio?: boolean;
     provider?: string;
     model?: string;
     apiKey?: string;
     baseUrl?: string;
-    elevenLabsKey?: string;
   }): Promise<{
     entry: AtlasDubEntry;
     bcp47Target?: string;
-    audioBase64?: string;
-    audioMimeType?: string;
-    ttsWarning?: string;
   }> {
     const cleanKey = String(payload.apiKey || '').trim();
     const res = await api.request<any>('POST', '/v1/atlas-voice/dub/translate', {
