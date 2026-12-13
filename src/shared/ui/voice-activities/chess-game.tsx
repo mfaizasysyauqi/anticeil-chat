@@ -100,7 +100,7 @@ export function ChessGame({
     onDrop,
     handleSquareClick,
     handlePieceClick,
-    canDragPiece,
+    isDraggablePiece,
   } = useChessGameMoves({
     game,
     gameMode,
@@ -172,22 +172,19 @@ export function ChessGame({
             className="rounded-xl overflow-hidden shadow-2xl border-2 sm:border-4 border-border bg-card shrink-0 flex items-center justify-center transition-all"
           >
             <Chessboard
-              options={{
-                position: gameFen,
-                onPieceDrop: onDrop,
-                onSquareClick: handleSquareClick,
-                onPieceClick: handlePieceClick,
-                canDragPiece,
-                squareStyles,
-                boardOrientation: orientation,
-                darkSquareStyle: { backgroundColor: 'var(--chess-board-dark)' },
-                lightSquareStyle: { backgroundColor: 'var(--chess-board-light)' },
-                boardStyle: {
-                  borderRadius: '8px',
-                  width: `${boardDimension}px`,
-                  height: `${boardDimension}px`,
-                  touchAction: 'none',
-                },
+              position={gameFen}
+              onPieceDrop={onDrop}
+              onSquareClick={handleSquareClick}
+              onPieceClick={handlePieceClick}
+              isDraggablePiece={isDraggablePiece}
+              customSquareStyles={squareStyles}
+              boardOrientation={orientation}
+              boardWidth={boardDimension}
+              customDarkSquareStyle={{ backgroundColor: 'var(--chess-board-dark)' }}
+              customLightSquareStyle={{ backgroundColor: 'var(--chess-board-light)' }}
+              customBoardStyle={{
+                borderRadius: '8px',
+                touchAction: 'none',
               }}
             />
           </div>
