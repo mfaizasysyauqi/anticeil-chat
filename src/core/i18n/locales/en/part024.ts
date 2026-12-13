@@ -33,5 +33,4 @@ export const enPart024: Record<string, string> = {
   "Water Dew hangus pada {{date}}": "Water Dew expires on {{date}}",
   "Water Dew dipakai lebih dulu, lalu Honey Dew.": "Water Dew is spent first, then Honey Dew.",
   "Kelola Langganan": "Manage Subscription",
-  "Langganan AntApp ini dikelola di dalam aplikasinya.": "This AntApp manages its subscription inside the app.",
 };

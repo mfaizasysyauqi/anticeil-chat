@@ -126,11 +126,10 @@ export function AppDetailView({
                 <Radio className="size-3.5 text-muted-foreground" />
                 <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
-              {currentApp.manageInApp && (
+              {currentApp.manageUrl && (
                 <DropdownMenuItem
                   onClick={() => {
-                    onLaunchStandalone(currentApp);
-                    toast.info(t('Langganan AntApp ini dikelola di dalam aplikasinya.'));
+                    window.open(currentApp.manageUrl, '_blank', 'noopener,noreferrer');
                   }}
                   className="gap-2 cursor-pointer text-xs"
                 >
