@@ -112,7 +112,7 @@ export const idPart005: Record<string, string> = {
   "Enkripsi end-to-end memastikan panggilan suara dan video hanya dapat didengar atau dilihat oleh peserta panggilan.": "Enkripsi end-to-end memastikan panggilan suara dan video hanya dapat didengar atau dilihat oleh peserta panggilan.",
   "Enkripsi Ujung-ke-Ujung Suara": "Enkripsi Ujung-ke-Ujung Suara",
   "Enter a rule...": "Masukkan aturan...",
-  "Enter app / game executable name...": "Masukkan nama aplikasi / game yang berjalan...",
+  "Enter app executable name...": "Masukkan nama aplikasi yang berjalan...",
   "Enter Colony Name": "Masukkan Nama Colony",
   "Enter the 6-digit code from your authenticator app": "Masukkan 6 digit kode dari aplikasi autentikator Anda",
   "Enter your Anticeil application ID to enable test mode for that application.": "Masukkan ID aplikasi Anticeil Anda untuk mengaktifkan mode uji bagi aplikasi tersebut.",

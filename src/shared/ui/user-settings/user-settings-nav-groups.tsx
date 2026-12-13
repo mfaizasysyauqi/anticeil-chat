@@ -179,7 +179,7 @@ export function buildUserSettingsNavGroups({
         items: [
           {
             id: 'registered_games',
-            label: t('Registered App'),
+            label: t('Activity Apps'),
             icon: <Gamepad2 className="size-4" />,
             subItems: [
               { id: 'registered-current-game', label: t('Current App') },

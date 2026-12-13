@@ -176,7 +176,7 @@ export const idPart012: Record<string, string> = {
   "Selamat! Anda sekarang berlangganan Royal Enterprise! 👑": "Selamat! Anda sekarang berlangganan Royal Enterprise! 👑",
   "Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal": "Selamat! Colony Anda telah berhasil di-upgrade ke Tier Royal",
   "Select a Language": "Pilih Bahasa",
-  "Select an app or game to add:": "Pilih aplikasi atau game untuk ditambahkan:",
+  "Select an app to add:": "Pilih aplikasi untuk ditambahkan:",
   "Select an Image": "Pilih Gambar",
   "Select duration": "Pilih durasi",
   "Select one answer": "Pilih satu jawaban",

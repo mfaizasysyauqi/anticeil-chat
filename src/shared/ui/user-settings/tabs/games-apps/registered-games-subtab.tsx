@@ -99,7 +99,7 @@ export function RegisteredGamesSubtab({
           {isAddingGameDropdownOpen && (
             <div className="mt-4 pt-4 border-t border-border/60 max-w-md mx-auto text-left space-y-3 animate-in fade-in zoom-in-95 duration-150">
               <label className="text-xs font-semibold text-foreground">
-                {t('Select an app or game to add:')}
+                {t('Select an app to add:')}
               </label>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
@@ -162,7 +162,7 @@ export function RegisteredGamesSubtab({
               {selectedGameToAdd === '__custom__' && (
                 <Input
                   type="text"
-                  placeholder={t('Enter app / game executable name...')}
+                  placeholder={t('Enter app executable name...')}
                   value={customGameInput}
                   onChange={(e) => setCustomGameInput(e.target.value)}
                   className="h-8 text-xs bg-muted/40 border-border/80 text-foreground"
