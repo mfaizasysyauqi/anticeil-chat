@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Copilot.Types do
   @allowed_modes MapSet.new(["warm_up", "interview", "live_dub", "full_assist"])
 
-  @allowed_target_apps MapSet.new(["colony_voice", "google_meet", "zoom", "discord"])
+  @allowed_target_apps MapSet.new(["colony_voice", "google_meet", "zoom", "microsoft_teams", "discord"])
 
   @tier_rank %{"free" => 0, "pollen" => 1, "nectar" => 2, "royal" => 3}
 

@@ -188,6 +188,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
         turn =
           Ai.generate_warmup_turn(%{
+            userId: user_id,
             candidateResponse: body["candidateResponse"],
             targetRole: body["targetRole"] || (cv && cv["headline"]),
             cvContextSummary: cv && cv["summaryText"],
@@ -209,6 +210,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
         if question_text == "" and body["audioBase64"] not in [nil, ""] do
           stt =
             Ai.transcribe_copilot_audio(%{
+              userId: user_id,
               audioBase64: body["audioBase64"],
               mimeType: body["mimeType"],
               language: body["language"]
@@ -232,6 +234,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
         result =
           Ai.process_interviewer_turn(%{
+            userId: user_id,
             questionText: question_text,
             cvContextSummary: cv && cv["summaryText"],
             includeCvBullets: mode in ["interview", "full_assist"],
@@ -252,6 +255,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
         if source_text == "" and body["audioBase64"] not in [nil, ""] do
           stt =
             Ai.transcribe_copilot_audio(%{
+              userId: user_id,
               audioBase64: body["audioBase64"],
               mimeType: body["mimeType"],
               language: body["sourceLang"] || "id"
@@ -279,6 +283,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
         dub =
           Ai.process_applicant_turn(%{
+            userId: user_id,
             sourceText: source_text,
             sourceLang: body["sourceLang"] || "id",
             targetLang: body["targetLang"] || "en",

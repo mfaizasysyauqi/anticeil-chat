@@ -53,6 +53,8 @@ export function AtlasCopilotStage({
     stealthEnabled,
     autoVad,
     selectedSource,
+    injectToVirtualMic,
+    hasVirtualMic,
     warmupTurnIndex,
     sessionId,
     latestQuestion,
@@ -80,6 +82,7 @@ export function AtlasCopilotStage({
     setWsConnected,
     setViewMode,
     setBypassDubAudio,
+    setInjectToVirtualMic,
   } = state;
 
   useAtlasCopilotBootstrap({
@@ -101,9 +104,13 @@ export function AtlasCopilotStage({
     setActiveTab(initialPreset);
   }, [initialPreset]);
 
-  const { handleDubbedAudioOutput } = useAtlasCopilotDub({
+  const injectToVirtualMicRef = useRef(injectToVirtualMic);
+  injectToVirtualMicRef.current = injectToVirtualMic;
+
+  const { handleDubbedAudioOutput, beginRoomInjection, endRoomInjection } = useAtlasCopilotDub({
     adapterRef,
     bypassDubRef,
+    injectToVirtualMicRef,
     setLatestSubtitle,
   });
 
@@ -209,10 +216,6 @@ export function AtlasCopilotStage({
         ? 'peers'
         : selectedSource);
 
-    if (chosenSource === 'tab' && isTauriRuntime()) {
-      await adapter.startSystemLoopback();
-    }
-
     await recorder.startRecording(chosenSource);
   };
 
@@ -260,6 +263,48 @@ export function AtlasCopilotStage({
     adapterRef.current?.stopSpeaking();
   };
 
+  const onToggleInjectToVirtualMic = async () => {
+    const adapter = adapterRef.current!;
+    if (injectToVirtualMic) {
+      await endRoomInjection();
+      await adapter.stopVirtualMic();
+      await adapter.setPhysicalMicMuted(false);
+      setInjectToVirtualMic(false);
+      toast.info(t('Injeksi dub dimatikan - mikrofon normal aktif kembali.'));
+      return;
+    }
+    if (targetApp === 'colony_voice') {
+      const started = await beginRoomInjection();
+      if (!started) {
+        toast.error(t('Tidak bisa mengirim dub ke room - pastikan kamu sedang di panggilan Colony.'));
+        return;
+      }
+      setInjectToVirtualMic(true);
+      toast.success(t('Kirim Dub aktif: peserta lain mendengar suara terjemahanmu.'));
+      return;
+    }
+    const muted = await adapter.setPhysicalMicMuted(true);
+    setInjectToVirtualMic(true);
+    toast.success(
+      muted
+        ? t('Virtual Mic aktif: suara dub masuk ke Meet/Zoom/Teams dan mic fisik dibisukan otomatis.')
+        : t('Virtual Mic aktif: pilih CABLE Output sebagai mic di Meet/Zoom/Teams.')
+    );
+  };
+
+  useEffect(() => {
+    return () => {
+      void endRoomInjection();
+    };
+  }, [endRoomInjection]);
+
+  useAutoEnableVirtualMic({
+    enabled: isTauriRuntime() && hasVirtualMic && targetApp !== 'colony_voice',
+    active: viewMode === 'hud' && (effectiveMode === 'live_dub' || effectiveMode === 'full_assist'),
+    injectToVirtualMic,
+    onEnable: () => void onToggleInjectToVirtualMic(),
+  });
+
   return (
     <AtlasCopilotStageView
       isFloating={isFloating}
@@ -273,6 +318,27 @@ export function AtlasCopilotStage({
       runWarmupTurnText={runWarmupTurnText}
       onOpenLauncher={onOpenLauncher}
       onToggleBypassDub={onToggleBypassDub}
+      injectToVirtualMic={injectToVirtualMic}
+      onToggleInjectToVirtualMic={() => void onToggleInjectToVirtualMic()}
     />
   );
+}
+
+function useAutoEnableVirtualMic({
+  enabled,
+  active,
+  injectToVirtualMic,
+  onEnable,
+}: {
+  enabled: boolean;
+  active: boolean;
+  injectToVirtualMic: boolean;
+  onEnable: () => void;
+}) {
+  const armedRef = useRef(false);
+  useEffect(() => {
+    if (armedRef.current || !enabled || !active || injectToVirtualMic) return;
+    armedRef.current = true;
+    onEnable();
+  }, [enabled, active, injectToVirtualMic, onEnable]);
 }

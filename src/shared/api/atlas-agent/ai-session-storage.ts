@@ -2,10 +2,12 @@ import type { AiEngineConfig, AiSession } from '@/shared/contracts/atlas-agent/i
 import { translate as t } from '@/core/i18n';
 import {
   getPlanAiModels,
+  getStoredProviderBaseUrl,
+  getStoredProviderKey,
   DEFAULT_STANDARD_AI_MODEL,
   DEFAULT_AI_PROVIDER,
-  OPENROUTER_BASE_URL,
 } from './ai-model-catalog';
+import { getProviderMeta } from './ai-provider-catalog';
 
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
@@ -83,15 +85,15 @@ export function getStoredAiConfig(): AiEngineConfig {
   if (typeof window !== 'undefined') {
     storedModel = localStorage.getItem(STORAGE_KEY_AI_MODEL) || '';
   }
-  const resolvedModel = allowed.some((m) => m.id === storedModel)
-    ? storedModel
-    : allowed[0]?.id || DEFAULT_STANDARD_AI_MODEL;
+  const resolved = allowed.find((m) => m.id === storedModel) || allowed[0];
+  const provider = resolved?.provider || DEFAULT_AI_PROVIDER;
+  const meta = getProviderMeta(provider);
 
   return {
-    provider: DEFAULT_AI_PROVIDER,
-    apiKey: '',
-    model: resolvedModel,
-    baseUrl: OPENROUTER_BASE_URL,
+    provider,
+    apiKey: getStoredProviderKey(provider),
+    model: resolved?.id || DEFAULT_STANDARD_AI_MODEL,
+    baseUrl: getStoredProviderBaseUrl(provider) || meta.defaultBaseUrl,
     temperature: 0.2,
   };
 }

@@ -68,7 +68,7 @@ export const enPart001: Record<string, string> = {
   "5 Minutes": "5 Minutes",
   "5 uses": "5 uses",
   "50 uses": "50 uses",
-  "500 Kredit AI Atlas / hari & Model Pro": "500 Atlas AI Credits / day & Pro Models",
+  "500 Kredit AI Atlas / hari": "500 Atlas AI Credits / day",
   "500MB upload capacity for clips and documents": "500MB upload capacity for clips and documents",
   "50MB file sharing limit (5x bigger)": "50MB file sharing limit (5x bigger)",
   "50MB upload limit for all members": "50MB upload limit for all members",

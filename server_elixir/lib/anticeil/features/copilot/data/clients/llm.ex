@@ -103,7 +103,7 @@ defmodule Anticeil.Features.Copilot.Ai.Llm do
         {:ok, %{content: content, model: model}} ->
           case Jason.decode(content) do
             {:ok, parsed} ->
-              Entitlement.record_copilot_api_spend_usd(0.00018)
+              Entitlement.record_copilot_api_spend_usd(params[:userId], 0.00018)
 
               bullets =
                 if params[:includeCvBullets] and is_list(parsed["bullets"]) do
@@ -174,7 +174,7 @@ defmodule Anticeil.Features.Copilot.Ai.Llm do
 
         case result do
           {:ok, %{content: content}} ->
-            Entitlement.record_copilot_api_spend_usd(0.00012)
+            Entitlement.record_copilot_api_spend_usd(params[:userId], 0.00012)
             cleaned = String.replace(content, ~r/^["']|["']$/, "")
             if cleaned == "", do: clean, else: cleaned
 
@@ -248,7 +248,7 @@ defmodule Anticeil.Features.Copilot.Ai.Llm do
 
     with {:ok, %{content: content}} <- result,
          {:ok, parsed} <- Jason.decode(content) do
-      Entitlement.record_copilot_api_spend_usd(0.0001)
+      Entitlement.record_copilot_api_spend_usd(params[:userId], 0.0001)
 
       %{
         feedback: to_string(parsed["feedback"] || "") |> String.trim(),

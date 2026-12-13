@@ -95,6 +95,12 @@ export function AtlasCopilotLauncherHeader({
           {t('Trafik uji coba gratis sedang padat — paket Dew tetap prioritas instan.')}
         </div>
       )}
+
+      {state?.userCircuitBreaker?.tripped && (
+        <div className="mt-2 px-2.5 py-1.5 rounded-md bg-destructive/10 border border-destructive/30 text-2xs text-destructive-text">
+          {t('Batas pemakaian AI harian akunmu tercapai. Upgrade paket atau lanjutkan besok.')}
+        </div>
+      )}
     </div>
   );
 }

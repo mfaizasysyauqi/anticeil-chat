@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="frameEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="30%" stop-color="#5eead4"/>
+      <stop offset="65%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="frameInner" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#5eead4" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="frameGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect x="22" y="22" width="468" height="468" rx="64" stroke="url(#frameEdge)" stroke-width="6" filter="url(#frameGlow)" opacity="0.55">
+    <animate attributeName="opacity" values="0.35;0.7;0.35" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="22" y="22" width="468" height="468" rx="64" stroke="url(#frameEdge)" stroke-width="2.6"/>
+  <rect x="30" y="30" width="452" height="452" rx="56" stroke="url(#frameInner)" stroke-width="1.2"/>
+
+  <g fill="#fcd34d">
+    <path d="M22 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="4.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M490 420l4 11 11 4-11 4-4 11-4-11-11-4 11-4z">
+      <animate attributeName="opacity" values="1;0.4;1" dur="5.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M490 92l3.5 9.5 9.5 3.5-9.5 3.5-3.5 9.5-3.5-9.5-9.5-3.5 9.5-3.5z" opacity="0.8">
+      <animate attributeName="opacity" values="0.25;0.9;0.25" dur="6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M22 420l3.5 9.5 9.5 3.5-9.5 3.5-3.5 9.5-3.5-9.5-9.5-3.5 9.5-3.5z" opacity="0.8">
+      <animate attributeName="opacity" values="0.9;0.25;0.9" dur="6s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <g fill="#5eead4">
+    <circle cx="256" cy="22" r="3">
+      <animate attributeName="opacity" values="0.2;1;0.2" dur="3.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="256" cy="490" r="2.5">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="22" cy="256" r="2.5">
+      <animate attributeName="opacity" values="0.5;1;0.5" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="490" cy="256" r="3">
+      <animate attributeName="opacity" values="1;0.5;1" dur="4s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>

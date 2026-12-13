@@ -47,4 +47,15 @@ export const NAMEPLATES_LIST: NameplateItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.cyber_hud_strip.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.cyber_hud_strip.png,
   },
+  {
+    id: 'dewlight_plate',
+    name: 'Dewlight Plate',
+    category: 'shop',
+    isLockedInShop: true,
+    description: 'Pelat kaca tipis dengan kilau embun yang menyapu lembut di balik namamu.',
+    backgroundClass: 'bg-[#0b1622] border-teal-400/40',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.dewlight_plate.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.dewlight_plate.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.dewlight_plate.png,
+  },
 ];

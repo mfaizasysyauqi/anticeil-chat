@@ -29,7 +29,7 @@ defmodule Anticeil.Features.Billing.Plans do
         "Custom Emojis di semua colony & Super Reactions tanpa batas",
         "Streaming HD 720p 60fps",
         "100 Kredit AI Atlas / hari & Badge Pollen",
-        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro & +50 Bonus Dew (hingga 100 mnt)"
+        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro & +50 Honey Dew per pembelian (hingga 100 mnt)"
       ]
     },
     "nectar_boost" => %{
@@ -43,8 +43,9 @@ defmodule Anticeil.Features.Billing.Plans do
         "Upload 1GB, Streaming 4K 60fps & Auto-Translate DM/Group DM",
         "Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF",
         "2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice",
-        "500 Kredit AI Atlas / hari + akses Model AI Pro (120B)",
-        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro, +200 Bonus Dew & diskon 15%"
+        "500 Kredit AI Atlas / hari",
+        "BYOK: API key provider sendiri (disimpan lokal di perangkat)",
+        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro, +200 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     },
     "royal_enterprise" => %{
@@ -58,8 +59,8 @@ defmodule Anticeil.Features.Billing.Plans do
         "Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari",
         "Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%",
         "10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown",
-        "Kredit AI Atlas Tanpa Batas + Model Pro (120B)",
-        "Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Bonus Dew & diskon 15%"
+        "Saldo Dew untuk Atlas AI",
+        "Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     }
   }
@@ -75,10 +76,8 @@ defmodule Anticeil.Features.Billing.Plans do
     "free" => 20,
     "nectar_basic" => 100,
     "nectar_boost" => 500,
-    "royal_enterprise" => 999_999
+    "royal_enterprise" => 500
   }
-
-  @pro_ai_model_pattern ~r/(gpt-oss-120b|70b|405b|opus|sonnet|gpt-4o|\bo1\b|\bo3\b|\bo4\b|2\.5-pro|r1|large|pro\b)/i
 
   def subscription_plans, do: @subscription_plans
   def plan_dew_rewards, do: @plan_dew_rewards
@@ -164,12 +163,4 @@ defmodule Anticeil.Features.Billing.Plans do
     Map.get(@daily_ai_credits, get_subscription_plan_meta(plan_id).planId, 20)
   end
 
-  def is_pro_ai_model(model_id) do
-    m = String.trim(to_string(model_id || ""))
-    m != "" and Regex.match?(@pro_ai_model_pattern, m)
-  end
-
-  def has_pro_ai_model_access(plan_id) do
-    get_subscription_plan_meta(plan_id).planId in ["nectar_boost", "royal_enterprise"]
-  end
 end

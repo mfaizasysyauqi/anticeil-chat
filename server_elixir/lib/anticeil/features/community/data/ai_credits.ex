@@ -7,44 +7,25 @@ defmodule Anticeil.Features.Community.AiCredits do
   def consume_ai_credits(params) do
     user_id = params.userId
     amount = params.amount
-    model_id = params[:modelId] || ""
     using_own_api_key = params[:usingOwnApiKey] == true
     today = today_key()
     plan = Plans.get_effective_user_plan(user_id)
-    is_unlimited = plan == "royal_enterprise"
-    pro_models_unlocked = Plans.has_pro_ai_model_access(plan)
 
-    if model_id != "" and Plans.is_pro_ai_model(model_id) and not using_own_api_key and
-         not pro_models_unlocked do
-      {:error, 403,
-       %{
-         error: "PRO_MODEL_REQUIRES_NECTAR",
-         message:
-           "Akses Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.",
-         plan: plan,
-         proModelsUnlocked: false
-       }}
-    else
-      :global.trans({{:ai_credits, user_id}, self()}, fn ->
-        do_consume(
-          user_id,
-          amount,
-          plan,
-          is_unlimited,
-          pro_models_unlocked,
-          using_own_api_key,
-          today
-        )
-      end)
-    end
+    :global.trans({{:ai_credits, user_id}, self()}, fn ->
+      do_consume(
+        user_id,
+        amount,
+        plan,
+        using_own_api_key,
+        today
+      )
+    end)
   end
 
   defp do_consume(
          user_id,
          amount,
          plan,
-         is_unlimited,
-         pro_models_unlocked,
          using_own_api_key,
          today
        ) do
@@ -53,7 +34,7 @@ defmodule Anticeil.Features.Community.AiCredits do
     saved = if is_map(saved), do: saved, else: %{}
     prev_used = if saved["dateKey"] == today, do: to_int(saved["used"]), else: 0
 
-    if not is_unlimited and prev_used + amount > max_daily_credits do
+    if prev_used + amount > max_daily_credits do
       if using_own_api_key do
         bal = Dew.load_user_dew_balance(user_id)
 
@@ -66,7 +47,7 @@ defmodule Anticeil.Features.Community.AiCredits do
            maxDailyCredits: max_daily_credits,
            remainingCredits: 0,
            isUnlimited: false,
-           proModelsUnlocked: pro_models_unlocked,
+           proModelsUnlocked: false,
            paidWithDew: false,
            dewSpent: 0,
            dewBalance: bal.paidDew,
@@ -94,7 +75,7 @@ defmodule Anticeil.Features.Community.AiCredits do
              maxDailyCredits: max_daily_credits,
              remainingCredits: 0,
              isUnlimited: false,
-             proModelsUnlocked: pro_models_unlocked,
+             proModelsUnlocked: false,
              dewBalance: dew_res.balance.paidDew,
              seasonalDew: dew_res.balance.seasonalDew,
              seasonalDewOnly: dew_res[:seasonalDewOnly]
@@ -109,7 +90,7 @@ defmodule Anticeil.Features.Community.AiCredits do
              maxDailyCredits: max_daily_credits,
              remainingCredits: 0,
              isUnlimited: false,
-             proModelsUnlocked: pro_models_unlocked,
+             proModelsUnlocked: false,
              paidWithDew: true,
              dewSpent: amount,
              dewBalance: dew_res.balance.paidDew,
@@ -122,11 +103,8 @@ defmodule Anticeil.Features.Community.AiCredits do
         end
       end
     else
-      next_used = if is_unlimited, do: prev_used, else: prev_used + amount
-
-      if not is_unlimited do
-        Kv.set("ai_credits_#{user_id}", %{"dateKey" => today, "used" => next_used})
-      end
+      next_used = prev_used + amount
+      Kv.set("ai_credits_#{user_id}", %{"dateKey" => today, "used" => next_used})
 
       bal = Dew.load_user_dew_balance(user_id)
 
@@ -137,10 +115,9 @@ defmodule Anticeil.Features.Community.AiCredits do
          dateKey: today,
          usedToday: next_used,
          maxDailyCredits: max_daily_credits,
-         remainingCredits:
-           if(is_unlimited, do: 999_999, else: max(0, max_daily_credits - next_used)),
-         isUnlimited: is_unlimited,
-         proModelsUnlocked: pro_models_unlocked,
+         remainingCredits: max(0, max_daily_credits - next_used),
+         isUnlimited: false,
+         proModelsUnlocked: false,
          paidWithDew: false,
          dewSpent: 0,
          dewBalance: bal.paidDew,

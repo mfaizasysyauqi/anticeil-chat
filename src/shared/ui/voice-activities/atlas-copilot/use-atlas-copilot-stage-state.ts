@@ -30,6 +30,7 @@ export function useAtlasCopilotStageState({
   const [deviceHash, setDeviceHash] = useState<string>('');
   const [stealthEnabled, setStealthEnabled] = useState<boolean>(false);
   const [hasVirtualMic, setHasVirtualMic] = useState<boolean>(false);
+  const [injectToVirtualMic, setInjectToVirtualMic] = useState<boolean>(false);
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isTrialSession, setIsTrialSession] = useState<boolean>(false);
@@ -88,6 +89,8 @@ export function useAtlasCopilotStageState({
     setStealthEnabled,
     hasVirtualMic,
     setHasVirtualMic,
+    injectToVirtualMic,
+    setInjectToVirtualMic,
     sessionId,
     setSessionId,
     isTrialSession,

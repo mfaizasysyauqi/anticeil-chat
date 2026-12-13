@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" fill="none">
+  <defs>
+    <linearGradient id="plateFill" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.28"/>
+      <stop offset="30%" stop-color="#7dd3fc" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#0f172a" stop-opacity="0.36"/>
+      <stop offset="70%" stop-color="#7dd3fc" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="plateEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.9"/>
+      <stop offset="25%" stop-color="#5eead4" stop-opacity="0.8"/>
+      <stop offset="75%" stop-color="#7dd3fc" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="plateSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="plateClip">
+      <rect x="10" y="10" width="620" height="140" rx="30"/>
+    </clipPath>
+  </defs>
+
+  <rect x="10" y="10" width="620" height="140" rx="30" fill="url(#plateFill)"/>
+  <rect x="10" y="10" width="620" height="140" rx="30" stroke="url(#plateEdge)" stroke-width="2" opacity="0.85"/>
+  <rect x="15" y="15" width="610" height="130" rx="25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+
+  <g clip-path="url(#plateClip)">
+    <rect x="-140" y="10" width="120" height="140" fill="url(#plateSheen)" transform="skewX(-18)">
+      <animate attributeName="x" values="-140;660;-140" keyTimes="0;0.55;1" dur="8s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <g fill="#fcd34d">
+    <path d="M40 80l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity="0.9">
+      <animate attributeName="opacity" values="0.35;1;0.35" dur="5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M600 80l3.5 10.5 10.5 3.5-10.5 3.5-3.5 10.5-3.5-10.5-10.5-3.5 10.5-3.5z" opacity="0.9">
+      <animate attributeName="opacity" values="1;0.35;1" dur="5s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <g stroke="#5eead4" stroke-width="1.4" opacity="0.8">
+    <path d="M60 30q18 0 26 12">
+      <animate attributeName="opacity" values="0.3;0.9;0.3" dur="6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M580 130q-18 0-26-12">
+      <animate attributeName="opacity" values="0.9;0.3;0.9" dur="6s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>

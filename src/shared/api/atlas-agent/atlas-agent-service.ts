@@ -8,8 +8,171 @@ import type {
 import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta } from '@/shared/api/atlas-agent/ai-storage';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
 import { buildSystemPrompt } from './atlas-agent-system-prompt';
+import { byokFetch, isRecord, readJsonError } from './byok-http';
 
 export { ATLAS_AGENT_TOOLS };
+
+interface AnthropicBlock {
+  type?: string;
+  text?: string;
+  name?: string;
+  id?: string;
+  input?: Record<string, unknown>;
+}
+
+interface OpenAiToolCall {
+  id?: string;
+  name: string;
+  arguments: string;
+}
+
+function anthropicBlocks(payload: unknown): AnthropicBlock[] {
+  if (!isRecord(payload) || !Array.isArray(payload.content)) return [];
+  return payload.content.filter(isRecord).map((block) => ({
+    type: typeof block.type === 'string' ? block.type : undefined,
+    text: typeof block.text === 'string' ? block.text : undefined,
+    name: typeof block.name === 'string' ? block.name : undefined,
+    id: typeof block.id === 'string' ? block.id : undefined,
+    input: isRecord(block.input) ? block.input : undefined,
+  }));
+}
+
+function openAiMessage(payload: unknown): { content?: string; toolCalls: OpenAiToolCall[] } {
+  if (!isRecord(payload) || !Array.isArray(payload.choices) || payload.choices.length === 0) {
+    return { toolCalls: [] };
+  }
+  const choice = payload.choices[0];
+  if (!isRecord(choice) || !isRecord(choice.message)) return { toolCalls: [] };
+  const message = choice.message;
+  const toolCalls = Array.isArray(message.tool_calls)
+    ? message.tool_calls
+        .filter(isRecord)
+        .map((call) => {
+          const fn = isRecord(call.function) ? call.function : {};
+          return {
+            id: typeof call.id === 'string' ? call.id : undefined,
+            name: typeof fn.name === 'string' ? fn.name : '',
+            arguments: typeof fn.arguments === 'string' ? fn.arguments : '',
+          };
+        })
+        .filter((call) => call.name !== '')
+    : [];
+  return {
+    content: typeof message.content === 'string' ? message.content : undefined,
+    toolCalls,
+  };
+}
+
+function toAiToolCall(
+  rawName: string,
+  rawId: string | undefined,
+  rawArgs: unknown,
+  argumentText: string
+): AiToolCall | null {
+  const args = isRecord(rawArgs) ? rawArgs : {};
+  const text = (value: unknown): string | undefined =>
+    typeof value === 'string' ? value : undefined;
+  const id = rawId || `call_${Date.now()}`;
+
+  switch (rawName) {
+    case 'launch_application': {
+      const appId = text(args.appId);
+      if (!appId) return null;
+      const mode =
+        args.mode === 'standalone' || args.mode === 'channel' || args.mode === 'navigation'
+          ? args.mode
+          : undefined;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          appId,
+          appName: text(args.appName),
+          mode,
+          colonyName: text(args.colonyName),
+          channelName: text(args.channelName),
+        },
+        status: 'pending',
+      };
+    }
+    case 'send_direct_message': {
+      const recipient = text(args.recipient);
+      const content = text(args.content);
+      if (!recipient || !content) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: { recipient, content },
+        status: 'pending',
+      };
+    }
+    case 'send_colony_channel_message': {
+      const colonyName = text(args.colonyName);
+      const channelName = text(args.channelName);
+      const content = text(args.content);
+      if (!colonyName || !channelName || !content) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: { colonyName, channelName, content },
+        status: 'pending',
+      };
+    }
+    case 'github_mcp_action': {
+      const action = text(args.action);
+      if (!action) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          action,
+          owner: text(args.owner),
+          repo: text(args.repo),
+          path: text(args.path),
+          query: text(args.query),
+          title: text(args.title),
+          body: text(args.body),
+        },
+        status: 'pending',
+      };
+    }
+    case 'search_meeting_notes': {
+      const query = text(args.query);
+      if (!query) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          query,
+          limit: typeof args.limit === 'number' ? args.limit : undefined,
+        },
+        status: 'pending',
+      };
+    }
+    case 'get_meeting_note': {
+      const meetingId = text(args.meetingId);
+      if (!meetingId) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          meetingId,
+          includeTranscript:
+            typeof args.includeTranscript === 'boolean' ? args.includeTranscript : undefined,
+        },
+        status: 'pending',
+      };
+    }
+    default:
+      return null;
+  }
+}
 
 export async function executeAtlasAgentCommand({
   messages,
@@ -66,7 +229,7 @@ export async function executeAtlasAgentCommand({
         input_schema: tool.function.parameters,
       }));
 
-      const res = await fetch(`${cleanBase}/messages`, {
+      const res = await byokFetch(`${cleanBase}/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -85,33 +248,29 @@ export async function executeAtlasAgentCommand({
       });
 
       if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
+        const errJson = await res.json().catch(() => null);
         return {
-          replyText: errJson?.error?.message || `Gagal menghubungi ${meta.name} (HTTP ${res.status}).`,
+          replyText: readJsonError(errJson) || `Gagal menghubungi ${meta.name} (HTTP ${res.status}).`,
           toolCalls: [],
         };
       }
 
-      const data = await res.json();
-      const blocks: any[] = Array.isArray(data?.content) ? data.content : [];
+      const data = await res.json().catch(() => null);
+      const blocks = anthropicBlocks(data);
       const replyParts: string[] = [];
       const parsedToolCalls: AiToolCall[] = [];
 
       for (const block of blocks) {
-        if (block?.type === 'text' && block.text) {
+        if (block.type === 'text' && block.text) {
           replyParts.push(block.text);
-        } else if (block?.type === 'tool_use' && block.name) {
-          const args = block.input || {};
-          parsedToolCalls.push({
-            id: block.id || `call_${Date.now()}`,
-            type: 'function',
-            function: {
-              name: block.name,
-              arguments: JSON.stringify(args),
-            },
-            parsedArgs: args,
-            status: 'pending',
-          });
+        } else if (block.type === 'tool_use' && block.name) {
+          const call = toAiToolCall(
+            block.name,
+            block.id,
+            block.input,
+            JSON.stringify(block.input || {})
+          );
+          if (call) parsedToolCalls.push(call);
         }
       }
 
@@ -131,10 +290,7 @@ export async function executeAtlasAgentCommand({
       ...recentMessages,
     ];
 
-    let activeModel = config.model || DEFAULT_STANDARD_AI_MODEL;
-    if (provider === 'groq' && activeModel === 'llama-3.3-70b-versatile') {
-      activeModel = 'openai/gpt-oss-120b';
-    }
+    const activeModel = config.model || DEFAULT_STANDARD_AI_MODEL;
 
     const useServerProxy = !cleanKey;
     const proxyOrigin =
@@ -165,7 +321,7 @@ export async function executeAtlasAgentCommand({
       ? `${proxyOrigin}/api${ATLAS_AI_PROXY_PATH}`
       : `${cleanBase}/chat/completions`;
 
-    let response = await fetch(endpoint, {
+    const response = await byokFetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -176,21 +332,8 @@ export async function executeAtlasAgentCommand({
       }),
     });
 
-    if (provider === 'groq' && response.status === 404 && activeModel !== 'openai/gpt-oss-120b') {
-      response = await fetch(`${cleanBase}/chat/completions`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
-          messages: apiMessages,
-          ...(disableTools ? {} : { tools: ATLAS_AGENT_TOOLS, tool_choice: 'auto' }),
-          temperature: config.temperature ?? 0.2,
-        }),
-      });
-    }
-
     if (!response.ok) {
-      const errJson = await response.json().catch(() => ({}));
+      const errJson = await response.json().catch(() => null);
       console.warn(`${meta.name} API returned error status:`, response.status, errJson);
       if (provider === 'groq' && !disableTools) {
         const localFallback = parseIntentLocally(userPrompt, context);
@@ -200,33 +343,23 @@ export async function executeAtlasAgentCommand({
         };
       }
       return {
-        replyText: errJson?.error?.message || `Gagal menghubungi ${meta.name} (HTTP ${response.status}).`,
+        replyText: readJsonError(errJson) || `Gagal menghubungi ${meta.name} (HTTP ${response.status}).`,
         toolCalls: [],
         errorStatus: response.status,
       };
     }
 
-    const data = await response.json();
-    const choice = data.choices?.[0];
-    const message = choice?.message;
+    const data = await response.json().catch(() => null);
+    const message = openAiMessage(data);
 
-    let replyText = message?.content || '';
-    const rawToolCalls = message?.tool_calls || [];
+    let replyText = message.content || '';
     const parsedToolCalls: AiToolCall[] = [];
 
-    for (const tc of rawToolCalls) {
+    for (const tc of message.toolCalls) {
       try {
-        const args = JSON.parse(tc.function.arguments || '{}');
-        parsedToolCalls.push({
-          id: tc.id || `call_${Date.now()}`,
-          type: 'function',
-          function: {
-            name: tc.function.name,
-            arguments: tc.function.arguments,
-          },
-          parsedArgs: args,
-          status: 'pending',
-        });
+        const args: unknown = JSON.parse(tc.arguments || '{}');
+        const call = toAiToolCall(tc.name, tc.id, args, tc.arguments);
+        if (call) parsedToolCalls.push(call);
       } catch (err) {
         console.warn('Failed to parse tool call args', err);
       }

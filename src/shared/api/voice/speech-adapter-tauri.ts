@@ -42,21 +42,25 @@ export class TauriDesktopAdapter extends WebSpeechAdapter {
     return Boolean(res?.started);
   }
 
-  async routeTtsToVirtualMic(payload: {
-    audioBase64?: string;
-    text?: string;
+  async routePcmToVirtualMic(payload: {
+    pcmBase64: string;
+    sampleRate: number;
     deviceId?: string;
   }): Promise<boolean> {
     const res = await this.invokeCmd<{ routed?: boolean }>('route_tts_to_virtual_mic', {
-      audioBase64: payload.audioBase64 || null,
-      text: payload.text || null,
+      pcmBase64: payload.pcmBase64,
+      sampleRate: payload.sampleRate,
       deviceId: payload.deviceId || null,
     });
-    if (res?.routed) return true;
-    if (payload.audioBase64) {
-      await this.playAudioBase64(payload.audioBase64);
-      return true;
-    }
-    return false;
+    return Boolean(res?.routed);
+  }
+
+  async stopVirtualMic(): Promise<void> {
+    await this.invokeCmd('stop_virtual_mic');
+  }
+
+  async setPhysicalMicMuted(muted: boolean): Promise<boolean> {
+    const res = await this.invokeCmd<boolean>('set_physical_mic_muted', { muted });
+    return res === true;
   }
 }

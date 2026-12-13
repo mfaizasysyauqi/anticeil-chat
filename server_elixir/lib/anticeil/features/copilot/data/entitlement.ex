@@ -18,15 +18,37 @@ defmodule Anticeil.Features.Copilot.Entitlement do
     %{tripped: spent >= cap_usd, spentUsdToday: Float.round(spent * 1.0, 4), capUsd: cap_usd}
   end
 
-  def record_copilot_api_spend_usd(delta_usd) do
+  def get_user_daily_spend_key(user_id) do
+    "copilot_user_spend_#{Date.utc_today() |> Date.to_iso8601()}_#{user_id}"
+  end
+
+  def get_user_circuit_breaker_status(user_id, plan_tier) do
+    rec = Kv.get(get_user_daily_spend_key(user_id), %{"spentUsd" => 0})
+    spent = to_number(is_map(rec) && rec["spentUsd"])
+
+    if plan_tier == "free" do
+      cap_usd = Env.copilot_free_user_daily_spend_cap_usd()
+      %{tripped: spent >= cap_usd, spentUsdToday: Float.round(spent * 1.0, 4), capUsd: cap_usd}
+    else
+      %{tripped: false, spentUsdToday: Float.round(spent * 1.0, 4), capUsd: nil}
+    end
+  end
+
+  def record_copilot_api_spend_usd(user_id, delta_usd) do
     if is_number(delta_usd) and delta_usd > 0 do
-      key = get_daily_spend_key()
-      rec = Kv.get(key, %{"spentUsd" => 0})
-      next = to_number(is_map(rec) && rec["spentUsd"]) + delta_usd
-      Kv.set(key, %{"spentUsd" => Float.round(next * 1.0, 6), "updatedAt" => Time.now_iso()})
+      record_daily_spend(get_daily_spend_key(), delta_usd)
+      if user_id not in [nil, ""] do
+        record_daily_spend(get_user_daily_spend_key(user_id), delta_usd)
+      end
     end
 
     :ok
+  end
+
+  defp record_daily_spend(key, delta_usd) do
+    rec = Kv.get(key, %{"spentUsd" => 0})
+    next = to_number(is_map(rec) && rec["spentUsd"]) + delta_usd
+    Kv.set(key, %{"spentUsd" => Float.round(next * 1.0, 6), "updatedAt" => Time.now_iso()})
   end
 
   def build_copilot_entitlement_state(user_id, device_hash_raw \\ nil) do
@@ -56,6 +78,7 @@ defmodule Anticeil.Features.Copilot.Entitlement do
 
     payg_discount = if wallet.planTier in ["nectar", "royal"], do: 15, else: 0
     circuit_breaker = get_circuit_breaker_status()
+    user_circuit_breaker = get_user_circuit_breaker_status(user_id, wallet.planTier)
     profile = Users.get_db_user_profile(user_id)
     voices_source = if voices_raw != [], do: voices_raw, else: Types.default_kokoro_presets()
 
@@ -100,6 +123,7 @@ defmodule Anticeil.Features.Copilot.Entitlement do
       paygDiscountPct: payg_discount,
       voices: voices,
       circuitBreaker: circuit_breaker,
+      userCircuitBreaker: user_circuit_breaker,
       topupPacks: topup_packs,
       accountVerified: profile != nil and profile.email != nil
     }
@@ -109,8 +133,17 @@ defmodule Anticeil.Features.Copilot.Entitlement do
     state = build_copilot_entitlement_state(params.userId, params[:deviceHash])
     wallet = state.wallet
     circuit_breaker = state.circuitBreaker
+    user_circuit_breaker = state.userCircuitBreaker
 
     cond do
+      user_circuit_breaker.tripped ->
+        {:error,
+         %{
+           code: "USER_CIRCUIT_BREAKER",
+           message:
+             "Batas pemakaian AI harian akun ini tercapai. Coba lagi besok atau upgrade paket untuk melanjutkan."
+         }}
+
       circuit_breaker.tripped and wallet.planTier == "free" and wallet.dewBalanceSeconds < 60 ->
         {:error,
          %{

@@ -76,6 +76,8 @@ export function useAtlasCopilotBootstrap({
       }
       if (isTauriRuntime()) {
         void adapter.setStealthMode(false);
+        void adapter.stopVirtualMic();
+        void adapter.setPhysicalMicMuted(false);
       }
     };
   }, []);

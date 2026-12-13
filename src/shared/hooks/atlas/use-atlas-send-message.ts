@@ -6,11 +6,9 @@ import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
 import {
   getAiCreditsStatus,
-  openUpgradeSubscription,
   syncAiCreditsFromServer,
   type AiCreditsStatus,
 } from '@/shared/api/atlas-agent/ai-credits-service';
-import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 
 export function useAtlasSendMessage({
   currentUser,
@@ -51,7 +49,7 @@ export function useAtlasSendMessage({
   systemContext: AiSystemContext;
   t: (key: string, params?: Record<string, any>) => string;
 }) {
-  const handleSendMessage = async (promptToSend?: string) => {
+  const handleSendMessage = async (promptToSend?: string, baseMessages?: AiMessage[]) => {
     if (!currentUser && requireAuth) {
       requireAuth(
         () => handleSendMessage(promptToSend),
@@ -62,12 +60,6 @@ export function useAtlasSendMessage({
     }
     const rawText = (promptToSend || inputPrompt).trim();
     if ((!rawText && attachedFiles.length === 0) || isLoading) return;
-
-    if (isProAiModelId(selectedModel) && !hasProAiModelAccess()) {
-      toast.info(t('Model AI Pro membutuhkan paket Nectar VIP atau Royal Enterprise.'));
-      openUpgradeSubscription('nectar_boost');
-      return;
-    }
 
     const currentCredits = getAiCreditsStatus();
     if (!currentCredits.canSend) {
@@ -88,9 +80,11 @@ export function useAtlasSendMessage({
     }
 
     let textToSend = rawText;
-    const filesToProcess = [...attachedFiles];
-    setInputPrompt('');
-    setAttachedFiles([]);
+    const filesToProcess = baseMessages ? [] : [...attachedFiles];
+    if (!baseMessages) {
+      setInputPrompt('');
+      setAttachedFiles([]);
+    }
 
     if (filesToProcess.length > 0) {
       const fileSummaries = await Promise.all(
@@ -117,7 +111,7 @@ export function useAtlasSendMessage({
       createdAt: new Date().toISOString(),
     };
 
-    const currentMsgs = targetSession.messages || [];
+    const currentMsgs = baseMessages ?? targetSession.messages ?? [];
     const updatedMessages = [...currentMsgs, userMessage];
     onUpdateSessionMessages(targetSession.id, updatedMessages);
 

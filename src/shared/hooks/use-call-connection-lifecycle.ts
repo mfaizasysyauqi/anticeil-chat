@@ -13,6 +13,8 @@ import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { createCallPeerConnection } from '@/shared/hooks/call-peer-connection';
 import { useCallRuntimeSync } from '@/shared/hooks/use-call-runtime-sync';
 import { registerMeshCallHandlers } from '@/shared/hooks/mesh-call-handlers';
+import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
+import { livekitRoomRegistry } from '@/shared/utils/livekit-room-registry';
 
 export interface UseCallConnectionLifecycleOptions {
   isCallActive: boolean;
@@ -85,6 +87,13 @@ export function useCallConnectionLifecycle({
 }: UseCallConnectionLifecycleOptions) {
   const { t } = useTranslation();
   const localStreamRef = useRef<MediaStream | null>(null);
+  const entrancePlayedRef = useRef<string | null>(null);
+  const announceJoinAndEntrance = useEntranceAnnounce({
+    channelId: channel.id,
+    colonyId,
+    isStandaloneChannel,
+    entrancePlayedRef,
+  });
 
   useCallRuntimeSync({
     isCallActive,
@@ -110,7 +119,7 @@ export function useCallConnectionLifecycle({
   });
 
   useEffect(() => {
-    if (!isCallActive || !channel.id) return;
+    if (isOverlayWindowMode() || !isCallActive || !channel.id) return;
     localStreamRef.current = null;
 
     let cancelled = false;
@@ -229,9 +238,6 @@ export function useCallConnectionLifecycle({
       };
     };
 
-    const entrancePlayedRef = useRef<string | null>(null);
-    const announceJoinAndEntrance = useEntranceAnnounce({ channelId: channel.id, colonyId, isStandaloneChannel, entrancePlayedRef });
-
     const initCall = async () => {
       if (isStandaloneChannel) {
         const stream = await startLocalMedia();
@@ -290,6 +296,7 @@ export function useCallConnectionLifecycle({
           if (room) {
             activeLivekitRoom = room;
             livekitRoomRef.current = room;
+            livekitRoomRegistry.set(room);
             setIsLivekitE2eeActive(Boolean((room as any).__anticeilE2eeActive));
             announceJoinAndEntrance();
             socket?.emit('COMMUNITY_CALL_JOIN', {
@@ -329,6 +336,7 @@ export function useCallConnectionLifecycle({
         socket?.emit('COMMUNITY_CALL_LEAVE', { channelId: channel.id });
         void activeLivekitRoom.disconnect();
         livekitRoomRef.current = null;
+        livekitRoomRegistry.set(null);
       }
       cleanupMesh?.();
       localStreamRef.current = null;

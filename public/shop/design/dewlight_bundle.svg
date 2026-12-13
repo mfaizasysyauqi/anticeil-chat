@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bundleBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1622"/>
+      <stop offset="55%" stop-color="#101322"/>
+      <stop offset="100%" stop-color="#1a1026"/>
+    </linearGradient>
+    <linearGradient id="bundleEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#fcd34d"/>
+    </linearGradient>
+    <radialGradient id="bundleGlowA" cx="20%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bundleGlowB" cx="85%" cy="80%" r="55%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bundleRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="50%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="72" fill="url(#bundleBg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="72" fill="url(#bundleGlowA)"/>
+  <rect x="16" y="16" width="480" height="480" rx="72" fill="url(#bundleGlowB)"/>
+  <rect x="16" y="16" width="480" height="480" rx="72" stroke="url(#bundleEdge)" stroke-width="2.5"/>
+  <rect x="28" y="28" width="456" height="456" rx="62" stroke="#ffffff" stroke-opacity="0.12"/>
+
+  <g opacity="0.95">
+    <g transform="translate(140 150)">
+      <circle r="62" stroke="url(#bundleRing)" stroke-width="2.5"/>
+      <circle r="54" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.8"/>
+      <circle cx="44" cy="-44" r="6" fill="#5eead4">
+        <animate attributeName="r" values="5;8;5" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="-50" cy="22" r="4.5" fill="#fcd34d">
+        <animate attributeName="r" values="4;6.5;4" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="18" cy="56" r="3.5" fill="#7dd3fc">
+        <animate attributeName="r" values="3;5;3" dur="6s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <g transform="translate(372 150)">
+      <rect x="-62" y="-26" width="124" height="52" rx="16" fill="#0f172a" fill-opacity="0.65" stroke="url(#bundleRing)" stroke-width="1.6"/>
+      <rect x="-52" y="-4" width="70" height="6" rx="3" fill="#5eead4" fill-opacity="0.55"/>
+      <rect x="-52" y="8" width="44" height="4" rx="2" fill="#ffffff" fill-opacity="0.25"/>
+      <circle cx="42" cy="0" r="10" fill="#fcd34d" fill-opacity="0.2" stroke="#fcd34d" stroke-width="1.4">
+        <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="4.5s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <g transform="translate(140 372)">
+      <rect x="-58" y="-58" width="116" height="116" rx="30" stroke="url(#bundleRing)" stroke-width="2.2"/>
+      <rect x="-50" y="-50" width="100" height="100" rx="24" stroke="#ffffff" stroke-opacity="0.16"/>
+      <path d="M-58 -28l6 13 13 6-13 6-6 13-6-13-13-6 13-6z" fill="#fcd34d">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M58 28l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#5eead4">
+        <animate attributeName="opacity" values="1;0.4;1" dur="5s" repeatCount="indefinite"/>
+      </path>
+    </g>
+
+    <g transform="translate(372 372)">
+      <circle r="58" fill="#7dd3fc" fill-opacity="0.06"/>
+      <circle cx="-20" cy="-16" r="10" fill="#5eead4" fill-opacity="0.5">
+        <animate attributeName="cy" values="-16;-26;-16" dur="7s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="22" cy="10" r="14" fill="#a78bfa" fill-opacity="0.45">
+        <animate attributeName="cy" values="10;-2;10" dur="9s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="-8" cy="30" r="6" fill="#fcd34d" fill-opacity="0.6">
+        <animate attributeName="opacity" values="0.2;0.7;0.2" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M28 -34l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffffff" fill-opacity="0.85">
+        <animate attributeName="opacity" values="0.2;0.9;0.2" dur="4s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </g>
+
+  <g transform="translate(256 256)">
+    <circle r="30" fill="#0b1622" stroke="url(#bundleEdge)" stroke-width="1.6"/>
+    <text x="0" y="7" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#e2fdf9">4</text>
+  </g>
+</svg>

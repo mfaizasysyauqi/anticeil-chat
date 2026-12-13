@@ -42,7 +42,7 @@ export const idPart022: Record<string, string> = {
   "IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited": "IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited",
   "NECTAR VIP 🍯": "NECTAR VIP 🍯",
   "500 Kredit / Hari": "500 Kredit / Hari",
-  "IDR 85,000/bulan • Akses Model Pro (120B), 2 Colony Boosts & +500 Dew": "IDR 85,000/bulan • Akses Model Pro (120B), 2 Colony Boosts & +500 Dew",
+  "IDR 85,000/bulan • 2 Colony Boosts & +500 Dew": "IDR 85,000/bulan • 2 Colony Boosts & +500 Dew",
   "ROYAL 👑": "ROYAL 👑",
   "Unlimited": "Tanpa Batas",
   "IDR 499,000/bulan • Tanpa batas harian, Custom Voice Clone, +2.500 Dew & Enterprise Colony": "IDR 499,000/bulan • Tanpa batas harian, Custom Voice Clone, +2.500 Dew & Enterprise Colony",

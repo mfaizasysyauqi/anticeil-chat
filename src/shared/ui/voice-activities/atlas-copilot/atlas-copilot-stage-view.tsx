@@ -18,6 +18,8 @@ export interface AtlasCopilotStageViewProps {
   runWarmupTurnText: (candidateResponse?: string) => Promise<void>;
   onOpenLauncher: () => void;
   onToggleBypassDub: () => void;
+  injectToVirtualMic: boolean;
+  onToggleInjectToVirtualMic: () => void;
 }
 
 export function AtlasCopilotStageView({
@@ -32,6 +34,8 @@ export function AtlasCopilotStageView({
   runWarmupTurnText,
   onOpenLauncher,
   onToggleBypassDub,
+  injectToVirtualMic,
+  onToggleInjectToVirtualMic,
 }: AtlasCopilotStageViewProps) {
   const {
     viewMode,
@@ -137,6 +141,8 @@ export function AtlasCopilotStageView({
       }}
       onToggleAutoVad={() => setAutoVad((v) => !v)}
       onToggleBypassDub={onToggleBypassDub}
+      injectToVirtualMic={injectToVirtualMic}
+      onToggleInjectToVirtualMic={onToggleInjectToVirtualMic}
       onToggleAnswerLanguage={() => setAnswerLanguage((l) => (l === 'id' ? 'en' : 'id'))}
       onSubmitManualPrompt={(role, txt) => void handleSubmitManualPrompt(role, txt)}
       onRequestNextWarmup={() => void runWarmupTurnText()}

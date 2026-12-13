@@ -171,7 +171,6 @@ defmodule Anticeil.Config.Env do
     end
   end
 
-
   def livekit_url, do: String.trim(System.get_env("LIVEKIT_URL") || "")
   def livekit_api_key, do: String.trim(System.get_env("LIVEKIT_API_KEY") || "")
   def livekit_api_secret, do: String.trim(System.get_env("LIVEKIT_API_SECRET") || "")
@@ -246,16 +245,25 @@ defmodule Anticeil.Config.Env do
     )
   end
 
-  def elevenlabs_api_key do
-    String.trim(
-      System.get_env("ELEVENLABS_API_KEY") || System.get_env("AP_ELEVENLABS_API_KEY") || ""
-    )
-  end
-
   def kokoro_tts_url do
     strip_trailing_slashes(
       System.get_env("KOKORO_TTS_URL") || System.get_env("AP_KOKORO_TTS_URL") || ""
     )
+  end
+
+  def clone_tts_url do
+    strip_trailing_slashes(
+      System.get_env("CLONE_TTS_URL") || System.get_env("AP_CLONE_TTS_URL") || ""
+    )
+  end
+
+  def clone_tts_model do
+    (System.get_env("CLONE_TTS_MODEL") || "voxcpm2") |> String.trim()
+  end
+
+  def clone_tts_timeout_ms do
+    with_value(System.get_env("CLONE_TTS_TIMEOUT_MS"), 120_000, &(&1 >= 1_000), 120_000)
+    |> round()
   end
 
   def huggingface_token do
@@ -264,6 +272,10 @@ defmodule Anticeil.Config.Env do
 
   def copilot_daily_spend_cap_usd do
     with_value(System.get_env("COPILOT_DAILY_SPEND_CAP_USD"), 25, &(&1 > 0), 25)
+  end
+
+  def copilot_free_user_daily_spend_cap_usd do
+    with_value(System.get_env("COPILOT_FREE_USER_DAILY_SPEND_CAP_USD"), 0.5, &(&1 > 0), 0.5)
   end
 
   def copilot_free_trial_seconds do

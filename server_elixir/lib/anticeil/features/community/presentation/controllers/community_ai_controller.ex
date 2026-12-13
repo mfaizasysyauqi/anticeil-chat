@@ -13,8 +13,6 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityAiContro
       today = AiCredits.today_key()
       plan = Plans.get_effective_user_plan(user_id)
       max_daily_credits = Plans.get_daily_ai_credits_limit_for_plan(plan)
-      is_unlimited = plan == "royal_enterprise"
-      pro_models_unlocked = Plans.has_pro_ai_model_access(plan)
       saved = Kv.get("ai_credits_#{user_id}", %{"dateKey" => today, "used" => 0})
       saved = if is_map(saved), do: saved, else: %{}
       used_today = if saved["dateKey"] == today, do: to_int(saved["used"]), else: 0
@@ -25,10 +23,9 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityAiContro
         dateKey: today,
         usedToday: used_today,
         maxDailyCredits: max_daily_credits,
-        remainingCredits:
-          if(is_unlimited, do: 999_999, else: max(0, max_daily_credits - used_today)),
-        isUnlimited: is_unlimited,
-        proModelsUnlocked: pro_models_unlocked,
+        remainingCredits: max(0, max_daily_credits - used_today),
+        isUnlimited: false,
+        proModelsUnlocked: false,
         dewBalance: bal.paidDew,
         seasonalDew: bal.seasonalDew,
         totalDew: bal.dew,

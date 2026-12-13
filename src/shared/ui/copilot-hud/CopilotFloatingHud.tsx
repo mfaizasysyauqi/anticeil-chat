@@ -34,6 +34,7 @@ export function CopilotFloatingHud({
   latestQuestion,
   latestSubtitle,
   hasVirtualMicDetected,
+  injectToVirtualMic,
   onTabChange,
   onToggleStealth,
   onOpenLauncher,
@@ -42,6 +43,7 @@ export function CopilotFloatingHud({
   onChangeSource,
   onToggleAutoVad,
   onToggleBypassDub,
+  onToggleInjectToVirtualMic,
   onToggleAnswerLanguage,
   onSubmitManualPrompt,
   onRequestNextWarmup,
@@ -111,6 +113,8 @@ export function CopilotFloatingHud({
         isProcessing={isProcessing}
         latestSubtitle={latestSubtitle}
         hasVirtualMicDetected={hasVirtualMicDetected}
+        injectToVirtualMic={injectToVirtualMic}
+        onToggleInjectToVirtualMic={onToggleInjectToVirtualMic}
         onToggleRecording={onToggleRecording}
         onChangeSource={onChangeSource}
         onToggleAutoVad={onToggleAutoVad}

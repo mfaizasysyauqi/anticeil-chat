@@ -1,11 +1,13 @@
 import type { AiModelOption, AiProviderId } from '@/shared/contracts/atlas-agent/index';
 import { translate as t } from '@/core/i18n';
-import { hasProAiModelAccess } from '@/shared/contracts/billing/plan-entitlements';
-import { getProviderMeta } from './ai-provider-catalog';
+import { hasByokAccess } from '@/shared/contracts/billing/plan-entitlements';
+import { AI_PROVIDERS, getProviderMeta } from './ai-provider-catalog';
+import { byokFetch, isRecord, readJsonError } from './byok-http';
 
 const STORAGE_KEY_GROQ_KEY = 'anticeil_groq_api_key';
 const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
+const STORAGE_KEY_AI_PROVIDER_BASE_URLS = 'anticeil_ai_provider_base_urls_v1';
 
 export const DEFAULT_GROQ_API_KEY = '';
 export const DEFAULT_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
@@ -23,10 +25,14 @@ export const STANDARD_AI_MODELS: AiModelOption[] = [
   },
 ];
 
-export const PRO_AI_MODELS: AiModelOption[] = [];
-
 export function getPlanAiModels(): AiModelOption[] {
-  return hasProAiModelAccess() ? [...PRO_AI_MODELS, ...STANDARD_AI_MODELS] : [...STANDARD_AI_MODELS];
+  if (typeof window === 'undefined' || !hasByokAccess()) {
+    return [...STANDARD_AI_MODELS];
+  }
+  const byokModels = AI_PROVIDERS.flatMap((provider) =>
+    getVerifiedModelsForProvider(provider.id)
+  );
+  return [...STANDARD_AI_MODELS, ...byokModels];
 }
 
 export function getStoredProviderKey(provider: AiProviderId): string {
@@ -59,15 +65,42 @@ export function saveStoredProviderKey(provider: AiProviderId, apiKey: string): v
   }
 }
 
-export const GROQ_DEFAULT_VERIFIED_MODELS: AiModelOption[] = [
-  { id: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B (Groq)', desc: 'Paling cerdas, akurat, dan mendukung pemanggilan fungsi kompleks', provider: 'groq' },
-  { id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B (Groq)', desc: 'Kecepatan inferensi super cepat (< 200ms)', provider: 'groq' },
-  { id: 'qwen/qwen3.8-27b', name: 'Qwen 3.8 27B', desc: 'Model multilingual tangguh untuk instruksi percakapan', provider: 'groq' },
-];
+export function clearStoredProviderKey(provider: AiProviderId): void {
+  saveStoredProviderKey(provider, '');
+  saveStoredProviderBaseUrl(provider, '');
+  saveVerifiedModelsForProvider(provider, []);
+}
+
+export function getStoredProviderBaseUrl(provider: AiProviderId): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AI_PROVIDER_BASE_URLS);
+    if (!raw) return '';
+    const map = JSON.parse(raw) as Record<string, string>;
+    return map[provider] || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveStoredProviderBaseUrl(provider: AiProviderId, baseUrl: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AI_PROVIDER_BASE_URLS);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    const clean = baseUrl.trim();
+    if (clean) {
+      map[provider] = clean;
+    } else {
+      delete map[provider];
+    }
+    localStorage.setItem(STORAGE_KEY_AI_PROVIDER_BASE_URLS, JSON.stringify(map));
+  } catch {}
+}
 
 export function getVerifiedModelsForProvider(provider: AiProviderId): AiModelOption[] {
   if (typeof window === 'undefined') {
-    return provider === 'groq' ? GROQ_DEFAULT_VERIFIED_MODELS : [];
+    return [];
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY_AI_VERIFIED_MODELS);
@@ -78,7 +111,7 @@ export function getVerifiedModelsForProvider(provider: AiProviderId): AiModelOpt
       }
     }
   } catch {}
-  return provider === 'groq' ? GROQ_DEFAULT_VERIFIED_MODELS : [];
+  return [];
 }
 
 export function saveVerifiedModelsForProvider(provider: AiProviderId, models: AiModelOption[]): void {
@@ -135,7 +168,7 @@ export async function verifyAndFilterProviderModels(
     }
 
     if (provider === 'perplexity') {
-      const probe = await fetch(`${cleanBase}/chat/completions`, {
+      const probe = await byokFetch(`${cleanBase}/chat/completions`, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -145,12 +178,12 @@ export async function verifyAndFilterProviderModels(
         }),
       });
       if (!probe.ok) {
-        const errData = await probe.json().catch(() => ({}));
+        const errData = await probe.json().catch(() => null);
         saveVerifiedModelsForProvider(provider, []);
         return {
           ok: false,
           models: [],
-          message: errData?.error?.message || t('Gagal memverifikasi {{name}} (HTTP {{status}}).', { name: meta.name, status: probe.status }),
+          message: readJsonError(errData) || t('Gagal memverifikasi {{name}} (HTTP {{status}}).', { name: meta.name, status: probe.status }),
         };
       }
       saveVerifiedModelsForProvider(provider, PERPLEXITY_MODELS);
@@ -161,33 +194,34 @@ export async function verifyAndFilterProviderModels(
       };
     }
 
-    const res = await fetch(`${cleanBase}/models`, { headers });
+    const res = await byokFetch(`${cleanBase}/models`, { headers });
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
+      const errData = await res.json().catch(() => null);
       saveVerifiedModelsForProvider(provider, []);
       return {
         ok: false,
         models: [],
         message:
-          errData?.error?.message ||
+          readJsonError(errData) ||
           t('Gagal memverifikasi {{name}} (HTTP {{status}}). Periksa API Key atau Base URL.', { name: meta.name, status: res.status }),
       };
     }
 
-    const data = await res.json().catch(() => ({}));
-    const rawList: any[] = Array.isArray(data?.data)
-      ? data.data
-      : Array.isArray(data?.models)
-      ? data.models
-      : Array.isArray(data)
+    const data = await res.json().catch(() => null);
+    const rawList: unknown[] = Array.isArray(data)
       ? data
+      : isRecord(data) && Array.isArray(data.data)
+      ? data.data
+      : isRecord(data) && Array.isArray(data.models)
+      ? data.models
       : [];
 
     const filtered: AiModelOption[] = rawList
       .map((item) => {
-        const rawId = String(item?.id || item?.name || '').trim();
+        const record = isRecord(item) ? item : {};
+        const rawId = String(record.id || record.name || '').trim();
         const normalizedId = provider === 'gemini' ? rawId.replace(/^models\//, '') : rawId;
-        const displayName = String(item?.display_name || item?.name || normalizedId).replace(/^models\//, '');
+        const displayName = String(record.display_name || record.name || normalizedId).replace(/^models\//, '');
         return {
           id: normalizedId,
           name: displayName,

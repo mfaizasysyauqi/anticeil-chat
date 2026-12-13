@@ -32,36 +32,6 @@ defmodule AnticeilWeb.CommunityAiTest do
     assert json_body(exhausted)["error"] == "AI_CREDITS_EXHAUSTED"
   end
 
-  test "pro models require a paid plan unless the caller brings a key" do
-    session = sign_up("ai-pro@example.com")
-
-    denied =
-      request(
-        :post,
-        "/v1/users/me/ai-credits/consume",
-        %{"amount" => 1, "modelId" => "gpt-oss-120b"},
-        session["token"]
-      )
-
-    assert denied.status == 403
-    assert json_body(denied)["error"] == "PRO_MODEL_REQUIRES_NECTAR"
-
-    today = Date.utc_today() |> Date.to_iso8601()
-    Kv.set("ai_credits_#{session["id"]}", %{"dateKey" => today, "used" => 20})
-
-    own_key =
-      request(
-        :post,
-        "/v1/users/me/ai-credits/consume",
-        %{"amount" => 1, "modelId" => "gpt-oss-120b", "usingOwnApiKey" => true},
-        session["token"]
-      )
-
-    assert own_key.status == 200
-    assert json_body(own_key)["remainingCredits"] == 0
-    assert json_body(own_key)["paidWithDew"] == false
-  end
-
   test "atlas chat validates input and configuration" do
     session = sign_up("ai-chat@example.com")
 

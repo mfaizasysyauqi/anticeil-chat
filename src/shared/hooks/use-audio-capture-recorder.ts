@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { acquireMicrophoneStream } from '@/shared/utils/voice-media-pipeline';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter-utils';
+import { nativeLoopback, type NativeUnlisten } from '@/shared/utils/native-loopback';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 
 export type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture';
@@ -70,6 +72,8 @@ export function useAudioCaptureRecorder({
   const shouldRestartSegmentRef = useRef(false);
   const speechStartedAtRef = useRef<number | null>(null);
   const lastVoiceAtRef = useRef<number>(0);
+  const nativeUnlistenersRef = useRef<NativeUnlisten[]>([]);
+  const nativeProcessingRef = useRef<Promise<void>>(Promise.resolve());
 
   const onSegmentReadyRef = useRef(onSegmentReady);
   onSegmentReadyRef.current = onSegmentReady;
@@ -78,7 +82,18 @@ export function useAudioCaptureRecorder({
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
 
+  const cleanupNativeLoopback = useCallback(() => {
+    nativeUnlistenersRef.current.forEach((unlisten) => {
+      try {
+        unlisten();
+      } catch {}
+    });
+    nativeUnlistenersRef.current = [];
+    void nativeLoopback.stop();
+  }, []);
+
   const cleanupMedia = useCallback(() => {
+    cleanupNativeLoopback();
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -106,7 +121,7 @@ export function useAudioCaptureRecorder({
     setAudioLevel(0);
     speechStartedAtRef.current = null;
     lastVoiceAtRef.current = 0;
-  }, []);
+  }, [cleanupNativeLoopback]);
 
   useEffect(() => cleanupMedia, [cleanupMedia]);
 
@@ -176,6 +191,29 @@ export function useAudioCaptureRecorder({
     try {
       let captureStream: MediaStream;
       const ownedTracks: MediaStreamTrack[] = [];
+
+      if (source === 'tab' && isTauriRuntime()) {
+        const started = await nativeLoopback.start();
+        if (!started) {
+          onErrorRef.current?.('Desktop bridge gagal memulai WASAPI loopback.');
+          return false;
+        }
+        const unlistenSegment = await nativeLoopback.onSegment((payload) => {
+          const blob = nativeLoopback.base64ToBlob(payload.audioBase64, payload.mimeType || 'audio/wav');
+          nativeProcessingRef.current = nativeProcessingRef.current
+            .then(() => onSegmentReadyRef.current(blob, 'tab'))
+            .catch(() => undefined);
+        });
+        const unlistenLevel = await nativeLoopback.onLevel((level) => {
+          setAudioLevel(Math.max(0, Math.min(100, Math.round(level))));
+        });
+        nativeUnlistenersRef.current.push(unlistenSegment, unlistenLevel);
+        activeSourceRef.current = 'tab';
+        setActiveSource('tab');
+        isRecordingRef.current = true;
+        setIsRecording(true);
+        return true;
+      }
 
       if (source === 'peers') {
         const peerAudioTracks = participants

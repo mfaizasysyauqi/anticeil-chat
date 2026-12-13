@@ -13,25 +13,67 @@ defmodule Anticeil.Features.Billing.Shop do
     {"cyber_hud_strip", "Telemetry Rail", "nameplate", true, false, 0, 160},
     {"gilded_botanical_frame", "Botanical Filigree", "profile_frame", true, false, 0, 140},
     {"starlight_curtain", "Prism Veil", "profile_effect", true, false, 0, 140},
-    {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140}
+    {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140},
+    {"dewlight_halo", "Dewlight Halo", "avatar_decoration", true, false, 0, 220},
+    {"dewlight_plate", "Dewlight Plate", "nameplate", true, false, 0, 170},
+    {"dewlight_frame", "Dewlight Frame", "profile_frame", true, false, 0, 160},
+    {"dewlight_bloom", "Dewlight Bloom", "profile_effect", true, false, 0, 150},
+    {"dewlight_bundle", "Dewlight Atelier Bundle", "bundle", true, false, 0, 600}
   ]
+
+  @designed_media %{
+    "dewlight_plate" => "/shop/design/dewlight_plate.svg",
+    "dewlight_frame" => "/shop/design/dewlight_frame.svg",
+    "dewlight_bloom" => "/shop/design/dewlight_bloom.svg",
+    "dewlight_bundle" => "/shop/design/dewlight_bundle.svg"
+  }
+
+  @bundle_items %{
+    "dewlight_bundle" => [
+      "dewlight_halo",
+      "dewlight_plate",
+      "dewlight_frame",
+      "dewlight_bloom"
+    ]
+  }
 
   def builtin_shop_catalog do
     Map.new(@builtin_ids, fn {id, name, category, allow_dew, paid_only, price_idr, price_dew} ->
-      {id,
-       Map.merge(
-         %{
-           id: id,
-           name: name,
-           category: category,
-           allowDew: allow_dew,
-           paidOnly: paid_only,
-           priceIdr: price_idr,
-           priceDew: price_dew
-         },
-         blender_media(id)
-       )}
+      base = %{
+        id: id,
+        name: name,
+        category: category,
+        allowDew: allow_dew,
+        paidOnly: paid_only,
+        priceIdr: price_idr,
+        priceDew: price_dew
+      }
+
+      base =
+        case Map.get(@bundle_items, id) do
+          nil -> base
+          bundle_items -> Map.put(base, :bundleItems, bundle_items)
+        end
+
+      {id, Map.merge(base, item_media(id))}
     end)
+  end
+
+  defp item_media(id) do
+    case Map.get(@designed_media, id) do
+      nil ->
+        blender_media(id)
+
+      url ->
+        %{
+          animatedUrl: url,
+          gifUrl: url,
+          webpUrl: url,
+          staticFrameSrc: url,
+          staticImageUrl: url,
+          previewIcon: url
+        }
+    end
   end
 
   defp blender_media(id) do

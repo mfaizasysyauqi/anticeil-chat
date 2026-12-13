@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  Cable,
   Loader2,
   Mic,
   MicOff,
@@ -19,6 +20,7 @@ import { useTranslation } from '@/core/i18n';
 import type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture';
 import type { CopilotMode, CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 import type { CopilotDubSubtitleEntry } from './copilot-hud-types';
+import { CopilotPlatformGuide } from './copilot-platform-guide';
 
 interface CopilotHudControlsProps {
   effectiveMode: CopilotMode;
@@ -32,10 +34,12 @@ interface CopilotHudControlsProps {
   isProcessing: boolean;
   latestSubtitle: CopilotDubSubtitleEntry | null;
   hasVirtualMicDetected?: boolean;
+  injectToVirtualMic?: boolean;
   onToggleRecording: (source?: AudioCaptureSource) => void;
   onChangeSource: (src: AudioCaptureSource) => void;
   onToggleAutoVad: () => void;
   onToggleBypassDub: () => void;
+  onToggleInjectToVirtualMic?: () => void;
   onSubmitManualPrompt: (role: 'interviewer' | 'applicant', text: string) => void;
 }
 
@@ -51,10 +55,12 @@ export function CopilotHudControls({
   isProcessing,
   latestSubtitle,
   hasVirtualMicDetected,
+  injectToVirtualMic,
   onToggleRecording,
   onChangeSource,
   onToggleAutoVad,
   onToggleBypassDub,
+  onToggleInjectToVirtualMic,
   onSubmitManualPrompt,
 }: CopilotHudControlsProps) {
   const { t } = useTranslation();
@@ -102,6 +108,11 @@ export function CopilotHudControls({
               {t('Bicara bahasa Indonesia — suara terjemahan Inggris Kokoro-82M siap dikirim.')}
             </p>
           )}
+          <CopilotPlatformGuide
+            isTauriDesktop={isTauriDesktop}
+            targetApp={targetApp}
+            hasVirtualMicDetected={hasVirtualMicDetected}
+          />
         </div>
       )}
 
@@ -154,6 +165,34 @@ export function CopilotHudControls({
           >
             VAD
           </button>
+
+          {(isTauriDesktop || targetApp === 'colony_voice') && (
+            <button
+              type="button"
+              onClick={onToggleInjectToVirtualMic}
+              disabled={isTauriDesktop && targetApp !== 'colony_voice' && !hasVirtualMicDetected}
+              className={cn(
+                'h-7 px-2 rounded-md border text-xss font-bold flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
+                injectToVirtualMic
+                  ? 'bg-accent-teal/15 border-accent-teal/40 text-accent-teal-text'
+                  : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
+              )}
+              title={
+                targetApp === 'colony_voice'
+                  ? injectToVirtualMic
+                    ? t('Kirim Dub aktif ke room')
+                    : t('Kirim suara terjemahan ke room Colony')
+                  : hasVirtualMicDetected
+                    ? injectToVirtualMic
+                      ? t('Injeksi ke Virtual Mic aktif - mic fisik dibisukan')
+                      : t('Injeksi suara dub ke Virtual Mic')
+                    : t('Pasang VB-Cable / virtual audio cable untuk injeksi suara ke meeting')
+              }
+            >
+              <Cable className="size-3.5" />
+              {targetApp === 'colony_voice' ? t('Kirim Dub') : t('VMic')}
+            </button>
+          )}
 
           <button
             type="button"

@@ -14,10 +14,8 @@ import { useLatestArtifact } from '@/shared/hooks/atlas/use-latest-artifact.ts';
 import { collectRecentFiles } from '@/shared/utils/atlas/collect-recent-files.ts';
 import {
   getAiCreditsStatus,
-  openUpgradeSubscription,
   type AiCreditsStatus,
 } from '@/shared/api/atlas-agent/ai-credits-service';
-import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import { AtlasAgentHeader } from '@/shared/ui/atlas/atlas-agent-header.tsx';
 import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
@@ -79,7 +77,20 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   });
 
   const [aiConfig, setAiConfig] = useState(() => getStoredAiConfig());
-  const availableModels = useMemo(() => getAvailableModelsForConfig(), [aiConfig]);
+  const [aiModelsVersion, setAiModelsVersion] = useState(0);
+  useEffect(() => {
+    const sync = () => setAiModelsVersion((v) => v + 1);
+    window.addEventListener('anticeil_ai_models_changed', sync);
+    window.addEventListener('anticeil_subscription_changed', sync);
+    return () => {
+      window.removeEventListener('anticeil_ai_models_changed', sync);
+      window.removeEventListener('anticeil_subscription_changed', sync);
+    };
+  }, []);
+  const availableModels = useMemo(
+    () => getAvailableModelsForConfig(),
+    [aiConfig, aiModelsVersion]
+  );
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [localProjects, setLocalProjects] = useState<AtlasProject[]>(() => {
@@ -135,11 +146,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   useAtlasAiCreditsEvents({ setCreditsStatus });
 
   const handleSelectModel = (modelId: string) => {
-    if (isProAiModelId(modelId) && !hasProAiModelAccess()) {
-      toast.info(t('Model AI Pro (120B / Reasoning / Pro) membutuhkan paket Nectar VIP atau Royal Enterprise.'));
-      openUpgradeSubscription('nectar_boost');
-      return;
-    }
     setSelectedModel(modelId);
     saveStoredAiModel(modelId);
     setAiConfig(getStoredAiConfig());
@@ -219,6 +225,12 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     onLaunchStandalone: props.onLaunchStandalone,
     onSendMessageToChannel,
     onSendDirectMessage,
+    onSearchMeetingNotes: props.onSearchMeetingNotes,
+    onGetMeetingNote: props.onGetMeetingNote,
+    onToolResult: ({ toolName, message, messages }) => {
+      const prompt = `${t('Hasil tool {{toolName}}:', { toolName })}\n\n${message}\n\n${t('Gunakan hasil di atas untuk menjawab permintaan saya sebelumnya.')}`;
+      handleSendMessage(prompt, messages).catch(() => undefined);
+    },
     onUpdateSessionMessages,
     t,
   });
@@ -228,6 +240,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       <AtlasAgentHeader
         onOpenSidebar={onOpenSidebar}
         horizontalPadding={horizontalPadding}
+        onOpenMeetingNotes={props.onOpenMeetingNotes}
         activeSessionTitle={activeSession?.title}
         isPinned={activeSession?.isPinned}
         onTogglePin={activeSession ? () => onTogglePinSession(activeSession.id) : undefined}

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type React from 'react';
-import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, KeyRound, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { AtlasByokDialog, useByokAccess } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
 import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
@@ -11,7 +13,6 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
@@ -44,7 +45,8 @@ export function AtlasAgentCommandDock({
   requireAuth,
   horizontalPadding,
   t,
-}: {  inputPrompt: string;
+}: {
+  inputPrompt: string;
   setInputPrompt: React.Dispatch<React.SetStateAction<string>>;
   attachedFiles: File[];
   activeProjectId: string | null;
@@ -70,6 +72,9 @@ export function AtlasAgentCommandDock({
   horizontalPadding?: string;
   t: Translator;
 }) {
+  const byokAllowed = useByokAccess();
+  const [byokOpen, setByokOpen] = useState(false);
+
   return (
     <div
       className={cn(
@@ -223,7 +228,6 @@ export function AtlasAgentCommandDock({
                   ) : (
                     availableModels.map((model) => {
                       const isSelected = model.id === selectedModel;
-                      const isLockedPro = isProAiModelId(model.id) && !hasProAiModelAccess();
                       return (
                         <DropdownMenuItem
                           key={model.id}
@@ -235,11 +239,6 @@ export function AtlasAgentCommandDock({
                               <span className={cn('text-xs font-semibold truncate', isSelected ? 'text-primary' : 'text-foreground')}>
                                 {model.name}
                               </span>
-                              {isLockedPro && (
-                                <span className="text-3xs px-1.5 py-0.2 rounded bg-primary/15 text-primary font-bold shrink-0">
-                                  Pro (Nectar+)
-                                </span>
-                              )}
                             </div>
                             <p className="text-xss text-muted-foreground line-clamp-1 mt-0.5">
                               {model.desc}
@@ -258,6 +257,15 @@ export function AtlasAgentCommandDock({
                     <Sparkles className="size-3.5 shrink-0" />
                     <span>{t('Lihat Kredit AI')}</span>
                   </DropdownMenuItem>
+                  {byokAllowed && (
+                    <DropdownMenuItem
+                      onClick={() => setByokOpen(true)}
+                      className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      <KeyRound className="size-3.5 shrink-0" />
+                      <span>{t('API Key Sendiri (BYOK)')}</span>
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
 
@@ -278,6 +286,7 @@ export function AtlasAgentCommandDock({
           </div>
         </form>
       </div>
+      <AtlasByokDialog open={byokOpen} onOpenChange={setByokOpen} />
     </div>
   );
 }

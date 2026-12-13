@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Cpu } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   Select,
   SelectContent,
@@ -9,14 +8,13 @@ import {
   SelectValue,
 } from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
-import { hasProAiModelAccess, isProAiModelId } from '@/shared/contracts/billing/plan-entitlements';
 import type { AiEngineConfig } from '@/shared/contracts/atlas-agent/index';
 import { getPlanAiModels, getStoredAiConfig, saveStoredAiModel } from '@/shared/api/atlas-agent/ai-storage';
 
 export type AtlasModelCapability = 'reasoning' | 'fast' | 'all';
 
 const FAST_MODEL_PATTERN = /(mini|flash|haiku|instant|8b|nano|lite|small|fast|turbo|3b|7b|9b)/i;
-const REASONING_MODEL_PATTERN = /(pro|sonnet|opus|70b|120b|405b|4o|r1|reasoning|o1|o3|o4|large|2\.5|3\.5|3\.7)/i;
+const REASONING_MODEL_PATTERN = /(pro|sonnet|opus|70b|405b|4o|r1|reasoning|o1|o3|o4|large|2\.5|3\.5|3\.7)/i;
 
 export interface AtlasModelSelectorProps {
   config: AiEngineConfig;
@@ -30,13 +28,6 @@ export function AtlasModelSelector({
   capability = 'all',
 }: AtlasModelSelectorProps) {
   const { t } = useTranslation();
-  const [hasProAccess, setHasProAccess] = useState(() => hasProAiModelAccess());
-
-  useEffect(() => {
-    const sync = () => setHasProAccess(hasProAiModelAccess());
-    window.addEventListener('anticeil_subscription_changed', sync);
-    return () => window.removeEventListener('anticeil_subscription_changed', sync);
-  }, []);
 
   const modelOptions = useMemo(() => {
     const list = getPlanAiModels();
@@ -51,14 +42,9 @@ export function AtlasModelSelector({
       const bMatch = pattern.test(b.id) || pattern.test(b.name) ? 1 : 0;
       return bMatch - aMatch;
     });
-  }, [config.model, capability, hasProAccess]);
+  }, [config.model, capability]);
 
   const handleModelChange = (nextModel: string) => {
-    if (isProAiModelId(nextModel) && !hasProAccess) {
-      toast.info(t('Model AI Pro (120B / Reasoning / Pro) tersedia untuk pelanggan Nectar VIP dan Royal Enterprise.'));
-      window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
-      return;
-    }
     saveStoredAiModel(nextModel);
     onConfigChange(getStoredAiConfig());
   };
@@ -71,17 +57,11 @@ export function AtlasModelSelector({
           <SelectValue placeholder={t('Pilih Model')} />
         </SelectTrigger>
         <SelectContent className="max-h-64">
-          {modelOptions.map((m) => {
-            const isPro = isProAiModelId(m.id);
-            const isLocked = isPro && !hasProAccess;
-            const tag = isLocked ? ' · 🔒 Pro (Nectar+)' : isPro ? ' · Pro' : '';
-            return (
-              <SelectItem key={m.id} value={m.id} className="text-xs">
-                {m.name}
-                {tag}
-              </SelectItem>
-            );
-          })}
+          {modelOptions.map((m) => (
+            <SelectItem key={m.id} value={m.id} className="text-xs">
+              {m.name}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

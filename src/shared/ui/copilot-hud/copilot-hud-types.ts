@@ -42,6 +42,7 @@ export interface CopilotFloatingHudProps {
   historyTurns: CopilotTurnEntry[];
   latestSubtitle: CopilotDubSubtitleEntry | null;
   hasVirtualMicDetected?: boolean;
+  injectToVirtualMic?: boolean;
   onTabChange: (tab: CopilotMode) => void;
   onToggleStealth: () => void;
   onOpenLauncher: () => void;
@@ -50,6 +51,7 @@ export interface CopilotFloatingHudProps {
   onChangeSource: (src: AudioCaptureSource) => void;
   onToggleAutoVad: () => void;
   onToggleBypassDub: () => void;
+  onToggleInjectToVirtualMic?: () => void;
   onToggleAnswerLanguage: () => void;
   onSubmitManualPrompt: (role: 'interviewer' | 'applicant', text: string) => void;
   onRequestNextWarmup?: () => void;

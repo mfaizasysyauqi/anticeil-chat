@@ -30,14 +30,7 @@ export function hasSuperReactionAccess(planId: SubscriptionPlanId = getEffective
   return planId !== 'free';
 }
 
-const PRO_AI_MODEL_PATTERN = /(gpt-oss-120b|70b|405b|opus|sonnet|gpt-4o|\bo1\b|\bo3\b|\bo4\b|2\.5-pro|r1|large|pro\b)/i;
-
-export function isProAiModelId(modelId?: string | null): boolean {
-  const m = String(modelId || '').trim();
-  return Boolean(m) && PRO_AI_MODEL_PATTERN.test(m);
-}
-
-export function hasProAiModelAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+export function hasByokAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
   return planId === 'nectar_boost' || planId === 'royal_enterprise';
 }
 

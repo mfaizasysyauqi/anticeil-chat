@@ -66,4 +66,16 @@ export const AVATAR_DECORATIONS_LIST: AvatarDecorationItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.cherry_breeze.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.cherry_breeze.png,
   },
+  {
+    id: 'dewlight_halo',
+    name: 'Dewlight Halo',
+    category: 'shop',
+    isLockedInShop: true,
+    priceDew: 220,
+    description: 'Cincin embun bercahaya berputar pelan dengan tetes cahaya yang berdenyut.',
+    gradient: 'from-teal-400 to-sky-500',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.dewlight_halo.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.dewlight_halo.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.dewlight_halo.png,
+  },
 ];

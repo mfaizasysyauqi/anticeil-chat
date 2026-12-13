@@ -1,6 +1,11 @@
 export type CopilotPlanTier = 'free' | 'pollen' | 'nectar' | 'royal';
 export type CopilotMode = 'warm_up' | 'interview' | 'live_dub' | 'full_assist';
-export type CopilotTargetApp = 'colony_voice' | 'google_meet' | 'zoom' | 'discord';
+export type CopilotTargetApp =
+  | 'colony_voice'
+  | 'google_meet'
+  | 'zoom'
+  | 'microsoft_teams'
+  | 'discord';
 
 export interface ParsedCvSummary {
   headline: string;
@@ -63,6 +68,7 @@ export interface CopilotEntitlementStateDto {
   paygDiscountPct: number;
   voices: VoiceProfileDto[];
   circuitBreaker: { tripped: boolean; spentUsdToday: number; capUsd: number };
+  userCircuitBreaker?: { tripped: boolean; spentUsdToday: number; capUsd: number | null };
   topupPacks: DewTopupPackDto[];
   accountVerified: boolean;
   cvProfile?: ParsedCvSummary | null;

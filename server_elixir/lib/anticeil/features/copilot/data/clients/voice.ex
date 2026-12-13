@@ -6,6 +6,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
   alias Anticeil.Features.Copilot.Ai.Support
   alias Anticeil.Config.Env
   alias Anticeil.Core.Multipart
+  alias Anticeil.Features.Copilot.Db
   alias Anticeil.Features.Copilot.{Entitlement, Types, Utils}
 
   def resolve_voice_playback_params(embedding_ref) do
@@ -16,7 +17,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
       end
 
     if not String.starts_with?(raw, "clone:") do
-      %{voiceRef: raw, speed: 1.0}
+      %{kind: :preset, cloneRef: "", voiceRef: raw, speed: 1.0}
     else
       parts = String.split(raw, ":")
       base_voice = Enum.at(parts, 1)
@@ -28,7 +29,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
           else: "bm_daniel"
 
       speed = if style == "warm", do: 0.94, else: if(style == "crisp", do: 1.06, else: 1.0)
-      %{voiceRef: voice_ref, speed: speed}
+      %{kind: :clone, cloneRef: raw, voiceRef: voice_ref, speed: speed}
     end
   end
 
@@ -106,7 +107,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
              retry: false
            ) do
         {:ok, %{status: status, body: data}} when status < 400 ->
-          Entitlement.record_copilot_api_spend_usd(0.00025)
+          Entitlement.record_copilot_api_spend_usd(params[:userId], 0.00025)
 
           %{
             text: to_string((is_map(data) && data["text"]) || "") |> String.trim(),
@@ -139,106 +140,136 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
     if clean_text == "" do
       %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
     else
-      %{voiceRef: voice_ref, speed: speed} = resolve_voice_playback_params(params[:embeddingRef])
-      kokoro_url = Env.kokoro_tts_url()
+      %{kind: kind, cloneRef: clone_ref, voiceRef: voice_ref, speed: speed} =
+        resolve_voice_playback_params(params[:embeddingRef])
 
-      kokoro_result =
-        if kokoro_url != "" do
-          endpoint =
-            if String.ends_with?(kokoro_url, "/audio/speech"),
-              do: kokoro_url,
-              else: "#{kokoro_url}/v1/audio/speech"
-
-          do_tts_request(endpoint, %{
-            model: "kokoro",
-            input: clean_text,
-            voice: voice_ref,
-            response_format: "mp3",
-            speed: speed
+      clone_result =
+        if kind == :clone do
+          synthesize_cloned_speech(%{
+            text: clean_text,
+            cloneRef: clone_ref,
+            language: params[:language] || "id"
           })
         end
 
-      case kokoro_result do
-        %{audio: audio, mime: mime} when byte_size(audio) > 100 ->
-          %{
-            audioBase64: Base.encode64(audio),
-            audioMimeType: mime || "audio/mpeg",
-            ttsProvider: "kokoro_82m",
-            fallbackToBrowser: false
-          }
-
-        _ ->
-          hf_token = Env.huggingface_token()
-
-          hf_result =
-            if hf_token != "" do
-              case Req.post(
-                     "https://router.huggingface.co/hf-inference/models/hexgrad/Kokoro-82M",
-                     json: %{inputs: clean_text, parameters: %{voice: voice_ref}},
-                     headers: [{"authorization", "Bearer #{hf_token}"}],
-                     decode_body: false,
-                     receive_timeout: 60_000,
-                     retry: false
-                   ) do
-                {:ok, %{status: status, body: body, headers: headers}}
-                when status < 400 and byte_size(body) > 100 ->
-                  Entitlement.record_copilot_api_spend_usd(0.0001)
-
-                  %{
-                    audio: body,
-                    mime: Support.header_value(headers, "content-type") || "audio/flac"
-                  }
-
-                _ ->
-                  nil
-              end
-            end
-
-          case hf_result do
-            %{audio: audio, mime: mime} ->
-              %{
-                audioBase64: Base.encode64(audio),
-                audioMimeType: mime,
-                ttsProvider: "kokoro_82m",
-                fallbackToBrowser: false
-              }
-
-            _ ->
-              synthesize_openai_fallback(clean_text, voice_ref)
-          end
+      case clone_result do
+        %{audioBase64: _} = cloned -> cloned
+        _ -> synthesize_kokoro_preset(clean_text, voice_ref, speed, params[:userId])
       end
     end
   end
 
-  defp synthesize_openai_fallback(clean_text, voice_ref) do
-    openai_key = Env.openai_api_key()
+  defp synthesize_kokoro_preset(clean_text, voice_ref, speed, user_id) do
+    kokoro_url = Env.kokoro_tts_url()
 
-    if openai_key == "" do
-      %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
+    kokoro_result =
+      if kokoro_url != "" do
+        endpoint =
+          if String.ends_with?(kokoro_url, "/audio/speech"),
+            do: kokoro_url,
+            else: "#{kokoro_url}/v1/audio/speech"
+
+        do_tts_request(endpoint, %{
+          model: "kokoro",
+          input: clean_text,
+          voice: voice_ref,
+          response_format: "mp3",
+          speed: speed
+        })
+      end
+
+    case kokoro_result do
+      %{audio: audio, mime: mime} when byte_size(audio) > 100 ->
+        %{
+          audioBase64: Base.encode64(audio),
+          audioMimeType: mime || "audio/mpeg",
+          ttsProvider: "kokoro_82m",
+          fallbackToBrowser: false
+        }
+
+      _ ->
+        hf_token = Env.huggingface_token()
+
+        hf_result =
+          if hf_token != "" do
+            case Req.post(
+                   "https://router.huggingface.co/hf-inference/models/hexgrad/Kokoro-82M",
+                   json: %{inputs: clean_text, parameters: %{voice: voice_ref}},
+                   headers: [{"authorization", "Bearer #{hf_token}"}],
+                   decode_body: false,
+                   receive_timeout: 60_000,
+                   retry: false
+                 ) do
+              {:ok, %{status: status, body: body, headers: headers}}
+              when status < 400 and byte_size(body) > 100 ->
+                Entitlement.record_copilot_api_spend_usd(user_id, 0.0001)
+
+                %{
+                  audio: body,
+                  mime: Support.header_value(headers, "content-type") || "audio/flac"
+                }
+
+              _ ->
+                nil
+            end
+          end
+
+        case hf_result do
+          %{audio: audio, mime: mime} ->
+            %{
+              audioBase64: Base.encode64(audio),
+              audioMimeType: mime,
+              ttsProvider: "kokoro_82m",
+              fallbackToBrowser: false
+            }
+
+          _ ->
+            %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
+        end
+    end
+  end
+
+  defp synthesize_cloned_speech(%{text: text, cloneRef: clone_ref, language: language}) do
+    url = Env.clone_tts_url()
+
+    sample =
+      if url == "" do
+        nil
+      else
+        Db.fetch_voice_profile_sample(clone_ref)
+      end
+
+    if url == "" or sample == nil do
+      nil
     else
-      voice = Map.get(Types.kokoro_to_openai_voice_map(), voice_ref, "nova")
+      body = %{
+        model: Env.clone_tts_model(),
+        input: text,
+        language: language,
+        referenceAudio: sample.audioBase64,
+        referenceMimeType: sample.contentType
+      }
 
-      case Req.post("https://api.openai.com/v1/audio/speech",
-             json: %{model: "tts-1", input: clean_text, voice: voice, response_format: "mp3"},
-             headers: [{"authorization", "Bearer #{openai_key}"}],
-             decode_body: false,
-             receive_timeout: 60_000,
+      case Req.post("#{url}/v1/audio/speech",
+             json: body,
+             receive_timeout: Env.clone_tts_timeout_ms(),
              retry: false
            ) do
-        {:ok, %{status: status, body: body}} when status < 400 ->
-          Entitlement.record_copilot_api_spend_usd(0.0012)
-
+        {:ok, %{status: status, body: audio, headers: headers}}
+        when status < 400 and is_binary(audio) and byte_size(audio) > 100 ->
           %{
-            audioBase64: Base.encode64(body),
-            audioMimeType: "audio/mpeg",
-            ttsProvider: "openai_tts",
+            audioBase64: Base.encode64(audio),
+            audioMimeType: Support.header_value(headers, "content-type") || "audio/wav",
+            ttsProvider: "clone_open_source",
             fallbackToBrowser: false
           }
 
         _ ->
-          %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
+          nil
       end
     end
+  rescue
+    _ -> nil
   end
 
   defp do_tts_request(endpoint, body) do

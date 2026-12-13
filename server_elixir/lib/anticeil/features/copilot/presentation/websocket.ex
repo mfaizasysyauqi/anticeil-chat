@@ -129,6 +129,7 @@ defmodule Anticeil.Features.Copilot.Websocket do
       if question_text == "" and msg["audioBase64"] not in [nil, ""] do
         stt =
           Ai.transcribe_copilot_audio(%{
+            userId: ctx.userId,
             audioBase64: to_string(msg["audioBase64"]),
             mimeType: if(msg["mimeType"], do: to_string(msg["mimeType"]), else: "audio/webm"),
             language: if(msg["interviewerLang"], do: to_string(msg["interviewerLang"]), else: nil)
@@ -146,6 +147,7 @@ defmodule Anticeil.Features.Copilot.Websocket do
 
       turn =
         Ai.process_interviewer_turn(%{
+          userId: ctx.userId,
           questionText: question_text,
           cvContextSummary: cv && cv["summaryText"],
           includeCvBullets: req_mode in ["interview", "full_assist"],
@@ -195,6 +197,7 @@ defmodule Anticeil.Features.Copilot.Websocket do
       if spoken_text == "" and msg["audioBase64"] not in [nil, ""] do
         stt =
           Ai.transcribe_copilot_audio(%{
+            userId: ctx.userId,
             audioBase64: to_string(msg["audioBase64"]),
             mimeType: if(msg["mimeType"], do: to_string(msg["mimeType"]), else: "audio/webm"),
             language: to_string(msg["sourceLang"] || ctx.sourceLang || "id")
@@ -225,6 +228,7 @@ defmodule Anticeil.Features.Copilot.Websocket do
 
       dub =
         Ai.process_applicant_turn(%{
+          userId: ctx.userId,
           sourceText: spoken_text,
           sourceLang: to_string(msg["sourceLang"] || ctx.sourceLang || "id"),
           targetLang: to_string(msg["targetLang"] || ctx.targetLang || "en"),

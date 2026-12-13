@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Languages, Layers, MessageSquare, Monitor, Radio, Sparkles, Video } from 'lucide-react';
+import { Briefcase, Languages, Layers, MessageSquare, Monitor, Radio, Sparkles, Users, Video } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
@@ -70,6 +70,7 @@ const TARGET_APPS: Array<{
   { id: 'colony_voice', labelKey: 'Colony Voice', icon: Radio },
   { id: 'google_meet', labelKey: 'Google Meet', icon: Video },
   { id: 'zoom', labelKey: 'Zoom', icon: Monitor },
+  { id: 'microsoft_teams', labelKey: 'MS Teams', icon: Users },
   { id: 'discord', labelKey: 'Discord', icon: MessageSquare },
 ];
 
