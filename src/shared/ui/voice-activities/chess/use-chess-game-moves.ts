@@ -1,10 +1,15 @@
-import { useCallback } from 'react';
+import { useCallback, type ComponentProps } from 'react';
 import { Socket } from 'socket.io-client';
 import { Chess, Square } from 'chess.js';
+import type { Chessboard } from 'react-chessboard';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import type { PlayerSeat } from '@/shared/ui/voice-activities/chess-sidebar-panel';
+
+type ChessboardProps = ComponentProps<typeof Chessboard>;
+type BoardPiece = Parameters<NonNullable<ChessboardProps['onPieceClick']>>[0];
+type BoardSquare = Parameters<NonNullable<ChessboardProps['onSquareClick']>>[0];
 
 export interface UseChessGameMovesParams {
   game: Chess;
@@ -148,35 +153,24 @@ export function useChessGameMoves({
   );
 
   const handleSquareClick = useCallback(
-    (args: any) => {
-      const sq = (typeof args === 'string' ? args : args?.square) as Square;
-      if (sq) onSelectOrMoveSquare(sq);
+    (square: BoardSquare) => {
+      onSelectOrMoveSquare(square);
     },
     [onSelectOrMoveSquare],
   );
 
   const handlePieceClick = useCallback(
-    (args: any) => {
-      const sq = (typeof args === 'string' ? args : args?.square) as Square;
-      if (sq) onSelectOrMoveSquare(sq);
+    (_piece: BoardPiece, square: BoardSquare) => {
+      onSelectOrMoveSquare(square);
     },
     [onSelectOrMoveSquare],
   );
 
-  const canDragPiece = useCallback(
-    (args: any) => {
+  const isDraggablePiece = useCallback(
+    ({ piece }: { piece: BoardPiece }) => {
       if (isBotThinking || game.isGameOver()) return false;
 
-      let pieceCode = '';
-      if (typeof args === 'string') {
-        pieceCode = args;
-      } else if (args?.piece) {
-        pieceCode = typeof args.piece === 'string' ? args.piece : args.piece.pieceType || '';
-      } else if (args?.pieceType) {
-        pieceCode = args.pieceType;
-      }
-
-      const pieceColor = pieceCode[0]?.toLowerCase() === 'w' ? 'w' : 'b';
+      const pieceColor = piece[0] === 'w' ? 'w' : 'b';
 
       if (pieceColor !== game.turn()) return false;
 
@@ -192,13 +186,8 @@ export function useChessGameMoves({
     [game, isBotThinking, gameMode, playerColor, isFreePlay, whitePlayer, blackPlayer, myId],
   );
 
-  const onDrop = (arg1: any, arg2?: any) => {
+  const onDrop = (sourceSquare: BoardSquare, targetSquare: BoardSquare) => {
     if (isBotThinking) return false;
-
-    const sourceSquare = (typeof arg1 === 'string' ? arg1 : arg1?.sourceSquare) as Square;
-    const targetSquare = (typeof arg2 === 'string' ? arg2 : arg1?.targetSquare) as Square;
-
-    if (!sourceSquare || !targetSquare) return false;
     if (gameMode === 'vs-bot' && game.turn() === botColor) return false;
 
     const success = makeAMove({
@@ -219,7 +208,7 @@ export function useChessGameMoves({
     onSelectOrMoveSquare,
     handleSquareClick,
     handlePieceClick,
-    canDragPiece,
+    isDraggablePiece,
     onDrop,
   };
 }
