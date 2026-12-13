@@ -40,8 +40,22 @@ defmodule Anticeil.Features.Copilot.Db do
     owner_user_id TEXT,
     language TEXT NOT NULL DEFAULT 'en',
     description TEXT NOT NULL DEFAULT '',
+    sample_text TEXT,
+    sample_storage_key TEXT,
+    sample_audio TEXT,
+    sample_content_type TEXT,
+    share_to_community BOOLEAN NOT NULL DEFAULT FALSE,
+    shared_at TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS sample_text TEXT;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS sample_storage_key TEXT;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS sample_audio TEXT;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS sample_content_type TEXT;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS share_to_community BOOLEAN NOT NULL DEFAULT FALSE;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS shared_at TIMESTAMPTZ;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
   CREATE TABLE IF NOT EXISTS copilot_device_trials (
     device_hash TEXT PRIMARY KEY,
     first_user_id TEXT NOT NULL,
@@ -239,9 +253,9 @@ defmodule Anticeil.Features.Copilot.Db do
     db_voices =
       case Db.query(
              """
-             SELECT id, name, provider, required_tier, embedding_ref, owner_user_id, language, description, created_at
+             SELECT id, name, provider, required_tier, embedding_ref, owner_user_id, language, description, share_to_community, expires_at, created_at
              FROM voice_profiles
-             WHERE owner_user_id IS NULL OR owner_user_id = $1
+             WHERE owner_user_id IS NULL OR owner_user_id = $1 OR share_to_community = TRUE
              ORDER BY provider ASC, created_at ASC
              """,
              [user_id]
@@ -258,6 +272,8 @@ defmodule Anticeil.Features.Copilot.Db do
               ownerUserId: r["owner_user_id"] || nil,
               language: r["language"] || "en",
               description: r["description"] || "",
+              shareToCommunity: r["share_to_community"] == true,
+              expiresAt: Time.to_js_iso(r["expires_at"]),
               createdAt: Time.to_js_iso(r["created_at"])
             }
           end)

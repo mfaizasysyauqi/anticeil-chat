@@ -157,12 +157,13 @@ export const copilotApi = {
   async cloneVoice(payload: {
     name: string;
     language?: string;
-    sampleRef?: string;
-    baseVoiceId?: string;
-    timbreStyle?: 'balanced' | 'warm' | 'crisp';
+    sampleText: string;
+    recordedAudioBase64: string;
+    shareToCommunity?: boolean;
   }): Promise<{
     ok: boolean;
     id: string;
+    shared?: boolean;
     state: CopilotEntitlementStateDto;
   }> {
     const res = await api.request<any>('POST', '/v1/copilot/voices/clone', payload);

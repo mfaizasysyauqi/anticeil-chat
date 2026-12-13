@@ -62,10 +62,10 @@ defmodule Anticeil.Features.Copilot.Entitlement do
     voices =
       Enum.map(voices_source, fn voice ->
         unlocked =
-          if voice[:ownerUserId] == user_id do
-            wallet.planTier == "royal"
-          else
+          if voice[:shareToCommunity] == true do
             true
+          else
+            voice[:ownerUserId] != user_id or wallet.planTier == "royal"
           end
 
         Map.put(voice, :unlocked, unlocked)

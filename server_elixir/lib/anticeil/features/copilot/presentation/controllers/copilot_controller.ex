@@ -4,7 +4,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.Copilot.{Ai, CvParser, Db, Entitlement, Types}
-  alias Anticeil.Features.Copilot.Presentation.Actions.Topup
+  alias Anticeil.Features.Copilot.Presentation.Actions.{Topup, VoiceClone}
 
   def state(conn, params) do
     with_user(conn, fn user_id, conn ->
@@ -291,125 +291,9 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
     end)
   end
 
-  def clone_voice(conn, body) do
-    with_user(conn, fn user_id, conn ->
-      state = Entitlement.build_copilot_entitlement_state(user_id)
+  def clone_voice(conn, body), do: VoiceClone.clone_voice(conn, body)
 
-      cond do
-        state.wallet.planTier != "royal" ->
-          conn
-          |> put_status(403)
-          |> json(%{
-            ok: false,
-            code: "ROYAL_TIER_REQUIRED",
-            message: "Custom Voice Cloning tersedia eksklusif untuk paket Royal Enterprise."
-          })
-
-        state.customCloneUsedSlots >= 2 ->
-          conn
-          |> put_status(400)
-          |> json(%{
-            ok: false,
-            code: "CLONE_SLOT_LIMIT",
-            message:
-              "Batas maksimal 2 slot suara kustom Royal sudah terpakai. Hapus salah satu untuk menambah baru."
-          })
-
-        true ->
-          do_clone_voice(conn, user_id, body)
-      end
-    end)
-  end
-
-  defp do_clone_voice(conn, user_id, body) do
-    name = body["name"] |> to_string() |> String.trim() |> String.slice(0, 60)
-
-    if name == "" do
-      conn |> put_status(400) |> json(%{ok: false, message: "Nama profil suara wajib diisi."})
-    else
-      allowed_base_voices =
-        MapSet.new([
-          "af_heart",
-          "af_bella",
-          "af_sarah",
-          "am_adam",
-          "am_michael",
-          "bm_george",
-          "bm_daniel"
-        ])
-
-      base_voice =
-        if MapSet.member?(allowed_base_voices, to_string(body["baseVoiceId"] || "")),
-          do: to_string(body["baseVoiceId"]),
-          else: "bm_daniel"
-
-      timbre_style =
-        if body["timbreStyle"] in ["warm", "crisp"], do: body["timbreStyle"], else: "balanced"
-
-      id = "clone_#{:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower)}"
-
-      embedding_ref =
-        to_string(
-          body["sampleRef"] ||
-            "clone:#{base_voice}:#{timbre_style}:#{String.slice(user_id, 0, 8)}_#{System.system_time(:millisecond)}"
-        )
-        |> String.slice(0, 120)
-
-      language = to_string(body["language"] || "en") |> String.slice(0, 16)
-
-      Db.ensure_copilot_tables()
-
-      Anticeil.Core.Db.query(
-        """
-        INSERT INTO voice_profiles (id, name, provider, required_tier, embedding_ref, owner_user_id, language, description)
-        VALUES ($1, $2, 'custom_clone', 'royal', $3, $4, $5, 'Royal Custom Voice Clone')
-        """,
-        [id, name, embedding_ref, user_id, language]
-      )
-
-      existing_kv = Kv.get("copilot_custom_voices_#{user_id}", [])
-      existing_kv = if is_list(existing_kv), do: existing_kv, else: []
-
-      Kv.set(
-        "copilot_custom_voices_#{user_id}",
-        existing_kv ++
-          [
-            %{
-              "id" => id,
-              "name" => name,
-              "provider" => "custom_clone",
-              "requiredTier" => "royal",
-              "embeddingRef" => embedding_ref,
-              "ownerUserId" => user_id,
-              "language" => language,
-              "description" => "Royal Custom Voice Clone",
-              "createdAt" => Time.now_iso()
-            }
-          ]
-      )
-
-      next_state = Entitlement.build_copilot_entitlement_state(user_id)
-      json(conn, %{ok: true, id: id, state: next_state})
-    end
-  end
-
-  def delete_voice(conn, %{"id" => id}) do
-    with_user(conn, fn user_id, conn ->
-      Db.ensure_copilot_tables()
-
-      Anticeil.Core.Db.query(
-        "DELETE FROM voice_profiles WHERE id = $1 AND owner_user_id = $2 AND provider = 'custom_clone'",
-        [id, user_id]
-      )
-
-      existing_kv = Kv.get("copilot_custom_voices_#{user_id}", [])
-      existing_kv = if is_list(existing_kv), do: existing_kv, else: []
-      Kv.set("copilot_custom_voices_#{user_id}", Enum.reject(existing_kv, &(&1["id"] == id)))
-
-      next_state = Entitlement.build_copilot_entitlement_state(user_id)
-      json(conn, %{ok: true, state: next_state})
-    end)
-  end
+  def delete_voice(conn, id), do: VoiceClone.delete_voice(conn, id)
 
   def topup_checkout(conn, body), do: Topup.topup_checkout(conn, body)
   def topup_verify(conn, body), do: Topup.topup_verify(conn, body)

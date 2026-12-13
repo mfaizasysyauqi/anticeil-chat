@@ -107,9 +107,9 @@ export interface ApplicantTurnResult {
 export interface CloneVoiceInput {
   name: string;
   language?: string;
-  sampleRef?: string;
-  baseVoiceId?: string;
-  timbreStyle?: 'balanced' | 'warm' | 'crisp';
+  sampleText: string;
+  recordedAudioBase64: string;
+  shareToCommunity?: boolean;
 }
 
 export interface TopupCheckoutInput {

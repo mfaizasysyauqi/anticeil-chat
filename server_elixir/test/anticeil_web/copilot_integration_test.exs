@@ -168,7 +168,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     assert json_body(cleared)["cvProfile"] == nil
   end
 
-  test "voice cloning requires royal tier and respects slots" do
+  test "voice cloning requires royal tier, spoken text and a recording" do
     session = sign_up("copilot-voice@example.com")
 
     denied =
@@ -187,22 +187,101 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
       [session["id"], DateTime.add(DateTime.utc_now(), 20, :day)]
     )
 
+    no_text =
+      request(
+        :post,
+        "/v1/copilot/voices/clone",
+        %{"name" => "My Voice", "recordedAudioBase64" => "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)},
+        session["token"]
+      )
+
+    assert no_text.status == 400
+    assert json_body(no_text)["code"] == "SAMPLE_TEXT_REQUIRED"
+
+    file_upload =
+      request(
+        :post,
+        "/v1/copilot/voices/clone",
+        %{
+          "name" => "My Voice",
+          "sampleText" => "Saya menyetujui suara saya digunakan di Anticeil.",
+          "fileBase64" => Base.encode64(<<0::size(2_000 * 8)>>),
+          "recordedAudioBase64" => "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)
+        },
+        session["token"]
+      )
+
+    assert file_upload.status == 400
+    assert json_body(file_upload)["code"] == "FILE_UPLOAD_FORBIDDEN"
+
+    recording = "data:audio/wav;base64," <> Base.encode64(<<0::size(2_000 * 8)>>)
+
     cloned =
       request(
         :post,
         "/v1/copilot/voices/clone",
-        %{"name" => "My Voice", "baseVoiceId" => "af_heart", "timbreStyle" => "warm"},
+        %{
+          "name" => "My Voice",
+          "sampleText" => "Saya menyetujui suara saya digunakan di Anticeil.",
+          "recordedAudioBase64" => recording
+        },
         session["token"]
       )
 
     assert cloned.status == 200
     cloned_body = json_body(cloned)
     assert cloned_body["ok"] == true
+    assert cloned_body["shared"] == false
     assert cloned_body["state"]["customCloneUsedSlots"] == 1
+
+    [[_storage_key, expires_at]] =
+      Repo.query!(
+        "SELECT sample_storage_key, expires_at FROM voice_profiles WHERE id = $1",
+        [cloned_body["id"]]
+      ).rows
+
+    assert expires_at != nil
+
+    shared =
+      request(
+        :post,
+        "/v1/copilot/voices/clone",
+        %{
+          "name" => "Shared Voice",
+          "sampleText" => "Saya menyetujui suara saya dibagikan ke komunitas Anticeil.",
+          "recordedAudioBase64" => recording,
+          "shareToCommunity" => true
+        },
+        session["token"]
+      )
+
+    assert shared.status == 200
+    shared_body = json_body(shared)
+    assert shared_body["shared"] == true
+
+    [[shared_expires_at]] =
+      Repo.query!("SELECT expires_at FROM voice_profiles WHERE id = $1", [shared_body["id"]]).rows
+
+    assert shared_expires_at == nil
+
+    over_limit =
+      request(
+        :post,
+        "/v1/copilot/voices/clone",
+        %{
+          "name" => "Third Voice",
+          "sampleText" => "Saya menyetujui suara saya digunakan di Anticeil.",
+          "recordedAudioBase64" => recording
+        },
+        session["token"]
+      )
+
+    assert over_limit.status == 400
+    assert json_body(over_limit)["code"] == "CLONE_SLOT_LIMIT"
 
     deleted = request(:delete, "/v1/copilot/voices/#{cloned_body["id"]}", nil, session["token"])
     assert deleted.status == 200
-    assert json_body(deleted)["state"]["customCloneUsedSlots"] == 0
+    assert json_body(deleted)["state"]["customCloneUsedSlots"] == 1
   end
 
   test "topup checkout validates packs and gateway configuration" do
