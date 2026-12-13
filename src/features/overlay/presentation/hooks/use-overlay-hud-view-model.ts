@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import { getNativeApp } from '@/shared/contracts/ant-apps/native-apps-registry';
 import type { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 import type { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import type {
@@ -94,7 +94,7 @@ export function useOverlayHudViewModel({
 
   const runningAppMeta = useMemo(() => {
     if (!selectedActivityAppId) return null;
-    return ANTICEIL_APPS.find((a) => a.id === selectedActivityAppId) || null;
+    return getNativeApp(selectedActivityAppId) || null;
   }, [selectedActivityAppId]);
 
   const isOverlayChannelDm = Boolean(

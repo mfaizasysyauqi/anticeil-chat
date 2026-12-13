@@ -8,7 +8,8 @@ import {
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import type { Colony } from '@/core/types';
@@ -52,7 +53,7 @@ export function AppsActivityPopover({
   const appsSearchQuery = controlledQuery !== undefined ? controlledQuery : internalQuery;
   const setAppsSearchQuery = setControlledQuery || setInternalQuery;
 
-  const [appList, setAppList] = useState<VoiceAppDefinition[]>(initialApps || ANTICEIL_APPS);
+  const [appList, setAppList] = useState<VoiceAppDefinition[]>(initialApps || [...NATIVE_APPS]);
 
   // Sync with appsApi so newly registered or dynamic community apps update automatically
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 // Discord-style 1:1 Filter Definitions
@@ -119,5 +120,5 @@ export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
   });
 }
 
-// Automatically derived from ANTICEIL_APPS (synced with Applications directory)
-export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems(ANTICEIL_APPS);
+// Automatically derived from NATIVE_APPS (synced with Applications directory)
+export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems([...NATIVE_APPS]);

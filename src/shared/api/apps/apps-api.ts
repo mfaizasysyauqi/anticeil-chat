@@ -1,7 +1,10 @@
 import { api } from '@/core/network/api';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import {
-  ANTICEIL_APPS,
+  getNativeApp,
+  NATIVE_APPS,
+} from '@/shared/contracts/ant-apps/native-apps-registry';
+import {
   type VoiceAppDefinition,
   YouTubeIcon,
 } from '@/shared/contracts/voice/voice-activities';
@@ -45,7 +48,7 @@ function resolveAppIcon(appId: string, iconName?: string): any {
     appId === 'atlas-interview' || appId === 'atlas-live-dub' ? 'atlas-copilot' : appId;
   if (iconName && ICON_MAP[iconName]) return ICON_MAP[iconName];
   if (ICON_MAP[normalized]) return ICON_MAP[normalized];
-  const foundDef = ANTICEIL_APPS.find((d) => d.id === normalized);
+  const foundDef = getNativeApp(normalized);
   if (foundDef?.icon) return foundDef.icon;
   return Sparkles;
 }
@@ -59,7 +62,7 @@ export const appsApi = {
           (item) => item && item.id !== 'atlas-interview' && item.id !== 'atlas-live-dub'
         );
         const mapped = filtered.map((item) => {
-          const defaultApp = ANTICEIL_APPS.find((d) => d.id === item.id);
+          const defaultApp = getNativeApp(item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
 
           return {
@@ -86,20 +89,20 @@ export const appsApi = {
           };
         });
         const existingIds = new Set(mapped.map((m) => m.id));
-        const missingBuiltins = ANTICEIL_APPS.filter((a) => !existingIds.has(a.id));
+        const missingBuiltins = NATIVE_APPS.filter((a) => !existingIds.has(a.id));
         return [...mapped, ...missingBuiltins];
       }
     } catch (err) {
       console.warn('[appsApi.getApps] Fallback to default catalog:', err);
     }
-    return ANTICEIL_APPS;
+    return [...NATIVE_APPS];
   },
 
   async getAppById(appId: string): Promise<VoiceAppDefinition | null> {
     try {
       const item = await api.get<any>(`/v1/community/activities/catalog/${appId}`);
       if (item && item.id) {
-        const defaultApp = ANTICEIL_APPS.find((d) => d.id === item.id);
+        const defaultApp = getNativeApp(item.id);
         const hasResolvedIcon = Boolean(
           (item.iconName && ICON_MAP[item.iconName]) || ICON_MAP[item.id] || defaultApp?.icon
         );
@@ -110,7 +113,7 @@ export const appsApi = {
         };
       }
     } catch {}
-    return ANTICEIL_APPS.find((d) => d.id === appId) || null;
+    return getNativeApp(appId) || null;
   },
 
   async registerApp(app: Partial<VoiceAppDefinition>): Promise<{ success: boolean; app?: any }> {

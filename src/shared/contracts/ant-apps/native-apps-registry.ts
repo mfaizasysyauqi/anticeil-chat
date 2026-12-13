@@ -17,9 +17,21 @@ export const DEFAULT_RECENT_APP_IDS: readonly string[] = [
   'screenshare',
 ];
 
-export function getNativeApp(id?: string | null): NativeAppDescriptor | undefined {
+export const NATIVE_APP_ALIASES: Readonly<Record<string, string>> = {
+  'atlas-interview': 'atlas-copilot',
+  'atlas-live-dub': 'atlas-copilot',
+};
+
+export function normalizeNativeAppId(id?: string | null): string | undefined {
   if (!id) return undefined;
-  return NATIVE_APPS.find((app) => app.id === id);
+  const clean = id.trim();
+  return NATIVE_APP_ALIASES[clean] ?? clean;
+}
+
+export function getNativeApp(id?: string | null): NativeAppDescriptor | undefined {
+  const normalized = normalizeNativeAppId(id);
+  if (!normalized) return undefined;
+  return NATIVE_APPS.find((app) => app.id === normalized);
 }
 
 export function isNativeAppId(id?: string | null): boolean {

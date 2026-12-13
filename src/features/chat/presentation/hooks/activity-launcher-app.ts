@@ -1,5 +1,6 @@
+import { getNativeApp } from '@/shared/contracts/ant-apps/native-apps-registry';
 import { EXTENDED_DISCORD_APPS } from '@/shared/contracts/media/anticeil-media-data';
-import { ANTICEIL_APPS, resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
 
 export function resolveActivityApp({
   appId,
@@ -9,23 +10,22 @@ export function resolveActivityApp({
   t: (key: string, params?: Record<string, any>) => string;
 }) {
   const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
-  const isFloatingAiApp =
-    canonicalAppId === 'atlas-copilot' ||
-    canonicalAppId === 'atlas-interview' ||
-    canonicalAppId === 'atlas-live-dub';
+  const isFloatingAiApp = canonicalAppId === 'atlas-copilot';
   const appDef =
-    ANTICEIL_APPS.find((a) => a.id === canonicalAppId) ||
+    getNativeApp(canonicalAppId) ||
     EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);
   const isVoiceOnlyApp = Boolean((appDef as any)?.voiceOnly);
 
-  const app = ANTICEIL_APPS.find((a) => a.id === appId) || EXTENDED_DISCORD_APPS.find((a) => a.id === appId) || {
+  const isYoutube = appId === 'youtube';
+
+  const app = getNativeApp(appId) || EXTENDED_DISCORD_APPS.find((a) => a.id === appId) || {
     id: appId,
-    title: appId === 'watch-together' || appId === 'youtube' ? 'Watch Together' : appId,
-    developer: appId === 'watch-together' || appId === 'youtube' ? 'YouTube' : 'Community App',
+    title: isYoutube ? 'Watch Together' : appId,
+    developer: isYoutube ? 'YouTube' : 'Community App',
     description: t('Tonton video YouTube bersama rekan secara sinkron realtime tanpa delay.'),
-    icon: appId === 'watch-together' || appId === 'youtube' ? 'youtube' : appId,
-    iconBg: (appId === 'watch-together' || appId === 'youtube') ? 'bg-card' : 'bg-primary',
-    bannerGradient: (appId === 'watch-together' || appId === 'youtube')
+    icon: isYoutube ? 'youtube' : appId,
+    iconBg: isYoutube ? 'bg-card' : 'bg-primary',
+    bannerGradient: isYoutube
       ? 'from-brand-youtube to-destructive-950'
       : 'from-primary to-accent-indigo',
   };

@@ -1,11 +1,11 @@
 import { Crown, Palette, Play, ScreenShare, Sparkles } from 'lucide-react';
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import { getNativeApp } from '@/shared/contracts/ant-apps/native-apps-registry';
 import { cn } from '@/shared/utils/index';
 
 export function getAppBrand(appId: string | null | undefined) {
   if (!appId) return null;
   const raw = appId.toLowerCase().trim();
-  const def = ANTICEIL_APPS.find((a) => a.id === raw || a.id.toLowerCase() === raw);
+  const def = getNativeApp(raw) || getNativeApp(raw.toLowerCase());
 
   if (raw === 'anticeil-flow' || raw === 'flow' || raw === 'anticeil-platform' || raw === 'platform') {
     return {

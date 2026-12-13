@@ -1,4 +1,4 @@
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function useChatHomeLaunch({
@@ -51,7 +51,7 @@ export function useChatHomeLaunch({
     setActiveChannelId('');
     setHomeView?.('apps');
 
-    const isVoiceOnlyApp = ANTICEIL_APPS.some(
+    const isVoiceOnlyApp = NATIVE_APPS.some(
       (a) => a.id === appId && a.voiceOnly && !a.supportsStandalone,
     );
     if (isVoiceOnlyApp) {
