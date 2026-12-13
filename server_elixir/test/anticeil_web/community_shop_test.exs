@@ -5,6 +5,7 @@ defmodule AnticeilWeb.CommunityShopTest do
 
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Shop
+  alias Anticeil.Features.Community.Shop.Catalog
   alias Anticeil.Features.Community.Engine.ShopAdmin
 
   setup do
@@ -13,13 +14,14 @@ defmodule AnticeilWeb.CommunityShopTest do
   end
 
   test "shop catalog seeds once and filters by category and query" do
+    expected_count = length(Catalog.initial_shop_items())
     seeded = Shop.get_or_seed_shop_items()
-    assert length(seeded) == 10
+    assert length(seeded) == expected_count
     assert Enum.all?(seeded, &(&1["isBuiltin"] == true))
     assert Enum.all?(seeded, &(&1["animatedUrl"] != nil))
 
     again = Shop.get_or_seed_shop_items()
-    assert length(again) == 10
+    assert length(again) == expected_count
 
     decorations = Shop.get_shop_items(%{"category" => "avatar_decoration"})
     assert Enum.any?(decorations, &(&1["id"] == "froggy_lily"))
