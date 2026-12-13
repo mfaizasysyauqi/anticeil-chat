@@ -27,7 +27,7 @@ export function AppDirectorySidebar({
         <div className="flex items-center gap-2 px-2 py-1">
           <Compass className="size-5 text-primary" />
           <h2 className="text-base font-bold tracking-tight text-foreground">
-            {t('App Directory')}
+            {t('AntApps Directory')}
           </h2>
         </div>
 

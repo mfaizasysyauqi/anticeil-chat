@@ -198,7 +198,7 @@ export function buildUserSettingsNavGroups({
           },
           {
             id: 'overlay',
-            label: t('App Overlay'),
+            label: t('AntApp Overlay'),
             icon: <Layers className="size-4" />,
             subItems: [
               { id: 'overlay-overview', label: t('Overview') },

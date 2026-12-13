@@ -45,7 +45,7 @@ export function AppDirectoryInstalledView({
             onClick={onBrowseApps}
           >
             <Plus className="size-3.5" />
-            <span>{t('Add More Apps')}</span>
+            <span>{t('Add More AntApps')}</span>
           </SettingsButton>
         }
       />

@@ -69,9 +69,22 @@ defmodule Anticeil.Features.Community.Engine.ShopAdmin do
   end
 
   def get_community_apps do
-    case Kv.get("community_apps", []) do
-      list when is_list(list) -> list
-      _ -> []
+    case Kv.get("community_ant_apps", nil) do
+      nil ->
+        case Kv.get("community_apps", []) do
+          list when is_list(list) ->
+            if list != [], do: Kv.set("community_ant_apps", list)
+            list
+
+          _ ->
+            []
+        end
+
+      list when is_list(list) ->
+        list
+
+      _ ->
+        []
     end
   end
 
@@ -79,7 +92,7 @@ defmodule Anticeil.Features.Community.Engine.ShopAdmin do
     if Users.is_official_platform_admin?(caller_id) do
       apps = get_community_apps()
       updated = [body | Enum.reject(apps, &(is_map(&1) and &1["id"] == body["id"]))]
-      Kv.set("community_apps", updated)
+      Kv.set("community_ant_apps", updated)
       {:ok, body}
     else
       {:error, 403, %{error: "FORBIDDEN", message: "Khusus administrator resmi Anticeil."}}
@@ -95,7 +108,7 @@ defmodule Anticeil.Features.Community.Engine.ShopAdmin do
           if is_map(a) and a["id"] == app_id, do: Map.merge(a, body), else: a
         end)
 
-      Kv.set("community_apps", updated)
+      Kv.set("community_ant_apps", updated)
       {:ok, %{success: true, id: app_id}}
     else
       {:error, 403, %{error: "FORBIDDEN", message: "Khusus administrator resmi Anticeil."}}
@@ -105,7 +118,7 @@ defmodule Anticeil.Features.Community.Engine.ShopAdmin do
   def delete_community_app(caller_id, app_id) do
     if Users.is_official_platform_admin?(caller_id) do
       apps = get_community_apps()
-      Kv.set("community_apps", Enum.reject(apps, &(is_map(&1) and &1["id"] == app_id)))
+      Kv.set("community_ant_apps", Enum.reject(apps, &(is_map(&1) and &1["id"] == app_id)))
       {:ok, %{success: true, id: app_id}}
     else
       {:error, 403, %{error: "FORBIDDEN", message: "Khusus administrator resmi Anticeil."}}

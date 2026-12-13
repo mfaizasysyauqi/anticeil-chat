@@ -151,7 +151,7 @@ export function ShopViewHeader({
           <DropdownMenu open={isAppShopsOpen} onOpenChange={setIsAppShopsOpen}>
             <DropdownMenuTrigger asChild>
               <TopBarTabButton data-tab-id="app_shops" active={activeTab === 'app_shops'}>
-                <span>{selectedApp ? `${selectedApp}` : t('App Shops')}</span>
+                <span>{selectedApp ? `${selectedApp}` : t('AntApps Shops')}</span>
                 <ChevronDown
                   className={cn(
                     'size-3 transition-transform duration-200 opacity-70',

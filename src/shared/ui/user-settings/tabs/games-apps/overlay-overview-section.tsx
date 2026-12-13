@@ -45,7 +45,7 @@ export function OverlayOverviewSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-foreground">
-            {t('App Overlay')}
+            {t('AntApp Overlay')}
           </h2>
         </div>
 

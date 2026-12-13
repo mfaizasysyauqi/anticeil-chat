@@ -155,7 +155,7 @@ export function RegisteredGamesSubtab({
                     toast.success(t('{{name}} berhasil ditambahkan!', { name }));
                   }}
                 >
-                  {t('Add App')}
+                  {t('Add AntApp')}
                 </Button>
               </div>
 

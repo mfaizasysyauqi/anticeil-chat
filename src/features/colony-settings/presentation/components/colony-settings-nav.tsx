@@ -69,7 +69,7 @@ export function buildColonyNavGroups({
     ...(isOwnerOrAdmin ? [{ id: 'integrations', label: t('Integrations'), icon: <Webhook className="size-4 shrink-0" /> }] : []),
     {
       id: 'app-directory',
-      label: t('App Directory'),
+      label: t('AntApps Directory'),
       icon: <Compass className="size-4 shrink-0" />,
     },
   ];

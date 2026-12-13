@@ -42,7 +42,7 @@ export function ActivityInviteCard({
       )}
     >
  <span className="text-2xs font-bold text-scrim-muted label-caps block mb-3.5">
-        {t('App Invitation')}
+        {t('AntApp Invitation')}
       </span>
 
       <div className="flex items-center gap-3.5 mb-4">

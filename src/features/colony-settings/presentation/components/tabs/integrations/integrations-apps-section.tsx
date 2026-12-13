@@ -36,7 +36,7 @@ export function IntegrationsAppsSection({
             className="text-primary hover:text-primary"
           >
             <Plus className="size-3.5" />
-            <span>{t('Add Apps')}</span>
+            <span>{t('Add AntApps')}</span>
           </SettingsButton>
         )}
       </div>
@@ -54,7 +54,7 @@ export function IntegrationsAppsSection({
                 onClick={() => onNavigateSection?.('app-directory')}
                 className="text-primary hover:underline font-semibold cursor-pointer"
               >
-                {t('App Directory')}
+                {t('AntApps Directory')}
               </button>{' '}
               {t('to add apps to your colony')}
             </>

@@ -131,7 +131,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
               activeTab === 'app_shops' && 'text-primary font-bold bg-primary/10'
             )}
           >
-            <span>{selectedApp ? `${selectedApp}` : t('App Shops')}</span>
+            <span>{selectedApp ? `${selectedApp}` : t('AntApps Shops')}</span>
             <ChevronDown
               className={cn(
                 'size-3.5 transition-transform duration-200 opacity-70',
