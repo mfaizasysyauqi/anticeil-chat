@@ -8,7 +8,7 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
   alias Anticeil.Features.Media.Retention.Attachments
 
   @reset_deletes [
-    "DELETE FROM anticeil_colony_apps WHERE hub_id != 'anticeil'",
+    "DELETE FROM anticeil_ant_apps WHERE hub_id != 'anticeil'",
     "DELETE FROM anticeil_assignments WHERE hub_id != 'anticeil'",
     "DELETE FROM anticeil_calendar_events WHERE hub_id != 'anticeil'",
     "DELETE FROM anticeil_community_messages WHERE channel_id IN (SELECT id FROM anticeil_community_channels WHERE hub_id != 'anticeil')",

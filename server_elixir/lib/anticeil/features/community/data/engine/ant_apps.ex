@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Engine.ColonyApps do
+defmodule Anticeil.Features.Community.Engine.AntApps do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.Engine.{Bootstrap}
   alias Anticeil.Features.Community.Runtime.State
@@ -9,7 +9,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
 
     from_db =
       case Db.query(
-             "SELECT * FROM anticeil_colony_apps WHERE hub_id = $1 ORDER BY installed_at DESC",
+             "SELECT * FROM anticeil_ant_apps WHERE hub_id = $1 ORDER BY installed_at DESC",
              [
                hub_id
              ]
@@ -101,7 +101,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
 
         Db.query(
           """
-          INSERT INTO anticeil_colony_apps (
+          INSERT INTO anticeil_ant_apps (
               id, hub_id, app_id, name, description, category, icon, banner, badge, verified,
               slash_commands, permissions, allowed_channels, settings, enabled, installed_by, installed_at, updated_at
           ) VALUES (
@@ -186,7 +186,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
         {:error, error.status, %{error: error.error, message: error.message}}
 
       {:ok, _} ->
-        Db.query("DELETE FROM anticeil_colony_apps WHERE hub_id = $1 AND app_id = $2", [
+        Db.query("DELETE FROM anticeil_ant_apps WHERE hub_id = $1 AND app_id = $2", [
           hub_id,
           app_id
         ])
@@ -324,7 +324,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyApps do
 
         Db.query(
           """
-          UPDATE anticeil_colony_apps
+          UPDATE anticeil_ant_apps
           SET permissions = CASE WHEN $1::text IS NOT NULL THEN $1 ELSE permissions END,
               allowed_channels = CASE WHEN $2::text IS NOT NULL THEN $2 ELSE allowed_channels END,
               enabled = COALESCE($3, enabled),

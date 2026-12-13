@@ -85,7 +85,7 @@ defmodule AnticeilWeb.CommunityEngineTest do
       "anticeil_dm_clears",
       "anticeil_message_hides",
       "anticeil_colony_templates",
-      "anticeil_colony_apps",
+      "anticeil_ant_apps",
       "anticeil_key_value"
     ]
 

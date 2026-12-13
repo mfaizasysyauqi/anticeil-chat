@@ -22,15 +22,15 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
       reject_server_invitation: fn ctx ->
         E.BlocksInvites.reject_server_invitation(ctx.user_id, ctx.params["id"])
       end,
-      get_colony_apps: fn ctx -> E.ColonyApps.get_apps(ctx.params["hubId"]) end,
+      get_colony_apps: fn ctx -> E.AntApps.get_apps(ctx.params["hubId"]) end,
       install_colony_app: fn ctx ->
-        E.ColonyApps.install_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"], ctx.body)
+        E.AntApps.install_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"], ctx.body)
       end,
       uninstall_colony_app: fn ctx ->
-        E.ColonyApps.uninstall_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+        E.AntApps.uninstall_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
       end,
       update_colony_app_permissions: fn ctx ->
-        E.ColonyApps.update_app_permissions(
+        E.AntApps.update_app_permissions(
           ctx.user_id,
           ctx.params["hubId"],
           ctx.params["appId"],

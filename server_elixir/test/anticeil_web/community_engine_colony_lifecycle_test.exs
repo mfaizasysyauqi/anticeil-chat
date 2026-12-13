@@ -3,13 +3,13 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{ColonyApps, ColonyMembers, HubDelete}
+  alias Anticeil.Features.Community.Engine.{AntApps, ColonyMembers, HubDelete}
 
   setup do
     for table <- [
           "anticeil_community_hubs",
           "anticeil_community_members",
-          "anticeil_colony_apps",
+          "anticeil_ant_apps",
           "anticeil_community_channels",
           "anticeil_community_messages",
           "anticeil_community_roles",
@@ -49,7 +49,7 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
     """)
 
     Repo.query!("""
-    CREATE TABLE anticeil_colony_apps (
+    CREATE TABLE anticeil_ant_apps (
       id VARCHAR(128) PRIMARY KEY,
       hub_id VARCHAR(128) NOT NULL,
       app_id VARCHAR(128) NOT NULL,
@@ -129,7 +129,7 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_colony_apps, anticeil_community_channels, anticeil_community_messages, anticeil_community_roles, anticeil_community_invites, anticeil_community_bans, anticeil_assignments, anticeil_calendar_events, anticeil_user_profiles, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_ant_apps, anticeil_community_channels, anticeil_community_messages, anticeil_community_roles, anticeil_community_invites, anticeil_community_bans, anticeil_assignments, anticeil_calendar_events, anticeil_user_profiles, anticeil_community_audit_log CASCADE"
     )
 
     :ok
@@ -141,10 +141,10 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
     insert_hub(hub_id, owner)
 
     {:ok, _} =
-      ColonyApps.install_app(owner["id"], hub_id, "weather", %{"name" => "Weather"})
+      AntApps.install_app(owner["id"], hub_id, "weather", %{"name" => "Weather"})
 
     assert {:ok, result} =
-             ColonyApps.update_app_permissions(owner["id"], hub_id, "weather", %{
+             AntApps.update_app_permissions(owner["id"], hub_id, "weather", %{
                "permissions" => ["X"],
                "enabled" => false,
                "settings" => %{"unit" => "c"}
@@ -155,7 +155,7 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
 
     [[permissions, enabled]] =
       Repo.query!(
-        "SELECT permissions, enabled FROM anticeil_colony_apps WHERE hub_id = $1 AND app_id = $2",
+        "SELECT permissions, enabled FROM anticeil_ant_apps WHERE hub_id = $1 AND app_id = $2",
         [
           hub_id,
           "weather"

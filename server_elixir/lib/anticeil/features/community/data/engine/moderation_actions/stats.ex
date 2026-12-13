@@ -48,7 +48,7 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions.Stats do
 
     total_bots =
       case Db.query(
-             "SELECT COUNT(*)::int AS cnt FROM anticeil_colony_apps WHERE hub_id = $1 AND enabled = true",
+             "SELECT COUNT(*)::int AS cnt FROM anticeil_ant_apps WHERE hub_id = $1 AND enabled = true",
              [
                hub_id
              ]

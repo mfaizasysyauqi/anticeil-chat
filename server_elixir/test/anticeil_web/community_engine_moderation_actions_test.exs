@@ -12,7 +12,7 @@ defmodule AnticeilWeb.CommunityEngineModerationActionsTest do
           "anticeil_community_bans",
           "anticeil_community_channels",
           "anticeil_community_messages",
-          "anticeil_colony_apps"
+          "anticeil_ant_apps"
         ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
@@ -75,7 +75,7 @@ defmodule AnticeilWeb.CommunityEngineModerationActionsTest do
     """)
 
     Repo.query!("""
-    CREATE TABLE anticeil_colony_apps (
+    CREATE TABLE anticeil_ant_apps (
       id VARCHAR(128) PRIMARY KEY,
       hub_id VARCHAR(128),
       app_id VARCHAR(128),
@@ -99,7 +99,7 @@ defmodule AnticeilWeb.CommunityEngineModerationActionsTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_bans, anticeil_community_channels, anticeil_community_messages, anticeil_colony_apps, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_bans, anticeil_community_channels, anticeil_community_messages, anticeil_ant_apps, anticeil_community_audit_log CASCADE"
     )
 
     :ok
@@ -218,7 +218,7 @@ defmodule AnticeilWeb.CommunityEngineModerationActionsTest do
     )
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_colony_apps (id, hub_id, app_id, enabled) VALUES ($1, $2, $3, TRUE)|,
+      ~s|INSERT INTO anticeil_ant_apps (id, hub_id, app_id, enabled) VALUES ($1, $2, $3, TRUE)|,
       ["app_audit", hub_id, "weather"]
     )
 

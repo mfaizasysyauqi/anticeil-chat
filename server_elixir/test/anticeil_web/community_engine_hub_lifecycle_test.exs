@@ -15,7 +15,7 @@ defmodule AnticeilWeb.CommunityEngineHubLifecycleTest do
           "anticeil_community_roles",
           "anticeil_community_invites",
           "anticeil_community_bans",
-          "anticeil_colony_apps",
+          "anticeil_ant_apps",
           "anticeil_assignments",
           "anticeil_calendar_events"
         ] do
@@ -85,7 +85,7 @@ defmodule AnticeilWeb.CommunityEngineHubLifecycleTest do
           "anticeil_community_roles",
           "anticeil_community_invites",
           "anticeil_community_bans",
-          "anticeil_colony_apps",
+          "anticeil_ant_apps",
           "anticeil_assignments",
           "anticeil_calendar_events"
         ] do
@@ -108,7 +108,7 @@ defmodule AnticeilWeb.CommunityEngineHubLifecycleTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_user_subscriptions, anticeil_community_channels, anticeil_community_messages, anticeil_community_roles, anticeil_community_invites, anticeil_community_bans, anticeil_colony_apps, anticeil_assignments, anticeil_calendar_events, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_user_subscriptions, anticeil_community_channels, anticeil_community_messages, anticeil_community_roles, anticeil_community_invites, anticeil_community_bans, anticeil_ant_apps, anticeil_assignments, anticeil_calendar_events, anticeil_community_audit_log CASCADE"
     )
 
     Anticeil.Features.Billing.Tables.ensure_billing_tables()

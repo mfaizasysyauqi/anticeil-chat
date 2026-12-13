@@ -222,7 +222,14 @@ CREATE TABLE IF NOT EXISTS anticeil_assignments (
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS template_settings TEXT DEFAULT '{}';
                     ALTER TABLE anticeil_community_hubs ADD COLUMN IF NOT EXISTS installed_apps TEXT DEFAULT '[]';
 
-                    CREATE TABLE IF NOT EXISTS anticeil_colony_apps (
+                    DO $$
+BEGIN
+    IF to_regclass('anticeil_colony_apps') IS NOT NULL AND to_regclass('anticeil_ant_apps') IS NULL THEN
+        ALTER TABLE anticeil_colony_apps RENAME TO anticeil_ant_apps;
+    END IF;
+END $$;
+DROP INDEX IF EXISTS idx_colony_apps_hub;
+CREATE TABLE IF NOT EXISTS anticeil_ant_apps (
                         id VARCHAR(128) PRIMARY KEY,
                         hub_id VARCHAR(128) NOT NULL,
                         app_id VARCHAR(128) NOT NULL,
@@ -243,7 +250,7 @@ CREATE TABLE IF NOT EXISTS anticeil_assignments (
                         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                         UNIQUE(hub_id, app_id)
                     );
-                    CREATE INDEX IF NOT EXISTS idx_colony_apps_hub ON anticeil_colony_apps(hub_id);
+                    CREATE INDEX IF NOT EXISTS idx_ant_apps_hub ON anticeil_ant_apps(hub_id);
 
                     -- 100% Unified Colony Database Views (Zero-Downtime Migration)
                     CREATE OR REPLACE VIEW anticeil_colonies AS SELECT * FROM anticeil_community_hubs;

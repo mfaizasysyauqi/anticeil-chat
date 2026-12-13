@@ -1,12 +1,12 @@
-defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
+defmodule AnticeilWeb.CommunityEngineAntAppsTest do
   use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.ColonyApps
+  alias Anticeil.Features.Community.Engine.AntApps
 
   setup do
-    for table <- ["anticeil_community_hubs", "anticeil_community_members", "anticeil_colony_apps"] do
+    for table <- ["anticeil_community_hubs", "anticeil_community_members", "anticeil_ant_apps"] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
 
@@ -34,7 +34,7 @@ defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
     """)
 
     Repo.query!("""
-    CREATE TABLE anticeil_colony_apps (
+    CREATE TABLE anticeil_ant_apps (
       id VARCHAR(128) PRIMARY KEY,
       hub_id VARCHAR(128) NOT NULL,
       app_id VARCHAR(128) NOT NULL,
@@ -73,7 +73,7 @@ defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_colony_apps, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_ant_apps, anticeil_community_audit_log CASCADE"
     )
 
     :ok
@@ -98,13 +98,13 @@ defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
       ["mem_apps_owner", hub_id, owner["id"]]
     )
 
-    assert ColonyApps.get_apps(hub_id) == []
+    assert AntApps.get_apps(hub_id) == []
 
     assert {:error, 403, _} =
-             ColonyApps.install_app(outsider["id"], hub_id, "weather", %{"name" => "Weather"})
+             AntApps.install_app(outsider["id"], hub_id, "weather", %{"name" => "Weather"})
 
     assert {:ok, %{success: true, app: app}} =
-             ColonyApps.install_app(owner["id"], hub_id, "weather", %{
+             AntApps.install_app(owner["id"], hub_id, "weather", %{
                "name" => "Weather Bot",
                "permissions" => ["Send Messages"],
                "slashCommands" => ["/cuaca"]
@@ -113,7 +113,7 @@ defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
     assert app["id"] == "weather"
     assert app["name"] == "Weather Bot"
 
-    installed = ColonyApps.get_apps(hub_id)
+    installed = AntApps.get_apps(hub_id)
     assert length(installed) == 1
     assert hd(installed)["permissions"] == ["Send Messages"]
     assert hd(installed)["slashCommands"] == ["/cuaca"]
@@ -130,9 +130,9 @@ defmodule AnticeilWeb.CommunityEngineColonyAppsTest do
     assert Enum.any?(kv_apps, &(&1["id"] == "weather"))
 
     assert {:ok, %{success: true, appId: "weather"}} =
-             ColonyApps.uninstall_app(owner["id"], hub_id, "weather")
+             AntApps.uninstall_app(owner["id"], hub_id, "weather")
 
-    assert ColonyApps.get_apps(hub_id) == []
+    assert AntApps.get_apps(hub_id) == []
 
     [[bot_after]] =
       Repo.query!(
