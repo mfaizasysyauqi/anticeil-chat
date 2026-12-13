@@ -4,63 +4,46 @@ defmodule Anticeil.Shared.Compute.RustBridge do
   di stdin/stdout. Envelope mengikuti kontrak `compute.request` / `compute.result`
   dari `Anticeil.Core.Events.EventBus`.
 
-  Lokasi binary dapat dioverride lewat config `:anticeil_chat_api, __MODULE__,
-  binary_path: ...` atau env `ANTICEIL_COMPUTE_BIN`; default-nya binary debug
-  `server_rust/target/debug/anticeil-compute`.
+  Request dilayani `Anticeil.Shared.Compute.Worker` (satu Port persisten) bila
+  prosesnya hidup; jika tidak, dipakai spawn satu kali. Lokasi binary diatur di
+  `Anticeil.Shared.Compute.Binary`.
   """
 
   require Logger
 
   alias Anticeil.Core.Events.EventBus
   alias Anticeil.Core.Ids
+  alias Anticeil.Shared.Compute.{Binary, Worker}
 
   @timeout 10_000
-  @env_var "ANTICEIL_COMPUTE_BIN"
-  @repo_root Path.expand("../../../../..", __DIR__)
 
   def compute(op, payload, opts \\ []) when is_binary(op) do
     id = Ids.generate_ap_id(26)
     request = EventBus.compute_envelope("compute.request", id, %{"op" => op, "payload" => payload})
     EventBus.publish("rust:compute", request)
 
-    result =
-      with {:ok, binary} <- binary_path(),
-           {:ok, response} <- run(binary, request, Keyword.get(opts, :timeout, @timeout)) do
-        case response do
-          %{"ok" => true, "data" => data} -> {:ok, data}
-          %{"ok" => false, "error" => error} -> {:error, error}
-          _ -> {:error, :invalid_response}
-        end
-      end
+    result = dispatch(request, Keyword.get(opts, :timeout, @timeout))
 
     publish_result(id, result)
     result
   end
 
-  def binary_path do
-    configured =
-      :anticeil_chat_api
-      |> Application.get_env(__MODULE__, [])
-      |> Keyword.get(:binary_path)
+  def binary_path, do: Binary.path()
 
-    candidates = [
-      configured,
-      System.get_env(@env_var),
-      build_path("debug", "anticeil-compute.exe"),
-      build_path("debug", "anticeil-compute"),
-      build_path("release", "anticeil-compute.exe"),
-      build_path("release", "anticeil-compute")
-    ]
-
-    case Enum.find(candidates, &(is_binary(&1) and &1 != "" and File.exists?(&1))) do
-      nil -> {:error, :compute_binary_not_found}
-      path -> {:ok, path}
+  defp dispatch(request, timeout) do
+    if Process.whereis(Worker) do
+      Worker.request(request, timeout)
+    else
+      with {:ok, binary} <- binary_path(),
+           {:ok, response} <- run(binary, request, timeout) do
+        normalize(response)
+      end
     end
   end
 
-  defp build_path(profile, name) do
-    Path.join([@repo_root, "server_rust", "target", profile, name])
-  end
+  defp normalize(%{"ok" => true, "data" => data}), do: {:ok, data}
+  defp normalize(%{"ok" => false, "error" => error}), do: {:error, error}
+  defp normalize(_response), do: {:error, :invalid_response}
 
   defp publish_result(id, {:ok, data}) do
     EventBus.publish(

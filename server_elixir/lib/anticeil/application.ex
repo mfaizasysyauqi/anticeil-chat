@@ -20,6 +20,7 @@ defmodule Anticeil.Application do
       Anticeil.Features.Community.Events.Subscribers.Notifications,
       Anticeil.Features.Realtime.Events.Subscribers.Presence,
       Anticeil.Features.Badges.Events.Subscribers.BadgeUpdates,
+      Anticeil.Shared.Compute.Worker,
       Anticeil.Shared.Compute.Telemetry,
       AnticeilWeb.Endpoint
     ]
