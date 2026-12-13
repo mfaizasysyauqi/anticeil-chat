@@ -33,6 +33,10 @@ export function CallControlsBar({
   onTogglePiP,
   onToggleFullscreen,
   onToggleChat,
+  canRecord = false,
+  isRecording = false,
+  recordingSeconds = 0,
+  onToggleRecording,
 }: CallControlsBarProps) {
   const soundboard = useCallSoundboard({ socket, channelId, currentUser, activeColony });
 
@@ -72,6 +76,10 @@ export function CallControlsBar({
       onEndCall={onEndCall}
       onTogglePiP={onTogglePiP}
       onToggleFullscreen={onToggleFullscreen}
+      canRecord={canRecord}
+      isRecording={isRecording}
+      recordingSeconds={recordingSeconds}
+      onToggleRecording={onToggleRecording}
       soundboard={soundboard}
     />
   );

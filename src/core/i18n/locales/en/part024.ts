@@ -48,4 +48,10 @@ export const enPart024: Record<string, string> = {
   "Hubungi Sales": "Contact Sales",
   "Beli Sekarang": "Buy Now",
   "2 bulan gratis · ditagih {{total}}/tahun": "2 months free · billed {{total}}/year",
+  "Rekam Video": "Record Video",
+  "Hentikan Rekaman": "Stop Recording",
+  "Rekaman video channel hanya tersedia di aplikasi mobile atau desktop.": "Channel video recording is only available in the mobile or desktop app.",
+  "Mulai merekam channel?": "Start recording the channel?",
+  "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Semua peserta akan melihat indikator rekaman, pastikan mereka menyetujuinya.": "Participant video recordings are saved on this device, not on the server. Every participant will see a recording indicator, make sure they consent.",
+  "Mulai Rekam": "Start Recording",
 };

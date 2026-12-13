@@ -25,4 +25,10 @@ export const idPart024: Record<string, string> = {
   "Saldo Dew Permanen belum cukup ({{paid}} / {{cost}}). Isi via Top Up Dew atau langganan Pollen/Nectar/Royal.": "Saldo Honey Dew belum cukup ({{paid}} / {{cost}}). Isi via Top Up atau langganan Pollen/Nectar/Royal.",
   "System Helper hanya tersedia di aplikasi desktop Anticeil.": "System Helper hanya tersedia di aplikasi desktop Anticeil.",
   "Buka aplikasi desktop": "Buka aplikasi desktop",
+  "Rekam Video": "Rekam Video",
+  "Hentikan Rekaman": "Hentikan Rekaman",
+  "Rekaman video channel hanya tersedia di aplikasi mobile atau desktop.": "Rekaman video channel hanya tersedia di aplikasi mobile atau desktop.",
+  "Mulai merekam channel?": "Mulai merekam channel?",
+  "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Semua peserta akan melihat indikator rekaman, pastikan mereka menyetujuinya.": "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Semua peserta akan melihat indikator rekaman, pastikan mereka menyetujuinya.",
+  "Mulai Rekam": "Mulai Rekam",
 };

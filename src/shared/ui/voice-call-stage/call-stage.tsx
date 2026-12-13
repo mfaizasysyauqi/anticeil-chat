@@ -16,6 +16,16 @@ import {
   useCallSession,
   type CallSessionRuntime,
 } from '@/shared/ui/voice-call-stage/call-session-context';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
+import type { CallRecorderControls } from '@/shared/hooks/use-call-recorder';
 
 export { YouTubeBadgeIcon };
 
@@ -59,7 +69,7 @@ export function CallStage(props: CallStageProps) {
     return null;
   }
 
-  return <CallStageView {...props} call={session.call} />;
+  return <CallStageView {...props} call={session.call} recorder={session.recorder} />;
 }
 
 function StandaloneCallStage({
@@ -120,13 +130,16 @@ function CallStageView({
   onNavigateToBilling,
   onOpenMobileChannels,
   call,
-}: CallStageProps & { call: CallSessionRuntime }) {
+  recorder,
+}: CallStageProps & { call: CallSessionRuntime; recorder?: CallRecorderControls | null }) {
   const { t } = useTranslation();
   const [isInviteVoiceOpen, setIsInviteVoiceOpen] = useState(false);
   const [copiedVoiceCallLink, setCopiedVoiceCallLink] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
+  const [isRecordConfirmOpen, setIsRecordConfirmOpen] = useState(false);
+  const [isRecordUnavailableOpen, setIsRecordUnavailableOpen] = useState(false);
 
   const isStandaloneChannel =
     channel.colonyId === 'standalone' || String(channel.id || '').startsWith('standalone-');
@@ -249,6 +262,7 @@ function CallStageView({
         isSpeakingLocal={isSpeakingLocal}
         isMuted={isMuted}
         participants={participants}
+        isRecording={Boolean(recorder?.isRecording)}
         onTogglePiP={onTogglePiP}
         onEndCall={onEndCall}
         handleToggleMute={handleToggleMute}
@@ -336,6 +350,24 @@ function CallStageView({
             onTogglePiP();
           }
         }}
+        canRecord={Boolean(recorder?.isSupported)}
+        isRecording={Boolean(recorder?.isRecording)}
+        recordingSeconds={recorder?.elapsedSeconds ?? 0}
+        onToggleRecording={
+          recorder
+            ? () => {
+                if (recorder.isRecording) {
+                  recorder.stop();
+                  return;
+                }
+                if (!recorder.isSupported) {
+                  setIsRecordUnavailableOpen(true);
+                  return;
+                }
+                setIsRecordConfirmOpen(true);
+              }
+            : undefined
+        }
       />
 
       <CallStageDialogs
@@ -355,6 +387,47 @@ function CallStageView({
         handleLaunchVoiceApp={handleLaunchVoiceApp}
         handleExecuteCopyCallLink={handleExecuteCopyCallLink}
       />
+
+      <Dialog open={isRecordUnavailableOpen} onOpenChange={setIsRecordUnavailableOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t('Rekam Video')}</DialogTitle>
+            <DialogDescription>
+              {t('Rekaman video channel hanya tersedia di aplikasi mobile atau desktop.')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => setIsRecordUnavailableOpen(false)}>
+              {t('Mengerti')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isRecordConfirmOpen} onOpenChange={setIsRecordConfirmOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t('Mulai merekam channel?')}</DialogTitle>
+            <DialogDescription>
+              {t('Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Semua peserta akan melihat indikator rekaman, pastikan mereka menyetujuinya.')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setIsRecordConfirmOpen(false)}>
+              {t('Batal')}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setIsRecordConfirmOpen(false);
+                recorder?.start();
+              }}
+            >
+              {t('Mulai Rekam')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

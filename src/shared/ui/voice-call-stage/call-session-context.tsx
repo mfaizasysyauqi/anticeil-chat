@@ -2,12 +2,14 @@ import { createContext, useContext, type ReactNode } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
+import { useCallRecorder, type CallRecorderControls } from '@/shared/hooks/use-call-recorder';
 
 export type CallSessionRuntime = ReturnType<typeof useCallWebRTC>;
 
 export interface CallSessionValue {
   channelId: string | null;
   call: CallSessionRuntime | null;
+  recorder: CallRecorderControls | null;
 }
 
 export interface CallSessionProviderProps {
@@ -25,7 +27,7 @@ export interface CallSessionProviderProps {
   children: ReactNode;
 }
 
-const EMPTY_SESSION: CallSessionValue = { channelId: null, call: null };
+const EMPTY_SESSION: CallSessionValue = { channelId: null, call: null, recorder: null };
 
 const CallSessionContext = createContext<CallSessionValue>(EMPTY_SESSION);
 
@@ -77,8 +79,14 @@ function ActiveCallSessionProvider({
     initialAppId: null,
   });
 
+  const recorder = useCallRecorder({
+    participants: call.participants,
+    channelId: channel.id,
+    channelName: channel.name,
+  });
+
   return (
-    <CallSessionContext.Provider value={{ channelId: channel.id, call }}>
+    <CallSessionContext.Provider value={{ channelId: channel.id, call, recorder }}>
       {children}
     </CallSessionContext.Provider>
   );

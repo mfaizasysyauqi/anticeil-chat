@@ -32,6 +32,7 @@ export interface FloatingCallDockProps {
   } | null;
   activeAppId?: string | null;
   activeAppTitle?: string | null;
+  isRecording?: boolean;
   onReturnToCall: () => void;
   onEndCall: () => void;
   onToggleMute: () => void;
@@ -52,6 +53,7 @@ export function FloatingCallDock({
   currentUser,
   activeAppId,
   activeAppTitle,
+  isRecording = false,
   onReturnToCall,
   onEndCall,
   onToggleMute,
@@ -195,6 +197,9 @@ export function FloatingCallDock({
           )}
         >
           {!isCompact && <GripVertical className="size-3.5 shrink-0 text-muted-foreground/70" />}
+          {isRecording && (
+            <span className="size-2 shrink-0 animate-pulse rounded-full bg-destructive" title={t('Merekam')} />
+          )}
           <span
             className={cn(
               'size-2 shrink-0 rounded-full transition-colors',

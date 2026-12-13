@@ -22,6 +22,7 @@ export interface CallStagePipProps {
   isSpeakingLocal: boolean;
   isMuted: boolean;
   participants: CallParticipant[];
+  isRecording?: boolean;
   onTogglePiP: () => void;
   onEndCall: () => void;
   handleToggleMute: () => void;
@@ -42,6 +43,7 @@ export function CallStagePip({
   isSpeakingLocal,
   isMuted,
   participants,
+  isRecording = false,
   onTogglePiP,
   onEndCall,
   handleToggleMute,
@@ -62,6 +64,7 @@ export function CallStagePip({
       currentUser={currentUser}
       activeAppId={stageAppId}
       activeAppTitle={stageActiveApp?.title ?? null}
+      isRecording={isRecording}
       onReturnToCall={onTogglePiP}
       onEndCall={onEndCall}
       onToggleMute={handleToggleMute}
