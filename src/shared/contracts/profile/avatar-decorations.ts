@@ -78,4 +78,16 @@ export const AVATAR_DECORATIONS_LIST: AvatarDecorationItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.dew_orbit.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.dew_orbit.png,
   },
+  {
+    id: 'paper_charm',
+    name: 'Paper Charm',
+    category: 'shop',
+    isLockedInShop: true,
+    priceDew: 200,
+    description: 'Cincin kertas krem bertabur hati, bintang, dan titik pastel yang bergoyang halus tanpa menutupi avatar.',
+    gradient: 'from-rose-300 to-amber-300',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.paper_charm.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.paper_charm.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.paper_charm.png,
+  },
 ];

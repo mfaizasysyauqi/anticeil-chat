@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { eventBus } from '@/core/events/eventBus';
+import { isLocalOnlySessionToken } from '@/core/network/api';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 import {
@@ -67,6 +68,8 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
 
   useEffect(() => {
     return eventBus.on('auth:unauthorized', () => {
+      const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+      if (isLocalOnlySessionToken(token)) return;
       setAuthFeatureInfo({
         title: t('Sesi berakhir'),
         desc: t('Silakan masuk kembali untuk melanjutkan.'),

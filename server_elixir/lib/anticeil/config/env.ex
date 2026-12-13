@@ -171,6 +171,52 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def twitch_client_id do
+    String.trim(
+      System.get_env("TWITCH_CLIENT_ID") || System.get_env("AP_TWITCH_CLIENT_ID") || ""
+    )
+  end
+
+  def twitch_client_secret do
+    String.trim(
+      System.get_env("TWITCH_CLIENT_SECRET") || System.get_env("AP_TWITCH_CLIENT_SECRET") || ""
+    )
+  end
+
+  def twitch_callback_url do
+    configured = String.trim(System.get_env("TWITCH_CALLBACK_URL") || "")
+
+    if configured != "" do
+      configured
+    else
+      "#{strip_trailing_slashes(System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") || "https://chat.anticeil.com")}/api/v1/connectors/creator/twitch/callback"
+    end
+  end
+
+  def youtube_client_id do
+    String.trim(
+      System.get_env("YOUTUBE_CLIENT_ID") || System.get_env("GOOGLE_CLIENT_ID") ||
+        System.get_env("AP_GOOGLE_CLIENT_ID") || ""
+    )
+  end
+
+  def youtube_client_secret do
+    String.trim(
+      System.get_env("YOUTUBE_CLIENT_SECRET") || System.get_env("GOOGLE_CLIENT_SECRET") ||
+        System.get_env("AP_GOOGLE_CLIENT_SECRET") || ""
+    )
+  end
+
+  def youtube_callback_url do
+    configured = String.trim(System.get_env("YOUTUBE_CALLBACK_URL") || "")
+
+    if configured != "" do
+      configured
+    else
+      "#{strip_trailing_slashes(System.get_env("CHAT_FRONTEND_URL") || System.get_env("AP_FRONTEND_URL") || "https://chat.anticeil.com")}/api/v1/connectors/creator/youtube/callback"
+    end
+  end
+
   def livekit_url, do: String.trim(System.get_env("LIVEKIT_URL") || "")
   def livekit_api_key, do: String.trim(System.get_env("LIVEKIT_API_KEY") || "")
   def livekit_api_secret, do: String.trim(System.get_env("LIVEKIT_API_SECRET") || "")

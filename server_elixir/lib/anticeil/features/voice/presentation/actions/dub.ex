@@ -74,9 +74,6 @@ defmodule Anticeil.Features.Voice.Presentation.Actions.Dub do
     channel_id = (body["channelId"] || "standalone") |> to_string() |> String.trim()
     channel_id = if channel_id == "", do: "standalone", else: channel_id
 
-    tts_engine =
-      if body["ttsEngine"] in ["openai", "elevenlabs"], do: body["ttsEngine"], else: "browser"
-
     src_label = Map.get(Anticeil.Features.Voice.Types.lang_labels(), source_lang, source_lang)
     tgt_label = Map.get(Anticeil.Features.Voice.Types.lang_labels(), target_lang, target_lang)
 
@@ -123,48 +120,16 @@ defmodule Anticeil.Features.Voice.Presentation.Actions.Dub do
             do: body["speakerName"] |> to_string() |> String.trim(),
             else: nil
           ),
-        ttsEngine: tts_engine,
+        ttsEngine: "browser",
         createdAt: Anticeil.Core.Time.now_iso()
       }
 
       Anticeil.Features.Voice.Data.insert_dub_entry(entry)
 
-      {audio_base64, audio_mime, tts_warning} =
-        if body["generateAudio"] and tts_engine in ["openai", "elevenlabs"] do
-          try do
-            tts =
-              Anticeil.Features.Voice.Ai.Tts.synthesize_tts_audio(%{
-                text: entry.translatedText,
-                engine: tts_engine,
-                apiKey: if(body["provider"] == "openai", do: body["apiKey"], else: nil),
-                elevenLabsKey: body["elevenLabsKey"]
-              })
-
-            {tts.audioBase64, tts.mimeType, nil}
-          rescue
-            error ->
-              {nil, nil, Exception.message(error)}
-          end
-        else
-          {nil, nil, nil}
-        end
-
-      response =
-        %{
-          entry: entry,
-          bcp47Target:
-            Map.get(Anticeil.Features.Voice.Types.bcp47_map(), target_lang, target_lang)
-        }
-        |> then(fn map ->
-          if audio_base64,
-            do: Map.merge(map, %{audioBase64: audio_base64, audioMimeType: audio_mime}),
-            else: map
-        end)
-        |> then(fn map ->
-          if tts_warning, do: Map.put(map, :ttsWarning, tts_warning), else: map
-        end)
-
-      Phoenix.Controller.json(conn, response)
+      Phoenix.Controller.json(conn, %{
+        entry: entry,
+        bcp47Target: Map.get(Anticeil.Features.Voice.Types.bcp47_map(), target_lang, target_lang)
+      })
     rescue
       error -> Support.send_error_reply(conn, error, "Gagal menerjemahkan suara.")
     end

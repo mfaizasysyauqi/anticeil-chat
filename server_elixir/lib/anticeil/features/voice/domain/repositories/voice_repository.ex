@@ -15,6 +15,4 @@ defmodule Anticeil.Features.Voice.Domain.Repositories.VoiceRepository do
   @callback list_interview_entries(user_id :: String.t(), channel_id :: String.t() | nil) :: [
               map()
             ]
-
-  @callback synthesize_tts(params :: map()) :: {:ok, map()} | {:error, term()}
 end

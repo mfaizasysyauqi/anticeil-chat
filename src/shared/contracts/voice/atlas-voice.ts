@@ -22,8 +22,7 @@ export interface AtlasDubPreferences {
   autoVadEnabled: boolean;
   broadcastToCall: boolean;
   listenToPeers: boolean;
-  ttsEngine: 'browser' | 'openai' | 'elevenlabs';
-  elevenLabsKey?: string;
+  ttsEngine: 'browser';
 }
 
 export interface AtlasInterviewEntry {
@@ -47,7 +46,6 @@ export interface AtlasVoiceCapabilities {
   groqSttConfigured: boolean;
   openaiSttConfigured: boolean;
   serverLlmConfigured: boolean;
-  elevenLabsConfigured: boolean;
 }
 
 export class BackendOfflineError extends Error {

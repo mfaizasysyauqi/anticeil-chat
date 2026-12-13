@@ -7,7 +7,6 @@ defmodule AnticeilWeb.VoiceController do
 
   def capabilities(conn, params), do: Impl.capabilities(conn, params)
   def transcribe(conn, body), do: Impl.transcribe(conn, body)
-  def tts(conn, body), do: Impl.tts(conn, body)
   def dub_state(conn, params), do: Impl.dub_state(conn, params)
   def dub_update_preferences(conn, body), do: Impl.dub_update_preferences(conn, body)
   def dub_translate(conn, body), do: Impl.dub_translate(conn, body)

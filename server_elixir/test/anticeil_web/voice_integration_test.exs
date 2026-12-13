@@ -70,7 +70,7 @@ defmodule AnticeilWeb.VoiceIntegrationTest do
     assert Map.has_key?(body, "groqSttConfigured")
     assert Map.has_key?(body, "openaiSttConfigured")
     assert Map.has_key?(body, "serverLlmConfigured")
-    assert Map.has_key?(body, "elevenLabsConfigured")
+    refute Map.has_key?(body, "elevenLabsConfigured")
   end
 
   test "transcribe validates audio payloads" do
@@ -90,32 +90,6 @@ defmodule AnticeilWeb.VoiceIntegrationTest do
     empty = request(:post, "/v1/atlas-voice/transcribe", %{}, session["token"])
     assert empty.status == 400
     assert json_body(empty)["error"] == "AUDIO_EMPTY"
-  end
-
-  test "tts rejects unsupported engines and missing keys" do
-    session = sign_up("voice-tts@example.com")
-
-    unsupported =
-      request(
-        :post,
-        "/v1/atlas-voice/tts",
-        %{"text" => "halo", "engine" => "browser"},
-        session["token"]
-      )
-
-    assert unsupported.status == 400
-    assert json_body(unsupported)["error"] == "UNSUPPORTED_TTS_ENGINE"
-
-    empty =
-      request(
-        :post,
-        "/v1/atlas-voice/tts",
-        %{"text" => "  ", "engine" => "openai"},
-        session["token"]
-      )
-
-    assert empty.status == 400
-    assert json_body(empty)["error"] == "TTS_EMPTY_TEXT"
   end
 
   test "voice dub entry model converts rows and structs" do
@@ -176,7 +150,7 @@ defmodule AnticeilWeb.VoiceIntegrationTest do
     assert updated_body["sourceLang"] == "en"
     assert updated_body["targetLang"] == "ja"
     assert updated_body["autoVadEnabled"] == true
-    assert updated_body["ttsEngine"] == "openai"
+    assert updated_body["ttsEngine"] == "browser"
 
     reread = request(:get, "/api/v1/atlas-voice/dub/state", nil, session["token"])
     assert json_body(reread)["preferences"]["sourceLang"] == "en"

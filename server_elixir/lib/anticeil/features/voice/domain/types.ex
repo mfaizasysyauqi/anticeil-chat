@@ -1,6 +1,4 @@
 defmodule Anticeil.Features.Voice.Types do
-  @default_elevenlabs_voice_id "21m00Tcm4TlvDq8ikWAM"
-
   @lang_labels %{
     "id" => "Bahasa Indonesia",
     "en" => "English",
@@ -32,8 +30,7 @@ defmodule Anticeil.Features.Voice.Types do
     autoVadEnabled: false,
     broadcastToCall: true,
     listenToPeers: true,
-    ttsEngine: "browser",
-    elevenLabsKey: ""
+    ttsEngine: "browser"
   }
 
   @default_interview_context %{
@@ -42,7 +39,6 @@ defmodule Anticeil.Features.Voice.Types do
     speechLang: "id-ID"
   }
 
-  def default_elevenlabs_voice_id, do: @default_elevenlabs_voice_id
   def lang_labels, do: @lang_labels
   def bcp47_map, do: @bcp47_map
   def default_dub_prefs, do: @default_dub_prefs

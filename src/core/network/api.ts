@@ -5,10 +5,20 @@ const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||
   (typeof window !== 'undefined' ? window.location.origin : '');
 
-function notifyUnauthorized(status: number, url: string): void {
-  if (status === 401) {
-    eventBus.emit('auth:unauthorized', { status, path: url });
-  }
+const LOCAL_ONLY_TOKEN_PREFIXES = ['dev_jwt_', 'guest_jwt_', 'mock_jwt_', 'sso_jwt_'];
+
+export function isLocalOnlySessionToken(token: string | null | undefined): boolean {
+  if (!token) return false;
+  return LOCAL_ONLY_TOKEN_PREFIXES.some((prefix) => token.startsWith(prefix));
+}
+
+let unauthorizedNotifiedForToken: string | null = null;
+
+function notifyUnauthorized(status: number, url: string, token: string): void {
+  if (status !== 401 || !token || isLocalOnlySessionToken(token)) return;
+  if (unauthorizedNotifiedForToken === token) return;
+  unauthorizedNotifiedForToken = token;
+  eventBus.emit('auth:unauthorized', { status, path: url });
 }
 
 function buildUrl(url: string, config?: any): string {
@@ -47,7 +57,7 @@ export const api = {
       ...(hasBody ? { body: JSON.stringify(data !== undefined ? data : {}) } : {}),
     });
     const parsed = (await res.json().catch(() => ({}))) as any;
-    notifyUnauthorized(res.status, url);
+    notifyUnauthorized(res.status, url, token);
     if (!res.ok) {
       throw new ApiError({
         message: parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal',
@@ -66,7 +76,7 @@ export const api = {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
-      notifyUnauthorized(res.status, url);
+      notifyUnauthorized(res.status, url, token);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -86,7 +96,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
-      notifyUnauthorized(res.status, url);
+      notifyUnauthorized(res.status, url, token);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -105,7 +115,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
-      notifyUnauthorized(res.status, url);
+      notifyUnauthorized(res.status, url, token);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -124,7 +134,7 @@ export const api = {
         },
         body: JSON.stringify(payload),
       });
-      notifyUnauthorized(res.status, url);
+      notifyUnauthorized(res.status, url, token);
       if (!res.ok) throw new Error(res.statusText);
       return (await res.json()) as T;
     } catch {
@@ -140,6 +150,7 @@ export const api = {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
+      notifyUnauthorized(res.status, url, token);
       return (await res.json().catch(() => ({}))) as T;
     } catch {
       return {} as T;

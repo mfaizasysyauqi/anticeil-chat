@@ -18,13 +18,6 @@ export interface VoiceRepository {
     apiKey?: string;
     baseUrl?: string;
   }) => Promise<{ text: string; model?: string }>;
-  synthesizeSpeech: (payload: {
-    text: string;
-    engine: 'openai' | 'elevenlabs';
-    apiKey?: string;
-    elevenLabsKey?: string;
-    voiceId?: string;
-  }) => Promise<{ audioBase64: string; mimeType: string }>;
   getDubState: (channelId?: string) => Promise<{
     preferences: AtlasDubPreferences;
     history: AtlasDubEntry[];
@@ -36,19 +29,15 @@ export interface VoiceRepository {
     targetLang: string;
     channelId?: string;
     speakerName?: string;
-    ttsEngine?: 'browser' | 'openai' | 'elevenlabs';
+    ttsEngine?: 'browser';
     generateAudio?: boolean;
     provider?: string;
     model?: string;
     apiKey?: string;
     baseUrl?: string;
-    elevenLabsKey?: string;
   }) => Promise<{
     entry: AtlasDubEntry;
     bcp47Target?: string;
-    audioBase64?: string;
-    audioMimeType?: string;
-    ttsWarning?: string;
   }>;
   deleteDubEntry: (id: string) => Promise<void>;
   clearDubHistory: (channelId?: string) => Promise<void>;

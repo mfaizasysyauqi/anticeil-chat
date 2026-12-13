@@ -287,6 +287,10 @@ export function useChatTranslations(params: {
 
         const entry = res.results[msg.id];
         if (entry) {
+          if (entry.provider === 'fallback' && entry.sameLanguage) {
+            toast.error(t('Layanan terjemahan belum tersedia. Coba lagi nanti.'));
+            return;
+          }
           setTranslations((prev) => ({
             ...prev,
             [msg.id]: { ...entry, visible: true },
