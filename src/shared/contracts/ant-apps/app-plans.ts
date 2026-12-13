@@ -26,12 +26,13 @@ export interface AntAppPlanCatalog {
 
 const FLOW_PLANS: readonly AntAppPlan[] = [
   { appId: 'anticeil-flow', planId: 'free', name: 'Gratis', priceIdr: 0 },
-  { appId: 'anticeil-flow', planId: 'plus', name: 'Plus', priceIdr: 299_000 },
+  { appId: 'anticeil-flow', planId: 'plus', name: 'Plus', priceIdr: 299_000, yearlyPriceIdr: 2_990_000 },
   {
     appId: 'anticeil-flow',
     planId: 'team',
     name: 'Tim',
     priceIdr: 2_990_000,
+    yearlyPriceIdr: 29_900_000,
     popular: true,
   },
   {
@@ -39,6 +40,7 @@ const FLOW_PLANS: readonly AntAppPlan[] = [
     planId: 'enterprise',
     name: 'Enterprise',
     priceIdr: 9_990_000,
+    yearlyPriceIdr: 99_900_000,
     supportLabel: 'VIP Khusus 24/7 + SLA',
   },
 ];

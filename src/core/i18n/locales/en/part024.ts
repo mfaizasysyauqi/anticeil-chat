@@ -47,4 +47,5 @@ export const enPart024: Record<string, string> = {
   "Mulai Gratis": "Start for Free",
   "Hubungi Sales": "Contact Sales",
   "Beli Sekarang": "Buy Now",
+  "2 bulan gratis · ditagih {{total}}/tahun": "2 months free · billed {{total}}/year",
 };

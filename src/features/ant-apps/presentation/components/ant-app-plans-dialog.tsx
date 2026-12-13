@@ -43,8 +43,8 @@ export function AntAppPlansDialog({
   const plans = catalog?.plans ?? [];
   const hasYearly = plans.some((plan) => typeof plan.yearlyPriceIdr === 'number');
 
-  const priceFor = (plan: AntAppPlan): number =>
-    cycle === 'year' && plan.yearlyPriceIdr ? plan.yearlyPriceIdr : plan.priceIdr;
+  const monthlyEquivalent = (plan: AntAppPlan): number =>
+    cycle === 'year' && plan.yearlyPriceIdr ? Math.round(plan.yearlyPriceIdr / 12) : plan.priceIdr;
 
   const ctaLabel = (plan: AntAppPlan): string => {
     if (currentPlanId === plan.planId) return t('Paket saat ini');
@@ -123,13 +123,18 @@ export function AntAppPlansDialog({
               <tr className="border-t border-border/60">
                 <td className="py-2 text-2xs font-semibold text-muted-foreground">{t('Harga')}</td>
                 {plans.map((plan) => (
-                  <td key={plan.planId} className="py-2 px-2 text-center">
-                    <span className="text-xs font-black text-foreground">
-                      {formatPlanIdr(priceFor(plan))}
-                    </span>
-                    <span className="text-3xs text-muted-foreground">
-                      /{cycle === 'year' ? t('tahun') : t('bln')}
-                    </span>
+                  <td key={plan.planId} className="py-2 px-2 text-center align-top">
+                    <div className="text-xs font-black text-foreground">
+                      {formatPlanIdr(monthlyEquivalent(plan))}
+                      <span className="text-3xs font-medium text-muted-foreground">/bln</span>
+                    </div>
+                    {cycle === 'year' && plan.yearlyPriceIdr !== undefined && (
+                      <div className="text-4xs font-medium text-muted-foreground leading-tight">
+                        {t('2 bulan gratis · ditagih {{total}}/tahun', {
+                          total: formatPlanIdr(plan.yearlyPriceIdr),
+                        })}
+                      </div>
+                    )}
                   </td>
                 ))}
               </tr>
