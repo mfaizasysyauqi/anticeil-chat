@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { ChatPageContent } from '@/features/chat/presentation/components/chat-page-content';
 import { useColonyPageState } from '@/features/chat/presentation/hooks/use-colony-page-state';
 import { AtlasAgentProvider } from '@/shared/ui/atlas/atlas-agent-context';
@@ -10,6 +11,13 @@ export function CommunityPage() {
     ? content.channels.find((channel) => channel.id === content.activeCallChannelId) ?? null
     : null;
 
+  const handleToggleActivity = useCallback(
+    (open?: boolean) => {
+      content.setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev));
+    },
+    [content.setIsActivityOpen],
+  );
+
   return (
     <AtlasAgentProvider>
       <CallSessionProvider
@@ -18,6 +26,9 @@ export function CommunityPage() {
         currentUser={content.currentUser}
         isPlusOrAbove={content.isPlusOrAbove}
         socket={content.socket}
+        initialAppId={content.selectedActivityAppId}
+        onToggleActivity={handleToggleActivity}
+        onActivityChange={content.setSelectedActivityAppId}
       >
         <ChatPageContent {...pageProps} />
       </CallSessionProvider>
