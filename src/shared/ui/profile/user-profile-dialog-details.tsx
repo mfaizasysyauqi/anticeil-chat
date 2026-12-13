@@ -77,7 +77,7 @@ export function UserProfileDetailsSections({ model, onClose, onSelectColony }: U
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card/70 border border-border/50 text-2xs font-medium text-foreground hover:bg-accent transition-colors"
                   >
-                    <span className="uppercase text-xss font-bold text-primary">
+                    <span className="label-caps text-xss font-bold text-primary">
                       {conn.platformName || conn.platformId}
                     </span>
                     <span className="truncate max-w-[140px]">

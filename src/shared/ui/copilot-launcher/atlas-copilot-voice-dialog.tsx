@@ -206,7 +206,7 @@ export function AtlasCopilotVoiceDialog({
                         <Badge
                           variant="outline"
                           className={cn(
-                            'text-3xs uppercase',
+                            'text-3xs label-caps',
                             v.requiredTier === 'free' &&
                               'border-accent-teal/40 text-accent-teal-text bg-accent-teal/10',
                           )}

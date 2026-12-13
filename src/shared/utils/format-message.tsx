@@ -254,7 +254,7 @@ export function renderFormattedMessage(
         className="my-2.5 rounded-xl overflow-hidden border border-border/70 bg-code-bg shadow-md max-w-2xl select-text"
       >
         <div className="px-3.5 py-1.5 bg-code-header-bg border-b border-border/50 flex items-center justify-between text-2xs font-mono select-none">
-          <span className="font-bold text-code-lang-text tracking-wider uppercase">{language}</span>
+ <span className="font-bold text-code-lang-text label-caps">{language}</span>
           <span className="text-xss text-muted-foreground/70 font-sans">Anticeil SDK</span>
         </div>
         <pre className="p-3.5 overflow-x-auto text-xs font-mono text-code-text bg-code-bg leading-relaxed">

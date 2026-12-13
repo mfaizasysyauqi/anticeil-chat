@@ -57,7 +57,7 @@ export function InsightsDashboardDialog({
           {/* Quick Summary Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <SettingsCard padding="sm">
-              <span className="text-xss text-muted-foreground font-semibold uppercase block">
+              <span className="text-xss text-muted-foreground font-semibold label-caps block">
                 {t('Total Pesan Dikirim')}
               </span>
               <span className="text-lg font-bold text-foreground">
@@ -65,7 +65,7 @@ export function InsightsDashboardDialog({
               </span>
             </SettingsCard>
             <SettingsCard padding="sm">
-              <span className="text-xss text-muted-foreground font-semibold uppercase block">
+              <span className="text-xss text-muted-foreground font-semibold label-caps block">
                 {t('Communicators Unik')}
               </span>
               <span className="text-lg font-bold text-foreground">
@@ -73,7 +73,7 @@ export function InsightsDashboardDialog({
               </span>
             </SettingsCard>
             <SettingsCard padding="sm">
-              <span className="text-xss text-muted-foreground font-semibold uppercase block">
+              <span className="text-xss text-muted-foreground font-semibold label-caps block">
                 {t('Waktu Aktif Puncak')}
               </span>
               <span className="text-lg font-bold text-primary">

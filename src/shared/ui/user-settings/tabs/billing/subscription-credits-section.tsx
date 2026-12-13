@@ -56,7 +56,7 @@ export function SubscriptionCreditsSection({
             }
           }}
           placeholder={t('Masukkan kode hadiah (mis. NECTAR-XXXX-XXXX)...')}
-          className="h-9 text-xs font-mono bg-muted/40 rounded-xl flex-1 uppercase"
+          className="h-9 text-xs font-mono bg-muted/40 rounded-xl flex-1 label-caps"
         />
         <Button
           type="button"

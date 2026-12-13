@@ -207,7 +207,7 @@ export function FamilyActivityDetail({
               <div key={r.id} className="p-3.5 space-y-1 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-foreground">{r.targetSummary}</span>
-                  <span className="text-xss px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-text font-semibold uppercase">
+                  <span className="text-xss px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-text font-semibold label-caps">
                     {r.category}
                   </span>
                 </div>

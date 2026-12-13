@@ -56,7 +56,7 @@ export function CreateCategoryDialog({
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value.toUpperCase())}
                 placeholder={t('misal: INFORMASI atau GAMING')}
-                className="bg-muted/40 border-border text-foreground placeholder:text-muted-foreground text-xs uppercase"
+                className="bg-muted/40 border-border text-foreground placeholder:text-muted-foreground text-xs label-caps"
                 autoFocus
                 required
               />

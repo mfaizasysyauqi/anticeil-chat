@@ -55,7 +55,7 @@ export function CopilotHudAnswersZone({
                 e.stopPropagation();
                 onToggleAnswerLanguage();
               }}
-              className="px-1.5 py-0.5 rounded bg-background/70 border border-border text-3xs font-bold uppercase text-foreground hover:border-accent-cyan"
+              className="px-1.5 py-0.5 rounded bg-background/70 border border-border text-3xs font-bold label-caps text-foreground hover:border-accent-cyan"
             >
               {answerLanguage}
             </span>

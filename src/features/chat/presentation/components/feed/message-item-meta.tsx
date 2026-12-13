@@ -196,12 +196,12 @@ export function MessageHeader({
         />
       )}
       {msg.senderId === 'atlas_agent' ? (
-        <span className="bg-info/20 text-info-text border border-info/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs uppercase">
+        <span className="bg-info/20 text-info-text border border-info/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs label-caps">
           <Bot className="size-2.5" />
           <span>{t('AI AGENT')}</span>
         </span>
       ) : msg.senderId === 'system' || msg.senderRole === 'system' ? (
-        <span className="bg-success/15 text-success-text border border-success/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs uppercase">
+        <span className="bg-success/15 text-success-text border border-success/30 text-3xs font-bold px-1.5 py-0.5 rounded-chip flex items-center gap-1 leading-none shadow-xs label-caps">
           <Sparkles className="size-2.5" />
           <span>{t('SYSTEM')}</span>
         </span>

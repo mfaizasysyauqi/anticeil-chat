@@ -262,7 +262,7 @@ export function ColonyTemplateTab({
                   )}
                   <span className="truncate">{ch.name}</span>
                 </div>
-                <span className="text-xss text-muted-foreground font-mono uppercase">
+                <span className="text-xss text-muted-foreground font-mono label-caps">
                   {ch.category || t('CHANNELS')}
                 </span>
               </div>

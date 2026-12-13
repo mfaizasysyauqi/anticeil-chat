@@ -120,7 +120,7 @@ export function AtlasAgentCommandDock({
                   className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground"
                 >
                   <SlidersHorizontal className="size-3 text-primary shrink-0" />
-                  <span className="font-medium uppercase">{skillId}</span>
+                  <span className="font-medium label-caps">{skillId}</span>
                   <button
                     type="button"
                     onClick={() => setActiveSkills((prev) => prev.filter((id) => id !== skillId))}

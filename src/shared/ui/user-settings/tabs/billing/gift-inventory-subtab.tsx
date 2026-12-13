@@ -148,7 +148,7 @@ export function GiftInventorySubtab() {
             value={redeemCodeInput}
             onChange={(e) => setRedeemCodeInput(e.target.value)}
             placeholder="NECTAR-XXXX-YYYY"
-            className="h-10 text-xs font-mono uppercase bg-card border-border tracking-wider"
+ className="h-10 text-xs font-mono label-caps bg-card border-border "
           />
           <Button
             variant="teal"

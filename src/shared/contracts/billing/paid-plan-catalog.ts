@@ -1,8 +1,10 @@
+import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
+
 export type PaidPlanId = 'nectar_basic' | 'nectar_boost' | 'royal_enterprise';
 export type PlanGiftKey = 'pollen' | 'nectar' | 'royal';
 
 export interface PlanPerkSpec {
-  icon: string;
+  icon: ContentIconName;
   text: string;
   emphasis?: 'pollen' | 'nectar' | 'royal' | 'dew';
 }
@@ -17,8 +19,8 @@ export interface PaidPlanDefinition {
   wishlistName: string;
   giftInventoryName: string;
   giftInventoryBadge: string;
-  emoji: string;
-  giftEmoji: string;
+  icon: ContentIconName;
+  giftIcon: ContentIconName;
   badgeLabel: string;
   tagline: string;
   topBadge?: string;
@@ -45,12 +47,12 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     cardTitle: 'POLLEN',
     landingTitle: 'Pollen',
     displayName: 'Pollen',
-    giftTitle: 'POLLEN 🌼',
+    giftTitle: 'POLLEN',
     wishlistName: 'Pollen (Basic)',
     giftInventoryName: 'Pollen Pass (1 Bulan)',
     giftInventoryBadge: 'Starter Gift',
-    emoji: '🌼',
-    giftEmoji: '🌼',
+    icon: 'flower',
+    giftIcon: 'flower',
     badgeLabel: 'BASIC',
     tagline: 'Siap untuk rangkaian interview perdana & chat premium',
     inlineBadge: 'BASIC',
@@ -63,14 +65,14 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     summaryDescription:
       'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, 3 suara Kokoro & +50 Bonus Dew.',
     perks: [
-      { icon: '↑', text: 'Upload file hingga 50MB & Streaming HD 720p 60fps', emphasis: 'pollen' },
-      { icon: '🌐', text: 'Translate pesan unlimited & Auto-Translate DM / Group DM', emphasis: 'pollen' },
-      { icon: '⏳', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
-      { icon: '😊', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
-      { icon: '🛡️', text: 'Badge profil spesial Pollen' },
-      { icon: '⚡', text: '100 Kredit AI Atlas / hari', emphasis: 'pollen' },
-      { icon: '🎙️', text: 'Copilot: Warm-up Unlimited & 3 suara profesional Kokoro' },
-      { icon: '💧', text: '+50 Bonus Dew / bln (hingga 100 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: 'upload', text: 'Upload file hingga 50MB & Streaming HD 720p 60fps', emphasis: 'pollen' },
+      { icon: 'globe', text: 'Translate pesan unlimited & Auto-Translate DM / Group DM', emphasis: 'pollen' },
+      { icon: 'hourglass', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
+      { icon: 'shield', text: 'Badge profil spesial Pollen' },
+      { icon: 'zap', text: '100 Kredit AI Atlas / hari', emphasis: 'pollen' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited & 3 suara profesional Kokoro' },
+      { icon: 'droplet', text: '+50 Bonus Dew / bln (hingga 100 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
   {
@@ -79,12 +81,12 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     cardTitle: 'NECTAR',
     landingTitle: 'Nectar',
     displayName: 'Nectar VIP',
-    giftTitle: 'NECTAR 🍯',
+    giftTitle: 'NECTAR',
     wishlistName: 'Nectar (Paket VIP)',
     giftInventoryName: 'Nectar VIP Pass (1 Bulan)',
     giftInventoryBadge: 'Paling Populer',
-    emoji: '🚀',
-    giftEmoji: '🍯',
+    icon: 'rocket',
+    giftIcon: 'honey',
     badgeLabel: 'Paling Populer',
     tagline: 'Paling hemat untuk final round, kreator & komunitas',
     topBadge: 'POPULAR',
@@ -97,15 +99,15 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     summaryDescription:
       'Upload 1GB & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 2 Boost Colony, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Banner/Avatar/GIF, 500 Kredit AI/hari + Model Pro (120B), Warm-up Unlimited, Full Kokoro + diskon 15% Dew & +200 Bonus Dew.',
     perks: [
-      { icon: '↑', text: 'Upload file hingga 1GB & Streaming HD 4K 60fps', emphasis: 'nectar' },
-      { icon: '🌐', text: 'Translate unlimited, Auto-Translate DM + 2 Boost Colony (Auto-Translate Colony)', emphasis: 'nectar' },
-      { icon: '⏳', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
-      { icon: '😊', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
-      { icon: '💎', text: '2 Free Colony Boosts & Free Reward Choice (3 pilihan bonus)' },
-      { icon: '👤', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
-      { icon: '⚡', text: '500 Kredit AI Atlas / hari & Akses Model Pro (120B)', emphasis: 'nectar' },
-      { icon: '🎙️', text: 'Copilot: Warm-up Unlimited, Full suara Kokoro (US/UK/Exec) & diskon 15% Dew' },
-      { icon: '💧', text: '+200 Bonus Dew / bln (hingga 400 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: 'upload', text: 'Upload file hingga 1GB & Streaming HD 4K 60fps', emphasis: 'nectar' },
+      { icon: 'globe', text: 'Translate unlimited, Auto-Translate DM + 2 Boost Colony (Auto-Translate Colony)', emphasis: 'nectar' },
+      { icon: 'hourglass', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
+      { icon: 'gem', text: '2 Free Colony Boosts & Free Reward Choice (3 pilihan bonus)' },
+      { icon: 'user', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
+      { icon: 'zap', text: '500 Kredit AI Atlas / hari & Akses Model Pro (120B)', emphasis: 'nectar' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited, Full suara Kokoro (US/UK/Exec) & diskon 15% Dew' },
+      { icon: 'droplet', text: '+200 Bonus Dew / bln (hingga 400 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
   {
@@ -114,12 +116,12 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     cardTitle: 'ROYAL',
     landingTitle: 'Royal Enterprise',
     displayName: 'Royal Enterprise',
-    giftTitle: 'ROYAL 👑',
+    giftTitle: 'ROYAL',
     wishlistName: 'Royal Enterprise',
     giftInventoryName: 'Royal Enterprise (1 Bulan)',
     giftInventoryBadge: 'Enterprise',
-    emoji: '👑',
-    giftEmoji: '👑',
+    icon: 'crown',
+    giftIcon: 'crown',
     badgeLabel: 'Pro & Team',
     tagline: 'Untuk eksekutif, konsultan & tim Colony Enterprise',
     topBadge: 'ROYAL ENTERPRISE',
@@ -133,15 +135,15 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     summaryDescription:
       'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, Kredit AI Unlimited + Model Pro (120B), Voice Cloning (2 slot) & +1.000 Bonus Dew.',
     perks: [
-      { icon: '★', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
-      { icon: '↑', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
-      { icon: '🌐', text: 'Translate unlimited, Auto-Translate DM + 10 Boost Colony', emphasis: 'royal' },
-      { icon: '⏳', text: 'Media DM aman (+90 hari), Emoji kustom & Super Reactions' },
-      { icon: '💎', text: '10 Free Colony Boosts & Custom Banner / Avatar / GIF' },
-      { icon: '📋', text: 'Retensi Audit Log 365 hari, Dedicated SLA 99.9% & Badge Sovereign Crown' },
-      { icon: '⚡', text: 'Kredit AI Atlas Unlimited & Akses Model Pro (120B)', emphasis: 'royal' },
-      { icon: '🎙️', text: 'Copilot: Warm-up Unlimited, Custom Voice Cloning (2 slot) & diskon 15% Dew' },
-      { icon: '💧', text: '+1.000 Bonus Dew / bln (hingga 2.000 mnt Live Dub / Interview)', emphasis: 'dew' },
+      { icon: 'star', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
+      { icon: 'upload', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
+      { icon: 'globe', text: 'Translate unlimited, Auto-Translate DM + 10 Boost Colony', emphasis: 'royal' },
+      { icon: 'hourglass', text: 'Media DM aman (+90 hari), Emoji kustom & Super Reactions' },
+      { icon: 'gem', text: '10 Free Colony Boosts & Custom Banner / Avatar / GIF' },
+      { icon: 'clipboard', text: 'Retensi Audit Log 365 hari, Dedicated SLA 99.9% & Badge Sovereign Crown' },
+      { icon: 'zap', text: 'Kredit AI Atlas Unlimited & Akses Model Pro (120B)', emphasis: 'royal' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited, Custom Voice Cloning (2 slot) & diskon 15% Dew' },
+      { icon: 'droplet', text: '+1.000 Bonus Dew / bln (hingga 2.000 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
 ] as const;

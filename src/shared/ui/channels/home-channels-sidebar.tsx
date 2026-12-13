@@ -128,7 +128,7 @@ export function HomeChannelsSidebar({
           t={t}
         />
 
-        <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 tracking-wider uppercase">
+ <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 label-caps">
           <span>{t('Pesan Langsung')}</span>
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>

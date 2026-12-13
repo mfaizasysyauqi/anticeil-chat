@@ -271,7 +271,7 @@ export function ProfileBoardWidgetCards({
                 variant="squircle"
               />
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-xss text-muted-foreground uppercase font-semibold">
+                <div className="text-xss text-muted-foreground label-caps font-semibold">
                   {t('Colony Unggulan')}
                 </div>
                 {userColoniesList.filter((c) => c.id !== 'anticeil').length > 0 ? (

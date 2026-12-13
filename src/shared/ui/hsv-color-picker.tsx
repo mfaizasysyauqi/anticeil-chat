@@ -188,7 +188,7 @@ export function HsvColorPicker({
             onChange={(e) => setHexInput(e.target.value)}
             onBlur={commitHexInput}
             maxLength={7}
-            className="w-full h-8 px-2.5 bg-muted/50 border border-border rounded-lg text-xs font-mono text-foreground uppercase focus:outline-none focus:border-primary"
+            className="w-full h-8 px-2.5 bg-muted/50 border border-border rounded-lg text-xs font-mono text-foreground label-caps focus:outline-none focus:border-primary"
           />
         </div>
         {typeof window !== 'undefined' && 'EyeDropper' in window && (

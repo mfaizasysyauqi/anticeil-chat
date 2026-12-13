@@ -194,7 +194,7 @@ export function DiscordPreviewPanel({
                       {t('Limited Time App Icon')}
                     </div>
                     {limitedIcons[0]?.badge && (
-                      <span className="text-xss font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 uppercase tracking-wide shrink-0">
+ <span className="text-xss font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 label-caps shrink-0">
                         {limitedIcons[0].badge}
                       </span>
                     )}

@@ -57,7 +57,7 @@ export function CopilotHudHeader({
           <span className="text-xs font-bold truncate">{t('Atlas Copilot')}</span>
           <Badge
             variant="outline"
-            className="text-3xs uppercase border-accent-cyan/40 text-accent-cyan-text px-1.5 py-0"
+            className="text-3xs label-caps border-accent-cyan/40 text-accent-cyan-text px-1.5 py-0"
           >
             {effectiveMode === 'full_assist'
               ? 'Full Assist'

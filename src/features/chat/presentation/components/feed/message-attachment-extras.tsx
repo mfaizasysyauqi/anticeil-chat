@@ -68,7 +68,7 @@ export function GifAttachment({ att, t }: { att: ColonyAttachment; t: Translate 
         className="max-h-72 w-full object-cover rounded-t-xl"
       />
       <div className="px-2.5 py-1 bg-popover flex items-center justify-between text-xss text-muted-foreground">
-        <span className="font-bold tracking-wider text-primary uppercase">{t('GIF via Klipy')}</span>
+ <span className="font-bold text-primary label-caps">{t('GIF via Klipy')}</span>
         <span className="truncate max-w-[200px]">{att.name}</span>
       </div>
     </div>
@@ -118,7 +118,7 @@ export function GiftAttachmentCard({
         <div className="flex-1 min-w-0">
           <span
             className={cn(
-              'text-xss font-black tracking-wider uppercase block',
+ 'text-xss font-black label-caps block',
               isRoyalGift ? 'text-tier-royal-text' : 'text-tier-nectar-text',
             )}
           >

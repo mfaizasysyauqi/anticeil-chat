@@ -52,7 +52,7 @@ export function AtlasCopilotVoiceSelector({
               <span className="text-xs font-semibold text-foreground truncate">
                 {selectedVoice.name}
               </span>
-              <Badge variant="outline" className="text-3xs uppercase shrink-0">
+              <Badge variant="outline" className="text-3xs label-caps shrink-0">
                 {selectedVoice.provider === 'custom_clone'
                   ? 'Clone'
                   : selectedVoice.requiredTier}

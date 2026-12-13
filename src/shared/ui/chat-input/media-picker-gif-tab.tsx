@@ -118,7 +118,7 @@ export function MediaPickerGifTab({
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-scrim via-scrim/35 to-transparent flex items-end p-2.5">
-            <span className="text-xs font-black text-scrim-foreground tracking-wide uppercase drop-shadow-md">
+ <span className="text-xs font-black text-scrim-foreground label-caps drop-shadow-md">
               {cat.name}
             </span>
           </div>

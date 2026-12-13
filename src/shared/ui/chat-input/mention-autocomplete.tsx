@@ -200,7 +200,7 @@ export function MentionAutocomplete({
       {/* 1. Members Section */}
       {filteredMembers.length > 0 && (
         <div className="mb-1">
-          <div className="text-2xs font-bold text-muted-foreground/80 uppercase px-3 py-1 tracking-wider">
+ <div className="text-2xs font-bold text-muted-foreground/80 label-caps px-3 py-1 ">
             {t('Members')}
           </div>
           <div className="space-y-0.5">

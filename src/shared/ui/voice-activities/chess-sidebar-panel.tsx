@@ -80,7 +80,7 @@ export function ChessSidebarPanel({
         <Badge
           variant="outline"
           className={cn(
-            'text-xss uppercase font-bold',
+            'text-xss label-caps font-bold',
             isCheckmate
               ? 'bg-destructive/20 text-destructive-text border-destructive/30'
               : isCheck

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 // Discord-style 1:1 Filter Definitions
 export const ITEM_TYPE_OPTIONS = [
@@ -35,17 +36,17 @@ export const COLOR_OPTIONS = [
   { id: 'dark', label: 'Dark / Black', hex: '#18181b', keywords: ['dark', 'black', 'obsidian', 'void', 'gelap', 'hitam', 'shadow', 'matrix', 'cyber'] },
 ];
 
-export const THEME_OPTIONS = [
-  { id: 'anime', label: 'Anime', icon: '🌸', keywords: ['anime', 'sakura', 'zen', 'manga', 'miyabi', 'kawaii'] },
-  { id: 'gaming', label: 'Gaming', icon: '🎮', keywords: ['gaming', 'game', 'arcade', 'pixel', 'retro', '8bit'] },
-  { id: 'cute_cozy', label: 'Cute & Cozy', icon: '☕', keywords: ['cute', 'cozy', 'sweet', 'warm', 'pastel'] },
-  { id: 'sci_fi', label: 'Sci-Fi', icon: '🪐', keywords: ['sci-fi', 'cyber', 'void', 'matrix', 'neon', 'core', 'future'] },
-  { id: 'food_drinks', label: 'Food & Drinks', icon: '🍔', keywords: ['food', 'drink', 'tea', 'boba', 'coffee'] },
-  { id: 'fantasy', label: 'Fantasy', icon: '🧙', keywords: ['fantasy', 'magic', 'celestial', 'crown', 'astral', 'myth'] },
-  { id: 'animals_pets', label: 'Animals & Pets', icon: '🐾', keywords: ['animal', 'pet', 'cat', 'dog', 'fox', 'bunny', 'bear'] },
-  { id: 'nature', label: 'Nature', icon: '🍃', keywords: ['nature', 'forest', 'aurora', 'borealis', 'sakura', 'leaf', 'alam'] },
-  { id: 'movies_tv', label: 'Movies & TV', icon: '🎬', keywords: ['movie', 'tv', 'cinema', 'show', 'film'] },
-  { id: 'dark_moody', label: 'Dark & Moody', icon: '🥀', keywords: ['dark', 'moody', 'void', 'obsidian', 'night', 'shadow', 'gothic'] },
+export const THEME_OPTIONS: readonly { id: string; label: string; icon: ContentIconName; keywords: string[] }[] = [
+  { id: 'anime', label: 'Anime', icon: 'flower', keywords: ['anime', 'sakura', 'zen', 'manga', 'miyabi', 'kawaii'] },
+  { id: 'gaming', label: 'Gaming', icon: 'gamepad', keywords: ['gaming', 'game', 'arcade', 'pixel', 'retro', '8bit'] },
+  { id: 'cute_cozy', label: 'Cute & Cozy', icon: 'coffee', keywords: ['cute', 'cozy', 'sweet', 'warm', 'pastel'] },
+  { id: 'sci_fi', label: 'Sci-Fi', icon: 'orbit', keywords: ['sci-fi', 'cyber', 'void', 'matrix', 'neon', 'core', 'future'] },
+  { id: 'food_drinks', label: 'Food & Drinks', icon: 'utensils', keywords: ['food', 'drink', 'tea', 'boba', 'coffee'] },
+  { id: 'fantasy', label: 'Fantasy', icon: 'wand', keywords: ['fantasy', 'magic', 'celestial', 'crown', 'astral', 'myth'] },
+  { id: 'animals_pets', label: 'Animals & Pets', icon: 'paw', keywords: ['animal', 'pet', 'cat', 'dog', 'fox', 'bunny', 'bear'] },
+  { id: 'nature', label: 'Nature', icon: 'leaf', keywords: ['nature', 'forest', 'aurora', 'borealis', 'sakura', 'leaf', 'alam'] },
+  { id: 'movies_tv', label: 'Movies & TV', icon: 'clapperboard', keywords: ['movie', 'tv', 'cinema', 'show', 'film'] },
+  { id: 'dark_moody', label: 'Dark & Moody', icon: 'flower', keywords: ['dark', 'moody', 'void', 'obsidian', 'night', 'shadow', 'gothic'] },
 ];
 
 export interface AppShopEntry {

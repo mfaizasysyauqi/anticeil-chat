@@ -89,7 +89,7 @@ export function CallsLogItem({
       <div className="flex items-center gap-3.5 min-w-0">
         <div className="relative shrink-0">
           {isColonyCall ? (
-            <div className="size-10 rounded-panel bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-bold text-xs text-foreground uppercase tracking-wide">
+ <div className="size-10 rounded-panel bg-sidebar-accent border border-sidebar-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs font-bold text-xs text-foreground label-caps ">
               {colonyIcon ? (
                 <img
                   src={colonyIcon}

@@ -1,5 +1,6 @@
 import { normalizePlanId } from '@/shared/contracts/billing/normalize-plan-id';
 import type { SubscriptionPlanId } from '@/shared/contracts/billing/index';
+import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 export { normalizePlanId };
 export type { SubscriptionPlanId };
@@ -189,17 +190,17 @@ export function getEffectiveUploadLimitBytes(plan?: string, colonyBoostTier = 0)
 export function getPlanDisplayBadge(planId?: string): {
   planId: SubscriptionPlanId;
   label: string;
-  emoji: string;
+  icon: ContentIconName;
 } | null {
   const normalized = normalizePlanId(planId);
   if (normalized === 'royal_enterprise') {
-    return { planId: normalized, label: 'Royal Enterprise', emoji: '👑' };
+    return { planId: normalized, label: 'Royal Enterprise', icon: 'crown' };
   }
   if (normalized === 'nectar_boost') {
-    return { planId: normalized, label: 'Nectar VIP', emoji: '🍯' };
+    return { planId: normalized, label: 'Nectar VIP', icon: 'honey' };
   }
   if (normalized === 'nectar_basic') {
-    return { planId: normalized, label: 'Pollen Tier', emoji: '🌼' };
+    return { planId: normalized, label: 'Pollen Tier', icon: 'flower' };
   }
   return null;
 }

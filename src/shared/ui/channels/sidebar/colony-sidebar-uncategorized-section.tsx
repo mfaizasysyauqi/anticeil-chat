@@ -70,7 +70,7 @@ export function ColonySidebarUncategorizedSection({
               uncategorized: !prev?.uncategorized,
             }))
           }
-          className="px-2 mb-1 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 hover:text-foreground tracking-wider uppercase cursor-pointer select-none group/cat"
+ className="px-2 mb-1 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 hover:text-foreground label-caps cursor-pointer select-none group/cat"
         >
           <div className="flex items-center gap-1 min-w-0">
             <ChevronDown

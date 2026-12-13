@@ -104,7 +104,7 @@ export function NectarPlanGrid({
             <span>{t('Tahunan')}</span>
             <span
               className={cn(
-                'text-3xs font-black uppercase px-1.5 py-0.5 rounded',
+                'text-3xs font-black label-caps px-1.5 py-0.5 rounded',
                 billingCycle === 'year'
                   ? 'bg-primary-foreground/20 text-primary-foreground'
                   : 'bg-success/20 text-success-text',

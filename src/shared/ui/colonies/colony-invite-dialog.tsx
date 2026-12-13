@@ -112,7 +112,7 @@ export function ColonyInviteDialog({
 
         {/* User Selection List */}
         <div className="pt-2">
-          <div className="text-2xs font-bold text-muted-foreground/80 tracking-wider uppercase mb-2 flex items-center justify-between">
+ <div className="text-2xs font-bold text-muted-foreground/80 label-caps mb-2 flex items-center justify-between">
             <span>{t('PILIH PENGGUNA')} ({filteredUsers.length})</span>
             {isLoadingUsers && <Loader2 className="size-3.5 animate-spin text-primary" />}
           </div>

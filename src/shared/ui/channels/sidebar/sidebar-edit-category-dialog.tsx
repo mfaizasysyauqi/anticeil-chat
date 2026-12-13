@@ -75,7 +75,7 @@ export const SidebarEditCategoryDialog: React.FC<SidebarEditCategoryDialogProps>
               <Input
                 value={editCategoryName}
                 onChange={(e) => setEditCategoryName(e.target.value.toUpperCase())}
-                className="bg-muted/40 border-border text-foreground text-xs uppercase"
+                className="bg-muted/40 border-border text-foreground text-xs label-caps"
                 autoFocus
                 required
               />

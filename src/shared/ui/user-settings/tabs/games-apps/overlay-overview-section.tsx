@@ -199,7 +199,7 @@ export function OverlayOverviewSection({
                     <span className="font-mono text-primary mr-1.5">#{rep.id}</span>
                     {rep.title}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-xss font-bold uppercase shrink-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success/15 text-success-text text-xss font-bold label-caps shrink-0">
                     <CheckCircle2 className="size-2.5" />
                     {rep.status}
                   </span>

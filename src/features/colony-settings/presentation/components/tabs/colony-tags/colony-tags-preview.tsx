@@ -69,7 +69,7 @@ export function ColonyTagsPreview({
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-transparent border border-border text-xss font-bold">
                   {activeBadge.icon(selectedColor, 'size-3.5')}
                   <span
-                    className="tracking-wider uppercase font-black"
+ className=" label-caps font-black"
                     style={{ color: selectedColor }}
                   >
                     {tagName || t('TAG')}

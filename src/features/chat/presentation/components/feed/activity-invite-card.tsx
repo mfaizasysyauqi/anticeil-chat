@@ -41,7 +41,7 @@ export function ActivityInviteCard({
         gradientClass,
       )}
     >
-      <span className="text-2xs font-bold text-scrim-muted tracking-wider uppercase block mb-3.5">
+ <span className="text-2xs font-bold text-scrim-muted label-caps block mb-3.5">
         {t('App Invitation')}
       </span>
 

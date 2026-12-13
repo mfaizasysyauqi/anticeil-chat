@@ -68,7 +68,7 @@ export function NectarHeroBanner({
       </button>
 
       <div className="relative z-10 max-w-xl mx-auto text-center space-y-2">
-        <h2 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-tier-nectar-foreground drop-shadow-sm">
+        <h2 className="text-xl sm:text-2xl font-black tracking-tight label-caps text-tier-nectar-foreground drop-shadow-sm">
           {t('Unlock a World of Perks with Nectar')}
         </h2>
         <p className="text-xs sm:text-sm text-tier-nectar-foreground/90 leading-relaxed font-medium">

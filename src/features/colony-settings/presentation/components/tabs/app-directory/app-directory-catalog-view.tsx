@@ -74,7 +74,7 @@ export function AppDirectoryCatalogView({
             <Bot className="size-3" />
             <span>{t('EKOSISTEM BOT COLONY')}</span>
           </SettingsBadge>
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground uppercase font-sans">
+          <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground label-caps font-sans">
             {t('FIND THINGS TO DO TOGETHER')}
           </h1>
           <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">

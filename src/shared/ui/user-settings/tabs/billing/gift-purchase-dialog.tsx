@@ -2,6 +2,7 @@ import { Gift } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { useTranslation } from '@/core/i18n/index';
+import { ContentIcon } from '@/shared/ui/content-icon';
 import {
   formatPlanIdr,
   getPaidPlanById,
@@ -21,7 +22,7 @@ const GIFT_OPTIONS = [
     name: plan.giftInventoryName,
     price: formatPlanIdr(plan.monthlyPriceIdr),
     description: plan.summaryDescription,
-    icon: plan.giftEmoji,
+    icon: plan.giftIcon,
     badge: plan.giftInventoryBadge,
   })),
   {
@@ -29,7 +30,7 @@ const GIFT_OPTIONS = [
     name: '2x Colony Boost Pack (1 Bulan)',
     price: formatPlanIdr(65000),
     description: 'Berikan 2 slot Colony Boost instan untuk membuka Boost Level 1 di koloni favorit penerima.',
-    icon: '💎',
+    icon: 'gem',
     badge: 'Colony Boost',
   },
   {
@@ -37,7 +38,7 @@ const GIFT_OPTIONS = [
     name: 'Nectar VIP Pass (1 Tahun)',
     price: formatPlanIdr(getPaidPlanById('nectar_boost').yearlyPriceIdr),
     description: `12 bulan akses penuh Nectar VIP (hemat 17%) — ${getPaidPlanById('nectar_boost').summaryDescription}`,
-    icon: '🚀',
+    icon: 'rocket',
     badge: 'Hemat 17%',
   },
 ] as const;
@@ -94,7 +95,7 @@ export function GiftPurchaseDialog({
         >
           <div className="flex items-start gap-3 min-w-0">
             <div className="size-11 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-xl shrink-0">
-              {opt.icon}
+              <ContentIcon name={opt.icon} className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">

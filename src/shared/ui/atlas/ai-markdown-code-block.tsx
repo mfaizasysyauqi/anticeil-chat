@@ -56,7 +56,7 @@ export function CodeBlock({ language, code, onOpenAsArtifact }: CodeBlockProps) 
   return (
     <div className="my-2.5 rounded-xl border border-border/80 bg-surface-elevated overflow-hidden shadow-md text-xs">
       <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-b border-border/50 text-muted-foreground text-2xs font-mono select-none">
-        <span className="uppercase font-semibold tracking-wider text-primary">{language || 'code'}</span>
+ <span className="label-caps font-semibold text-primary">{language || 'code'}</span>
         <div className="flex items-center gap-2.5">
           {canBeArtifact && onOpenAsArtifact && (
               <button

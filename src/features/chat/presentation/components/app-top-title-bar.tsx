@@ -96,7 +96,7 @@ export function AppTopTitleBar({
             </button>
           </div>
         )}
-        <span className="text-xss font-bold tracking-wider uppercase text-muted-foreground/60 select-none">
+ <span className="text-xss font-bold label-caps text-muted-foreground/60 select-none">
           Anticeil
         </span>
       </div>

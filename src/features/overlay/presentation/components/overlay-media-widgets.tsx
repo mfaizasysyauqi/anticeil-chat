@@ -102,7 +102,7 @@ export function OverlayStreamsWidget({
               className="flex items-center justify-between text-xs bg-muted/40 rounded-lg px-2.5 py-1.5"
             >
               <DisplayNameText name={p.userName || t('Streamer')} userId={p.userId} className="truncate font-medium" />
-              <span className="text-xss text-destructive-text font-extrabold uppercase">{t('LIVE')}</span>
+              <span className="text-xss text-destructive-text font-extrabold label-caps">{t('LIVE')}</span>
             </div>
           ))}
           {onReturnToCall && (

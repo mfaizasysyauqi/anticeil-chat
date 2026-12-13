@@ -1,5 +1,6 @@
 import { Check, Droplet } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
+import { ContentIcon } from '@/shared/ui/content-icon';
 import { useTranslation } from '@/core/i18n/index';
 import {
   ITEM_TYPE_OPTIONS,
@@ -229,7 +230,7 @@ export function ShopFilterContent({
                     : 'bg-muted/30 border-border/60 text-foreground/80 hover:bg-muted/70 hover:text-foreground'
                 )}
               >
-                <span className="text-xs shrink-0">{th.icon}</span>
+                <ContentIcon name={th.icon} className="size-3.5 shrink-0" />
                 <span className="truncate">{t(th.label)}</span>
               </button>
             );

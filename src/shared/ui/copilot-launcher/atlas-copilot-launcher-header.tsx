@@ -42,7 +42,7 @@ export function AtlasCopilotLauncherHeader({
               <h2 className="text-sm font-bold tracking-tight truncate">{t('Atlas Copilot')}</h2>
               <Badge
                 variant="outline"
-                className="text-xss uppercase font-bold border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10"
+                className="text-xss label-caps font-bold border-accent-cyan/40 text-accent-cyan-text bg-accent-cyan/10"
               >
                 {planTier}
               </Badge>

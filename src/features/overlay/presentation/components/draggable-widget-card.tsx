@@ -113,7 +113,7 @@ export function DraggableWidgetCard({
         <div className="flex items-center gap-1.5 min-w-0 truncate">
           {!lockedMode && <GripVertical className="size-3.5 text-muted-foreground/70 shrink-0" />}
           {icon}
-          <span className="truncate uppercase">{title}</span>
+          <span className="truncate label-caps">{title}</span>
         </div>
         {headerActions && <div className="flex items-center gap-1 shrink-0">{headerActions}</div>}
       </div>

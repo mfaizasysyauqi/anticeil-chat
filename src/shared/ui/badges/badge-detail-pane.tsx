@@ -102,7 +102,7 @@ export function BadgeDetailPane({ activeBadge, onClose }: BadgeDetailPaneProps) 
           </div>
         )}
 
-        <h3 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-foreground leading-none">
+ <h3 className="text-2xl sm:text-[26px] font-black label-caps text-foreground leading-none">
           {activeBadge.title}
         </h3>
 

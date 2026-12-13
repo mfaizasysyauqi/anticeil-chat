@@ -149,7 +149,7 @@ export function PlanTierCard({
               )}
 
               {isCurrentPlan && (
-                <span className="text-xss font-mono uppercase px-2 py-0.5 rounded-full border bg-success/15 text-success-text border-success/35 whitespace-nowrap">
+                <span className="text-xss font-mono label-caps px-2 py-0.5 rounded-full border bg-success/15 text-success-text border-success/35 whitespace-nowrap">
                   {t('PAKET AKTIF')}
                 </span>
               )}

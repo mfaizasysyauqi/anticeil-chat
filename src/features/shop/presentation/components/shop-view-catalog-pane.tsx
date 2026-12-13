@@ -203,8 +203,8 @@ export function ShopViewCatalogPane({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card via-card/85 to-transparent pointer-events-none" />
               <div className="space-y-1 relative z-10">
-                <span className="text-xss font-bold uppercase text-primary tracking-wider">{col.tagline}</span>
-                <h3 className="text-base font-bold text-foreground uppercase">{col.name}</h3>
+ <span className="text-xss font-bold label-caps text-primary ">{col.tagline}</span>
+                <h3 className="text-base font-bold text-foreground label-caps">{col.name}</h3>
                 <p className="text-xs text-muted-foreground line-clamp-2">{col.subtitle}</p>
               </div>
               <Button

@@ -62,7 +62,7 @@ export function ColonyTagsAppearanceFields({
               setTagName(cleaned);
             }}
             placeholder="ATLA"
-            className="bg-transparent text-sm font-bold tracking-wider text-foreground placeholder:text-muted-foreground/40 focus:outline-none w-full uppercase"
+ className="bg-transparent text-sm font-bold text-foreground placeholder:text-muted-foreground/40 focus:outline-none w-full label-caps"
           />
         </div>
       </SettingsField>

@@ -163,7 +163,7 @@ export function ShopItemModal({
               {t(item.collection || 'ANTICEIL NATIVE')}
             </span>
             {item.badge && (
-              <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-3xs font-bold uppercase border border-primary/30 shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-3xs font-bold label-caps border border-primary/30 shrink-0">
                 {t(item.badge)}
               </span>
             )}
@@ -184,7 +184,7 @@ export function ShopItemModal({
                 {badges.map((fmt) => (
                   <span
                     key={fmt}
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted/70 border border-border/60 text-3xs font-bold text-muted-foreground tracking-wider uppercase"
+ className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted/70 border border-border/60 text-3xs font-bold text-muted-foreground label-caps"
                   >
                     {fmt.includes('Promo') && <Sparkles className="size-2.5 text-primary" />}
                     {fmt}

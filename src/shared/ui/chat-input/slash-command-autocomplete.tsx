@@ -122,7 +122,7 @@ export function SlashCommandAutocomplete({
                       <span>•</span>
                       <span>{item.botName}</span>
                     </span>
-                    <span className="text-3xs px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold uppercase">
+                    <span className="text-3xs px-1 py-0.2 rounded-sm bg-accent-indigo/15 text-accent-indigo-text border border-accent-indigo/20 font-bold label-caps">
                       {t('Bot')}
                     </span>
                   </div>

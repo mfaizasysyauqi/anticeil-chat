@@ -96,7 +96,7 @@ export function WebhooksSubview({
       </div>
 
       <div className="pt-1">
-        <h4 className="text-2xs font-bold text-muted-foreground tracking-wider uppercase">
+ <h4 className="text-2xs font-bold text-muted-foreground label-caps">
           {t('Posting to #{{name}}', { name: channel.name })}
         </h4>
       </div>

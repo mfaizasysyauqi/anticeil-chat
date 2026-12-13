@@ -91,12 +91,12 @@ export function resolveProfileThemeSurface(
 }
 
 export const NAMEPLATE_OPTIONS = [
-  { id: 'none', label: 'Default (Tanpa Nameplate)', icon: '🏷️' },
-  { id: 'Cyber Teal', label: '⚡ Cyber Teal', icon: '⚡' },
-  { id: 'Pixel Hive', label: '👾 Pixel Hive', icon: '👾' },
-  { id: 'Midnight Void', label: '🌌 Midnight Void', icon: '🌌' },
-  { id: 'Golden Honey', label: '🍯 Golden Honey', icon: '🍯' },
-  { id: 'Crimson Neon', label: '🔴 Crimson Neon', icon: '🔴' },
+  { id: 'none', label: 'Default (Tanpa Nameplate)', icon: 'tag' },
+  { id: 'Cyber Teal', label: 'Cyber Teal', icon: 'zap' },
+  { id: 'Pixel Hive', label: 'Pixel Hive', icon: 'ghost' },
+  { id: 'Midnight Void', label: 'Midnight Void', icon: 'orbit' },
+  { id: 'Golden Honey', label: 'Golden Honey', icon: 'honey' },
+  { id: 'Crimson Neon', label: 'Crimson Neon', icon: 'circle' },
 ];
 
 export interface BuiltinBlenderMediaSet {
@@ -158,11 +158,11 @@ export const THEME_OPTIONS = [
 ];
 
 export const AVATAR_DECORATION_OPTIONS = [
-  { id: 'none', label: 'Tanpa Dekorasi', icon: '🚫' },
-  { id: 'sleepy_kitty', label: 'Sleepy Kitty', icon: '🐱' },
-  { id: 'stellar_monocle', label: 'Astral Loupe', icon: '🔭' },
-  { id: 'froggy_lily', label: 'Pond Sprout', icon: '🌿' },
-  { id: 'cherry_breeze', label: 'Sakura Twigs', icon: '🌸' },
+  { id: 'none', label: 'Tanpa Dekorasi', icon: 'ban' },
+  { id: 'sleepy_kitty', label: 'Sleepy Kitty', icon: 'cat' },
+  { id: 'stellar_monocle', label: 'Astral Loupe', icon: 'telescope' },
+  { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
+  { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [

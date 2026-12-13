@@ -62,7 +62,7 @@ export function PollAnswerRow({
           align="start"
           className="w-56 p-2 bg-popover border border-border text-popover-foreground rounded-xl shadow-xl z-50"
         >
-          <div className="text-xss font-bold text-muted-foreground uppercase px-1 mb-1.5">
+          <div className="text-xss font-bold text-muted-foreground label-caps px-1 mb-1.5">
             {t('Pilih Emoji')}
           </div>
           <div className="grid grid-cols-6 gap-1">
