@@ -6,7 +6,7 @@ export const enPart020: Record<string, string> = {
   "Perks remain active as long as the colony maintains the required number of active subscriber boosts.": "Perks remain active as long as the colony maintains the required number of active subscriber boosts.",
   "Hadiah berhasil dibeli! Kode voucher Anda: {{code}}": "Gift purchased! Your voucher code: {{code}}",
   "{{count}}x Gift": "{{count}}x Gift",
-  "Upload 50MB, Media DM aman, 100 Kredit AI/hari, Unlimited Warm-up, 3 suara Kokoro, +150 Dew & badge Pollen 🌼.": "50MB uploads, secure DM media, 100 AI Credits/day, Unlimited Warm-up, 3 Kokoro voices, +150 Dew & Pollen badge 🌼.",
+  "Upload 50MB, Media DM aman, 100 Kredit AI/hari, Unlimited Warm-up, semua suara Kokoro, +150 Dew & badge Pollen 🌼.": "50MB uploads, secure DM media, 100 AI Credits/day, Unlimited Warm-up, all Kokoro voices, +150 Dew & Pollen badge 🌼.",
   "Starter Gift": "Starter Gift",
   "Upload 1GB, 4K 60fps, 2x Colony Boost, 500 Kredit AI & Model Pro, +500 Dew, Full Kokoro & diskon 15% Dew.": "1GB uploads, 4K 60fps, 2x Colony Boosts, 500 AI Credits & Pro models, +500 Dew, Full Kokoro & 15% Dew discount.",
   "Paling Populer": "Most Popular",

@@ -252,7 +252,8 @@ defmodule Anticeil.Features.Copilot.Db do
               id: r["id"],
               name: r["name"],
               provider: r["provider"],
-              requiredTier: r["required_tier"],
+              requiredTier:
+                if(r["provider"] == "kokoro_preset", do: "free", else: r["required_tier"]),
               embeddingRef: r["embedding_ref"],
               ownerUserId: r["owner_user_id"] || nil,
               language: r["language"] || "en",

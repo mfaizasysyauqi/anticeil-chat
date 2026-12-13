@@ -14,7 +14,7 @@ defmodule Anticeil.Features.Billing.Plans do
         "Upload file hingga 25MB",
         "Streaming HD 720p 30fps",
         "20 Kredit AI Atlas / hari",
-        "Atlas Copilot: 15 mnt/hari Warm-up & 2 suara Kokoro (Cewe/Cowo)"
+        "Atlas Copilot: 15 mnt/hari Warm-up & semua suara Kokoro"
       ]
     },
     "nectar_basic" => %{
@@ -29,7 +29,7 @@ defmodule Anticeil.Features.Billing.Plans do
         "Custom Emojis di semua colony & Super Reactions tanpa batas",
         "Streaming HD 720p 60fps",
         "100 Kredit AI Atlas / hari & Badge Pollen",
-        "Atlas Copilot: Warm-up Unlimited, 3 suara Kokoro & +50 Bonus Dew (hingga 100 mnt)"
+        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro & +50 Bonus Dew (hingga 100 mnt)"
       ]
     },
     "nectar_boost" => %{
@@ -44,7 +44,7 @@ defmodule Anticeil.Features.Billing.Plans do
         "Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF",
         "2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice",
         "500 Kredit AI Atlas / hari + akses Model AI Pro (120B)",
-        "Atlas Copilot: Warm-up Unlimited, Full suara Kokoro, +200 Bonus Dew & diskon 15%"
+        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro, +200 Bonus Dew & diskon 15%"
       ]
     },
     "royal_enterprise" => %{

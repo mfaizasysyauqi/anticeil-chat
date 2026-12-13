@@ -65,7 +65,7 @@ defmodule Anticeil.Features.Copilot.Entitlement do
           if voice[:ownerUserId] == user_id do
             wallet.planTier == "royal"
           else
-            Utils.has_tier_access(wallet.planTier, voice.requiredTier)
+            true
           end
 
         Map.put(voice, :unlocked, unlocked)

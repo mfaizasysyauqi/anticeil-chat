@@ -39,7 +39,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     heart = Enum.find(body["voices"], &(&1["embeddingRef"] == "af_heart"))
     bella = Enum.find(body["voices"], &(&1["embeddingRef"] == "af_bella"))
     assert heart["unlocked"] == true
-    assert bella["unlocked"] == false
+    assert bella["unlocked"] == true
   end
 
   test "warmup session meters quota and enforces exhaustion" do

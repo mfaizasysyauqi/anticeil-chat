@@ -63,7 +63,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     aiCreditsTag: '100 Kredit / Hari',
     summaryShort: 'Upload 50MB, HD 720p, Auto-Translate DM, +50 Dew & Warm-up Unlimited',
     summaryDescription:
-      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, 3 suara Kokoro & +50 Bonus Dew.',
+      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, semua suara Kokoro & +50 Bonus Dew.',
     perks: [
       { icon: 'upload', text: 'Upload file hingga 50MB & Streaming HD 720p 60fps', emphasis: 'pollen' },
       { icon: 'globe', text: 'Translate pesan unlimited & Auto-Translate DM / Group DM', emphasis: 'pollen' },
@@ -71,7 +71,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
       { icon: 'shield', text: 'Badge profil spesial Pollen' },
       { icon: 'zap', text: '100 Kredit AI Atlas / hari', emphasis: 'pollen' },
-      { icon: 'mic', text: 'Copilot: Warm-up Unlimited & 3 suara profesional Kokoro' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited & semua suara profesional Kokoro' },
       { icon: 'droplet', text: '+50 Bonus Dew / bln (hingga 100 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
@@ -106,7 +106,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: 'gem', text: '2 Free Colony Boosts & Free Reward Choice (3 pilihan bonus)' },
       { icon: 'user', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
       { icon: 'zap', text: '500 Kredit AI Atlas / hari & Akses Model Pro (120B)', emphasis: 'nectar' },
-      { icon: 'mic', text: 'Copilot: Warm-up Unlimited, Full suara Kokoro (US/UK/Exec) & diskon 15% Dew' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited, semua suara Kokoro (US/UK/Exec) & diskon 15% Dew' },
       { icon: 'droplet', text: '+200 Bonus Dew / bln (hingga 400 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },

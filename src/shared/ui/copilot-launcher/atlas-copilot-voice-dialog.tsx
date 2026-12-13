@@ -110,7 +110,7 @@ export function AtlasCopilotVoiceDialog({
             <span>{t('Pilih Template Suara Kokoro-82M')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Pilih karakter suara cewe atau cowo untuk Atlas Live Dub & Full Assist. Tier gratis mendapat 1 suara cewe dan 1 suara cowo.')}
+            {t('Pilih karakter suara untuk Atlas Live Dub & Full Assist. Semua suara Kokoro gratis; biaya hanya dari durasi Dew, dan kloning suara kustom tersedia di tier Royal.')}
           </DialogDescription>
         </DialogHeader>
 
