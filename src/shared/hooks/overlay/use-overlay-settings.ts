@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   DEFAULT_USER_SETTINGS,
   userSettingsApi,
@@ -6,21 +6,29 @@ import {
   type SystemSettings,
   type UserSettings,
 } from '@/shared/api/user-settings/user-settings-api';
+import { SETTINGS_STORAGE_KEY } from '@/shared/api/user-settings/user-settings-storage';
+
+const OVERLAY_PERSIST_DELAY_MS = 350;
 
 export function useOverlaySettings(enabled = true) {
   const [settings, setSettings] = useState<UserSettings>(() =>
     userSettingsApi.getCachedSettings(),
   );
+  const pendingPatchRef = useRef<Partial<OverlaySettings>>({});
+  const persistTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
 
-    void userSettingsApi.getSettings().then((loaded) => {
-      if (active && loaded) {
-        setSettings(loaded);
-      }
-    });
+    userSettingsApi
+      .getSettings()
+      .then((loaded) => {
+        if (active && loaded) {
+          setSettings(loaded);
+        }
+      })
+      .catch(() => {});
 
     const handleUpdated = (e: Event) => {
       if (!active) return;
@@ -32,26 +40,48 @@ export function useOverlaySettings(enabled = true) {
       }
     };
 
+    const handleStorage = (event: StorageEvent) => {
+      if (!active || event.key !== SETTINGS_STORAGE_KEY) return;
+      setSettings(userSettingsApi.getCachedSettings());
+    };
+
     window.addEventListener('anticeil_user_settings_updated', handleUpdated);
+    window.addEventListener('storage', handleStorage);
     return () => {
       active = false;
       window.removeEventListener('anticeil_user_settings_updated', handleUpdated);
+      window.removeEventListener('storage', handleStorage);
     };
   }, [enabled]);
 
   const updateOverlay = useCallback((patch: Partial<OverlaySettings>) => {
-    setSettings((prev) => {
-      const nextOverlay: OverlaySettings = {
+    setSettings((prev) => ({
+      ...prev,
+      overlay: {
         ...DEFAULT_USER_SETTINGS.overlay,
         ...prev.overlay,
         ...patch,
-      };
-      void userSettingsApi.updateSettings({ overlay: nextOverlay });
-      return {
-        ...prev,
-        overlay: nextOverlay,
-      };
-    });
+      },
+    }));
+    pendingPatchRef.current = { ...pendingPatchRef.current, ...patch };
+    if (persistTimerRef.current !== null) {
+      window.clearTimeout(persistTimerRef.current);
+    }
+    persistTimerRef.current = window.setTimeout(() => {
+      persistTimerRef.current = null;
+      const pending = pendingPatchRef.current;
+      pendingPatchRef.current = {};
+      const current = userSettingsApi.getCachedSettings();
+      userSettingsApi
+        .updateSettings({
+          overlay: {
+            ...DEFAULT_USER_SETTINGS.overlay,
+            ...current.overlay,
+            ...pending,
+          },
+        })
+        .catch(() => {});
+    }, OVERLAY_PERSIST_DELAY_MS);
   }, []);
 
   return {

@@ -219,6 +219,7 @@ export interface OverlaySettings {
   overlayNotifNowPlaying: boolean;
   overlayOpacity?: number;
   alwaysOnTopDesktop?: boolean;
+  overlayMonitorIndex?: number;
   widgetPositions?: Record<string, { x: number; y: number }>;
 }
 

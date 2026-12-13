@@ -21,6 +21,14 @@ export default defineConfig(async () => {
     },
     server: {
       port: 5173,
+      watch: {
+        ignored: [
+          '**/src-tauri/**',
+          '**/server_elixir/**',
+          '**/server_rust/**',
+          '**/dist/**',
+        ],
+      },
     },
   }
 })

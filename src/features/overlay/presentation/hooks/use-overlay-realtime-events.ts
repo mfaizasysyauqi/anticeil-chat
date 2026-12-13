@@ -1,6 +1,7 @@
-import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { PermissionsSettings } from '@/shared/api/user-settings/user-settings-api';
 import type { LiveCallParticipantInfo, OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
+import { resolveActivityNotification } from '@/features/overlay/domain/usecases/resolve-activity-notification';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -14,6 +15,8 @@ interface UseOverlayRealtimeEventsParams {
   setCallParticipants: Dispatch<SetStateAction<LiveCallParticipantInfo[]>>;
   pushOverlayNotification: (item: Omit<OverlayNotificationItem, 'id' | 'createdAt'>) => void;
   gameDmsVisibility: PermissionsSettings['gameDmsVisibility'];
+  activeColonyId?: string | null;
+  currentActivityAppId?: string | null;
   t: Translate;
 }
 
@@ -27,8 +30,16 @@ export function useOverlayRealtimeEvents({
   setCallParticipants,
   pushOverlayNotification,
   gameDmsVisibility,
+  activeColonyId,
+  currentActivityAppId,
   t,
 }: UseOverlayRealtimeEventsParams) {
+  const callParticipantsRef = useRef(callParticipants);
+
+  useEffect(() => {
+    callParticipantsRef.current = callParticipants;
+  }, [callParticipants]);
+
   useEffect(() => {
     if (!overlayActive || !socket) return;
 
@@ -84,7 +95,7 @@ export function useOverlayRealtimeEvents({
         if (gameDmsVisibility === 'none') return;
         if (
           gameDmsVisibility === 'game-players' &&
-          !callParticipants.some((p) => p.userId === msg.senderId)
+          !callParticipantsRef.current.some((p) => p.userId === msg.senderId)
         ) {
           return;
         }
@@ -101,14 +112,29 @@ export function useOverlayRealtimeEvents({
     const handleActivityEvent = (data: any) => {
       if (!data || data.fromUserId === currentUserId) return;
       if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
-        const appTitle = data.payload?.appName || data.payload?.appId || 'Activity';
+        const { category, appTitle, isSameActivity } = resolveActivityNotification({
+          appId: data.payload?.appId,
+          appTitle: data.payload?.appName,
+          currentActivityAppId,
+        });
         pushOverlayNotification({
-          category: 'game-activity',
-          title: t('Aktivitas Dimulai'),
-          body: `${appTitle}`,
+          category,
+          title: isSameActivity ? t('Sedang Diputar') : t('Aktivitas Dimulai'),
+          body: isSameActivity
+            ? t('{{name}} mulai memainkan aktivitas yang sama dengan Anda.', { name: appTitle })
+            : appTitle,
           channelId: data.channelId,
         });
       }
+    };
+
+    const handleMemberJoined = (data: { hubId?: string; userId?: string }) => {
+      if (!data?.hubId || data.hubId !== activeColonyId) return;
+      pushOverlayNotification({
+        category: 'welcome',
+        title: t('Anggota Baru'),
+        body: t('Seseorang baru bergabung ke colony Anda.'),
+      });
     };
 
     const handleFriendSync = (e: Event) => {
@@ -127,6 +153,7 @@ export function useOverlayRealtimeEvents({
     socket.on('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMedia);
     socket.on('COMMUNITY_CHAT_MESSAGE', handleChatMessage);
     socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleActivityEvent);
+    socket.on('COMMUNITY_MEMBER_JOINED', handleMemberJoined);
     window.addEventListener('anticeil_friends_socket_sync', handleFriendSync);
 
     return () => {
@@ -134,7 +161,18 @@ export function useOverlayRealtimeEvents({
       socket.off('COMMUNITY_CALL_PEER_MEDIA_UPDATED', handlePeerMedia);
       socket.off('COMMUNITY_CHAT_MESSAGE', handleChatMessage);
       socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleActivityEvent);
+      socket.off('COMMUNITY_MEMBER_JOINED', handleMemberJoined);
       window.removeEventListener('anticeil_friends_socket_sync', handleFriendSync);
     };
-  }, [overlayActive, socket, activeCallChannelId, currentUserId, pushOverlayNotification, t]);
+  }, [
+    overlayActive,
+    socket,
+    activeCallChannelId,
+    currentUserId,
+    gameDmsVisibility,
+    activeColonyId,
+    currentActivityAppId,
+    pushOverlayNotification,
+    t,
+  ]);
 }

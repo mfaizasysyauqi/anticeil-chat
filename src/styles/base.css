@@ -37,6 +37,17 @@ body {
   inset: 0;
 }
 
+html.overlay-window-mode,
+body.overlay-window-mode {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html.overlay-window-mode #root {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Allow smooth touch-drag scrolling exclusively within designated scroll containers */
 .overflow-y-auto,
 .overflow-auto,

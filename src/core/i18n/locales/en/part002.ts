@@ -42,7 +42,7 @@ export const enPart002: Record<string, string> = {
   "App Icons": "App Icons",
   "App ID (Opsional)": "App ID (Optional)",
   "AntApp Invitation": "AntApp Invitation",
-  "AntApp Overlay": "AntApp Overlay",
+  "Aplikasi Overlay": "Overlay App",
   "App Settings": "App Settings",
   "AntApps Shops": "AntApps Shops",
   "Appearance": "Appearance",

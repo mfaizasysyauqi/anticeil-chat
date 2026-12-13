@@ -105,6 +105,20 @@ export function useColonyData(options?: UseColonyDataOptions) {
     };
   }, [channels, onOpenCreateColony, onOpenAddFriend]);
 
+  useEffect(() => {
+    const handleOverlayContextSync = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ colonyId?: string | null; channelId?: string | null }>
+      ).detail;
+      if (!detail) return;
+      if (detail.colonyId) setActiveColonyId(detail.colonyId);
+      if (typeof detail.channelId === 'string') setActiveChannelId(detail.channelId);
+    };
+    window.addEventListener('anticeil_overlay_context_sync', handleOverlayContextSync);
+    return () =>
+      window.removeEventListener('anticeil_overlay_context_sync', handleOverlayContextSync);
+  }, []);
+
   return {
     colonies,
     setColonies,

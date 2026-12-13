@@ -9,13 +9,14 @@ import type {
   OverlayWidgetPosition,
 } from '@/features/overlay/presentation/components/overlay-hud-types';
 import { resolveOverlayWidgetPosition } from '@/features/overlay/domain/usecases/resolve-overlay-widget-position';
+import type { OverlayChatMessage } from '@/shared/contracts/overlay/overlay';
 
 export interface UseOverlayHudViewModelParams {
   overlay: ReturnType<typeof useOverlaySettings>['overlay'];
   updateOverlay: ReturnType<typeof useOverlaySettings>['updateOverlay'];
   perms: ReturnType<typeof usePermissionsSettings>;
   channels: AppOverlayControllerProps['channels'];
-  messages: AppOverlayControllerProps['messages'];
+  messages: OverlayChatMessage[];
   activeChannel: AppOverlayControllerProps['activeChannel'];
   activeCallChannelId: AppOverlayControllerProps['activeCallChannelId'];
   selectedActivityAppId: AppOverlayControllerProps['selectedActivityAppId'];
@@ -32,6 +33,7 @@ export interface UseOverlayHudViewModelParams {
   setChatInput: React.Dispatch<React.SetStateAction<string>>;
   isSendingChat: boolean;
   setIsSendingChat: React.Dispatch<React.SetStateAction<boolean>>;
+  openWidgets: Record<string, boolean>;
 }
 
 export function useOverlayHudViewModel({
@@ -56,6 +58,7 @@ export function useOverlayHudViewModel({
   setChatInput,
   isSendingChat,
   setIsSendingChat,
+  openWidgets,
 }: UseOverlayHudViewModelParams) {
   const effectiveCallParticipants = useMemo<LiveCallParticipantInfo[]>(() => {
     const base: LiveCallParticipantInfo[] =
@@ -157,12 +160,17 @@ export function useOverlayHudViewModel({
 
   const showVoiceWidget =
     overlay.widgetVoice &&
-    (isUnlocked || (overlay.isVoiceWidgetPinned && Boolean(activeCallChannelId)));
-  const showQuickActionsWidget = overlay.widgetQuickActions && isUnlocked;
-  const showChatWidget = overlay.widgetChat && isUnlocked;
-  const showActivityWidget = overlay.widgetActivity && isUnlocked;
-  const showVideoWidget = overlay.widgetVideo && isUnlocked;
-  const showStreamsWidget = overlay.widgetStreams && isUnlocked;
+    (isUnlocked
+      ? Boolean(openWidgets.voice)
+      : overlay.isVoiceWidgetPinned && Boolean(activeCallChannelId));
+  const showQuickActionsWidget =
+    overlay.widgetQuickActions && isUnlocked && Boolean(openWidgets.quickActions);
+  const showChatWidget = overlay.widgetChat && isUnlocked && Boolean(openWidgets.chat);
+  const showActivityWidget =
+    overlay.widgetActivity && isUnlocked && Boolean(openWidgets.activity);
+  const showVideoWidget = overlay.widgetVideo && isUnlocked && Boolean(openWidgets.video);
+  const showStreamsWidget =
+    overlay.widgetStreams && isUnlocked && Boolean(openWidgets.streams);
   const hasVisibleNotifications = overlay.widgetNotifications && notifications.length > 0;
 
   const shouldRender = Boolean(

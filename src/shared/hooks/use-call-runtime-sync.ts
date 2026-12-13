@@ -10,6 +10,7 @@ import {
   type ProcessedAudioHandle,
   type VideoBackgroundHandle,
 } from '@/shared/utils/voice-media-pipeline';
+import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
 
 export interface UseCallRuntimeSyncOptions {
   isCallActive: boolean;
@@ -39,7 +40,7 @@ export function useCallRuntimeSync({
   setIsMuted,
 }: UseCallRuntimeSyncOptions) {
   useEffect(() => {
-    if (!isCallActive || !channelId) return;
+    if (isOverlayWindowMode() || !isCallActive || !channelId) return;
 
     let lastSettings: VoiceSettingsState = loadVoiceSettings();
     let pttReleaseTimer: ReturnType<typeof setTimeout> | null = null;

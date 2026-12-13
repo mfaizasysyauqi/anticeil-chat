@@ -102,8 +102,17 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
         setActiveCallChannelId(detail.targetChannelId);
       }
     };
+    const handleOverlayContextSync = (e: Event) => {
+      const detail = (e as CustomEvent<{ callChannelId?: string | null }>).detail;
+      if (!detail || detail.callChannelId === undefined) return;
+      setActiveCallChannelId(detail.callChannelId);
+    };
     window.addEventListener('anticeil_switch_voice_channel', handleSwitchVoiceChannel);
-    return () => window.removeEventListener('anticeil_switch_voice_channel', handleSwitchVoiceChannel);
+    window.addEventListener('anticeil_overlay_context_sync', handleOverlayContextSync);
+    return () => {
+      window.removeEventListener('anticeil_switch_voice_channel', handleSwitchVoiceChannel);
+      window.removeEventListener('anticeil_overlay_context_sync', handleOverlayContextSync);
+    };
   }, []);
 
   return {

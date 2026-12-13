@@ -230,7 +230,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   overlay: {
     enableOverlay: true,
     enableLegacyOverlay: true,
-    overlayLockKeybind: "SHIFT + '",
+    overlayLockKeybind: 'SHIFT + `',
     enableClickableRegions: true,
     widgetVoice: true,
     widgetQuickActions: true,
@@ -250,6 +250,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     overlayNotifNowPlaying: true,
     overlayOpacity: 92,
     alwaysOnTopDesktop: false,
+    overlayMonitorIndex: 0,
     widgetPositions: {},
   },
   activityPrivacy: DEFAULT_ACTIVITY_PRIVACY_SETTINGS,
