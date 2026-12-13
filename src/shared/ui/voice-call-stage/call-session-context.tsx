@@ -83,6 +83,9 @@ function ActiveCallSessionProvider({
     participants: call.participants,
     channelId: channel.id,
     channelName: channel.name,
+    socket,
+    currentUserId: currentUser?.id,
+    currentUserName: call.currentUserName,
   });
 
   return (

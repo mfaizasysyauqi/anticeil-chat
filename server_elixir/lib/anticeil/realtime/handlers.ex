@@ -95,6 +95,30 @@ defmodule Anticeil.Realtime.Handlers do
     {state, []}
   end
 
+  def handle_event("COMMUNITY_CALL_RECORDING_STATE", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    channel_id = data["channelId"]
+
+    if channel_id not in [nil, ""] do
+      user = if is_map(state.user), do: state.user, else: %{}
+
+      Anticeil.Realtime.Broadcast.broadcast_from(
+        state.sid,
+        "call:#{channel_id}",
+        "COMMUNITY_CALL_RECORDING_STATE",
+        %{
+          "channelId" => channel_id,
+          "socketId" => state.sid,
+          "userId" => user["id"] || user["sub"],
+          "userName" => data["userName"],
+          "isRecording" => data["isRecording"] == true
+        }
+      )
+    end
+
+    {state, []}
+  end
+
   def handle_event("COMMUNITY_PRESENCE_UPDATE", data, state) do
     data = if is_map(data), do: data, else: %{}
 

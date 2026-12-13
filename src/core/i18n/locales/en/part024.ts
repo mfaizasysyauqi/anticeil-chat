@@ -54,4 +54,5 @@ export const enPart024: Record<string, string> = {
   "Mulai merekam channel?": "Start recording the channel?",
   "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Pastikan semua peserta menyetujuinya.": "Participant video recordings are saved on this device, not on the server. Make sure every participant consents.",
   "Mulai Rekam": "Start Recording",
+  "{{names}} sedang merekam": "{{names}} is recording",
 };

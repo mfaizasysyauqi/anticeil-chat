@@ -293,6 +293,13 @@ function CallStageView({
         call={call}
       />
 
+      {recorder && recorder.peerRecordingNames.length > 0 && (
+        <div className="pointer-events-none absolute right-3 top-14 z-20 flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-2.5 py-1 text-2xs font-semibold text-foreground backdrop-blur-xs">
+          <span className="size-2 animate-pulse rounded-full bg-destructive" />
+          {t('{{names}} sedang merekam', { names: recorder.peerRecordingNames.join(', ') })}
+        </div>
+      )}
+
       <CallStageContent
         call={call}
         channel={channel}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import type { Socket } from 'socket.io-client';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { isTauriRuntime } from '@/shared/api/voice/speech-adapter-utils';
 import { desktopOverlayBridge } from '@/shared/api/overlay/overlay-api';
@@ -10,6 +11,7 @@ export interface CallRecorderControls {
   elapsedSeconds: number;
   recordedCount: number;
   savedFiles: string[];
+  peerRecordingNames: string[];
   error: string | null;
   start: () => void;
   stop: () => void;
@@ -19,6 +21,9 @@ export interface UseCallRecorderOptions {
   participants: CallParticipant[];
   channelId: string;
   channelName: string;
+  socket: Socket | null;
+  currentUserId?: string;
+  currentUserName?: string;
 }
 
 interface ActiveRecorder {
@@ -84,11 +89,15 @@ export function useCallRecorder({
   participants,
   channelId,
   channelName,
+  socket,
+  currentUserId,
+  currentUserName,
 }: UseCallRecorderOptions): CallRecorderControls {
   const isSupported = isRecorderSupported();
   const [isRecording, setIsRecording] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [savedFiles, setSavedFiles] = useState<string[]>([]);
+  const [peerRecordingNames, setPeerRecordingNames] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const recordersRef = useRef<Map<string, ActiveRecorder>>(new Map());
   const sessionRef = useRef<string>('');
@@ -161,6 +170,39 @@ export function useCallRecorder({
     [channelName, finalizeRecorder],
   );
 
+  const emitRecordingState = useCallback(
+    (next: boolean) => {
+      socket?.emit('COMMUNITY_CALL_RECORDING_STATE', {
+        channelId,
+        isRecording: next,
+        userName: currentUserName,
+      });
+    },
+    [socket, channelId, currentUserName],
+  );
+
+  useEffect(() => {
+    if (!socket) return;
+    const handlePeerRecording = (data: {
+      channelId?: string;
+      userId?: string;
+      userName?: string;
+      isRecording?: boolean;
+    }) => {
+      if (!data || data.channelId !== channelId) return;
+      if (data.userId && currentUserId && data.userId === currentUserId) return;
+      const name = data.userName || 'Peserta';
+      setPeerRecordingNames((prev) => {
+        if (data.isRecording) return prev.includes(name) ? prev : [...prev, name];
+        return prev.filter((item) => item !== name);
+      });
+    };
+    socket.on('COMMUNITY_CALL_RECORDING_STATE', handlePeerRecording);
+    return () => {
+      socket.off('COMMUNITY_CALL_RECORDING_STATE', handlePeerRecording);
+    };
+  }, [socket, channelId, currentUserId]);
+
   const start = useCallback(() => {
     if (!isSupported || isRecording) return;
     sessionRef.current = String(Date.now());
@@ -170,11 +212,13 @@ export function useCallRecorder({
     setError(null);
     setElapsedSeconds(0);
     setIsRecording(true);
-  }, [isRecording, isSupported]);
+    emitRecordingState(true);
+  }, [emitRecordingState, isRecording, isSupported]);
 
   const stop = useCallback(() => {
     if (!isRecording) return;
     setIsRecording(false);
+    emitRecordingState(false);
     const entries = Array.from(recordersRef.current.values());
     recordersRef.current.clear();
     entries.forEach((entry) => {
@@ -187,7 +231,7 @@ export function useCallRecorder({
         void finalizeRecorder(entry);
       }
     });
-  }, [finalizeRecorder, isRecording]);
+  }, [emitRecordingState, finalizeRecorder, isRecording]);
 
   useEffect(() => {
     if (!isRecording) return;
@@ -217,6 +261,7 @@ export function useCallRecorder({
 
   useEffect(() => {
     return () => {
+      emitRecordingState(false);
       recordersRef.current.forEach((entry) => {
         try {
           entry.recorder.stop();
@@ -226,7 +271,7 @@ export function useCallRecorder({
       });
       recordersRef.current.clear();
     };
-  }, [channelId]);
+  }, [channelId, emitRecordingState]);
 
   return {
     isSupported,
@@ -234,6 +279,7 @@ export function useCallRecorder({
     elapsedSeconds,
     recordedCount: isRecording ? recordersRef.current.size : 0,
     savedFiles,
+    peerRecordingNames,
     error,
     start,
     stop,

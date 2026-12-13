@@ -31,4 +31,5 @@ export const idPart024: Record<string, string> = {
   "Mulai merekam channel?": "Mulai merekam channel?",
   "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Pastikan semua peserta menyetujuinya.": "Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Pastikan semua peserta menyetujuinya.",
   "Mulai Rekam": "Mulai Rekam",
+  "{{names}} sedang merekam": "{{names}} sedang merekam",
 };
