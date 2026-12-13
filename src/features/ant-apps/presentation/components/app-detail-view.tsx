@@ -1,4 +1,4 @@
-import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio } from 'lucide-react';
+import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard } from 'lucide-react';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
@@ -126,6 +126,18 @@ export function AppDetailView({
                 <Radio className="size-3.5 text-muted-foreground" />
                 <span>{t('Buka di Saluran Lain')}</span>
               </DropdownMenuItem>
+              {currentApp.manageInApp && (
+                <DropdownMenuItem
+                  onClick={() => {
+                    onLaunchStandalone(currentApp);
+                    toast.info(t('Langganan AntApp ini dikelola di dalam aplikasinya.'));
+                  }}
+                  className="gap-2 cursor-pointer text-xs"
+                >
+                  <CreditCard className="size-3.5 text-primary" />
+                  <span>{t('Kelola Langganan')}</span>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => toast.info(t('AntApp ini terhubung langsung ke database aktif Anticeil.'))}

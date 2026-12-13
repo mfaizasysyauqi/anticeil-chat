@@ -8,3 +8,5 @@ export {
   NATIVE_APPS,
   normalizeNativeAppId,
 } from '@/shared/contracts/ant-apps/native-apps-registry';
+export type { AntAppPlan } from '@/shared/contracts/ant-apps/app-plans';
+export { ANT_APP_PLANS, plansForApp } from '@/shared/contracts/ant-apps/app-plans';

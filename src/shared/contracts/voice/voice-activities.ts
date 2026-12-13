@@ -37,6 +37,7 @@ export interface VoiceAppDefinition {
   isPromoted?: boolean;
   voiceOnly?: boolean;
   supportsStandalone?: boolean;
+  manageInApp?: boolean;
   badge?: string;
   accentColor: string;
   buttonClass?: string;
@@ -88,6 +89,7 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
   {
     id: 'anticeil-flow',
     title: 'Anticeil Flow',
+    manageInApp: true,
     bannerTitle: 'ANTICEIL FLOW',
     developer: 'Anticeil Official',
     category: 'productivity',
