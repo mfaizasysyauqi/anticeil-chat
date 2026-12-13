@@ -24,6 +24,9 @@ export interface CallSessionProviderProps {
   } | null | undefined;
   isPlusOrAbove: boolean;
   socket: Socket | null;
+  initialAppId?: string | null;
+  onToggleActivity?: (open?: boolean) => void;
+  onActivityChange?: (appId: string | null) => void;
   children: ReactNode;
 }
 
@@ -37,6 +40,9 @@ export function CallSessionProvider({
   currentUser,
   isPlusOrAbove,
   socket,
+  initialAppId,
+  onToggleActivity,
+  onActivityChange,
   children,
 }: CallSessionProviderProps) {
   if (!channel) {
@@ -51,6 +57,9 @@ export function CallSessionProvider({
       currentUser={currentUser}
       isPlusOrAbove={isPlusOrAbove}
       socket={socket}
+      initialAppId={initialAppId}
+      onToggleActivity={onToggleActivity}
+      onActivityChange={onActivityChange}
     >
       {children}
     </ActiveCallSessionProvider>
@@ -67,6 +76,9 @@ function ActiveCallSessionProvider({
   currentUser,
   isPlusOrAbove,
   socket,
+  initialAppId,
+  onToggleActivity,
+  onActivityChange,
   children,
 }: CallSessionProviderProps & { channel: ColonyChannel }) {
   const call = useCallWebRTC({
@@ -76,7 +88,9 @@ function ActiveCallSessionProvider({
     isPlusOrAbove,
     socket,
     isCallActive: true,
-    initialAppId: null,
+    initialAppId,
+    onToggleActivity,
+    onActivityChange,
   });
 
   const recorder = useCallRecorder({
