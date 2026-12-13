@@ -53,6 +53,20 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def dew_requests_per_day do
+    case Integer.parse(String.trim(System.get_env("AP_DEW_REQUESTS_PER_DAY") || "")) do
+      {value, _} when value > 0 -> value
+      _ -> 3100
+    end
+  end
+
+  def dew_free_quota_share do
+    case Float.parse(String.trim(System.get_env("AP_DEW_FREE_QUOTA_SHARE") || "")) do
+      {value, _} when value >= 0 and value <= 1 -> value
+      _ -> 0.25
+    end
+  end
+
   def internal_service_token do
     String.trim(System.get_env("AP_INTERNAL_SERVICE_TOKEN") || "")
   end

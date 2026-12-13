@@ -1,4 +1,5 @@
 defmodule Anticeil.Features.Billing.Dew do
+  alias Anticeil.Config.Env
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.Billing.Plans
 
@@ -214,6 +215,109 @@ defmodule Anticeil.Features.Billing.Dew do
       end
     end
   end
+
+  def spend_request_dew(user_id, idempotency_key, amount \\ 1) do
+    Anticeil.Features.Billing.Tables.ensure_billing_tables()
+    key = idempotency_key |> to_string() |> String.trim()
+    safe_amount = max(1, to_amount(amount))
+
+    if key == "" do
+      {:error, :idempotency_key_required}
+    else
+      :global.trans({{:dew_request, user_id, key}, self()}, fn ->
+        case read_request_log(key) do
+          %{"response" => response} ->
+            {:replay, decode_response(response)}
+
+          nil ->
+            current = read_or_migrate_dew_balance(user_id)
+            bucket = if current.seasonalDew >= safe_amount, do: "water", else: "honey"
+            usage = request_usage_today()
+
+            cond do
+              current.dew < safe_amount ->
+                {:error, :insufficient_dew, current}
+
+              bucket == "water" and usage.water >= free_request_quota() ->
+                {:error, :free_quota_exhausted, current}
+
+              usage.total >= Env.dew_requests_per_day() ->
+                {:error, :daily_quota_exhausted, current}
+
+              true ->
+                result = spend_shop_dew(user_id, safe_amount)
+
+                if result.ok do
+                  response = %{
+                    "amount" => safe_amount,
+                    "bucket" => bucket,
+                    "waterDew" => result.balance.waterDew,
+                    "honeyDew" => result.balance.honeyDew,
+                    "seasonEndsAt" => result.balance.seasonEndsAt
+                  }
+
+                  write_request_log(key, user_id, safe_amount, bucket, response)
+                  {:ok, response}
+                else
+                  {:error, :insufficient_dew, result.balance}
+                end
+            end
+        end
+      end)
+    end
+  end
+
+  def free_request_quota do
+    trunc(Env.dew_requests_per_day() * Env.dew_free_quota_share())
+  end
+
+  defp read_request_log(key) do
+    case Anticeil.Core.Db.query(
+           "SELECT response FROM anticeil_dew_request_log WHERE idempotency_key = $1 LIMIT 1",
+           [key]
+         ) do
+      {:ok, [row | _]} -> row
+      _ -> nil
+    end
+  end
+
+  defp write_request_log(key, user_id, amount, bucket, response) do
+    Anticeil.Core.Db.query(
+      """
+      INSERT INTO anticeil_dew_request_log (idempotency_key, user_id, amount, bucket, response)
+      VALUES ($1, $2, $3, $4, $5::jsonb)
+      ON CONFLICT DO NOTHING
+      """,
+      [key, user_id, amount, bucket, Jason.encode!(response)]
+    )
+  end
+
+  defp request_usage_today do
+    case Anticeil.Core.Db.query(
+           """
+           SELECT
+             COUNT(*) FILTER (WHERE bucket = 'water')::int AS water,
+             COUNT(*)::int AS total
+           FROM anticeil_dew_request_log
+           WHERE created_at >= date_trunc('day', NOW())
+           """,
+           []
+         ) do
+      {:ok, [row | _]} -> %{water: row["water"] || 0, total: row["total"] || 0}
+      _ -> %{water: 0, total: 0}
+    end
+  end
+
+  defp decode_response(response) when is_map(response), do: response
+
+  defp decode_response(response) when is_binary(response) do
+    case Jason.decode(response) do
+      {:ok, map} when is_map(map) -> map
+      _ -> %{}
+    end
+  end
+
+  defp decode_response(_response), do: %{}
 
   defp to_amount(value) do
     case to_number(value) do

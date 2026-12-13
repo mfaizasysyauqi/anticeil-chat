@@ -71,6 +71,15 @@ defmodule Anticeil.Features.Billing.Tables do
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     PRIMARY KEY (user_id, claim_date)
   );
+  CREATE TABLE IF NOT EXISTS anticeil_dew_request_log (
+    idempotency_key VARCHAR(128) PRIMARY KEY,
+    user_id VARCHAR(128) NOT NULL,
+    amount NUMERIC(10,2) NOT NULL,
+    bucket VARCHAR(16) NOT NULL,
+    response JSONB,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  );
+  CREATE INDEX IF NOT EXISTS idx_dew_request_log_created ON anticeil_dew_request_log(created_at);
   CREATE TABLE IF NOT EXISTS anticeil_gifts (
     id VARCHAR(128) PRIMARY KEY,
     sender_user_id VARCHAR(128) NOT NULL,

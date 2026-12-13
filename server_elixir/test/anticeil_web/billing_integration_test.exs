@@ -9,7 +9,7 @@ defmodule AnticeilWeb.BillingIntegrationTest do
     Tables.ensure_billing_tables()
 
     Repo.query!(
-      "TRUNCATE anticeil_user_subscriptions, anticeil_subscription_credits, anticeil_payment_methods, anticeil_billing_transactions, anticeil_gifts, anticeil_dew_daily_claims CASCADE"
+      "TRUNCATE anticeil_user_subscriptions, anticeil_subscription_credits, anticeil_payment_methods, anticeil_billing_transactions, anticeil_gifts, anticeil_dew_daily_claims, anticeil_dew_request_log CASCADE"
     )
 
     :ok
@@ -243,20 +243,16 @@ defmodule AnticeilWeb.BillingIntegrationTest do
   end
 
 
-  test "internal Dew spend uses water first then honey" do
+  test "internal Dew spend is idempotent and uses water first" do
     session = sign_up("billing-dew-spend@example.com")
     user_id = session["id"]
-
-    previous = System.get_env("AP_INTERNAL_SERVICE_TOKEN")
-    System.put_env("AP_INTERNAL_SERVICE_TOKEN", "service-token-test")
-
-    on_exit(fn ->
-      if previous,
-        do: System.put_env("AP_INTERNAL_SERVICE_TOKEN", previous),
-        else: System.delete_env("AP_INTERNAL_SERVICE_TOKEN")
-    end)
-
     season = Dew.get_current_dew_season()
+
+    set_service_env(%{
+      "AP_INTERNAL_SERVICE_TOKEN" => "service-token-test",
+      "AP_DEW_REQUESTS_PER_DAY" => "100",
+      "AP_DEW_FREE_QUOTA_SHARE" => "0.5"
+    })
 
     Anticeil.Core.Kv.set("community_shop_balance_#{user_id}", %{
       "paidDew" => 10,
@@ -272,18 +268,96 @@ defmodule AnticeilWeb.BillingIntegrationTest do
     unauthorized = request(:post, "/v1/billing/dew/spend", %{"userId" => user_id, "amount" => 3})
     assert unauthorized.status == 401
 
-    spent =
-      conn(:post, "/v1/billing/dew/spend", Jason.encode!(%{"userId" => user_id, "amount" => 7}))
-      |> put_req_header("content-type", "application/json")
-      |> put_req_header("x-service-token", "service-token-test")
-      |> AnticeilWeb.Endpoint.call([])
+    first = spend_dew(user_id, "req_1", 7)
+    assert first.status == 200
+    first_body = json_body(first)
+    assert first_body["replayed"] == false
+    assert first_body["bucket"] == "honey"
+    assert first_body["waterDew"] == 0
+    assert first_body["honeyDew"] == 8
 
-    assert spent.status == 200
-    body = json_body(spent)
-    assert body["waterUsed"] == 5
-    assert body["honeyUsed"] == 2
-    assert body["waterDew"] == 0
-    assert body["honeyDew"] == 8
+    replay = spend_dew(user_id, "req_1", 7)
+    assert replay.status == 200
+    assert json_body(replay)["replayed"] == true
+    assert json_body(replay)["honeyDew"] == 8
+  end
+
+  test "internal Dew spend enforces the free quota share" do
+    session = sign_up("billing-dew-quota@example.com")
+    user_id = session["id"]
+
+    set_service_env(%{
+      "AP_INTERNAL_SERVICE_TOKEN" => "service-token-test",
+      "AP_DEW_REQUESTS_PER_DAY" => "2",
+      "AP_DEW_FREE_QUOTA_SHARE" => "0.5"
+    })
+
+    Anticeil.Core.Kv.set("community_shop_balance_#{user_id}", %{
+      "paidDew" => 0,
+      "seasonalDew" => 10,
+      "currencyCode" => "IDR",
+      "dew" => 10,
+      "orbs" => 10
+    })
+
+    assert spend_dew(user_id, "quota_1", 1).status == 200
+
+    blocked = spend_dew(user_id, "quota_2", 1)
+    assert blocked.status == 429
+    assert json_body(blocked)["error"] == "FREE_QUOTA_EXHAUSTED"
+  end
+
+  test "internal Dew spend enforces the daily platform quota" do
+    session = sign_up("billing-dew-daily@example.com")
+    user_id = session["id"]
+
+    set_service_env(%{
+      "AP_INTERNAL_SERVICE_TOKEN" => "service-token-test",
+      "AP_DEW_REQUESTS_PER_DAY" => "1",
+      "AP_DEW_FREE_QUOTA_SHARE" => "0"
+    })
+
+    Anticeil.Core.Kv.set("community_shop_balance_#{user_id}", %{
+      "paidDew" => 10,
+      "seasonalDew" => 0,
+      "currencyCode" => "IDR",
+      "dew" => 10,
+      "orbs" => 10
+    })
+
+    assert spend_dew(user_id, "daily_1", 1).status == 200
+
+    blocked = spend_dew(user_id, "daily_2", 1)
+    assert blocked.status == 429
+    assert json_body(blocked)["error"] == "DAILY_QUOTA_EXHAUSTED"
+  end
+
+  defp spend_dew(user_id, idempotency_key, amount) do
+    conn(
+      :post,
+      "/v1/billing/dew/spend",
+      Jason.encode!(%{
+        "userId" => user_id,
+        "idempotencyKey" => idempotency_key,
+        "amount" => amount
+      })
+    )
+    |> put_req_header("content-type", "application/json")
+    |> put_req_header("x-service-token", "service-token-test")
+    |> AnticeilWeb.Endpoint.call([])
+  end
+
+  defp set_service_env(values) do
+    previous = Map.new(values, fn {key, _} -> {key, System.get_env(key)} end)
+
+    Enum.each(values, fn {key, value} -> System.put_env(key, value) end)
+
+    on_exit(fn ->
+      Enum.each(previous, fn
+        {key, nil} -> System.delete_env(key)
+        {key, value} -> System.put_env(key, value)
+      end)
+    end)
   end
 
 end
