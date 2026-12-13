@@ -1,10 +1,9 @@
 import { ShieldCheck, Edit3, ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { AppLogo } from '@/shared/ui/app-logo';
 import { useTranslation } from '@/core/i18n/index';
-import { cn, sanitizeHref } from '@/shared/utils/index';
+import { sanitizeHref } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
+import { ActivityCard } from '@/features/ant-apps/presentation/components/activity-card';
 import type { AppLinkItem } from '@/features/ant-apps/presentation/hooks/use-app-detail';
 
 export interface AppDetailOverviewProps {
@@ -79,68 +78,9 @@ export function AppDetailOverview({
             {t('AntApps Serupa Lainnya')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-            {relatedApps.map((rel) => {
-              const RelIcon = resolveValidAppIcon(rel);
-              const relCategoryLabel =
-                rel.category === 'productivity'
-                  ? t('Utilitas')
-                  : rel.category === 'game'
-                  ? t('Game')
-                  : t('Hiburan');
-
-              return (
-                <div
-                  key={rel.id}
-                  onClick={() => onSelectOtherApp(rel)}
-                  className="rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
-                >
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated shrink-0">
-                    {rel.bannerImage ? (
-                      <img
-                        src={rel.bannerImage}
-                        alt={rel.title}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div
-                        className={cn(
-                          'w-full h-full flex items-center justify-center bg-gradient-to-br',
-                          rel.bannerGradient || 'from-scrim/80 to-scrim'
-                        )}
-                      >
-                        <RelIcon className="size-8 text-scrim-foreground/30" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-scrim/60 via-transparent to-transparent pointer-events-none" />
-                  </div>
-
-                  <div className="relative z-10 -mt-5 ml-3 flex items-center justify-between pr-3 pointer-events-none">
-                    <AppLogo
-                      icon={RelIcon}
-                      logoUrl={rel.logoUrl}
-                      title={rel.title}
-                      iconColor={rel.iconColor}
-                      className="size-10 rounded-xl shadow-md group-hover:scale-105 transition-transform"
-                      borderClassName="border-2"
-                      paddingClassName={rel.logoUrl ? 'p-0' : 'p-1.5'}
-                    />
-                  </div>
-
-                  <div className="px-3 pt-1 pb-3 flex-1 flex flex-col justify-start">
-                    <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
-                      {rel.title}
-                    </h4>
-                    <span className="text-xss text-muted-foreground/80 font-medium capitalize mt-0.5">
-                      {relCategoryLabel}
-                    </span>
-                    <p className="text-2xs text-muted-foreground line-clamp-2 leading-relaxed mt-1">
-                      {rel.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+            {relatedApps.map((rel) => (
+              <ActivityCard key={rel.id} app={rel} onOpenDetail={onSelectOtherApp} />
+            ))}
           </div>
         </div>
       )}
