@@ -2,6 +2,17 @@ export type AntAppPlanTier = 'free' | 'plus' | 'team' | 'enterprise';
 
 export type AntAppPlanCell = string | boolean;
 
+export const ANT_APP_PLAN_TIERS: readonly AntAppPlanTier[] = [
+  'free',
+  'plus',
+  'team',
+  'enterprise',
+];
+
+export function isAntAppPlanTier(value: string): value is AntAppPlanTier {
+  return (ANT_APP_PLAN_TIERS as readonly string[]).includes(value);
+}
+
 export interface AntAppPlan {
   appId: string;
   planId: AntAppPlanTier;

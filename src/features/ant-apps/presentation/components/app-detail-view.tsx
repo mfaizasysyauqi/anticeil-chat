@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard, Sparkles } from 'lucide-react';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
@@ -21,7 +21,8 @@ import { AppDetailOverview } from '@/features/ant-apps/presentation/components/a
 import { AppDetailSidebar } from '@/features/ant-apps/presentation/components/app-detail-sidebar';
 import { AppDetailEditDialog } from '@/features/ant-apps/presentation/components/app-detail-edit-dialog';
 import { AntAppPlansDialog } from '@/features/ant-apps/presentation/components/ant-app-plans-dialog';
-import { catalogForApp } from '@/shared/contracts/ant-apps/app-plans';
+import { catalogForApp, isAntAppPlanTier, type AntAppPlanTier } from '@/shared/contracts/ant-apps/app-plans';
+import { flowBillingApi } from '@/shared/api/ant-apps/flow-billing-api';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -52,6 +53,19 @@ export function AppDetailView({
 }: AppDetailViewProps) {
   const { t } = useTranslation();
   const [isPlansOpen, setIsPlansOpen] = useState(false);
+  const [currentPlanId, setCurrentPlanId] = useState<AntAppPlanTier | undefined>(undefined);
+
+  useEffect(() => {
+    if (!isPlansOpen) return;
+    let active = true;
+    void flowBillingApi.getBillingInfo().then((info) => {
+      if (active && info && isAntAppPlanTier(info.planId)) setCurrentPlanId(info.planId);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isPlansOpen]);
+
   const {
     currentApp,
     canEdit,
@@ -257,6 +271,7 @@ export function AppDetailView({
         onOpenChange={setIsPlansOpen}
         appId={currentApp.id}
         appTitle={currentApp.title}
+        currentPlanId={currentPlanId}
         onManageSubscription={() => {
           setIsPlansOpen(false);
           window.dispatchEvent(
