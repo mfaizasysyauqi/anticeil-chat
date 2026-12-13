@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Automod do
   alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Core.Events.EventBus
   alias Anticeil.Features.Community.Audit
   alias Anticeil.Features.Community.Runtime.AutomodState, as: State
   alias Anticeil.Features.Community.Moderation.{Members, Safety}
@@ -457,6 +458,15 @@ defmodule Anticeil.Features.Community.Automod do
         "matchedKeyword" => matched_keyword,
         "channelId" => e.channelId
       }
+    })
+
+    EventBus.publish("automod:incident", %{
+      "hubId" => e.hubId,
+      "channelId" => e.channelId,
+      "senderId" => e.senderId,
+      "action" => type,
+      "rule" => rule || type,
+      "keyword" => matched_keyword
     })
   end
 

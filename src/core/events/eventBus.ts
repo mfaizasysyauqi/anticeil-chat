@@ -16,6 +16,16 @@ export type AppEventMap = {
   // realtime / socket
   'realtime:connected': { sid: string };
   'realtime:disconnected': { reason: string };
+  'presence:updated': { userId?: string; status?: string };
+
+  // notifikasi
+  'notifications:new': { id: string };
+  'notifications:read': { id?: string; all?: boolean };
+  'notifications:deleted': { id?: string; all?: boolean };
+
+  // automod & badge
+  'automod:incident': { hubId?: string; rule?: string; keyword?: string };
+  'badges:updated': { userId?: string };
 
   // voice -> copilot
   'voice:audio-frame': { channelId: string; speakerId: string; rms: number };

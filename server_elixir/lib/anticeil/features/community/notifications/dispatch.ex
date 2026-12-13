@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Notifications.Dispatch do
   alias Anticeil.Core.{Db, Kv, Time}
+  alias Anticeil.Core.Events.EventBus
   alias Anticeil.Features.Community.Notifications.Preferences
 
   def dispatch_user_notifications(params) do
@@ -68,6 +69,15 @@ defmodule Anticeil.Features.Community.Notifications.Dispatch do
 
           insert_notification(record, target_user_id, created_at)
           sync_kv(target_user_id, record)
+
+          EventBus.publish("notifications:created", %{
+            "userId" => target_user_id,
+            "notificationId" => id,
+            "type" => type,
+            "channelId" => record["channelId"],
+            "colonyId" => record["colonyId"]
+          })
+
           [record]
         else
           []

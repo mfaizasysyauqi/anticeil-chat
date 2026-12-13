@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Badges.Domain.UseCases.GetUserBadgesSummary do
   alias Anticeil.Config.Env
   alias Anticeil.Core.Kv
+  alias Anticeil.Core.Events.EventBus
   alias Anticeil.Features.Badges.{Definitions, Evaluators, Utils}
   alias Anticeil.Features.Badges.Data.Repositories.BadgeSourcesRepository
   alias Anticeil.Features.Billing.{Dew, Plans}
@@ -248,6 +249,7 @@ defmodule Anticeil.Features.Badges.Domain.UseCases.GetUserBadgesSummary do
     if Evaluators.was_unlocked_at_changed(state) and
          clean_user_id not in ["", "default-user", "me"] do
       Utils.save_stored_stats(Map.put(stored, "unlockedAtMap", state.unlockedAtMap))
+      EventBus.publish("badges:updated", %{"userId" => clean_user_id})
     end
 
     order_map =

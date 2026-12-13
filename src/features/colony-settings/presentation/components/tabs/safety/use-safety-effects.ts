@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { toast } from 'sonner';
+import { eventBus } from '@/core/events/eventBus';
 import type { Colony, ColonyAuditEntry, ColonyModReport } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { getSocket } from '@/core/providers/socket-provider';
@@ -98,9 +98,11 @@ export function useSafetyEffects({
         createdAt: new Date().toISOString(),
       };
       setIncidents((prev) => [newEntry, ...prev]);
-      toast.warning(
-        t('[Peringatan Keamanan] {{type}}: {{reason}}.', { type: alertData?.type || 'AutoMod', reason: alertData?.matchedKeyword || alertData?.reason || 'pelanggaran terdeteksi' })
-      );
+      eventBus.emit('automod:incident', {
+        hubId: activeColony.id,
+        rule: alertData?.type || 'AUTOMOD_BLOCK',
+        keyword: alertData?.matchedKeyword || alertData?.reason,
+      });
     };
 
     const handleReportCreated = (rep: ColonyModReport) => {

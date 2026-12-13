@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { badgesApi, BADGES_UPDATED_EVENT } from '@/shared/api/badges/badges-api';
+import { eventBus } from '@/core/events/eventBus';
+import { badgesApi } from '@/shared/api/badges/badges-api';
 import type { UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export function useUserBadges(userId?: string | null, isSelf = true) {
@@ -37,16 +38,12 @@ export function useUserBadges(userId?: string | null, isSelf = true) {
       })
       .catch(() => {});
 
-    const handleUpdated = (e: Event) => {
+    const handleUpdated = ({ userId: updatedUserId }: { userId?: string }) => {
       if (!active) return;
-      const detail = (e as CustomEvent<UserBadgesSummary | null>).detail;
-      if (detail && detail.userId && (!userId || detail.userId === userId || isSelf)) {
-        setSummary(detail);
-      } else {
-        void (isSelf ? badgesApi.getMyBadges() : badgesApi.getUserBadges(userId!)).then((data) => {
-          if (active && data) setSummary(data);
-        });
-      }
+      if (updatedUserId && userId && updatedUserId !== userId && !isSelf) return;
+      void (isSelf ? badgesApi.getMyBadges() : badgesApi.getUserBadges(userId!)).then((data) => {
+        if (active && data) setSummary(data);
+      });
     };
 
     const handleRelatedChange = () => {
@@ -56,14 +53,14 @@ export function useUserBadges(userId?: string | null, isSelf = true) {
       });
     };
 
-    window.addEventListener(BADGES_UPDATED_EVENT, handleUpdated);
+    const unsubscribeBadges = eventBus.on('badges:updated', handleUpdated);
     window.addEventListener('anticeil_subscription_changed', handleRelatedChange);
     window.addEventListener('anticeil_balance_changed', handleRelatedChange);
     window.addEventListener('anticeil_profile_updated', handleRelatedChange);
 
     return () => {
       active = false;
-      window.removeEventListener(BADGES_UPDATED_EVENT, handleUpdated);
+      unsubscribeBadges();
       window.removeEventListener('anticeil_subscription_changed', handleRelatedChange);
       window.removeEventListener('anticeil_balance_changed', handleRelatedChange);
       window.removeEventListener('anticeil_profile_updated', handleRelatedChange);

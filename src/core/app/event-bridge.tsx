@@ -40,10 +40,18 @@ export function EventBridge() {
       });
     });
 
+    const unsubscribeAutomod = eventBus.on('automod:incident', ({ rule, keyword }) => {
+      eventBus.emit('toast:show', {
+        level: 'warning',
+        message: `[Peringatan Keamanan] ${rule ?? 'AutoMod'}: ${keyword ?? 'pelanggaran terdeteksi'}.`,
+      });
+    });
+
     return () => {
       unsubscribeToast();
       unsubscribeDisconnected();
       unsubscribeConnected();
+      unsubscribeAutomod();
     };
   }, []);
 

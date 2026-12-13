@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
+import { eventBus } from '@/core/events/eventBus';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import { showMessageNotification, playNotificationAudio } from '@/shared/native/native-notifications';
 import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
@@ -16,8 +17,9 @@ export function createNotificationHandlers(ctx: ColonySocketContext) {
   } = ctx;
 
   const handleNotificationCreated = (notif: any) => {
-    if (!notif?.id || typeof window === 'undefined') return;
-    window.dispatchEvent(new CustomEvent('anticeil_notification_created', { detail: notif }));
+    if (!notif?.id) return;
+    eventBus.emit('notifications:new', { id: String(notif.id) });
+    if (typeof window === 'undefined') return;
     if (notif.type !== 'message') {
       playNotificationAudio('message', {
         channelId: notif.channelId,
@@ -37,15 +39,17 @@ export function createNotificationHandlers(ctx: ColonySocketContext) {
   };
 
   const handleNotificationRead = (payload: any) => {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('anticeil_notification_read', { detail: payload }));
-    }
+    eventBus.emit('notifications:read', {
+      id: payload?.id ? String(payload.id) : undefined,
+      all: payload?.all === true,
+    });
   };
 
   const handleNotificationDeleted = (payload: any) => {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('anticeil_notification_deleted', { detail: payload }));
-    }
+    eventBus.emit('notifications:deleted', {
+      id: payload?.id ? String(payload.id) : undefined,
+      all: payload?.all === true,
+    });
   };
 
   const handleFriendRequestSocket = (payload: any) => {
@@ -74,8 +78,11 @@ export function createNotificationHandlers(ctx: ColonySocketContext) {
   };
 
   const handlePeerPresenceChanged = (payload: any) => {
-    if (typeof window !== 'undefined' && payload?.userId) {
-      window.dispatchEvent(new CustomEvent('anticeil_peer_presence_changed', { detail: payload }));
+    if (payload?.userId) {
+      eventBus.emit('presence:updated', {
+        userId: String(payload.userId),
+        status: payload.status,
+      });
     }
   };
 

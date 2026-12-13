@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Users, Plus, Activity } from 'lucide-react';
+import { eventBus } from '@/core/events/eventBus';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
@@ -70,12 +71,12 @@ export function ColonyMembersSidebar({
     };
     loadFeed();
     const onRefresh = () => loadFeed();
-    window.addEventListener('anticeil_peer_presence_changed', onRefresh);
+    const unsubscribePresence = eventBus.on('presence:updated', onRefresh);
     window.addEventListener('anticeil_colony_hub_updated', onRefresh);
     window.addEventListener('anticeil_user_settings_updated', onRefresh);
     return () => {
       mounted = false;
-      window.removeEventListener('anticeil_peer_presence_changed', onRefresh);
+      unsubscribePresence();
       window.removeEventListener('anticeil_colony_hub_updated', onRefresh);
       window.removeEventListener('anticeil_user_settings_updated', onRefresh);
     };

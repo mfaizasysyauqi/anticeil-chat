@@ -45,9 +45,11 @@ defmodule Anticeil.Features.Copilot.CopilotCleanArchitectureTest do
     saved = CopilotRepository.save_wallet(%{wallet | warmupSecondsUsedToday: 15})
     assert saved.warmupSecondsUsedToday == 15
 
+    session_id = "cop_sess_ca_#{System.unique_integer([:positive])}"
+
     session =
       CopilotRepository.upsert_session(%{
-        id: "cop_sess_ca",
+        id: session_id,
         userId: user["id"],
         mode: "interview",
         targetApp: "colony_voice",
@@ -58,8 +60,8 @@ defmodule Anticeil.Features.Copilot.CopilotCleanArchitectureTest do
         createdAt: Anticeil.Core.Time.now_iso()
       })
 
-    assert session.id == "cop_sess_ca"
-    assert CopilotRepository.get_session("cop_sess_ca").userId == user["id"]
+    assert session.id == session_id
+    assert CopilotRepository.get_session(session_id).userId == user["id"]
     assert is_list(CopilotRepository.list_voices(user["id"]))
   end
 end

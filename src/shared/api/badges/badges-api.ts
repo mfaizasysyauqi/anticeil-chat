@@ -1,10 +1,12 @@
 import { api } from '@/core/network/api';
+import { eventBus } from '@/core/events/eventBus';
 import type { OpenBadgesModalDetail, UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export const BADGES_UPDATED_EVENT = 'anticeil_badges_updated';
 export const OPEN_BADGES_MODAL_EVENT = 'anticeil_open_badges_modal';
 
 export function emitBadgesUpdated(summary?: UserBadgesSummary | null): void {
+  eventBus.emit('badges:updated', { userId: summary?.userId });
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(BADGES_UPDATED_EVENT, { detail: summary || null }));
 }

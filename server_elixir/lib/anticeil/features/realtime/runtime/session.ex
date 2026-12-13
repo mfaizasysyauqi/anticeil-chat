@@ -2,6 +2,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   use GenServer
 
   alias Anticeil.Core.{Jwt, Principal}
+  alias Anticeil.Core.Events.EventBus
   alias Anticeil.Realtime.Handlers
 
   @ping_interval 25_000
@@ -180,6 +181,8 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
         %{acc | rooms: MapSet.put(acc.rooms, room)}
       end)
 
+    publish_presence("presence:joined", state)
+
     deliver(state, "40" <> Jason.encode!(%{"sid" => state.sio_sid}))
   end
 
@@ -212,6 +215,8 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   end
 
   defp disconnect_socket(state) do
+    publish_presence("presence:left", state)
+
     Enum.each(state.rooms, fn room ->
       Phoenix.PubSub.unsubscribe(Anticeil.PubSub, "realtime:room:#{room}")
     end)
@@ -301,6 +306,8 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
 
   @impl true
   def terminate(_reason, state) do
+    publish_presence("presence:left", state)
+
     try do
       Anticeil.Features.Community.Runtime.CallRooms.leave_all(state.sid)
     rescue
@@ -308,5 +315,15 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
     end
 
     :ok
+  end
+
+  defp publish_presence(topic, state) do
+    case state.user do
+      %{"id" => user_id} when is_binary(user_id) and user_id != "" ->
+        EventBus.publish(topic, %{"userId" => user_id, "sid" => state.sid})
+
+      _ ->
+        :ok
+    end
   end
 end

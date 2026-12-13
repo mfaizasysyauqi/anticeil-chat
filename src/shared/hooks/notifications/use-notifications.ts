@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
+import { eventBus } from '@/core/events/eventBus';
 import type { NotificationItem, NotificationsTab } from '@/shared/contracts/notifications/notification';
 import { belongsToUser, countUnread } from '@/shared/contracts/notifications/usecases/notification-visibility.ts';
 import { notificationsApi } from '@/shared/api/notifications/notifications-repository';
@@ -42,35 +43,26 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   useEffect(() => {
     fetchNotifications();
     const handleUpdate = () => fetchNotifications();
-    const handleCreated = (e: Event) => {
-      const item = (e as CustomEvent<NotificationItem>).detail;
-      if (!item?.id || !belongsToUser({ notification: item, resolvedUserId })) return;
-      setNotifications((prev) => (prev.some((n) => n.id === item.id) ? prev : [item, ...prev]));
-    };
-    const handleReadEvt = (e: Event) => {
-      const d = (e as CustomEvent<{ id?: string; all?: boolean }>).detail;
-      if (d?.all) setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      else if (d?.id) setNotifications((prev) => prev.map((n) => (n.id === d.id ? { ...n, isRead: true } : n)));
-    };
-    const handleDeletedEvt = (e: Event) => {
-      const d = (e as CustomEvent<{ id?: string; all?: boolean }>).detail;
-      if (d?.all) setNotifications([]);
-      else if (d?.id) setNotifications((prev) => prev.filter((n) => n.id !== d.id));
-    };
+    const unsubscribeNew = eventBus.on('notifications:new', () => fetchNotifications());
+    const unsubscribeRead = eventBus.on('notifications:read', ({ id, all }) => {
+      if (all) setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      else if (id) setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+    });
+    const unsubscribeDeleted = eventBus.on('notifications:deleted', ({ id, all }) => {
+      if (all) setNotifications([]);
+      else if (id) setNotifications((prev) => prev.filter((n) => n.id !== id));
+    });
     const handleLogout = () => setNotifications([]);
     window.addEventListener('anticeil_notification_updated', handleUpdate);
-    window.addEventListener('anticeil_notification_created', handleCreated);
-    window.addEventListener('anticeil_notification_read', handleReadEvt);
-    window.addEventListener('anticeil_notification_deleted', handleDeletedEvt);
     window.addEventListener('anticeil_logout', handleLogout);
     return () => {
+      unsubscribeNew();
+      unsubscribeRead();
+      unsubscribeDeleted();
       window.removeEventListener('anticeil_notification_updated', handleUpdate);
-      window.removeEventListener('anticeil_notification_created', handleCreated);
-      window.removeEventListener('anticeil_notification_read', handleReadEvt);
-      window.removeEventListener('anticeil_notification_deleted', handleDeletedEvt);
       window.removeEventListener('anticeil_logout', handleLogout);
     };
-  }, [fetchNotifications, resolvedUserId]);
+  }, [fetchNotifications]);
 
   const handleMarkAsRead = async (id: string) => {
     setNotifications((prev) =>
