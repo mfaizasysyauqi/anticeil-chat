@@ -1,4 +1,5 @@
 import { cn } from '@/shared/utils/index';
+import { AppLogo } from '@/shared/ui/app-logo';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
 
@@ -16,15 +17,15 @@ export function ActivityDestinationAppHeader({ app }: ActivityDestinationAppHead
       )}
     >
       <div className="flex items-center gap-3 z-10">
-        <div
-          className={cn(
-            'size-11 rounded-xl flex items-center justify-center shadow-md',
-            app.iconBg || 'bg-primary',
-            app.iconColor || 'text-scrim-foreground'
-          )}
-        >
-          <AppIcon className="size-6" />
-        </div>
+        <AppLogo
+          icon={AppIcon}
+          logoUrl={app.logoUrl}
+          title={app.title}
+          iconColor={app.iconColor}
+          className="size-11 rounded-xl shadow-md"
+          paddingClassName={app.logoUrl ? 'p-0' : 'p-2'}
+          iconClassName="size-6"
+        />
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xss font-bold text-scrim-muted label-caps">

@@ -1,6 +1,7 @@
 import type { ElementType } from 'react';
 import { Play, Radio, Edit3 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
@@ -45,20 +46,15 @@ export function AppDetailHero({
 
       <div className="px-4 sm:px-6 md:px-8 pb-5 sm:pb-6 pt-0 -mt-8 sm:-mt-11 md:-mt-14 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
         <div className="flex items-end gap-3 sm:gap-4 min-w-0">
-          <div
-            className={cn(
-              'size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl shrink-0 border-4 border-background overflow-hidden',
-              currentApp.logoUrl ? 'bg-card p-0' : 'p-3 sm:p-4',
-              !currentApp.logoUrl && (currentApp.iconBg || 'bg-primary'),
-              !currentApp.logoUrl && (currentApp.iconColor || 'text-primary-foreground')
-            )}
-          >
-            {currentApp.logoUrl ? (
-              <img src={currentApp.logoUrl} alt={currentApp.title} className="w-full h-full object-cover" />
-            ) : (
-              <AppIcon className="w-full h-full object-contain" />
-            )}
-          </div>
+          <AppLogo
+            icon={AppIcon}
+            logoUrl={currentApp.logoUrl}
+            title={currentApp.title}
+            iconColor={currentApp.iconColor}
+            className="size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl shadow-2xl"
+            borderClassName="border-4"
+            paddingClassName={currentApp.logoUrl ? 'p-0' : 'p-3 sm:p-4'}
+          />
 
           <div className="space-y-1 min-w-0 pb-1">
             <div className="flex items-center gap-2 flex-wrap">

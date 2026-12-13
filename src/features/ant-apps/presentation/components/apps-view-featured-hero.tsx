@@ -1,5 +1,5 @@
 import { Flame } from 'lucide-react';
-import { cn } from '@/shared/utils/index';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { useTranslation } from '@/core/i18n/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
@@ -50,22 +50,15 @@ export function AppsViewFeaturedHero({ featuredApp, onOpen }: AppsViewFeaturedHe
               </svg>
             </div>
           ) : (
-            <div
-              className={cn(
-                'size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl shadow-scrim group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 border border-scrim-border overflow-hidden',
-                featuredApp.logoUrl ? 'bg-card' : featuredApp.iconBg || 'bg-primary',
-                !featuredApp.logoUrl && (featuredApp.iconColor || 'text-primary-foreground')
-              )}
-            >
-              {featuredApp.logoUrl ? (
-                <img src={featuredApp.logoUrl} alt={featuredApp.title} className="w-full h-full object-cover" />
-              ) : (
-                (() => {
-                  const FeaturedIcon = resolveValidAppIcon(featuredApp);
-                  return <FeaturedIcon className="size-7 sm:w-9 sm:h-9 md:w-10 md:h-10" />;
-                })()
-              )}
-            </div>
+            <AppLogo
+              icon={resolveValidAppIcon(featuredApp)}
+              logoUrl={featuredApp.logoUrl}
+              title={featuredApp.title}
+              iconColor={featuredApp.iconColor}
+              className="size-14 sm:size-18 md:size-20 rounded-2xl sm:rounded-3xl shadow-2xl shadow-scrim group-hover:scale-105 group-hover:rotate-2 transition-all duration-300"
+              paddingClassName={featuredApp.logoUrl ? 'p-1' : 'p-0'}
+              iconClassName="size-7 sm:w-9 sm:h-9 md:w-10 md:h-10"
+            />
           )}
         </div>
       </div>

@@ -34,19 +34,18 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                     onClick={() => onOpenDetail(app)}
                     className="group relative flex flex-col items-center cursor-pointer shrink-0"
                   >
-                    <div
-                      className={cn(
-                        'size-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border/80 flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden',
-                      )}
-                    >
+                    <div className="size-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden">
                       <div
                         className={cn(
-                          'size-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs transition-transform group-hover:scale-105',
-                          app.iconBg || 'bg-primary',
-                          app.iconColor || 'text-primary-foreground'
+                          'size-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105',
+                          app.iconColor || 'text-primary'
                         )}
                       >
-                        <AppIcon className="size-5 sm:w-5 sm:h-5" />
+                        {app.logoUrl ? (
+                          <img src={app.logoUrl} alt={app.title} className="w-full h-full object-contain" />
+                        ) : (
+                          <AppIcon className="size-5 sm:w-5 sm:h-5" />
+                        )}
                       </div>
 
                       <button

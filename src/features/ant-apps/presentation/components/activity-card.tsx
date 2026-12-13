@@ -2,6 +2,7 @@ import React from 'react';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { Globe, Lock, ExternalLink } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
@@ -105,20 +106,15 @@ export function ActivityCard({
 
       {/* Overlapping App Icon on the Right */}
       <div className="relative z-20 -mt-5 sm:-mt-7 mr-2.5 sm:mr-4 ml-auto flex items-center justify-end pointer-events-none">
-        <div
-          className={cn(
-            'size-9 sm:size-12 rounded-lg sm:rounded-2xl flex items-center justify-center shadow-xl shrink-0 border-2 sm:border-[3px] border-card group-hover:scale-105 transition-transform overflow-hidden',
-            app.logoUrl ? 'bg-card p-0' : 'p-1.5 sm:p-2',
-            !app.logoUrl && (app.iconBg || 'bg-primary'),
-            !app.logoUrl && (app.iconColor || 'text-primary-foreground')
-          )}
-        >
-          {app.logoUrl ? (
-            <img src={app.logoUrl} alt={app.title} className="w-full h-full object-cover" />
-          ) : (
-            <AppIcon className="w-full h-full object-contain" />
-          )}
-        </div>
+        <AppLogo
+          icon={AppIcon}
+          logoUrl={app.logoUrl}
+          title={app.title}
+          iconColor={app.iconColor}
+          className="size-9 sm:size-12 rounded-lg sm:rounded-2xl shadow-xl group-hover:scale-105 transition-transform"
+          borderClassName="border-2 sm:border-[3px]"
+          paddingClassName={app.logoUrl ? 'p-0' : 'p-1.5 sm:p-2'}
+        />
       </div>
 
       {/* Body Content below banner */}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard, Sparkles } from 'lucide-react';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
   DropdownMenu,
@@ -94,15 +95,14 @@ export function AppDetailView({
           {currentApp.id === 'watch-together' || currentApp.id === 'youtube' ? (
             <YouTubeBadgeIcon className="w-5 h-3.5 shrink-0" />
           ) : (
-            <div
-              className={cn(
-                'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
-                currentApp.iconBg || 'bg-primary',
-                currentApp.iconColor || 'text-primary-foreground'
-              )}
-            >
-              <AppIcon className="w-full h-full object-contain" />
-            </div>
+            <AppLogo
+              icon={AppIcon}
+              logoUrl={currentApp.logoUrl}
+              title={currentApp.title}
+              iconColor={currentApp.iconColor}
+              className="size-6 rounded-md shadow-xs"
+              paddingClassName={currentApp.logoUrl ? 'p-0' : 'p-1'}
+            />
           )}
 
           <span className="text-sm font-bold text-foreground truncate tracking-wide">

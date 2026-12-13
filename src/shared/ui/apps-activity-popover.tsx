@@ -12,6 +12,7 @@ import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
+import { AppLogo } from '@/shared/ui/app-logo';
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
@@ -178,15 +179,11 @@ export function AppsActivityPopover({
                         )}
                         title={app.title}
                       >
-                        <div
-                          className={cn(
-                            'size-8 rounded-lg flex items-center justify-center shadow-xs',
-                            app.iconBg || 'bg-primary',
-                            app.iconColor || 'text-primary-foreground'
-                          )}
-                        >
-                          <AppIcon className="size-4" />
-                        </div>
+                        {app.logoUrl ? (
+                          <img src={app.logoUrl} alt={app.title} className="size-8 object-contain" />
+                        ) : (
+                          <AppIcon className={cn('size-4', app.iconColor || 'text-primary')} />
+                        )}
                       </button>
                     );
                   })}
@@ -255,15 +252,15 @@ export function AppsActivityPopover({
                           isActive ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-border/80'
                         )}
                       >
-                        <div
-                          className={cn(
-                            'size-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs',
-                            app.iconBg || 'bg-primary',
-                            app.iconColor || 'text-primary-foreground'
-                          )}
-                        >
-                          <AppIcon className="size-5" />
-                        </div>
+                        <AppLogo
+                          icon={AppIcon}
+                          logoUrl={app.logoUrl}
+                          title={app.title}
+                          iconColor={app.iconColor}
+                          className="size-10 rounded-xl shadow-xs"
+                          paddingClassName={app.logoUrl ? 'p-0' : 'p-2'}
+                          iconClassName="size-5"
+                        />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors block truncate">
