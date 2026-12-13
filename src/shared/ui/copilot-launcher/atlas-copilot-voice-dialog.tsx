@@ -56,6 +56,9 @@ export function AtlasCopilotVoiceDialog({
     'Saya menyetujui suara saya direkam dan digunakan di Anticeil, dan saya memahami bila saya membagikannya, suara ini dapat dipakai seluruh pengguna Atlas Copilot.',
   );
 
+  const cloneSlotLimit =
+    state?.customCloneMaxSlots ?? (planTier === 'royal' ? 2 : planTier === 'nectar' ? 1 : 0);
+
   const filteredDialogVoices = React.useMemo(() => {
     const q = voiceSearch.trim().toLowerCase();
     return voices.filter((v) => {
@@ -134,7 +137,7 @@ export function AtlasCopilotVoiceDialog({
       toast.success(
         res.shared
           ? t('Suara Anda kini tersedia untuk komunitas Atlas Copilot.')
-          : t('Profil suara kustom Royal berhasil dibuat.'),
+          : t('Profil suara kustom berhasil dibuat.'),
       );
     } catch (err: any) {
       toast.error(err?.message || t('Gagal membuat profil suara kustom.'));
@@ -167,7 +170,7 @@ export function AtlasCopilotVoiceDialog({
             <span>{t('Pilih Template Suara Kokoro-82M')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Pilih karakter suara untuk Atlas Live Dub & Full Assist. Semua suara Kokoro gratis; biaya hanya dari durasi Dew, dan kloning suara kustom tersedia di tier Royal.')}
+            {t('Pilih karakter suara untuk Atlas Live Dub & Full Assist. Semua suara Kokoro gratis; biaya hanya dari durasi Dew, dan kloning suara kustom tersedia di tier Nectar & Royal.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -299,15 +302,16 @@ export function AtlasCopilotVoiceDialog({
             )}
           </div>
 
-          {planTier === 'royal' && (state?.customCloneUsedSlots || 0) < 2 && (
+          {cloneSlotLimit > 0 && (state?.customCloneUsedSlots || 0) < cloneSlotLimit && (
             <div className="pt-2 border-t border-border/60 space-y-1.5">
               <div className="flex items-center justify-between text-2xs text-muted-foreground">
                 <span className="font-medium text-foreground">
-                  {t('Buat Custom Voice Clone (Royal)')}
+                  {t('Buat Custom Voice Clone (Nectar & Royal)')}
                 </span>
                 <span>
-                  {t('{{used}}/2 Custom Clone aktif', {
+                  {t('{{used}}/{{max}} Custom Clone aktif', {
                     used: state?.customCloneUsedSlots || 0,
+                    max: cloneSlotLimit,
                   })}
                 </span>
               </div>
@@ -316,7 +320,7 @@ export function AtlasCopilotVoiceDialog({
                 <Input
                   value={cloneName}
                   onChange={(e) => setCloneName(e.target.value)}
-                  placeholder={t('Nama suara custom clone (Slot Royal)...')}
+                  placeholder={t('Nama suara custom clone...')}
                   className="h-8 text-xs bg-background/70 flex-1 min-w-[140px]"
                 />
                 <Button

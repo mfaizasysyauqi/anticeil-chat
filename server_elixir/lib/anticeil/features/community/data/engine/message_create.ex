@@ -308,7 +308,6 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
     end)
 
     KvParity.persist_core_store_kv("messages", State.get(:memory_messages))
-    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", message)
 
     meta = Channels.resolve_channel_meta(channel_id) || %{}
     channel_name = meta[:channelName] || "general"
@@ -316,6 +315,7 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
     hub_id = meta[:hubId]
 
     Notify.dispatch_message_notifications(message, channel_id, hub_id, hub_name, channel_name)
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", message)
 
     Crosspost.deliver_followed_channel_crossposts(%{
       sourceChannelId: channel_id,

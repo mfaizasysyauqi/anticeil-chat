@@ -16,7 +16,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText } from 'lucide-react';
 
 export interface VoiceAppDefinition {
   id: string;
@@ -60,6 +60,52 @@ export type AnticeilAppDefinition = VoiceAppDefinition;
 export type DiscordAppDefinition = VoiceAppDefinition;
 
 export const VOICE_APPS: VoiceAppDefinition[] = [
+  {
+    id: 'notetaker',
+    title: 'Atlas Notetaker',
+    bannerTitle: 'ATLAS NOTETAKER',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-primary via-accent-indigo to-surface-elevated',
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: NotebookPen,
+    tagline: 'Catatan meeting otomatis: transkrip suara jadi ringkasan, keputusan, dan action items...',
+    description: 'Rekam suara panggilan atau tab meeting, transkripsi otomatis, lalu Atlas menyusun catatan terstruktur yang bisa ditanyai.',
+    isRecent: true,
+    isPromoted: true,
+    supportsStandalone: true,
+    badge: 'AI',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'Built-in AI App',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    overviewLong: 'Atlas Notetaker merekam suara meeting dari panggilan Anticeil, tab meeting eksternal, atau mikrofon. Setiap potongan ditranskrip otomatis, lalu Atlas menyusun ringkasan, topik, keputusan, action items, dan pertanyaan terbuka yang tersimpan sebagai catatan meeting.',
+    howToPlay: 'Buka Atlas Notetaker dari daftar aplikasi atau panggilan suara, pilih sumber audio dan bahasa, lalu mulai merekam. Setelah berhenti, klik Buat catatan AI untuk menyusun ringkasan.',
+  },
+  {
+    id: 'pdf-toolkit',
+    title: 'PDF Toolkit',
+    bannerTitle: 'PDF TOOLKIT',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-accent-indigo via-primary to-surface-elevated',
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: FileText,
+    tagline: 'Gabung, pecah, rotasi, dan konversi PDF langsung di perangkat...',
+    description: 'Toolkit dokumen di perangkat: gabung PDF, ambil/hapus halaman, pecah per halaman, rotasi, dan gambar ke PDF tanpa upload ke server.',
+    isRecent: true,
+    isPromoted: true,
+    supportsStandalone: true,
+    badge: 'UTILITY',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'Built-in Utility',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    overviewLong: 'PDF Toolkit memproses dokumen langsung di perangkat: menggabungkan beberapa PDF, mengambil atau menghapus rentang halaman, memecah dokumen per halaman menjadi ZIP, memutar halaman, dan mengubah gambar PNG/JPG menjadi PDF. File tidak diunggah ke server.',
+    howToPlay: 'Pilih operasi, masukkan file (bisa drag & drop), atur rentang halaman bila perlu, lalu klik Proses dan unduh hasilnya.',
+  },
   {
     id: 'atlas-copilot',
     title: 'Atlas Copilot',

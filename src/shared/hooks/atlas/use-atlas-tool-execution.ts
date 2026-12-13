@@ -5,7 +5,12 @@ import type {
   AiMessage,
   AiSession,
   AiToolCall,
+  AiToolName,
+  GetMeetingNoteArgs,
   LaunchAppArgs,
+  MeetingNoteContent,
+  MeetingNoteSearchHit,
+  SearchMeetingNotesArgs,
   SendColonyChannelMessageArgs,
   SendDirectMessageArgs,
 } from '@/shared/contracts/atlas-agent/index';
@@ -20,6 +25,14 @@ export interface UseAtlasToolExecutionOptions {
   onLaunchStandalone?: (appId: string) => void;
   onSendMessageToChannel?: (channelId: string, content: string) => Promise<any> | any;
   onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
+  onSearchMeetingNotes?: (args: SearchMeetingNotesArgs) => MeetingNoteSearchHit[];
+  onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
+  onToolResult?: (payload: {
+    toolName: AiToolName;
+    message: string;
+    sessionId: string;
+    messages: AiMessage[];
+  }) => void;
   onUpdateSessionMessages: (sessionId: string, messages: AiMessage[]) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -34,6 +47,9 @@ export function useAtlasToolExecution({
   onLaunchStandalone,
   onSendMessageToChannel,
   onSendDirectMessage,
+  onSearchMeetingNotes,
+  onGetMeetingNote,
+  onToolResult,
   onUpdateSessionMessages,
   t,
 }: UseAtlasToolExecutionOptions) {
@@ -42,8 +58,8 @@ export function useAtlasToolExecution({
     toolCallId: string,
     status: 'executed' | 'cancelled',
     result?: any,
-  ) => {
-    if (!activeSession) return;
+  ): AiMessage[] | null => {
+    if (!activeSession) return null;
     const updated = activeSession.messages.map((m) => {
       if (m.id !== messageId || !m.toolCalls) return m;
       return {
@@ -54,6 +70,7 @@ export function useAtlasToolExecution({
       };
     });
     onUpdateSessionMessages(activeSession.id, updated);
+    return updated;
   };
 
   const handleExecuteTool = async (messageId: string, toolCall: AiToolCall) => {
@@ -168,8 +185,57 @@ export function useAtlasToolExecution({
       } catch (err: any) {
         toast.error(err?.response?.data?.message || err?.message || t('Gagal menjalankan MCP GitHub. Pastikan konektor GitHub sudah terhubung.'));
       }
+    } else if (toolCall.function.name === 'search_meeting_notes') {
+      const args = toSearchMeetingNotesArgs(toolCall.parsedArgs);
+      const results = onSearchMeetingNotes ? onSearchMeetingNotes(args) : [];
+      const message =
+        results.length === 0
+          ? t('Tidak ada catatan meeting yang cocok dengan "{{query}}".', { query: args.query })
+          : results
+              .map((hit, index) => `${index + 1}. ${hit.title} (${hit.createdAt})\n${hit.summary}`)
+              .join('\n\n');
+      const messages = updateToolCallStatus(messageId, toolCall.id, 'executed', {
+        success: results.length > 0,
+        message,
+        targetId: results[0]?.id,
+      });
+      if (messages) {
+        onToolResult?.({ toolName: toolCall.function.name, message, sessionId: activeSession.id, messages });
+      }
+    } else if (toolCall.function.name === 'get_meeting_note') {
+      const args = toGetMeetingNoteArgs(toolCall.parsedArgs);
+      const note = onGetMeetingNote ? onGetMeetingNote(args) : null;
+      const message = note ? `${note.title}\n\n${note.content}` : t('Catatan meeting tidak ditemukan.');
+      const messages = updateToolCallStatus(messageId, toolCall.id, 'executed', {
+        success: Boolean(note),
+        message,
+        targetId: args.meetingId,
+      });
+      if (messages) {
+        onToolResult?.({ toolName: toolCall.function.name, message, sessionId: activeSession.id, messages });
+      }
     }
   };
 
   return { handleExecuteTool, updateToolCallStatus };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function toSearchMeetingNotesArgs(value: unknown): SearchMeetingNotesArgs {
+  const record = isRecord(value) ? value : {};
+  return {
+    query: typeof record.query === 'string' ? record.query : '',
+    limit: typeof record.limit === 'number' && Number.isFinite(record.limit) ? record.limit : undefined,
+  };
+}
+
+function toGetMeetingNoteArgs(value: unknown): GetMeetingNoteArgs {
+  const record = isRecord(value) ? value : {};
+  return {
+    meetingId: typeof record.meetingId === 'string' ? record.meetingId : '',
+    includeTranscript: record.includeTranscript === true,
+  };
 }

@@ -18,23 +18,23 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.VoiceClone do
       state = Entitlement.build_copilot_entitlement_state(user_id)
 
       cond do
-        state.wallet.planTier != "royal" ->
+        state.wallet.planTier not in ["nectar", "royal"] ->
           conn
           |> put_status(403)
           |> json(%{
             ok: false,
-            code: "ROYAL_TIER_REQUIRED",
-            message: "Custom Voice Cloning tersedia eksklusif untuk paket Royal Enterprise."
+            code: "CLONE_PLAN_REQUIRED",
+            message: "Custom Voice Cloning tersedia untuk paket Nectar dan Royal Enterprise."
           })
 
-        state.customCloneUsedSlots >= 2 ->
+        state.customCloneUsedSlots >= state.customCloneMaxSlots ->
           conn
           |> put_status(400)
           |> json(%{
             ok: false,
             code: "CLONE_SLOT_LIMIT",
             message:
-              "Batas maksimal 2 slot suara kustom Royal sudah terpakai. Hapus salah satu untuk menambah baru."
+              "Batas maksimal #{state.customCloneMaxSlots} slot suara kustom untuk paket Anda sudah terpakai. Hapus salah satu untuk menambah baru."
           })
 
         true ->
@@ -47,6 +47,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.VoiceClone do
     name = body["name"] |> to_string() |> String.trim() |> String.slice(0, 60)
     sample_text = body["sampleText"] |> to_string() |> String.trim() |> String.slice(0, 500)
     share = body["shareToCommunity"] == true
+
     file_upload =
       Enum.any?(["fileBase64", "audioFileBase64", "fileName"], fn key ->
         body[key] not in [nil, ""]
@@ -155,7 +156,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.VoiceClone do
         (id, name, provider, required_tier, embedding_ref, owner_user_id, language, description,
          sample_text, sample_storage_key, sample_audio, sample_content_type,
          share_to_community, shared_at, expires_at)
-      VALUES ($1, $2, 'custom_clone', 'royal', $3, $4, 'id', 'Royal Custom Voice Clone (rekaman)',
+      VALUES ($1, $2, 'custom_clone', 'nectar', $3, $4, 'id', 'Custom Voice Clone (rekaman)',
         $5, $6, $7, $8, $9, $10::timestamptz, $11::timestamptz)
       """,
       [
@@ -184,11 +185,11 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.VoiceClone do
             "id" => id,
             "name" => name,
             "provider" => "custom_clone",
-            "requiredTier" => "royal",
+            "requiredTier" => "nectar",
             "embeddingRef" => embedding_ref,
             "ownerUserId" => user_id,
             "language" => "id",
-            "description" => "Royal Custom Voice Clone (rekaman)",
+            "description" => "Custom Voice Clone (rekaman)",
             "sampleText" => sample_text,
             "shareToCommunity" => share,
             "hasStoredSample" => sample.storageKey != nil,

@@ -1,5 +1,6 @@
 import { ShieldCheck, Edit3, ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
@@ -115,15 +116,15 @@ export function AppDetailOverview({
                   </div>
 
                   <div className="relative z-10 -mt-5 ml-3 flex items-center justify-between pr-3 pointer-events-none">
-                    <div
-                      className={cn(
-                        'size-10 rounded-xl flex items-center justify-center shadow-md shrink-0 border-2 border-card group-hover:scale-105 transition-transform p-1.5',
-                        rel.iconBg || 'bg-primary',
-                        rel.iconColor || 'text-primary-foreground'
-                      )}
-                    >
-                      <RelIcon className="w-full h-full object-contain" />
-                    </div>
+                    <AppLogo
+                      icon={RelIcon}
+                      logoUrl={rel.logoUrl}
+                      title={rel.title}
+                      iconColor={rel.iconColor}
+                      className="size-10 rounded-xl shadow-md group-hover:scale-105 transition-transform"
+                      borderClassName="border-2"
+                      paddingClassName={rel.logoUrl ? 'p-0' : 'p-1.5'}
+                    />
                   </div>
 
                   <div className="px-3 pt-1 pb-3 flex-1 flex flex-col justify-start">

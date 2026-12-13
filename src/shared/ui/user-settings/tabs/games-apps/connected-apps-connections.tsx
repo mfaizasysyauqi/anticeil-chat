@@ -1,7 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { X } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -9,6 +7,7 @@ import { toast } from 'sonner';
 import { availablePlatforms } from '@/shared/contracts/user-settings/platforms';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { connectGitHubWithOAuth } from '@/shared/api/auth/github-oauth';
+import { connectCreatorWithOAuth } from '@/shared/api/auth/creator-oauth';
 import {
   gamesAppsApi,
   type UserConnectionItem,
@@ -19,10 +18,6 @@ interface ConnectedAppsConnectionsProps {
   setUserConnections: Dispatch<SetStateAction<UserConnectionItem[]>>;
   isConnecting: boolean;
   setIsConnecting: Dispatch<SetStateAction<boolean>>;
-  pendingPlatformId: 'twitch' | 'youtube' | null;
-  setPendingPlatformId: Dispatch<SetStateAction<'twitch' | 'youtube' | null>>;
-  platformHandleInput: string;
-  setPlatformHandleInput: Dispatch<SetStateAction<string>>;
 }
 
 export function ConnectedAppsConnections({
@@ -30,10 +25,6 @@ export function ConnectedAppsConnections({
   setUserConnections,
   isConnecting,
   setIsConnecting,
-  pendingPlatformId,
-  setPendingPlatformId,
-  platformHandleInput,
-  setPlatformHandleInput,
 }: ConnectedAppsConnectionsProps) {
   const { t } = useTranslation();
 
@@ -71,25 +62,28 @@ export function ConnectedAppsConnections({
                     toast.info(t('{{platform}} sudah terhubung.', { platform: p.name }));
                     return;
                   }
-                  if (p.id === 'twitch' || p.id === 'youtube') {
-                    setPendingPlatformId(p.id);
-                    setPlatformHandleInput('');
-                    return;
-                  }
                   setIsConnecting(true);
                   try {
-                    const res = await connectGitHubWithOAuth();
+                    let accountName = p.name;
+                    if (p.id === 'twitch' || p.id === 'youtube') {
+                      const res = await connectCreatorWithOAuth(p.id);
+                      accountName = res.accountName || p.name;
+                    } else {
+                      const res = await connectGitHubWithOAuth();
+                      accountName = res.login || p.name;
+                    }
                     const refreshed = await gamesAppsApi.getUserConnections();
                     setUserConnections(refreshed);
                     toast.success(
                       t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
                         platform: p.name,
-                        login: res.login || 'GitHub',
+                        login: accountName,
                       }),
                     );
-                  } catch (err: any) {
+                  } catch (err) {
+                    const message = err instanceof Error ? err.message : undefined;
                     toast.error(
-                      err?.message || t('Gagal menghubungkan {{platform}} via OAuth.', { platform: p.name }),
+                      message || t('Gagal menghubungkan {{platform}} via OAuth.', { platform: p.name }),
                     );
                   } finally {
                     setIsConnecting(false);
@@ -109,9 +103,7 @@ export function ConnectedAppsConnections({
                     ? t('Menyambung...')
                     : isConnected
                     ? `${p.name} (${t('Terhubung')})`
-                    : p.id === 'github'
-                    ? `${t('Hubungkan')} ${p.name} OAuth`
-                    : `${t('Hubungkan')} ${p.name}`}
+                    : `${t('Hubungkan')} ${p.name} OAuth`}
                 </span>
                 {isConnected && (
                   <span className="size-2 rounded-full bg-success" />
@@ -121,57 +113,6 @@ export function ConnectedAppsConnections({
           })}
         </div>
 
-        {pendingPlatformId && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-3 rounded-xl border border-border bg-card max-w-lg">
-            <Input
-              value={platformHandleInput}
-              onChange={(e) => setPlatformHandleInput(e.target.value)}
-              placeholder={
-                pendingPlatformId === 'twitch'
-                  ? t('Username / URL Twitch (cth: shroud)')
-                  : t('Handle / URL YouTube (cth: @MrBeast)')
-              }
-              className="h-9 text-xs"
-            />
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Button
-                size="sm"
-                disabled={isConnecting || !platformHandleInput.trim()}
-                onClick={async () => {
-                  setIsConnecting(true);
-                  try {
-                    await gamesAppsApi.addConnection({
-                      platformId: pendingPlatformId,
-                      accountName: platformHandleInput.trim(),
-                      platformName: pendingPlatformId === 'twitch' ? 'Twitch' : 'YouTube',
-                      icon: pendingPlatformId,
-                      displayOnProfile: true,
-                      displayStatus: true,
-                    });
-                    const refreshed = await gamesAppsApi.getUserConnections();
-                    setUserConnections(refreshed);
-                    setPendingPlatformId(null);
-                    setPlatformHandleInput('');
-                    toast.success(t('Akun berhasil terhubung & diverifikasi!'));
-                  } catch (err: any) {
-                    toast.error(err?.message || t('Gagal menghubungkan akun.'));
-                  } finally {
-                    setIsConnecting(false);
-                  }
-                }}
-              >
-                {t('Simpan')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setPendingPlatformId(null)}
-              >
-                {t('Batal')}
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Active Connections List */}

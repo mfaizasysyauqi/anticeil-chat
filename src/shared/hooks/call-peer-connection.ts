@@ -9,6 +9,11 @@ const ICE_SERVERS = {
   ],
 };
 
+const descriptionHandlers = new WeakMap<
+  RTCPeerConnection,
+  (description: RTCSessionDescriptionInit) => Promise<void>
+>();
+
 export interface CreateCallPeerConnectionOptions {
   peerConnections: MutableRefObject<Record<string, RTCPeerConnection>>;
   socket: Socket | null;
@@ -35,31 +40,83 @@ export function createCallPeerConnection({
     const pc = new RTCPeerConnection(ICE_SERVERS);
     peerConnections.current[targetSocketId] = pc;
 
-    let isMakingOffer = false;
-    const sendOffer = async () => {
+    const shouldInitiate =
+      socket?.id && targetSocketId ? socket.id < targetSocketId : isInitiator;
+    const polite = (socket?.id || '') < targetSocketId;
+    let makingOffer = false;
+    let ignoreOffer = false;
+    let isSettingRemoteAnswerPending = false;
+    let hasNegotiated = false;
+    let operations: Promise<void> = Promise.resolve();
+
+    const runExclusive = (task: () => Promise<void>): Promise<void> => {
+      const next = operations.then(task, task);
+      operations = next.catch(() => undefined);
+      return next;
+    };
+
+    const sendDescription = (description: RTCSessionDescriptionInit) => {
+      socket?.emit('COMMUNITY_CALL_SIGNAL', {
+        channelId,
+        targetSocketId,
+        fromSocketId: socket?.id,
+        signal: description,
+      });
+    };
+
+    const sendLocalDescription = () => {
+      if (pc.localDescription) {
+        sendDescription({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
+      }
+    };
+
+    const negotiate = async () => {
       try {
-        if (pc.signalingState !== 'stable' || isMakingOffer) return;
-        isMakingOffer = true;
+        if (makingOffer || pc.signalingState !== 'stable') return;
+        makingOffer = true;
         const offer = await pc.createOffer({
           offerToReceiveAudio: true,
           offerToReceiveVideo: true,
         });
         if (pc.signalingState !== 'stable') return;
         await pc.setLocalDescription(offer);
-        socket?.emit('COMMUNITY_CALL_SIGNAL', {
-          channelId,
-          targetSocketId,
-          fromSocketId: socket?.id,
-          signal: offer,
-        });
+        sendLocalDescription();
       } catch (err) {
         console.error('Failed to negotiate peer connection', err);
       } finally {
-        isMakingOffer = false;
+        makingOffer = false;
       }
     };
 
-    pc.onnegotiationneeded = sendOffer;
+    pc.onnegotiationneeded = async () => {
+      if (!hasNegotiated && !shouldInitiate) return;
+      await runExclusive(negotiate);
+    };
+
+    const applyDescription = async (description: RTCSessionDescriptionInit) => {
+      try {
+        if (description.type === 'answer' && pc.signalingState !== 'have-local-offer') return;
+        const readyForOffer =
+          !makingOffer && (pc.signalingState === 'stable' || isSettingRemoteAnswerPending);
+        const offerCollision = description.type === 'offer' && !readyForOffer;
+        ignoreOffer = !polite && offerCollision;
+        if (ignoreOffer) return;
+        isSettingRemoteAnswerPending = description.type === 'answer';
+        await pc.setRemoteDescription(description);
+        isSettingRemoteAnswerPending = false;
+        hasNegotiated = true;
+        if (description.type === 'offer') {
+          await pc.setLocalDescription();
+          sendLocalDescription();
+        }
+      } catch (err) {
+        console.error('Failed to apply peer description', err);
+      }
+    };
+
+    const handleDescription = (description: RTCSessionDescriptionInit) =>
+      runExclusive(() => applyDescription(description));
+    descriptionHandlers.set(pc, handleDescription);
 
     pc.onicecandidate = (event) => {
       if (event.candidate && socket) {
@@ -110,12 +167,27 @@ export function createCallPeerConnection({
       });
     }
 
-    if (isInitiator) {
+    if (shouldInitiate) {
       setTimeout(() => {
-        sendOffer();
-      }, 50);
+        runExclusive(negotiate).catch(() => undefined);
+      }, 80);
     }
 
     return pc;
   };
+}
+
+export async function applyPeerDescription({
+  pc,
+  description,
+}: {
+  pc: RTCPeerConnection;
+  description: RTCSessionDescriptionInit;
+}): Promise<void> {
+  const handler = descriptionHandlers.get(pc);
+  if (handler) {
+    await handler(description);
+    return;
+  }
+  await pc.setRemoteDescription(description);
 }

@@ -1,3 +1,14 @@
+FROM rust:alpine AS rust-builder
+
+RUN apk add --no-cache musl-dev
+
+WORKDIR /rust
+
+COPY server_rust/Cargo.toml server_rust/Cargo.lock ./
+COPY server_rust/src ./src
+
+RUN cargo build --release --locked
+
 FROM hexpm/elixir:1.20.5-erlang-29.2-alpine-3.21.9 AS builder
 
 RUN apk add --no-cache build-base git
@@ -22,8 +33,10 @@ WORKDIR /app
 
 ENV PHX_SERVER=true
 ENV CHAT_API_PORT=3007
+ENV ANTICEIL_COMPUTE_BIN=/app/bin/anticeil-compute
 
 COPY --from=builder /app/_build/prod/rel/anticeil_chat_api ./
+COPY --from=rust-builder /rust/target/release/anticeil-compute /app/bin/anticeil-compute
 
 EXPOSE 3007
 

@@ -35,7 +35,7 @@ export function useOverlayKeybinds({
     )?.keybind;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof HTMLElement ? e.target : null;
       if (target?.closest('[data-overlay-keybind-capture="true"]')) {
         return;
       }
@@ -52,15 +52,15 @@ export function useOverlayKeybinds({
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable);
 
+      if (isTypingInInput) return;
+
       if (matchesKeybindEvent(e, overlay.overlayLockKeybind)) {
-        if (isTypingInInput && !e.ctrlKey && !e.altKey && !e.metaKey) return;
         e.preventDefault();
         setIsUnlocked((prev) => !prev);
         return;
       }
 
       if (activateChatBind && matchesKeybindEvent(e, activateChatBind)) {
-        if (isTypingInInput && !e.ctrlKey && !e.altKey && !e.metaKey) return;
         e.preventDefault();
         setIsUnlocked(true);
         window.setTimeout(() => chatInputRef.current?.focus(), 60);

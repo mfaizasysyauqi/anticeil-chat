@@ -1,7 +1,13 @@
 defmodule Anticeil.Features.Copilot.Types do
   @allowed_modes MapSet.new(["warm_up", "interview", "live_dub", "full_assist"])
 
-  @allowed_target_apps MapSet.new(["colony_voice", "google_meet", "zoom", "microsoft_teams", "discord"])
+  @allowed_target_apps MapSet.new([
+                         "colony_voice",
+                         "google_meet",
+                         "zoom",
+                         "microsoft_teams",
+                         "discord"
+                       ])
 
   @tier_rank %{"free" => 0, "pollen" => 1, "nectar" => 2, "royal" => 3}
 
@@ -111,6 +117,166 @@ defmodule Anticeil.Features.Copilot.Types do
       ownerUserId: nil,
       language: "ja",
       description: "Japanese technical call preset"
+    },
+    %{
+      id: "kokoro_af_nicole",
+      name: "Nicole (US Soft Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "af_nicole",
+      ownerUserId: nil,
+      language: "en",
+      description: "Soft conversational tone for demos & explainers"
+    },
+    %{
+      id: "kokoro_af_sarah",
+      name: "Sarah (US Friendly Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "af_sarah",
+      ownerUserId: nil,
+      language: "en",
+      description: "Friendly everyday voice for product walkthroughs"
+    },
+    %{
+      id: "kokoro_am_eric",
+      name: "Eric (US Neutral Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "am_eric",
+      ownerUserId: nil,
+      language: "en",
+      description: "Neutral male voice for status updates"
+    },
+    %{
+      id: "kokoro_am_onyx",
+      name: "Onyx (US Deep Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "am_onyx",
+      ownerUserId: nil,
+      language: "en",
+      description: "Deep resonant voice for narration"
+    },
+    %{
+      id: "kokoro_bf_isabella",
+      name: "Isabella (UK Elegant Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "bf_isabella",
+      ownerUserId: nil,
+      language: "en",
+      description: "Elegant British tone for executive summaries"
+    },
+    %{
+      id: "kokoro_bm_lewis",
+      name: "Lewis (UK Calm Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "bm_lewis",
+      ownerUserId: nil,
+      language: "en",
+      description: "Calm British voice for long-form reading"
+    },
+    %{
+      id: "kokoro_ef_dora",
+      name: "Dora (ES Warm Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "ef_dora",
+      ownerUserId: nil,
+      language: "es",
+      description: "Spanish warm female preset"
+    },
+    %{
+      id: "kokoro_em_alex",
+      name: "Alex (ES Clear Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "em_alex",
+      ownerUserId: nil,
+      language: "es",
+      description: "Spanish clear male preset"
+    },
+    %{
+      id: "kokoro_hf_alpha",
+      name: "Alpha (HI Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "hf_alpha",
+      ownerUserId: nil,
+      language: "hi",
+      description: "Hindi female preset"
+    },
+    %{
+      id: "kokoro_hm_omega",
+      name: "Omega (HI Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "hm_omega",
+      ownerUserId: nil,
+      language: "hi",
+      description: "Hindi male preset"
+    },
+    %{
+      id: "kokoro_if_sara",
+      name: "Sara (IT Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "if_sara",
+      ownerUserId: nil,
+      language: "it",
+      description: "Italian female preset"
+    },
+    %{
+      id: "kokoro_im_nicola",
+      name: "Nicola (IT Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "im_nicola",
+      ownerUserId: nil,
+      language: "it",
+      description: "Italian male preset"
+    },
+    %{
+      id: "kokoro_jf_gongitsune",
+      name: "Gongitsune (JP Story Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "jf_gongitsune",
+      ownerUserId: nil,
+      language: "ja",
+      description: "Japanese storytelling female preset"
+    },
+    %{
+      id: "kokoro_jm_kumo",
+      name: "Kumo (JP Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "jm_kumo",
+      ownerUserId: nil,
+      language: "ja",
+      description: "Japanese male preset"
+    },
+    %{
+      id: "kokoro_pf_dora",
+      name: "Dora (PT Female)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "pf_dora",
+      ownerUserId: nil,
+      language: "pt",
+      description: "Portuguese female preset"
+    },
+    %{
+      id: "kokoro_pm_alex",
+      name: "Alex (PT Male)",
+      provider: "kokoro_preset",
+      requiredTier: "free",
+      embeddingRef: "pm_alex",
+      ownerUserId: nil,
+      language: "pt",
+      description: "Portuguese male preset"
     }
   ]
 

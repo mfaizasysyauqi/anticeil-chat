@@ -88,6 +88,7 @@ export function DraggableWidgetCard({
   return (
     <div
       ref={cardRef}
+      data-overlay-region="true"
       style={{
         left: `${clampedLeft}px`,
         top: `${clampedTop}px`,

@@ -113,7 +113,7 @@ export function OverlayReportDialog({
             <span>{t('Report a Problem')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            {t('Laporkan kendala Overlay Aplikasi agar tercatat langsung ke tiket tim pengembang.')}
+            {t('Laporkan kendala Aplikasi Overlay agar tercatat langsung ke tiket tim pengembang.')}
           </DialogDescription>
         </DialogHeader>
 

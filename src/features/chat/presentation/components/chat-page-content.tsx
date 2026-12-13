@@ -5,6 +5,7 @@ import { ChatMobileDrawers } from '@/features/chat/presentation/components/chat-
 import { ChatContentContainer, type ChatContentContainerProps } from '@/features/chat/presentation/components/chat-content-container';
 import { ChatModalsCoordinator, type ChatModalsCoordinatorProps } from '@/features/chat/presentation/components/chat-modals-coordinator';
 import { AppTopTitleBar } from '@/features/chat/presentation/components/app-top-title-bar';
+import { NotetakerOverlay } from '@/features/notetaker';
 import { MiniRailWrapper, type ColonyRailWrapperProps, ChannelsSidebarWrapper, type ChannelsSidebarWrapperProps, UserBottomDockWrapper, type UserBottomDockWrapperProps, FriendsMainPageWrapper, type FriendsMainPageWrapperProps, MembersSidebarContentWrapper, type MembersSidebarContentWrapperProps } from '@/features/chat/presentation/components/chat-sidebar-views';
 
 export interface ChatPageContentProps {
@@ -122,6 +123,8 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
 
             {/* Community Dialogs & Modals Coordinator */}
             <ChatModalsCoordinator {...modalProps} />
+
+            <NotetakerOverlay />
           </div>
         </div>
       </TooltipProvider>

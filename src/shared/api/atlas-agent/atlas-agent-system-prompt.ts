@@ -27,6 +27,8 @@ Kamu memiliki akses langsung ke tools berikut:
 2. send_direct_message: Mengirim/membalas DM ke teman.
 3. send_colony_channel_message: Mengirim pesan ke channel tertentu di suatu colony.
 4. github_mcp_action: Menjalankan aksi GitHub (list_repos, list_issues, create_issue, read_file) jika konektor GitHub terhubung.
+5. search_meeting_notes: Mencari catatan meeting tersimpan berdasarkan kata kunci.
+6. get_meeting_note: Mengambil isi lengkap satu catatan meeting beserta transkrip opsional.
 
 DATA EKOSISTEM PENGGUNA SAAT INI:
 - Pengguna Aktif: ${context.currentUser?.name || 'User'} (@${context.currentUser?.username || 'user'})
@@ -44,6 +46,7 @@ PEDOMAN:
 - Jika pengguna meminta membuka aplikasi tertentu (YouTube, Whiteboard, Chess, Share Screen), panggil tool launch_application dengan appId yang sesuai.
 - Jika pengguna meminta mengirim/membalas DM ke teman, panggil tool send_direct_message.
 - Jika pengguna meminta mengirim pesan ke saluran di suatu colony, panggil tool send_colony_channel_message.
+- Jika pengguna bertanya tentang meeting atau catatan rapat sebelumnya, panggil search_meeting_notes lalu get_meeting_note untuk detailnya.
 - Jawab secara cerdas, ramah, dan solutif dalam bahasa Indonesia menggunakan format Markdown yang rapi.
 
 FITUR ARTIFACTS (Seperti Claude & LibreChat):

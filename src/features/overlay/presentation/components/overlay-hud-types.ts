@@ -1,24 +1,15 @@
 import type { Colony, ColonyChannel, ColonyMessage } from '@/core/types';
+import type {
+  OverlayCallParticipant,
+  OverlayNotificationPayload,
+} from '@/shared/contracts/overlay/overlay';
 
 export type { OverlayWidgetPosition } from '@/shared/contracts/overlay/overlay';
 
-export interface LiveCallParticipantInfo {
-  socketId?: string;
-  userId?: string;
-  userName?: string;
-  userAvatar?: string | null;
-  hasVideo?: boolean;
-  hasAudio?: boolean;
-  isScreenSharing?: boolean;
-  isSpeaking?: boolean;
-}
+export type LiveCallParticipantInfo = OverlayCallParticipant;
 
-export interface OverlayNotificationItem {
+export interface OverlayNotificationItem extends OverlayNotificationPayload {
   id: string;
-  category: 'messages' | 'welcome' | 'go-live' | 'game-activity' | 'now-playing';
-  title: string;
-  body: string;
-  channelId?: string;
   createdAt: number;
 }
 
@@ -41,4 +32,5 @@ export interface AppOverlayControllerProps {
   onEndCall?: () => void;
   onSelectChannel?: (channelId: string) => void;
   onOpenRegisteredGames?: () => void;
+  onOpenOverlaySettings?: () => void;
 }

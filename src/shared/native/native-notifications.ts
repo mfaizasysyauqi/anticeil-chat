@@ -6,6 +6,7 @@ import {
   type NotificationSettings,
 } from '@/shared/api/user-settings/user-settings-api';
 import { loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
+import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
 
 const notifiedMessageIds = new Set<string>();
 let webPermissionRequested = false;
@@ -65,7 +66,7 @@ export function playNotificationAudio(
   kind: 'message' | 'current_channel' | 'ring',
   opts: { channelId?: string | null; colonyId?: string | null; isMention?: boolean } = {}
 ): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isOverlayWindowMode()) return;
   const settings = getCachedNotificationSettings();
   if (settings.disableAllSounds) return;
 
@@ -160,7 +161,7 @@ export async function showMessageNotification({
   title,
   body,
 }: IncomingNotificationPayload): Promise<void> {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isOverlayWindowMode()) return;
 
   if (isChannelOrColonyMuted({ channelId, colonyId, isMention })) {
     return;

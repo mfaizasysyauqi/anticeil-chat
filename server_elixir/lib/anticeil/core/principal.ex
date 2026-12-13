@@ -6,8 +6,16 @@ defmodule Anticeil.Core.Principal do
   @cache_ttl_ms 5_000
 
   def ensure_cache do
-    if :ets.whereis(@cache_table) == :undefined do
-      :ets.new(@cache_table, [:named_table, :public, :set, read_concurrency: true])
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        try do
+          :ets.new(@cache_table, [:named_table, :public, :set, read_concurrency: true])
+        rescue
+          ArgumentError -> :ok
+        end
+
+      _existing ->
+        :ok
     end
 
     :ok

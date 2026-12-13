@@ -62,7 +62,7 @@ export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): A
   return {
     name: 'App Activity',
     bg: 'bg-primary',
-    gradient: 'from-muted via-card to-popover border-border/80',
+    gradient: 'from-muted via-card to-muted border-border/80',
     type: 'default',
   };
 }

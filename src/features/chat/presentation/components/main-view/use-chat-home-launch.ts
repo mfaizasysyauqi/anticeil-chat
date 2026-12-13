@@ -8,6 +8,7 @@ export function useChatHomeLaunch({
   activeCallChannelId,
   socket,
   setActiveCallChannelId,
+  setIsCallPiP,
   setActiveColonyId,
   setActiveChannelId,
   setHomeView,
@@ -37,14 +38,18 @@ export function useChatHomeLaunch({
                   ? 'watch-together'
                   : rawAppId;
 
-    if (activeCallChannelId && socket) {
-      socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-        channelId: activeCallChannelId,
-        action: 'ACTIVITY_STOP',
-        payload: {},
-      });
+    if (activeCallChannelId) {
+      if (socket) {
+        socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+          channelId: activeCallChannelId,
+          action: 'ACTIVITY_STOP',
+          payload: {},
+        });
+      }
+      setIsCallPiP?.(true);
+    } else {
+      setActiveCallChannelId?.(null);
     }
-    setActiveCallChannelId?.(null);
 
     // Clear active channel to guarantee isAppsView evaluates to true (!activeChannel)
     setActiveColonyId('anticeil');

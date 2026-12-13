@@ -1,5 +1,5 @@
 defmodule Anticeil.Features.Community.Engine.ChannelReads do
-  alias Anticeil.Core.Db
+  alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
   alias Anticeil.Features.Community.Runtime.State
 
@@ -26,6 +26,8 @@ defmodule Anticeil.Features.Community.Engine.ChannelReads do
 
       KvParity.persist_core_store_kv("channel_reads", State.get(:memory_channel_reads))
 
+      mark_channel_notifications_read(caller_id, channel_id)
+
       Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_READ", %{
         "userId" => caller_id,
         "channelId" => channel_id,
@@ -33,6 +35,42 @@ defmodule Anticeil.Features.Community.Engine.ChannelReads do
       })
 
       {:ok, %{success: true, channelId: channel_id, userId: caller_id}}
+    end
+  end
+
+  defp mark_channel_notifications_read(caller_id, channel_id) do
+    result =
+      Db.query(
+        """
+        UPDATE anticeil_notifications
+        SET is_read = TRUE
+        WHERE user_id = $1 AND channel_id = $2 AND is_read = FALSE
+        RETURNING id
+        """,
+        [caller_id, channel_id]
+      )
+
+    case result do
+      {:ok, []} -> :ok
+      _ -> sync_notification_kv(caller_id, channel_id)
+    end
+  end
+
+  defp sync_notification_kv(caller_id, channel_id) do
+    key = "community_notifications_#{caller_id}"
+    notifications = Kv.get(key, [])
+
+    if is_list(notifications) do
+      Kv.set(
+        key,
+        Enum.map(notifications, fn notification ->
+          if is_map(notification) and notification["channelId"] == channel_id do
+            Map.put(notification, "isRead", true)
+          else
+            notification
+          end
+        end)
+      )
     end
   end
 end

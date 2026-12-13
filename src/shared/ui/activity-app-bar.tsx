@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
 import { Share2, Maximize2, X, Check, Menu, MessageSquare } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { AppLogo } from '@/shared/ui/app-logo';
 import {
   Tooltip,
   TooltipContent,
@@ -21,7 +22,8 @@ export interface ActivityAppBarProps {
     id: string;
     title: string;
     icon?: any;
-    iconBg?: string;
+    iconColor?: string;
+    logoUrl?: string;
   };
   onClose: () => void;
   onToggleTheaterMode?: () => void;
@@ -99,15 +101,14 @@ export function ActivityAppBar({
         {app.id === 'watch-together' || app.id === 'youtube' ? (
           <YouTubeBadgeIcon className="w-5 h-3.5 shrink-0" />
         ) : (
-          <div
-            className={cn(
-              'size-6 rounded-md flex items-center justify-center shrink-0 shadow-xs p-1',
-              app.iconBg || 'bg-primary',
-              (app as any).iconColor || 'text-primary-foreground'
-            )}
-          >
-            <AppIcon className="w-full h-full object-contain" />
-          </div>
+          <AppLogo
+            icon={AppIcon}
+            logoUrl={app.logoUrl}
+            title={app.title}
+            iconColor={app.iconColor}
+            className="size-6 rounded-md shadow-xs"
+            paddingClassName={app.logoUrl ? 'p-0' : 'p-1'}
+          />
         )}
         <span className="text-sm font-bold text-foreground truncate max-w-[180px] sm:max-w-[280px]">
           {appTitle}

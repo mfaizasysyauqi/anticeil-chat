@@ -40,7 +40,7 @@ defmodule Anticeil.Features.Community.Engine.Unread do
                      """
                      SELECT COUNT(*)::int AS count
                      FROM anticeil_notifications
-                     WHERE (user_id = $1 OR user_id = 'all')
+                     WHERE user_id = $1
                        AND is_read = FALSE
                      """,
                      [user_id]

@@ -107,7 +107,7 @@ defmodule Anticeil.Features.Users.SettingsPayload do
       "overlay" => %{
         "enableOverlay" => true,
         "enableLegacyOverlay" => true,
-        "overlayLockKeybind" => "SHIFT + '",
+        "overlayLockKeybind" => "SHIFT + `",
         "enableClickableRegions" => true,
         "widgetVoice" => true,
         "widgetQuickActions" => true,
@@ -127,6 +127,7 @@ defmodule Anticeil.Features.Users.SettingsPayload do
         "overlayNotifNowPlaying" => true,
         "overlayOpacity" => 92,
         "alwaysOnTopDesktop" => false,
+        "overlayMonitorIndex" => 0,
         "widgetPositions" => %{}
       },
       "system" => %{

@@ -180,10 +180,16 @@ export function ActivityDestinationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="md" className="p-0 overflow-hidden border border-border bg-background shadow-2xl">
+      <DialogContent size="md" className="relative p-0 overflow-hidden border border-border bg-background shadow-2xl">
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-0 bg-gradient-to-b opacity-20',
+            app.bannerGradient || 'from-accent-indigo via-primary to-accent-purple'
+          )}
+        />
         <ActivityDestinationAppHeader app={app} />
 
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="relative p-4 sm:p-5 space-y-4">
           {!isVoiceOnly ? (
             <div>
               <label className="text-xss font-bold text-muted-foreground label-caps block mb-1.5">

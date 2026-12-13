@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { eventBus } from '@/core/events/eventBus';
+import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
 
 export const ORACLE_VM_REALTIME_URL =
   (import.meta.env.VITE_ORACLE_REALTIME_URL as string | undefined) ||
@@ -50,6 +51,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     socket.on('disconnect', onDisconnect);
 
     const syncConnection = () => {
+      if (isOverlayWindowMode()) return;
       const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
       const projectId = localStorage.getItem('projectId') || 'default';
 

@@ -120,7 +120,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   @impl true
   def handle_info(:ping, state) do
     if state.pong_pending do
-      {:stop, :ping_timeout, state}
+      {:stop, :normal, state}
     else
       state = deliver(state, "2")
       Process.send_after(self(), :ping, @ping_interval)

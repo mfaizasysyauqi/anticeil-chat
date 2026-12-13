@@ -3,6 +3,8 @@ defmodule Anticeil.Features.Community.Engine.KvParity do
   alias Anticeil.Features.Community.Runtime.State
 
   @hydrated_key {__MODULE__, :core_hydrated}
+  @messages_store "messages"
+  @max_messages_per_channel 200
 
   def hydrate_community_memory_from_kv do
     if :persistent_term.get(@hydrated_key, false) do
@@ -43,8 +45,17 @@ defmodule Anticeil.Features.Community.Engine.KvParity do
   end
 
   def persist_core_store_kv(name, data) do
-    Kv.set("colony_#{name}_kv", data)
+    Kv.set("colony_#{name}_kv", bounded_snapshot(name, data))
   end
+
+  defp bounded_snapshot(@messages_store, data) when is_map(data) do
+    Map.new(data, fn {channel_id, messages} ->
+      {channel_id,
+       if(is_list(messages), do: Enum.take(messages, -@max_messages_per_channel), else: messages)}
+    end)
+  end
+
+  defp bounded_snapshot(_name, data), do: data
 
   def list_threads_kv(channel_id, search \\ nil) do
     list = Kv.get("colony_threads_#{channel_id}", [])

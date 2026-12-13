@@ -178,9 +178,7 @@ export function useMiniRail({
   };
 
   const anticeilUnread = Math.max(anticeilBase, dmUnreadTotal);
-  const mainUnread = showUnreadBadges
-    ? formatUnreadBadge(anticeilUnread + pendingTotal)
-    : null;
+  const mainUnread = showUnreadBadges ? formatUnreadBadge(anticeilUnread) : null;
 
   const serverModeBadge = showUnreadBadges ? sumServerUnread(unreadCounts, otherServers) : null;
   const friendModeBadge = showUnreadBadges ? formatUnreadBadge(dmUnreadTotal + pendingTotal) : null;

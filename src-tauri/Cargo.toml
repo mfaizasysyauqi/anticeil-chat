@@ -33,6 +33,7 @@ tauri-plugin-global-shortcut = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "native-tls"] }
+windows-capture = "2.0.1"
 windows = { version = "0.62.2", features = [
   "Win32_Foundation",
   "Win32_Media_Audio",

@@ -5,6 +5,7 @@ defmodule Anticeil.Application do
   def start(_type, _args) do
     children = [
       Anticeil.Repo,
+      Anticeil.Core.PrincipalCache,
       Anticeil.Core.Kv,
       Anticeil.Features.Chat.Runtime.MemoryCache,
       Anticeil.Features.Community.Runtime.AutomodState,

@@ -70,6 +70,8 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     );
     try {
       await notificationsApi.markAsRead(id);
+      eventBus.emit('notifications:read', { id });
+      window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
     } catch {
       // Ignored
     }
@@ -79,6 +81,8 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
       await notificationsApi.markAllAsRead();
+      eventBus.emit('notifications:read', { all: true });
+      window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
       toast.success(t('Semua notifikasi telah ditandai dibaca.'));
     } catch {
       // Ignored

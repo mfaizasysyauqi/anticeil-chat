@@ -5,7 +5,7 @@ export * from '@/shared/ui/voice/call-participant-grid.tsx';
 export * from '@/shared/ui/voice-call-stage/call-controls-bar';
 export * from '@/shared/ui/voice/activity-launcher-dialog.tsx';
 export * from '@/shared/ui/voice/voice-invite-dialog.tsx';
-export * from '@/shared/ui/voice/pip-call-stage.tsx';
+export * from '@/shared/ui/voice/floating-call-dock';
 export * from '@/shared/ui/voice/activity-filmstrip.tsx';
 export * from '@/shared/ui/voice-activities/activity-stage';
 export * from '@/shared/ui/voice-call-stage/call-stage';

@@ -27,6 +27,7 @@ export function OverlayNotificationStack({
       {notifications.map((n) => (
         <div
           key={n.id}
+          data-overlay-region="true"
           onClick={() => {
             if (n.channelId && (clickableLocked || isUnlocked)) {
               onSelectChannel?.(n.channelId);

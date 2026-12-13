@@ -1,0 +1,341 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  Copy,
+  HelpCircle,
+  Lightbulb,
+  ListChecks,
+  Loader2,
+  NotebookPen,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { useTranslation } from '@/core/i18n';
+import { toast } from 'sonner';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { ScrollArea } from '@/shared/ui/scroll-area';
+import { cn } from '@/shared/utils';
+import type { MeetingNote } from '@/features/notetaker/domain/entities/meeting-note';
+import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
+
+interface NotetakerMeetingDetailProps {
+  meeting: MeetingNote;
+  onGenerate: (id: string) => void;
+  onDelete: (id: string) => void;
+  onRename: (id: string, title: string) => void;
+  onToggleAction: (meetingId: string, actionId: string) => void;
+  onBack: () => void;
+}
+
+function buildMeetingMarkdown(meeting: MeetingNote): string {
+  const lines: string[] = [
+    `# ${meeting.title}`,
+    '',
+    `Tanggal: ${notetakerTime.formatMeetingDate(meeting.createdAt)}`,
+    `Durasi: ${notetakerTime.formatDuration(meeting.durationMs)}`,
+    '',
+  ];
+  const notes = meeting.notes;
+  if (notes) {
+    lines.push('## Ringkasan', notes.summary, '');
+    if (notes.topics.length > 0) {
+      lines.push('## Topik', ...notes.topics.map((topic) => `- ${topic}`), '');
+    }
+    if (notes.decisions.length > 0) {
+      lines.push('## Keputusan', ...notes.decisions.map((decision) => `- ${decision}`), '');
+    }
+    if (notes.actionItems.length > 0) {
+      lines.push(
+        '## Action Items',
+        ...notes.actionItems.map((item) => {
+          const meta = [item.owner, item.dueDate].filter(Boolean).join(' · ');
+          return `- [${item.done ? 'x' : ' '}] ${item.text}${meta ? ` (${meta})` : ''}`;
+        }),
+        '',
+      );
+    }
+    if (notes.openQuestions.length > 0) {
+      lines.push('## Pertanyaan Terbuka', ...notes.openQuestions.map((question) => `- ${question}`), '');
+    }
+  }
+  if (meeting.segments.length > 0) {
+    lines.push(
+      '## Transkrip',
+      ...meeting.segments.map(
+        (segment) => `- [${notetakerTime.formatTimestamp(segment.offsetMs)}] ${segment.text}`,
+      ),
+    );
+  }
+  return lines.join('\n');
+}
+
+function NotesSection({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {icon}
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+export function NotetakerMeetingDetail({
+  meeting,
+  onGenerate,
+  onDelete,
+  onRename,
+  onToggleAction,
+  onBack,
+}: NotetakerMeetingDetailProps) {
+  const { t } = useTranslation();
+  const [titleDraft, setTitleDraft] = useState(meeting.title);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setTitleDraft(meeting.title);
+    setIsConfirmingDelete(false);
+    setCopied(false);
+  }, [meeting.id, meeting.title]);
+
+  const notes = meeting.notes;
+  const isGenerating = meeting.notesStatus === 'generating';
+
+  const commitTitle = () => {
+    onRename(meeting.id, titleDraft);
+  };
+
+  const copyMarkdown = async () => {
+    try {
+      await navigator.clipboard.writeText(buildMeetingMarkdown(meeting));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+      toast.success(t('Catatan meeting disalin.'));
+    } catch {
+      toast.error(t('Gagal menyalin catatan.'));
+    }
+  };
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="border-b p-4 md:p-6">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={onBack} aria-label={t('Kembali')}>
+            <ChevronLeft />
+          </Button>
+          <Input
+            id="notetaker-meeting-title"
+            name="notetaker-meeting-title"
+            value={titleDraft}
+            onChange={(event) => setTitleDraft(event.target.value)}
+            onBlur={commitTitle}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.currentTarget.blur();
+              }
+            }}
+            className="h-8 flex-1 border-transparent px-1 text-base font-semibold shadow-none focus-visible:ring-0"
+          />
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2 pl-1 text-xs text-muted-foreground">
+          <span>{notetakerTime.formatMeetingDate(meeting.createdAt)}</span>
+          {meeting.durationMs > 0 && <span>· {notetakerTime.formatDuration(meeting.durationMs)}</span>}
+          <span>· {meeting.segments.length} {t('potongan transkrip')}</span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => onGenerate(meeting.id)} loading={isGenerating}>
+            {!isGenerating && <Sparkles />}
+            {notes ? t('Buat ulang catatan') : t('Buat catatan AI')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => void copyMarkdown()}>
+            {copied ? <Check /> : <Copy />}
+            {t('Salin')}
+          </Button>
+          {isConfirmingDelete ? (
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="destructive" onClick={() => onDelete(meeting.id)}>
+                {t('Hapus permanen')}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setIsConfirmingDelete(false)}>
+                {t('Batal')}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-destructive-text"
+              onClick={() => setIsConfirmingDelete(true)}
+            >
+              <Trash2 />
+              {t('Hapus')}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="space-y-6 p-4 md:p-6">
+          {isGenerating && (
+            <div className="flex items-center gap-2 rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              {t('Atlas sedang menyusun catatan dari transkrip...')}
+            </div>
+          )}
+
+          {!isGenerating && meeting.notesStatus === 'error' && (
+            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
+              <p className="font-medium text-destructive-text">{t('Gagal menyusun catatan.')}</p>
+              {meeting.notesError && (
+                <p className="mt-1 text-xs text-muted-foreground">{meeting.notesError}</p>
+              )}
+              <Button size="sm" variant="outline" className="mt-3" onClick={() => onGenerate(meeting.id)}>
+                <Sparkles />
+                {t('Coba lagi')}
+              </Button>
+            </div>
+          )}
+
+          {!isGenerating && !notes && meeting.notesStatus !== 'error' && (
+            <div className="rounded-lg border border-dashed p-6 text-center">
+              <NotebookPen className="mx-auto size-8 text-muted-foreground/60" />
+              <p className="mt-2 text-sm font-medium">{t('Belum ada catatan AI untuk meeting ini.')}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('Atlas merangkum poin penting, keputusan, action item, dan pertanyaan terbuka dari transkrip.')}
+              </p>
+              <Button size="sm" className="mt-3" onClick={() => onGenerate(meeting.id)}>
+                <Sparkles />
+                {t('Buat catatan AI')}
+              </Button>
+            </div>
+          )}
+
+          {notes && !isGenerating && (
+            <div className="space-y-6">
+              {notes.summary && (
+                <NotesSection title={t('Ringkasan')} icon={<Lightbulb className="size-3.5" />}>
+                  <p className="text-sm leading-relaxed text-foreground">{notes.summary}</p>
+                </NotesSection>
+              )}
+
+              {notes.topics.length > 0 && (
+                <NotesSection title={t('Topik')} icon={<NotebookPen className="size-3.5" />}>
+                  <div className="flex flex-wrap gap-1.5">
+                    {notes.topics.map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border bg-muted/40 px-2.5 py-1 text-xs text-foreground"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </NotesSection>
+              )}
+
+              {notes.decisions.length > 0 && (
+                <NotesSection title={t('Keputusan')} icon={<Check className="size-3.5" />}>
+                  <ul className="space-y-1.5">
+                    {notes.decisions.map((decision) => (
+                      <li key={decision} className="flex gap-2 text-sm text-foreground">
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                        {decision}
+                      </li>
+                    ))}
+                  </ul>
+                </NotesSection>
+              )}
+
+              {notes.actionItems.length > 0 && (
+                <NotesSection title={t('Action Items')} icon={<ListChecks className="size-3.5" />}>
+                  <ul className="space-y-2.5">
+                    {notes.actionItems.map((item) => (
+                      <li key={item.id} className="flex items-start gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => onToggleAction(meeting.id, item.id)}
+                          aria-label={t('Tandai selesai')}
+                          className={cn(
+                            'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+                            item.done
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-input-border hover:border-primary',
+                          )}
+                        >
+                          {item.done && <Check className="size-3" />}
+                        </button>
+                        <div className="min-w-0">
+                          <p
+                            className={cn(
+                              'text-sm text-foreground',
+                              item.done && 'text-muted-foreground line-through',
+                            )}
+                          >
+                            {item.text}
+                          </p>
+                          {(item.owner || item.dueDate) && (
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {[item.owner, item.dueDate].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </NotesSection>
+              )}
+
+              {notes.openQuestions.length > 0 && (
+                <NotesSection title={t('Pertanyaan Terbuka')} icon={<HelpCircle className="size-3.5" />}>
+                  <ul className="space-y-1.5">
+                    {notes.openQuestions.map((question) => (
+                      <li key={question} className="text-sm text-foreground">
+                        {question}
+                      </li>
+                    ))}
+                  </ul>
+                </NotesSection>
+              )}
+            </div>
+          )}
+
+          <section className="space-y-2 border-t pt-4">
+            <button
+              type="button"
+              onClick={() => setIsTranscriptOpen((open) => !open)}
+              className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+            >
+              <span className="flex items-center gap-1.5">
+                <NotebookPen className="size-3.5" />
+                {t('Transkrip')} ({meeting.segments.length})
+              </span>
+              {isTranscriptOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+            </button>
+            {isTranscriptOpen && (
+              <div className="space-y-2.5 pt-1">
+                {meeting.segments.length === 0 && (
+                  <p className="text-xs text-muted-foreground">{t('Belum ada transkrip')}</p>
+                )}
+                {meeting.segments.map((segment) => (
+                  <div key={segment.id} className="flex gap-3 text-sm">
+                    <span className="shrink-0 font-mono text-xs leading-5 text-muted-foreground">
+                      {notetakerTime.formatTimestamp(segment.offsetMs)}
+                    </span>
+                    <p className="leading-relaxed text-foreground">{segment.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}

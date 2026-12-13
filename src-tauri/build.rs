@@ -1,3 +1,39 @@
 fn main() {
-  tauri_build::build()
+  tauri_build::try_build(
+    tauri_build::Attributes::new().app_manifest(
+      tauri_build::AppManifest::new().commands(&[
+        "minimize_window",
+        "toggle_maximize_window",
+        "close_window",
+        "start_drag_window",
+        "set_always_on_top",
+        "set_overlay_shortcut",
+        "show_overlay_window",
+        "set_overlay_window_visible",
+        "set_overlay_click_through",
+        "set_overlay_regions",
+        "set_overlay_always_on_top",
+        "list_overlay_monitors",
+        "set_overlay_monitor",
+        "list_running_processes",
+        "append_overlay_recording_chunk",
+        "capture_game_window_frame",
+        "start_game_recording",
+        "stop_game_recording",
+        "is_autostart_enabled",
+        "set_autostart_enabled",
+        "show_native_notification",
+        "get_device_hardware_hash",
+        "set_stealth_mode",
+        "list_audio_devices",
+        "start_system_loopback",
+        "stop_system_loopback",
+        "route_tts_to_virtual_mic",
+        "stop_virtual_mic",
+        "set_physical_mic_muted",
+        "byok_http_request",
+      ]),
+    ),
+  )
+  .expect("failed to run tauri-build");
 }

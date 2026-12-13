@@ -4,13 +4,13 @@ defmodule Anticeil.Features.Community.CreatorIntegration.Sync do
   alias Anticeil.Features.Community.CreatorIntegration.SyncEmotes
   alias Anticeil.Features.Community.CreatorIntegration.SyncRoles
 
-  def sync_creator_integration(hub_id, provider, body \\ %{}, actor_name \\ nil) do
+  def sync_creator_integration(hub_id, provider, body \\ %{}, actor_name \\ nil, opts \\ %{}) do
     all_integrations = Store.get_hub_integrations_record(hub_id)
     config = all_integrations[provider]
 
     if (not is_map(config) or config["connected"] != true) and
          (body["channelUrl"] || body["accountName"] || body["channelName"]) do
-      case Save.save_creator_integration(hub_id, provider, body, actor_name) do
+      case Save.save_creator_integration(hub_id, provider, body, actor_name, opts) do
         {:ok, saved} ->
           do_sync_creator_integration(
             hub_id,

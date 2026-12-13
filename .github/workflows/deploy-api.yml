@@ -7,6 +7,7 @@ on:
       - dev
     paths:
       - 'server_elixir/**'
+      - 'server_rust/**'
       - 'Dockerfile.api'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
@@ -33,7 +34,7 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          source: 'server_elixir/,Dockerfile.api'
+          source: 'server_elixir/,server_rust/,Dockerfile.api'
           target: 'anticeil/api-build'
           exclude: 'server/node_modules/**,server/dist/**'
           overwrite: true
@@ -103,7 +104,7 @@ jobs:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          source: 'server_elixir/,Dockerfile.api'
+          source: 'server_elixir/,server_rust/,Dockerfile.api'
           target: 'anticeil/api-build-dev'
           overwrite: true
           rm: true

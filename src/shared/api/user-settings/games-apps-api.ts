@@ -114,9 +114,13 @@ export const gamesAppsApi = {
   },
 
   // Live Activity Presence (Fullstack DB)
-  getActiveActivity: async (): Promise<LiveActivityPresence | null> => {
+  getActiveActivity: async (userId?: string): Promise<LiveActivityPresence | null> => {
     try {
-      return await api.request<LiveActivityPresence | null>('GET', '/v1/community/activity');
+      const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      return await api.request<LiveActivityPresence | null>(
+        'GET',
+        `/v1/community/activity${query}`,
+      );
     } catch {
       return null;
     }

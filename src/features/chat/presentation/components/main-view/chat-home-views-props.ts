@@ -31,6 +31,7 @@ export interface ChatHomeViewsProps {
   setActiveColonyId: (id: string) => void;
   setActiveChannelId: (id: string) => void;
   setActiveCallChannelId: (id: string | null) => void;
+  setIsCallPiP?: (pip: boolean) => void;
   createCalendarEvent: (event: Partial<CalendarEvent>) => void;
   updateCalendarEvent?: (id: string, updates: Partial<CalendarEvent>) => void;
   deleteCalendarEvent?: (id: string) => void;

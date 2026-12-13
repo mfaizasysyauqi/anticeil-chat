@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "Anticeil Chat",
         "width": 1280,
         "height": 800,

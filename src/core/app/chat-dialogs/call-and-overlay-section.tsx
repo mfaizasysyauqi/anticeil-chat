@@ -109,57 +109,65 @@ export function CallAndOverlaySection({
         />
       )}
 
-      {isCallPiP && (Boolean(activeCallChannelId) || Boolean(selectedActivityAppId)) && (() => {
-        const pipChannel =
-          (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
-          activeChannel;
-        if (!pipChannel) return null;
-        return (
-          <CallStage
-            channel={pipChannel}
-            activeColony={activeColony}
-            currentUser={currentUser}
-            isPlusOrAbove={isPlusOrAbove}
-            socket={socket}
-            isCallActive={true}
-            isPiP={true}
-            initialAppId={selectedActivityAppId}
-            onToggleActivity={(open) => setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev))}
-            onActivityChange={(appId) => setSelectedActivityAppId?.(appId)}
-            onTogglePiP={() => {
-              const targetChannelId = activeCallChannelId || activeChannel?.id;
-              if (targetChannelId) {
-                setActiveChannelId(targetChannelId);
-              }
-              setIsCallPiP(false);
-              setIsActivityOpen(true);
-            }}
-            onEndCall={() => {
-              const channelToLeave = activeCallChannelId || activeChannel?.id;
-              if (channelToLeave && socket) {
-                socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
-                  channelId: channelToLeave,
-                  action: 'ACTIVITY_STOP',
-                  payload: {},
-                });
-                socket.emit('COMMUNITY_VOICE_CALL_LEAVE', { channelId: channelToLeave });
-              }
-              if (channelToLeave) {
-                clearChannelWatchCache(channelToLeave);
-              }
-              clearChannelWatchCache();
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('anticeil_activity_close', { detail: { channelId: channelToLeave } }));
-              }
-              setActiveCallChannelId(null);
-              setIsActivityOpen(false);
-              setIsCallPiP(false);
-              setSelectedActivityAppId?.(null);
-            }}
-            onNavigateToBilling={() => navigate('/platform/billing')}
-          />
-        );
-      })()}
+      {(isCallPiP || Boolean(activeCallChannelId && activeChannel?.id !== activeCallChannelId)) &&
+        (Boolean(activeCallChannelId) || Boolean(selectedActivityAppId)) &&
+        (() => {
+          const pipChannel =
+            (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
+            activeChannel;
+          if (!pipChannel) return null;
+          return (
+            <CallStage
+              channel={pipChannel}
+              activeColony={activeColony}
+              currentUser={currentUser}
+              isPlusOrAbove={isPlusOrAbove}
+              socket={socket}
+              isCallActive={true}
+              isPiP={true}
+              initialAppId={null}
+              onToggleActivity={(open) => setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev))}
+              onActivityChange={(appId) => setSelectedActivityAppId?.(appId)}
+              onTogglePiP={() => {
+                const targetChannelId = activeCallChannelId || activeChannel?.id;
+                if (targetChannelId) {
+                  setActiveChannelId(targetChannelId);
+                }
+                setSelectedActivityAppId?.(null);
+                setIsCallPiP(false);
+                setIsActivityOpen(true);
+                if (typeof window !== 'undefined') {
+                  const url = new URL(window.location.href);
+                  url.searchParams.delete('activity');
+                  window.history.replaceState(null, '', url.toString());
+                }
+              }}
+              onEndCall={() => {
+                const channelToLeave = activeCallChannelId || activeChannel?.id;
+                if (channelToLeave && socket) {
+                  socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+                    channelId: channelToLeave,
+                    action: 'ACTIVITY_STOP',
+                    payload: {},
+                  });
+                  socket.emit('COMMUNITY_VOICE_CALL_LEAVE', { channelId: channelToLeave });
+                }
+                if (channelToLeave) {
+                  clearChannelWatchCache(channelToLeave);
+                }
+                clearChannelWatchCache();
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('anticeil_activity_close', { detail: { channelId: channelToLeave } }));
+                }
+                setActiveCallChannelId(null);
+                setIsActivityOpen(false);
+                setIsCallPiP(false);
+                setSelectedActivityAppId?.(null);
+              }}
+              onNavigateToBilling={() => navigate('/platform/billing')}
+            />
+          );
+        })()}
 
       <AuthRequiredDialog
         isOpen={isAuthRequiredOpen}

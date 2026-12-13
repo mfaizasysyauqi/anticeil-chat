@@ -1,4 +1,4 @@
-import { Sparkles, PanelLeftOpen } from 'lucide-react';
+import { Sparkles, PanelLeftOpen, NotebookPen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { CountBadge } from '@/shared/ui/badge';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
@@ -13,6 +13,7 @@ export interface MiniRailTopButtonsProps {
   handleSelect: (serverId: string) => void;
   isAiCurrentlyActive: boolean;
   onSelectAiCenter?: () => void;
+  onOpenNotetaker?: () => void;
   isSidebarCollapsed?: boolean;
   onToggleCollapseSidebar?: () => void;
 }
@@ -24,6 +25,7 @@ export function MiniRailTopButtons({
   handleSelect,
   isAiCurrentlyActive,
   onSelectAiCenter,
+  onOpenNotetaker,
   isSidebarCollapsed,
   onToggleCollapseSidebar,
 }: MiniRailTopButtonsProps) {
@@ -119,6 +121,25 @@ export function MiniRailTopButtons({
           </TooltipContent>
         </Tooltip>
       </div>
+
+      {onOpenNotetaker && (
+        <div className="relative group w-full flex items-center justify-center">
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <button
+                onClick={onOpenNotetaker}
+                className="relative size-10 flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer shrink-0 rounded-panel bg-sidebar-accent text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground"
+                aria-label={t('Atlas Notetaker')}
+              >
+                <NotebookPen className="size-5 transition-transform duration-200 group-hover:scale-105" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
+              {t('Atlas Notetaker')}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      )}
 
       {isSidebarCollapsed && onToggleCollapseSidebar && (
         <div className="relative group w-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-150">

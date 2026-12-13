@@ -1,15 +1,28 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { ChevronRight, RotateCcw, CheckCircle2, BellRing, Layers, Monitor } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Switch } from '@/shared/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import {
   DEFAULT_USER_SETTINGS,
   type OverlaySettings,
 } from '@/shared/api/user-settings/user-settings-api';
-import { dispatchOverlayCommand } from '@/shared/api/overlay/overlay-api';
-import type { OverlayReportItem } from '@/shared/contracts/overlay/overlay';;
+import {
+  desktopOverlayBridge,
+  dispatchOverlayCommand,
+} from '@/shared/api/overlay/overlay-api';
+import type {
+  OverlayMonitorInfo,
+  OverlayReportItem,
+} from '@/shared/contracts/overlay/overlay';;
 
 interface OverlayOverviewSectionProps {
   overlay: OverlaySettings;
@@ -39,13 +52,28 @@ export function OverlayOverviewSection({
   onOpenReportDialog,
 }: OverlayOverviewSectionProps) {
   const { t } = useTranslation();
+  const [monitors, setMonitors] = useState<OverlayMonitorInfo[]>([]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    let active = true;
+    desktopOverlayBridge
+      .listOverlayMonitors()
+      .then((list) => {
+        if (active) setMonitors(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isDesktop]);
 
   return (
     <div id="overlay-overview" className="scroll-mt-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-foreground">
-            {t('AntApp Overlay')}
+            {t('Aplikasi Overlay')}
           </h2>
         </div>
 
@@ -159,6 +187,44 @@ export function OverlayOverviewSection({
               );
             }}
           />
+        </div>
+      )}
+
+      {isDesktop && monitors.length > 1 && (
+        <div className="flex items-center justify-between p-4 rounded-xl border border-border/80 bg-card hover:border-border transition-colors">
+          <div className="space-y-1 pr-4">
+            <div className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Monitor className="size-4 text-primary" />
+              <span>{t('Monitor Overlay')}</span>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              {t('Pilih monitor tempat overlay ditampilkan.')}
+            </div>
+          </div>
+          <Select
+            value={String(overlay.overlayMonitorIndex ?? 0)}
+            onValueChange={(value) => {
+              updateOverlay({ overlayMonitorIndex: Number(value) });
+              toast.success(t('Monitor overlay diperbarui'));
+            }}
+          >
+            <SelectTrigger className="w-52 h-9 bg-card border-border/80 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-popover border-border/80 text-popover-foreground">
+              {monitors.map((monitor) => (
+                <SelectItem
+                  key={monitor.index}
+                  value={String(monitor.index)}
+                  className="text-xs"
+                >
+                  {monitor.name}
+                  {monitor.isPrimary ? ` (${t('Utama')})` : ''} - {monitor.width}x
+                  {monitor.height}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
 

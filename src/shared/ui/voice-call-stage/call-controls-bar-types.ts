@@ -41,4 +41,8 @@ export interface CallControlsBarProps {
   onTogglePiP: () => void;
   onToggleFullscreen: () => void;
   onToggleChat?: () => void;
+  canRecord?: boolean;
+  isRecording?: boolean;
+  recordingSeconds?: number;
+  onToggleRecording?: () => void;
 }

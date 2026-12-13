@@ -11,7 +11,8 @@
     ]
   },
   "windows": [
-    "main"
+    "main",
+    "overlay"
   ],
   "permissions": [
     "core:default",
@@ -24,6 +25,36 @@
     "core:window:allow-unmaximize",
     "core:window:allow-is-maximized",
     "autostart:default",
-    "notification:default"
+    "notification:default",
+    "allow-minimize-window",
+    "allow-toggle-maximize-window",
+    "allow-close-window",
+    "allow-start-drag-window",
+    "allow-set-always-on-top",
+    "allow-set-overlay-shortcut",
+    "allow-show-overlay-window",
+    "allow-set-overlay-window-visible",
+    "allow-set-overlay-click-through",
+    "allow-set-overlay-regions",
+    "allow-set-overlay-always-on-top",
+    "allow-list-overlay-monitors",
+    "allow-set-overlay-monitor",
+    "allow-list-running-processes",
+    "allow-append-overlay-recording-chunk",
+    "allow-capture-game-window-frame",
+    "allow-start-game-recording",
+    "allow-stop-game-recording",
+    "allow-is-autostart-enabled",
+    "allow-set-autostart-enabled",
+    "allow-show-native-notification",
+    "allow-get-device-hardware-hash",
+    "allow-set-stealth-mode",
+    "allow-list-audio-devices",
+    "allow-start-system-loopback",
+    "allow-stop-system-loopback",
+    "allow-route-tts-to-virtual-mic",
+    "allow-stop-virtual-mic",
+    "allow-set-physical-mic-muted",
+    "allow-byok-http-request"
   ]
 }

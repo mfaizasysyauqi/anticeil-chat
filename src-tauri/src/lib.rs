@@ -224,6 +224,92 @@ fn set_overlay_always_on_top(app: tauri::AppHandle, always_on_top: bool) {
   }
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct OverlayMonitorInfo {
+  index: usize,
+  name: String,
+  x: i32,
+  y: i32,
+  width: u32,
+  height: u32,
+  scale_factor: f64,
+  is_primary: bool,
+}
+
+#[tauri::command]
+fn list_overlay_monitors(app: tauri::AppHandle) -> Vec<OverlayMonitorInfo> {
+  #[cfg(desktop)]
+  {
+    let primary_position = app
+      .primary_monitor()
+      .ok()
+      .flatten()
+      .map(|monitor| *monitor.position());
+    app
+      .available_monitors()
+      .unwrap_or_default()
+      .iter()
+      .enumerate()
+      .map(|(index, monitor)| OverlayMonitorInfo {
+        index,
+        name: monitor
+          .name()
+          .map(|name| name.to_string())
+          .unwrap_or_else(|| format!("Monitor {}", index + 1)),
+        x: monitor.position().x,
+        y: monitor.position().y,
+        width: monitor.size().width,
+        height: monitor.size().height,
+        scale_factor: monitor.scale_factor(),
+        is_primary: primary_position == Some(*monitor.position()),
+      })
+      .collect()
+  }
+  #[cfg(not(desktop))]
+  {
+    let _ = app;
+    Vec::new()
+  }
+}
+
+#[tauri::command]
+fn set_overlay_monitor(app: tauri::AppHandle, index: usize) -> Result<bool, String> {
+  #[cfg(desktop)]
+  {
+    use tauri::Manager;
+
+    let monitors = app.available_monitors().map_err(|error| error.to_string())?;
+    let Some(monitor) = monitors.get(index) else {
+      return Ok(false);
+    };
+    let Some(window) = app.get_webview_window(OVERLAY_WINDOW_LABEL) else {
+      return Ok(false);
+    };
+    let scale = monitor.scale_factor();
+    let position = monitor.position().to_logical::<f64>(scale);
+    let size = monitor.size().to_logical::<f64>(scale);
+    window
+      .set_position(tauri::Position::Logical(tauri::LogicalPosition::new(
+        position.x,
+        position.y,
+      )))
+      .map_err(|error| error.to_string())?;
+    window
+      .set_size(tauri::Size::Logical(tauri::LogicalSize::new(
+        size.width,
+        size.height,
+      )))
+      .map_err(|error| error.to_string())?;
+    Ok(true)
+  }
+  #[cfg(not(desktop))]
+  {
+    let _ = (app, index);
+    Ok(false)
+  }
+}
+
 #[cfg(target_os = "windows")]
 fn process_image_name(pid: u32) -> Option<String> {
   use windows::core::PWSTR;
@@ -554,12 +640,273 @@ fn capture_game_window(
   children.into_iter().find_map(capture_window_jpeg)
 }
 
+#[cfg(target_os = "windows")]
+#[derive(Clone)]
+struct GameCaptureShared {
+  latest: std::sync::Arc<std::sync::Mutex<Option<(Vec<u8>, u32, u32)>>>,
+  closed: std::sync::Arc<std::sync::atomic::AtomicBool>,
+  record_request: std::sync::Arc<std::sync::Mutex<Option<String>>>,
+  record_stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+  record_last_path: std::sync::Arc<std::sync::Mutex<Option<String>>>,
+}
+
+#[cfg(target_os = "windows")]
+struct GameCaptureHandler {
+  shared: GameCaptureShared,
+  encoder: Option<windows_capture::encoder::VideoEncoder>,
+}
+
+#[cfg(target_os = "windows")]
+impl windows_capture::capture::GraphicsCaptureApiHandler for GameCaptureHandler {
+  type Flags = GameCaptureShared;
+  type Error = Box<dyn std::error::Error + Send + Sync>;
+
+  fn new(context: windows_capture::capture::Context<Self::Flags>) -> Result<Self, Self::Error> {
+    Ok(Self {
+      shared: context.flags,
+      encoder: None,
+    })
+  }
+
+  fn on_frame_arrived(
+    &mut self,
+    frame: &mut windows_capture::frame::Frame,
+    _control: windows_capture::graphics_capture_api::InternalCaptureControl,
+  ) -> Result<(), Self::Error> {
+    use std::sync::atomic::Ordering;
+    use windows_capture::encoder::{
+      AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder,
+      VideoSettingsSubType,
+    };
+
+    if self.shared.record_stop.load(Ordering::Relaxed) {
+      if let Some(encoder) = self.encoder.take() {
+        let _ = encoder.finish();
+      }
+    } else if self.encoder.is_none() {
+      let requested = self
+        .shared
+        .record_request
+        .lock()
+        .ok()
+        .and_then(|mut value| value.take());
+      if let Some(path) = requested {
+        let video_settings = VideoSettingsBuilder::new(frame.width(), frame.height())
+          .frame_rate(60)
+          .bitrate(12_000_000)
+          .sub_type(VideoSettingsSubType::H264);
+        if let Ok(encoder) = VideoEncoder::new(
+          video_settings,
+          AudioSettingsBuilder::default().disabled(true),
+          ContainerSettingsBuilder::default(),
+          &path,
+        ) {
+          self.encoder = Some(encoder);
+        }
+      }
+    }
+
+    if let Some(encoder) = self.encoder.as_mut() {
+      let _ = encoder.send_frame(frame);
+    }
+
+    let width = frame.width();
+    let height = frame.height();
+    let mut buffer = Vec::new();
+    let frame_buffer = frame.buffer()?;
+    let data = frame_buffer.as_nopadding_buffer(&mut buffer).to_vec();
+    if let Ok(mut latest) = self.shared.latest.lock() {
+      *latest = Some((data, width, height));
+    }
+    Ok(())
+  }
+
+  fn on_closed(&mut self) -> Result<(), Self::Error> {
+    if let Some(encoder) = self.encoder.take() {
+      let _ = encoder.finish();
+    }
+    self
+      .shared
+      .closed
+      .store(true, std::sync::atomic::Ordering::Relaxed);
+    Ok(())
+  }
+}
+
+#[cfg(target_os = "windows")]
+impl Drop for GameCaptureHandler {
+  fn drop(&mut self) {
+    if let Some(encoder) = self.encoder.take() {
+      let _ = encoder.finish();
+    }
+  }
+}
+
+#[cfg(target_os = "windows")]
+struct GameCaptureSession {
+  process: String,
+  shared: GameCaptureShared,
+  control: windows_capture::capture::CaptureControl<
+    GameCaptureHandler,
+    Box<dyn std::error::Error + Send + Sync>,
+  >,
+}
+
+#[cfg(target_os = "windows")]
+#[derive(Default)]
+struct GameCaptureState {
+  session: std::sync::Mutex<Option<GameCaptureSession>>,
+}
+
+#[cfg(target_os = "windows")]
+fn create_capture_shared() -> GameCaptureShared {
+  use std::sync::{Arc, Mutex};
+
+  GameCaptureShared {
+    latest: Arc::new(Mutex::new(None)),
+    closed: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+    record_request: Arc::new(Mutex::new(None)),
+    record_stop: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+    record_last_path: Arc::new(Mutex::new(None)),
+  }
+}
+
+#[cfg(target_os = "windows")]
+fn start_capture_control(
+  hwnd: windows::Win32::Foundation::HWND,
+  shared: GameCaptureShared,
+) -> Option<
+  windows_capture::capture::CaptureControl<
+    GameCaptureHandler,
+    Box<dyn std::error::Error + Send + Sync>,
+  >,
+> {
+  use windows_capture::capture::GraphicsCaptureApiHandler;
+  use windows_capture::settings::{
+    ColorFormat, CursorCaptureSettings, DirtyRegionSettings, DrawBorderSettings,
+    MinimumUpdateIntervalSettings, SecondaryWindowSettings, Settings,
+  };
+  use windows_capture::window::Window;
+
+  let settings = Settings::new(
+    Window::from_raw_hwnd(hwnd.0),
+    CursorCaptureSettings::WithoutCursor,
+    DrawBorderSettings::WithoutBorder,
+    SecondaryWindowSettings::Default,
+    MinimumUpdateIntervalSettings::Default,
+    DirtyRegionSettings::Default,
+    ColorFormat::Bgra8,
+    shared,
+  );
+  GameCaptureHandler::start_free_threaded(settings).ok()
+}
+
+#[cfg(target_os = "windows")]
+fn ensure_capture_session(
+  app: &tauri::AppHandle,
+  process_name: &str,
+  hwnd: windows::Win32::Foundation::HWND,
+) -> Option<GameCaptureShared> {
+  use std::sync::atomic::Ordering;
+  use tauri::Manager;
+
+  let state = app.state::<GameCaptureState>();
+  let mut session = state.session.lock().ok()?;
+  let needs_restart = session
+    .as_ref()
+    .map(|current| {
+      current.process != process_name || current.shared.closed.load(Ordering::Relaxed)
+    })
+    .unwrap_or(true);
+
+  if needs_restart {
+    if let Some(previous) = session.take() {
+      let _ = previous.control.stop();
+    }
+    let shared = create_capture_shared();
+    let control = start_capture_control(hwnd, shared.clone())?;
+    *session = Some(GameCaptureSession {
+      process: process_name.to_string(),
+      shared: shared.clone(),
+      control,
+    });
+  }
+
+  let shared = session.as_ref()?.shared.clone();
+  drop(session);
+  Some(shared)
+}
+
+#[cfg(target_os = "windows")]
+fn restart_capture_session(
+  app: &tauri::AppHandle,
+  process_name: &str,
+  hwnd: windows::Win32::Foundation::HWND,
+  record_path: Option<String>,
+) -> Option<GameCaptureShared> {
+  use std::sync::atomic::Ordering;
+  use tauri::Manager;
+
+  let state = app.state::<GameCaptureState>();
+  let mut session = state.session.lock().ok()?;
+  let shared = match session.take() {
+    Some(previous) => {
+      let shared = previous.shared.clone();
+      let _ = previous.control.stop();
+      shared
+    }
+    None => create_capture_shared(),
+  };
+  if let Some(path) = record_path {
+    if let Ok(mut request) = shared.record_request.lock() {
+      *request = Some(path);
+    }
+    shared.record_stop.store(false, Ordering::Relaxed);
+  }
+  let control = start_capture_control(hwnd, shared.clone())?;
+  *session = Some(GameCaptureSession {
+    process: process_name.to_string(),
+    shared: shared.clone(),
+    control,
+  });
+  Some(shared)
+}
+
+#[cfg(target_os = "windows")]
+fn take_wgc_frame(
+  app: &tauri::AppHandle,
+  process_name: &str,
+  hwnd: windows::Win32::Foundation::HWND,
+) -> Option<(Vec<u8>, u32, u32)> {
+  let shared = ensure_capture_session(app, process_name, hwnd)?;
+  shared.latest.lock().ok()?.take()
+}
+
 #[tauri::command]
-fn capture_game_window_frame(process_name: String) -> Result<GameCaptureFrame, String> {
+fn capture_game_window_frame(
+  app: tauri::AppHandle,
+  process_name: String,
+) -> Result<GameCaptureFrame, String> {
   #[cfg(target_os = "windows")]
   {
     let (hwnd, window_title) =
       find_game_window(&process_name).ok_or_else(|| "Game window not found".to_string())?;
+
+    if let Some((data, width, height)) = take_wgc_frame(&app, &process_name, hwnd) {
+      if let Some((out_width, out_height, jpeg_base64)) =
+        encode_scaled_jpeg(&data, width, height)
+      {
+        return Ok(GameCaptureFrame {
+          width: out_width,
+          height: out_height,
+          jpeg_base64,
+          window_title,
+          process_name,
+          source: "wgc".to_string(),
+        });
+      }
+    }
+
     let (width, height, jpeg_base64) =
       capture_game_window(hwnd).ok_or_else(|| "Failed to capture game window".to_string())?;
     Ok(GameCaptureFrame {
@@ -568,11 +915,12 @@ fn capture_game_window_frame(process_name: String) -> Result<GameCaptureFrame, S
       jpeg_base64,
       window_title,
       process_name,
+      source: "bitblt".to_string(),
     })
   }
   #[cfg(not(target_os = "windows"))]
   {
-    let _ = process_name;
+    let _ = (app, process_name);
     Err("unsupported".to_string())
   }
 }
@@ -585,6 +933,78 @@ struct GameCaptureFrame {
   jpeg_base64: String,
   window_title: String,
   process_name: String,
+  source: String,
+}
+
+#[tauri::command]
+fn start_game_recording(app: tauri::AppHandle, process_name: String) -> Result<String, String> {
+  #[cfg(target_os = "windows")]
+  {
+    use tauri::Manager;
+
+    let (hwnd, _) =
+      find_game_window(&process_name).ok_or_else(|| "Game window not found".to_string())?;
+    let directory = app
+      .path()
+      .video_dir()
+      .map_err(|error| error.to_string())?
+      .join("Anticeil Overlay");
+    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    let timestamp = std::time::SystemTime::now()
+      .duration_since(std::time::UNIX_EPOCH)
+      .map(|value| value.as_millis())
+      .unwrap_or_default();
+    let path = directory
+      .join(format!("game-rec-{timestamp}.mp4"))
+      .to_string_lossy()
+      .to_string();
+    let shared = restart_capture_session(&app, &process_name, hwnd, Some(path.clone()))
+      .ok_or_else(|| "Capture session unavailable".to_string())?;
+    if let Ok(mut last) = shared.record_last_path.lock() {
+      *last = Some(path.clone());
+    }
+    Ok(path)
+  }
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = (app, process_name);
+    Err("unsupported".to_string())
+  }
+}
+
+#[tauri::command]
+fn stop_game_recording(app: tauri::AppHandle) -> Result<Option<String>, String> {
+  #[cfg(target_os = "windows")]
+  {
+    use std::sync::atomic::Ordering;
+    use tauri::Manager;
+
+    let state = app.state::<GameCaptureState>();
+    let mut session = state
+      .session
+      .lock()
+      .map_err(|_| "Capture state unavailable".to_string())?;
+    let Some(active_session) = session.take() else {
+      return Ok(None);
+    };
+    active_session
+      .shared
+      .record_stop
+      .store(true, Ordering::Relaxed);
+    let path = active_session
+      .shared
+      .record_last_path
+      .lock()
+      .ok()
+      .and_then(|value| value.clone());
+    let _ = active_session.control.stop();
+    Ok(path)
+  }
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = app;
+    Ok(None)
+  }
 }
 
 #[tauri::command]
@@ -947,6 +1367,10 @@ pub fn run() {
       list_running_processes,
       append_overlay_recording_chunk,
       capture_game_window_frame,
+      list_overlay_monitors,
+      set_overlay_monitor,
+      start_game_recording,
+      stop_game_recording,
       is_autostart_enabled,
       set_autostart_enabled,
       show_native_notification,
@@ -1001,6 +1425,8 @@ pub fn run() {
         use tauri::Manager;
 
         app.manage(OverlayShortcutState::default());
+        #[cfg(target_os = "windows")]
+        app.manage(GameCaptureState::default());
         let handle = app.handle().clone();
         let exit_handle = handle.clone();
         window.on_window_event(move |event| match event {
@@ -1029,7 +1455,7 @@ pub fn run() {
         let overlay = tauri::WebviewWindowBuilder::new(
           app.handle(),
           OVERLAY_WINDOW_LABEL,
-          tauri::WebviewUrl::App("index.html".into()),
+          tauri::WebviewUrl::External("about:blank".parse().unwrap()),
         )
         .title("Anticeil Overlay")
         .decorations(false)

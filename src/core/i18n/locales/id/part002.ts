@@ -42,7 +42,7 @@ export const idPart002: Record<string, string> = {
   "App Icons": "Ikon Aplikasi",
   "App ID (Opsional)": "App ID (Opsional)",
   "AntApp Invitation": "Undangan AntApp",
-  "AntApp Overlay": "Overlay AntApp",
+  "Aplikasi Overlay": "Aplikasi Overlay",
   "App Settings": "Pengaturan Aplikasi",
   "AntApps Shops": "Toko AntApps",
   "Appearance": "Tampilan",

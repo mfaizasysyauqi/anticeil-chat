@@ -36,6 +36,7 @@ export interface MiniRailProps {
   onOpenAddFriend?: () => void;
   isAiActive?: boolean;
   onSelectAiCenter?: () => void;
+  onOpenNotetaker?: () => void;
   homeView?: string;
   isSidebarCollapsed?: boolean;
   onToggleCollapseSidebar?: () => void;
@@ -70,6 +71,7 @@ export function MiniRail({
   onOpenAddFriend,
   isAiActive,
   onSelectAiCenter,
+  onOpenNotetaker,
   homeView,
   isSidebarCollapsed,
   onToggleCollapseSidebar,
@@ -192,6 +194,7 @@ export function MiniRail({
         handleSelect={handleSelect}
         isAiCurrentlyActive={isAiCurrentlyActive}
         onSelectAiCenter={onSelectAiCenter}
+        onOpenNotetaker={onOpenNotetaker}
         isSidebarCollapsed={isSidebarCollapsed}
         onToggleCollapseSidebar={onToggleCollapseSidebar}
       />
