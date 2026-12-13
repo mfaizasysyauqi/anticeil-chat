@@ -31,7 +31,7 @@ export const enPart002: Record<string, string> = {
   "AntApps Saya": "My AntApps",
   "AntApps Saya (Developer Portal)": "My Apps (Developer Portal)",
   "Aplikasi sudah ada dalam daftar": "App is already in the list",
-  "Aplikasi Terdaftar": "Registered App",
+  "Aplikasi Terdaftar": "Activity Apps",
   "Aplikasi Terhubung": "Connected Apps",
   "Aplikasi Terotorisasi": "Authorized Apps",
   "Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.": "Apps you create will be available on Anticeil for live testing or community sharing.",

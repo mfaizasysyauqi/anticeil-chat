@@ -31,7 +31,7 @@ export const idPart002: Record<string, string> = {
   "AntApps Saya": "AntApps Saya",
   "AntApps Saya (Developer Portal)": "AntApps Saya (Developer Portal)",
   "Aplikasi sudah ada dalam daftar": "Aplikasi sudah ada dalam daftar",
-  "Aplikasi Terdaftar": "Aplikasi Terdaftar",
+  "Aplikasi Terdaftar": "Aplikasi Aktivitas",
   "Aplikasi Terhubung": "Aplikasi Terhubung",
   "Aplikasi Terotorisasi": "Aplikasi Terotorisasi",
   "Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.": "Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.",
