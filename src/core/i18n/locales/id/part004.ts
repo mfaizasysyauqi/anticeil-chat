@@ -141,7 +141,7 @@ export const idPart004: Record<string, string> = {
   "Daftar Perintah Slash Command": "Daftar Perintah Slash Command",
   "Daftar riwayat pembayaran dari gateway Mayar.": "Daftar riwayat pembayaran dari gateway Mayar.",
   "Daftar riwayat pembayaran terverifikasi.": "Daftar riwayat pembayaran terverifikasi.",
-  "Daftarkan Aplikasi Baru": "Daftarkan Aplikasi Baru",
+  "Daftarkan AntApp Baru": "Daftarkan AntApp Baru",
   "dalam group call bersama tim Anda, silakan tingkatkan ke paket": "dalam group call bersama tim Anda, silakan tingkatkan ke paket",
   "Dalam Wishlist": "Dalam Wishlist",
   "dan": "dan",

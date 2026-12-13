@@ -201,7 +201,7 @@ export const enPart007: Record<string, string> = {
   "Judul Acara / Meeting *": "Judul Acara / Meeting *",
   "Judul Agenda": "Judul Agenda",
   "Judul Aktivitas": "Activity Title",
-  "Judul Aplikasi": "Judul Aplikasi",
+  "Judul AntApp": "Judul AntApp",
   "Judul atau isi catatan diperlukan": "Note title or content is required",
   "Judul Catatan": "Judul Catatan",
   "Judul obrolan...": "Chat title...",

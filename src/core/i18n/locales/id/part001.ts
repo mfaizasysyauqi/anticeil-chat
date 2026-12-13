@@ -176,7 +176,7 @@ export const idPart001: Record<string, string> = {
   "Aktifkan Pengurangan Gerakan": "Aktifkan Pengurangan Gerakan",
   "Aktifkan Pesan Terenkripsi (E2EE)": "Aktifkan Pesan Terenkripsi (E2EE)",
   "Aktifkan SSO & Domain Auto-Join": "Aktifkan SSO & Domain Auto-Join",
-  "Aktifkan untuk menampilkan tab Aplikasi Saya (Developer Portal) dan fitur pengembang di": "Aktifkan untuk menampilkan tab Aplikasi Saya (Developer Portal) dan fitur pengembang di",
+  "Aktifkan untuk menampilkan tab AntApps Saya (Developer Portal) dan fitur pengembang di": "Aktifkan untuk menampilkan tab AntApps Saya (Developer Portal) dan fitur pengembang di",
   "Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.": "Aktifkan Enkripsi Ujung-ke-Ujung Suara di Data & Privasi untuk mengenkripsi panggilan suara & video.",
   "Aktivitas akan dibagikan": "Aktivitas akan dibagikan",
   "Aktivitas Berjalan": "Aktivitas Berjalan",

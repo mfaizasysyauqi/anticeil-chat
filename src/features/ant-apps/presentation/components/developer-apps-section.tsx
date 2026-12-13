@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { webhooksApi } from '@/shared/webhooks';
-import { ActivityCard } from '@/features/apps/presentation/components/activity-card';
+import { ActivityCard } from '@/features/ant-apps/presentation/components/activity-card';
 import { useTranslation } from '@/core/i18n/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import type { ColonyWebhook } from '@/shared/webhooks';
@@ -48,7 +48,7 @@ export function DeveloperAppsSection({
                 <div className="flex items-center justify-between gap-3">
                   <PageSectionHeader
                     icon={Code2}
-                    title={t('Aplikasi Saya')}
+                    title={t('AntApps Saya')}
                     count={filteredApps.length}
                   />
                   <Button
@@ -57,7 +57,7 @@ export function DeveloperAppsSection({
                     className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shrink-0 cursor-pointer h-8 text-xs"
                   >
                     <Plus className="size-3.5" />
-                    <span>{t('Buat Aplikasi Baru')}</span>
+                    <span>{t('Buat AntApp Baru')}</span>
                   </Button>
                 </div>
               )}
@@ -66,7 +66,7 @@ export function DeveloperAppsSection({
               {filteredApps.length === 0 && filteredMyWebhooks.length === 0 && !isLoadingMyWebhooks ? (
                 <EmptyState
                   icon={<Code2 className="size-8 stroke-[1.8] text-primary/80" />}
-                  title={searchQuery ? t('Tidak Ada Aplikasi Cocok') : t('Belum Ada Aplikasi Kustom')}
+                  title={searchQuery ? t('Tidak Ada AntApps Cocok') : t('Belum Ada AntApp Kustom')}
                   description={
                     searchQuery
                       ? t('Tidak ada aplikasi yang cocok dengan "{{query}}".', { query: searchQuery })
@@ -78,7 +78,7 @@ export function DeveloperAppsSection({
                       className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
                     >
                       <Plus className="size-4" />
-                      <span>{t('Buat Aplikasi Pertama')}</span>
+                      <span>{t('Buat AntApp Pertama')}</span>
                     </Button>
                   }
                 />
@@ -135,7 +135,7 @@ export function DeveloperAppsSection({
                                       className="gap-2 text-xs cursor-pointer"
                                     >
                                       <Pencil className="size-3.5" />
-                                      <span>{t('Edit Aplikasi')}</span>
+                                      <span>{t('Edit AntApp')}</span>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => handleToggleVisibility(app.id)}
@@ -224,7 +224,7 @@ export function DeveloperAppsSection({
                                   variant="outline"
                                   onClick={async () => {
                                     const ok = await webhooksApi.sendTestWebhook(wh.url, {
-                                      content: t('Halo dari **{{name}}** via Aplikasi Saya! 🚀', { name: wh.name }),
+                                      content: t('Halo dari **{{name}}** via AntApps Saya! 🚀', { name: wh.name }),
                                       username: wh.name,
                                       avatar_url: wh.avatarUrl || undefined,
                                     });

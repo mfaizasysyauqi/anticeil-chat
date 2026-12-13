@@ -10,8 +10,8 @@ import {
 import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { useTranslation } from '@/core/i18n/index';
-import { AppAssetInput } from '@/features/apps/presentation/components/app-form-modal';
-import type { AppEditFormState, AppEditFormSetter } from '@/features/apps/presentation/hooks/use-app-detail';
+import { AppAssetInput } from '@/features/ant-apps/presentation/components/app-form-modal';
+import type { AppEditFormState, AppEditFormSetter } from '@/features/ant-apps/presentation/hooks/use-app-detail';
 
 export interface AppDetailEditDialogProps {
   open: boolean;
@@ -43,14 +43,14 @@ export function AppDetailEditDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-foreground font-bold text-lg">
             <Edit3 className="size-5 text-primary" />
-            <span>{t('Edit Detail Aplikasi')}</span>
+            <span>{t('Edit Detail AntApp')}</span>
           </DialogTitle>
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh] pr-3">
           <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-muted-foreground block">{t('Judul Aplikasi')}</label>
+            <label className="text-xs font-semibold text-muted-foreground block">{t('Judul AntApp')}</label>
             <Input
               value={form.title}
               onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
@@ -86,14 +86,14 @@ export function AppDetailEditDialog({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <AppAssetInput
-              label={t('Logo Aplikasi (Opsional)')}
+              label={t('Logo AntApp (Opsional)')}
               value={form.logoUrl}
               isUploading={isUploadingLogo}
               onChange={(val) => setForm((prev) => ({ ...prev, logoUrl: val }))}
               onUpload={(file) => onUploadAsset('logoUrl', file)}
             />
             <AppAssetInput
-              label={t('Banner Aplikasi (Opsional)')}
+              label={t('Banner AntApp (Opsional)')}
               value={form.bannerImage}
               isUploading={isUploadingBanner}
               onChange={(val) => setForm((prev) => ({ ...prev, bannerImage: val }))}

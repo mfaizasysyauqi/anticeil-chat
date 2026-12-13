@@ -34,11 +34,33 @@ export const CATEGORY_TABS = [
   { id: 'productivity', label: 'Utilitas' },
   { id: 'game', label: 'Game' },
   { id: 'entertainment', label: 'Hiburan' },
-  { id: 'my-apps', label: 'Aplikasi Saya' },
+  { id: 'my-apps', label: 'AntApps Saya' },
 ] as const;
 
-export const MY_APPS_STORAGE_KEY = 'anticeil_my_custom_apps';
+export const MY_APPS_STORAGE_KEY = 'anticeil_my_ant_apps';
 
-export const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_apps';
+export const RECENT_APPS_STORAGE_KEY = 'anticeil_recent_ant_apps';
 export const MAX_RECENT_APPS = 10;
 export const DEFAULT_RECENT_IDS = ['atlas-copilot', 'watch-together', 'chess', 'whiteboard', 'screenshare'];
+
+const LEGACY_STORAGE_KEYS: readonly [string, string][] = [
+  ['anticeil_my_custom_apps', MY_APPS_STORAGE_KEY],
+  ['anticeil_recent_apps', RECENT_APPS_STORAGE_KEY],
+];
+
+export function migrateLegacyStorageKeys(): void {
+  if (typeof window === 'undefined') return;
+
+  for (const [legacy, current] of LEGACY_STORAGE_KEYS) {
+    try {
+      const value = window.localStorage.getItem(legacy);
+      if (value !== null && window.localStorage.getItem(current) === null) {
+        window.localStorage.setItem(current, value);
+      }
+    } catch {
+      return;
+    }
+  }
+}
+
+migrateLegacyStorageKeys();

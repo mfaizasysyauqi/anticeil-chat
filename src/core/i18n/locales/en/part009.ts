@@ -273,7 +273,7 @@ export const enPart009: Record<string, string> = {
   "Nama aktivitas diperlukan": "Activity name is required",
   "Nama akun / handle diperlukan": "Account name / handle is required",
   "Nama Akun / Username": "Account Name / Username",
-  "Nama Aplikasi": "App Name",
+  "Nama AntApp": "AntApp Name",
   "Nama aplikasi harus diisi": "Application name is required",
   "Nama aplikasi...": "Application name...",
   "Nama channel tidak boleh kosong.": "Channel name cannot be empty.",

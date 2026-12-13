@@ -14,11 +14,11 @@ import { YouTubeBadgeIcon } from '@/shared/ui/activity-app-bar';
 import { LAYOUT_PAGE_SPACING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { useTranslation } from '@/core/i18n/index';
-import { useAppDetail } from '@/features/apps/presentation/hooks/use-app-detail';
-import { AppDetailHero } from '@/features/apps/presentation/components/app-detail-hero';
-import { AppDetailOverview } from '@/features/apps/presentation/components/app-detail-overview';
-import { AppDetailSidebar } from '@/features/apps/presentation/components/app-detail-sidebar';
-import { AppDetailEditDialog } from '@/features/apps/presentation/components/app-detail-edit-dialog';
+import { useAppDetail } from '@/features/ant-apps/presentation/hooks/use-app-detail';
+import { AppDetailHero } from '@/features/ant-apps/presentation/components/app-detail-hero';
+import { AppDetailOverview } from '@/features/ant-apps/presentation/components/app-detail-overview';
+import { AppDetailSidebar } from '@/features/ant-apps/presentation/components/app-detail-sidebar';
+import { AppDetailEditDialog } from '@/features/ant-apps/presentation/components/app-detail-edit-dialog';
 
 export interface AppDetailViewProps {
   app: VoiceAppDefinition;
@@ -128,7 +128,7 @@ export function AppDetailView({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => toast.info(t('Aplikasi ini terhubung langsung ke database aktif Anticeil.'))}
+                onClick={() => toast.info(t('AntApp ini terhubung langsung ke database aktif Anticeil.'))}
                 className="gap-2 cursor-pointer text-xs"
               >
                 <ShieldCheck className="size-3.5 text-success-text" />

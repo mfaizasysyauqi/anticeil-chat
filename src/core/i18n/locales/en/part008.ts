@@ -217,7 +217,7 @@ export const enPart008: Record<string, string> = {
   "Login ke Anticeil": "Sign in to Anticeil",
   "Login SSO Berhasil! Anda otomatis tergabung ke Colony: {{colonies}} 👑": "SSO Sign-In Successful! Automatically joined Colony: {{colonies}} 👑",
   "Login via GitHub OAuth": "Login via GitHub OAuth",
-  "Logo Aplikasi (Opsional)": "App Icon (Optional)",
+  "Logo AntApp (Opsional)": "AntApp Logo (Optional)",
   "Logo aplikasi berhasil diunggah": "App icon uploaded successfully",
   "Lolos Pemeriksaan": "Lolos Pemeriksaan",
   "Lompat": "Lompat",

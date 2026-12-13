@@ -140,7 +140,7 @@ export const enPart014: Record<string, string> = {
   "Tidak ada aktivitas yang cocok dengan": "No activities matching",
   "Tidak ada aktivitas yang cocok dengan \"{{query}}\". Coba kata kunci lain.": "No activities matching \"{{query}}\". Try another keyword.",
   "Tidak ada anggota yang cocok dengan pencarian.": "No members match your search.",
-  "Tidak Ada Aplikasi Cocok": "No Matching Apps",
+  "Tidak Ada AntApps Cocok": "No Matching AntApps",
   "Tidak ada aplikasi terpasang yang menyediakan perintah {{cmd}}.": "No installed app provides the {{cmd}} command.",
   "Tidak ada aplikasi yang cocok dengan \"{{query}}\".": "No apps matching \"{{query}}\".",
   "Tidak ada audio tab terdeteksi. Pastikan centang \"Share tab audio\" saat memilih tab meeting!": "No tab audio detected. Make sure to check \"Share tab audio\" when selecting the meeting tab!",

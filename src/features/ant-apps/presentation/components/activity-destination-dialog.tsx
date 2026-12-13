@@ -8,9 +8,9 @@ import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activiti
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
-import { ActivityDestinationAppHeader } from '@/features/apps/presentation/components/activity-destination-app-header';
-import { ActivityDestinationServerPicker } from '@/features/apps/presentation/components/activity-destination-server-picker';
-import { ActivityDestinationDmPicker } from '@/features/apps/presentation/components/activity-destination-dm-picker';
+import { ActivityDestinationAppHeader } from '@/features/ant-apps/presentation/components/activity-destination-app-header';
+import { ActivityDestinationServerPicker } from '@/features/ant-apps/presentation/components/activity-destination-server-picker';
+import { ActivityDestinationDmPicker } from '@/features/ant-apps/presentation/components/activity-destination-dm-picker';
 
 export interface ActivityDestinationDialogProps {
   open: boolean;
@@ -224,7 +224,7 @@ export function ActivityDestinationDialog({
               <span>
                 {app.supportsStandalone
                   ? t('Pilih Voice Channel untuk membuka bersama panggilan, atau klik Buka Standalone tanpa channel.')
-                  : t('Aplikasi ini hanya dapat dijalankan di Saluran Suara (Voice Channel).')}
+                  : t('AntApp ini hanya dapat dijalankan di Saluran Suara (Voice Channel).')}
               </span>
             </div>
           )}

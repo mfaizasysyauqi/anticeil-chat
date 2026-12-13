@@ -1,6 +1,6 @@
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
+import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
 
 export interface ActivityDestinationAppHeaderProps {
   app: VoiceAppDefinition;

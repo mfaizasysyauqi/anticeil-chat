@@ -4,7 +4,7 @@ import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { CATEGORY_TABS } from '@/features/apps/presentation/components/apps-view-data';
+import { CATEGORY_TABS } from '@/features/ant-apps/presentation/components/apps-view-data';
 
 export interface AppsViewHeaderProps {
   horizontalPadding: string;

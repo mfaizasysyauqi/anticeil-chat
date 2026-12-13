@@ -140,7 +140,7 @@ export const idPart014: Record<string, string> = {
   "Tidak ada aktivitas yang cocok dengan": "Tidak ada aktivitas yang cocok dengan",
   "Tidak ada aktivitas yang cocok dengan \"{{query}}\". Coba kata kunci lain.": "Tidak ada aktivitas yang cocok dengan \"{{query}}\". Coba kata kunci lain.",
   "Tidak ada anggota yang cocok dengan pencarian.": "Tidak ada anggota yang cocok dengan pencarian.",
-  "Tidak Ada Aplikasi Cocok": "Tidak Ada Aplikasi Cocok",
+  "Tidak Ada AntApps Cocok": "Tidak Ada AntApps Cocok",
   "Tidak ada aplikasi terpasang yang menyediakan perintah {{cmd}}.": "Tidak ada aplikasi terpasang yang menyediakan perintah {{cmd}}.",
   "Tidak ada aplikasi yang cocok dengan \"{{query}}\".": "Tidak ada aplikasi yang cocok dengan \"{{query}}\".",
   "Tidak ada audio tab terdeteksi. Pastikan centang \"Share tab audio\" saat memilih tab meeting!": "Tidak ada audio tab terdeteksi. Pastikan centang \"Share tab audio\" saat memilih tab meeting!",

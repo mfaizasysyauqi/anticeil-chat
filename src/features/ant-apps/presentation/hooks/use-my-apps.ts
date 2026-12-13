@@ -6,9 +6,9 @@ import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { resolveCssVarHex } from '@/shared/utils/color';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/shared/api/apps/apps-api';
-import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
-import { EMPTY_APP_FORM, type AppFormState } from '@/features/apps/presentation/components/app-form-modal';
-import { MY_APPS_STORAGE_KEY } from '@/features/apps/presentation/components/apps-view-data';
+import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
+import { EMPTY_APP_FORM, type AppFormState } from '@/features/ant-apps/presentation/components/app-form-modal';
+import { MY_APPS_STORAGE_KEY } from '@/features/ant-apps/presentation/components/apps-view-data';
 
 export interface UseMyAppsParams {
   currentUser?: any;

@@ -141,7 +141,7 @@ export const enPart004: Record<string, string> = {
   "Daftar Perintah Slash Command": "Slash Commands List",
   "Daftar riwayat pembayaran dari gateway Mayar.": "Payment transaction history via Mayar gateway.",
   "Daftar riwayat pembayaran terverifikasi.": "Verified payment history list.",
-  "Daftarkan Aplikasi Baru": "Register New App",
+  "Daftarkan AntApp Baru": "Register New AntApp",
   "dalam group call bersama tim Anda, silakan tingkatkan ke paket": "in group calls with your team, please upgrade to",
   "Dalam Wishlist": "In Wishlist",
   "dan": "and",

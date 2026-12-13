@@ -3,7 +3,7 @@ import {
   RECENT_APPS_STORAGE_KEY,
   MAX_RECENT_APPS,
   DEFAULT_RECENT_IDS,
-} from '@/features/apps/presentation/components/apps-view-data';
+} from '@/features/ant-apps/presentation/components/apps-view-data';
 
 export function useRecentApps() {
   const [recentAppIds, setRecentAppIds] = useState<string[]>(() => {

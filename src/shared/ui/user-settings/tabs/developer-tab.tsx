@@ -51,7 +51,7 @@ export function DeveloperTab(_props: DeveloperTabProps) {
         <div className="space-y-0.5 pr-4">
           <div className="text-xs font-semibold text-foreground">{t('Developer Mode')}</div>
           <div className="text-2xs text-muted-foreground leading-relaxed">
-            {t('Aktifkan untuk menampilkan tab Aplikasi Saya (Developer Portal) dan fitur pengembang di')}{' '}
+            {t('Aktifkan untuk menampilkan tab AntApps Saya (Developer Portal) dan fitur pengembang di')}{' '}
             <a
               href="https://anticeil.com/docs"
               target="_blank"

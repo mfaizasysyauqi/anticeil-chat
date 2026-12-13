@@ -2,11 +2,11 @@ import { ScrollArea } from '@/shared/ui/scroll-area';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { RecentAppsStrip } from '@/features/apps/presentation/components/recent-apps-strip';
-import { DeveloperAppsSection } from '@/features/apps/presentation/components/developer-apps-section';
-import { ExploreAppsSection } from '@/features/apps/presentation/components/explore-apps-section';
-import type { useAppsCatalog } from '@/features/apps/presentation/hooks/use-apps-catalog';
-import { AppsViewFeaturedHero } from '@/features/apps/presentation/components/apps-view-featured-hero';
+import { RecentAppsStrip } from '@/features/ant-apps/presentation/components/recent-apps-strip';
+import { DeveloperAppsSection } from '@/features/ant-apps/presentation/components/developer-apps-section';
+import { ExploreAppsSection } from '@/features/ant-apps/presentation/components/explore-apps-section';
+import type { useAppsCatalog } from '@/features/ant-apps/presentation/hooks/use-apps-catalog';
+import { AppsViewFeaturedHero } from '@/features/ant-apps/presentation/components/apps-view-featured-hero';
 
 export interface AppsViewContentProps {
   catalog: ReturnType<typeof useAppsCatalog>;

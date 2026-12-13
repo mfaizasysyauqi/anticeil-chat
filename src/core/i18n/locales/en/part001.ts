@@ -176,7 +176,7 @@ export const enPart001: Record<string, string> = {
   "Aktifkan Pengurangan Gerakan": "Enable Reduced Motion",
   "Aktifkan Pesan Terenkripsi (E2EE)": "Enable End-to-End Encrypted Messages (E2EE)",
   "Aktifkan SSO & Domain Auto-Join": "Aktifkan SSO & Domain Auto-Join",
-  "Aktifkan untuk menampilkan tab Aplikasi Saya (Developer Portal) dan fitur pengembang di": "Enable to show the My Apps (Developer Portal) tab and developer features in",
+  "Aktifkan untuk menampilkan tab AntApps Saya (Developer Portal) dan fitur pengembang di": "Enable to show the My Apps (Developer Portal) tab and developer features in",
   "Aktifkan Voice End-to-end Encryption di Data & Privasi untuk mengenkripsi panggilan suara & video.": "Enable Voice End-to-End Encryption in Data & Privacy to encrypt voice & video calls.",
   "Aktivitas akan dibagikan": "Activity will be shared",
   "Aktivitas Berjalan": "Running Activity",

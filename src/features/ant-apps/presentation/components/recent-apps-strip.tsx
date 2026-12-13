@@ -4,7 +4,7 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
+import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
 
 export interface RecentAppsStripProps {
   recentApps: VoiceAppDefinition[];
@@ -18,7 +18,7 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
     <div className="space-y-3 pt-1">
       <PageSectionHeader
         icon={Clock}
-        title={t('Aplikasi yang Digunakan Sebelumnya')}
+        title={t('AntApps yang Digunakan Sebelumnya')}
         count={recentApps.length}
         description={t('Diurutkan dari yang paling baru dibuka')}
       />

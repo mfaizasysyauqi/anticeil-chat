@@ -7,7 +7,7 @@ import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
-import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
+import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
 
 export interface AppEditFormState {
   title: string;

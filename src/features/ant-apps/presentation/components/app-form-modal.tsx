@@ -117,7 +117,7 @@ export function AppFormModal({
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
             <Code2 className="size-5 text-primary" />
-            <span>{editingAppId ? t('Edit Aplikasi') : t('Daftarkan Aplikasi Baru')}</span>
+            <span>{editingAppId ? t('Edit AntApp') : t('Daftarkan AntApp Baru')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t('Aplikasi yang Anda buat akan tersedia di Anticeil untuk diuji coba langsung atau dibagikan ke komunitas.')}
@@ -128,7 +128,7 @@ export function AppFormModal({
           <ScrollArea className="max-h-[65vh] pr-3">
             <div className="space-y-4 pb-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">{t('Nama Aplikasi')}</label>
+            <label className="text-xs font-semibold text-foreground">{t('Nama AntApp')}</label>
             <Input
               value={form.title}
               onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
@@ -193,14 +193,14 @@ export function AppFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <AppAssetInput
-              label={t('Logo Aplikasi (Opsional)')}
+              label={t('Logo AntApp (Opsional)')}
               value={form.logoUrl}
               isUploading={isUploadingLogo}
               onChange={(val) => setForm((prev) => ({ ...prev, logoUrl: val }))}
               onUpload={(file) => onUploadAsset('logoUrl', file)}
             />
             <AppAssetInput
-              label={t('Banner Aplikasi (Opsional)')}
+              label={t('Banner AntApp (Opsional)')}
               value={form.bannerImage}
               isUploading={isUploadingBanner}
               onChange={(val) => setForm((prev) => ({ ...prev, bannerImage: val }))}

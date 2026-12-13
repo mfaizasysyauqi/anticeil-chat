@@ -273,7 +273,7 @@ export const idPart009: Record<string, string> = {
   "Nama aktivitas diperlukan": "Nama aktivitas diperlukan",
   "Nama akun / handle diperlukan": "Nama akun / handle diperlukan",
   "Nama Akun / Username": "Nama Akun / Username",
-  "Nama Aplikasi": "Nama Aplikasi",
+  "Nama AntApp": "Nama AntApp",
   "Nama aplikasi harus diisi": "Nama aplikasi harus diisi",
   "Nama aplikasi...": "Nama aplikasi...",
   "Nama channel tidak boleh kosong.": "Nama channel tidak boleh kosong.",

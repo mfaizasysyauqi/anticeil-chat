@@ -3,19 +3,19 @@ import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/con
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
 import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
-import { ActivityDestinationDialog } from '@/features/apps/presentation/components/activity-destination-dialog';
-import { StandaloneAppStage } from '@/features/apps/presentation/components/standalone-app-stage';
-import { AppDetailView } from '@/features/apps/presentation/components/app-detail-view';
-import { AppFormModal } from '@/features/apps/presentation/components/app-form-modal';
-import { MY_APPS_STORAGE_KEY } from '@/features/apps/presentation/components/apps-view-data';
-import { useDeveloperMode } from '@/features/apps/presentation/hooks/use-developer-mode';
-import { useMyApps } from '@/features/apps/presentation/hooks/use-my-apps';
-import { useRecentApps } from '@/features/apps/presentation/hooks/use-recent-apps';
-import { useAppsCatalog } from '@/features/apps/presentation/hooks/use-apps-catalog';
-import { useStandaloneApp } from '@/features/apps/presentation/hooks/use-standalone-app';
-import { useAppLaunch } from '@/features/apps/presentation/hooks/use-app-launch';
-import { AppsViewHeader } from '@/features/apps/presentation/components/apps-view-header';
-import { AppsViewContent } from '@/features/apps/presentation/components/apps-view-content';
+import { ActivityDestinationDialog } from '@/features/ant-apps/presentation/components/activity-destination-dialog';
+import { StandaloneAppStage } from '@/features/ant-apps/presentation/components/standalone-app-stage';
+import { AppDetailView } from '@/features/ant-apps/presentation/components/app-detail-view';
+import { AppFormModal } from '@/features/ant-apps/presentation/components/app-form-modal';
+import { MY_APPS_STORAGE_KEY } from '@/features/ant-apps/presentation/components/apps-view-data';
+import { useDeveloperMode } from '@/features/ant-apps/presentation/hooks/use-developer-mode';
+import { useMyApps } from '@/features/ant-apps/presentation/hooks/use-my-apps';
+import { useRecentApps } from '@/features/ant-apps/presentation/hooks/use-recent-apps';
+import { useAppsCatalog } from '@/features/ant-apps/presentation/hooks/use-apps-catalog';
+import { useStandaloneApp } from '@/features/ant-apps/presentation/hooks/use-standalone-app';
+import { useAppLaunch } from '@/features/ant-apps/presentation/hooks/use-app-launch';
+import { AppsViewHeader } from '@/features/ant-apps/presentation/components/apps-view-header';
+import { AppsViewContent } from '@/features/ant-apps/presentation/components/apps-view-content';
 
 export interface AppsViewProps {
   channels: ColonyChannel[];

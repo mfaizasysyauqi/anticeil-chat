@@ -3,8 +3,8 @@ import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { resolveValidAppIcon } from '@/features/apps/presentation/components/activity-card';
-import type { AppLinkItem } from '@/features/apps/presentation/hooks/use-app-detail';
+import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
+import type { AppLinkItem } from '@/features/ant-apps/presentation/hooks/use-app-detail';
 
 export interface AppDetailOverviewProps {
   currentApp: VoiceAppDefinition;
@@ -64,7 +64,7 @@ export function AppDetailOverview({
         <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
           <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
             <ShieldCheck className="size-4 text-success-text" />
-            <span>{t('Izin Akses Aplikasi Standar')}</span>
+            <span>{t('Izin Akses AntApp Standar')}</span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             {t('Semua aplikasi di Anticeil beroperasi di lingkungan terisolasi yang aman (*secure sandbox*). Aplikasi ini terhubung langsung ke database aktif Anticeil untuk sinkronisasi data real-time.')}
@@ -75,7 +75,7 @@ export function AppDetailOverview({
       {relatedApps.length > 0 && (
         <div className="space-y-3 pt-2">
           <h3 className="text-xs font-bold label-caps text-muted-foreground">
-            {t('Aktivitas Serupa Lainnya')}
+            {t('AntApps Serupa Lainnya')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
             {relatedApps.map((rel) => {
