@@ -32,7 +32,7 @@ export function AtlasCopilotVoiceSelector({
         <span className="text-xss text-muted-foreground">
           {planTier === 'royal'
             ? t('{{used}}/2 Custom Clone aktif', { used: state?.customCloneUsedSlots || 0 })
-            : t('Gratis 1 suara cewe & 1 cowo')}
+            : t('Semua suara Kokoro')}
         </span>
       </div>
 
