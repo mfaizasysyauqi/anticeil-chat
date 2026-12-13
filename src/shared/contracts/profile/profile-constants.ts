@@ -122,6 +122,7 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   stellar_monocle: blenderMediaSet('stellar_monocle'),
   froggy_lily: blenderMediaSet('froggy_lily'),
   cherry_breeze: blenderMediaSet('cherry_breeze'),
+  dew_orbit: blenderMediaSet('dew_orbit'),
   midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
   koi_serenity: blenderMediaSet('koi_serenity'),
   cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
@@ -161,6 +162,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'stellar_monocle', label: 'Astral Loupe', icon: 'telescope' },
   { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
   { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
+  { id: 'dew_orbit', label: 'Dew Orbit', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [

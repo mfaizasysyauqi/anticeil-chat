@@ -27,6 +27,13 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       description: "Ranting sakura porselen melepaskan kelopak singkat sebelum kembali sunyi."
     },
     %{
+      id: "dew_orbit",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Cincin halo embun teal & emas yang mengorbit pelan, tetesnya berdenyut lembut lalu kembali tenang."
+    },
+    %{
       id: "midnight_cat_walk",
       collection: "Anticeil Originals",
       featured: true,
@@ -115,7 +122,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "solar_fireflies_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v8_discord_play_once"
+  @seed_key "community_shop_catalog_seeded_v9_discord_play_once"
 
   @default_shop_collections [
     %{
