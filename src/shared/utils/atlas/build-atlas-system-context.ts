@@ -12,6 +12,8 @@ export function buildAtlasSystemContext({
   activeSkills,
   enabledSkills,
   connectedApps,
+  dmChannels,
+  lists,
 }: {
   colonies: any[];
   channels: any[];
@@ -23,6 +25,8 @@ export function buildAtlasSystemContext({
   activeSkills: string[];
   enabledSkills: string[];
   connectedApps: string[];
+  dmChannels?: any[];
+  lists?: Array<{ id: string; name: string; itemIds: string[] }>;
 }): AiSystemContext {
   return {
     colonies: colonies.map((c) => ({ id: c.id, name: c.name })),
@@ -54,5 +58,17 @@ export function buildAtlasSystemContext({
     activeSkills,
     enabledSkills,
     connectedApps,
+    groupDms: (Array.isArray(dmChannels) ? dmChannels : [])
+      .filter((dm) => Boolean(dm?.isGroupDm || String(dm?.id || '').startsWith('gdm-')))
+      .map((dm) => ({
+        id: String(dm.id),
+        name: dm.name || 'Group DM',
+        memberCount: Array.isArray(dm.dmUserIds) ? dm.dmUserIds.length : undefined,
+      })),
+    lists: (lists || []).map((list) => ({
+      id: list.id,
+      name: list.name,
+      itemIds: list.itemIds,
+    })),
   };
 }

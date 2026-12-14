@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.ModerationActions.Bans do
   alias Anticeil.Features.Community.Engine.Bootstrap
   alias Anticeil.Features.Community.Engine.ModerationActions.Support
+  alias Anticeil.Features.Community.Engine.Purge
   alias Anticeil.Core.Db
   alias Anticeil.Core.Time
   alias Anticeil.Features.Community.Audit
@@ -138,6 +139,8 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions.Bans do
             "hubId" => hub_id,
             "userId" => user_id
           })
+
+          Purge.maybe_purge_empty_hub(hub_id)
 
           {:ok, 201, Map.put(ban, "deletedMessagesCount", deleted_count)}
       end

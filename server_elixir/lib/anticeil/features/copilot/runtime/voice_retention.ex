@@ -1,7 +1,8 @@
 defmodule Anticeil.Features.Copilot.Runtime.VoiceRetention do
   @moduledoc """
   Menjalankan `VoiceRetention.purge_expired/0` secara berkala sehingga suara
-  kloning yang tidak dibagikan terhapus 90 hari setelah tier Royal habis.
+  kloning yang tidak dibagikan terhapus 90 hari setelah paket Nectar/Royal
+  berakhir.
   """
 
   use GenServer

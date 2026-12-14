@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Monitor, Square } from 'lucide-react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { ActivityFilmstrip } from '@/shared/ui/voice/activity-filmstrip.tsx';
 import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
+import { CallActivitySplit } from '@/shared/ui/voice-call-stage/call-activity-split';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { CallParticipantGrid } from '@/shared/ui/voice/call-participant-grid.tsx';
 import { ScreenVideoView } from '@/shared/ui/voice/video-views';
@@ -74,6 +76,12 @@ export function CallStageContent({
     resolveAtlasCopilotAlias(stageAppId).canonicalId === 'atlas-copilot';
   const showScreenShareSplit = isAtlasCopilotStage && isAnyoneScreenSharing;
 
+  const [localAppId, setLocalAppId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!stageAppId) setLocalAppId(null);
+  }, [stageAppId]);
+
   if (stageAppId === null || !stageActiveApp) {
     return (
       <CallParticipantGrid
@@ -143,7 +151,23 @@ export function CallStageContent({
             </div>
           </div>
         ) : (
-          renderActivityStage(stageAppId, stageActiveApp)
+          <CallActivitySplit
+            channel={channel}
+            activeColony={activeColony}
+            currentUserName={currentUserName}
+            currentUser={currentUser}
+            participants={participants}
+            totalInCall={totalInCall}
+            socket={socket}
+            isScreenSharing={isScreenSharing}
+            screenStream={activeScreenStream || screenStream}
+            onToggleScreenShare={handleToggleScreenShare}
+            primaryAppId={stageAppId}
+            primaryApp={stageActiveApp}
+            onStopPrimary={handleStopActivity}
+            localAppId={localAppId}
+            onLocalAppChange={setLocalAppId}
+          />
         )}
       </div>
 

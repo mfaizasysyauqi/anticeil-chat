@@ -153,11 +153,27 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
         {/* Left Name/@handle + Right Avatar Mannequin */}
         <div className={cn('relative z-10 flex items-end justify-between', s.bannerRow)}>
           <div className="min-w-0 flex-1">
-            {showUserIdentity && userName ? (
-              <div className={cn('truncate text-foreground', s.nameText)}>{userName}</div>
-            ) : (
-              <div className={cn('rounded-full bg-foreground/30', s.nameBar)} />
-            )}
+            <div className="relative">
+              <div
+                className={cn(
+                  'rounded-full bg-foreground/30 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                  s.nameBar,
+                  showUserIdentity && userName ? 'opacity-0' : 'opacity-100',
+                )}
+              />
+              {userName && (
+                <div
+                  aria-hidden={!showUserIdentity}
+                  className={cn(
+                    'absolute inset-x-0 top-1/2 -translate-y-1/2 truncate text-foreground transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                    s.nameText,
+                    showUserIdentity ? 'opacity-100' : 'opacity-0',
+                  )}
+                >
+                  {userName}
+                </div>
+              )}
+            </div>
             <div className={cn('rounded-full bg-muted-foreground/35', s.handleBar)} />
           </div>
 
@@ -167,11 +183,24 @@ export const ProfilePopupSkeleton: React.FC<ProfilePopupSkeletonProps> = ({
               s.avatar,
             )}
           >
-            <span className="size-full rounded-full overflow-hidden flex items-center justify-center">
-              {showUserIdentity && userAvatarUrl ? (
-                <img src={userAvatarUrl} alt="" className="size-full object-cover" />
-              ) : (
-                <AnticeilLogo useGradient={false} className="size-[55%] text-muted-foreground/60 pointer-events-none" />
+            <span className="size-full rounded-full overflow-hidden flex items-center justify-center relative">
+              <AnticeilLogo
+                useGradient={false}
+                className={cn(
+                  'size-[55%] text-muted-foreground/60 pointer-events-none transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                  showUserIdentity && userAvatarUrl && 'opacity-0',
+                )}
+              />
+              {userAvatarUrl && (
+                <img
+                  src={userAvatarUrl}
+                  alt=""
+                  aria-hidden={!showUserIdentity}
+                  className={cn(
+                    'absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                    showUserIdentity ? 'opacity-100' : 'opacity-0',
+                  )}
+                />
               )}
             </span>
             <span className={cn('absolute rounded-full bg-status-online ring-card', s.statusDot)} />

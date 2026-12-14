@@ -242,6 +242,7 @@ export const friendsApi = {
     clearFriendCache(friendId, uid);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId } }));
+      window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
     }
     return res;
   },

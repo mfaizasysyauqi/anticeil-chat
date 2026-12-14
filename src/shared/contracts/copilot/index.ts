@@ -68,6 +68,7 @@ export interface CopilotEntitlementStateDto {
   ssoEnabled: boolean;
   customCloneMaxSlots: number;
   customCloneUsedSlots: number;
+  customCloneDonatedCount?: number;
   paygDiscountPct: number;
   voices: VoiceProfileDto[];
   circuitBreaker: { tripped: boolean; spentUsdToday: number; capUsd: number };

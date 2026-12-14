@@ -6,6 +6,7 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityChannels
   alias Anticeil.Core.Time
   alias Anticeil.Core.Users
   alias Anticeil.Features.Community.Audit
+  alias Anticeil.Features.Community.Engine.Purge
   alias Anticeil.Features.Community.Moderation.Permissions
 
   use AnticeilWeb, :controller
@@ -199,6 +200,8 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityChannels
               "prunedUserIds" => candidate_ids
             }
           })
+
+          Purge.maybe_purge_empty_hub(hub_id)
         end
 
         json(conn, %{

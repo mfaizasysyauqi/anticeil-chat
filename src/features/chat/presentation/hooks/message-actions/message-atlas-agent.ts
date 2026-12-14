@@ -64,7 +64,16 @@ export function runAtlasAgentMention({
           config: aiConfig,
         });
 
-        const replyContent = result.replyText || 'Halo! Saya Atlas Agent, asisten pintar Anticeil. Ada yang bisa saya bantu?';
+        const hasFolderPlan = (result.toolCalls || []).some(
+          (toolCall) => toolCall.function?.name === 'organize_folders',
+        );
+        const replyContent = `${
+          result.replyText || 'Halo! Saya Atlas Agent, asisten pintar Anticeil. Ada yang bisa saya bantu?'
+        }${
+          hasFolderPlan
+            ? '\n\nRencana folder perlu ditinjau dan diterapkan dari Atlas Command Center.'
+            : ''
+        }`;
 
         // Optional: execute any direct tool calls from local/groq parsing
         if (result.toolCalls && result.toolCalls.length > 0 && typeof window !== 'undefined') {

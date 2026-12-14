@@ -27,6 +27,7 @@ export function ChatHomeAiView({
     channels,
     members,
     friends,
+    dmChannels,
     currentUser,
     requireAuth,
     handleStartDM,
@@ -58,6 +59,7 @@ export function ChatHomeAiView({
       channels={channels}
       members={members}
       friends={friends}
+      dmChannels={dmChannels}
       currentUser={currentUser}
       requireAuth={requireAuth}
       onOpenSidebar={onOpenNav}

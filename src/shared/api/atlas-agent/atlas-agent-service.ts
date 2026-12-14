@@ -4,6 +4,7 @@ import type {
   AiSystemContext,
   AiEngineConfig,
   AiToolCall,
+  OrganizeFolderInput,
 } from '@/shared/contracts/atlas-agent/index';
 import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta } from '@/shared/api/atlas-agent/ai-storage';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
@@ -169,9 +170,41 @@ function toAiToolCall(
         status: 'pending',
       };
     }
+    case 'organize_folders': {
+      const folders = toOrganizeFolderInputs(args.folders);
+      if (!folders) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          folders,
+          summary: text(args.summary),
+        },
+        status: 'pending',
+      };
+    }
     default:
       return null;
   }
+}
+
+function toOrganizeFolderInputs(value: unknown): OrganizeFolderInput[] | null {
+  if (!Array.isArray(value)) return null;
+  const folders = value
+    .filter(isRecord)
+    .map((folder) => {
+      const name = typeof folder.name === 'string' ? folder.name.trim() : '';
+      const items = Array.isArray(folder.items)
+        ? folder.items
+            .filter((item): item is string => typeof item === 'string')
+            .map((item) => item.trim())
+            .filter((item) => item !== '')
+        : [];
+      return { name, items };
+    })
+    .filter((folder) => folder.name !== '' && folder.items.length > 0);
+  return folders.length > 0 ? folders : null;
 }
 
 export async function executeAtlasAgentCommand({

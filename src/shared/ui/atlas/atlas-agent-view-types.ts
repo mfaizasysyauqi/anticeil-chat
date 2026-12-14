@@ -21,6 +21,7 @@ export interface AtlasAgentViewProps {
   channels: any[];
   members: any[];
   friends: any;
+  dmChannels?: any[];
   currentUser?: any;
   onOpenSidebar?: () => void;
   horizontalPadding?: string;

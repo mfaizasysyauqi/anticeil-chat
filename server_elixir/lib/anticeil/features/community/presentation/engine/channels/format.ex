@@ -40,6 +40,11 @@ defmodule Anticeil.Features.Community.Engine.Channels.Format do
     user_limit = get(r, :user_limit, get(r, :userLimit, nil))
     bitrate = get(r, :bitrate, nil)
 
+    dm_user_ids =
+      Anticeil.Features.Community.Engine.DmMembers.parse(
+        get(r, :dm_user_ids, get(r, :dmUserIds, nil))
+      )
+
     channel =
       %{
         "id" => id,
@@ -71,6 +76,9 @@ defmodule Anticeil.Features.Community.Engine.Channels.Format do
         if avatar_val,
           do: map |> Map.put("avatar", avatar_val) |> Map.put("iconUrl", avatar_val),
           else: map
+      end)
+      |> then(fn map ->
+        if dm_user_ids == [], do: map, else: Map.put(map, "dmUserIds", dm_user_ids)
       end)
       |> then(fn map ->
         if user_limit != nil, do: Map.put(map, "userLimit", to_int(user_limit)), else: map

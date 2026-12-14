@@ -372,6 +372,47 @@ defmodule AnticeilWeb.CommunityEngineChannelsTest do
     assert role_2["deny"] == ["SEND_MESSAGES"]
   end
 
+  test "delete channel is limited to roles with manage_colony" do
+    State.put(:db_ready, true)
+    owner = sign_up("chan-del-owner@example.com")
+    admin = sign_up("chan-del-admin@example.com")
+    moderator = sign_up("chan-del-mod@example.com")
+    member = sign_up("chan-del-member@example.com")
+
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_members (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128),
+      user_id VARCHAR(128),
+      role VARCHAR(32)
+    )
+    """)
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, name, owner_id) VALUES ($1, $2, $3)|,
+      ["hub_del", "Delete Hub", owner["id"]]
+    )
+
+    for {user, role} <- [{admin, "admin"}, {moderator, "moderator"}, {member, "member"}] do
+      Repo.query!(
+        ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, $4)|,
+        ["mem_del_#{role}", "hub_del", user["id"], role]
+      )
+    end
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
+      ["ch_del", "hub_del", "umum"]
+    )
+
+    assert {:error, 403, _} = Channels.delete_channel(member["id"], "ch_del")
+    assert {:error, 403, _} = Channels.delete_channel(moderator["id"], "ch_del")
+    assert channel_row_count("ch_del") == 1
+
+    assert {:ok, _} = Channels.delete_channel(admin["id"], "ch_del")
+    assert channel_row_count("ch_del") == 0
+  end
+
   test "bootstrap marks the database ready" do
     Repo.query!(
       ~s|INSERT INTO anticeil_community_hubs (id, name) VALUES ($1, $2)|,
@@ -380,5 +421,13 @@ defmodule AnticeilWeb.CommunityEngineChannelsTest do
 
     assert Bootstrap.ensure_tables() == :ok
     assert State.get(:db_ready) == true
+  end
+
+  defp channel_row_count(channel_id) do
+    Repo.query!("SELECT COUNT(*)::int FROM anticeil_community_channels WHERE id = $1", [
+      channel_id
+    ]).rows
+    |> List.first()
+    |> List.first()
   end
 end

@@ -13,6 +13,7 @@ interface ClearDmHistoryDialogProps {
   clearTargetDm: { id: string; peerId?: string | null; name: string } | null;
   onClose: () => void;
   onConfirm: () => void;
+  onConfirmEveryone?: () => void;
   isClearingDm: boolean;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -21,6 +22,7 @@ export function ClearDmHistoryDialog({
   clearTargetDm,
   onClose,
   onConfirm,
+  onConfirmEveryone,
   isClearingDm,
   t,
 }: ClearDmHistoryDialogProps) {
@@ -35,8 +37,13 @@ export function ClearDmHistoryDialog({
           <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
             {t('Seluruh riwayat pesan di percakapan ini akan dihapus untuk Anda dan cache lokal dibersihkan. Lawan bicara tetap dapat melihat riwayatnya kecuali mereka juga menghapusnya.')}
           </DialogDescription>
+          {onConfirmEveryone && (
+            <p className="text-xs text-destructive-text leading-relaxed pt-1">
+              {t('Seluruh riwayat pesan, lampiran, dan media di percakapan ini akan dihapus permanen untuk Anda dan lawan bicara.')}
+            </p>
+          )}
         </DialogHeader>
-        <DialogFooter className="gap-2 pt-2">
+        <DialogFooter className="gap-2 pt-2 flex-wrap">
           <Button
             type="button"
             variant="ghost"
@@ -55,8 +62,20 @@ export function ClearDmHistoryDialog({
             onClick={onConfirm}
             className="text-xs font-semibold cursor-pointer"
           >
-            {isClearingDm ? t('Menghapus...') : t('Hapus Riwayat')}
+            {isClearingDm ? t('Menghapus...') : t('Hapus untuk saya')}
           </Button>
+          {onConfirmEveryone && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isClearingDm}
+              onClick={onConfirmEveryone}
+              className="text-xs font-semibold cursor-pointer"
+            >
+              {isClearingDm ? t('Menghapus...') : t('Hapus untuk semua orang')}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -9,6 +9,7 @@ import { type Colony } from '@/shared/contracts/colonies/colony';
 import { deriveRailFriends } from '@/shared/utils/colonies/derive-rail-friends';
 import { formatUnreadBadge, sumServerUnread } from '@/shared/utils/rail-utils';
 import { useRailFolders } from '@/shared/hooks/colonies/use-rail-folders';
+import { useRailFolderStore } from '@/shared/hooks/folders/use-rail-folder-store';
 
 export interface UseMiniRailParams {
   currentUser?: any;
@@ -202,22 +203,14 @@ export function useMiniRail({
     (homeView !== 'ai' || Boolean(activeChannelId)) &&
     !activeFriendSelected;
 
-  const [colonyFolders, setColonyFolders] = useState(() => {
-    try {
-      const saved = localStorage.getItem('anticeil_colony_folders');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+  const colonyFolderStore = useRailFolderStore({
+    userId: currentUser?.id,
+    knownItemIds: otherServers.map((server) => server.id),
   });
 
-  const [friendFolders, setFriendFolders] = useState(() => {
-    try {
-      const saved = localStorage.getItem('anticeil_friend_folders');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+  const friendFolderStore = useRailFolderStore({
+    userId: currentUser?.id,
+    knownItemIds: friendList.map((friend) => friend.id),
   });
 
   const {
@@ -238,14 +231,14 @@ export function useMiniRail({
     setDragOverTargetId,
     setDragOverFolderId,
   } = useRailFolders({
-    colonyFolders,
-    friendFolders,
+    colonyFolders: colonyFolderStore.folders,
+    friendFolders: friendFolderStore.folders,
     friendList,
     isFriendsMode,
     otherServers,
     unreadCounts,
-    setColonyFolders,
-    setFriendFolders,
+    setColonyFolders: colonyFolderStore.updateFolders,
+    setFriendFolders: friendFolderStore.updateFolders,
   });
 
   return {

@@ -4,7 +4,8 @@ import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activiti
 import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { ActivityDestinationDialog } from '@/features/ant-apps/presentation/components/activity-destination-dialog';
-import { StandaloneAppStage } from '@/features/ant-apps/presentation/components/standalone-app-stage';
+import { AtlasSplitSuggestionDialog } from '@/features/ant-apps/presentation/components/atlas-split-suggestion-dialog';
+import { SplitAppStage } from '@/features/ant-apps/presentation/components/split-app-stage';
 import { AppDetailView } from '@/features/ant-apps/presentation/components/app-detail-view';
 import { AppFormModal } from '@/features/ant-apps/presentation/components/app-form-modal';
 import { MY_APPS_STORAGE_KEY } from '@/features/ant-apps/presentation/components/apps-view-data';
@@ -13,6 +14,7 @@ import { useMyApps } from '@/features/ant-apps/presentation/hooks/use-my-apps';
 import { useRecentApps } from '@/features/ant-apps/presentation/hooks/use-recent-apps';
 import { useAppsCatalog } from '@/features/ant-apps/presentation/hooks/use-apps-catalog';
 import { useStandaloneApp } from '@/features/ant-apps/presentation/hooks/use-standalone-app';
+import type { AppPaneId } from '@/features/ant-apps/presentation/hooks/use-standalone-app';
 import { useAppLaunch } from '@/features/ant-apps/presentation/hooks/use-app-launch';
 import { AppsViewHeader } from '@/features/ant-apps/presentation/components/apps-view-header';
 import { AppsViewContent } from '@/features/ant-apps/presentation/components/apps-view-content';
@@ -98,8 +100,8 @@ export function AppsView({
   const [selectedAppForLaunch, setSelectedAppForLaunch] = useState<VoiceAppDefinition | null>(null);
   const [isLaunchDialogOpen, setIsLaunchDialogOpen] = useState(false);
 
-  const { standaloneApp, setStandaloneApp } = useStandaloneApp({
-    appList: catalog.appList,
+  const standalone = useStandaloneApp({
+    appList: catalog.allCombinedApps,
     selectedActivityAppId,
     isActivityOpen,
     activeCallChannelId,
@@ -122,36 +124,62 @@ export function AppsView({
     setActiveChannelId,
     setSelectedActivityAppId,
     setIsActivityOpen,
-    setStandaloneApp,
+    setStandaloneApp: standalone.setStandaloneApp,
     setSelectedAppForLaunch,
     setIsLaunchDialogOpen,
     trackRecentApp,
   });
 
-  if (standaloneApp) {
+  const handleCloseStandalonePane = (pane: AppPaneId) => {
+    const remainingApp = pane === 'primary' ? standalone.secondaryApp : standalone.primaryApp;
+    standalone.closePane(pane);
+    setSelectedActivityAppId?.(remainingApp?.id ?? null);
+    setIsActivityOpen?.(Boolean(remainingApp));
+    if (remainingApp) return;
+    clearChannelWatchCache();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('anticeil_activity_close'));
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('activity');
+    url.searchParams.delete('activity2');
+    window.history.replaceState(null, '', url.toString());
+  };
+
+  const handleSelectSplitApp = (app: VoiceAppDefinition) => {
+    trackRecentApp(app.id);
+    standalone.openApp(app);
+    setSelectedActivityAppId?.(app.id);
+    setIsActivityOpen?.(true);
+  };
+
+  const handleFocusStandalonePane = (pane: AppPaneId) => {
+    standalone.focusPane(pane);
+    const app = pane === 'primary' ? standalone.primaryApp : standalone.secondaryApp;
+    if (app) setSelectedActivityAppId?.(app.id);
+  };
+
+  if (standalone.primaryApp) {
     return (
       <>
-        <StandaloneAppStage
-          app={standaloneApp}
-          onClose={() => {
-            const standaloneId = `standalone-${standaloneApp.id}`;
-            clearChannelWatchCache(standaloneId);
-            clearChannelWatchCache();
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('anticeil_activity_close', { detail: { channelId: standaloneId } }));
-            }
-            setStandaloneApp(null);
-            setSelectedActivityAppId?.(null);
-            setIsActivityOpen?.(false);
-            const url = new URL(window.location.href);
-            url.searchParams.delete('activity');
-            window.history.replaceState(null, '', url.toString());
-          }}
-          onOpenSendToChannel={() => handleOpenSendToChannel(standaloneApp)}
+        <SplitAppStage
+          primaryApp={standalone.primaryApp}
+          secondaryApp={standalone.secondaryApp}
+          isSplit={standalone.isSplit}
+          focusedPane={standalone.focusedPane}
+          splitPercent={standalone.splitPercent}
+          appList={catalog.allCombinedApps}
           currentUser={currentUser}
           socket={socket}
           onOpenSidebar={onOpenSidebar}
           horizontalPadding={horizontalPadding}
+          onFocusPane={handleFocusStandalonePane}
+          onClosePane={handleCloseStandalonePane}
+          onOpenSendToChannel={handleOpenSendToChannel}
+          onSelectApp={handleSelectSplitApp}
+          onToggleSplit={standalone.enableSplit}
+          onSwapPanes={standalone.swapPanes}
+          onSplitPercentChange={standalone.setSplitPercent}
         />
 
         <ActivityDestinationDialog
@@ -163,6 +191,22 @@ export function AppsView({
           members={members}
           onConfirmLaunch={handleConfirmLaunch}
           onLaunchStandalone={handleLaunchStandalone}
+        />
+
+        <AtlasSplitSuggestionDialog
+          open={Boolean(standalone.copilotSplitSuggestion)}
+          onOpenChange={(open) => {
+            if (!open) standalone.declineCopilotSplit();
+          }}
+          copilotApp={standalone.copilotSplitSuggestion?.copilotApp ?? null}
+          appsToReplace={standalone.copilotSplitSuggestion?.appsToReplace ?? []}
+          onAccept={() => {
+            const copilotAppId = standalone.copilotSplitSuggestion?.copilotApp?.id ?? null;
+            standalone.acceptCopilotSplit();
+            if (copilotAppId) setSelectedActivityAppId?.(copilotAppId);
+            setIsActivityOpen?.(true);
+          }}
+          onDecline={standalone.declineCopilotSplit}
         />
       </>
     );

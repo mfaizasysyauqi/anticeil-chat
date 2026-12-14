@@ -2,7 +2,7 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Community.{Audit, Boost.Schedule}
   alias Anticeil.Features.Community.Boost.Ledger
-  alias Anticeil.Features.Community.Engine.{Bootstrap, SystemMessages, Users}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, Purge, SystemMessages, Users}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.Permissions
   alias Anticeil.Features.Media.Retention.Attachments
@@ -120,6 +120,8 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
               "hubId" => hub_id,
               "userId" => caller_id
             })
+
+            Purge.maybe_purge_empty_hub(hub_id)
 
             {:ok, %{success: true, message: "Berhasil keluar dari Colony.", hubId: hub_id}}
         end
@@ -403,6 +405,8 @@ defmodule Anticeil.Features.Community.Engine.HubLifecycle do
           "hubId" => hub_id,
           "userId" => user_id
         })
+
+        Purge.maybe_purge_empty_hub(hub_id)
 
         {:ok, %{success: true, userId: user_id}}
     end

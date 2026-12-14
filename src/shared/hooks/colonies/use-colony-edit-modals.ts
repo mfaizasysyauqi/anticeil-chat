@@ -125,6 +125,8 @@ export function useColonyEditModals({
     const firstDm = channels.find((c) => c.category === 'DIRECT MESSAGES');
     setActiveChannelId(firstDm?.id || '');
 
+    window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
+
     setColonyToLeave(null);
     toast.success(t('Berhasil keluar dari Colony.'));
   };

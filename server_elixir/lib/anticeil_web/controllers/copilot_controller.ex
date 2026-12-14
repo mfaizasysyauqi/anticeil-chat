@@ -15,6 +15,7 @@ defmodule AnticeilWeb.CopilotController do
   def interviewer_turn(conn, body), do: Impl.interviewer_turn(conn, body)
   def applicant_turn(conn, body), do: Impl.applicant_turn(conn, body)
   def clone_voice(conn, body), do: Impl.clone_voice(conn, body)
+  def share_voice(conn, params), do: Impl.share_voice(conn, params)
   def delete_voice(conn, params), do: Impl.delete_voice(conn, params)
   def topup_checkout(conn, body), do: Impl.topup_checkout(conn, body)
   def topup_verify(conn, body), do: Impl.topup_verify(conn, body)

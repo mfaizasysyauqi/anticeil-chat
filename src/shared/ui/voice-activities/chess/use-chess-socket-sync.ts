@@ -50,8 +50,9 @@ export function useChessSocketSync({
       payload: {},
     });
 
-    const handleRemoteActivityEvent = (data: { action: string; payload?: any; fromSocketId?: string }) => {
+    const handleRemoteActivityEvent = (data: { action: string; payload?: any; fromSocketId?: string; channelId?: string }) => {
       if (!data) return;
+      if (data.channelId && data.channelId !== channelId) return;
 
       if (data.action === 'CHESS_MOVE' && data.payload?.fen) {
         try {

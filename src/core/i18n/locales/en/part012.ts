@@ -36,6 +36,7 @@ export const enPart012: Record<string, string> = {
   "Ringkasan CV / Skill Utama": "CV Summary / Key Skills",
   "Ringkasan kebutuhan & alamat enterprise@anticeil.com disalin ke clipboard!": "Requirements summary & enterprise@anticeil.com copied to clipboard!",
   "Riwayat DM berhasil dihapus.": "DM history cleared successfully.",
+  "Seluruh riwayat pesan, lampiran, dan media di percakapan ini akan dihapus permanen untuk Anda dan lawan bicara.": "All messages, attachments, and media in this conversation will be permanently deleted for you and the other participant.",
   "Riwayat panggilan dihapus.": "Call history cleared.",
   "Riwayat panggilan suara dan video akan ditampilkan di sini.": "Voice and video call history will appear here.",
   "Riwayat penegakan otomatis AutoMod, pemblokiran kata terlarang, proteksi anti-raid, dan pembaruan keamanan colony.": "History of automatic AutoMod enforcement, banned word filtering, anti-raid protection, and colony security updates.",

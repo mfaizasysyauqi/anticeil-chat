@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
-import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink } from 'lucide-react';
+import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AppLogo } from '@/shared/ui/app-logo';
 import {
@@ -27,6 +27,7 @@ export interface ActivityAppBarProps {
   };
   onClose: () => void;
   onToggleTheaterMode?: () => void;
+  onOpenSplit?: () => void;
   onCopyLink?: () => void;
   onPopOut?: () => void;
   isChatOpen?: boolean;
@@ -40,6 +41,7 @@ export function ActivityAppBar({
   app,
   onClose,
   onToggleTheaterMode,
+  onOpenSplit,
   onCopyLink,
   onPopOut,
   isChatOpen,
@@ -179,6 +181,26 @@ export function ActivityAppBar({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
                 {t('Buka di Tab Mandiri')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {onOpenSplit && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onOpenSplit}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Buka Layar Terbelah')}
+                >
+                  <Columns2 className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Buka Layar Terbelah')}
               </TooltipContent>
             </Tooltip>
           )}

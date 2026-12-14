@@ -53,6 +53,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
     if (!socket) return;
     const handleRemoteActivity = (data: any) => {
       if (!data) return;
+      if (activeCallChannelId && data.channelId && data.channelId !== activeCallChannelId) return;
       if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
         const appId = data.payload?.appId;
         if (appId) {
@@ -76,7 +77,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
     return () => {
       socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleRemoteActivity);
     };
-  }, [socket]);
+  }, [socket, activeCallChannelId]);
 
   // Global activity close event listener to purge URL and state
   useEffect(() => {

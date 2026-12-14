@@ -8,8 +8,6 @@ defmodule Anticeil.Features.Billing.Shop do
     {"stellar_monocle", "Astral Loupe", "avatar_decoration", true, true, 0, 260},
     {"froggy_lily", "Pond Sprout", "avatar_decoration", true, false, 0, 180},
     {"cherry_breeze", "Sakura Twigs", "avatar_decoration", true, false, 0, 180},
-    {"dew_orbit", "Dew Orbit", "avatar_decoration", true, false, 0, 220},
-    {"paper_charm", "Paper Charm", "avatar_decoration", true, false, 0, 200},
     {"midnight_cat_walk", "Midnight Alleys", "nameplate", true, false, 0, 160},
     {"koi_serenity", "Zen Koi Pond", "nameplate", true, false, 0, 160},
     {"cyber_hud_strip", "Telemetry Rail", "nameplate", true, false, 0, 160},

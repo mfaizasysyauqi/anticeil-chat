@@ -4,9 +4,9 @@ defmodule Anticeil.Features.Copilot.Data.VoiceRetention do
 
   - Dibagikan ke komunitas (`share_to_community`): tersimpan permanen, tanpa
     tanggal kadaluarsa.
-  - Tidak dibagikan: selama pemilik masih Royal, masa berlaku diperpanjang
-    bergulir; setelah Royal habis diberi grace period 90 hari lalu dihapus dari
-    database dan storage.
+  - Tidak dibagikan: selama pemilik masih berlangganan Nectar/Royal masa
+    berlaku diperpanjang bergulir; setelah langganan berakhir diberi grace
+    period 90 hari lalu dihapus dari database dan storage.
   """
 
   alias Anticeil.Core.Db
@@ -14,12 +14,17 @@ defmodule Anticeil.Features.Copilot.Data.VoiceRetention do
   alias Anticeil.Features.Copilot.Wallet
 
   @grace_days 90
+  @clone_tiers ["nectar", "royal"]
 
   def grace_days, do: @grace_days
 
   def purge_expired do
+    Db.query(
+      "UPDATE voice_profiles SET expires_at = NULL WHERE provider = 'custom_clone' AND share_to_community = TRUE AND expires_at IS NOT NULL"
+    )
+
     case Db.query(
-           "SELECT id, owner_user_id, sample_storage_key, expires_at, share_to_community FROM voice_profiles WHERE provider = 'custom_clone'"
+           "SELECT id, owner_user_id, sample_storage_key, expires_at FROM voice_profiles WHERE provider = 'custom_clone' AND share_to_community = FALSE"
          ) do
       {:ok, rows} ->
         Enum.reduce(rows, %{kept: 0, extended: 0, deleted: 0}, &process/2)
@@ -34,19 +39,15 @@ defmodule Anticeil.Features.Copilot.Data.VoiceRetention do
     owner = row["owner_user_id"]
 
     cond do
-      row["share_to_community"] == true ->
-        Db.query("UPDATE voice_profiles SET expires_at = NULL WHERE id = $1", [id])
-        %{acc | kept: acc.kept + 1}
-
       owner in [nil, ""] ->
         %{acc | kept: acc.kept + 1}
 
-      plan_tier(owner) == "royal" ->
-        extend(id)
+      plan_tier(owner) in @clone_tiers ->
+        renew(id)
         %{acc | extended: acc.extended + 1}
 
       is_nil(row["expires_at"]) ->
-        extend(id)
+        renew(id)
         %{acc | kept: acc.kept + 1}
 
       expired?(row["expires_at"]) ->
@@ -66,10 +67,10 @@ defmodule Anticeil.Features.Copilot.Data.VoiceRetention do
     _ -> "free"
   end
 
-  defp extend(id) do
+  defp renew(id) do
     Db.query(
-      "UPDATE voice_profiles SET expires_at = NOW() + INTERVAL '90 days' WHERE id = $1",
-      [id]
+      "UPDATE voice_profiles SET expires_at = NOW() + make_interval(days => $2) WHERE id = $1",
+      [id, @grace_days]
     )
   end
 

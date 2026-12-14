@@ -2,7 +2,7 @@ defmodule Mix.Tasks.Anticeil.PurgeExpiredVoiceClones do
   @moduledoc """
   Menjalankan aturan retensi suara kloning: suara yang dibagikan ke komunitas
   disimpan permanen, sedangkan suara pribadi dihapus dari database dan storage
-  90 hari setelah tier Royal pemiliknya habis.
+  90 hari setelah paket Nectar/Royal pemiliknya berakhir.
 
       mix anticeil.purge_expired_voice_clones
   """

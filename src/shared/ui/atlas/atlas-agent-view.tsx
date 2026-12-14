@@ -24,8 +24,11 @@ import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credi
 import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
 import { AtlasAgentWorkspace } from '@/shared/ui/atlas/atlas-agent-workspace.tsx';
-import { AtlasAddonsPage } from '@/shared/ui/atlas/atlas-addons-page.tsx';
+import { AtlasAddonsDialog } from '@/shared/ui/atlas/atlas-addons-dialog.tsx';
 import { useAtlasConnectorActions } from '@/shared/hooks/atlas/use-atlas-connector-actions.ts';
+import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
+import { useFolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
+import { folderPlanUtils } from '@/shared/utils/folders/folder-plan';
 import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
@@ -46,6 +49,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     channels,
     members,
     friends,
+    dmChannels,
     currentUser,
     onOpenSidebar,
     horizontalPadding = LAYOUT_PAGE_SPACING.HORIZONTAL,
@@ -134,6 +138,19 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
 
+  const { prefs, createList, toggleListItem, updateList, deleteList } = useChatPrefs(currentUser?.id);
+  const folderOrganizer = useFolderOrganizer({
+    prefs,
+    createList,
+    toggleListItem,
+    updateList,
+    deleteList,
+  });
+  const folderCandidates = useMemo(
+    () => folderPlanUtils.buildFolderCandidates({ friends, colonies, dmChannels }),
+    [friends, colonies, dmChannels],
+  );
+
   useAtlasWorkspaceSync({
     currentUser,
     projects,
@@ -205,6 +222,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     activeSkills,
     enabledSkills,
     connectedApps,
+    dmChannels,
+    lists: prefs.lists,
   });
 
   const { handleSendMessage } = useAtlasSendMessage({
@@ -228,42 +247,28 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     t,
   });
 
-  const { handleExecuteTool, updateToolCallStatus } = useAtlasToolExecution({
-    activeSession,
-    currentUser,
-    colonies,
-    channels,
-    onOpenApps,
-    onLaunchActivity,
-    onLaunchStandalone: props.onLaunchStandalone,
-    onSendMessageToChannel,
-    onSendDirectMessage,
-    onSearchMeetingNotes: props.onSearchMeetingNotes,
-    onGetMeetingNote: props.onGetMeetingNote,
-    onToolResult: ({ toolName, message, messages }) => {
-      const prompt = `${t('Hasil tool {{toolName}}:', { toolName })}\n\n${message}\n\n${t('Gunakan hasil di atas untuk menjawab permintaan saya sebelumnya.')}`;
-      handleSendMessage(prompt, messages).catch(() => undefined);
-    },
-    onUpdateSessionMessages,
-    t,
-  });
-
-  if (props.addonsSection && props.onOpenAddons && props.onCloseAddons) {
-    return (
-      <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
-        <AtlasAddonsPage
-          section={props.addonsSection}
-          onSectionChange={props.onOpenAddons}
-          onBack={props.onCloseAddons}
-          creditsStatus={creditsStatus}
-          connectedApps={connectedApps}
-          connectingAppId={connectingAppId}
-          githubAccount={githubAccount}
-          onToggleConnector={handleToggleConnector}
-        />
-      </div>
-    );
-  }
+  const { handleExecuteTool, updateToolCallStatus, applyFolderPlan, undoFolderPlan } =
+    useAtlasToolExecution({
+      activeSession,
+      currentUser,
+      colonies,
+      channels,
+      folderOrganizer,
+      folderCandidates,
+      onOpenApps,
+      onLaunchActivity,
+      onLaunchStandalone: props.onLaunchStandalone,
+      onSendMessageToChannel,
+      onSendDirectMessage,
+      onSearchMeetingNotes: props.onSearchMeetingNotes,
+      onGetMeetingNote: props.onGetMeetingNote,
+      onToolResult: ({ toolName, message, messages }) => {
+        const prompt = `${t('Hasil tool {{toolName}}:', { toolName })}\n\n${message}\n\n${t('Gunakan hasil di atas untuk menjawab permintaan saya sebelumnya.')}`;
+        handleSendMessage(prompt, messages).catch(() => undefined);
+      },
+      onUpdateSessionMessages,
+      t,
+    });
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
@@ -297,6 +302,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         currentUser={currentUser}
         handleExecuteTool={handleExecuteTool}
         updateToolCallStatus={updateToolCallStatus}
+        applyFolderPlan={applyFolderPlan}
+        undoFolderPlan={undoFolderPlan}
         handleSendMessage={handleSendMessage}
         horizontalPadding={horizontalPadding}
         t={t}
@@ -332,6 +339,19 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         setLocalProjects={setLocalProjects}
         setActiveProjectId={setActiveProjectId}
       />
+
+      {props.addonsSection && props.onOpenAddons && props.onCloseAddons && (
+        <AtlasAddonsDialog
+          section={props.addonsSection}
+          onSectionChange={props.onOpenAddons}
+          onBack={props.onCloseAddons}
+          creditsStatus={creditsStatus}
+          connectedApps={connectedApps}
+          connectingAppId={connectingAppId}
+          githubAccount={githubAccount}
+          onToggleConnector={handleToggleConnector}
+        />
+      )}
     </div>
   );
 }

@@ -249,7 +249,27 @@ defmodule Anticeil.Features.Community.Engine.Channels.Permissions do
     end
   end
 
+  def authorize_channel_management(caller_id, %{row: row} = meta) do
+    if dm_channel_row?(row) do
+      authorize_dm_member(caller_id, row)
+    else
+      authorize_colony_channel_management(caller_id, meta)
+    end
+  end
+
   def authorize_channel_management(caller_id, %{hubId: hub_id}) when hub_id not in [nil, ""] do
+    authorize_colony_channel_management(caller_id, %{hubId: hub_id})
+  end
+
+  def authorize_channel_management(caller_id, _meta) do
+    if caller_id in [nil, "", "default-user"] do
+      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+    else
+      :ok
+    end
+  end
+
+  defp authorize_colony_channel_management(caller_id, %{hubId: hub_id}) do
     case ModerationPermissions.assert_colony_moderation_permission(
            hub_id,
            caller_id,
@@ -260,11 +280,31 @@ defmodule Anticeil.Features.Community.Engine.Channels.Permissions do
     end
   end
 
-  def authorize_channel_management(caller_id, _meta) do
-    if caller_id in [nil, "", "default-user"] do
-      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
-    else
-      :ok
+  defp dm_channel_row?(row) when is_map(row) do
+    channel_id = to_string(row["id"] || "")
+
+    row["is_direct_message"] == true or row["category"] == "DIRECT MESSAGES" or
+      String.starts_with?(channel_id, "dm-") or String.starts_with?(channel_id, "gdm-")
+  end
+
+  defp dm_channel_row?(_), do: false
+
+  defp authorize_dm_member(caller_id, row) do
+    caller_id = to_string(caller_id || "")
+    member_ids = Anticeil.Features.Community.Engine.DmMembers.parse(row["dm_user_ids"])
+
+    cond do
+      caller_id in ["", "default-user", "me"] ->
+        {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+
+      member_ids == [] ->
+        :ok
+
+      caller_id in member_ids ->
+        :ok
+
+      true ->
+        {:error, 403, %{error: "FORBIDDEN", message: "Anda bukan anggota percakapan ini."}}
     end
   end
 end

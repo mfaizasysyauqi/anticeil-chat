@@ -27,20 +27,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       description: "Ranting sakura porselen melepaskan kelopak singkat sebelum kembali sunyi."
     },
     %{
-      id: "dew_orbit",
-      collection: "Anticeil Originals",
-      featured: true,
-      description:
-        "Cincin halo embun teal & emas yang mengorbit pelan, tetesnya berdenyut lembut lalu kembali tenang."
-    },
-    %{
-      id: "paper_charm",
-      collection: "Anticeil Originals",
-      featured: true,
-      description:
-        "Cincin kertas krem bertabur hati, bintang, dan titik pastel yang bergoyang halus tanpa menutupi avatar."
-    },
-    %{
       id: "midnight_cat_walk",
       collection: "Anticeil Originals",
       featured: true,
@@ -82,6 +68,8 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
   ]
 
   @legacy_retired_shop_ids MapSet.new([
+                             "dew_orbit",
+                             "paper_charm",
                              "dewlight_halo",
                              "dewlight_plate",
                              "dewlight_frame",

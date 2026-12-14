@@ -60,6 +60,8 @@ defmodule Anticeil.Features.Copilot.Entitlement do
     custom_voices =
       Enum.filter(voices_raw, &(&1.provider == "custom_clone" and &1.ownerUserId == user_id))
 
+    private_voices = Enum.filter(custom_voices, &(&1[:shareToCommunity] != true))
+
     free_warmup_limit = Env.copilot_free_warmup_daily_seconds()
     warmup_daily_limit = if wallet.planTier == "free", do: free_warmup_limit, else: nil
 
@@ -125,7 +127,8 @@ defmodule Anticeil.Features.Copilot.Entitlement do
           "nectar" -> 1
           _ -> 0
         end,
-      customCloneUsedSlots: length(custom_voices),
+      customCloneUsedSlots: length(private_voices),
+      customCloneDonatedCount: length(custom_voices) - length(private_voices),
       paygDiscountPct: payg_discount,
       voices: voices,
       circuitBreaker: circuit_breaker,

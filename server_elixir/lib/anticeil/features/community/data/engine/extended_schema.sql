@@ -13,6 +13,7 @@ ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS super_reactions
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS user_limit INT DEFAULT 0;
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS bitrate INT DEFAULT 64000;
                     ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+                    ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS dm_user_ids TEXT;
                     UPDATE anticeil_community_channels SET type = 'voice' WHERE (LOWER(name) LIKE '%voice%' OR id LIKE '%voice%') AND (type = 'text' OR type IS NULL);
                     UPDATE anticeil_community_channels SET type = 'forum' WHERE (LOWER(name) LIKE '%forum%' OR LOWER(name) LIKE '%diskusi%' OR id LIKE '%forum%') AND (type = 'text' OR type IS NULL);
                     UPDATE anticeil_community_channels SET type = 'kanban' WHERE (LOWER(name) LIKE '%kanban%' OR id LIKE '%kanban%') AND (type = 'text' OR type IS NULL);

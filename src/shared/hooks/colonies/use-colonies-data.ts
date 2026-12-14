@@ -74,7 +74,7 @@ export function useColoniesData({
     collapsedSectionIds,
     toggleCollapse: toggleFolderSectionCollapse,
     saveFolderName: handleSaveFolderName,
-  } = useRailFolders('anticeil_colony_folders', 'anticeil_colony_folders_changed');
+  } = useRailFolders(currentUser?.id);
 
   const fetchColonyInvitations = useCallback(async () => {
     try {

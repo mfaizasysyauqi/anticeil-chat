@@ -28,7 +28,7 @@ import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/t
 
 interface SidebarColonyHeaderMenuProps {
   activeColony: Colony | null;
-  isOwnerOrAdmin: boolean;
+  isOwner?: boolean;
   serverIconQuickInputRef: React.RefObject<HTMLInputElement | null>;
   onOpenServerSettings: (section?: ColonySettingsSection) => void;
   onOpenCreateChannel: (category: string, type?: any) => void;
@@ -42,7 +42,7 @@ interface SidebarColonyHeaderMenuProps {
 
 export function SidebarColonyHeaderMenu({
   activeColony,
-  isOwnerOrAdmin,
+  isOwner = false,
   serverIconQuickInputRef,
   onOpenServerSettings,
   onOpenCreateChannel,
@@ -154,7 +154,7 @@ export function SidebarColonyHeaderMenu({
       {activeColony && activeColony.id !== 'anticeil' && (
         <>
           <DropdownMenuSeparator />
-          {isOwnerOrAdmin ? (
+          {isOwner ? (
             <DropdownMenuItem
               onClick={() => (onOpenDeleteColony ? onOpenDeleteColony(activeColony) : onOpenServerSettings('delete'))}
               className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"

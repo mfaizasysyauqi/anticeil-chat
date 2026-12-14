@@ -25,6 +25,8 @@ interface AtlasAgentWorkspaceProps {
     status: 'executed' | 'cancelled',
     result?: any,
   ) => void;
+  applyFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
+  undoFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
   handleSendMessage: (promptToSend?: string) => Promise<void>;
   horizontalPadding: string;
   t: (key: string, params?: Record<string, any>) => string;
@@ -65,6 +67,8 @@ export function AtlasAgentWorkspace({
   currentUser,
   handleExecuteTool,
   updateToolCallStatus,
+  applyFolderPlan,
+  undoFolderPlan,
   handleSendMessage,
   horizontalPadding,
   t,
@@ -110,6 +114,8 @@ export function AtlasAgentWorkspace({
           currentUser={currentUser}
           handleExecuteTool={handleExecuteTool}
           updateToolCallStatus={updateToolCallStatus}
+          applyFolderPlan={applyFolderPlan}
+          undoFolderPlan={undoFolderPlan}
           setActiveArtifact={setActiveArtifact}
           activeArtifact={activeArtifact}
           onSendPrompt={handleSendMessage}

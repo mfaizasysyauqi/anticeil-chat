@@ -61,6 +61,38 @@ defmodule Anticeil.Features.Users.Permissions.FriendsKv do
     Kv.set(@kv_dm_accepted_key, Map.put(map, channel_id, true))
   end
 
+  def kv_unmark_dm_accepted(channel_ids) do
+    map =
+      case Kv.get(@kv_dm_accepted_key, %{}) do
+        %{} = map -> map
+        _ -> %{}
+      end
+
+    next =
+      channel_ids
+      |> List.wrap()
+      |> Enum.reduce(map, fn channel_id, acc -> Map.delete(acc, channel_id) end)
+
+    Kv.set(@kv_dm_accepted_key, next)
+  end
+
+  def dm_channel_ids_for_pair(user_ids_a, user_ids_b) do
+    pairs =
+      for a <- List.wrap(user_ids_a), b <- List.wrap(user_ids_b), a != b do
+        sorted = Enum.sort([to_string(a), to_string(b)])
+
+        [
+          "dm-#{Enum.at(sorted, 0)}-#{Enum.at(sorted, 1)}",
+          "dm-#{a}-#{b}",
+          "dm-#{b}-#{a}"
+        ]
+      end
+      |> List.flatten()
+
+    singles = Enum.map(List.wrap(user_ids_b), &"dm-#{&1}")
+    Enum.uniq(pairs ++ singles)
+  end
+
   def extract_dm_peer_id(channel_id, sender_id \\ nil) do
     channel_id = to_string(channel_id || "")
     sender_id = sender_id && to_string(sender_id)

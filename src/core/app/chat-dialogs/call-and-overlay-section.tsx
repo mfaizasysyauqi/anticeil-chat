@@ -8,6 +8,7 @@ import { QrAuthApprovalDialog } from '@/shared/ui/auth/qr-auth-approval-dialog';
 import { UserBadgesModalController } from '@/shared/ui/badges/user-badges-modal';;
 import { AppOverlayController } from '@/features/overlay/index';
 import { CommunityWelcomeDialog } from '@/shared/ui/community-welcome-dialog';
+import { canManageColony } from '@/shared/utils/colonies/colony-permissions';
 
 export function CallAndOverlaySection({
   channelModals,
@@ -96,6 +97,7 @@ export function CallAndOverlaySection({
           channels={channels}
           members={members}
           isOpen={!!channelModals.channelForSettings}
+          canDeleteChannel={canManageColony(activeColony, currentUser)}
           onClose={() => channelModals.setChannelForSettings(null)}
           onUpdateChannel={channelModals.handleUpdateChannelSettings}
           onDeleteChannel={(ch) => {

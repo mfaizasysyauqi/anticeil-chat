@@ -9,9 +9,9 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
 
   alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, DmMembers}
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Features.Community.Engine.Channels.Ids
+  alias Anticeil.Features.Community.Engine.Channels.{Format, Ids}
   alias Anticeil.Features.Community.Moderation.Permissions
 
   def clamp_channel_user_limit(type, user_limit) when is_number(user_limit) do
@@ -29,6 +29,15 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
 
   def create_channel(caller_id, body) do
     Bootstrap.ensure_tables()
+
+    if dm_payload?(body) do
+      create_dm_channel(caller_id, body)
+    else
+      create_colony_channel(caller_id, body)
+    end
+  end
+
+  defp create_colony_channel(caller_id, body) do
     name = body["name"]
     description = body["description"] || ""
     category = body["category"] || "CHANNELS"
@@ -60,6 +69,82 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
           )
         end
     end
+  end
+
+  defp dm_payload?(body) do
+    channel_id = to_string(body["id"] || "")
+
+    body["isDirectMessage"] == true or body["isGroupDm"] == true or
+      body["category"] == "DIRECT MESSAGES" or
+      String.starts_with?(channel_id, "dm-") or String.starts_with?(channel_id, "gdm-")
+  end
+
+  defp create_dm_channel(caller_id, body) do
+    caller_id = to_string(caller_id || "")
+
+    if caller_id in ["", "default-user", "me"] do
+      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+    else
+      requested_id = to_string(body["id"] || "")
+      is_group = body["isGroupDm"] == true or String.starts_with?(requested_id, "gdm-")
+
+      channel_id =
+        if requested_id != "",
+          do: requested_id,
+          else: "dm-#{System.system_time(:millisecond)}-#{random_suffix()}"
+
+      member_ids =
+        DmMembers.parse(
+          List.wrap(body["dmUserIds"]) ++
+            [caller_id] ++ List.wrap(if is_group, do: [], else: [body["dmUserId"]])
+        )
+
+      name = body["name"] || "Direct Message"
+      description = body["description"] || ""
+      peer_id = Enum.find(member_ids, &(&1 != caller_id))
+
+      case Db.query(
+             """
+             INSERT INTO anticeil_community_channels
+               (id, name, description, category, hub_id, is_direct_message, dm_user_id, dm_user_ids)
+             VALUES ($1, $2, $3, 'DIRECT MESSAGES', 'anticeil', TRUE, $4, $5)
+             ON CONFLICT (id) DO UPDATE SET
+               name = COALESCE(NULLIF($2, ''), anticeil_community_channels.name),
+               description = COALESCE(NULLIF($3, ''), anticeil_community_channels.description),
+               dm_user_ids = $5
+             RETURNING *
+             """,
+             [channel_id, name, description, peer_id, Jason.encode!(member_ids)]
+           ) do
+        {:ok, [row | _]} ->
+          channel = Format.format_channel_row(row)
+
+          State.update(:memory_channels, fn channels ->
+            channels = List.wrap(channels)
+
+            if Enum.any?(channels, &(is_map(&1) and &1["id"] == channel_id)) do
+              Enum.map(channels, fn existing ->
+                if is_map(existing) and existing["id"] == channel_id,
+                  do: Map.merge(existing, channel),
+                  else: existing
+              end)
+            else
+              channels ++ [channel]
+            end
+          end)
+
+          Kv.set("colony_channels_kv", State.get(:memory_channels))
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_CREATED", channel)
+          {:ok, channel}
+
+        _ ->
+          {:error, 500, %{message: "Gagal membuat percakapan."}}
+      end
+    end
+  end
+
+  defp random_suffix do
+    :crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower) |> String.slice(0, 4)
   end
 
   defp do_create_channel(

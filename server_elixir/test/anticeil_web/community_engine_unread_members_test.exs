@@ -1,102 +1,22 @@
 defmodule AnticeilWeb.CommunityEngineUnreadMembersTest do
-  use Anticeil.DbCase, async: false
+  use AnticeilWeb.CommunityEngineCase
 
-  @moduletag :db
-
-  alias Anticeil.Features.Community.Engine.{ChannelReads, Members, Unread}
-
-  setup do
-    for table <- [
-          "anticeil_community_channels",
-          "anticeil_community_messages",
-          "anticeil_community_channel_reads",
-          "project_member",
-          "project_role"
-        ] do
-      Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
-    end
-
-    Anticeil.Features.Billing.Tables.ensure_billing_tables()
-    Anticeil.Features.Community.Boost.Ledger.ensure_schema()
-
-    Repo.query!("""
-    CREATE TABLE IF NOT EXISTS anticeil_notifications (
-      id VARCHAR(128) PRIMARY KEY,
-      user_id VARCHAR(128),
-      actor_id VARCHAR(128),
-      actor_name VARCHAR(256),
-      actor_avatar TEXT,
-      type VARCHAR(64) DEFAULT 'mention',
-      title VARCHAR(256),
-      summary TEXT DEFAULT '',
-      channel_id VARCHAR(128),
-      channel_name VARCHAR(128),
-      hub_id VARCHAR(128),
-      is_read BOOLEAN DEFAULT FALSE,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-    )
-    """)
-
-    Repo.query!(
-      ~s|ALTER TABLE anticeil_notifications ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE|
-    )
-
-    Repo.query!("""
-    CREATE TABLE anticeil_community_channels (
-      id VARCHAR(128) PRIMARY KEY,
-      hub_id VARCHAR(128),
-      name VARCHAR,
-      category VARCHAR,
-      is_direct_message BOOLEAN DEFAULT FALSE,
-      dm_user_id VARCHAR(128)
-    )
-    """)
-
-    Repo.query!("""
-    CREATE TABLE anticeil_community_messages (
-      id VARCHAR(128) PRIMARY KEY,
-      channel_id VARCHAR(128),
-      sender_id VARCHAR(128),
-      content TEXT,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-    )
-    """)
-
-    Repo.query!("""
-    CREATE TABLE anticeil_community_channel_reads (
-      user_id VARCHAR(128) NOT NULL,
-      channel_id VARCHAR(128) NOT NULL,
-      last_read_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-      PRIMARY KEY (user_id, channel_id)
-    )
-    """)
-
-    Repo.query!("""
-    CREATE TABLE project_role (
-      id VARCHAR(128) PRIMARY KEY,
-      name VARCHAR
-    )
-    """)
-
-    Repo.query!("""
-    CREATE TABLE project_member (
-      id VARCHAR(128) PRIMARY KEY,
-      "userId" VARCHAR(128),
-      "projectId" VARCHAR(128),
-      "projectRoleId" VARCHAR(128)
-    )
-    """)
-
-    Repo.query!(
-      "TRUNCATE anticeil_community_channels, anticeil_community_messages, anticeil_community_channel_reads, anticeil_notifications, anticeil_community_boosters, anticeil_user_subscriptions, project_member, project_role CASCADE"
-    )
-
-    :ok
-  end
+  alias Anticeil.Features.Community.Engine.{ChannelReads, Members, SocialPrefs, Unread}
+  alias Anticeil.Features.Users.Permissions.FriendsKv
 
   test "unread counts aggregate channels, servers, friends and notifications" do
     user_a = sign_up("unread-a@example.com")
     user_b = sign_up("unread-b@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id) VALUES ($1, $2, $3)|,
+      ["mem_unread_a", "hub_unread", user_a["id"]]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, status) VALUES ($1, $2, $3, $4, 'accepted')|,
+      ["fr_unread", user_a["id"], user_b["id"], "Unread B"]
+    )
 
     Repo.query!(
       ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
@@ -154,6 +74,173 @@ defmodule AnticeilWeb.CommunityEngineUnreadMembersTest do
 
     {:ok, with_unrelated} = Unread.get_unread_counts(user_a["id"])
     assert with_unrelated.counts.anticeil == 2
+  end
+
+  test "colony unread stops counting after the user leaves" do
+    user_a = sign_up("leave-a@example.com")
+    user_b = sign_up("leave-b@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name) VALUES ($1, $2, $3)|,
+      ["ch_left", "hub_left", "umum"]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_left", "ch_left", user_b["id"], "halo"]
+    )
+
+    {:ok, without_membership} = Unread.get_unread_counts(user_a["id"])
+    assert without_membership.counts.servers["hub_left"] == nil
+    assert without_membership.counts.total == 0
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id) VALUES ($1, $2, $3)|,
+      ["mem_left_a", "hub_left", user_a["id"]]
+    )
+
+    {:ok, with_membership} = Unread.get_unread_counts(user_a["id"])
+    assert with_membership.counts.servers["hub_left"] == 1
+    assert with_membership.counts.total == 1
+
+    Repo.query!(
+      "DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+      ["hub_left", user_a["id"]]
+    )
+
+    {:ok, after_leave} = Unread.get_unread_counts(user_a["id"])
+    assert after_leave.counts.servers["hub_left"] == nil
+    assert after_leave.counts.total == 0
+  end
+
+  test "dm unread stops counting after the friend is removed" do
+    user_a = sign_up("dm-stale-a@example.com")
+    user_b = sign_up("dm-stale-b@example.com")
+
+    dm_channel =
+      "dm-#{Enum.min([user_a["id"], user_b["id"]])}-#{Enum.max([user_a["id"], user_b["id"]])}"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, is_direct_message, dm_user_id) VALUES ($1, $2, $3, TRUE, $4)|,
+      [dm_channel, "anticeil", "dm", user_b["id"]]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_dm_stale", dm_channel, user_b["id"], "dm"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, status) VALUES ($1, $2, $3, $4, 'accepted')|,
+      ["fr_dm_stale", user_a["id"], user_b["id"], "B"]
+    )
+
+    FriendsKv.kv_mark_dm_accepted(dm_channel)
+
+    {:ok, with_friend} = Unread.get_unread_counts(user_a["id"])
+    assert with_friend.counts.friends[user_b["id"]] == 1
+    assert with_friend.counts.anticeil == 1
+
+    {:ok, _} = SocialPrefs.delete_friend(user_a["id"], user_b["id"])
+
+    {:ok, without_friend} = Unread.get_unread_counts(user_a["id"])
+    assert without_friend.counts.friends[user_b["id"]] == nil
+    assert without_friend.counts.channels[dm_channel] == nil
+    assert without_friend.counts.anticeil == 0
+  end
+
+  test "dm unread resolves the peer from the channel id, never from the current user" do
+    user_a = sign_up("dm-peer-a@example.com")
+    user_b = sign_up("dm-peer-b@example.com")
+
+    dm_channel = "dm-#{user_a["id"]}-#{user_b["id"]}"
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_channels (id, hub_id, name, is_direct_message, dm_user_id) VALUES ($1, $2, $3, TRUE, $4)|,
+      [dm_channel, "anticeil", "dm", user_a["id"]]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_dm_peer", dm_channel, user_b["id"], "dm"]
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, status) VALUES ($1, $2, $3, $4, 'accepted')|,
+      ["fr_dm_peer", user_a["id"], user_b["id"], "B"]
+    )
+
+    {:ok, result} = Unread.get_unread_counts(user_a["id"])
+    assert result.counts.friends[user_b["id"]] == 1
+    assert result.counts.friends[user_a["id"]] == nil
+    assert result.counts.anticeil == 1
+  end
+
+  test "unread ignores messages whose channel row no longer exists" do
+    user_a = sign_up("dm-gone-a@example.com")
+    user_b = sign_up("dm-gone-b@example.com")
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, content) VALUES ($1, $2, $3, $4)",
+      ["msg_orphan", "dm-ghost", user_b["id"], "hilang"]
+    )
+
+    {:ok, result} = Unread.get_unread_counts(user_a["id"])
+    assert result.counts.channels["dm-ghost"] == nil
+    assert result.counts.anticeil == 0
+    assert result.counts.total == 0
+  end
+
+  test "unread notifications ignore left colonies, removed friends and deleted channels" do
+    user_a = sign_up("notif-stale-a@example.com")
+    user_b = sign_up("notif-stale-b@example.com")
+
+    insert_notification = fn id, hub_id, channel_id, actor_id, type ->
+      Repo.query!(
+        """
+        INSERT INTO anticeil_notifications
+          (id, user_id, hub_id, channel_id, actor_id, actor_name, title, type, is_read)
+        VALUES ($1, $2, $3, $4, $5, 'Tester', 'Judul', $6, FALSE)
+        """,
+        [id, user_a["id"], hub_id, channel_id, actor_id, type]
+      )
+    end
+
+    insert_notification.("notif_left_hub", "hub_notif_left", nil, nil, "mention")
+
+    {:ok, without_membership} = Unread.get_unread_counts(user_a["id"])
+    assert without_membership.counts.anticeil == 0
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id) VALUES ($1, $2, $3)|,
+      ["mem_notif_a", "hub_notif_left", user_a["id"]]
+    )
+
+    {:ok, with_membership} = Unread.get_unread_counts(user_a["id"])
+    assert with_membership.counts.anticeil == 1
+
+    Repo.query!(
+      "DELETE FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2",
+      ["hub_notif_left", user_a["id"]]
+    )
+
+    insert_notification.("notif_friend_activity", nil, nil, user_b["id"], "friend_online")
+
+    {:ok, without_friend} = Unread.get_unread_counts(user_a["id"])
+    assert without_friend.counts.anticeil == 0
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_friends (id, user_id, friend_id, friend_name, status) VALUES ($1, $2, $3, $4, 'accepted')|,
+      ["fr_notif", user_a["id"], user_b["id"], "B"]
+    )
+
+    {:ok, with_friend} = Unread.get_unread_counts(user_a["id"])
+    assert with_friend.counts.anticeil == 1
+
+    insert_notification.("notif_deleted_channel", nil, "ch_deleted_notif", nil, "mention")
+
+    {:ok, with_deleted_channel} = Unread.get_unread_counts(user_a["id"])
+    assert with_deleted_channel.counts.anticeil == 1
   end
 
   test "platform members list joins project roles, boosters and subscriptions" do

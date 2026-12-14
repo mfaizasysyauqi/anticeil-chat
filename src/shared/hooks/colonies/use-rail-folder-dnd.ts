@@ -149,42 +149,46 @@ export function useRailFolderDnd({
   };
 
   const railEntries = useMemo(() => {
-    const folderByItemId = new Map<string, RailFolder>();
-    validFolders.forEach((f) => {
-      f.itemIds.forEach((id) => folderByItemId.set(id, f));
-    });
+    const folderEntries = validFolders
+      .map((folder) => ({
+        folder,
+        items: folder.itemIds
+          .map((id) => allCurrentItems.find((item) => item.id === id))
+          .filter(Boolean),
+      }))
+      .filter((entry) => entry.items.length > 0);
 
-    const emittedFolderIds = new Set<string>();
-    const entries: (
-      | { type: 'item'; item: any }
-      | { type: 'folder'; folder: RailFolder; items: any[] }
-    )[] = [];
-
-    for (const it of allCurrentItems) {
-      const folder = folderByItemId.get(it.id);
-      if (folder) {
-        if (!emittedFolderIds.has(folder.id)) {
-          emittedFolderIds.add(folder.id);
-          const fItems = folder.itemIds
-            .map((id) => allCurrentItems.find((x) => x.id === id))
-            .filter(Boolean);
-          entries.push({ type: 'folder', folder, items: fItems });
-        }
-      } else {
-        entries.push({ type: 'item', item: it });
-      }
+    const firstItemIndex = new Map<string, number>();
+    for (const entry of folderEntries) {
+      const indexes = entry.folder.itemIds
+        .map((id) => allCurrentItems.findIndex((item) => item.id === id))
+        .filter((index) => index >= 0);
+      firstItemIndex.set(
+        entry.folder.id,
+        indexes.length > 0 ? Math.min(...indexes) : Number.MAX_SAFE_INTEGER,
+      );
     }
 
-    for (const f of validFolders) {
-      if (!emittedFolderIds.has(f.id)) {
-        emittedFolderIds.add(f.id);
-        const fItems = f.itemIds
-          .map((id) => allCurrentItems.find((x) => x.id === id))
-          .filter(Boolean);
-        if (fItems.length > 0) {
-          entries.push({ type: 'folder', folder: f, items: fItems });
-        }
+    const folderedIds = new Set(folderEntries.flatMap((entry) => entry.folder.itemIds));
+    const emittedFolderIds = new Set<string>();
+    const entries: RailEntry[] = [];
+
+    allCurrentItems.forEach((item, index) => {
+      for (const entry of folderEntries) {
+        if (firstItemIndex.get(entry.folder.id) !== index) continue;
+        if (emittedFolderIds.has(entry.folder.id)) continue;
+        emittedFolderIds.add(entry.folder.id);
+        entries.push({ type: 'folder', folder: entry.folder, items: entry.items });
       }
+      if (!folderedIds.has(item.id)) {
+        entries.push({ type: 'item', item });
+      }
+    });
+
+    for (const entry of folderEntries) {
+      if (emittedFolderIds.has(entry.folder.id)) continue;
+      emittedFolderIds.add(entry.folder.id);
+      entries.push({ type: 'folder', folder: entry.folder, items: entry.items });
     }
 
     return entries;
@@ -208,3 +212,7 @@ export function useRailFolderDnd({
     setDragOverFolderId,
   };
 }
+
+type RailEntry =
+  | { type: 'item'; item: any }
+  | { type: 'folder'; folder: RailFolder; items: any[] };

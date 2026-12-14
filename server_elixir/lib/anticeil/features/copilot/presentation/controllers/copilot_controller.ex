@@ -298,6 +298,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
   def clone_voice(conn, body), do: VoiceClone.clone_voice(conn, body)
 
+  def share_voice(conn, params), do: VoiceClone.share_voice(conn, params)
+
   def delete_voice(conn, id), do: VoiceClone.delete_voice(conn, id)
 
   def topup_checkout(conn, body), do: Topup.topup_checkout(conn, body)

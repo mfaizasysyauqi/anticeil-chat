@@ -32,6 +32,10 @@ defmodule Anticeil.Features.Community.Automod do
     "kys"
   ]
 
+  @severe_profanity_matchers Enum.map(@severe_profanity_words, fn word ->
+                               {word, Regex.compile!("\\b#{Regex.escape(word)}\\b", "i")}
+                             end)
+
   @known_spam_patterns [
     ~r/free[-.\s]?nitro/i,
     ~r/discord[-.\s]?(?:nitro|gift|app\.ru)/i,
@@ -192,9 +196,11 @@ defmodule Anticeil.Features.Community.Automod do
   defp profanity_block(e) do
     if e.safety.autoMod.blockSevereProfanity and e.lowerContent != "" do
       matched =
-        Enum.find(@severe_profanity_words, fn word ->
-          Regex.match?(Regex.compile!("\\b#{Regex.escape(word)}\\b", "i"), e.lowerContent) or
-            (String.length(word) >= 5 and String.contains?(e.lowerContent, word))
+        Enum.find_value(@severe_profanity_matchers, fn {word, pattern} ->
+          if Regex.match?(pattern, e.lowerContent) or
+               (String.length(word) >= 5 and String.contains?(e.lowerContent, word)) do
+            word
+          end
         end)
 
       if matched do

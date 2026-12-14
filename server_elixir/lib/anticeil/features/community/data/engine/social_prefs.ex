@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.SocialPrefs do
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, Users}
+  alias Anticeil.Features.Users.Permissions.FriendsKv
 
   @default_chat_prefs %{
     "archivedIds" => [],
@@ -56,6 +57,7 @@ defmodule Anticeil.Features.Community.Engine.SocialPrefs do
 
     KvParity.remove_friend_pair_kv(my_ids, friend_ids)
     KvParity.remove_friend_pair_kv(my_ids, friend_ids)
+    FriendsKv.kv_unmark_dm_accepted(FriendsKv.dm_channel_ids_for_pair(my_ids, friend_ids))
 
     Anticeil.Realtime.emit_global("COMMUNITY_FRIEND_REMOVED", %{
       "userId" => caller_id,

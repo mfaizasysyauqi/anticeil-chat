@@ -12,6 +12,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
+import { canDeleteColony } from '@/shared/utils/colonies/colony-permissions';
 import type { Colony } from '@/core/types';
 import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/types';
 import { SidebarColonyHeaderMenu } from '@/shared/ui/channels/sidebar-colony-header-menu';
@@ -47,14 +48,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
   const serverIconQuickInputRef = useRef<HTMLInputElement>(null);
   const [isColonyPrivacyOpen, setIsColonyPrivacyOpen] = useState(false);
 
-  const isOwner = Boolean(
-    activeColony?.role === 'owner' ||
-    (currentUser?.id && activeColony?.ownerId && String(activeColony.ownerId) === String(currentUser.id)) ||
-    currentUser?.role === 'owner' ||
-    currentUser?.platformRole === 'ADMIN'
-  );
-  const isAdmin = Boolean(isOwner || activeColony?.role === 'admin' || currentUser?.role === 'admin');
-  const isOwnerOrAdmin = isOwner || isAdmin;
+  const isOwner = canDeleteColony(activeColony, currentUser);
 
   const isAnimatedSidebarBanner = isAnimatedGifUrl(activeColony?.serverBannerUrl);
   const hasBanner = Boolean(
@@ -139,7 +133,7 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
           </DropdownMenuTrigger>
           <SidebarColonyHeaderMenu
             activeColony={activeColony}
-            isOwnerOrAdmin={isOwnerOrAdmin}
+            isOwner={isOwner}
             serverIconQuickInputRef={serverIconQuickInputRef}
             onOpenServerSettings={onOpenServerSettings}
             onOpenCreateChannel={onOpenCreateChannel}

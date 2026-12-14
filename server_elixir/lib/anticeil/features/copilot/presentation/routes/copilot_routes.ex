@@ -13,6 +13,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes do
       post("/turn/interviewer", CopilotController, :interviewer_turn)
       post("/turn/applicant", CopilotController, :applicant_turn)
       post("/voices/clone", CopilotController, :clone_voice)
+      post("/voices/:id/share", CopilotController, :share_voice)
       delete("/voices/:id", CopilotController, :delete_voice)
       post("/topup/checkout", CopilotController, :topup_checkout)
       post("/topup/verify", CopilotController, :topup_verify)

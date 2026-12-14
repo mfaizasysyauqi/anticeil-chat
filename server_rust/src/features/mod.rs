@@ -6,6 +6,7 @@
 //! `compute.result`. Fitur tidak memanggil fitur lain secara langsung.
 
 pub mod copilot;
+pub mod media;
 pub mod users;
 
 use serde_json::Value;
@@ -31,6 +32,9 @@ fn dispatch(op: &str, payload: Value) -> ComputeResult<Value> {
         }
         op if op.starts_with("content.") => {
             users::presentation::content_policy_handler::handle(op, payload)
+        }
+        op if op.starts_with("media.") => {
+            media::presentation::media_handler::handle(op, payload)
         }
         "ping" => Ok(serde_json::json!({ "pong": true })),
         _ => Err(ComputeError::InvalidPayload(format!("unknown op: {op}"))),

@@ -56,6 +56,7 @@ defmodule Anticeil.Features.Copilot.Db do
   ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS share_to_community BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS shared_at TIMESTAMPTZ;
   ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+  ALTER TABLE voice_profiles ADD COLUMN IF NOT EXISTS donation_rewarded_at TIMESTAMPTZ;
   CREATE TABLE IF NOT EXISTS copilot_device_trials (
     device_hash TEXT PRIMARY KEY,
     first_user_id TEXT NOT NULL,
@@ -255,7 +256,8 @@ defmodule Anticeil.Features.Copilot.Db do
              """
              SELECT id, name, provider, required_tier, embedding_ref, owner_user_id, language, description, share_to_community, expires_at, created_at
              FROM voice_profiles
-             WHERE owner_user_id IS NULL OR owner_user_id = $1 OR share_to_community = TRUE
+             WHERE (owner_user_id IS NULL OR owner_user_id = $1 OR share_to_community = TRUE)
+               AND (expires_at IS NULL OR expires_at > NOW())
              ORDER BY provider ASC, created_at ASC
              """,
              [user_id]

@@ -4,7 +4,8 @@ export type AiToolName =
   | 'send_colony_channel_message'
   | 'github_mcp_action'
   | 'search_meeting_notes'
-  | 'get_meeting_note';
+  | 'get_meeting_note'
+  | 'organize_folders';
 
 export interface LaunchAppArgs {
   appId: string;
@@ -46,6 +47,51 @@ export interface GetMeetingNoteArgs {
   includeTranscript?: boolean;
 }
 
+export interface OrganizeFolderInput {
+  name: string;
+  items: string[];
+}
+
+export interface OrganizeFoldersArgs {
+  folders: OrganizeFolderInput[];
+  summary?: string;
+}
+
+export interface FolderPlanItem {
+  id: string;
+  name: string;
+  kind: 'friend' | 'groupDm' | 'colony';
+}
+
+export interface FolderPlanFolder {
+  name: string;
+  isNew: boolean;
+  listId?: string;
+  items: FolderPlanItem[];
+  addItemIds: string[];
+  alreadyItemIds: string[];
+  nextItemIds: string[];
+  previousItemIds?: string[];
+}
+
+export interface FolderPlan {
+  folders: FolderPlanFolder[];
+  unresolved: string[];
+}
+
+export interface FolderPlanUndo {
+  createdListIds: string[];
+  updatedLists?: Array<{ listId: string; itemIds: string[] }>;
+  addedItems?: Array<{ listId: string; itemId: string }>;
+}
+
+export interface FolderPlanSnapshot extends FolderPlan {
+  summary?: string;
+  appliedAt?: string;
+  undoneAt?: string;
+  undo?: FolderPlanUndo;
+}
+
 export interface MeetingNoteSearchHit {
   id: string;
   title: string;
@@ -64,7 +110,8 @@ export type AiToolArgs =
   | SendColonyChannelMessageArgs
   | GithubMcpArgs
   | SearchMeetingNotesArgs
-  | GetMeetingNoteArgs;
+  | GetMeetingNoteArgs
+  | OrganizeFoldersArgs;
 
 export interface AiToolCall {
   id: string;
@@ -79,6 +126,7 @@ export interface AiToolCall {
     success: boolean;
     message: string;
     targetId?: string;
+    folderPlan?: FolderPlanSnapshot;
   };
 }
 
@@ -171,6 +219,8 @@ export interface AiSystemContext {
   activeSkills?: string[];
   enabledSkills?: string[];
   connectedApps?: string[];
+  groupDms?: Array<{ id: string; name: string; memberCount?: number }>;
+  lists?: Array<{ id: string; name: string; itemIds: string[] }>;
 }
 
 export interface AtlasProject {

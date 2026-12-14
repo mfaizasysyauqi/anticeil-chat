@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.MessageDelete do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, KvParity, Purge}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Moderation.{Messages, Permissions, Safety}
 
@@ -106,6 +106,7 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
        ) do
     Db.query("DELETE FROM anticeil_community_messages WHERE id = $1", [message_id])
     Db.query("DELETE FROM anticeil_message_hides WHERE message_id = $1", [message_id])
+    Purge.purge_media_for_messages([message_id])
 
     State.update(:memory_messages, fn existing ->
       existing = if is_map(existing), do: existing, else: %{}
@@ -181,9 +182,10 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
     end
   end
 
-  def clear_dm_history(caller_id, channel_id, peer_id \\ "") do
+  def clear_dm_history(caller_id, channel_id, peer_id \\ "", scope \\ "me") do
     Bootstrap.ensure_tables()
     peer_id = to_string(peer_id || "")
+    scope = if scope in ["me", "everyone"], do: scope, else: "me"
 
     if caller_id in [nil, ""] do
       {:error, 401, %{error: "UNAUTHORIZED"}}
@@ -196,85 +198,51 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
             {:error, access[:status] || 403, %{error: access[:error], message: access[:message]}}
 
           _ ->
-            do_clear_dm_history(caller_id, channel_id, peer_id)
+            if scope == "everyone" do
+              do_clear_dm_history_for_everyone(caller_id, channel_id, peer_id)
+            else
+              do_clear_dm_history(caller_id, channel_id, peer_id)
+            end
         end
       end
     end
   end
 
+  defp do_clear_dm_history_for_everyone(caller_id, channel_id, peer_id) do
+    candidate_ids = dm_candidate_ids(caller_id, channel_id, peer_id)
+    Purge.purge_channels(candidate_ids)
+    broadcast_dm_history_cleared(channel_id, candidate_ids, caller_id, true)
+
+    {:ok,
+     %{
+       success: true,
+       channelId: channel_id,
+       clearedIds: candidate_ids,
+       permanentlyDeleted: true,
+       forEveryone: true
+     }}
+  end
+
   defp do_clear_dm_history(caller_id, channel_id, peer_id) do
-    candidate_ids =
-      MapSet.new([to_string(channel_id)])
-      |> then(fn set ->
-        if peer_id == "" do
-          set
-        else
-          sorted = Enum.sort([caller_id, peer_id])
+    candidate_ids = dm_candidate_ids(caller_id, channel_id, peer_id)
 
-          set
-          |> MapSet.put("dm-#{Enum.at(sorted, 0)}-#{Enum.at(sorted, 1)}")
-          |> MapSet.put("dm-#{caller_id}-#{peer_id}")
-          |> MapSet.put("dm-#{peer_id}-#{caller_id}")
-          |> MapSet.put("dm-#{peer_id}")
-          |> MapSet.put("dm-#{caller_id}")
-        end
-      end)
-      |> MapSet.to_list()
+    Enum.each(candidate_ids, fn candidate_id ->
+      Db.query(
+        """
+        INSERT INTO anticeil_dm_clears (channel_id, user_id, cleared_at)
+        VALUES ($1, $2, NOW())
+        ON CONFLICT (channel_id, user_id)
+        DO UPDATE SET cleared_at = NOW()
+        """,
+        [candidate_id, caller_id]
+      )
+    end)
 
-    permanently_deleted =
-      Enum.reduce_while(candidate_ids, false, fn ch_id, _acc ->
-        case Db.query(
-               """
-               INSERT INTO anticeil_dm_clears (channel_id, user_id, cleared_at)
-               VALUES ($1, $2, NOW())
-               ON CONFLICT (channel_id, user_id)
-               DO UPDATE SET cleared_at = NOW()
-               """,
-               [ch_id, caller_id]
-             ) do
-          {:ok, _} -> {:cont, false}
-          _ -> {:halt, false}
-        end
-      end)
-
-    permanently_deleted =
+    {permanently_deleted, purged} =
       if peer_id == "" do
-        permanently_deleted
+        {false, false}
       else
-        case Db.query(
-               """
-               SELECT
-                   MAX(CASE WHEN user_id = $2 THEN cleared_at END) AS my_cleared,
-                   MAX(CASE WHEN user_id = $3 THEN cleared_at END) AS peer_cleared
-               FROM anticeil_dm_clears
-               WHERE channel_id = ANY($1) AND user_id IN ($2, $3)
-               """,
-               [candidate_ids, caller_id, peer_id]
-             ) do
-          {:ok, [row | _]} ->
-            my_cleared = row["my_cleared"]
-            peer_cleared = row["peer_cleared"]
-
-            if my_cleared && peer_cleared do
-              cutoff =
-                if Anticeil.Core.Time.parse_ms(my_cleared) <
-                     Anticeil.Core.Time.parse_ms(peer_cleared),
-                   do: my_cleared,
-                   else: peer_cleared
-
-              Db.query(
-                "DELETE FROM anticeil_community_messages WHERE channel_id = ANY($1) AND created_at <= $2",
-                [candidate_ids, cutoff]
-              )
-
-              true
-            else
-              false
-            end
-
-          _ ->
-            false
-        end
+        clear_both_sides(candidate_ids, caller_id, peer_id)
       end
 
     if permanently_deleted do
@@ -286,18 +254,112 @@ defmodule Anticeil.Features.Community.Engine.MessageDelete do
       KvParity.persist_core_store_kv("messages", State.get(:memory_messages))
     end
 
-    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_DM_HISTORY_CLEARED", %{
-      "channelId" => to_string(channel_id),
-      "candidateIds" => candidate_ids,
-      "clearedBy" => caller_id
-    })
+    broadcast_dm_history_cleared(channel_id, candidate_ids, caller_id, purged)
 
     {:ok,
      %{
        success: true,
        channelId: channel_id,
        clearedIds: candidate_ids,
-       permanentlyDeleted: permanently_deleted
+       permanentlyDeleted: permanently_deleted,
+       forEveryone: purged
      }}
+  end
+
+  defp clear_both_sides(candidate_ids, caller_id, peer_id) do
+    case Db.query(
+           """
+           SELECT
+               MAX(CASE WHEN user_id = $2 THEN cleared_at END) AS my_cleared,
+               MAX(CASE WHEN user_id = $3 THEN cleared_at END) AS peer_cleared
+           FROM anticeil_dm_clears
+           WHERE channel_id = ANY($1) AND user_id IN ($2, $3)
+           """,
+           [candidate_ids, caller_id, peer_id]
+         ) do
+      {:ok, [row | _]} ->
+        my_cleared = row["my_cleared"]
+        peer_cleared = row["peer_cleared"]
+
+        if my_cleared && peer_cleared do
+          cutoff =
+            if Anticeil.Core.Time.parse_ms(my_cleared) <
+                 Anticeil.Core.Time.parse_ms(peer_cleared),
+               do: my_cleared,
+               else: peer_cleared
+
+          message_ids = message_ids_up_to(candidate_ids, cutoff)
+          Purge.purge_media_for_messages(message_ids)
+
+          if message_ids != [] do
+            Db.query("DELETE FROM anticeil_message_hides WHERE message_id = ANY($1::text[])", [
+              message_ids
+            ])
+
+            Db.query("DELETE FROM anticeil_community_messages WHERE id = ANY($1::text[])", [
+              message_ids
+            ])
+          end
+
+          purged = not messages_exist?(candidate_ids)
+          if purged, do: Purge.purge_channels(candidate_ids)
+          {true, purged}
+        else
+          {false, false}
+        end
+
+      _ ->
+        {false, false}
+    end
+  end
+
+  defp message_ids_up_to(channel_ids, cutoff) do
+    case Db.query(
+           "SELECT id FROM anticeil_community_messages WHERE channel_id = ANY($1) AND created_at <= $2",
+           [channel_ids, cutoff]
+         ) do
+      {:ok, rows} -> Enum.map(rows, & &1["id"])
+      _ -> []
+    end
+  end
+
+  defp messages_exist?(channel_ids) do
+    case Db.query(
+           "SELECT 1 FROM anticeil_community_messages WHERE channel_id = ANY($1) LIMIT 1",
+           [
+             channel_ids
+           ]
+         ) do
+      {:ok, [_ | _]} -> true
+      _ -> false
+    end
+  end
+
+  defp dm_candidate_ids(caller_id, channel_id, peer_id) do
+    MapSet.new([to_string(channel_id)])
+    |> then(fn set ->
+      if peer_id == "" do
+        set
+      else
+        sorted = Enum.sort([caller_id, peer_id])
+
+        set
+        |> MapSet.put("dm-#{Enum.at(sorted, 0)}-#{Enum.at(sorted, 1)}")
+        |> MapSet.put("dm-#{caller_id}-#{peer_id}")
+        |> MapSet.put("dm-#{peer_id}-#{caller_id}")
+        |> MapSet.put("dm-#{peer_id}")
+        |> MapSet.put("dm-#{caller_id}")
+      end
+    end)
+    |> MapSet.to_list()
+  end
+
+  defp broadcast_dm_history_cleared(channel_id, candidate_ids, cleared_by, for_everyone) do
+    Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_DM_HISTORY_CLEARED", %{
+      "channelId" => to_string(channel_id),
+      "candidateIds" => candidate_ids,
+      "clearedBy" => cleared_by,
+      "forEveryone" => for_everyone
+    })
   end
 end

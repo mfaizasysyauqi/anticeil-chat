@@ -21,6 +21,12 @@ export interface StandaloneAppStageProps {
   socket?: any;
   onOpenSidebar?: () => void;
   horizontalPadding?: string;
+  isSplitMode?: boolean;
+  isFocused?: boolean;
+  onOpenSplit?: () => void;
+  isScreenSharing?: boolean;
+  screenStream?: MediaStream | null;
+  onToggleScreenShare?: () => void;
 }
 
 export function StandaloneAppStage({
@@ -31,6 +37,12 @@ export function StandaloneAppStage({
   socket,
   onOpenSidebar,
   horizontalPadding = LAYOUT_PAGE_SPACING.HORIZONTAL,
+  isSplitMode = false,
+  isFocused = false,
+  onOpenSplit,
+  isScreenSharing = false,
+  screenStream = null,
+  onToggleScreenShare,
 }: StandaloneAppStageProps) {
   const { t } = useTranslation();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
@@ -61,9 +73,14 @@ export function StandaloneAppStage({
     description: t('Sesi Standalone {{app}}', { app: app.title }),
   };
 
+  const focusIndicator = isFocused ? (
+    <div className="h-0.5 w-full shrink-0 bg-primary" aria-hidden />
+  ) : null;
+
   if (isVoiceStageStandalone) {
     return (
       <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none relative rounded-none border-0">
+        {focusIndicator}
         <CallStage
           channel={standaloneChannel}
           activeColony={null}
@@ -98,13 +115,17 @@ export function StandaloneAppStage({
 
       {/* ── Standalone App Bar (h-12) - Hidden in Theater Mode ────────────────── */}
       {!isTheaterMode && (
-        <ActivityAppBar
-          app={app}
-          onClose={onClose}
-          onToggleTheaterMode={() => setIsTheaterMode(true)}
-          onOpenMobileChannels={onOpenSidebar}
-          horizontalPadding={horizontalPadding}
-        />
+        <>
+          {focusIndicator}
+          <ActivityAppBar
+            app={app}
+            onClose={onClose}
+            onToggleTheaterMode={isSplitMode ? undefined : () => setIsTheaterMode(true)}
+            onOpenSplit={onOpenSplit}
+            onOpenMobileChannels={onOpenSidebar}
+            horizontalPadding={horizontalPadding}
+          />
+        </>
       )}
 
       {/* ── Main Activity Stage Body ────────────────────────── */}
@@ -120,8 +141,9 @@ export function StandaloneAppStage({
           totalInCall={1}
           socket={socket || null}
           onStopActivity={onClose}
-          isScreenSharing={false}
-          screenStream={null}
+          isScreenSharing={isScreenSharing}
+          screenStream={screenStream}
+          onToggleScreenShare={onToggleScreenShare}
         />
       </div>
     </div>

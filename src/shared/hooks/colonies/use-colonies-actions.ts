@@ -37,6 +37,7 @@ export function useColoniesActions({
   const handleLeaveColony = async (colony: Colony) => {
     try {
       await colonyApi.leaveColony(colony.id);
+      window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
       toast.success(t('Berhasil keluar dari {{colony}}.', { colony: colony.name }));
     } catch {
       toast.error(t('Gagal keluar dari colony'));

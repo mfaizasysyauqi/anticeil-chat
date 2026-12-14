@@ -3,6 +3,7 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
 
   alias Anticeil.Features.Community.Engine.{Bootstrap, Hubs, KvParity, SystemMessages, Users}
   alias Anticeil.Features.Community.Runtime.State
+  alias Anticeil.Features.Users.Permissions.FriendsKv
 
   alias Anticeil.Features.Community.Moderation.{Captcha, Members, Permissions}
   alias Anticeil.Features.Family.Utils, as: FamilyUtils
@@ -78,6 +79,10 @@ defmodule Anticeil.Features.Community.Engine.BlocksInvites do
         Db.query(
           "DELETE FROM anticeil_friends WHERE (user_id = $1 AND friend_id = $2) OR (user_id = $2 AND friend_id = $1)",
           [caller_id, target_user_id]
+        )
+
+        FriendsKv.kv_unmark_dm_accepted(
+          FriendsKv.dm_channel_ids_for_pair([caller_id], [target_user_id])
         )
 
         Db.query(

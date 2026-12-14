@@ -1,6 +1,7 @@
 import type { ColonyChannel } from '@/core/types';
 import { getDmChannelId, saveStoredDmChannels, setClosedDmId } from '@/features/chat/data/chat-defaults';
 import { api } from '@/core/network/api';
+import { channelsApi } from '@/shared/api/channels/channels-api';
 import { translate as t } from '@/core/i18n/index';
 import type { UseChatMembersProps } from '@/features/chat/presentation/hooks/chat-members-types';
 
@@ -8,6 +9,7 @@ export function useChatMembersDmActions({
   members,
   currentUser,
   activeChannel,
+  channels,
   friendsList,
   setChannels,
   setActiveColonyId,
@@ -204,18 +206,23 @@ export function useChatMembersDmActions({
       setActiveChannelId('');
       setHomeView('friends');
     }
+    if (currentUser?.id) {
+      channelsApi.markChannelRead(dmId, String(currentUser.id)).then(() => {
+        window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
+      });
+    }
   };
 
   // Leave a Group DM; if 0 members remain, delete all DB records & local storage for it
   const handleLeaveGroupDM = (dmId: string) => {
     const myId = currentUser?.id ? String(currentUser.id) : '';
-    let remainingIds: string[] = [];
+    const target =
+      channels.find((c) => c.id === dmId) ||
+      (activeChannel?.id === dmId ? activeChannel : undefined);
+    const knownMembers = Array.isArray(target?.dmUserIds) ? target.dmUserIds : null;
+    const remainingIds = (knownMembers || []).filter((id) => String(id) !== myId);
 
     setChannels((prev) => {
-      const target = prev.find((c) => c.id === dmId);
-      const currentIds = Array.isArray(target?.dmUserIds) ? target.dmUserIds : [];
-      remainingIds = currentIds.filter((id) => String(id) !== myId);
-
       const updated = prev.filter((c) => c.id !== dmId);
       saveStoredDmChannels(
         updated.filter((c) => c.category === 'DIRECT MESSAGES'),
@@ -226,6 +233,12 @@ export function useChatMembersDmActions({
     if (activeChannel?.id === dmId) {
       setActiveChannelId('');
       setHomeView('friends');
+    }
+
+    if (myId) {
+      channelsApi.markChannelRead(dmId, myId).then(() => {
+        window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
+      });
     }
 
     // Remove from pinned friends/DMs if present
@@ -242,7 +255,9 @@ export function useChatMembersDmActions({
       }
     } catch {}
 
-    if (remainingIds.length === 0) {
+    if (knownMembers === null) {
+      setClosedDmId(dmId, true);
+    } else if (remainingIds.length === 0) {
       // 0 members left: permanently purge messages, local cache, and backend records
       try {
         const rawMsgs = localStorage.getItem('anticeil_colony_messages_v3');

@@ -1,11 +1,13 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { api } from '@/core/network/api';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
+import { getClosedDmIds } from '@/features/chat/data/chat-defaults';
 import {
   clearChannelUnreadCounts,
   incrementUnreadCounts,
+  toUnreadCount,
   type UnreadCounts,
 } from '@/features/chat/presentation/utils/unread-counts';
 
@@ -16,6 +18,7 @@ interface UseUnreadCountsSyncOptions {
   currentUser?: { id?: string } | null;
   activeChannel?: ColonyChannel | null;
   channels: ColonyChannel[];
+  unreadCounts?: UnreadCounts;
   setUnreadCounts: React.Dispatch<React.SetStateAction<UnreadCounts>>;
 }
 
@@ -24,9 +27,11 @@ export function useUnreadCountsSync({
   currentUser,
   activeChannel,
   channels,
+  unreadCounts,
   setUnreadCounts,
 }: UseUnreadCountsSyncOptions) {
   const currentUserId = String(currentUser?.id || '');
+  const cleanedClosedDmIdsRef = useRef<Set<string>>(new Set());
 
   const refreshUnreadCounts = useCallback(async () => {
     if (!currentUserId) return;
@@ -52,6 +57,22 @@ export function useUnreadCountsSync({
     },
     [currentUserId, refreshUnreadCounts],
   );
+
+  useEffect(() => {
+    cleanedClosedDmIdsRef.current = new Set();
+  }, [currentUserId]);
+
+  useEffect(() => {
+    if (!currentUserId || !unreadCounts) return;
+    const staleClosedIds = [...getClosedDmIds()].filter(
+      (dmId) =>
+        toUnreadCount(unreadCounts[dmId]) > 0 && !cleanedClosedDmIdsRef.current.has(dmId),
+    );
+    staleClosedIds.forEach((dmId) => {
+      cleanedClosedDmIdsRef.current.add(dmId);
+      markChannelRead(dmId);
+    });
+  }, [currentUserId, markChannelRead, unreadCounts]);
 
   useEffect(() => {
     refreshUnreadCounts();

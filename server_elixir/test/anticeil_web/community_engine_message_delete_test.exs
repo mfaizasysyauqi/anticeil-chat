@@ -224,6 +224,54 @@ defmodule AnticeilWeb.CommunityEngineMessageDeleteTest do
     assert {:error, 400, _} = MessageDelete.clear_dm_history(user_a["id"], "ch_not_dm")
   end
 
+  test "clearing a dm for everyone purges messages, media and the channel" do
+    user_a = sign_up("md-dm-all-a@example.com")
+    user_b = sign_up("md-dm-all-b@example.com")
+    channel_id = "dm-#{user_a["id"]}-#{user_b["id"]}"
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_channels (id, hub_id, name, is_direct_message) VALUES ($1, 'anticeil', 'dm', TRUE)",
+      [channel_id]
+    )
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, content) VALUES ($1, $2, $3, 'A', 'pesan')",
+      ["dm_all_m1", channel_id, user_a["id"]]
+    )
+
+    Anticeil.Features.Media.Retention.State.ensure_media_retention_table()
+    Repo.query!("DELETE FROM anticeil_media_objects")
+
+    Repo.query!(
+      "INSERT INTO anticeil_media_objects (s3_key, scope, owner_id, channel_id, message_id) VALUES ($1, 'personal', $2, $3, $4)",
+      ["test/dm-all-media.png", user_a["id"], channel_id, "dm_all_m1"]
+    )
+
+    assert {:ok, result} =
+             MessageDelete.clear_dm_history(user_a["id"], channel_id, user_b["id"], "everyone")
+
+    assert result.forEveryone == true
+
+    [[msg_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = $1", [
+        channel_id
+      ]).rows
+
+    assert msg_count == 0
+
+    [[ch_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_channels WHERE id = $1", [
+        channel_id
+      ]).rows
+
+    assert ch_count == 0
+
+    [[media_count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_media_objects WHERE message_id = 'dm_all_m1'").rows
+
+    assert media_count == 0
+  end
+
   defp setup_colony(hub_id, owner, channel_id) do
     Repo.query!(
       ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,

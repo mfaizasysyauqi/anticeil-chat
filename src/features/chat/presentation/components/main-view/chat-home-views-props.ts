@@ -28,6 +28,7 @@ export interface ChatHomeViewsProps {
   calendarEvents: CalendarEvent[];
   colonies: Colony[];
   channels: ColonyChannel[];
+  dmChannels?: ColonyChannel[];
   setActiveColonyId: (id: string) => void;
   setActiveChannelId: (id: string) => void;
   setActiveCallChannelId: (id: string | null) => void;

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowLeft, AudioLines, KeyRound, NotebookPen, Plug, Search, Sparkles, Zap } from 'lucide-react';
+import { AudioLines, KeyRound, NotebookPen, Plug, Search, Sparkles, X, Zap } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog';
 import { Input } from '@/shared/ui/input';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
@@ -32,7 +33,7 @@ const CONNECTOR_APPS: ConnectorApp[] = [
   },
 ];
 
-export function AtlasAddonsPage({
+export function AtlasAddonsDialog({
   section,
   onSectionChange,
   onBack,
@@ -41,7 +42,7 @@ export function AtlasAddonsPage({
   connectingAppId,
   githubAccount,
   onToggleConnector,
-}: AtlasAddonsPageProps) {
+}: AtlasAddonsDialogProps) {
   const { t } = useTranslation();
   const [appSearch, setAppSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | 'Developer'>('Semua');
@@ -50,28 +51,28 @@ export function AtlasAddonsPage({
     {
       id: 'connectors',
       label: t('Connect Apps'),
-      icon: <Plug className="size-4 shrink-0" />,
+      icon: <Plug className="size-3.5 shrink-0" />,
       badge: connectedApps.length > 0 ? connectedApps.length : undefined,
     },
     {
       id: 'notetaker',
       label: t('Atlas Notetaker'),
-      icon: <NotebookPen className="size-4 shrink-0" />,
+      icon: <NotebookPen className="size-3.5 shrink-0" />,
     },
     {
       id: 'voice',
       label: t('Suara Atlas'),
-      icon: <AudioLines className="size-4 shrink-0" />,
+      icon: <AudioLines className="size-3.5 shrink-0" />,
     },
     {
       id: 'byok',
       label: t('API Key Sendiri (BYOK)'),
-      icon: <KeyRound className="size-4 shrink-0" />,
+      icon: <KeyRound className="size-3.5 shrink-0" />,
     },
     {
       id: 'ai-credits',
       label: t('Kredit AI & Saldo Dew'),
-      icon: <Zap className="size-4 shrink-0" />,
+      icon: <Zap className="size-3.5 shrink-0" />,
       badge: creditsStatus && !creditsStatus.isUnlimited ? creditsStatus.remainingToday : undefined,
     },
   ];
@@ -188,93 +189,93 @@ export function AtlasAddonsPage({
     );
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col bg-background">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:px-4">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={onBack}
-          aria-label={t('Kembali')}
-          title={t('Kembali')}
-          className="cursor-pointer"
-        >
-          <ArrowLeft className="size-4" />
-        </Button>
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onBack();
+      }}
+    >
+      <DialogContent size="lg" showCloseButton={false} className="gap-0">
+        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-border/60 px-4 sm:px-5">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
             <Sparkles className="size-4" />
           </div>
-          <div className="min-w-0">
-            <h1 className="text-sm font-semibold leading-tight truncate">{t('Atlas Add-Ons')}</h1>
-            <p className="text-[11px] leading-tight text-muted-foreground truncate">
+          <div className="min-w-0 flex-1">
+            <DialogTitle className="text-sm font-semibold leading-tight truncate">
+              {t('Atlas Add-Ons')}
+            </DialogTitle>
+            <DialogDescription className="text-[11px] leading-tight truncate">
               {t('Kelola konektor, notetaker, suara, BYOK, kredit AI, dan saldo Dew Atlas.')}
-            </p>
+            </DialogDescription>
           </div>
-        </div>
-      </header>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t('Tutup')}
+            title={t('Tutup')}
+            className="cursor-pointer shrink-0"
+          >
+            <X className="size-4" />
+          </Button>
+        </header>
 
-      <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-border p-2 md:flex">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSectionChange(item.id)}
-              className={cn(
-                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer',
-                section === item.id
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-              )}
-            >
-              {item.icon}
-              <span className="flex-1 min-w-0 truncate">{item.label}</span>
-              {item.badge !== undefined && (
-                <Badge variant="secondary" className="text-xss px-1.5 py-0 h-4 shrink-0">
-                  {item.badge}
-                </Badge>
-              )}
-            </button>
-          ))}
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border px-2 py-1.5 md:hidden">
-            {navItems.map((item) => (
+        <div
+          role="tablist"
+          aria-label={t('Atlas Add-Ons')}
+          className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/60 px-3 py-2 custom-scrollbar"
+        >
+          {navItems.map((item) => {
+            const isActive = section === item.id;
+            return (
               <button
                 key={item.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => onSectionChange(item.id)}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-2xs font-medium whitespace-nowrap transition-colors cursor-pointer',
-                  section === item.id
+                  'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0',
+                  isActive
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-muted/40 text-muted-foreground border-border hover:text-foreground',
                 )}
               >
                 {item.icon}
-                {item.label}
+                <span>{item.label}</span>
+                {item.badge !== undefined && (
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      'text-xss px-1.5 py-0 h-4 shrink-0',
+                      isActive && 'bg-primary-foreground/20 text-primary-foreground',
+                    )}
+                  >
+                    {item.badge}
+                  </Badge>
+                )}
               </button>
-            ))}
-          </div>
-
-          <main
-            className={cn(
-              'min-w-0 flex-1 min-h-0',
-              section === 'notetaker' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto p-4 md:p-6',
-            )}
-          >
-            {section !== 'notetaker' && (
-              <div className="mx-auto w-full max-w-3xl">
-                {sectionContent}
-              </div>
-            )}
-            {section === 'notetaker' && sectionContent}
-          </main>
+            );
+          })}
         </div>
-      </div>
-    </div>
+
+        <div
+          className={cn(
+            'min-h-0 flex-1',
+            section === 'notetaker'
+              ? 'flex flex-col overflow-hidden'
+              : 'overflow-y-auto p-4 sm:p-6 custom-scrollbar',
+          )}
+        >
+          {section === 'notetaker' ? (
+            sectionContent
+          ) : (
+            <div className="mx-auto w-full max-w-3xl">{sectionContent}</div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -285,7 +286,7 @@ interface AtlasAddonsNavItem {
   badge?: string | number;
 }
 
-export interface AtlasAddonsPageProps {
+export interface AtlasAddonsDialogProps {
   section: AtlasAddonsSection;
   onSectionChange: (section: AtlasAddonsSection) => void;
   onBack: () => void;

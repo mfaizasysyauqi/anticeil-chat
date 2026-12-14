@@ -64,16 +64,23 @@ export function FriendsView({
   const safeBlockedUsers = !currentUser ? [] : blockedUsers;
   const safeFriendRequests = !currentUser ? [] : friendRequests;
 
+  const activeTargetList =
+    activeListFilter !== 'all' &&
+    !['unread', 'favourites', 'archived', 'blocked'].includes(activeListFilter)
+      ? prefs.lists.find((list) => list.id === activeListFilter)
+      : undefined;
+
   const groupDmChannels = useMemo(() => {
     if (!currentUser) return [];
     const q = friendsSearchQuery.trim().toLowerCase();
     return (dmChannels || []).filter((dm) => {
       const isGroup = Boolean(dm?.isGroupDm || String(dm?.id || '').startsWith('gdm-'));
       if (!isGroup) return false;
+      if (activeTargetList && !activeTargetList.itemIds.includes(String(dm?.id))) return false;
       if (!q) return true;
       return String(dm?.name || '').toLowerCase().includes(q);
     });
-  }, [currentUser, dmChannels, friendsSearchQuery]);
+  }, [currentUser, dmChannels, friendsSearchQuery, activeTargetList]);
 
   const safeFilteredFriends = useMemo(() => {
     if (activeListFilter === 'unread') {
@@ -100,12 +107,18 @@ export function FriendsView({
   const friendCountsByList = useMemo(() => {
     const map: Record<string, number> = {};
     for (const l of prefs.lists) {
-      map[l.id] = safeAllFriends.filter(
+      const friendCount = safeAllFriends.filter(
         (f) => l.itemIds.includes(f.id) && isFriendUnread(f),
       ).length;
+      const groupDmCount = groupDmChannels.filter(
+        (dm) =>
+          l.itemIds.includes(String(dm.id)) &&
+          (prefs.unreadIds.includes(String(dm.id)) || Number(dm.unreadCount || 0) > 0),
+      ).length;
+      map[l.id] = friendCount + groupDmCount;
     }
     return map;
-  }, [prefs.lists, prefs.unreadIds, safeAllFriends]);
+  }, [prefs.lists, prefs.unreadIds, safeAllFriends, groupDmChannels]);
 
   return (
     <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 bg-background overflow-hidden">
@@ -142,7 +155,8 @@ export function FriendsView({
         horizontalPadding={horizontalPadding}
       />
 
-      {(friendsTab === 'online' || friendsTab === 'all') && currentUser && (
+      {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
+        currentUser && (
         <div className={horizontalPadding}>
           <ChatListFilterBar
             activeFilter={activeListFilter}

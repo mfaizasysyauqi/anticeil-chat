@@ -28,6 +28,7 @@ interface ChannelSettingsDialogProps {
   members?: ColonyMember[];
   activeColony?: Colony | null;
   channels?: ColonyChannel[];
+  canDeleteChannel?: boolean;
 }
 
 type SettingsTab = 'overview' | 'permissions' | 'invites' | 'integrations';
@@ -44,6 +45,7 @@ export function ChannelSettingsDialog({
   members = [],
   activeColony,
   channels = [],
+  canDeleteChannel = false,
 }: ChannelSettingsDialogProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SettingsTab>('overview');
@@ -194,17 +196,19 @@ export function ChannelSettingsDialog({
         </div>
       }
       footerAction={
-        <button
-          type="button"
-          onClick={() => {
-            onClose();
-            onDeleteChannel(channel);
-          }}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer group"
-        >
-          <span>{t('Hapus Channel')}</span>
-          <Trash2 className="size-3.5 text-destructive/80 group-hover:text-destructive shrink-0" />
-        </button>
+        canDeleteChannel ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onDeleteChannel(channel);
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors cursor-pointer group"
+          >
+            <span>{t('Hapus Channel')}</span>
+            <Trash2 className="size-3.5 text-destructive/80 group-hover:text-destructive shrink-0" />
+          </button>
+        ) : null
       }
       saveBar={
         <FloatingSaveBar

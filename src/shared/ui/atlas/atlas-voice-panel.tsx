@@ -6,9 +6,11 @@ import {
   Lock,
   Mic,
   Search,
+  Share2,
   Square,
   Trash2,
   TriangleAlert,
+  Undo2,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,11 +19,14 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { SmallDialog } from '@/shared/ui/small-dialog';
 import { cn } from '@/shared/utils/index';
 import {
   copilotApi,
   type VoiceProfileDto,
 } from '@/shared/api/copilot/copilot-api';
+import { setCachedDewBalance } from '@/shared/api/atlas-agent/ai-credits-service';
 import { resolveVoiceMeta } from '@/shared/contracts/copilot/resolve-voice-meta';
 import type { CopilotPlanTier } from '@/shared/contracts/copilot/index';
 import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
@@ -33,6 +38,7 @@ import {
   type AtlasVoiceGroupId,
 } from '@/shared/utils/atlas/atlas-voice-groups';
 import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
+import { voiceLanguages } from '@/shared/utils/atlas/voice-languages';
 import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
 
 const VOICE_FILTERS: { id: AtlasVoiceFilter; label: string }[] = [
@@ -104,6 +110,11 @@ export function AtlasVoicePanel() {
   const [isCloning, setIsCloning] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [cloneLanguage, setCloneLanguage] = useState('id');
+  const [languageFilter, setLanguageFilter] = useState('all');
+  const [shareTarget, setShareTarget] = useState<AtlasVoiceShareTarget | null>(null);
+  const [shareConsent, setShareConsent] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   const planTier = state?.wallet.planTier ?? 'free';
   const myUserId = state?.wallet.userId ?? null;
@@ -111,9 +122,22 @@ export function AtlasVoicePanel() {
   const selectedVoice = voices.find((voice) => voice.id === selectedVoiceId) ?? voices[0] ?? null;
   const selectedMeta = selectedVoice ? resolveVoiceMeta(selectedVoice) : null;
 
+  const availableLanguages = useMemo(
+    () => Array.from(new Set(voices.map((voice) => (voice.language || 'en').toLowerCase()))).sort(),
+    [voices],
+  );
+
+  const filteredVoices = useMemo(
+    () =>
+      languageFilter === 'all'
+        ? voices
+        : voices.filter((voice) => (voice.language || 'en').toLowerCase() === languageFilter),
+    [voices, languageFilter],
+  );
+
   const groups = useMemo(
-    () => atlasVoiceGroups.groupAtlasVoices({ voices, userId: myUserId }),
-    [voices, myUserId],
+    () => atlasVoiceGroups.groupAtlasVoices({ voices: filteredVoices, userId: myUserId }),
+    [filteredVoices, myUserId],
   );
 
   const cloneMaxSlots = state?.customCloneMaxSlots ?? 0;
@@ -142,7 +166,7 @@ export function AtlasVoicePanel() {
     try {
       const result = await copilotApi.cloneVoice({
         name,
-        language: 'id',
+        language: cloneLanguage,
         sampleText: t(CLONE_CONSENT_TEXT),
         recordedAudioBase64: recorder.recordedAudio,
         shareToCommunity,
@@ -158,6 +182,10 @@ export function AtlasVoicePanel() {
           ? t('Suara kamu sekarang tersedia untuk komunitas.')
           : t('Suara custom berhasil dibuat.'),
       );
+      if (result.rewardDew && result.rewardDew > 0) {
+        setCachedDewBalance(Math.floor(result.state.wallet.dewBalanceSeconds / 60));
+        toast.success(t('Reward {{dew}} Dew diterima.', { dew: result.rewardDew }));
+      }
     } catch (error: unknown) {
       toast.error(
         error instanceof Error && error.message
@@ -190,6 +218,44 @@ export function AtlasVoicePanel() {
       );
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleConfirmShare = async () => {
+    if (!shareTarget) return;
+    if (shareTarget.share && !shareConsent) {
+      toast.error(t('Centang persetujuan dulu untuk mendonasikan suara.'));
+      return;
+    }
+
+    setIsSharing(true);
+
+    try {
+      const result = await copilotApi.setVoiceSharing({
+        voiceId: shareTarget.voice.id,
+        shareToCommunity: shareTarget.share,
+        consent: shareConsent,
+      });
+      setState(result.state);
+      toast.success(
+        shareTarget.share
+          ? t('Suara didonasikan ke komunitas.')
+          : t('Suara ditarik dari komunitas.'),
+      );
+      if (result.rewardDew && result.rewardDew > 0) {
+        setCachedDewBalance(Math.floor(result.state.wallet.dewBalanceSeconds / 60));
+        toast.success(t('Reward {{dew}} Dew diterima.', { dew: result.rewardDew }));
+      }
+      setShareTarget(null);
+      setShareConsent(false);
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : t('Gagal memperbarui berbagi suara.'),
+      );
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -243,6 +309,9 @@ export function AtlasVoicePanel() {
                 onConfirmDelete={() => {
                   handleDeleteVoice(voice.id).catch(() => undefined);
                 }}
+                onToggleShare={() =>
+                  setShareTarget({ voice, share: voice.shareToCommunity !== true })
+                }
               />
             ))}
           </div>
@@ -313,6 +382,23 @@ export function AtlasVoicePanel() {
               {t(item.label)}
             </button>
           ))}
+          {availableLanguages.length > 1 && (
+            <Select value={languageFilter} onValueChange={setLanguageFilter}>
+              <SelectTrigger className="h-7 w-[160px] rounded-full text-2xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-h-64">
+                <SelectItem value="all" className="text-xs">
+                  {t('Semua bahasa')}
+                </SelectItem>
+                {availableLanguages.map((code) => (
+                  <SelectItem key={code} value={code} className="text-xs">
+                    {voiceLanguages.label(code)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </div>
 
@@ -360,7 +446,7 @@ export function AtlasVoicePanel() {
           <Badge variant="outline" className="shrink-0 text-3xs">
             {canClonePlan
               ? t('{{used}}/{{max}} slot', { used: cloneUsedSlots, max: cloneMaxSlots })
-              : t(PLAN_LABELS[planTier])}
+              : t('Nectar')}
           </Badge>
         </div>
 
@@ -394,6 +480,21 @@ export function AtlasVoicePanel() {
                   maxLength={60}
                   className="h-9 min-w-[180px] flex-1 bg-background/70 text-xs"
                 />
+                <Select value={cloneLanguage} onValueChange={setCloneLanguage}>
+                  <SelectTrigger
+                    className="h-9 w-[170px] bg-background/70 text-xs"
+                    aria-label={t('Bahasa suara')}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-64">
+                    {voiceLanguages.list.map((item) => (
+                      <SelectItem key={item.code} value={item.code} className="text-xs">
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <Button
                   type="button"
                   size="sm"
@@ -433,7 +534,7 @@ export function AtlasVoicePanel() {
                   />
                   <span>
                     {t(
-                      'Bagikan ke komunitas: semua pengguna Atlas bisa memakai suara ini. Kalau tidak dibagikan, suara disimpan 90 hari.',
+                      'Bagikan ke komunitas: semua pengguna Atlas bisa memakai suara ini dan suara disimpan permanen. Kalau tidak dibagikan, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.',
                     )}
                   </span>
                 </label>
@@ -458,6 +559,57 @@ export function AtlasVoicePanel() {
           )}
         </div>
       </section>
+
+      <SmallDialog
+        open={shareTarget != null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShareTarget(null);
+            setShareConsent(false);
+          }
+        }}
+        onClose={() => {
+          setShareTarget(null);
+          setShareConsent(false);
+        }}
+        title={
+          shareTarget?.share ? t('Donasikan suara ke komunitas') : t('Tarik suara dari komunitas')
+        }
+        description={
+          shareTarget?.share
+            ? t('Suara ini akan tersedia untuk semua pengguna Atlas dan disimpan permanen.')
+            : t(
+                'Suara ini tidak lagi bisa dipakai pengguna lain dan kembali mengikuti masa berlaku 90 hari.',
+              )
+        }
+        icon={<Share2 className="size-5 text-primary" />}
+        variant="default"
+        confirmLabel={shareTarget?.share ? t('Donasikan') : t('Tarik')}
+        onConfirm={() => {
+          handleConfirmShare().catch(() => undefined);
+        }}
+        isLoading={isSharing}
+      >
+        {shareTarget?.share && (
+          <div className="space-y-2">
+            <label className="flex cursor-pointer items-start gap-2 text-2xs text-muted-foreground">
+              <Checkbox
+                checked={shareConsent}
+                onCheckedChange={setShareConsent}
+                className="mt-0.5"
+              />
+              <span>
+                {t(
+                  'Saya menyetujui suara saya dipakai seluruh pengguna Atlas dan disimpan permanen di komunitas.',
+                )}
+              </span>
+            </label>
+            <p className="text-2xs text-muted-foreground/80">
+              {t('Setiap suara yang didonasikan mendapat reward Dew (maksimal 2 suara per akun).')}
+            </p>
+          </div>
+        )}
+      </SmallDialog>
     </div>
   );
 }
@@ -472,6 +624,7 @@ function AtlasVoiceRow({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
+  onToggleShare,
 }: AtlasVoiceRowProps) {
   const { t } = useTranslation();
   const meta = resolveVoiceMeta(voice);
@@ -528,7 +681,11 @@ function AtlasVoiceRow({
           <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">
             <span>{meta.gender === 'male' ? t('Cowo') : t('Cewe')}</span>
             <span aria-hidden>·</span>
-            <span>{meta.accent}</span>
+            <span>
+              {voice.provider === 'custom_clone'
+                ? voiceLanguages.label(voice.language)
+                : meta.accent}
+            </span>
             {voice.description && (
               <>
                 <span aria-hidden>·</span>
@@ -552,6 +709,24 @@ function AtlasVoiceRow({
           )}
         </span>
       </button>
+
+      {isOwnVoice && (
+        <button
+          type="button"
+          onClick={onToggleShare}
+          aria-label={
+            voice.shareToCommunity ? t('Tarik dari komunitas') : t('Donasikan ke komunitas')
+          }
+          title={voice.shareToCommunity ? t('Tarik dari komunitas') : t('Donasikan ke komunitas')}
+          className="mr-1 cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {voice.shareToCommunity ? (
+            <Undo2 className="size-3.5" />
+          ) : (
+            <Share2 className="size-3.5" />
+          )}
+        </button>
+      )}
 
       {isOwnVoice &&
         (isPendingDelete ? (
@@ -584,6 +759,11 @@ function AtlasVoiceRow({
   );
 }
 
+interface AtlasVoiceShareTarget {
+  voice: VoiceProfileDto;
+  share: boolean;
+}
+
 interface AtlasVoiceRowProps {
   voice: VoiceProfileDto;
   isSelected: boolean;
@@ -594,4 +774,5 @@ interface AtlasVoiceRowProps {
   onRequestDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
+  onToggleShare: () => void;
 }

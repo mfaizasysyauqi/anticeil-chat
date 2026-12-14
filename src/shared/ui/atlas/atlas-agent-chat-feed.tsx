@@ -17,6 +17,8 @@ export function AtlasAgentChatFeed({
   currentUser,
   handleExecuteTool,
   updateToolCallStatus,
+  applyFolderPlan,
+  undoFolderPlan,
   setActiveArtifact,
   activeArtifact,
   onSendPrompt,
@@ -29,6 +31,8 @@ export function AtlasAgentChatFeed({
   currentUser: any;
   handleExecuteTool: (messageId: string, toolCall: AiToolCall) => void;
   updateToolCallStatus: (messageId: string, toolCallId: string, status: 'executed' | 'cancelled') => void;
+  applyFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
+  undoFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
   setActiveArtifact: (artifact: AiArtifact | null) => void;
   activeArtifact: AiArtifact | null;
   onSendPrompt: (prompt: string) => void;
@@ -122,6 +126,8 @@ export function AtlasAgentChatFeed({
                         toolCall={tc}
                         onExecute={() => handleExecuteTool(msg.id, tc)}
                         onCancel={() => updateToolCallStatus(msg.id, tc.id, 'cancelled')}
+                        onApplyFolderPlan={() => applyFolderPlan(msg.id, tc)}
+                        onUndoFolderPlan={() => undoFolderPlan(msg.id, tc)}
                       />
                     ))}
                   </div>

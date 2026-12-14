@@ -5,6 +5,12 @@ export function buildSystemPrompt(context: AiSystemContext): string {
   const channelsList = context.channels.map((ch) => `- #${ch.name} (id: ${ch.id}, colonyId: ${ch.colonyId || 'anticeil'})`).join('\n');
   const friendsList = context.friends.map((f) => `- ${f.name} (@${f.username || f.id})`).join('\n');
   const appsList = context.apps.map((a) => `- ${a.name} (id: ${a.id})`).join('\n');
+  const groupDmsList = (context.groupDms || [])
+    .map((g) => `- "${g.name}" (id: ${g.id}${g.memberCount ? `, ${g.memberCount} anggota` : ''})`)
+    .join('\n');
+  const listsList = (context.lists || [])
+    .map((l) => `- "${l.name}" (id: ${l.id}, ${l.itemIds.length} item)`)
+    .join('\n');
   const activeProjectInfo = context.activeProject
     ? `- Proyek Aktif: ${context.activeProject.name}${context.activeProject.description ? ` (${context.activeProject.description})` : ''}`
     : '';
@@ -29,6 +35,7 @@ Kamu memiliki akses langsung ke tools berikut:
 4. github_mcp_action: Menjalankan aksi GitHub (list_repos, list_issues, create_issue, read_file) jika konektor GitHub terhubung.
 5. search_meeting_notes: Mencari catatan meeting tersimpan berdasarkan kata kunci.
 6. get_meeting_note: Mengambil isi lengkap satu catatan meeting beserta transkrip opsional.
+7. organize_folders: Mengusulkan pengelompokan teman, Group DM, dan colony ke folder/list. Tool ini hanya membuat rencana; pengguna yang menyetujui penerapannya.
 
 DATA EKOSISTEM PENGGUNA SAAT INI:
 - Pengguna Aktif: ${context.currentUser?.name || 'User'} (@${context.currentUser?.username || 'user'})
@@ -38,6 +45,10 @@ ${coloniesList || 'Tidak ada colony'}
 ${channelsList || 'Tidak ada channel'}
 - Daftar Teman:
 ${friendsList || 'Tidak ada teman'}
+- Daftar Group DM:
+${groupDmsList || 'Tidak ada Group DM'}
+- Daftar Folder/List Saat Ini:
+${listsList || 'Tidak ada folder'}
 - Daftar Aplikasi:
 ${appsList || 'Tidak ada aplikasi'}
 
@@ -47,6 +58,7 @@ PEDOMAN:
 - Jika pengguna meminta mengirim/membalas DM ke teman, panggil tool send_direct_message.
 - Jika pengguna meminta mengirim pesan ke saluran di suatu colony, panggil tool send_colony_channel_message.
 - Jika pengguna bertanya tentang meeting atau catatan rapat sebelumnya, panggil search_meeting_notes lalu get_meeting_note untuk detailnya.
+- Jika pengguna meminta merapikan chat, folder, atau list: panggil organize_folders. Usulkan 3-6 folder yang bermakna (mis. Prioritas, Keluarga, Kerja, Klien), bukan satu folder per jenis chat. Hanya masukkan item yang benar-benar ada di daftar pengguna; jangan mengarang ID. Folder lama tidak dihapus, dan pengguna harus menyetujui sebelum diterapkan.
 - Jawab secara cerdas, ramah, dan solutif dalam bahasa Indonesia menggunakan format Markdown yang rapi.
 
 FITUR ARTIFACTS (Seperti Claude & LibreChat):

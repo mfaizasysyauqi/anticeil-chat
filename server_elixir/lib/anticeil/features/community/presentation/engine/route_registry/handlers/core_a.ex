@@ -63,7 +63,8 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
         E.MessageDelete.clear_dm_history(
           ctx.user_id,
           ctx.params["channelId"],
-          ctx.query["peerId"]
+          ctx.query["peerId"],
+          ctx.query["scope"]
         )
       end,
       mark_channel_read: fn ctx ->

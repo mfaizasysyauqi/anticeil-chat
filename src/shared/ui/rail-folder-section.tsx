@@ -3,6 +3,7 @@ import { Folder, ChevronDown, ChevronRight, Pencil, Check, X, Clock } from 'luci
 import { Input } from '@/shared/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
+import { useRailFolderStore } from '@/shared/hooks/folders/use-rail-folder-store';
 import { cn } from '@/shared/utils';
 
 export interface RailFolderItem {
@@ -13,38 +14,9 @@ export interface RailFolderItem {
   expanded?: boolean;
 }
 
-export function useRailFolders(storageKey: string, eventName: string) {
-  const [folders, setFolders] = useState<RailFolderItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = localStorage.getItem(storageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
+export function useRailFolders(userId?: string) {
+  const { folders, updateFolders } = useRailFolderStore({ userId });
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const handleChanged = (e: any) => {
-      if (Array.isArray(e?.detail)) {
-        setFolders(e.detail);
-      } else {
-        try {
-          const raw = localStorage.getItem(storageKey);
-          const parsed = raw ? JSON.parse(raw) : [];
-          setFolders(Array.isArray(parsed) ? parsed : []);
-        } catch {}
-      }
-    };
-    window.addEventListener(eventName, handleChanged);
-    window.addEventListener('storage', handleChanged);
-    return () => {
-      window.removeEventListener(eventName, handleChanged);
-      window.removeEventListener('storage', handleChanged);
-    };
-  }, [storageKey, eventName]);
 
   const toggleCollapse = useCallback((folderId: string) => {
     setCollapsedSectionIds((prev) => ({
@@ -57,18 +29,13 @@ export function useRailFolders(storageKey: string, eventName: string) {
     (folderId: string, newName: string) => {
       const trimmed = newName.trim();
       if (!trimmed) return;
-      setFolders((prev) => {
-        const updated = prev.map((f) =>
-          f.id === folderId ? { ...f, name: trimmed } : f,
-        );
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent(eventName, { detail: updated }));
-        } catch {}
-        return updated;
-      });
+      updateFolders((prev) =>
+        prev.map((folder) =>
+          folder.id === folderId ? { ...folder, name: trimmed } : folder,
+        ),
+      );
     },
-    [storageKey, eventName],
+    [updateFolders],
   );
 
   return {

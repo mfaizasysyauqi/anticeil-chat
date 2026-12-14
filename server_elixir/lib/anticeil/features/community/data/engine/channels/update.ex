@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.Channels.Update do
   alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Community.Audit
-  alias Anticeil.Features.Community.Engine.{Bootstrap}
+  alias Anticeil.Features.Community.Engine.{Bootstrap, DmMembers, Purge}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Community.Engine.Channels.{Create, Format, Meta, Permissions}
 
@@ -151,10 +151,49 @@ defmodule Anticeil.Features.Community.Engine.Channels.Update do
         })
       end
 
-      Kv.set("colony_channels_kv", State.get(:memory_channels))
-      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
-      {:ok, updated_channel}
+      if Map.has_key?(body, "dmUserIds") do
+        requested_ids = DmMembers.parse(body["dmUserIds"])
+        current_ids = DmMembers.load(channel_id)
+
+        member_ids =
+          cond do
+            current_ids == [] ->
+              requested_ids
+
+            to_string(caller_id) in requested_ids ->
+              Enum.uniq(current_ids ++ requested_ids)
+
+            true ->
+              Enum.reject(current_ids, &(&1 == to_string(caller_id)))
+          end
+
+        if member_ids == [] do
+          delete_channel(caller_id, channel_id)
+        else
+          DmMembers.sync(channel_id, member_ids)
+          sync_memory_dm_members(channel_id, member_ids)
+          updated_channel = Map.put(updated_channel, "dmUserIds", member_ids)
+
+          Kv.set("colony_channels_kv", State.get(:memory_channels))
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
+          {:ok, updated_channel}
+        end
+      else
+        Kv.set("colony_channels_kv", State.get(:memory_channels))
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_UPDATED", updated_channel)
+        {:ok, updated_channel}
+      end
     end
+  end
+
+  defp sync_memory_dm_members(channel_id, member_ids) do
+    State.update(:memory_channels, fn channels ->
+      Enum.map(List.wrap(channels), fn channel ->
+        if is_map(channel) and channel["id"] == channel_id,
+          do: Map.put(channel, "dmUserIds", member_ids),
+          else: channel
+      end)
+    end)
   end
 
   defp update_memory_channel(
@@ -216,28 +255,7 @@ defmodule Anticeil.Features.Community.Engine.Channels.Update do
     meta = Meta.resolve_channel_meta(channel_id)
 
     with :ok <- Permissions.authorize_channel_management(caller_id, meta) do
-      platform_id = State.resolve_platform_id(nil, %{}, %{}, %{})
-
-      Db.query("DELETE FROM anticeil_community_messages WHERE channel_id = $1", [channel_id])
-      Db.query("DELETE FROM anticeil_assignments WHERE channel_id = $1", [channel_id])
-      Db.query("DELETE FROM anticeil_calendar_events WHERE channel_id = $1", [channel_id])
-
-      Db.query(
-        "DELETE FROM anticeil_community_channels WHERE id = $1 AND (platform_id = $2 OR platform_id IS NULL)",
-        [channel_id, platform_id]
-      )
-
-      State.update(:memory_channels, fn list ->
-        Enum.reject(list || [], &(is_map(&1) and &1["id"] == channel_id))
-      end)
-
-      State.update(:memory_messages, fn map ->
-        map = if is_map(map), do: map, else: %{}
-        Map.delete(map, channel_id)
-      end)
-
-      Kv.set("colony_channels_kv", State.get(:memory_channels))
-      Kv.set("colony_messages_kv", State.get(:memory_messages))
+      Purge.purge_channel(channel_id)
 
       hub_id = meta && meta.hubId
 

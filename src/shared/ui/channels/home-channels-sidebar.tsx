@@ -83,17 +83,20 @@ export function HomeChannelsSidebar({
     };
   }, [currentUser?.id]);
 
-  const handleConfirmClearDm = async () => {
+  const handleConfirmClearDm = async (scope: 'me' | 'everyone' = 'me') => {
     if (!clearTargetDm) return;
     setIsClearingDm(true);
     try {
-      const qs = clearTargetDm.peerId ? `?peerId=${encodeURIComponent(clearTargetDm.peerId)}` : '';
+      const params = new URLSearchParams();
+      if (clearTargetDm.peerId) params.set('peerId', clearTargetDm.peerId);
+      if (scope === 'everyone') params.set('scope', 'everyone');
+      const qs = params.toString() ? `?${params.toString()}` : '';
       const res: any = await api.delete(`/v1/colony/channels/${encodeURIComponent(clearTargetDm.id)}/messages${qs}`);
       const candidateIds =
         Array.isArray(res?.clearedIds) && res.clearedIds.length > 0 ? res.clearedIds : [clearTargetDm.id];
       window.dispatchEvent(
         new CustomEvent('anticeil_dm_history_cleared', {
-          detail: { channelId: clearTargetDm.id, candidateIds },
+          detail: { channelId: clearTargetDm.id, candidateIds, forEveryone: scope === 'everyone' },
         }),
       );
       setClearTargetDm(null);
@@ -167,7 +170,8 @@ export function HomeChannelsSidebar({
       <ClearDmHistoryDialog
         clearTargetDm={clearTargetDm}
         onClose={() => setClearTargetDm(null)}
-        onConfirm={handleConfirmClearDm}
+        onConfirm={() => handleConfirmClearDm('me')}
+        onConfirmEveryone={() => handleConfirmClearDm('everyone')}
         isClearingDm={isClearingDm}
         t={t}
       />

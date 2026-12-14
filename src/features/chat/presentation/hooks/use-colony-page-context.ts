@@ -126,13 +126,14 @@ export function useColonyPageContext({
     setActiveChannelId,
     t,
   });
-  const { homeView, setHomeView, setUnreadCounts } = viewModes;
+  const { homeView, setHomeView, unreadCounts, setUnreadCounts } = viewModes;
 
   useUnreadCountsSync({
     socket,
     currentUser,
     activeChannel,
     channels,
+    unreadCounts,
     setUnreadCounts,
   });
 

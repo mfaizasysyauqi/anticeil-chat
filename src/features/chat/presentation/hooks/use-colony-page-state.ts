@@ -190,6 +190,7 @@ export function useColonyPageState(): ChatPageContentProps {
     currentUser: shell.currentUser,
     activeColony: shell.activeColony,
     activeChannel: shell.activeChannel,
+    channels: shell.channels,
     isHome: shell.isHome,
     friendsList: shell.chatSubsystems.friends.allFriends,
     setChannels: shell.setChannels,

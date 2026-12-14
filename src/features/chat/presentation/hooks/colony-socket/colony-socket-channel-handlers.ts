@@ -185,17 +185,41 @@ export function createChannelHandlers(ctx: ColonySocketContext) {
     });
   };
 
-  const handleDmHistoryCleared = ({ channelId, candidateIds, clearedBy }: { channelId?: string; candidateIds?: string[]; clearedBy?: string }) => {
-    if (clearedBy && currentUser?.id && String(clearedBy) !== String(currentUser.id)) {
+  const removeDmChannels = (keys: string[]) => {
+    if (!keys.length) return;
+    setChannels((prev) => {
+      const next = prev.filter((c) => !keys.includes(c.id));
+      try {
+        saveStoredDmChannels(next.filter((c) => c.category === 'DIRECT MESSAGES'));
+      } catch {}
+      return next;
+    });
+    setActiveChannelId((curr) => (keys.includes(curr) ? '' : curr));
+  };
+
+  const handleDmHistoryCleared = ({
+    channelId,
+    candidateIds,
+    clearedBy,
+    forEveryone,
+  }: {
+    channelId?: string;
+    candidateIds?: string[];
+    clearedBy?: string;
+    forEveryone?: boolean;
+  }) => {
+    if (!forEveryone && clearedBy && currentUser?.id && String(clearedBy) !== String(currentUser.id)) {
       return;
     }
     const keys = Array.isArray(candidateIds) && candidateIds.length > 0 ? candidateIds : channelId ? [channelId] : [];
     clearDmKeysFromMessages(keys);
+    if (forEveryone) removeDmChannels(keys);
   };
 
   const handleLocalDmHistoryCleared = (e: any) => {
     const keys = Array.isArray(e?.detail?.candidateIds) ? e.detail.candidateIds : e?.detail?.channelId ? [e.detail.channelId] : [];
     clearDmKeysFromMessages(keys);
+    if (e?.detail?.forEveryone) removeDmChannels(keys);
   };
 
   const handleServerBoosted = (payload: {

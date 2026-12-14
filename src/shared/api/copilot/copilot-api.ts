@@ -164,9 +164,27 @@ export const copilotApi = {
     ok: boolean;
     id: string;
     shared?: boolean;
+    rewardDew?: number;
     state: CopilotEntitlementStateDto;
   }> {
     const res = await api.request<any>('POST', '/v1/copilot/voices/clone', payload);
+    return assertObj(res);
+  },
+
+  async setVoiceSharing(payload: {
+    voiceId: string;
+    shareToCommunity: boolean;
+    consent?: boolean;
+  }): Promise<{
+    ok: boolean;
+    shared: boolean;
+    rewardDew?: number;
+    state: CopilotEntitlementStateDto;
+  }> {
+    const res = await api.request<any>('POST', `/v1/copilot/voices/${payload.voiceId}/share`, {
+      shareToCommunity: payload.shareToCommunity,
+      consent: payload.consent === true,
+    });
     return assertObj(res);
   },
 

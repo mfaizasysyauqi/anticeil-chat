@@ -6,14 +6,17 @@ import type {
   AiSession,
   AiToolCall,
   AiToolName,
+  FolderPlanItem,
   GetMeetingNoteArgs,
   LaunchAppArgs,
   MeetingNoteContent,
   MeetingNoteSearchHit,
+  OrganizeFoldersArgs,
   SearchMeetingNotesArgs,
   SendColonyChannelMessageArgs,
   SendDirectMessageArgs,
 } from '@/shared/contracts/atlas-agent/index';
+import type { FolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
 
 export interface UseAtlasToolExecutionOptions {
   activeSession: AiSession | null;
@@ -27,6 +30,8 @@ export interface UseAtlasToolExecutionOptions {
   onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
   onSearchMeetingNotes?: (args: SearchMeetingNotesArgs) => MeetingNoteSearchHit[];
   onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
+  folderOrganizer?: FolderOrganizer;
+  folderCandidates?: FolderPlanItem[];
   onToolResult?: (payload: {
     toolName: AiToolName;
     message: string;
@@ -49,6 +54,8 @@ export function useAtlasToolExecution({
   onSendDirectMessage,
   onSearchMeetingNotes,
   onGetMeetingNote,
+  folderOrganizer,
+  folderCandidates,
   onToolResult,
   onUpdateSessionMessages,
   t,
@@ -214,10 +221,59 @@ export function useAtlasToolExecution({
       if (messages) {
         onToolResult?.({ toolName: toolCall.function.name, message, sessionId: activeSession.id, messages });
       }
+    } else if (toolCall.function.name === 'organize_folders') {
+      if (!folderOrganizer) return;
+      const args = toOrganizeFoldersArgs(toolCall.parsedArgs);
+      const plan = folderOrganizer.resolvePlan(args.folders, folderCandidates || []);
+      const message =
+        plan.folders.length === 0
+          ? t('Tidak ada chat yang cocok untuk dimasukkan ke folder.')
+          : t('Rencana folder siap: {{count}} folder.', { count: plan.folders.length });
+      updateToolCallStatus(messageId, toolCall.id, 'executed', {
+        success: plan.folders.length > 0,
+        message,
+        folderPlan: {
+          folders: plan.folders,
+          unresolved: plan.unresolved,
+          summary: args.summary,
+        },
+      });
     }
   };
 
-  return { handleExecuteTool, updateToolCallStatus };
+  const applyFolderPlan = async (messageId: string, toolCall: AiToolCall) => {
+    const folderPlan = toolCall.result?.folderPlan;
+    if (!folderOrganizer || !folderPlan || folderPlan.appliedAt || folderPlan.undoneAt) return;
+
+    const undo = await folderOrganizer.applyPlan({
+      folders: folderPlan.folders,
+      unresolved: folderPlan.unresolved,
+    });
+
+    updateToolCallStatus(messageId, toolCall.id, 'executed', {
+      success: true,
+      message: t('{{count}} folder diterapkan.', { count: folderPlan.folders.length }),
+      folderPlan: { ...folderPlan, appliedAt: new Date().toISOString(), undo },
+    });
+  };
+
+  const undoFolderPlan = async (messageId: string, toolCall: AiToolCall) => {
+    const folderPlan = toolCall.result?.folderPlan;
+    if (!folderOrganizer || !folderPlan?.undo || !folderPlan.appliedAt || folderPlan.undoneAt) return;
+
+    const failed = await folderOrganizer.undoPlan(folderPlan.undo);
+
+    updateToolCallStatus(messageId, toolCall.id, 'executed', {
+      success: failed === 0,
+      message:
+        failed === 0
+          ? t('Perubahan folder diurungkan.')
+          : t('Sebagian folder gagal diurungkan.'),
+      folderPlan: { ...folderPlan, undoneAt: new Date().toISOString() },
+    });
+  };
+
+  return { handleExecuteTool, updateToolCallStatus, applyFolderPlan, undoFolderPlan };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -237,5 +293,24 @@ function toGetMeetingNoteArgs(value: unknown): GetMeetingNoteArgs {
   return {
     meetingId: typeof record.meetingId === 'string' ? record.meetingId : '',
     includeTranscript: record.includeTranscript === true,
+  };
+}
+
+function toOrganizeFoldersArgs(value: unknown): OrganizeFoldersArgs {
+  const record = isRecord(value) ? value : {};
+  const folders = Array.isArray(record.folders)
+    ? record.folders
+        .filter(isRecord)
+        .map((folder) => ({
+          name: typeof folder.name === 'string' ? folder.name : '',
+          items: Array.isArray(folder.items)
+            ? folder.items.filter((item): item is string => typeof item === 'string')
+            : [],
+        }))
+        .filter((folder) => folder.name !== '' && folder.items.length > 0)
+    : [];
+  return {
+    folders,
+    summary: typeof record.summary === 'string' ? record.summary : undefined,
   };
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '@/core/network/api';
 
 export type MuteDuration = '8h' | '1w' | 'always';
@@ -114,13 +114,18 @@ export function formatMuteLabel(entry: MutedEntry | null, t: (s: string) => stri
 
 export function useChatPrefs(userId?: string) {
   const [prefs, setPrefs] = useState<ChatPrefs>(() => readLocalPrefs(userId));
+  const [isSynced, setIsSynced] = useState(false);
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
 
   useEffect(() => {
     if (!userId || userId === 'default-user') {
       setPrefs(DEFAULT_CHAT_PREFS);
+      setIsSynced(true);
       return;
     }
     setPrefs(readLocalPrefs(userId));
+    setIsSynced(false);
     let mounted = true;
     api
       .get<ChatPrefs>(`/v1/community/chat-prefs?userId=${encodeURIComponent(userId)}`)
@@ -130,22 +135,34 @@ export function useChatPrefs(userId?: string) {
         setPrefs(normalized);
         writeLocalPrefs(userId, normalized);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setIsSynced(true);
+      });
 
     const onSync = (e: Event) => {
       const detail = (e as CustomEvent<ChatPrefs>).detail;
       if (detail) setPrefs(normalizeChatPrefs(detail));
     };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== getStorageKey(userId) || !e.newValue) return;
+      try {
+        setPrefs(normalizeChatPrefs(JSON.parse(e.newValue)));
+      } catch {}
+    };
     window.addEventListener(EVENT_NAME, onSync);
+    window.addEventListener('storage', onStorage);
     return () => {
       mounted = false;
       window.removeEventListener(EVENT_NAME, onSync);
+      window.removeEventListener('storage', onStorage);
     };
   }, [userId]);
 
   const applyAndSync = useCallback(
     (next: ChatPrefs) => {
       const normalized = normalizeChatPrefs(next);
+      prefsRef.current = normalized;
       setPrefs(normalized);
       writeLocalPrefs(userId, normalized);
       broadcastPrefs(normalized);
@@ -160,8 +177,8 @@ export function useChatPrefs(userId?: string) {
         add ? (arr.includes(tid) ? arr : [tid, ...arr]) : arr.filter((x) => x !== tid);
 
       const optimistic: ChatPrefs = {
-        ...prefs,
-        muted: { ...prefs.muted },
+        ...prefsRef.current,
+        muted: { ...prefsRef.current.muted },
       };
 
       switch (action) {
@@ -197,7 +214,7 @@ export function useChatPrefs(userId?: string) {
         } catch {}
       }
     },
-    [prefs, userId, applyAndSync],
+    [userId, applyAndSync],
   );
 
   const createList = useCallback(
@@ -210,7 +227,7 @@ export function useChatPrefs(userId?: string) {
         itemIds: Array.from(new Set(itemIds.map(String))),
         createdAt: new Date().toISOString(),
       };
-      applyAndSync({ ...prefs, lists: [...prefs.lists, tempList] });
+      applyAndSync({ ...prefsRef.current, lists: [...prefsRef.current.lists, tempList] });
 
       if (userId && userId !== 'default-user') {
         try {
@@ -224,13 +241,13 @@ export function useChatPrefs(userId?: string) {
       }
       return tempList;
     },
-    [prefs, userId, applyAndSync],
+    [userId, applyAndSync],
   );
 
   const toggleListItem = useCallback(
     async (listId: string, itemId: string) => {
       const tid = String(itemId);
-      const nextLists = prefs.lists.map((l) => {
+      const nextLists = prefsRef.current.lists.map((l) => {
         if (l.id !== listId) return l;
         const exists = l.itemIds.includes(tid);
         return {
@@ -238,7 +255,7 @@ export function useChatPrefs(userId?: string) {
           itemIds: exists ? l.itemIds.filter((x) => x !== tid) : [...l.itemIds, tid],
         };
       });
-      applyAndSync({ ...prefs, lists: nextLists });
+      applyAndSync({ ...prefsRef.current, lists: nextLists });
 
       if (userId && userId !== 'default-user') {
         try {
@@ -250,16 +267,48 @@ export function useChatPrefs(userId?: string) {
         } catch {}
       }
     },
-    [prefs, userId, applyAndSync],
+    [userId, applyAndSync],
+  );
+
+  const updateList = useCallback(
+    async (listId: string, updates: { name?: string; itemIds?: string[] }) => {
+      const trimmedName = updates.name?.trim();
+      const nextItemIds = updates.itemIds
+        ? Array.from(new Set(updates.itemIds.map(String)))
+        : undefined;
+      const nextLists = prefsRef.current.lists.map((list) => {
+        if (list.id !== listId) return list;
+        return {
+          ...list,
+          name: trimmedName ? trimmedName : list.name,
+          itemIds: nextItemIds ? nextItemIds : list.itemIds,
+        };
+      });
+      applyAndSync({ ...prefsRef.current, lists: nextLists });
+
+      if (userId && userId !== 'default-user') {
+        try {
+          const res = await api.put<{ success: boolean; prefs?: ChatPrefs }>(
+            `/v1/community/chat-lists/${encodeURIComponent(listId)}`,
+            {
+              userId,
+              ...(trimmedName ? { name: trimmedName } : {}),
+              ...(nextItemIds ? { itemIds: nextItemIds } : {}),
+            },
+          );
+          if (res?.prefs) applyAndSync(res.prefs);
+        } catch {}
+      }
+    },
+    [userId, applyAndSync],
   );
 
   const deleteList = useCallback(
     async (listId: string) => {
       applyAndSync({
-        ...prefs,
-        lists: prefs.lists.filter((l) => l.id !== listId),
+        ...prefsRef.current,
+        lists: prefsRef.current.lists.filter((l) => l.id !== listId),
       });
-
       if (userId && userId !== 'default-user') {
         try {
           const res = await api.delete<{ success: boolean; prefs?: ChatPrefs }>(
@@ -269,7 +318,7 @@ export function useChatPrefs(userId?: string) {
         } catch {}
       }
     },
-    [prefs, userId, applyAndSync],
+    [userId, applyAndSync],
   );
 
   return {
@@ -277,6 +326,8 @@ export function useChatPrefs(userId?: string) {
     performAction,
     createList,
     toggleListItem,
+    updateList,
     deleteList,
+    isSynced,
   };
 }

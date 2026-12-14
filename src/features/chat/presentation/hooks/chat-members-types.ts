@@ -6,6 +6,7 @@ export interface UseChatMembersProps {
   currentUser: any;
   activeColony: Colony | null;
   activeChannel: ColonyChannel | null;
+  channels: ColonyChannel[];
   isHome: boolean;
   friendsList: any[];
   setChannels: React.Dispatch<React.SetStateAction<ColonyChannel[]>>;

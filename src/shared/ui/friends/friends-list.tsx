@@ -63,7 +63,7 @@ export function FriendsList({
     collapsedSectionIds,
     toggleCollapse,
     saveFolderName,
-  } = useRailFolders('anticeil_friend_folders', 'anticeil_friend_folders_changed');
+  } = useRailFolders(currentUserId);
 
   const { recentIds, recordRecent, removeRecent } = useRecentItemIds(
     `anticeil_recent_friends_${uid}`,

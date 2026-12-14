@@ -354,7 +354,7 @@ export function AtlasCopilotVoiceDialog({
                   className="mt-0.5"
                 />
                 <span>
-                  {t('Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah tier Royal berakhir.')}
+                  {t('Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.')}
                 </span>
               </label>
             </div>

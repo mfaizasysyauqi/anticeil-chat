@@ -32,9 +32,21 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
 
         {/* Avatar Base Silhouette with Live Avatar Decoration */}
         <div className="relative size-16 sm:size-18 rounded-full bg-muted border-2 border-border/70 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-          <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
-          {isCardHovered && currentUserAvatar && (
-            <span className="absolute inset-0 rounded-full overflow-hidden">
+          <AnticeilLogo
+            useGradient={false}
+            className={cn(
+              'size-8 sm:size-9 text-muted-foreground/60 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+              isCardHovered && currentUserAvatar && 'opacity-0',
+            )}
+          />
+          {currentUserAvatar && (
+            <span
+              aria-hidden={!isCardHovered}
+              className={cn(
+                'absolute inset-0 rounded-full overflow-hidden transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                isCardHovered ? 'opacity-100' : 'opacity-0',
+              )}
+            >
               <img src={currentUserAvatar} alt={currentUserName} className="size-full object-cover" />
             </span>
           )}
@@ -117,18 +129,16 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                   </span>
                 )}
               </div>
-              <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
             </div>
 
             <div
               aria-hidden="true"
               className={cn(
-                'col-start-1 row-start-1 space-y-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                'col-start-1 row-start-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
                 isCardHovered ? 'opacity-0' : 'opacity-100',
               )}
             >
               <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
-              <div className="w-14 h-1.5 rounded-full bg-muted-foreground/15" />
             </div>
           </div>
         </div>

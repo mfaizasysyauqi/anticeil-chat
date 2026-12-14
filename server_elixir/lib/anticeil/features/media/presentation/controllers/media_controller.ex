@@ -6,7 +6,7 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
   alias Anticeil.Config.Env
   alias Anticeil.Core.{Db, Time}
   alias Anticeil.Features.Billing.Plans
-  alias Anticeil.Features.Media.{Constants, Storage}
+  alias Anticeil.Features.Media.{Constants, Storage, UploadType}
   alias Anticeil.Features.Media.Retention.{Attachments, State}
 
   @mime_map %{
@@ -71,100 +71,117 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
         conn |> put_status(400) |> json(%{error: "base64 tidak valid"})
 
       {:ok, buffer} ->
-        colony_id = body["colonyId"]
-        effective_plan = Plans.get_effective_user_plan(auth_user_id)
+        case UploadType.inspect_upload(buffer, body["mimeType"], filename) do
+          {:error, rejection} ->
+            conn
+            |> put_status(rejection.status)
+            |> json(%{error: rejection.error, message: rejection.message})
 
-        colony_boost_tier =
-          if colony_id not in [nil, "", "anticeil"] do
-            case Db.query(
-                   "SELECT boost_tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
-                   [colony_id]
-                 ) do
-              {:ok, [row | _]} -> to_int(row["boost_tier"])
-              _ -> 0
-            end
-          else
-            0
-          end
-
-        max_allowed = Plans.get_max_upload_bytes_for_plan(effective_plan, colony_boost_tier)
-
-        if byte_size(buffer) > max_allowed do
-          limit_mb = round(max_allowed / (1024 * 1024))
-
-          conn
-          |> put_status(413)
-          |> json(%{
-            error: "FILE_TOO_LARGE",
-            maxBytes: max_allowed,
-            message:
-              "Ukuran file melebihi batas paket Anda (#{limit_mb}MB). Upgrade ke Nectar/Royal atau Boost Colony untuk batas lebih besar."
-          })
-        else
-          clean_name =
-            filename
-            |> String.replace(~r/[^a-zA-Z0-9._-]/, "_")
-            |> String.replace(~r/^\.+/, "")
-
-          clean_name = if clean_name == "", do: "file.bin", else: clean_name
-
-          base_key =
-            "community/media/#{System.system_time(:millisecond)}_#{random_base36(6)}_#{clean_name}"
-
-          prefix = Env.s3_key_prefix()
-          s3_key = if prefix != "", do: "#{prefix}/#{base_key}", else: base_key
-          req_origin = resolve_request_origin(conn)
-
-          {url, _} = store_object(s3_key, buffer, body["mimeType"], req_origin)
-
-          retention_meta =
-            if body["scope"] in ["personal", "colony"] do
-              resolved_scope =
-                if body["scope"] == "colony" and colony_id not in [nil, "", "anticeil"],
-                  do: "colony",
-                  else: "personal"
-
-              try do
-                case Attachments.register_media_retention(%{
-                       s3Key: s3_key,
-                       scope: resolved_scope,
-                       ownerId: if(auth_user_id != "default-user", do: auth_user_id, else: nil),
-                       colonyId: if(resolved_scope == "colony", do: colony_id, else: nil),
-                       channelId: body["channelId"],
-                       messageId: body["messageId"],
-                       mimeType: body["mimeType"],
-                       sizeBytes: byte_size(buffer)
-                     }) do
-                  %{} = record ->
-                    %{
-                      retentionPaused: record["retentionPaused"],
-                      expiresAt: record["expiresAt"]
-                    }
-
-                  _ ->
-                    %{}
-                end
-              rescue
-                _ -> %{}
-              end
-            else
-              %{}
-            end
-
-          json(
-            conn,
-            Map.merge(
-              %{
-                url: url,
-                s3Key: s3_key,
-                filename: filename,
-                size: byte_size(buffer),
-                uploadedAt: Time.now_iso()
-              },
-              retention_meta
-            )
-          )
+          {:ok, type_info} ->
+            store_upload(conn, auth_user_id, filename, buffer, body, type_info)
         end
+    end
+  end
+
+  defp store_upload(conn, auth_user_id, filename, buffer, body, type_info) do
+    colony_id = body["colonyId"]
+    effective_plan = Plans.get_effective_user_plan(auth_user_id)
+
+    colony_boost_tier =
+      if colony_id not in [nil, "", "anticeil"] do
+        case Db.query(
+               "SELECT boost_tier FROM anticeil_community_hubs WHERE id = $1 LIMIT 1",
+               [colony_id]
+             ) do
+          {:ok, [row | _]} -> to_int(row["boost_tier"])
+          _ -> 0
+        end
+      else
+        0
+      end
+
+    max_allowed = Plans.get_max_upload_bytes_for_plan(effective_plan, colony_boost_tier)
+
+    if byte_size(buffer) > max_allowed do
+      limit_mb = round(max_allowed / (1024 * 1024))
+
+      conn
+      |> put_status(413)
+      |> json(%{
+        error: "FILE_TOO_LARGE",
+        maxBytes: max_allowed,
+        message:
+          "Ukuran file melebihi batas paket Anda (#{limit_mb}MB). Upgrade ke Nectar/Royal atau Boost Colony untuk batas lebih besar."
+      })
+    else
+      clean_name =
+        filename
+        |> String.replace(~r/[^a-zA-Z0-9._-]/, "_")
+        |> String.replace(~r/^\.+/, "")
+
+      clean_name = if clean_name == "", do: "file.bin", else: clean_name
+
+      base_key =
+        "community/media/#{System.system_time(:millisecond)}_#{random_base36(6)}_#{clean_name}"
+
+      prefix = Env.s3_key_prefix()
+      s3_key = if prefix != "", do: "#{prefix}/#{base_key}", else: base_key
+      req_origin = resolve_request_origin(conn)
+
+      mime_type =
+        if body["mimeType"] in [nil, ""], do: type_info.detected_mime, else: body["mimeType"]
+
+      {url, _} = store_object(s3_key, buffer, mime_type, req_origin)
+
+      retention_meta =
+        if body["scope"] in ["personal", "colony"] do
+          resolved_scope =
+            if body["scope"] == "colony" and colony_id not in [nil, "", "anticeil"],
+              do: "colony",
+              else: "personal"
+
+          try do
+            case Attachments.register_media_retention(%{
+                   s3Key: s3_key,
+                   scope: resolved_scope,
+                   ownerId: if(auth_user_id != "default-user", do: auth_user_id, else: nil),
+                   colonyId: if(resolved_scope == "colony", do: colony_id, else: nil),
+                   channelId: body["channelId"],
+                   messageId: body["messageId"],
+                   mimeType: mime_type,
+                   sizeBytes: byte_size(buffer)
+                 }) do
+              %{} = record ->
+                %{
+                  retentionPaused: record["retentionPaused"],
+                  expiresAt: record["expiresAt"]
+                }
+
+              _ ->
+                %{}
+            end
+          rescue
+            _ -> %{}
+          end
+        else
+          %{}
+        end
+
+      json(
+        conn,
+        Map.merge(
+          %{
+            url: url,
+            s3Key: s3_key,
+            filename: filename,
+            size: byte_size(buffer),
+            uploadedAt: Time.now_iso(),
+            detectedMime: type_info.detected_mime,
+            mimeMatchesDeclared: type_info.matches_declared
+          },
+          retention_meta
+        )
+      )
     end
   end
 

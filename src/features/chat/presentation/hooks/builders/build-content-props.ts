@@ -38,6 +38,7 @@ const handleOpenSidebar = () => {
     colonies,
     channels,
     colonyChannels,
+    dmChannels: state.dmChannels,
     setActiveColonyId,
     setActiveChannelId,
     setActiveCallChannelId,
