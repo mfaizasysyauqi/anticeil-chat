@@ -142,6 +142,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       open={open}
       onClose={onClose}
       title={isEffect ? t('Change Profile Effect') : t('Change Profile Frame')}
+      size="large"
+      previewWidth="wide"
       cancelLabel={t('Batal')}
       applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
       onApply={handleApply}

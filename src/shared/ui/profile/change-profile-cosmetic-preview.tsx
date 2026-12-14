@@ -51,7 +51,7 @@ export function ChangeProfileCosmeticPreview({
     <div className="flex items-center justify-center h-full">
       <div
         className={cn(
-          'relative w-full max-w-[260px] rounded-2xl bg-card overflow-visible shadow-xl transition-all',
+          'relative w-full max-w-[300px] rounded-2xl bg-card overflow-visible shadow-xl transition-all',
           frameCls,
         )}
       >
@@ -85,28 +85,30 @@ export function ChangeProfileCosmeticPreview({
         />
         {/* Avatar + Info */}
         <div className="relative z-20 px-4 pb-4 -mt-9 space-y-3">
-          <div className="relative size-16 rounded-full border-4 border-card bg-muted overflow-visible">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt={userName} className="size-full rounded-full object-cover" />
-            ) : (
-              <div className="size-full rounded-full flex items-center justify-center text-sm font-bold text-foreground bg-primary/20">
-                {userName.slice(0, 2).toUpperCase()}
+          <div className="flex items-end justify-between gap-2.5">
+            <div className="min-w-0 flex-1 space-y-0.5 pb-1">
+              <DisplayNameText
+                name={userName}
+                userId={userId}
+                displayNameStyle={displayNameStyle}
+                className="text-sm font-bold text-foreground truncate block"
+              />
+              <div className="text-xs text-muted-foreground truncate">
+                {formatUsername(username || userName.toLowerCase().replace(/\s+/g, ''))}
               </div>
-            )}
-            {avatarDecoration && avatarDecoration !== 'none' && (
-              <AvatarDecorationRenderer decorationId={avatarDecoration} size="md" />
-            )}
-            <span className="absolute bottom-0 right-0 size-4 rounded-full bg-status-online border-2 border-card" />
-          </div>
-          <div className="space-y-0.5">
-            <DisplayNameText
-              name={userName}
-              userId={userId}
-              displayNameStyle={displayNameStyle}
-              className="text-sm font-bold text-foreground truncate block"
-            />
-            <div className="text-xs text-muted-foreground truncate">
-              {formatUsername(username || userName.toLowerCase().replace(/\s+/g, ''))}
+            </div>
+            <div className="relative size-16 rounded-full border-4 border-card bg-muted overflow-visible shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={userName} className="size-full rounded-full object-cover" />
+              ) : (
+                <div className="size-full rounded-full flex items-center justify-center text-sm font-bold text-foreground bg-primary/20">
+                  {userName.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              {avatarDecoration && avatarDecoration !== 'none' && (
+                <AvatarDecorationRenderer decorationId={avatarDecoration} size="md" />
+              )}
+              <span className="absolute bottom-0 right-0 size-4 rounded-full bg-status-online border-2 border-card" />
             </div>
           </div>
           <button

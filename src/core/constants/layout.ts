@@ -65,6 +65,7 @@ export const SPLIT_PANE_SIZES = {
   '2xl': 'max-w-[680px]',
   wide: 'max-w-[760px]',
   '3xl': 'max-w-[880px]',
+  large: 'max-w-[1200px]',
 } as const;
 
 /**
