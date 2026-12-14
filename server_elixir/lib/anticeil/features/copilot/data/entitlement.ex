@@ -118,6 +118,8 @@ defmodule Anticeil.Features.Copilot.Entitlement do
       seasonEndsAt: dew_bal.seasonEndsAt,
       warmupDailyLimitSeconds: warmup_daily_limit,
       warmupSecondsRemaining: warmup_remaining,
+      waterDailyLimitSeconds: Wallet.water_daily_limit_seconds(wallet.planTier),
+      waterSecondsRemaining: Wallet.water_seconds_remaining(wallet),
       freeTrialLimitSeconds: free_trial_limit,
       freeTrialRemainingSeconds: free_trial_remaining,
       ssoEnabled: wallet.planTier == "royal",
@@ -222,11 +224,20 @@ defmodule Anticeil.Features.Copilot.Entitlement do
             end
 
           true ->
-            {:error,
-             %{
-               code: "INSUFFICIENT_DEW",
-               message: "Saldo Dew habis. Silakan isi saldo Dew untuk melanjutkan sesi live."
-             }}
+            if state.waterSecondsRemaining <= 0 and state.seasonalDewBalance > 0 do
+              {:error,
+               %{
+                 code: "WATER_DAILY_LIMIT",
+                 message:
+                   "Batas harian Water Dew sudah habis. Lanjutkan dengan Honey Dew atau upgrade paket."
+               }}
+            else
+              {:error,
+               %{
+                 code: "INSUFFICIENT_DEW",
+                 message: "Saldo Dew habis. Silakan isi saldo Dew untuk melanjutkan sesi live."
+               }}
+            end
         end
     end
   end
@@ -318,12 +329,45 @@ defmodule Anticeil.Features.Copilot.Entitlement do
     {wallet, exhausted, code} =
       cond do
         wallet.dewBalanceSeconds > 0 ->
-          wallet = %{wallet | dewBalanceSeconds: max(0, wallet.dewBalanceSeconds - dew_sec_cost)}
+          water_remaining_seconds = Wallet.water_seconds_remaining(wallet)
+
+          spend = Dew.spend_wallet_dew(params.userId, dew_delta, water_remaining_seconds / 60)
+
+          wallet =
+            Map.put(
+              wallet,
+              :waterSecondsUsedToday,
+              (wallet.waterSecondsUsedToday || 0) + round(spend.waterUsed * 60)
+            )
+
+          wallet =
+            Map.put(
+              wallet,
+              :dewBalanceSeconds,
+              Wallet.effective_dew_seconds(
+                wallet,
+                round(spend.balance.paidDew * 60),
+                round(spend.balance.seasonalDew * 60)
+              )
+            )
+
           Db.save_wallet_to_store(wallet)
-          Dew.set_paid_dew_from_wallet_seconds(params.userId, wallet.dewBalanceSeconds)
 
           exhausted = wallet.dewBalanceSeconds <= 0
-          {wallet, exhausted, if(exhausted, do: "INSUFFICIENT_DEW", else: nil)}
+
+          code =
+            cond do
+              not exhausted ->
+                nil
+
+              Wallet.water_seconds_remaining(wallet) <= 0 and spend.balance.seasonalDew > 0 ->
+                "WATER_DAILY_LIMIT"
+
+              true ->
+                "INSUFFICIENT_DEW"
+            end
+
+          {wallet, exhausted, code}
 
         wallet.planTier == "free" ->
           trial_limit = Env.copilot_free_trial_seconds()
@@ -386,6 +430,8 @@ defmodule Anticeil.Features.Copilot.Entitlement do
       session: session,
       wallet: wallet,
       dewMinutesRemaining: Float.round(wallet.dewBalanceSeconds / 60, 2),
+      waterDailyLimitSeconds: Wallet.water_daily_limit_seconds(wallet.planTier),
+      waterSecondsRemaining: Wallet.water_seconds_remaining(wallet),
       warmupSecondsRemaining: warmup_remaining(wallet),
       freeTrialRemainingSeconds:
         max(0, Env.copilot_free_trial_seconds() - wallet.trialSecondsUsed)

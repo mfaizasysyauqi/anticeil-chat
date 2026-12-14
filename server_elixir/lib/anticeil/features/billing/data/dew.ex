@@ -169,21 +169,35 @@ defmodule Anticeil.Features.Billing.Dew do
     end)
   end
 
-  def set_paid_dew_from_wallet_seconds(user_id, dew_balance_seconds) do
-    next_paid = round_dew(max(0, to_amount(dew_balance_seconds) / 60))
+  def spend_wallet_dew(user_id, cost, max_water_dew) do
+    safe_cost = round_dew(cost)
+    water_cap = max(0, to_amount(max_water_dew))
 
     :global.trans({{:dew_balance, user_id}, self()}, fn ->
       season = get_current_dew_season()
       current = read_or_migrate_dew_balance(user_id)
 
-      persist_dew_balance(
-        user_id,
-        next_paid,
-        current.seasonalDew,
-        season,
-        current.currencyCode,
-        false
-      )
+      water_available = round_dew(min(current.seasonalDew, water_cap))
+      water_used = round_dew(min(water_available, safe_cost))
+      paid_needed = round_dew(safe_cost - water_used)
+      paid_used = round_dew(min(current.paidDew, paid_needed))
+      spent = round_dew(water_used + paid_used)
+
+      if spent <= 0 do
+        %{ok: false, waterUsed: 0, paidUsed: 0, balance: current}
+      else
+        balance =
+          persist_dew_balance(
+            user_id,
+            current.paidDew - paid_used,
+            current.seasonalDew - water_used,
+            season,
+            current.currencyCode,
+            paid_used > 0
+          )
+
+        %{ok: spent >= safe_cost, waterUsed: water_used, paidUsed: paid_used, balance: balance}
+      end
     end)
   end
 

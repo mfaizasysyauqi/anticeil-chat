@@ -22,6 +22,9 @@ export function AtlasCopilotVoiceSelector({
 }: AtlasCopilotVoiceSelectorProps) {
   const { t } = useTranslation();
 
+  const cloneSlotLimit =
+    state?.customCloneMaxSlots ?? (planTier === 'royal' ? 2 : planTier === 'nectar' ? 1 : 0);
+
   return (
     <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -30,8 +33,11 @@ export function AtlasCopilotVoiceSelector({
           {t('Suara Output Kokoro-82M TTS')}
         </span>
         <span className="text-xss text-muted-foreground">
-          {planTier === 'royal'
-            ? t('{{used}}/2 Custom Clone aktif', { used: state?.customCloneUsedSlots || 0 })
+          {cloneSlotLimit > 0
+            ? t('{{used}}/{{max}} Custom Clone aktif', {
+                used: state?.customCloneUsedSlots || 0,
+                max: cloneSlotLimit,
+              })
             : t('Semua suara Kokoro')}
         </span>
       </div>

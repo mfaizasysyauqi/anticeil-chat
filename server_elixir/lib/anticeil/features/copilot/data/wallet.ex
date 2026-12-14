@@ -1,13 +1,14 @@
 defmodule Anticeil.Features.Copilot.Wallet do
   alias Anticeil.Core.Time
   alias Anticeil.Features.Billing.{Dew, Plans}
-  alias Anticeil.Features.Copilot.{Db, Trials, Utils}
+  alias Anticeil.Features.Copilot.{Db, Trials, Types, Utils}
 
   def get_or_sync_user_copilot_wallet(user_id, device_hash_raw \\ nil) do
     effective_sub = Plans.get_effective_user_plan(user_id)
     dew_balance = Dew.load_user_dew_balance(user_id)
     plan_tier = Utils.map_subscription_to_copilot_tier(effective_sub)
     paid_dew_seconds = max(0, round(dew_balance.paidDew * 60))
+    water_dew_seconds = max(0, round(dew_balance.seasonalDew * 60))
 
     wallet = Db.get_wallet_from_store(user_id)
 
@@ -24,6 +25,8 @@ defmodule Anticeil.Features.Copilot.Wallet do
             dewBalanceSeconds: paid_dew_seconds,
             warmupSecondsUsedToday: 0,
             warmupResetAt: get_next_utc_midnight_iso(),
+            waterSecondsUsedToday: 0,
+            waterResetAt: get_next_utc_midnight_iso(),
             planTier: plan_tier,
             deviceHash: device_hash,
             trialSecondsUsed: 0,
@@ -34,7 +37,6 @@ defmodule Anticeil.Features.Copilot.Wallet do
         wallet ->
           wallet
           |> Map.put(:planTier, plan_tier)
-          |> Map.put(:dewBalanceSeconds, paid_dew_seconds)
           |> then(fn w ->
             if device_hash && !w[:deviceHash], do: Map.put(w, :deviceHash, device_hash), else: w
           end)
@@ -48,6 +50,15 @@ defmodule Anticeil.Features.Copilot.Wallet do
             end
           end)
           |> then(fn w ->
+            if Time.parse_ms(w.waterResetAt) <= DateTime.to_unix(now, :millisecond) do
+              w
+              |> Map.put(:waterSecondsUsedToday, 0)
+              |> Map.put(:waterResetAt, get_next_utc_midnight_iso())
+            else
+              w
+            end
+          end)
+          |> then(fn w ->
             if w[:trialCooldownUntil] &&
                  Time.parse_ms(w.trialCooldownUntil) <= DateTime.to_unix(now, :millisecond) do
               w |> Map.put(:trialSecondsUsed, 0) |> Map.put(:trialCooldownUntil, nil)
@@ -56,6 +67,13 @@ defmodule Anticeil.Features.Copilot.Wallet do
             end
           end)
       end
+
+    wallet =
+      Map.put(
+        wallet,
+        :dewBalanceSeconds,
+        effective_dew_seconds(wallet, paid_dew_seconds, water_dew_seconds)
+      )
 
     wallet =
       if device_hash && plan_tier == "free" do
@@ -115,6 +133,17 @@ defmodule Anticeil.Features.Copilot.Wallet do
   def credit_copilot_dew_seconds(user_id, added_dew) do
     Dew.credit_paid_dew(user_id, added_dew)
     get_or_sync_user_copilot_wallet(user_id)
+  end
+
+  def water_daily_limit_seconds(plan_tier), do: Types.water_daily_seconds(plan_tier)
+
+  def water_seconds_remaining(wallet, plan_tier \\ nil) do
+    tier = plan_tier || wallet[:planTier] || "free"
+    max(0, Types.water_daily_seconds(tier) - (wallet[:waterSecondsUsedToday] || 0))
+  end
+
+  def effective_dew_seconds(wallet, paid_dew_seconds, water_dew_seconds) do
+    max(0, paid_dew_seconds) + min(max(0, water_dew_seconds), water_seconds_remaining(wallet))
   end
 
   def get_next_utc_midnight_iso do

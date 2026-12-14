@@ -11,6 +11,13 @@ defmodule Anticeil.Features.Copilot.Types do
 
   @tier_rank %{"free" => 0, "pollen" => 1, "nectar" => 2, "royal" => 3}
 
+  @water_daily_seconds %{
+    "free" => 600,
+    "pollen" => 1_800,
+    "nectar" => 3_600,
+    "royal" => 7_200
+  }
+
   @trial_cooldown_ms 6 * 60 * 60 * 1000
 
   @dew_packs %{
@@ -296,6 +303,12 @@ defmodule Anticeil.Features.Copilot.Types do
   def allowed_modes, do: @allowed_modes
   def allowed_target_apps, do: @allowed_target_apps
   def tier_rank, do: @tier_rank
+  def water_daily_seconds, do: @water_daily_seconds
+
+  def water_daily_seconds(tier) do
+    Map.get(@water_daily_seconds, to_string(tier || "free"), @water_daily_seconds["free"])
+  end
+
   def trial_cooldown_ms, do: @trial_cooldown_ms
   def copilot_dew_packs, do: @dew_packs
   def default_kokoro_presets, do: @default_kokoro_presets

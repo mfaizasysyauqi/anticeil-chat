@@ -85,11 +85,18 @@ export function useAtlasCopilotConnection({
         onQuotaExhausted: (code) => {
           stopRecording();
           adapter.stopRecognition();
-          toast.error(
-            code === 'FREE_TRIAL_COOLDOWN'
-              ? t('Batas uji coba gratis habis (cooldown). Isi saldo Dew untuk lanjut.')
-              : t('Kuota atau saldo Dew sesi ini habis.')
-          );
+
+          let message = t('Kuota atau saldo Dew sesi ini habis.');
+
+          if (code === 'FREE_TRIAL_COOLDOWN') {
+            message = t('Batas uji coba gratis habis (cooldown). Isi saldo Dew untuk lanjut.');
+          } else if (code === 'WATER_DAILY_LIMIT') {
+            message = t(
+              'Batas harian Water Dew habis. Lanjutkan dengan Honey Dew atau upgrade paket.'
+            );
+          }
+
+          toast.error(message);
           setViewMode('launcher');
         },
         onInterviewerTranscript: (msg) => {
