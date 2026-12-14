@@ -32,7 +32,6 @@ export interface AtlasAgentViewProps {
   onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
   onNavigateToChannel?: (colonyId: string, channelId: string) => void;
   onNavigateToDM?: (memberId: string) => void;
-  onOpenMeetingNotes?: () => void;
   onSearchMeetingNotes?: (args: SearchMeetingNotesArgs) => MeetingNoteSearchHit[];
   onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
   addonsSection?: AtlasAddonsSection | null;

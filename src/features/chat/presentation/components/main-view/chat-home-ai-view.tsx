@@ -100,7 +100,6 @@ export function ChatHomeAiView({
         const target = members.find((m) => m.id === memberId);
         if (target) handleStartDM(target);
       }}
-      onOpenMeetingNotes={() => openAddons('notetaker')}
       addonsSection={addonsSection}
       onOpenAddons={openAddons}
       onCloseAddons={closeAddons}

@@ -6,11 +6,8 @@ import {
   Pencil,
   Pin,
   PinOff,
-  Zap,
   Check,
   X,
-  Droplet,
-  NotebookPen,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
@@ -18,7 +15,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
-import type { AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 
 export interface AtlasAgentHeaderProps {
   onOpenSidebar?: () => void;
@@ -35,9 +31,6 @@ export interface AtlasAgentHeaderProps {
   isPinned?: boolean;
   onTogglePin?: () => void;
   onRename?: (newTitle: string) => void;
-  creditsStatus?: AiCreditsStatus;
-  onOpenCreditsDialog?: () => void;
-  onOpenMeetingNotes?: () => void;
 }
 
 /**
@@ -56,12 +49,8 @@ export function AtlasAgentHeader({
   isPinned = false,
   onTogglePin,
   onRename,
-  creditsStatus,
-  onOpenCreditsDialog: _onOpenCreditsDialog,
-  onOpenMeetingNotes,
 }: AtlasAgentHeaderProps) {
-  const { t, locale } = useTranslation();
-  const numberLocale = locale === 'id' ? 'id-ID' : 'en-US';
+  const { t } = useTranslation();
 
   const handleDelete = onDeleteSession || onClearSessionMessages;
   const canDelete = Boolean(onDeleteSession || (hasMessages && onClearSessionMessages));
@@ -151,26 +140,6 @@ export function AtlasAgentHeader({
 
       {/* Right: Actions */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {onOpenMeetingNotes && (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onOpenMeetingNotes}
-                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer rounded-lg"
-                title={t('Meeting Notes')}
-              >
-                <NotebookPen className="size-3.5" />
-                <span className="hidden sm:inline">{t('Meeting Notes')}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-              {t('Buka library catatan meeting')}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
         {/* Toggle Artifact Panel Button */}
         {hasActiveArtifact && onToggleArtifactPanel && (
           <Tooltip delayDuration={150}>
@@ -261,42 +230,6 @@ export function AtlasAgentHeader({
               {t('Hapus Percakapan')}
             </TooltipContent>
           </Tooltip>
-        )}
-
-        {/* Minimal Credit Status Badge - No dialog trigger, just visual indicator */}
-        {creditsStatus && (
-          <span
-            className={cn(
-              "flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border transition-all shadow-2xs select-none shrink-0",
-              creditsStatus.usingDewFallback
-                ? "bg-currency-dew-paid/10 border-currency-dew-paid/40 text-currency-dew-paid-text"
-                : creditsStatus.remainingToday === 0 && !creditsStatus.isUnlimited
-                ? "bg-destructive/10 border-destructive/30 text-destructive-text animate-pulse"
-                : creditsStatus.remainingToday <= 5 && !creditsStatus.isUnlimited
-                ? "bg-warning/10 border-warning/30 text-warning-text"
-                : "bg-success/10 border-success/30 text-success-text"
-            )}
-            title={
-              creditsStatus.isUnlimited
-                ? t('Kredit AI Tanpa Batas (Royal Enterprise)')
-                : creditsStatus.usingDewFallback
-                ? `${t('Kredit AI harian habis • Memakai saldo Dew (1 Dew/pesan)')} (${Math.floor(creditsStatus.dewBalance)} Dew)`
-                : `${t('Sisa Kredit AI Hari Ini')}: ${creditsStatus.remainingToday.toLocaleString(numberLocale)}/${creditsStatus.dailyLimit.toLocaleString(numberLocale)} (${creditsStatus.planName})`
-            }
-          >
-            {creditsStatus.usingDewFallback ? (
-              <Droplet className="size-3 shrink-0" />
-            ) : (
-              <Zap className="size-3 shrink-0" />
-            )}
-            <span className="font-mono text-xss sm:text-2xs">
-              {creditsStatus.isUnlimited
-                ? t('Unlimited')
-                : creditsStatus.usingDewFallback
-                ? `${Math.floor(creditsStatus.dewBalance)} Dew`
-                : `${creditsStatus.remainingToday.toLocaleString(numberLocale)}/${creditsStatus.dailyLimit.toLocaleString(numberLocale)}`}
-            </span>
-          </span>
         )}
       </div>
     </div>

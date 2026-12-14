@@ -24,7 +24,7 @@ import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credi
 import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
 import { AtlasAgentWorkspace } from '@/shared/ui/atlas/atlas-agent-workspace.tsx';
-import { AtlasAddonsDialog } from '@/shared/ui/atlas/atlas-addons-dialog.tsx';
+import { AtlasAddonsPage } from '@/shared/ui/atlas/atlas-addons-page.tsx';
 import { useAtlasConnectorActions } from '@/shared/hooks/atlas/use-atlas-connector-actions.ts';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import { useFolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
@@ -272,64 +272,76 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
-      <AtlasAgentHeader
-        onOpenSidebar={onOpenSidebar}
-        horizontalPadding={horizontalPadding}
-        onOpenMeetingNotes={props.onOpenMeetingNotes}
-        activeSessionTitle={activeSession?.title}
-        isPinned={activeSession?.isPinned}
-        onTogglePin={activeSession ? () => onTogglePinSession(activeSession.id) : undefined}
-        onRename={activeSession ? (newTitle) => onRenameSession(activeSession.id, newTitle) : undefined}
-        onDeleteSession={activeSession ? () => onDeleteSession(activeSession.id) : undefined}
-        onClearSessionMessages={activeSession ? () => onClearSessionMessages(activeSession.id) : undefined}
-        hasMessages={messages.length > 0}
-        hasActiveArtifact={Boolean(activeArtifact || latestArtifact)}
-        onToggleArtifactPanel={() => setActiveArtifact((prev) => (prev ? null : latestArtifact))}
-        creditsStatus={creditsStatus}
-        onOpenCreditsDialog={() => props.onOpenAddons?.('ai-credits')}
-      />
+      {props.addonsSection && props.onOpenAddons && props.onCloseAddons ? (
+        <AtlasAddonsPage
+          section={props.addonsSection}
+          onBack={props.onCloseAddons}
+          onOpenSidebar={onOpenSidebar}
+          creditsStatus={creditsStatus}
+          connectedApps={connectedApps}
+          connectingAppId={connectingAppId}
+          githubAccount={githubAccount}
+          onToggleConnector={handleToggleConnector}
+        />
+      ) : (
+        <>
+          <AtlasAgentHeader
+            onOpenSidebar={onOpenSidebar}
+            horizontalPadding={horizontalPadding}
+            activeSessionTitle={activeSession?.title}
+            isPinned={activeSession?.isPinned}
+            onTogglePin={activeSession ? () => onTogglePinSession(activeSession.id) : undefined}
+            onRename={activeSession ? (newTitle) => onRenameSession(activeSession.id, newTitle) : undefined}
+            onDeleteSession={activeSession ? () => onDeleteSession(activeSession.id) : undefined}
+            onClearSessionMessages={activeSession ? () => onClearSessionMessages(activeSession.id) : undefined}
+            hasMessages={messages.length > 0}
+            hasActiveArtifact={Boolean(activeArtifact || latestArtifact)}
+            onToggleArtifactPanel={() => setActiveArtifact((prev) => (prev ? null : latestArtifact))}
+          />
 
-      <AtlasAgentWorkspace
-        workspaceRef={workspaceRef}
-        isResizingArtifact={isResizingArtifact}
-        activeArtifact={activeArtifact}
-        artifactWidth={artifactWidth}
-        isMobile={isMobile}
-        setActiveArtifact={setActiveArtifact}
-        messages={messages}
-        isLoading={isLoading}
-        messagesEndRef={messagesEndRef}
-        currentUser={currentUser}
-        handleExecuteTool={handleExecuteTool}
-        updateToolCallStatus={updateToolCallStatus}
-        applyFolderPlan={applyFolderPlan}
-        undoFolderPlan={undoFolderPlan}
-        handleSendMessage={handleSendMessage}
-        horizontalPadding={horizontalPadding}
-        t={t}
-        inputPrompt={inputPrompt}
-        setInputPrompt={setInputPrompt}
-        attachedFiles={attachedFiles}
-        activeProjectId={activeProjectId}
-        projects={projects}
-        setActiveProjectId={setActiveProjectId}
-        activeSkills={activeSkills}
-        setActiveSkills={setActiveSkills}
-        availableModels={availableModels}
-        selectedModel={selectedModel}
-        handleSelectModel={handleSelectModel}
-        fileInputRef={fileInputRef}
-        textareaRef={textareaRef}
-        onOpenAddons={props.onOpenAddons}
-        onOpenCredits={() => props.onOpenAddons?.('ai-credits')}
-        setIsCreateProjectOpen={setIsCreateProjectOpen}
-        recentFiles={recentFiles}
-        requireAuth={requireAuth}
-        handleFileSelect={handleFileSelect}
-        handleRemoveFile={handleRemoveFile}
-        handleArtifactResizeStart={handleArtifactResizeStart}
-        handleArtifactResizeReset={handleArtifactResizeReset}
-      />
+          <AtlasAgentWorkspace
+            workspaceRef={workspaceRef}
+            isResizingArtifact={isResizingArtifact}
+            activeArtifact={activeArtifact}
+            artifactWidth={artifactWidth}
+            isMobile={isMobile}
+            setActiveArtifact={setActiveArtifact}
+            messages={messages}
+            isLoading={isLoading}
+            messagesEndRef={messagesEndRef}
+            currentUser={currentUser}
+            handleExecuteTool={handleExecuteTool}
+            updateToolCallStatus={updateToolCallStatus}
+            applyFolderPlan={applyFolderPlan}
+            undoFolderPlan={undoFolderPlan}
+            handleSendMessage={handleSendMessage}
+            horizontalPadding={horizontalPadding}
+            t={t}
+            inputPrompt={inputPrompt}
+            setInputPrompt={setInputPrompt}
+            attachedFiles={attachedFiles}
+            activeProjectId={activeProjectId}
+            projects={projects}
+            setActiveProjectId={setActiveProjectId}
+            activeSkills={activeSkills}
+            setActiveSkills={setActiveSkills}
+            availableModels={availableModels}
+            selectedModel={selectedModel}
+            handleSelectModel={handleSelectModel}
+            fileInputRef={fileInputRef}
+            textareaRef={textareaRef}
+            onOpenAddons={props.onOpenAddons}
+            onOpenCredits={() => props.onOpenAddons?.('ai-credits')}
+            setIsCreateProjectOpen={setIsCreateProjectOpen}
+            recentFiles={recentFiles}
+            requireAuth={requireAuth}
+            handleFileSelect={handleFileSelect}
+            handleRemoveFile={handleRemoveFile}
+            handleArtifactResizeStart={handleArtifactResizeStart}
+            handleArtifactResizeReset={handleArtifactResizeReset}
+          />
+        </>
+      )}
 
       <AtlasAgentOverlays
         isCreateProjectOpen={isCreateProjectOpen}
@@ -339,19 +351,6 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         setLocalProjects={setLocalProjects}
         setActiveProjectId={setActiveProjectId}
       />
-
-      {props.addonsSection && props.onOpenAddons && props.onCloseAddons && (
-        <AtlasAddonsDialog
-          section={props.addonsSection}
-          onSectionChange={props.onOpenAddons}
-          onBack={props.onCloseAddons}
-          creditsStatus={creditsStatus}
-          connectedApps={connectedApps}
-          connectingAppId={connectingAppId}
-          githubAccount={githubAccount}
-          onToggleConnector={handleToggleConnector}
-        />
-      )}
     </div>
   );
 }

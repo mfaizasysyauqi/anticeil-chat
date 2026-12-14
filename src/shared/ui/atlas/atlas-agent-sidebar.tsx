@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Plus, Search, X, PanelLeftClose, LayoutGrid, Plug, NotebookPen, Zap } from 'lucide-react';
+import { Sparkles, Plus, Search, X, PanelLeftClose, LayoutGrid, Plug, NotebookPen, Zap, AudioLines, KeyRound } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
@@ -8,7 +8,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
 } from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
@@ -23,6 +22,18 @@ import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-const
 import { useAtlasSidebarProjects } from '@/shared/hooks/atlas/use-atlas-sidebar-projects';
 import { useAtlasSidebarSessions } from '@/shared/hooks/atlas/use-atlas-sidebar-sessions';
 import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
+
+const ADDON_MENU_ITEMS: readonly {
+  id: AtlasAddonsSection;
+  label: string;
+  icon: typeof Plug;
+}[] = [
+  { id: 'connectors', label: 'Connect Apps', icon: Plug },
+  { id: 'notetaker', label: 'Atlas Notetaker', icon: NotebookPen },
+  { id: 'voice', label: 'Suara Atlas', icon: AudioLines },
+  { id: 'byok', label: 'API Key Sendiri (BYOK)', icon: KeyRound },
+  { id: 'ai-credits', label: 'Kredit AI & Saldo Dew', icon: Zap },
+];
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];
@@ -185,28 +196,19 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold text-muted-foreground label-caps">
                 {t('Atlas Add-Ons')}
               </DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => props.onOpenAddonsModal?.('connectors')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                <Plug className="size-4 text-muted-foreground shrink-0" />
-                <span>{t('Connect Apps')}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => props.onOpenAddonsModal?.('notetaker')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                <NotebookPen className="size-4 text-muted-foreground shrink-0" />
-                <span>{t('Atlas Notetaker')}</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-1" />
-              <DropdownMenuItem
-                onClick={() => props.onOpenAddonsModal?.('ai-credits')}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                <Zap className="size-4 text-muted-foreground shrink-0" />
-                <span>{t('Kredit AI & Saldo Dew')}</span>
-              </DropdownMenuItem>
+              {ADDON_MENU_ITEMS.map((item) => {
+                const ItemIcon = item.icon;
+                return (
+                  <DropdownMenuItem
+                    key={item.id}
+                    onClick={() => props.onOpenAddonsModal?.(item.id)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                  >
+                    <ItemIcon className="size-4 text-muted-foreground shrink-0" />
+                    <span>{t(item.label)}</span>
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

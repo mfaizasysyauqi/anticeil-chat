@@ -116,8 +116,8 @@ export function AtlasVoicePanel() {
   const [shareConsent, setShareConsent] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
 
-  const planTier = state?.wallet.planTier ?? 'free';
-  const myUserId = state?.wallet.userId ?? null;
+  const planTier = state?.wallet?.planTier ?? 'free';
+  const myUserId = state?.wallet?.userId ?? null;
   const voices = state?.voices && state.voices.length > 0 ? state.voices : DEFAULT_FALLBACK_VOICES;
   const selectedVoice = voices.find((voice) => voice.id === selectedVoiceId) ?? voices[0] ?? null;
   const selectedMeta = selectedVoice ? resolveVoiceMeta(selectedVoice) : null;
