@@ -23,10 +23,16 @@ import type { ShopBalance } from '@/shared/contracts/shop/shop';
 export interface DewTopupPanelProps {
   active?: boolean;
   packs?: DewTopupPackDto[];
+  honeyDewOnly?: boolean;
   onStateUpdated?: (state: CopilotEntitlementStateDto) => void;
 }
 
-export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopupPanelProps) {
+export function DewTopupPanel({
+  active = true,
+  packs,
+  honeyDewOnly = false,
+  onStateUpdated,
+}: DewTopupPanelProps) {
   const { t, locale } = useTranslation();
   const [loadedPacks, setLoadedPacks] = useState<DewTopupPackDto[]>([]);
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
@@ -200,16 +206,24 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
   return (
     <div className="space-y-3">
       <section className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
-          <div className="min-w-0 p-3.5">
-            <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
-              <Droplet className="size-3.5 shrink-0 text-currency-dew-text" />
-              <span className="truncate">{t('Water Dew')}</span>
+        <div
+          className={
+            honeyDewOnly
+              ? 'grid grid-cols-1'
+              : 'grid grid-cols-2 divide-x divide-border/60 border-b border-border/60'
+          }
+        >
+          {!honeyDewOnly && (
+            <div className="min-w-0 p-3.5">
+              <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+                <Droplet className="size-3.5 shrink-0 text-currency-dew-text" />
+                <span className="truncate">{t('Water Dew')}</span>
+              </div>
+              <div className="mt-1.5 text-lg font-black leading-none tabular-nums text-currency-dew-text">
+                {waterDew.toLocaleString()}
+              </div>
             </div>
-            <div className="mt-1.5 text-lg font-black leading-none tabular-nums text-currency-dew-text">
-              {waterDew.toLocaleString()}
-            </div>
-          </div>
+          )}
           <div className="min-w-0 p-3.5">
             <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
               <Droplet className="size-3.5 shrink-0 text-currency-dew-paid-text" />
@@ -220,27 +234,29 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
             </div>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-          <p className="min-w-0 truncate text-2xs text-muted-foreground">
-            {seasonEndLabel
-              ? t('Water Dew hangus pada {{date}}', { date: seasonEndLabel })
-              : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
-          </p>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void handleClaimDailyDew()}
-            disabled={isClaimingDew}
-            className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
-          >
-            {isClaimingDew ? (
-              <Loader2 className="size-3 animate-spin" />
-            ) : (
-              <Plus className="size-3" />
-            )}
-            {t('Klaim Harian')}
-          </Button>
-        </div>
+        {!honeyDewOnly && (
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+            <p className="min-w-0 truncate text-2xs text-muted-foreground">
+              {seasonEndLabel
+                ? t('Water Dew hangus pada {{date}}', { date: seasonEndLabel })
+                : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleClaimDailyDew()}
+              disabled={isClaimingDew}
+              className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
+            >
+              {isClaimingDew ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Plus className="size-3" />
+              )}
+              {t('Klaim Harian')}
+            </Button>
+          </div>
+        )}
       </section>
 
       <div className="flex items-center justify-between gap-2 px-0.5">
@@ -350,6 +366,7 @@ export interface DewTopupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   packs?: DewTopupPackDto[];
+  honeyDewOnly?: boolean;
   onStateUpdated?: (state: CopilotEntitlementStateDto) => void;
 }
 
@@ -357,6 +374,7 @@ export function DewTopupDialog({
   open,
   onOpenChange,
   packs,
+  honeyDewOnly,
   onStateUpdated,
 }: DewTopupDialogProps) {
   const { t } = useTranslation();
@@ -375,7 +393,12 @@ export function DewTopupDialog({
         </DialogHeader>
 
         <div className="py-2">
-          <DewTopupPanel active={open} packs={packs} onStateUpdated={onStateUpdated} />
+          <DewTopupPanel
+            active={open}
+            packs={packs}
+            honeyDewOnly={honeyDewOnly}
+            onStateUpdated={onStateUpdated}
+          />
         </div>
       </DialogContent>
     </Dialog>
