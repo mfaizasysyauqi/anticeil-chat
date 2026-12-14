@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { Monitor, Square } from 'lucide-react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
-import { ActivityFilmstrip } from '@/shared/ui/voice/activity-filmstrip.tsx';
-import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
-import { CallActivitySplit } from '@/shared/ui/voice-call-stage/call-activity-split';
+import { AntAppFilmstrip } from '@/shared/ui/voice/antapp-filmstrip.tsx';
+import { AntAppStage } from '@/shared/ui/voice-antapps/antapp-stage';
+import { CallAntAppSplit } from '@/shared/ui/voice-call-stage/call-antapp-split';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { CallParticipantGrid } from '@/shared/ui/voice/call-participant-grid.tsx';
 import { ScreenVideoView } from '@/shared/ui/voice/video-views';
 import { useTranslation } from '@/core/i18n/index';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
 export interface CallStageContentProps {
@@ -31,7 +31,7 @@ export interface CallStageContentProps {
   stageAppId: string | null;
   stageActiveApp: DiscordAppDefinition | null;
   totalInCall: number;
-  handleStopActivity: () => void;
+  handleStopAntApp: () => void;
   isFilmstripCollapsed: boolean;
   setIsFilmstripCollapsed: (collapsed: boolean) => void;
   handleCopyCallLink: () => void;
@@ -51,7 +51,7 @@ export function CallStageContent({
   stageAppId,
   stageActiveApp,
   totalInCall,
-  handleStopActivity,
+  handleStopAntApp,
   isFilmstripCollapsed,
   setIsFilmstripCollapsed,
   handleCopyCallLink,
@@ -103,8 +103,8 @@ export function CallStageContent({
     );
   }
 
-  const renderActivityStage = (appId: string, app: DiscordAppDefinition) => (
-    <ActivityStage
+  const renderAntAppStage = (appId: string, app: DiscordAppDefinition) => (
+    <AntAppStage
       key={appId}
       activeAppId={appId}
       currentActiveApp={app}
@@ -115,7 +115,7 @@ export function CallStageContent({
       participants={participants}
       totalInCall={totalInCall}
       socket={socket}
-      onStopActivity={handleStopActivity}
+      onStopAntApp={handleStopAntApp}
       isScreenSharing={isScreenSharing}
       screenStream={activeScreenStream || screenStream}
       onToggleScreenShare={handleToggleScreenShare}
@@ -147,11 +147,11 @@ export function CallStageContent({
               className="flex-1 min-h-0 min-w-0 border-b md:border-b-0 md:border-r border-border"
             />
             <div className="flex-1 min-h-0 min-w-0 flex flex-col">
-              {renderActivityStage(stageAppId, stageActiveApp)}
+              {renderAntAppStage(stageAppId, stageActiveApp)}
             </div>
           </div>
         ) : (
-          <CallActivitySplit
+          <CallAntAppSplit
             channel={channel}
             activeColony={activeColony}
             currentUserName={currentUserName}
@@ -164,7 +164,7 @@ export function CallStageContent({
             onToggleScreenShare={handleToggleScreenShare}
             primaryAppId={stageAppId}
             primaryApp={stageActiveApp}
-            onStopPrimary={handleStopActivity}
+            onStopPrimary={handleStopAntApp}
             localAppId={localAppId}
             onLocalAppChange={setLocalAppId}
           />
@@ -172,7 +172,7 @@ export function CallStageContent({
       </div>
 
       {!isTheaterMode && channel.type === 'voice' && (
-        <ActivityFilmstrip
+        <AntAppFilmstrip
           isFilmstripCollapsed={isFilmstripCollapsed}
           onToggleFilmstrip={() => setIsFilmstripCollapsed(!isFilmstripCollapsed)}
           totalInCall={totalInCall}

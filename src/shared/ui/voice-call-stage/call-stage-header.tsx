@@ -1,9 +1,9 @@
 import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
+import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
 import { VoiceStageHeader } from '@/shared/ui/voice/voice-stage-header.tsx';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
 export interface CallStageHeaderProps {
@@ -24,9 +24,9 @@ export interface CallStageHeaderProps {
   } | null | undefined;
   currentUserName: string;
   socketId: string | undefined;
-  onToggleActivity?: (open?: boolean) => void;
+  onToggleAntApp?: (open?: boolean) => void;
   setIsTheaterMode: (mode: boolean) => void;
-  handleStopActivity: () => void;
+  handleStopAntApp: () => void;
   onEndCall: () => void;
   handleExecuteCopyCallLink: () => void;
   call: ReturnType<typeof useCallWebRTC>;
@@ -44,9 +44,9 @@ export function CallStageHeader({
   currentUser,
   currentUserName,
   socketId,
-  onToggleActivity,
+  onToggleAntApp,
   setIsTheaterMode,
-  handleStopActivity,
+  handleStopAntApp,
   onEndCall,
   handleExecuteCopyCallLink,
   call,
@@ -65,10 +65,10 @@ export function CallStageHeader({
   return (
     <>
       {!isTheaterMode && stageAppId !== null && stageActiveApp ? (
-        <ActivityAppBar
+        <AntAppAppBar
           app={stageActiveApp}
           onClose={() => {
-            handleStopActivity();
+            handleStopAntApp();
             if (channel.type !== 'voice') {
               onEndCall();
             }
@@ -96,7 +96,7 @@ export function CallStageHeader({
           socketId={socketId}
           isChatOpen={isChatOpen}
           onToggleChat={onToggleChat}
-          onToggleActivity={onToggleActivity}
+          onToggleAntApp={onToggleAntApp}
           onOpenMobileChannels={onOpenMobileChannels}
         />
       ) : null}

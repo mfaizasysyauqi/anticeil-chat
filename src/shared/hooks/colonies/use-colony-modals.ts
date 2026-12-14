@@ -15,8 +15,8 @@ interface UseColonyModalsOptions {
   setActiveChannelId: (id: string) => void;
   setActiveCallChannelId?: (id: string | null) => void;
   setIsCallPiP?: (val: boolean) => void;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  setIsActivityOpen?: (val: boolean) => void;
+  setSelectedAntAppId?: (id: string | null) => void;
+  setIsAntAppOpen?: (val: boolean) => void;
   setMembers?: React.Dispatch<React.SetStateAction<ColonyMember[]>>;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -31,8 +31,8 @@ export function useColonyModals({
   setActiveChannelId,
   setActiveCallChannelId,
   setIsCallPiP,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   setMembers,
   t,
 }: UseColonyModalsOptions) {
@@ -44,8 +44,8 @@ export function useColonyModals({
     setActiveChannelId,
     setActiveCallChannelId,
     setIsCallPiP,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setMembers,
     t,
   });

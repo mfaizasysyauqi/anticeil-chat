@@ -1,5 +1,5 @@
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-antapps';
 
 const NATIVE_TIER = 0;
 const VERIFIED_TIER = 1;

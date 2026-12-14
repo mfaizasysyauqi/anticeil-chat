@@ -62,7 +62,7 @@ export function HomeSidebarNav({
               : 'text-muted-foreground group-hover:text-foreground',
           )}
         />
-        <span className="flex-1 font-medium">{t('Aplikasi')}</span>
+        <span className="flex-1 font-medium">{t('AntApps')}</span>
       </button>
 
       <button

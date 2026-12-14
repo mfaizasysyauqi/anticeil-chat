@@ -14,7 +14,7 @@ interface SidebarChannelForumItemProps {
   onItemClick?: () => void;
   onOpenInvite: () => void;
   onOpenEditChannel: (channel: ColonyChannel) => void;
-  selectedActivityAppId?: string | null;
+  selectedAntAppId?: string | null;
   activeCallChannelId: string | null;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -30,7 +30,7 @@ export function SidebarChannelForumItem({
   onItemClick,
   onOpenInvite,
   onOpenEditChannel,
-  selectedActivityAppId,
+  selectedAntAppId,
   activeCallChannelId,
   t,
 }: SidebarChannelForumItemProps) {
@@ -68,7 +68,7 @@ export function SidebarChannelForumItem({
         <SidebarChannelActivityBadge
           channel={ch}
           activeCallChannelId={activeCallChannelId}
-          selectedActivityAppId={selectedActivityAppId}
+          selectedAntAppId={selectedAntAppId}
           t={t}
         />
         <SidebarChannelItemActions

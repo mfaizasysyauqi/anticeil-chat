@@ -87,9 +87,9 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
   setIsCallPiP,
   isPlusOrAbove,
   socket,
-  selectedActivityAppId,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  selectedAntAppId,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   navigate,
 
   isAuthRequiredOpen,
@@ -206,9 +206,9 @@ export const ChatModalsCoordinator: React.FC<ChatModalsCoordinatorProps> = ({
         setIsCallPiP={setIsCallPiP}
         isPlusOrAbove={isPlusOrAbove}
         socket={socket}
-        selectedActivityAppId={selectedActivityAppId}
-        setSelectedActivityAppId={setSelectedActivityAppId}
-        setIsActivityOpen={setIsActivityOpen}
+        selectedAntAppId={selectedAntAppId}
+        setSelectedAntAppId={setSelectedAntAppId}
+        setIsAntAppOpen={setIsAntAppOpen}
         navigate={navigate}
         isAuthRequiredOpen={isAuthRequiredOpen}
         setIsAuthRequiredOpen={setIsAuthRequiredOpen}

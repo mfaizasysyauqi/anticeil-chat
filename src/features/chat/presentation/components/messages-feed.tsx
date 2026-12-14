@@ -49,9 +49,9 @@ export interface MessagesFeedProps {
   onStartThread: (initialName: string, initialContent: string) => void;
   onEditMessage?: (messageId: string, newContent: string) => void;
   onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
-  onJoinActivity?: (appId: string, channelId?: string) => void;
+  onJoinAntApp?: (appId: string, channelId?: string) => void;
   onJumpToMessage?: (messageId: string) => void;
-  activeActivityAppId?: string | null;
+  activeAntAppId?: string | null;
   activeCallChannelId?: string | null;
   messagesEndRef?: React.RefObject<HTMLDivElement | null>;
   colonies?: Colony[];
@@ -88,9 +88,9 @@ export function MessagesFeed({
   onStartThread,
   onEditMessage,
   onDeleteMessage,
-  onJoinActivity,
+  onJoinAntApp,
   onJumpToMessage,
-  activeActivityAppId,
+  activeAntAppId,
   activeCallChannelId,
   messagesEndRef,
   colonies = [],
@@ -284,9 +284,9 @@ export function MessagesFeed({
                       onStartThread={onStartThread}
                       onEditMessage={onEditMessage}
                       onDeleteMessage={onDeleteMessage}
-                      onJoinActivity={onJoinActivity}
+                      onJoinAntApp={onJoinAntApp}
                       onJumpToMessage={onJumpToMessage}
-                      activeActivityAppId={activeActivityAppId}
+                      activeAntAppId={activeAntAppId}
                       activeCallChannelId={activeCallChannelId}
                       members={members}
                       allMessages={filteredMessages}

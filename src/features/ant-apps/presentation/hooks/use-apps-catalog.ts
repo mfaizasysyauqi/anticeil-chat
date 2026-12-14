@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, type Dispatch, type SetStateAction } from 'react';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-antapps';
 import { webhooksApi, type ColonyWebhook } from '@/shared/webhooks';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { resolveRecentApps } from '@/features/ant-apps/domain/usecases/resolve-recent-apps';

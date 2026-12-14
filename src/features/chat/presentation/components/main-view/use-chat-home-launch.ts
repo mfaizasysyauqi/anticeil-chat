@@ -12,8 +12,8 @@ export function useChatHomeLaunch({
   setActiveColonyId,
   setActiveChannelId,
   setHomeView,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
 }: ChatHomeViewsProps) {
   const handleLaunchStandalone = (rawAppId: string) => {
     if (!currentUser && requireAuth) {
@@ -68,8 +68,8 @@ export function useChatHomeLaunch({
       return;
     }
 
-    setSelectedActivityAppId?.(appId);
-    setIsActivityOpen?.(true);
+    setSelectedAntAppId?.(appId);
+    setIsAntAppOpen?.(true);
 
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);

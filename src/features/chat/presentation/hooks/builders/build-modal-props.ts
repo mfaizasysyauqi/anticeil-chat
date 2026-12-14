@@ -1,5 +1,5 @@
 export function buildModalProps(state: any) {
-  const { colonies, currentUser, channels, friends, setActiveColonyId, setActiveChannelId, setIsAuthRequiredOpen, handleStartDM, handleCreateGroupDM, isAddFriendDialogOpen, setIsAddFriendDialogOpen, t, activeColony, activeCallChannelId, setActiveCallChannelId, setHomeView, dmChannels, activeThread, calendarEvents, colonyModals, channelModals, mediaModals, isColonyEventsModalOpen, setIsColonyEventsModalOpen, isDmSearchOpen, setIsDmSearchOpen, dmSearchQuery, setDmSearchQuery, isCreateGroupDmOpen, setIsCreateGroupDmOpen, setColonies, isCallPiP, setIsCallPiP, selectedActivityAppId, setSelectedActivityAppId, currentUserName, isMuted, setIsMuted, isDeafened, setIsDeafened, handleOpenUserSettings, handleOpenEditProfile, handleLogout, handleGoogleSignIn, handleMicrosoftSignIn, handleOktaSignIn, members, activeDmUserId, activeDmMember, handleCreateCallLog, colonyChannels, createCalendarEvent, activeChannel, isCreateThreadModalOpen, setIsCreateThreadModalOpen, isThreadDrawerOpen, setIsThreadDrawerOpen, isPlusOrAbove, socket, setIsActivityOpen, handleDisconnectCall, navigate, threadMessages, handleSendThreadMessage, filteredMessages, handleSendMessage, isGiftModalOpen, setIsGiftModalOpen, setMembers, handleSendGift, isUserSettingsOpen, setIsUserSettingsOpen, userSettingsInitialSection, isEditProfileOpen, setIsEditProfileOpen, updateNameMutation, updateUsernameMutation, theme, setTheme, handleCreateThread, renderFormattedMessage, isAuthRequiredOpen, authFeatureInfo, handleGuestLogin, handleDevMockLogin, handleSsoLogin } = state;
+  const { colonies, currentUser, channels, friends, setActiveColonyId, setActiveChannelId, setIsAuthRequiredOpen, handleStartDM, handleCreateGroupDM, isAddFriendDialogOpen, setIsAddFriendDialogOpen, t, activeColony, activeCallChannelId, setActiveCallChannelId, setHomeView, dmChannels, activeThread, calendarEvents, colonyModals, channelModals, mediaModals, isColonyEventsModalOpen, setIsColonyEventsModalOpen, isDmSearchOpen, setIsDmSearchOpen, dmSearchQuery, setDmSearchQuery, isCreateGroupDmOpen, setIsCreateGroupDmOpen, setColonies, isCallPiP, setIsCallPiP, selectedAntAppId, setSelectedAntAppId, currentUserName, isMuted, setIsMuted, isDeafened, setIsDeafened, handleOpenUserSettings, handleOpenEditProfile, handleLogout, handleGoogleSignIn, handleMicrosoftSignIn, handleOktaSignIn, members, activeDmUserId, activeDmMember, handleCreateCallLog, colonyChannels, createCalendarEvent, activeChannel, isCreateThreadModalOpen, setIsCreateThreadModalOpen, isThreadDrawerOpen, setIsThreadDrawerOpen, isPlusOrAbove, socket, setIsAntAppOpen, handleDisconnectCall, navigate, threadMessages, handleSendThreadMessage, filteredMessages, handleSendMessage, isGiftModalOpen, setIsGiftModalOpen, setMembers, handleSendGift, isUserSettingsOpen, setIsUserSettingsOpen, userSettingsInitialSection, isEditProfileOpen, setIsEditProfileOpen, updateNameMutation, updateUsernameMutation, theme, setTheme, handleCreateThread, renderFormattedMessage, isAuthRequiredOpen, authFeatureInfo, handleGuestLogin, handleDevMockLogin, handleSsoLogin } = state;
 
   return {
     colonies,
@@ -73,9 +73,9 @@ export function buildModalProps(state: any) {
     setIsCallPiP,
     isPlusOrAbove,
     socket,
-    selectedActivityAppId,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    selectedAntAppId,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     navigate,
     isAuthRequiredOpen,
     setIsAuthRequiredOpen,

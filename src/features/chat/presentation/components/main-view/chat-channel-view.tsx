@@ -6,7 +6,7 @@ import type { ChatChannelViewProps } from '@/features/chat/presentation/componen
 export type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 import { ChatChannelFeed } from '@/features/chat/presentation/components/main-view/chat-channel-feed';
 import { ChatStageChatPanel } from '@/features/chat/presentation/components/main-view/chat-stage-chat-panel';
-import { ChatActivityChatPanel } from '@/features/chat/presentation/components/main-view/chat-activity-chat-panel';
+import { ChatAntAppChatPanel } from '@/features/chat/presentation/components/main-view/chat-antapp-chat-panel';
 import { useChatChannelStageState } from '@/features/chat/presentation/components/main-view/use-chat-channel-stage-state';
 
 export function ChatChannelView(props: ChatChannelViewProps) {
@@ -66,9 +66,9 @@ export function ChatChannelView(props: ChatChannelViewProps) {
   } = props;
 
   const {
-    isActivityChatSplitOpen,
-    setIsActivityChatSplitOpen,
-    activitySplitHeight,
+    isAntAppChatSplitOpen,
+    setIsAntAppChatSplitOpen,
+    antappSplitHeight,
     splitContainerRef,
     handleSplitPointerDown,
     colonyRoles,
@@ -163,8 +163,8 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         <ChatStageChatPanel
           viewProps={props}
           activeColony={activeColony}
-          isActivityChatSplitOpen={isActivityChatSplitOpen}
-          setIsActivityChatSplitOpen={setIsActivityChatSplitOpen}
+          isAntAppChatSplitOpen={isAntAppChatSplitOpen}
+          setIsAntAppChatSplitOpen={setIsAntAppChatSplitOpen}
           stageContainerRef={stageContainerRef}
           stageChatWidth={stageChatWidth}
           isResizingStageChat={isResizingStageChat}
@@ -173,12 +173,12 @@ export function ChatChannelView(props: ChatChannelViewProps) {
           feedProps={feedProps}
         />
       ) : isCallOrActivityActive ? (
-        <ChatActivityChatPanel
+        <ChatAntAppChatPanel
           viewProps={props}
           activeColony={activeColony}
-          isActivityChatSplitOpen={isActivityChatSplitOpen}
-          setIsActivityChatSplitOpen={setIsActivityChatSplitOpen}
-          activitySplitHeight={activitySplitHeight}
+          isAntAppChatSplitOpen={isAntAppChatSplitOpen}
+          setIsAntAppChatSplitOpen={setIsAntAppChatSplitOpen}
+          antappSplitHeight={antappSplitHeight}
           splitContainerRef={splitContainerRef}
           handleSplitPointerDown={handleSplitPointerDown}
           feedProps={feedProps}

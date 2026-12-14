@@ -59,8 +59,8 @@ function resolveReplyContent({
   const attachments = (replyingTo as any).attachments;
   if (!attachments || attachments.length === 0) return t('[Pesan]');
   const att = attachments[0];
-  if (att.type === 'activity' || att.activityData) {
-    return tx('[Aktivitas: {{name}}]', { name: att.activityData?.name || t('Aplikasi') });
+  if (att.type === 'antapp' || att.antappData) {
+    return tx('[Aktivitas: {{name}}]', { name: att.antappData?.name || t('Aplikasi') });
   }
   if (att.type === 'image') return t('[Gambar]');
   if (att.type === 'video') return t('[Video]');

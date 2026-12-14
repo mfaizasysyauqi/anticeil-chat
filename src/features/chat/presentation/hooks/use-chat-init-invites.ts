@@ -5,8 +5,8 @@ import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/
 
 export function useChatInitInvites({
   currentUser,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   handleJoinColony,
   onOpenInvitePreview,
 }: UseChatInitLoaderProps) {
@@ -19,8 +19,8 @@ export function useChatInitInvites({
       getSafeStoredPendingInvite();
     const activityParam = params.get('activity');
     if (activityParam) {
-      setSelectedActivityAppId(activityParam);
-      setIsActivityOpen(true);
+      setSelectedAntAppId(activityParam);
+      setIsAntAppOpen(true);
     }
     if (inviteParam) {
       if (onOpenInvitePreview) {

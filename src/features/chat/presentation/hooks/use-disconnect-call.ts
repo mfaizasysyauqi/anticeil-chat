@@ -1,5 +1,5 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import type { ColonyChannel } from '@/core/types';
 
 interface UseDisconnectCallParams {
@@ -11,8 +11,8 @@ interface UseDisconnectCallParams {
   activeColonyId: string;
   setActiveCallCounts: Dispatch<SetStateAction<Record<string, number>>>;
   setActiveCallChannelId: (id: string | null) => void;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  setIsActivityOpen: Dispatch<SetStateAction<boolean>>;
+  setSelectedAntAppId: (appId: string | null) => void;
+  setIsAntAppOpen: Dispatch<SetStateAction<boolean>>;
   setIsCallPiP: (pip: boolean) => void;
   setActiveChannelId: (id: string) => void;
 }
@@ -26,8 +26,8 @@ export function useDisconnectCall({
   activeColonyId,
   setActiveCallCounts,
   setActiveCallChannelId,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   setIsCallPiP,
   setActiveChannelId,
 }: UseDisconnectCallParams) {
@@ -50,8 +50,8 @@ export function useDisconnectCall({
       });
     }
     setActiveCallChannelId(null);
-    setSelectedActivityAppId(null);
-    setIsActivityOpen(false);
+    setSelectedAntAppId(null);
+    setIsAntAppOpen(false);
     setIsCallPiP(false);
 
     if (channelToLeave) {
@@ -87,8 +87,8 @@ export function useDisconnectCall({
     activeColonyId,
     setActiveCallCounts,
     setActiveCallChannelId,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setIsCallPiP,
     setActiveChannelId,
   ]);

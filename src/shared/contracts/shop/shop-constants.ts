@@ -1,6 +1,6 @@
 import React from 'react';
 import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 // Discord-style 1:1 Filter Definitions

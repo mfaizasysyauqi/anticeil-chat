@@ -7,9 +7,9 @@ import { toast } from 'sonner';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { webhooksApi } from '@/shared/webhooks';
-import { ActivityCard } from '@/features/ant-apps/presentation/components/activity-card';
+import { AntAppCard } from '@/features/ant-apps/presentation/components/antapp-card';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { ColonyWebhook } from '@/shared/webhooks';
 
 export interface DeveloperAppsSectionProps {
@@ -89,7 +89,7 @@ export function DeveloperAppsSection({
                       {filteredApps.map((app: any) => {
                         const isPublic = app.visibility === 'public';
                         return (
-                          <ActivityCard
+                          <AntAppCard
                             key={app.id}
                             app={app}
                             onOpenDetail={handleOpenDetail}

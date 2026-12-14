@@ -14,8 +14,8 @@ interface UseColonyCreateJoinOptions {
   setActiveChannelId: (id: string) => void;
   setActiveCallChannelId?: (id: string | null) => void;
   setIsCallPiP?: (val: boolean) => void;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  setIsActivityOpen?: (val: boolean) => void;
+  setSelectedAntAppId?: (id: string | null) => void;
+  setIsAntAppOpen?: (val: boolean) => void;
   setMembers?: React.Dispatch<React.SetStateAction<ColonyMember[]>>;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -28,8 +28,8 @@ export function useColonyCreateJoin({
   setActiveChannelId,
   setActiveCallChannelId,
   setIsCallPiP,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   setMembers,
   t,
 }: UseColonyCreateJoinOptions) {
@@ -157,8 +157,8 @@ export function useColonyCreateJoin({
         const targetActivityParam = new URLSearchParams(window.location.search).get('activity');
         if (targetActivityParam) {
           const normalizedAct = targetActivityParam === 'youtube' ? 'watch-together' : targetActivityParam;
-          setSelectedActivityAppId?.(normalizedAct);
-          setIsActivityOpen?.(true);
+          setSelectedAntAppId?.(normalizedAct);
+          setIsAntAppOpen?.(true);
         }
         let matchedChannel = targetChannelParam ? colonyChannels.find((c) => c.id === targetChannelParam) : null;
         if (!matchedChannel && targetActivityParam) {

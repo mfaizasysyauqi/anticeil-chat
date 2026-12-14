@@ -12,9 +12,9 @@ import {
 } from '@/shared/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
-import { YouTubeBadgeIcon } from '@/shared/ui/activity-app-bar';
+import { YouTubeBadgeIcon } from '@/shared/ui/antapp-app-bar';
 import { LAYOUT_PAGE_SPACING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import { useTranslation } from '@/core/i18n/index';
 import { useAppDetail } from '@/features/ant-apps/presentation/hooks/use-app-detail';
 import { AppDetailHero } from '@/features/ant-apps/presentation/components/app-detail-hero';

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
-import { ActivityDestinationDialog } from '@/features/ant-apps/presentation/components/activity-destination-dialog';
+import { AntAppDestinationDialog } from '@/features/ant-apps/presentation/components/antapp-destination-dialog';
 import { AtlasSplitSuggestionDialog } from '@/features/ant-apps/presentation/components/atlas-split-suggestion-dialog';
 import { SplitAppStage } from '@/features/ant-apps/presentation/components/split-app-stage';
 import { AppDetailView } from '@/features/ant-apps/presentation/components/app-detail-view';
@@ -26,17 +26,17 @@ export interface AppsViewProps {
   currentUser?: any;
   socket?: any;
   activeCallChannelId?: string | null;
-  onLaunchActivity: (appId: string, fromChat?: boolean, targetChannelId?: string, targetColonyId?: string) => void;
+  onLaunchAntApp: (appId: string, fromChat?: boolean, targetChannelId?: string, targetColonyId?: string) => void;
   onOpenSidebar: () => void;
   horizontalPadding?: string;
   verticalPadding?: string;
   onStartDM?: (member: ColonyMember) => void;
   setActiveColonyId?: (colonyId: string) => void;
   setActiveChannelId?: (chId: string) => void;
-  selectedActivityAppId?: string | null;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  isActivityOpen?: boolean;
-  setIsActivityOpen?: (open: boolean) => void;
+  selectedAntAppId?: string | null;
+  setSelectedAntAppId?: (id: string | null) => void;
+  isAntAppOpen?: boolean;
+  setIsAntAppOpen?: (open: boolean) => void;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
 
@@ -47,17 +47,17 @@ export function AppsView({
   currentUser,
   socket,
   activeCallChannelId,
-  onLaunchActivity,
+  onLaunchAntApp,
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
   onStartDM,
   setActiveColonyId,
   setActiveChannelId,
-  selectedActivityAppId,
-  setSelectedActivityAppId,
-  isActivityOpen,
-  setIsActivityOpen,
+  selectedAntAppId,
+  setSelectedAntAppId,
+  isAntAppOpen,
+  setIsAntAppOpen,
   requireAuth,
 }: AppsViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,8 +102,8 @@ export function AppsView({
 
   const standalone = useStandaloneApp({
     appList: catalog.allCombinedApps,
-    selectedActivityAppId,
-    isActivityOpen,
+    selectedAntAppId,
+    isAntAppOpen,
     activeCallChannelId,
     onRequestLaunch: (app) => {
       setSelectedAppForLaunch(app);
@@ -118,12 +118,12 @@ export function AppsView({
     socket,
     channels,
     activeCallChannelId,
-    onLaunchActivity,
+    onLaunchAntApp,
     onStartDM,
     setActiveColonyId,
     setActiveChannelId,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setStandaloneApp: standalone.setStandaloneApp,
     setSelectedAppForLaunch,
     setIsLaunchDialogOpen,
@@ -133,30 +133,30 @@ export function AppsView({
   const handleCloseStandalonePane = (pane: AppPaneId) => {
     const remainingApp = pane === 'primary' ? standalone.secondaryApp : standalone.primaryApp;
     standalone.closePane(pane);
-    setSelectedActivityAppId?.(remainingApp?.id ?? null);
-    setIsActivityOpen?.(Boolean(remainingApp));
+    setSelectedAntAppId?.(remainingApp?.id ?? null);
+    setIsAntAppOpen?.(Boolean(remainingApp));
     if (remainingApp) return;
     clearChannelWatchCache();
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('anticeil_activity_close'));
+      window.dispatchEvent(new CustomEvent('anticeil_antapp_close'));
     }
     const url = new URL(window.location.href);
-    url.searchParams.delete('activity');
-    url.searchParams.delete('activity2');
+    url.searchParams.delete('antapp');
+    url.searchParams.delete('antapp2');
     window.history.replaceState(null, '', url.toString());
   };
 
   const handleSelectSplitApp = (app: VoiceAppDefinition) => {
     trackRecentApp(app.id);
     standalone.openApp(app);
-    setSelectedActivityAppId?.(app.id);
-    setIsActivityOpen?.(true);
+    setSelectedAntAppId?.(app.id);
+    setIsAntAppOpen?.(true);
   };
 
   const handleFocusStandalonePane = (pane: AppPaneId) => {
     standalone.focusPane(pane);
     const app = pane === 'primary' ? standalone.primaryApp : standalone.secondaryApp;
-    if (app) setSelectedActivityAppId?.(app.id);
+    if (app) setSelectedAntAppId?.(app.id);
   };
 
   if (standalone.primaryApp) {
@@ -182,7 +182,7 @@ export function AppsView({
           onSplitPercentChange={standalone.setSplitPercent}
         />
 
-        <ActivityDestinationDialog
+        <AntAppDestinationDialog
           open={isLaunchDialogOpen}
           onOpenChange={setIsLaunchDialogOpen}
           app={selectedAppForLaunch}
@@ -203,8 +203,8 @@ export function AppsView({
           onAccept={() => {
             const copilotAppId = standalone.copilotSplitSuggestion?.copilotApp?.id ?? null;
             standalone.acceptCopilotSplit();
-            if (copilotAppId) setSelectedActivityAppId?.(copilotAppId);
-            setIsActivityOpen?.(true);
+            if (copilotAppId) setSelectedAntAppId?.(copilotAppId);
+            setIsAntAppOpen?.(true);
           }}
           onDecline={standalone.declineCopilotSplit}
         />
@@ -241,7 +241,7 @@ export function AppsView({
           verticalPadding={verticalPadding}
         />
 
-        <ActivityDestinationDialog
+        <AntAppDestinationDialog
           open={isLaunchDialogOpen}
           onOpenChange={setIsLaunchDialogOpen}
           app={selectedAppForLaunch}
@@ -297,7 +297,7 @@ export function AppsView({
         }}
       />
 
-      <ActivityDestinationDialog
+      <AntAppDestinationDialog
         open={isLaunchDialogOpen}
         onOpenChange={setIsLaunchDialogOpen}
         app={selectedAppForLaunch}

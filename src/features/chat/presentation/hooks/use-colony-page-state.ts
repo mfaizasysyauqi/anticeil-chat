@@ -7,7 +7,7 @@ import { useOlderMessagesPaging } from '@/features/chat/presentation/hooks/use-o
 import { useFeedAutoScroll } from '@/features/chat/presentation/hooks/use-feed-auto-scroll';
 import { useFileAttachments } from '@/features/chat/presentation/hooks/use-file-attachments';
 import { useMessageActions } from '@/features/chat/presentation/hooks/use-message-actions';
-import { useActivityLauncher } from '@/features/chat/presentation/hooks/use-activity-launcher';
+import { useAntAppLauncher } from '@/features/chat/presentation/hooks/use-antapp-launcher';
 import { useColonyPageShell } from '@/features/chat/presentation/hooks/use-colony-page-shell';
 import { useProfileMutations } from '@/features/chat/presentation/hooks/use-profile-mutations';
 import { useDisconnectCall } from '@/features/chat/presentation/hooks/use-disconnect-call';
@@ -34,8 +34,8 @@ export function useColonyPageState(): ChatPageContentProps {
     setActiveChannelId: shell.setActiveChannelId,
     setActiveCallChannelId: shell.setActiveCallChannelId,
     setIsCallPiP: shell.setIsCallPiP,
-    setSelectedActivityAppId: shell.setSelectedActivityAppId,
-    setIsActivityOpen: shell.setIsActivityOpen,
+    setSelectedAntAppId: shell.setSelectedAntAppId,
+    setIsAntAppOpen: shell.setIsAntAppOpen,
     setMessagesMap: shell.setMessagesMap,
     handleJoinColony: shell.colonyModals.handleJoinColony,
     onOpenInvitePreview: (code) => shell.colonyModals.setPendingInvitePreviewCode(code),
@@ -128,7 +128,7 @@ export function useColonyPageState(): ChatPageContentProps {
     navigate: shell.navigate,
   });
 
-  const { handleLaunchActivity } = useActivityLauncher({
+  const { handleLaunchAntApp } = useAntAppLauncher({
     channels: shell.channels,
     setChannels: shell.setChannels,
     dmChannels: shell.dmChannels,
@@ -140,14 +140,14 @@ export function useColonyPageState(): ChatPageContentProps {
     members: shell.members,
     socket: shell.socket,
     t: shell.t,
-    selectedActivityAppId: shell.selectedActivityAppId,
-    setSelectedActivityAppId: shell.setSelectedActivityAppId,
+    selectedAntAppId: shell.selectedAntAppId,
+    setSelectedAntAppId: shell.setSelectedAntAppId,
     setIsTemplatePopoverOpen: shell.setIsTemplatePopoverOpen,
     setActiveColonyId: shell.setActiveColonyId,
     setActiveChannelId: shell.setActiveChannelId,
     setActiveCallChannelId: shell.setActiveCallChannelId,
     setIsCallPiP: shell.setIsCallPiP,
-    setIsActivityOpen: shell.setIsActivityOpen,
+    setIsAntAppOpen: shell.setIsAntAppOpen,
     setMessagesMap: shell.setMessagesMap,
     requireAuth: shell.requireAuth,
   });
@@ -161,8 +161,8 @@ export function useColonyPageState(): ChatPageContentProps {
     activeColonyId: shell.activeColonyId,
     setActiveCallCounts: shell.setActiveCallCounts,
     setActiveCallChannelId: shell.setActiveCallChannelId,
-    setSelectedActivityAppId: shell.setSelectedActivityAppId,
-    setIsActivityOpen: shell.setIsActivityOpen,
+    setSelectedAntAppId: shell.setSelectedAntAppId,
+    setIsAntAppOpen: shell.setIsAntAppOpen,
     setIsCallPiP: shell.setIsCallPiP,
     setActiveChannelId: shell.setActiveChannelId,
   });
@@ -254,7 +254,7 @@ export function useColonyPageState(): ChatPageContentProps {
     displayMembers,
     handleAcceptMessageRequest,
     handleJumpToNotification,
-    handleLaunchActivity,
+    handleLaunchAntApp,
     handleDisconnectCall,
     handleKanbanCardsUpdate,
     filteredMessages,

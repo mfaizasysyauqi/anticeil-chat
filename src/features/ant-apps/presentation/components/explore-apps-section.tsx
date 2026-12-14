@@ -5,9 +5,9 @@ import { EmptyState } from '@/shared/ui/empty';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useTranslation } from '@/core/i18n/index';
-import { ActivityCard } from '@/features/ant-apps/presentation/components/activity-card';
-import { ACTIVITY_SECTIONS } from '@/features/ant-apps/presentation/components/apps-view-data';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { AntAppCard } from '@/features/ant-apps/presentation/components/antapp-card';
+import { ANTAPP_SECTIONS } from '@/features/ant-apps/presentation/components/apps-view-data';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 
 export interface ExploreAppsSectionProps {
   filteredApps: VoiceAppDefinition[];
@@ -26,7 +26,7 @@ export function ExploreAppsSection({
 }: ExploreAppsSectionProps) {
   const { t } = useTranslation();
   const visibleSections = useMemo(() => {
-    return ACTIVITY_SECTIONS.filter((section) => {
+    return ANTAPP_SECTIONS.filter((section) => {
       if (activeCategory !== 'all' && activeCategory !== section.id) {
         return false;
       }
@@ -77,7 +77,7 @@ export function ExploreAppsSection({
                     {/* Grid: 4 columns in desktop (xl:grid-cols-4), 2 in tablet and mobile (grid-cols-2) */}
                     <div className={SURFACE_STYLES.CARD_GRID}>
                       {sectionApps.map((app) => (
-                        <ActivityCard
+                        <AntAppCard
                           key={app.id}
                           app={app}
                           onOpenDetail={handleOpenDetail}

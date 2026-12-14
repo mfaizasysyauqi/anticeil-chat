@@ -24,7 +24,7 @@ export interface UseAtlasToolExecutionOptions {
   colonies: Array<{ id: string; name: string }>;
   channels: Array<{ id: string; name: string }>;
   onOpenApps?: () => void;
-  onLaunchActivity?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
+  onLaunchAntApp?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
   onLaunchStandalone?: (appId: string) => void;
   onSendMessageToChannel?: (channelId: string, content: string) => Promise<any> | any;
   onSendDirectMessage?: (recipientIdOrName: string, content: string) => Promise<any> | any;
@@ -48,7 +48,7 @@ export function useAtlasToolExecution({
   colonies,
   channels,
   onOpenApps,
-  onLaunchActivity,
+  onLaunchAntApp,
   onLaunchStandalone,
   onSendMessageToChannel,
   onSendDirectMessage,
@@ -121,9 +121,9 @@ export function useAtlasToolExecution({
           success: true,
           message: t('Aplikasi {{appName}} berhasil dibuka dalam mode standalone.', { appName }),
         });
-      } else if (onLaunchActivity) {
+      } else if (onLaunchAntApp) {
         const appName = args.appName || normalizedAppId;
-        onLaunchActivity(normalizedAppId, false);
+        onLaunchAntApp(normalizedAppId, false);
         toast.success(t('Aplikasi {{appName}} diluncurkan!', { appName }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,

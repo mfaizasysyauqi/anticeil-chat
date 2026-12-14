@@ -1,9 +1,9 @@
 import type React from 'react';
-import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface EndCallHandlerParams {
-  setIsActivityChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsAntAppChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
   activeCallChannelId: string | null;
   activeChannel: ColonyChannel | null;
   socket: any;
@@ -11,17 +11,17 @@ export interface EndCallHandlerParams {
   currentUser: any;
   friends: { allFriends: any[]; [key: string]: any };
   activeColony: Colony | null;
-  selectedActivityAppId: string | null;
+  selectedAntAppId: string | null;
   colonyChannels: ColonyChannel[];
   setActiveCallChannelId: (id: string | null) => void;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedAntAppId: (appId: string | null) => void;
+  setIsAntAppOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setActiveChannelId: (id: string) => void;
   callStartTimeRef: React.MutableRefObject<number | null>;
 }
 
 export function useEndCallHandler({
-  setIsActivityChatSplitOpen,
+  setIsAntAppChatSplitOpen,
   activeCallChannelId,
   activeChannel,
   socket,
@@ -29,16 +29,16 @@ export function useEndCallHandler({
   currentUser,
   friends,
   activeColony,
-  selectedActivityAppId,
+  selectedAntAppId,
   colonyChannels,
   setActiveCallChannelId,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   setActiveChannelId,
   callStartTimeRef,
 }: EndCallHandlerParams) {
   return () => {
-    setIsActivityChatSplitOpen(false);
+    setIsAntAppChatSplitOpen(false);
     const channelToLeave = activeCallChannelId || activeChannel?.id;
     if (channelToLeave && socket) {
       socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
@@ -83,7 +83,7 @@ export function useEndCallHandler({
         hubIcon: isDmChannel ? undefined : (activeColony?.iconUrl || null),
         isDm: isDmChannel,
         type: 'outgoing',
-        isVideo: activeChannel.type === 'voice' || Boolean(selectedActivityAppId),
+        isVideo: activeChannel.type === 'voice' || Boolean(selectedAntAppId),
         duration: durationStr,
       });
     }
@@ -103,14 +103,14 @@ export function useEndCallHandler({
       );
     }
     setActiveCallChannelId(null);
-    setSelectedActivityAppId(null);
-    setIsActivityOpen(false);
+    setSelectedAntAppId(null);
+    setIsAntAppOpen(false);
     const defaultTextChannel = colonyChannels.find(
       (c) => (c.type === 'text' || !c.type) && !c.isDirectMessage,
     );
     if (
       defaultTextChannel &&
-      (activeChannel?.type === 'voice' || !selectedActivityAppId)
+      (activeChannel?.type === 'voice' || !selectedAntAppId)
     ) {
       setActiveChannelId(defaultTextChannel.id);
     }

@@ -80,9 +80,9 @@ export interface ChatModalsCoordinatorProps {
   setIsCallPiP: (pip: boolean) => void;
   isPlusOrAbove: boolean;
   socket: any;
-  selectedActivityAppId: string | null;
-  setSelectedActivityAppId: (id: string | null) => void;
-  setIsActivityOpen: any;
+  selectedAntAppId: string | null;
+  setSelectedAntAppId: (id: string | null) => void;
+  setIsAntAppOpen: any;
   navigate: any;
 
   isAuthRequiredOpen: boolean;

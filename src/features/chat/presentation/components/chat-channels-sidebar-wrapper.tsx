@@ -55,7 +55,7 @@ export interface ChannelsSidebarWrapperProps {
   onOpenDeleteColony?: (c: any) => void;
   onLeaveColony?: (c: any) => void;
   setIsCallPiP: (pip: boolean) => void;
-  selectedActivityAppId: string | null;
+  selectedAntAppId: string | null;
   onItemClick?: () => void;
   onCloseDM?: (id: string) => void;
   onLeaveGroupDM?: (id: string) => void;
@@ -113,7 +113,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
   onOpenDeleteColony,
   onLeaveColony,
   setIsCallPiP,
-  selectedActivityAppId,
+  selectedAntAppId,
   onItemClick,
   onCloseDM,
   onLeaveGroupDM,
@@ -248,7 +248,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       onOpenDeleteColony={onOpenDeleteColony || (() => setColonyToDelete(activeColony))}
       onLeaveColony={onLeaveColony || (() => setColonyToLeave?.(activeColony))}
       setIsCallPiP={setIsCallPiP}
-      selectedActivityAppId={selectedActivityAppId}
+      selectedAntAppId={selectedAntAppId}
       userBottomDock={null}
       t={t}
     />

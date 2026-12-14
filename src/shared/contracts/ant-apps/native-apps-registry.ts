@@ -1,4 +1,4 @@
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-antapps';
 import type { NativeAppDescriptor } from '@/shared/contracts/ant-apps/native-app';
 
 /**

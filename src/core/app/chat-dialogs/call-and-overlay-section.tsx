@@ -2,7 +2,7 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';
 import { ChannelSettingsDialog } from '@/shared/ui/channels/channel-settings-dialog';;
 import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';;
-import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import { AuthRequiredDialog } from '@/shared/ui/auth/auth-required-dialog';
 import { QrAuthApprovalDialog } from '@/shared/ui/auth/qr-auth-approval-dialog';
 import { UserBadgesModalController } from '@/shared/ui/badges/user-badges-modal';;
@@ -15,7 +15,7 @@ export function CallAndOverlaySection({
   members,
   isCallPiP,
   activeCallChannelId,
-  selectedActivityAppId,
+  selectedAntAppId,
   channels,
   activeChannel,
   activeColony,
@@ -23,8 +23,8 @@ export function CallAndOverlaySection({
   currentUserName,
   isPlusOrAbove,
   socket,
-  setIsActivityOpen,
-  setSelectedActivityAppId,
+  setIsAntAppOpen,
+  setSelectedAntAppId,
   setActiveChannelId,
   setIsCallPiP,
   setActiveCallChannelId,
@@ -53,7 +53,7 @@ export function CallAndOverlaySection({
   members: any[];
   isCallPiP: boolean;
   activeCallChannelId: string | null;
-  selectedActivityAppId: string | null;
+  selectedAntAppId: string | null;
   channels: ColonyChannel[];
   activeChannel: ColonyChannel | null;
   activeColony: Colony | null;
@@ -61,8 +61,8 @@ export function CallAndOverlaySection({
   currentUserName: string;
   isPlusOrAbove: boolean;
   socket: any;
-  setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setSelectedActivityAppId?: (id: string | null) => void;
+  setIsAntAppOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedAntAppId?: (id: string | null) => void;
   setActiveChannelId: (id: string) => void;
   setIsCallPiP: (pip: boolean) => void;
   setActiveCallChannelId: (id: string | null) => void;
@@ -112,7 +112,7 @@ export function CallAndOverlaySection({
       )}
 
       {(isCallPiP || Boolean(activeCallChannelId && activeChannel?.id !== activeCallChannelId)) &&
-        (Boolean(activeCallChannelId) || Boolean(selectedActivityAppId)) &&
+        (Boolean(activeCallChannelId) || Boolean(selectedAntAppId)) &&
         (() => {
           const pipChannel =
             (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
@@ -128,16 +128,16 @@ export function CallAndOverlaySection({
               isCallActive={true}
               isPiP={true}
               initialAppId={null}
-              onToggleActivity={(open) => setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev))}
-              onActivityChange={(appId) => setSelectedActivityAppId?.(appId)}
+              onToggleAntApp={(open) => setIsAntAppOpen((prev) => (typeof open === 'boolean' ? open : !prev))}
+              onAntAppChange={(appId) => setSelectedAntAppId?.(appId)}
               onTogglePiP={() => {
                 const targetChannelId = activeCallChannelId || activeChannel?.id;
                 if (targetChannelId) {
                   setActiveChannelId(targetChannelId);
                 }
-                setSelectedActivityAppId?.(null);
+                setSelectedAntAppId?.(null);
                 setIsCallPiP(false);
-                setIsActivityOpen(true);
+                setIsAntAppOpen(true);
                 if (typeof window !== 'undefined') {
                   const url = new URL(window.location.href);
                   url.searchParams.delete('activity');
@@ -162,9 +162,9 @@ export function CallAndOverlaySection({
                   window.dispatchEvent(new CustomEvent('anticeil_activity_close', { detail: { channelId: channelToLeave } }));
                 }
                 setActiveCallChannelId(null);
-                setIsActivityOpen(false);
+                setIsAntAppOpen(false);
                 setIsCallPiP(false);
-                setSelectedActivityAppId?.(null);
+                setSelectedAntAppId?.(null);
               }}
               onNavigateToBilling={() => navigate('/platform/billing')}
             />
@@ -196,7 +196,7 @@ export function CallAndOverlaySection({
         channels={channels}
         messages={filteredMessages}
         activeCallChannelId={activeCallChannelId}
-        selectedActivityAppId={selectedActivityAppId}
+        selectedAntAppId={selectedAntAppId}
         isMuted={isMuted}
         setIsMuted={setIsMuted}
         isDeafened={isDeafened}
@@ -209,15 +209,15 @@ export function CallAndOverlaySection({
           const targetChannelId = activeCallChannelId || activeChannel?.id;
           if (targetChannelId) setActiveChannelId(targetChannelId);
           setIsCallPiP(false);
-          setIsActivityOpen(true);
+          setIsAntAppOpen(true);
         }}
         onEndCall={
           handleDisconnectCall ||
           (() => {
             setActiveCallChannelId(null);
-            setIsActivityOpen(false);
+            setIsAntAppOpen(false);
             setIsCallPiP(false);
-            setSelectedActivityAppId?.(null);
+            setSelectedAntAppId?.(null);
           })
         }
         onSelectChannel={(chId) => {

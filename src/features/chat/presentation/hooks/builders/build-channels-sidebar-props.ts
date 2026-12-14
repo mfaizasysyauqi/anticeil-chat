@@ -1,7 +1,7 @@
 import { atlasAddonsPath, type AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export function buildChannelsSidebarProps(state: any) {
-  const { toggleDesktopSidebarCollapsed, colonies, unreadCounts, currentUser, channels, friends, activeChannelId, setActiveChannelId, requireAuth, setIsCreateHubOpen, handleCloseDM, handleLeaveGroupDM, t, isHome, activeColony, activeCallChannelId, setActiveCallChannelId, isFriendsView, homeView, setHomeView, messageRequests, unreadNotifCount, dmChannels, allKnownMembers, collapsedCategories, setCollapsedCategories, threadsMap, channelThreads, activeThread, setActiveThread, activeCallCounts, calendarEvents, colonyModals, channelModals, setIsColonyEventsModalOpen, setIsDmSearchOpen, setDmSearchQuery, setIsCreateGroupDmOpen, setIsInviteOpen, setColonySettingsSection, setIsServerSettingsOpen, setNewChannelCategory, setNewChannelType, setIsCreateChannelOpen, handleOpenEditChannel, setColonies, setColonyToEdit, setColonyToDelete, setIsCallPiP, selectedActivityAppId, navigate } = state;
+  const { toggleDesktopSidebarCollapsed, colonies, unreadCounts, currentUser, channels, friends, activeChannelId, setActiveChannelId, requireAuth, setIsCreateHubOpen, handleCloseDM, handleLeaveGroupDM, t, isHome, activeColony, activeCallChannelId, setActiveCallChannelId, isFriendsView, homeView, setHomeView, messageRequests, unreadNotifCount, dmChannels, allKnownMembers, collapsedCategories, setCollapsedCategories, threadsMap, channelThreads, activeThread, setActiveThread, activeCallCounts, calendarEvents, colonyModals, channelModals, setIsColonyEventsModalOpen, setIsDmSearchOpen, setDmSearchQuery, setIsCreateGroupDmOpen, setIsInviteOpen, setColonySettingsSection, setIsServerSettingsOpen, setNewChannelCategory, setNewChannelType, setIsCreateChannelOpen, handleOpenEditChannel, setColonies, setColonyToEdit, setColonyToDelete, setIsCallPiP, selectedAntAppId, navigate } = state;
 
   return {
     currentUser,
@@ -51,7 +51,7 @@ export function buildChannelsSidebarProps(state: any) {
     onOpenDeleteColony: (colony: any) => colonyModals.setColonyToDelete(colony),
     onLeaveColony: (colony: any) => colonyModals.setColonyToLeave(colony),
     setIsCallPiP,
-    selectedActivityAppId,
+    selectedAntAppId,
     onCloseDM: handleCloseDM,
     onLeaveGroupDM: handleLeaveGroupDM,
     onToggleCollapseSidebar: toggleDesktopSidebarCollapsed,

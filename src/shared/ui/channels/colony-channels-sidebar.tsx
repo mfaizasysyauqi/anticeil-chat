@@ -53,7 +53,7 @@ export interface ColonyChannelsSidebarProps {
   setIsCallPiP: (pip: boolean) => void;
   calendarEvents?: any[];
   onOpenServerEvents?: () => void;
-  selectedActivityAppId?: string | null;
+  selectedAntAppId?: string | null;
   onToggleCollapseSidebar?: () => void;
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
@@ -91,7 +91,7 @@ export function ColonyChannelsSidebar({
   setIsCallPiP,
   calendarEvents = [],
   onOpenServerEvents,
-  selectedActivityAppId,
+  selectedAntAppId,
   onToggleCollapseSidebar,
   currentUser,
   requireAuth,
@@ -150,7 +150,7 @@ export function ColonyChannelsSidebar({
           setActiveCallChannelId={setActiveCallChannelId}
           setIsCallPiP={setIsCallPiP}
           activeCallCounts={activeCallCounts}
-          selectedActivityAppId={selectedActivityAppId}
+          selectedAntAppId={selectedAntAppId}
           threadsMap={threadsMap}
           channelThreads={channelThreads}
           activeThread={activeThread}

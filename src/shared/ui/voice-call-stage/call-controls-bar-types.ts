@@ -1,4 +1,4 @@
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { Colony } from '@/core/types';
 
 export interface CallControlsBarProps {
@@ -34,7 +34,7 @@ export interface CallControlsBarProps {
   isAppLauncherOpen?: boolean;
   onAppLauncherOpenChange?: (open: boolean) => void;
   onLaunchApp?: (appId: string) => void;
-  onStopActivity?: () => void;
+  onStopAntApp?: () => void;
   activeColony?: Colony | null;
   onCopyCallLink?: () => void;
   onEndCall: () => void;

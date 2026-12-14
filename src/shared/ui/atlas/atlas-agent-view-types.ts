@@ -25,7 +25,7 @@ export interface AtlasAgentViewProps {
   currentUser?: any;
   onOpenSidebar?: () => void;
   horizontalPadding?: string;
-  onLaunchActivity?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
+  onLaunchAntApp?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
   onLaunchStandalone?: (appId: string) => void;
   onOpenApps?: () => void;
   onSendMessageToChannel?: (channelId: string, content: string) => Promise<any> | any;

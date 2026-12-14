@@ -1,5 +1,5 @@
 export function buildUserDockProps(state: any) {
-  const { colonies, currentUser, channels, setActiveColonyId, setActiveChannelId, setAuthFeatureInfo, setIsAuthRequiredOpen, t, activeColony, activeCallChannelId, setActiveCallChannelId, setHomeView, isCallPiP, setIsCallPiP, selectedActivityAppId, currentUserName, isMuted, setIsMuted, isDeafened, setIsDeafened, handleOpenUserSettings, handleOpenEditProfile, handleLogout, handleGoogleSignIn, activeChannel, isActivityOpen, setIsActivityOpen, handleDisconnectCall } = state;
+  const { colonies, currentUser, channels, setActiveColonyId, setActiveChannelId, setAuthFeatureInfo, setIsAuthRequiredOpen, t, activeColony, activeCallChannelId, setActiveCallChannelId, setHomeView, isCallPiP, setIsCallPiP, selectedAntAppId, currentUserName, isMuted, setIsMuted, isDeafened, setIsDeafened, handleOpenUserSettings, handleOpenEditProfile, handleLogout, handleGoogleSignIn, activeChannel, isAntAppOpen, setIsAntAppOpen, handleDisconnectCall } = state;
 
   return {
     currentUser,
@@ -25,10 +25,10 @@ export function buildUserDockProps(state: any) {
     setActiveChannelId,
     setIsCallPiP,
     setActiveCallChannelId,
-    setIsActivityOpen,
+    setIsAntAppOpen,
     onDisconnectCall: handleDisconnectCall,
-    selectedActivityAppId,
-    isActivityOpen,
+    selectedAntAppId,
+    isAntAppOpen,
     isCallPiP,
     activeChannel,
     colonies,

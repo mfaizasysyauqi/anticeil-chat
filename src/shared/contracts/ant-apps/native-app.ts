@@ -1,4 +1,4 @@
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 
 export type NativeAppDescriptor = VoiceAppDefinition;
 

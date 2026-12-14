@@ -9,7 +9,7 @@ import { resolveMediaFilterDecision } from '@/shared/hooks/permissions-evaluator
 import type { PermissionsSettings, PrivacySettings } from '@/shared/api/user-settings/user-settings-api';
 import { ChatAttachmentMedia } from '@/features/chat/presentation/components/feed/chat-attachment-media';
 import { GifAttachment, GiftAttachmentCard, StickerAttachment, TemplateAttachmentCard } from '@/features/chat/presentation/components/feed/message-attachment-extras';
-import { ActivityInviteCard } from '@/features/chat/presentation/components/feed/activity-invite-card';
+import { AntAppInviteCard } from '@/features/chat/presentation/components/feed/antapp-invite-card';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 
@@ -21,9 +21,9 @@ export function MessageAttachments({
   isSendingWelcomeWave,
   setIsSendingWelcomeWave,
   currentUser,
-  activeActivityAppId,
+  activeAntAppId,
   activeCallChannelId,
-  onJoinActivity,
+  onJoinAntApp,
   claimedGifts,
   setClaimedGifts,
   isOwnMessage,
@@ -40,9 +40,9 @@ export function MessageAttachments({
   isSendingWelcomeWave: boolean;
   setIsSendingWelcomeWave: (value: boolean) => void;
   currentUser: any;
-  activeActivityAppId?: string | null;
+  activeAntAppId?: string | null;
   activeCallChannelId?: string | null;
-  onJoinActivity?: (appId: string, channelId?: string) => void;
+  onJoinAntApp?: (appId: string, channelId?: string) => void;
   claimedGifts: Record<string, boolean>;
   setClaimedGifts: Dispatch<SetStateAction<Record<string, boolean>>>;
   isOwnMessage: boolean;
@@ -153,15 +153,15 @@ export function MessageAttachments({
           }
           return null;
         }
-        if (att.type === 'activity' && att.activityData) {
+        if (att.type === 'antapp' && att.antappData) {
           return (
-            <ActivityInviteCard
+            <AntAppInviteCard
               key={attIdx}
               att={att}
               t={t}
-              activeActivityAppId={activeActivityAppId}
+              activeAntAppId={activeAntAppId}
               activeCallChannelId={activeCallChannelId}
-              onJoinActivity={onJoinActivity}
+              onJoinAntApp={onJoinAntApp}
             />
           );
         }

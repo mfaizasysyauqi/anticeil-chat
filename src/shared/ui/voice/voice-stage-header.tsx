@@ -27,7 +27,7 @@ export interface VoiceStageHeaderProps {
   socketId?: string;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
-  onToggleActivity?: (open?: boolean) => void;
+  onToggleAntApp?: (open?: boolean) => void;
   onOpenMobileChannels?: () => void;
 }
 
@@ -43,7 +43,7 @@ export function VoiceStageHeader({
   socketId,
   isChatOpen,
   onToggleChat,
-  onToggleActivity,
+  onToggleAntApp,
   onOpenMobileChannels,
 }: VoiceStageHeaderProps) {
   const { t } = useTranslation();
@@ -211,8 +211,8 @@ export function VoiceStageHeader({
                     onToggleChat();
                   } else if (isStandaloneChannel) {
                     toast.info(t('Mode Standalone: tidak terhubung ke channel mana pun.'));
-                  } else if (onToggleActivity) {
-                    onToggleActivity();
+                  } else if (onToggleAntApp) {
+                    onToggleAntApp();
                   } else {
                     toast.info(t('Obrolan teks suara'));
                   }

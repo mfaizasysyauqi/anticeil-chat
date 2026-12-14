@@ -2,8 +2,8 @@ import { ShieldCheck, Edit3, ExternalLink } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { sanitizeHref } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { ActivityCard } from '@/features/ant-apps/presentation/components/activity-card';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { AntAppCard } from '@/features/ant-apps/presentation/components/antapp-card';
 import type { AppLinkItem } from '@/features/ant-apps/presentation/hooks/use-app-detail';
 
 export interface AppDetailOverviewProps {
@@ -79,7 +79,7 @@ export function AppDetailOverview({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
             {relatedApps.map((rel) => (
-              <ActivityCard key={rel.id} app={rel} onOpenDetail={onSelectOtherApp} />
+              <AntAppCard key={rel.id} app={rel} onOpenDetail={onSelectOtherApp} />
             ))}
           </div>
         </div>

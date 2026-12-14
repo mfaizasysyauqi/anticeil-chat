@@ -1,7 +1,7 @@
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { cn } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import { RecentAppsStrip } from '@/features/ant-apps/presentation/components/recent-apps-strip';
 import { DeveloperAppsSection } from '@/features/ant-apps/presentation/components/developer-apps-section';
 import { ExploreAppsSection } from '@/features/ant-apps/presentation/components/explore-apps-section';

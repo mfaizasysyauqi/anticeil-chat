@@ -16,7 +16,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shar
 import { cn } from '@/shared/utils/index';
 import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
 import { AudioDeviceMenu } from '@/shared/ui/voice/audio-device-menu.tsx';
-import { AppsActivityPopover } from '@/shared/ui/apps-activity-popover';
+import { AppsAntAppPopover } from '@/shared/ui/apps-antapp-popover';
 import type { ColonySound } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { CallSoundboardPopover } from '@/shared/ui/voice/call-soundboard-popover.tsx';
@@ -41,7 +41,7 @@ type CallControlsBarVoiceBaseProps = Pick<
   | 'isAppLauncherOpen'
   | 'onAppLauncherOpenChange'
   | 'onLaunchApp'
-  | 'onStopActivity'
+  | 'onStopAntApp'
   | 'activeColony'
   | 'onEndCall'
   | 'onTogglePiP'
@@ -77,7 +77,7 @@ export function CallControlsBarVoice({
   isAppLauncherOpen = false,
   onAppLauncherOpenChange,
   onLaunchApp,
-  onStopActivity,
+  onStopAntApp,
   activeColony,
   onEndCall,
   onTogglePiP,
@@ -227,12 +227,12 @@ export function CallControlsBarVoice({
           )}
 
           {onAppLauncherOpenChange && onLaunchApp ? (
-            <AppsActivityPopover
+            <AppsAntAppPopover
               open={isAppLauncherOpen}
               onOpenChange={onAppLauncherOpenChange}
-              onLaunchActivity={onLaunchApp}
+              onLaunchAntApp={onLaunchApp}
               activeAppId={activeAppId}
-              onStopActivity={onStopActivity}
+              onStopAntApp={onStopAntApp}
               activeColony={activeColony}
               side="top"
               align="center"

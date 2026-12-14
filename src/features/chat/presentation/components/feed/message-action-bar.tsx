@@ -23,7 +23,7 @@ export interface MessageActionBarProps {
   onReply?: (msg: ColonyMessage) => void;
   onEditMessage?: (msgId: string, content: string) => void;
   currentPoll?: unknown;
-  activityAtt?: unknown;
+  antappAtt?: unknown;
   onStartEdit: (content: string) => void;
   onTogglePin: (id: string) => void;
   onTranslateMessage?: (msg: ColonyMessage) => void;
@@ -45,7 +45,7 @@ export function MessageActionBar({
   onReply,
   onEditMessage,
   currentPoll,
-  activityAtt,
+  antappAtt,
   onStartEdit,
   onTogglePin,
   onTranslateMessage,
@@ -111,7 +111,7 @@ export function MessageActionBar({
         </button>
       )}
 
-      {isOwnMessage && onEditMessage && !currentPoll && !activityAtt && (
+      {isOwnMessage && onEditMessage && !currentPoll && !antappAtt && (
         <button
           type="button"
           onClick={() => onStartEdit(msg.content)}

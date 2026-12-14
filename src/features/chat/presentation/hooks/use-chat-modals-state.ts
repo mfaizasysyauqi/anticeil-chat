@@ -14,8 +14,8 @@ export interface UseChatModalsStateProps {
   setActiveChannelId: (id: string) => void;
   setActiveCallChannelId: (id: string | null) => void;
   setIsCallPiP: (pip: boolean) => void;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedAntAppId: (appId: string | null) => void;
+  setIsAntAppOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setMembers: React.Dispatch<React.SetStateAction<ColonyMember[]>>;
   activeColonyId: string;
   activeChannelId: string;
@@ -33,8 +33,8 @@ export function useChatModalsState(props: UseChatModalsStateProps) {
     setActiveChannelId,
     setActiveCallChannelId,
     setIsCallPiP,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setMembers,
     activeColonyId,
     activeChannelId,
@@ -51,8 +51,8 @@ export function useChatModalsState(props: UseChatModalsStateProps) {
     setActiveChannelId,
     setActiveCallChannelId,
     setIsCallPiP,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setMembers,
     t,
   });

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Columns2, GripHorizontal } from 'lucide-react';
-import { clearChannelWatchCache } from '@/shared/ui/voice-activities/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import { useSplitResize } from '@/shared/hooks/use-split-resize';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import {
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
-} from '@/shared/contracts/voice/voice-activities';
+} from '@/shared/contracts/voice/voice-antapps';
 import { StandaloneAppStage } from '@/features/ant-apps/presentation/components/standalone-app-stage';
 import { SplitAppPicker } from '@/shared/ui/split-app-picker';
 import type { AppPaneId } from '@/features/ant-apps/presentation/hooks/use-standalone-app';

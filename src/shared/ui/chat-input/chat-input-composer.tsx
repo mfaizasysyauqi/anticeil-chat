@@ -80,7 +80,7 @@ export function ChatInputComposer({
   isTemplatePopoverOpen,
   appsSearchQuery,
   setAppsSearchQuery,
-  onLaunchActivity,
+  onLaunchAntApp,
 }: ChatInputComposerProps) {
   const {
     isMentionOpen,
@@ -204,7 +204,7 @@ export function ChatInputComposer({
           setIsTemplatePopoverOpen={setIsTemplatePopoverOpen}
           appsSearchQuery={appsSearchQuery}
           setAppsSearchQuery={setAppsSearchQuery}
-          onLaunchActivity={onLaunchActivity}
+          onLaunchAntApp={onLaunchAntApp}
           t={t}
         />
       </div>

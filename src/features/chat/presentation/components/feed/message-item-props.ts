@@ -16,9 +16,9 @@ export interface MessageItemProps {
   onStartThread: (initialName: string, initialContent: string) => void;
   onEditMessage?: (messageId: string, newContent: string) => void;
   onDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
-  onJoinActivity?: (appId: string, channelId?: string) => void;
+  onJoinAntApp?: (appId: string, channelId?: string) => void;
   onJumpToMessage?: (messageId: string) => void;
-  activeActivityAppId?: string | null;
+  activeAntAppId?: string | null;
   activeCallChannelId?: string | null;
   members?: any[];
   allMessages?: ColonyMessage[];

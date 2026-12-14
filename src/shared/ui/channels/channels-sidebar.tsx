@@ -60,7 +60,7 @@ export interface ChannelsSidebarProps {
   calendarEvents?: any[];
   onOpenServerEvents?: () => void;
   userBottomDock?: React.ReactNode;
-  selectedActivityAppId?: string | null;
+  selectedAntAppId?: string | null;
   onToggleCollapseSidebar?: () => void;
   onOpenAddonsSection?: (section: AtlasAddonsSection) => void;
   onOpenChat?: () => void;

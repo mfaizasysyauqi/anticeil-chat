@@ -9,7 +9,7 @@ import { renderAppIcon, type AppVisualInfo } from '@/features/chat/presentation/
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 
-type ActivityData = NonNullable<ColonyAttachment['activityData']>;
+type AntAppData = NonNullable<ColonyAttachment['antappData']>;
 
 export function MessageReplyQuote({
   msg,
@@ -67,7 +67,7 @@ export function MessageCommandSpine({
   t,
 }: {
   msg: ColonyMessage;
-  act: ActivityData;
+  act: AntAppData;
   actInfo: AppVisualInfo;
   onJumpToMessage?: (messageId: string) => void;
   t: Translator;
@@ -108,7 +108,7 @@ export function MessageSenderAvatar({
   t,
 }: {
   msg: ColonyMessage;
-  act?: ActivityData;
+  act?: AntAppData;
   actInfo?: AppVisualInfo | null;
   canOpenSenderProfile: boolean;
   onOpenSenderProfile: () => void;
@@ -163,7 +163,7 @@ export function MessageHeader({
   t,
 }: {
   msg: ColonyMessage;
-  act?: ActivityData;
+  act?: AntAppData;
   canOpenSenderProfile: boolean;
   onOpenSenderProfile: () => void;
   t: Translator;

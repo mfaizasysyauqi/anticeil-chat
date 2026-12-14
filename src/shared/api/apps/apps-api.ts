@@ -7,7 +7,7 @@ import {
 import {
   type VoiceAppDefinition,
   YouTubeIcon,
-} from '@/shared/contracts/voice/voice-activities';
+} from '@/shared/contracts/voice/voice-antapps';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import {
   Sparkles,

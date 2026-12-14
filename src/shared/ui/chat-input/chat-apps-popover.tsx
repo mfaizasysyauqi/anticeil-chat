@@ -1,7 +1,7 @@
-import { AppsActivityPopover, type AppsActivityPopoverProps } from '@/shared/ui/apps-activity-popover';
+import { AppsAntAppPopover, type AppsAntAppPopoverProps } from '@/shared/ui/apps-antapp-popover';
 
-export type ChatAppsPopoverProps = AppsActivityPopoverProps;
+export type ChatAppsPopoverProps = AppsAntAppPopoverProps;
 
 export function ChatAppsPopover(props: ChatAppsPopoverProps) {
-  return <AppsActivityPopover {...props} />;
+  return <AppsAntAppPopover {...props} />;
 }

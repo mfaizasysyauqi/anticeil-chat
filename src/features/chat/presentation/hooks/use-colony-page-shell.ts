@@ -78,7 +78,7 @@ export function useColonyPageShell() {
         voiceCallState.setIsCallPiP(true);
       }
       if (callChannelId && id === callChannelId && voiceCallState.isCallPiP) {
-        voiceCallState.setSelectedActivityAppId(null);
+        voiceCallState.setSelectedAntAppId(null);
       }
       setActiveChannelId(value);
     },
@@ -88,7 +88,7 @@ export function useColonyPageShell() {
       setActiveChannelId,
       voiceCallState.isCallPiP,
       voiceCallState.setIsCallPiP,
-      voiceCallState.setSelectedActivityAppId,
+      voiceCallState.setSelectedAntAppId,
     ],
   );
 
@@ -121,10 +121,10 @@ export function useColonyPageShell() {
     activeCallChannelId: voiceCallState.activeCallChannelId,
     setActiveCallChannelId,
     setIsCallPiP: voiceCallState.setIsCallPiP,
-    selectedActivityAppId: voiceCallState.selectedActivityAppId,
-    setSelectedActivityAppId: voiceCallState.setSelectedActivityAppId,
-    isActivityOpen: voiceCallState.isActivityOpen,
-    setIsActivityOpen: voiceCallState.setIsActivityOpen,
+    selectedAntAppId: voiceCallState.selectedAntAppId,
+    setSelectedAntAppId: voiceCallState.setSelectedAntAppId,
+    isAntAppOpen: voiceCallState.isAntAppOpen,
+    setIsAntAppOpen: voiceCallState.setIsAntAppOpen,
     currentUser,
     socket,
     t,

@@ -26,7 +26,7 @@ export function CallControlsBar({
   isAppLauncherOpen = false,
   onAppLauncherOpenChange,
   onLaunchApp,
-  onStopActivity,
+  onStopAntApp,
   activeColony,
   onCopyCallLink: _onCopyCallLink,
   onEndCall,
@@ -71,7 +71,7 @@ export function CallControlsBar({
       isAppLauncherOpen={isAppLauncherOpen}
       onAppLauncherOpenChange={onAppLauncherOpenChange}
       onLaunchApp={onLaunchApp}
-      onStopActivity={onStopActivity}
+      onStopAntApp={onStopAntApp}
       activeColony={activeColony}
       onEndCall={onEndCall}
       onTogglePiP={onTogglePiP}

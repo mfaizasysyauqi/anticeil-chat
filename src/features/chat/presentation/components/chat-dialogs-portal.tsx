@@ -79,9 +79,9 @@ export interface ChatDialogsPortalProps {
   setIsCallPiP: (pip: boolean) => void;
   isPlusOrAbove: boolean;
   socket: any;
-  selectedActivityAppId: string | null;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedAntAppId: string | null;
+  setSelectedAntAppId?: (id: string | null) => void;
+  setIsAntAppOpen: React.Dispatch<React.SetStateAction<boolean>>;
   navigate: (path: string) => void;
 
   isAuthRequiredOpen: boolean;
@@ -164,9 +164,9 @@ export function ChatDialogsPortal({
   setIsCallPiP,
   isPlusOrAbove,
   socket,
-  selectedActivityAppId,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  selectedAntAppId,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   navigate,
   isAuthRequiredOpen,
   setIsAuthRequiredOpen,
@@ -300,7 +300,7 @@ export function ChatDialogsPortal({
         members={members}
         isCallPiP={isCallPiP}
         activeCallChannelId={activeCallChannelId}
-        selectedActivityAppId={selectedActivityAppId}
+        selectedAntAppId={selectedAntAppId}
         channels={channels}
         activeChannel={activeChannel}
         activeColony={activeColony}
@@ -308,8 +308,8 @@ export function ChatDialogsPortal({
         currentUserName={currentUserName}
         isPlusOrAbove={isPlusOrAbove}
         socket={socket}
-        setIsActivityOpen={setIsActivityOpen}
-        setSelectedActivityAppId={setSelectedActivityAppId}
+        setIsAntAppOpen={setIsAntAppOpen}
+        setSelectedAntAppId={setSelectedAntAppId}
         setActiveChannelId={setActiveChannelId}
         setIsCallPiP={setIsCallPiP}
         setActiveCallChannelId={setActiveCallChannelId}

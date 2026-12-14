@@ -9,8 +9,8 @@ import type { ChatChannelViewProps } from '@/features/chat/presentation/componen
 export interface ChatStageChatPanelProps {
   viewProps: ChatChannelViewProps;
   activeColony: Colony | null;
-  isActivityChatSplitOpen: boolean;
-  setIsActivityChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isAntAppChatSplitOpen: boolean;
+  setIsAntAppChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
   stageContainerRef: React.RefObject<HTMLDivElement | null>;
   stageChatWidth: number;
   isResizingStageChat: boolean;
@@ -22,8 +22,8 @@ export interface ChatStageChatPanelProps {
 export function ChatStageChatPanel({
   viewProps,
   activeColony,
-  isActivityChatSplitOpen,
-  setIsActivityChatSplitOpen,
+  isAntAppChatSplitOpen,
+  setIsAntAppChatSplitOpen,
   stageContainerRef,
   stageChatWidth,
   isResizingStageChat,
@@ -62,11 +62,11 @@ export function ChatStageChatPanel({
               setActiveChannelId(fallbackChannel.id);
             }
           }}
-          onToggleChat={() => setIsActivityChatSplitOpen((prev) => !prev)}
-          isChatOpen={isActivityChatSplitOpen}
+          onToggleChat={() => setIsAntAppChatSplitOpen((prev) => !prev)}
+          isChatOpen={isAntAppChatSplitOpen}
         />
       </div>
-      {isActivityChatSplitOpen && (
+      {isAntAppChatSplitOpen && (
         <div
           style={{ width: `min(100%, ${stageChatWidth}px)` }}
           className={cn(
@@ -99,7 +99,7 @@ export function ChatStageChatPanel({
             </span>
             <button
               type="button"
-              onClick={() => setIsActivityChatSplitOpen(false)}
+              onClick={() => setIsAntAppChatSplitOpen(false)}
               className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               title={t('Tutup Chat Stage')}
             >

@@ -26,10 +26,10 @@ interface UseColonyPageContextParams {
   activeCallChannelId: string | null;
   setActiveCallChannelId: (id: string | null) => void;
   setIsCallPiP: (pip: boolean) => void;
-  selectedActivityAppId: string | null;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  isActivityOpen: boolean;
-  setIsActivityOpen: Dispatch<SetStateAction<boolean>>;
+  selectedAntAppId: string | null;
+  setSelectedAntAppId: (appId: string | null) => void;
+  isAntAppOpen: boolean;
+  setIsAntAppOpen: Dispatch<SetStateAction<boolean>>;
   currentUser: any;
   socket: any;
   t: (key: string, params?: Record<string, any>) => string;
@@ -51,10 +51,10 @@ export function useColonyPageContext({
   activeCallChannelId,
   setActiveCallChannelId,
   setIsCallPiP,
-  selectedActivityAppId,
-  setSelectedActivityAppId,
-  isActivityOpen,
-  setIsActivityOpen,
+  selectedAntAppId,
+  setSelectedAntAppId,
+  isAntAppOpen,
+  setIsAntAppOpen,
   currentUser,
   socket,
   t,
@@ -70,8 +70,8 @@ export function useColonyPageContext({
     setActiveChannelId,
     setActiveCallChannelId,
     setIsCallPiP,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setMembers,
     activeColonyId,
     activeChannelId,
@@ -158,9 +158,9 @@ export function useColonyPageContext({
     activeColonyId,
     activeChannelId,
     activeDmUsername,
-    selectedActivityAppId,
+    selectedAntAppId,
     channelsCount: channels.length,
-    isActivityOpen,
+    isAntAppOpen,
     homeView,
     setHomeView,
     setActiveColonyId,

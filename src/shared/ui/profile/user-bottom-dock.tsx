@@ -8,7 +8,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { UserProfileDialog, type UserPresenceStatus } from '@/shared/ui/profile/user-profile-dialog';
 import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
-import { UserBottomDockActivity } from '@/shared/ui/profile/user-bottom-dock-activity.tsx';
+import { UserBottomDockAntApp } from '@/shared/ui/profile/user-bottom-dock-antapp.tsx';
 import { UserBottomDockControls } from '@/shared/ui/profile/user-bottom-dock-controls';
 
 interface UserBottomDockProps {
@@ -27,9 +27,9 @@ interface UserBottomDockProps {
   activeCallChannelName?: string;
   activeColonyName?: string;
   /** True when the active call is a text-channel activity, not a voice channel call */
-  isActivityChannel?: boolean;
-  selectedActivityAppId?: string | null;
-  isActivityOpen?: boolean;
+  isAntAppChannel?: boolean;
+  selectedAntAppId?: string | null;
+  isAntAppOpen?: boolean;
   isCallPiP?: boolean;
   onReturnToCall?: () => void;
   onDisconnectCall?: () => void;
@@ -52,9 +52,9 @@ export function UserBottomDock({
   activeCallChannelId,
   activeCallChannelName,
   activeColonyName,
-  isActivityChannel = false,
-  selectedActivityAppId,
-  isActivityOpen,
+  isAntAppChannel = false,
+  selectedAntAppId,
+  isAntAppOpen,
   isCallPiP,
   onReturnToCall,
   onDisconnectCall,
@@ -113,14 +113,14 @@ export function UserBottomDock({
       )}
     >
       {/* 1. Discord-Style Active Activity Dock Card (Image 1) */}
-      <UserBottomDockActivity
-        selectedActivityAppId={selectedActivityAppId}
-        isActivityOpen={isActivityOpen}
+      <UserBottomDockAntApp
+        selectedAntAppId={selectedAntAppId}
+        isAntAppOpen={isAntAppOpen}
         isCallPiP={isCallPiP}
         activeCallChannelId={activeCallChannelId}
         activeCallChannelName={activeCallChannelName}
         activeColonyName={activeColonyName}
-        isActivityChannel={isActivityChannel}
+        isAntAppChannel={isAntAppChannel}
         onReturnToCall={onReturnToCall}
         onDisconnectCall={onDisconnectCall}
         t={t}

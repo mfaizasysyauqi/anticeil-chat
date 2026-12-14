@@ -4,7 +4,7 @@ import { ScrollArea } from '@/shared/ui/scroll-area';
 import { AppLogo } from '@/shared/ui/app-logo';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 
 export interface SplitAppPickerProps {
   apps: VoiceAppDefinition[];

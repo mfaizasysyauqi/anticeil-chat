@@ -55,7 +55,7 @@ export interface ChatHomeViewsProps {
   currentUser?: any;
   socket?: any;
   activeCallChannelId: string | null;
-  handleLaunchActivity: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
+  handleLaunchAntApp: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
   handleStartDM: (member: ColonyMember) => void;
   isShopView?: boolean;
   isQuestsView?: boolean;
@@ -63,9 +63,9 @@ export interface ChatHomeViewsProps {
   isColoniesView: boolean;
   requireAuth: (action: () => void, title?: string, desc?: string) => void;
   setIsCreateHubOpen: (open: boolean) => void;
-  selectedActivityAppId?: string | null;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  isActivityOpen?: boolean;
-  setIsActivityOpen?: (open: boolean) => void;
+  selectedAntAppId?: string | null;
+  setSelectedAntAppId?: (id: string | null) => void;
+  isAntAppOpen?: boolean;
+  setIsAntAppOpen?: (open: boolean) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }

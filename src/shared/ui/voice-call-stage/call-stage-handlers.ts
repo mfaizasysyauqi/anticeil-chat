@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-activities';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
 
 export interface CreateCallStageHandlersParams {
   t: (text: string, params?: Record<string, any>) => string;

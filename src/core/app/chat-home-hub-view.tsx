@@ -36,17 +36,17 @@ export function ChatHomeHubView({
     members,
     socket,
     activeCallChannelId,
-    handleLaunchActivity,
+    handleLaunchAntApp,
     handleStartDM,
     isShopView,
     isQuestsView,
     setHomeView,
     isColoniesView,
     setIsCreateHubOpen,
-    selectedActivityAppId,
-    setSelectedActivityAppId,
-    isActivityOpen,
-    setIsActivityOpen,
+    selectedAntAppId,
+    setSelectedAntAppId,
+    isAntAppOpen,
+    setIsAntAppOpen,
   } = props;
 
   if (isAssignmentsView) {
@@ -111,16 +111,16 @@ export function ChatHomeHubView({
         requireAuth={requireAuth}
         socket={socket}
         activeCallChannelId={activeCallChannelId}
-        onLaunchActivity={handleLaunchActivity}
+        onLaunchAntApp={handleLaunchAntApp}
         onOpenSidebar={onOpenNav}
         horizontalPadding={CHANNEL_HORIZONTAL_PADDING}
         onStartDM={handleStartDM}
         setActiveColonyId={setActiveColonyId}
         setActiveChannelId={setActiveChannelId}
-        selectedActivityAppId={selectedActivityAppId}
-        setSelectedActivityAppId={setSelectedActivityAppId}
-        isActivityOpen={isActivityOpen}
-        setIsActivityOpen={setIsActivityOpen}
+        selectedAntAppId={selectedAntAppId}
+        setSelectedAntAppId={setSelectedAntAppId}
+        isAntAppOpen={isAntAppOpen}
+        setIsAntAppOpen={setIsAntAppOpen}
       />
     );
   }
@@ -147,7 +147,7 @@ export function ChatHomeHubView({
         horizontalPadding={CHANNEL_HORIZONTAL_PADDING}
         verticalPadding={CHANNEL_VERTICAL_PADDING}
         onNavigateShop={() => setHomeView?.('shop')}
-        onLaunchActivity={(appId) => handleLaunchActivity(appId)}
+        onLaunchAntApp={(appId) => handleLaunchAntApp(appId)}
       />
     );
   }

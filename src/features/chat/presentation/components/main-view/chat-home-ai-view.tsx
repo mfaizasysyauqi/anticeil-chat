@@ -64,7 +64,7 @@ export function ChatHomeAiView({
       requireAuth={requireAuth}
       onOpenSidebar={onOpenNav}
       onLaunchStandalone={onLaunchStandalone}
-      onLaunchActivity={onLaunchStandalone}
+      onLaunchAntApp={onLaunchStandalone}
       onOpenApps={() => {
         setActiveChannelId('');
         setHomeView?.('apps');

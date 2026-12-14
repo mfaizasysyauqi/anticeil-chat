@@ -1,5 +1,5 @@
 import { useTranslation } from '@/core/i18n/index';
-import { resolveAtlasCopilotAlias, ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import { resolveAtlasCopilotAlias, ANTICEIL_APPS, type VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface UseAppLaunchParams {
@@ -9,12 +9,12 @@ export interface UseAppLaunchParams {
   socket?: any;
   channels: ColonyChannel[];
   activeCallChannelId?: string | null;
-  onLaunchActivity: (appId: string, fromChat?: boolean, targetChannelId?: string, targetColonyId?: string) => void;
+  onLaunchAntApp: (appId: string, fromChat?: boolean, targetChannelId?: string, targetColonyId?: string) => void;
   onStartDM?: (member: ColonyMember) => void;
   setActiveColonyId?: (colonyId: string) => void;
   setActiveChannelId?: (chId: string) => void;
-  setSelectedActivityAppId?: (id: string | null) => void;
-  setIsActivityOpen?: (open: boolean) => void;
+  setSelectedAntAppId?: (id: string | null) => void;
+  setIsAntAppOpen?: (open: boolean) => void;
   setStandaloneApp: (app: VoiceAppDefinition | null) => void;
   setSelectedAppForLaunch: (app: VoiceAppDefinition | null) => void;
   setIsLaunchDialogOpen: (open: boolean) => void;
@@ -28,12 +28,12 @@ export function useAppLaunch({
   socket,
   channels,
   activeCallChannelId,
-  onLaunchActivity,
+  onLaunchAntApp,
   onStartDM,
   setActiveColonyId,
   setActiveChannelId,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
   setStandaloneApp,
   setSelectedAppForLaunch,
   setIsLaunchDialogOpen,
@@ -61,17 +61,17 @@ export function useAppLaunch({
       trackRecentApp(app.id);
       const isFloatingAi = resolveAtlasCopilotAlias(app.id).canonicalId === 'atlas-copilot';
       if (activeCallChannelId && socket && !isFloatingAi) {
-        socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+        socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
           channelId: activeCallChannelId,
-          action: 'ACTIVITY_STOP',
+          action: 'ANTAPP_STOP',
           payload: {},
         });
       }
       setStandaloneApp(app);
-      setSelectedActivityAppId?.(app.id);
-      setIsActivityOpen?.(true);
+      setSelectedAntAppId?.(app.id);
+      setIsAntAppOpen?.(true);
       const url = new URL(window.location.href);
-      url.searchParams.set('activity', app.id);
+      url.searchParams.set('antapp', app.id);
       window.history.replaceState(null, '', url.toString());
     }
   };
@@ -92,7 +92,7 @@ export function useAppLaunch({
       if (activeVoiceCh) {
         trackRecentApp(app.id);
         setStandaloneApp(null);
-        onLaunchActivity(app.id, false, activeVoiceCh.id, activeVoiceCh.colonyId);
+        onLaunchAntApp(app.id, false, activeVoiceCh.id, activeVoiceCh.colonyId);
         return;
       }
     }
@@ -111,7 +111,7 @@ export function useAppLaunch({
     trackRecentApp(options.appId);
     setStandaloneApp(null);
     const url = new URL(window.location.href);
-    url.searchParams.delete('activity');
+    url.searchParams.delete('antapp');
     window.history.replaceState(null, '', url.toString());
 
     if (options.targetType === 'server') {
@@ -121,7 +121,7 @@ export function useAppLaunch({
       if (options.channelId && setActiveChannelId) {
         setActiveChannelId(options.channelId);
       }
-      onLaunchActivity(options.appId, false, options.channelId, options.colonyId);
+      onLaunchAntApp(options.appId, false, options.channelId, options.colonyId);
     } else {
       if (options.member && onStartDM) {
         onStartDM(options.member);
@@ -131,7 +131,7 @@ export function useAppLaunch({
           setActiveChannelId(options.channelId);
         }
       }
-      onLaunchActivity(options.appId, false, options.channelId, 'anticeil');
+      onLaunchAntApp(options.appId, false, options.channelId, 'anticeil');
     }
   };
 

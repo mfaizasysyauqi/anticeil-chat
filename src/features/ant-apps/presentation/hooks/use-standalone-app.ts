@@ -4,7 +4,7 @@ import {
   ANTICEIL_APPS,
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
-} from '@/shared/contracts/voice/voice-activities';
+} from '@/shared/contracts/voice/voice-antapps';
 
 const EMPTY_PANES: StandalonePanesState = {
   primaryAppId: null,
@@ -15,8 +15,8 @@ const EMPTY_PANES: StandalonePanesState = {
 
 export function useStandaloneApp({
   appList,
-  selectedActivityAppId,
-  isActivityOpen,
+  selectedAntAppId,
+  isAntAppOpen,
   activeCallChannelId,
   onRequestLaunch,
 }: UseStandaloneAppParams): UseStandaloneAppResult {
@@ -113,16 +113,16 @@ export function useStandaloneApp({
   }, []);
 
   useEffect(() => {
-    if (isActivityOpen === false) {
+    if (isAntAppOpen === false) {
       setPanes(EMPTY_PANES);
       setCopilotSplitSuggestionAppId(null);
       return;
     }
-    if (!selectedActivityAppId || activeCallChannelId) return;
-    const app = resolveApp(appList, selectedActivityAppId);
+    if (!selectedAntAppId || activeCallChannelId) return;
+    const app = resolveApp(appList, selectedAntAppId);
     if (!app) return;
     setPanes((prev) => openIntoPanes(prev, app.id));
-  }, [selectedActivityAppId, isActivityOpen, activeCallChannelId, appList]);
+  }, [selectedAntAppId, isAntAppOpen, activeCallChannelId, appList]);
 
   useEffect(() => {
     const handleClose = () => {
@@ -141,10 +141,10 @@ export function useStandaloneApp({
       setPanes((prev) => openIntoPanes(prev, app.id));
       if (isCopilotAppId(app.id)) setCopilotSplitSuggestionAppId(app.id);
     };
-    window.addEventListener('anticeil_activity_close', handleClose);
+    window.addEventListener('anticeil_antapp_close', handleClose);
     window.addEventListener('anticeil_launch_standalone', handleLaunch);
     return () => {
-      window.removeEventListener('anticeil_activity_close', handleClose);
+      window.removeEventListener('anticeil_antapp_close', handleClose);
       window.removeEventListener('anticeil_launch_standalone', handleLaunch);
     };
   }, [appList]);
@@ -153,14 +153,14 @@ export function useStandaloneApp({
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     const pairedAppId =
-      selectedActivityAppId === panes.secondaryAppId ? panes.primaryAppId : panes.secondaryAppId;
+      selectedAntAppId === panes.secondaryAppId ? panes.primaryAppId : panes.secondaryAppId;
     if (pairedAppId) {
-      url.searchParams.set('activity2', pairedAppId);
+      url.searchParams.set('antapp2', pairedAppId);
     } else {
-      url.searchParams.delete('activity2');
+      url.searchParams.delete('antapp2');
     }
     window.history.replaceState(null, '', url.toString());
-  }, [panes.primaryAppId, panes.secondaryAppId, selectedActivityAppId]);
+  }, [panes.primaryAppId, panes.secondaryAppId, selectedAntAppId]);
 
   return {
     primaryApp,
@@ -198,7 +198,7 @@ function resolveApp(appList: VoiceAppDefinition[], appId: string | null): VoiceA
   );
 }
 
-function readActivityParam(param: string): string | null {
+function readAntAppParam(param: string): string | null {
   if (typeof window === 'undefined') return null;
   const value = new URLSearchParams(window.location.search).get(param);
   if (!value) return null;
@@ -206,8 +206,8 @@ function readActivityParam(param: string): string | null {
 }
 
 function readInitialPanes(): StandalonePanesState {
-  const primaryAppId = readActivityParam('activity');
-  const secondaryAppId = readActivityParam('activity2');
+  const primaryAppId = readAntAppParam('antapp');
+  const secondaryAppId = readAntAppParam('antapp2');
   if (!primaryAppId && secondaryAppId) {
     return {
       primaryAppId: secondaryAppId,
@@ -262,8 +262,8 @@ export type AppPaneId = 'primary' | 'secondary';
 
 export interface UseStandaloneAppParams {
   appList: VoiceAppDefinition[];
-  selectedActivityAppId?: string | null;
-  isActivityOpen?: boolean;
+  selectedAntAppId?: string | null;
+  isAntAppOpen?: boolean;
   activeCallChannelId?: string | null;
   onRequestLaunch: (app: VoiceAppDefinition) => void;
 }

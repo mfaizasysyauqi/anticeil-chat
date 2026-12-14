@@ -50,9 +50,9 @@ export function ChatChannelFeed({
     setIsCreateThreadModalOpen,
     handleEditMessage,
     handleDeleteMessage,
-    handleLaunchActivity,
+    handleLaunchAntApp,
     handleJumpToMessage,
-    selectedActivityAppId,
+    selectedAntAppId,
     activeCallChannelId,
     messagesEndRef,
     colonies = [],
@@ -143,9 +143,9 @@ export function ChatChannelFeed({
         }}
         onEditMessage={handleEditMessage}
         onDeleteMessage={handleDeleteMessage}
-        onJoinActivity={(appId, channelId) => handleLaunchActivity(appId, true, channelId)}
+        onJoinAntApp={(appId, channelId) => handleLaunchAntApp(appId, true, channelId)}
         onJumpToMessage={handleJumpToMessage}
-        activeActivityAppId={selectedActivityAppId}
+        activeAntAppId={selectedAntAppId}
         activeCallChannelId={activeCallChannelId}
         messagesEndRef={messagesEndRef}
         colonies={colonies}
@@ -231,7 +231,7 @@ export function ChatChannelFeed({
         setIsTemplatePopoverOpen={setIsTemplatePopoverOpen}
         appsSearchQuery={appsSearchQuery}
         setAppsSearchQuery={setAppsSearchQuery}
-        onLaunchActivity={handleLaunchActivity}
+        onLaunchAntApp={handleLaunchAntApp}
         onOpenCreateThreadModal={() => setIsCreateThreadModalOpen(true)}
         onScheduleMessage={handleScheduleMessage}
         onSubmitPoll={handleCreatePoll}

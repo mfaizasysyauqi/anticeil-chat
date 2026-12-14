@@ -31,7 +31,7 @@ export interface QuestsViewProps {
   horizontalPadding?: string;
   verticalPadding?: string;
   onNavigateShop?: () => void;
-  onLaunchActivity?: (appId: string) => void;
+  onLaunchAntApp?: (appId: string) => void;
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
@@ -41,7 +41,7 @@ export function QuestsView({
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
   onNavigateShop,
-  onLaunchActivity,
+  onLaunchAntApp,
   currentUser,
   requireAuth,
 }: QuestsViewProps) {
@@ -81,7 +81,7 @@ export function QuestsView({
     handleAcceptQuest,
     handleProgressQuest,
     handleClaimReward,
-  } = useQuestsData({ currentUser, requireAuth, onLaunchActivity });
+  } = useQuestsData({ currentUser, requireAuth, onLaunchAntApp });
 
   const {
     isQuestModalOpen,

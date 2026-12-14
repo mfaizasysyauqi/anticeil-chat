@@ -1,14 +1,14 @@
 import type { ElementType } from 'react';
 import { Gamepad2, Sparkles, Tv } from 'lucide-react';
 
-export interface ActivitySectionConfig {
+export interface AntAppSectionConfig {
   id: 'productivity' | 'game' | 'entertainment';
   title: string;
   description: string;
   icon: ElementType;
 }
 
-export const ACTIVITY_SECTIONS: ActivitySectionConfig[] = [
+export const ANTAPP_SECTIONS: AntAppSectionConfig[] = [
   {
     id: 'productivity',
     title: 'Utilitas & Produktivitas',

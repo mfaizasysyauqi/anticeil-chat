@@ -5,7 +5,7 @@ import { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat
 import type { ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 import { useStageChatWidth } from '@/features/chat/presentation/components/main-view/use-stage-chat-width';
-import { useActivityChatSplit } from '@/features/chat/presentation/components/main-view/use-activity-chat-split';
+import { useAntAppChatSplit } from '@/features/chat/presentation/components/main-view/use-antapp-chat-split';
 import { useEndCallHandler } from '@/features/chat/presentation/components/main-view/use-end-call-handler';
 
 export function useChatChannelStageState(props: ChatChannelViewProps) {
@@ -15,10 +15,10 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
     activeCallChannelId,
     setActiveCallChannelId,
     isCallPiP,
-    isActivityOpen,
-    selectedActivityAppId,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    isAntAppOpen,
+    selectedAntAppId,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setActiveChannelId,
     colonyChannels,
     activeColony,
@@ -38,8 +38,8 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
     }
   }, [activeCallChannelId, activeChannel]);
 
-  const [isActivityChatSplitOpen, setIsActivityChatSplitOpen] = React.useState(false);
-  const { activitySplitHeight, splitContainerRef, handleSplitPointerDown } = useActivityChatSplit();
+  const [isAntAppChatSplitOpen, setIsAntAppChatSplitOpen] = React.useState(false);
+  const { antappSplitHeight, splitContainerRef, handleSplitPointerDown } = useAntAppChatSplit();
 
   const [colonyRoles, setColonyRoles] = React.useState<ColonyCustomRole[]>([]);
   const chatTranslations = useChatTranslations({
@@ -67,18 +67,18 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
   }, [activeColony?.id]);
 
   React.useEffect(() => {
-    if (!isActivityOpen && !selectedActivityAppId && activeCallChannelId !== activeChannel?.id) {
-      setIsActivityChatSplitOpen(false);
+    if (!isAntAppOpen && !selectedAntAppId && activeCallChannelId !== activeChannel?.id) {
+      setIsAntAppChatSplitOpen(false);
     }
-  }, [activeChannel?.id, activeCallChannelId, isActivityOpen, selectedActivityAppId]);
+  }, [activeChannel?.id, activeCallChannelId, isAntAppOpen, selectedAntAppId]);
 
   React.useEffect(() => {
     if (activeChannel?.type === 'voice' && !isCallPiP && activeCallChannelId !== activeChannel.id) {
       setActiveCallChannelId(activeChannel.id);
-    } else if (selectedActivityAppId && isActivityOpen && !activeCallChannelId && activeChannel?.id) {
+    } else if (selectedAntAppId && isAntAppOpen && !activeCallChannelId && activeChannel?.id) {
       setActiveCallChannelId(activeChannel.id);
     }
-  }, [activeChannel?.id, activeChannel?.type, isCallPiP, selectedActivityAppId, isActivityOpen, activeCallChannelId, setActiveCallChannelId]);
+  }, [activeChannel?.id, activeChannel?.type, isCallPiP, selectedAntAppId, isAntAppOpen, activeCallChannelId, setActiveCallChannelId]);
 
   const {
     stageContainerRef,
@@ -150,13 +150,13 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
     activeChannel &&
       (activeCallChannelId === activeChannel.id ||
         activeChannel.type === 'voice' ||
-        (!activeCallChannelId && isActivityOpen && selectedActivityAppId)) &&
-      (isActivityOpen || activeChannel.type === 'voice') &&
+        (!activeCallChannelId && isAntAppOpen && selectedAntAppId)) &&
+      (isAntAppOpen || activeChannel.type === 'voice') &&
       !isCallPiP
   );
 
   const handleEndCall = useEndCallHandler({
-    setIsActivityChatSplitOpen,
+    setIsAntAppChatSplitOpen,
     activeCallChannelId,
     activeChannel,
     socket: props.socket,
@@ -164,19 +164,19 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
     currentUser,
     friends,
     activeColony,
-    selectedActivityAppId,
+    selectedAntAppId,
     colonyChannels,
     setActiveCallChannelId,
-    setSelectedActivityAppId,
-    setIsActivityOpen,
+    setSelectedAntAppId,
+    setIsAntAppOpen,
     setActiveChannelId,
     callStartTimeRef,
   });
 
   return {
-    isActivityChatSplitOpen,
-    setIsActivityChatSplitOpen,
-    activitySplitHeight,
+    isAntAppChatSplitOpen,
+    setIsAntAppChatSplitOpen,
+    antappSplitHeight,
     splitContainerRef,
     handleSplitPointerDown,
     colonyRoles,

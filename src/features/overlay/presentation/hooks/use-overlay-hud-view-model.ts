@@ -19,7 +19,7 @@ export interface UseOverlayHudViewModelParams {
   messages: OverlayChatMessage[];
   activeChannel: AppOverlayControllerProps['activeChannel'];
   activeCallChannelId: AppOverlayControllerProps['activeCallChannelId'];
-  selectedActivityAppId: AppOverlayControllerProps['selectedActivityAppId'];
+  selectedAntAppId: AppOverlayControllerProps['selectedAntAppId'];
   currentUser: AppOverlayControllerProps['currentUser'];
   currentUserName: AppOverlayControllerProps['currentUserName'];
   onSendQuickMessage: AppOverlayControllerProps['onSendQuickMessage'];
@@ -44,7 +44,7 @@ export function useOverlayHudViewModel({
   messages,
   activeChannel,
   activeCallChannelId,
-  selectedActivityAppId,
+  selectedAntAppId,
   currentUser,
   currentUserName,
   onSendQuickMessage,
@@ -96,9 +96,9 @@ export function useOverlayHudViewModel({
   );
 
   const runningAppMeta = useMemo(() => {
-    if (!selectedActivityAppId) return null;
-    return getNativeApp(selectedActivityAppId) || null;
-  }, [selectedActivityAppId]);
+    if (!selectedAntAppId) return null;
+    return getNativeApp(selectedAntAppId) || null;
+  }, [selectedAntAppId]);
 
   const isOverlayChannelDm = Boolean(
     activeChannel?.isDirectMessage ||

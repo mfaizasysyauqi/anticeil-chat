@@ -57,19 +57,19 @@ export function SidebarChannelItemActions({
 interface SidebarChannelActivityBadgeProps {
   channel: ColonyChannel;
   activeCallChannelId: string | null;
-  selectedActivityAppId?: string | null;
+  selectedAntAppId?: string | null;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
 export function SidebarChannelActivityBadge({
   channel,
   activeCallChannelId,
-  selectedActivityAppId,
+  selectedAntAppId,
   t,
 }: SidebarChannelActivityBadgeProps) {
   if (
     activeCallChannelId === channel.id &&
-    (selectedActivityAppId === 'watch-together' || selectedActivityAppId === 'youtube')
+    (selectedAntAppId === 'watch-together' || selectedAntAppId === 'youtube')
   ) {
     return (
       <div

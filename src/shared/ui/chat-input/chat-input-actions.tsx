@@ -36,7 +36,7 @@ interface ChatInputActionsProps {
   setIsTemplatePopoverOpen: (open: boolean) => void;
   appsSearchQuery: string;
   setAppsSearchQuery: (q: string) => void;
-  onLaunchActivity: (id: string) => void;
+  onLaunchAntApp: (id: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -70,7 +70,7 @@ export function ChatInputActions({
   setIsTemplatePopoverOpen,
   appsSearchQuery,
   setAppsSearchQuery,
-  onLaunchActivity,
+  onLaunchAntApp,
   t,
 }: ChatInputActionsProps) {
   return (
@@ -149,7 +149,7 @@ export function ChatInputActions({
           }}
           appsSearchQuery={appsSearchQuery}
           setAppsSearchQuery={setAppsSearchQuery}
-          onLaunchActivity={onLaunchActivity}
+          onLaunchAntApp={onLaunchAntApp}
           isVoiceChannel={false}
         />
       </div>

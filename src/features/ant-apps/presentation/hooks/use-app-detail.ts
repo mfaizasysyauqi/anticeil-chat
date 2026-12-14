@@ -2,12 +2,12 @@ import { useState, useEffect, useMemo, type ElementType, type Dispatch, type Set
 import { FileText, ShieldCheck, HelpCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-activities';
-import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-activities';
+import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { ANTICEIL_APPS } from '@/shared/contracts/voice/voice-antapps';
 import { appsApi } from '@/shared/api/apps/apps-api';
 import { useTranslation } from '@/core/i18n/index';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
-import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/ant-apps/presentation/components/activity-card';
+import { getAppCategoryLabel, resolveValidAppIcon } from '@/features/ant-apps/presentation/components/antapp-card';
 import { rankApps } from '@/features/ant-apps/domain/usecases/rank-apps';
 
 export interface AppEditFormState {

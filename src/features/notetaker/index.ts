@@ -1,5 +1,5 @@
 export { NotetakerOverlay, NotetakerPanel } from './presentation/components/notetaker-workspace';
-export { NotetakerActivityStage } from './presentation/components/notetaker-activity-stage';
+export { NotetakerAntAppStage } from './presentation/components/notetaker-antapp-stage';
 export { openNotetaker, useNotetakerStore } from './presentation/stores/notetaker-store';
 export type {
   ActionItem,

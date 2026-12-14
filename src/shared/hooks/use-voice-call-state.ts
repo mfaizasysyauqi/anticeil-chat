@@ -28,7 +28,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
 
   const [isCallPiP, setIsCallPiP] = useState(false);
 
-  const [isActivityOpen, setIsActivityOpen] = useState(() => {
+  const [isAntAppOpen, setIsAntAppOpen] = useState(() => {
     if (typeof window !== 'undefined') {
       return Boolean(new URLSearchParams(window.location.search).get('activity'));
     }
@@ -37,7 +37,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
 
   const [activeCallCounts, setActiveCallCounts] = useState<Record<string, number>>({});
 
-  const [selectedActivityAppId, setSelectedActivityAppId] = useState<string | null>(() => {
+  const [selectedAntAppId, setSelectedAntAppId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
       const act = new URLSearchParams(window.location.search).get('activity');
       if (act === 'youtube') return 'watch-together';
@@ -57,12 +57,12 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
       if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
         const appId = data.payload?.appId;
         if (appId) {
-          setSelectedActivityAppId(appId);
-          setIsActivityOpen(true);
+          setSelectedAntAppId(appId);
+          setIsAntAppOpen(true);
         }
       } else if (data.action === 'ACTIVITY_STOP') {
-        setSelectedActivityAppId(null);
-        setIsActivityOpen(false);
+        setSelectedAntAppId(null);
+        setIsAntAppOpen(false);
         if (typeof window !== 'undefined') {
           const url = new URL(window.location.href);
           if (url.searchParams.has('activity')) {
@@ -82,8 +82,8 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
   // Global activity close event listener to purge URL and state
   useEffect(() => {
     const handleClose = () => {
-      setSelectedActivityAppId(null);
-      setIsActivityOpen(false);
+      setSelectedAntAppId(null);
+      setIsAntAppOpen(false);
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         if (url.searchParams.has('activity')) {
@@ -121,12 +121,12 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
     setActiveCallChannelId,
     isCallPiP,
     setIsCallPiP,
-    isActivityOpen,
-    setIsActivityOpen,
+    isAntAppOpen,
+    setIsAntAppOpen,
     activeCallCounts,
     setActiveCallCounts,
-    selectedActivityAppId,
-    setSelectedActivityAppId,
+    selectedAntAppId,
+    setSelectedAntAppId,
     appsSearchQuery,
     setAppsSearchQuery,
   };

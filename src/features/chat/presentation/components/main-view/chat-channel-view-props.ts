@@ -50,10 +50,10 @@ export interface ChatChannelViewProps {
   colonyChannels: ColonyChannel[];
   friends: { allFriends: any[]; [key: string]: any };
   handleCreateCallLog?: (log: any) => void;
-  isActivityOpen?: boolean;
-  selectedActivityAppId: string | null;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  setIsActivityOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isAntAppOpen?: boolean;
+  selectedAntAppId: string | null;
+  setSelectedAntAppId: (appId: string | null) => void;
+  setIsAntAppOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsCallPiP: (pip: boolean) => void;
   navigate: NavigateFunction;
 
@@ -93,7 +93,7 @@ export interface ChatChannelViewProps {
   setNewThreadInitialMsg: (msg: string) => void;
   handleEditMessage?: (messageId: string, newContent: string) => void;
   handleDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
-  handleLaunchActivity: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
+  handleLaunchAntApp: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   stagedAttachment: CommunityAttachment | null;
   setStagedAttachment: (att: CommunityAttachment | null) => void;

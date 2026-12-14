@@ -22,8 +22,8 @@ export interface UseChatInitLoaderProps {
   setActiveChannelId: React.Dispatch<React.SetStateAction<string>>;
   setActiveCallChannelId: (id: string | null) => void;
   setIsCallPiP: (pip: boolean) => void;
-  setSelectedActivityAppId: (appId: string | null) => void;
-  setIsActivityOpen: (open: boolean) => void;
+  setSelectedAntAppId: (appId: string | null) => void;
+  setIsAntAppOpen: (open: boolean) => void;
   setMessagesMap: React.Dispatch<
     React.SetStateAction<Record<string, ColonyMessage[]>>
   >;

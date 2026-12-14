@@ -1,7 +1,7 @@
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { PermissionsSettings } from '@/shared/api/user-settings/user-settings-api';
 import type { LiveCallParticipantInfo, OverlayNotificationItem } from '@/features/overlay/presentation/components/overlay-hud-types';
-import { resolveActivityNotification } from '@/features/overlay/domain/usecases/resolve-activity-notification';
+import { resolveAntAppNotification } from '@/features/overlay/domain/usecases/resolve-antapp-notification';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -16,7 +16,7 @@ interface UseOverlayRealtimeEventsParams {
   pushOverlayNotification: (item: Omit<OverlayNotificationItem, 'id' | 'createdAt'>) => void;
   gameDmsVisibility: PermissionsSettings['gameDmsVisibility'];
   activeColonyId?: string | null;
-  currentActivityAppId?: string | null;
+  currentAntAppId?: string | null;
   t: Translate;
 }
 
@@ -31,7 +31,7 @@ export function useOverlayRealtimeEvents({
   pushOverlayNotification,
   gameDmsVisibility,
   activeColonyId,
-  currentActivityAppId,
+  currentAntAppId,
   t,
 }: UseOverlayRealtimeEventsParams) {
   const callParticipantsRef = useRef(callParticipants);
@@ -112,15 +112,15 @@ export function useOverlayRealtimeEvents({
     const handleActivityEvent = (data: any) => {
       if (!data || data.fromUserId === currentUserId) return;
       if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ACTIVITY') {
-        const { category, appTitle, isSameActivity } = resolveActivityNotification({
+        const { category, appTitle, isSameAntApp } = resolveAntAppNotification({
           appId: data.payload?.appId,
           appTitle: data.payload?.appName,
-          currentActivityAppId,
+          currentAntAppId,
         });
         pushOverlayNotification({
           category,
-          title: isSameActivity ? t('Sedang Diputar') : t('Aktivitas Dimulai'),
-          body: isSameActivity
+          title: isSameAntApp ? t('Sedang Diputar') : t('Aktivitas Dimulai'),
+          body: isSameAntApp
             ? t('{{name}} mulai memainkan aktivitas yang sama dengan Anda.', { name: appTitle })
             : appTitle,
           channelId: data.channelId,
@@ -171,7 +171,7 @@ export function useOverlayRealtimeEvents({
     currentUserId,
     gameDmsVisibility,
     activeColonyId,
-    currentActivityAppId,
+    currentAntAppId,
     pushOverlayNotification,
     t,
   ]);

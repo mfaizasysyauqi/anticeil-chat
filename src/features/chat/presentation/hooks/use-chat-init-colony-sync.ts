@@ -14,8 +14,8 @@ export function useChatInitColonySync({
   setActiveChannelId,
   setActiveCallChannelId,
   setIsCallPiP,
-  setSelectedActivityAppId,
-  setIsActivityOpen,
+  setSelectedAntAppId,
+  setIsAntAppOpen,
 }: UseChatInitLoaderProps) {
   const initialTargetChannelRef = useRef<string | null>(null);
   if (initialTargetChannelRef.current === null && typeof window !== 'undefined') {
@@ -110,8 +110,8 @@ export function useChatInitColonySync({
               targetActivityParam === 'youtube'
                 ? 'watch-together'
                 : targetActivityParam;
-            setSelectedActivityAppId(normalizedAct);
-            setIsActivityOpen(true);
+            setSelectedAntAppId(normalizedAct);
+            setIsAntAppOpen(true);
           }
           let matchedTarget = targetChannelParam
             ? res.find((c) => c.id === targetChannelParam)

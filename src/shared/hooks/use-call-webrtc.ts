@@ -10,8 +10,8 @@ import {
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import type { ColonyChannel, Colony } from '@/core/types';
-import { useCallActivity } from '@/shared/hooks/use-call-activity';
-import { useCallActivitySync } from '@/shared/hooks/use-call-activity-sync';
+import { useCallAntApp } from '@/shared/hooks/use-call-antapp';
+import { useCallAntAppSync } from '@/shared/hooks/use-call-antapp-sync';
 import { useCallConnectionLifecycle } from '@/shared/hooks/use-call-connection-lifecycle';
 import { useCallMediaActions } from '@/shared/hooks/use-call-media-actions';
 import { useAfkVoiceMigration } from '@/shared/hooks/use-afk-voice-migration';
@@ -32,8 +32,8 @@ export interface UseCallWebRTCOptions {
   socket: Socket | null;
   isCallActive: boolean;
   initialAppId?: string | null;
-  onToggleActivity?: (open?: boolean) => void;
-  onActivityChange?: (appId: string | null) => void;
+  onToggleAntApp?: (open?: boolean) => void;
+  onAntAppChange?: (appId: string | null) => void;
 }
 
 export function useCallWebRTC({
@@ -44,8 +44,8 @@ export function useCallWebRTC({
   socket,
   isCallActive,
   initialAppId,
-  onToggleActivity,
-  onActivityChange,
+  onToggleAntApp,
+  onAntAppChange,
 }: UseCallWebRTCOptions) {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
@@ -76,14 +76,14 @@ export function useCallWebRTC({
     currentActiveApp,
     currentActiveAppRef,
     handleLaunchApp,
-    handleStopActivity,
-  } = useCallActivity({
+    handleStopAntApp,
+  } = useCallAntApp({
     channel,
     activeColony,
     currentUser,
     initialAppId,
-    onToggleActivity,
-    onActivityChange,
+    onToggleAntApp,
+    onAntAppChange,
     roomSocket,
     isStandaloneChannel,
     colonyId,
@@ -241,15 +241,15 @@ export function useCallWebRTC({
     livekitBgRef,
   });
 
-  useCallActivitySync({
+  useCallAntAppSync({
     socket: roomSocket,
     channelId: channel.id,
     colonyId,
     activeAppIdRef,
     currentActiveAppRef,
     setActiveAppId,
-    onToggleActivity,
-    onActivityChange,
+    onToggleAntApp,
+    onAntAppChange,
     currentUserId: currentUser?.id,
     participantsCount: participants.length,
   });
@@ -312,7 +312,7 @@ export function useCallWebRTC({
     handleToggleVideo,
     handleToggleScreenShare,
     handleLaunchApp,
-    handleStopActivity,
+    handleStopAntApp,
     cameraPreviewStream,
     confirmCameraPreview,
     cancelCameraPreview,

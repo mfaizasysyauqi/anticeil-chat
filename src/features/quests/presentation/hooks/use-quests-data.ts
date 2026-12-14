@@ -8,10 +8,10 @@ import { shopApi, type ShopBalance } from '@/shared/api/shop/shop-api';
 export interface UseQuestsDataOptions {
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-  onLaunchActivity?: (appId: string) => void;
+  onLaunchAntApp?: (appId: string) => void;
 }
 
-export function useQuestsData({ currentUser, requireAuth, onLaunchActivity }: UseQuestsDataOptions) {
+export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQuestsDataOptions) {
   const { t } = useTranslation();
   const [quests, setQuests] = useState<QuestItem[]>([]);
   const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
@@ -87,8 +87,8 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchActivity }: Us
         toast.error(res?.message || t('Gagal memperbarui progres quest'));
       }
 
-      if (quest.appId && onLaunchActivity) {
-        onLaunchActivity(quest.appId);
+      if (quest.appId && onLaunchAntApp) {
+        onLaunchAntApp(quest.appId);
       }
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memperbarui quest'));

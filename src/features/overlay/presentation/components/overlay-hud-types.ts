@@ -21,7 +21,7 @@ export interface AppOverlayControllerProps {
   channels: ColonyChannel[];
   messages: ColonyMessage[];
   activeCallChannelId: string | null;
-  selectedActivityAppId: string | null;
+  selectedAntAppId: string | null;
   isMuted: boolean;
   setIsMuted?: (muted: boolean) => void;
   isDeafened: boolean;

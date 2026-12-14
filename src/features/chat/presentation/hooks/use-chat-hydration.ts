@@ -10,7 +10,7 @@ import { SERVER_UNREAD_COUNTS_ENABLED } from '@/shared/hooks/chat-init.shared';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatHydration(props: UseChatInitLoaderProps) {
-  const { currentUser, activeColonyId, setChannels, setMembers, setColonies, setActiveColonyId, setActiveChannelId, setActiveCallChannelId, setIsCallPiP, setSelectedActivityAppId, setIsActivityOpen, setSubscriptionPlan, setUnreadCounts } = props;
+  const { currentUser, activeColonyId, setChannels, setMembers, setColonies, setActiveColonyId, setActiveChannelId, setActiveCallChannelId, setIsCallPiP, setSelectedAntAppId, setIsAntAppOpen, setSubscriptionPlan, setUnreadCounts } = props;
   const lastHydratedAuthRef = useRef<string | null>(null);
 
   // 1. Hydrate channels, colonies, friends, and unread counts on mount AND after login/account switch
@@ -149,8 +149,8 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
                 targetActivityParam === 'youtube'
                   ? 'watch-together'
                   : targetActivityParam;
-              setSelectedActivityAppId(normalizedAct);
-              setIsActivityOpen(true);
+              setSelectedAntAppId(normalizedAct);
+              setIsAntAppOpen(true);
             }
             if (targetChannelParam) {
               const decodedParam = decodeURIComponent(targetChannelParam);

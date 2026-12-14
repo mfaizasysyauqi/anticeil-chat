@@ -5,9 +5,9 @@ interface UseUrlSyncOptions {
   activeColonyId: string;
   activeChannelId: string;
   activeDmUsername?: string | null;
-  selectedActivityAppId: string | null;
+  selectedAntAppId: string | null;
   channelsCount: number;
-  isActivityOpen: boolean;
+  isAntAppOpen: boolean;
   homeView?: string;
   setHomeView?: (view: any) => void;
   setActiveColonyId?: (id: string) => void;
@@ -18,9 +18,9 @@ export function useUrlSync({
   activeColonyId,
   activeChannelId,
   activeDmUsername,
-  selectedActivityAppId,
+  selectedAntAppId,
   channelsCount,
-  isActivityOpen,
+  isAntAppOpen,
   homeView,
   setHomeView,
   setActiveColonyId,
@@ -301,8 +301,8 @@ export function useUrlSync({
         return;
       }
 
-      if (selectedActivityAppId) {
-        url.searchParams.set('activity', selectedActivityAppId);
+      if (selectedAntAppId) {
+        url.searchParams.set('activity', selectedAntAppId);
       } else {
         url.searchParams.delete('activity');
       }
@@ -320,5 +320,5 @@ export function useUrlSync({
         window.history.replaceState(null, '', targetPath + newSearch);
       }
     } catch {}
-  }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedActivityAppId, channelsCount, isActivityOpen]);
+  }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedAntAppId, channelsCount, isAntAppOpen]);
 }

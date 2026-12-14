@@ -20,7 +20,7 @@ export interface SidebarChannelItemProps {
   setActiveCallChannelId: (id: string | null) => void;
   setIsCallPiP: (pip: boolean) => void;
   activeCallCounts?: Record<string, number>;
-  selectedActivityAppId?: string | null;
+  selectedAntAppId?: string | null;
   threadsMap: Record<string, any[]>;
   channelThreads: any[];
   activeThread: any;
@@ -41,7 +41,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
   setActiveCallChannelId,
   setIsCallPiP,
   activeCallCounts = {},
-  selectedActivityAppId,
+  selectedAntAppId,
   threadsMap,
   channelThreads,
   activeThread,
@@ -88,7 +88,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
         onItemClick={onItemClick}
         onOpenInvite={onOpenInvite}
         onOpenEditChannel={onOpenEditChannel}
-        selectedActivityAppId={selectedActivityAppId}
+        selectedAntAppId={selectedAntAppId}
         activeCallChannelId={activeCallChannelId}
         t={t}
       />
@@ -181,7 +181,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
         <SidebarChannelActivityBadge
           channel={ch}
           activeCallChannelId={activeCallChannelId}
-          selectedActivityAppId={selectedActivityAppId}
+          selectedAntAppId={selectedAntAppId}
           t={t}
         />
         <SidebarChannelItemActions

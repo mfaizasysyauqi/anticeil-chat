@@ -36,9 +36,9 @@ export function MessageItem({
   onStartThread,
   onEditMessage,
   onDeleteMessage,
-  onJoinActivity,
+  onJoinAntApp,
   onJumpToMessage,
-  activeActivityAppId,
+  activeAntAppId,
   activeCallChannelId,
   members = [],
   allMessages = [],
@@ -90,8 +90,8 @@ export function MessageItem({
       }),
     [msg, isDmMsg, isFriendSender, isOwnMessage, privacy.safeDirectMessaging],
   );
-  const activityAtt = msg.attachments?.find((a) => a.type === 'activity');
-  const act = activityAtt?.activityData;
+  const antappAtt = msg.attachments?.find((a) => a.type === 'antapp');
+  const act = antappAtt?.antappData;
   const actInfo = useMemo(() => (act ? getAppVisualInfo(act.appId, act.icon || act.name) : null), [act]);
 
   const { currentPoll, setCurrentPoll } = useMessageItemPoll({ msg, t });
@@ -205,9 +205,9 @@ export function MessageItem({
             isSendingWelcomeWave={isSendingWelcomeWave}
             setIsSendingWelcomeWave={setIsSendingWelcomeWave}
             currentUser={currentUser}
-            activeActivityAppId={activeActivityAppId}
+            activeAntAppId={activeAntAppId}
             activeCallChannelId={activeCallChannelId}
-            onJoinActivity={onJoinActivity}
+            onJoinAntApp={onJoinAntApp}
             claimedGifts={claimedGifts}
             setClaimedGifts={setClaimedGifts}
             isOwnMessage={isOwnMessage}
@@ -236,7 +236,7 @@ export function MessageItem({
           onReply={onReply}
           onEditMessage={onEditMessage}
           currentPoll={currentPoll}
-          activityAtt={activityAtt}
+          antappAtt={antappAtt}
           onStartEdit={(content) => {
             setEditDraft(content);
             setIsEditing(true);

@@ -17,7 +17,7 @@ export type DiscordPollData = {
 };
 
 export type ColonyAttachment = {
-  type: 'image' | 'video' | 'audio' | 'voice-note' | 'file' | 'template' | 'sticker' | 'gif' | 'gift' | 'activity' | 'poll' | 'system_event';
+  type: 'image' | 'video' | 'audio' | 'voice-note' | 'file' | 'template' | 'sticker' | 'gif' | 'gift' | 'antapp' | 'poll' | 'system_event';
   url: string;
   name: string;
   size?: string;
@@ -53,7 +53,7 @@ export type ColonyAttachment = {
     claimed?: boolean;
     code?: string;
   };
-  activityData?: {
+  antappData?: {
     appId: string;
     name: string;
     developer?: string;

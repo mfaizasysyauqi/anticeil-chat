@@ -5,13 +5,13 @@ import type { ColonyChannel } from '@/core/types';
 import {
   resolveAtlasCopilotAlias,
   type VoiceAppDefinition,
-} from '@/shared/contracts/voice/voice-activities';
-import { ActivityStage } from '@/shared/ui/voice-activities/activity-stage';
+} from '@/shared/contracts/voice/voice-antapps';
+import { AntAppStage } from '@/shared/ui/voice-antapps/antapp-stage';
 import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
-import { ActivityAppBar } from '@/shared/ui/activity-app-bar';
+import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
 
 export interface StandaloneAppStageProps {
   app: VoiceAppDefinition;
@@ -117,7 +117,7 @@ export function StandaloneAppStage({
       {!isTheaterMode && (
         <>
           {focusIndicator}
-          <ActivityAppBar
+          <AntAppAppBar
             app={app}
             onClose={onClose}
             onToggleTheaterMode={isSplitMode ? undefined : () => setIsTheaterMode(true)}
@@ -128,9 +128,9 @@ export function StandaloneAppStage({
         </>
       )}
 
-      {/* ── Main Activity Stage Body ────────────────────────── */}
+      {/* ── Main AntApp Stage Body ────────────────────────── */}
       <div className="flex-1 min-h-0 w-full h-full flex flex-col overflow-hidden relative rounded-none border-0">
-        <ActivityStage
+        <AntAppStage
           activeAppId={app.id}
           currentActiveApp={app as any}
           channel={standaloneChannel}
@@ -140,7 +140,7 @@ export function StandaloneAppStage({
           participants={[]}
           totalInCall={1}
           socket={socket || null}
-          onStopActivity={onClose}
+          onStopAntApp={onClose}
           isScreenSharing={isScreenSharing}
           screenStream={screenStream}
           onToggleScreenShare={onToggleScreenShare}

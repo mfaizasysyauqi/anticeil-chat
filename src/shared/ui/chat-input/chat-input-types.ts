@@ -49,7 +49,7 @@ export interface ChatInputBarProps {
   onCancelReply?: () => void;
   appsSearchQuery: string;
   setAppsSearchQuery: (q: string) => void;
-  onLaunchActivity: (id: string) => void;
+  onLaunchAntApp: (id: string) => void;
   onSendVoiceNote?: (blob: Blob, durationSeconds: number) => void;
   hideGifsAndStickers?: boolean;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;

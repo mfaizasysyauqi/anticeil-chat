@@ -1,6 +1,6 @@
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 import { FloatingCallDock } from '@/shared/ui/voice/floating-call-dock';
 
 export interface CallStagePipProps {

@@ -13,9 +13,9 @@ export function CommunityPage() {
 
   const handleToggleActivity = useCallback(
     (open?: boolean) => {
-      content.setIsActivityOpen((prev) => (typeof open === 'boolean' ? open : !prev));
+      content.setIsAntAppOpen((prev) => (typeof open === 'boolean' ? open : !prev));
     },
-    [content.setIsActivityOpen],
+    [content.setIsAntAppOpen],
   );
 
   return (
@@ -26,9 +26,9 @@ export function CommunityPage() {
         currentUser={content.currentUser}
         isPlusOrAbove={content.isPlusOrAbove}
         socket={content.socket}
-        initialAppId={content.selectedActivityAppId}
-        onToggleActivity={handleToggleActivity}
-        onActivityChange={content.setSelectedActivityAppId}
+        initialAppId={content.selectedAntAppId}
+        onToggleAntApp={handleToggleActivity}
+        onAntAppChange={content.setSelectedAntAppId}
       >
         <ChatPageContent {...pageProps} />
       </CallSessionProvider>

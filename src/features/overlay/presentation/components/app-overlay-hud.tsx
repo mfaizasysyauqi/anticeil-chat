@@ -10,7 +10,7 @@ import { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 import { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import { useOverlayRealtimeEvents } from '@/features/overlay/presentation/hooks/use-overlay-realtime-events';
 import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
-import { OverlayActivityWidget } from '@/features/overlay/presentation/components/overlay-activity-widget';
+import { OverlayAntAppWidget } from '@/features/overlay/presentation/components/overlay-antapp-widget';
 import { OverlayChatWidget } from '@/features/overlay/presentation/components/overlay-chat-widget';
 import { OverlayWidgetDock } from '@/features/overlay/presentation/components/overlay-widget-dock';
 import {
@@ -54,7 +54,7 @@ export function AppOverlayController({
   channels,
   messages,
   activeCallChannelId,
-  selectedActivityAppId,
+  selectedAntAppId,
   isMuted,
   setIsMuted,
   isDeafened,
@@ -218,7 +218,7 @@ export function AppOverlayController({
     pushOverlayNotification: forwardNotification,
     gameDmsVisibility: perms.gameDmsVisibility,
     activeColonyId: activeColony?.id,
-    currentActivityAppId: selectedActivityAppId,
+    currentAntAppId: selectedAntAppId,
     t,
   });
 
@@ -275,7 +275,7 @@ export function AppOverlayController({
     messages: hudMessages,
     activeChannel,
     activeCallChannelId,
-    selectedActivityAppId,
+    selectedAntAppId,
     currentUser,
     currentUserName,
     onSendQuickMessage: isOverlayWindow
@@ -371,7 +371,7 @@ export function AppOverlayController({
       )}
 
       {showActivityWidget && (
-        <OverlayActivityWidget
+        <OverlayAntAppWidget
           opacity={opacity}
           position={getPos('activity')}
           runningAppMeta={runningAppMeta}

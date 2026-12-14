@@ -1,11 +1,11 @@
 import React from 'react';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { RemoteAudioView } from '@/shared/ui/voice/video-views.tsx';
-import { ActivityLauncherDialog } from '@/shared/ui/voice/activity-launcher-dialog.tsx';
+import { AntAppLauncherDialog } from '@/shared/ui/voice/antapp-launcher-dialog.tsx';
 import { VoiceInviteDialog } from '@/shared/ui/voice/voice-invite-dialog.tsx';
 import { CameraPreviewModal } from '@/shared/ui/voice/camera-preview-modal.tsx';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-activities';
+import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
 
 export interface CallStageDialogsProps {
   channel: ColonyChannel;
@@ -41,7 +41,7 @@ export function CallStageDialogs({
   const {
     isUpgradeModalOpen,
     setIsUpgradeModalOpen,
-    handleStopActivity,
+    handleStopAntApp,
     participants,
     callInviteUrl,
     currentActiveApp,
@@ -52,13 +52,13 @@ export function CallStageDialogs({
 
   return (
     <>
-      <ActivityLauncherDialog
+      <AntAppLauncherDialog
         open={isAppLauncherOpen}
         onOpenChange={setIsAppLauncherOpen}
         activeAppId={stageAppId}
         currentActiveApp={stageActiveApp}
         onLaunchApp={handleLaunchVoiceApp}
-        onStopActivity={handleStopActivity}
+        onStopAntApp={handleStopAntApp}
         isUpgradeModalOpen={isUpgradeModalOpen}
         setIsUpgradeModalOpen={setIsUpgradeModalOpen}
         onNavigateToBilling={onNavigateToBilling}

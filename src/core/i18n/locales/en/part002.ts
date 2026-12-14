@@ -15,6 +15,7 @@ export const enPart002: Record<string, string> = {
   "Apakah Anda yakin ingin meninggalkan grup ini? Anda tidak akan menerima pesan baru dari grup ini lagi.": "Are you sure you want to leave this group? You will no longer receive new messages from it.",
   "Apakah Anda yakin ingin menonaktifkan Autentikasi 2 Faktor? Keamanan akun Anda akan berkurang.": "Are you sure you want to disable Two-Factor Authentication? Your account security will be reduced.",
   "Aplikasi": "Apps",
+  "AntApps": "AntApps",
   "Aplikasi Anticeil": "Anticeil Apps",
   "Aplikasi Autentikator": "Aplikasi Autentikator",
   "Aplikasi berhasil dibuat!": "App created successfully!",

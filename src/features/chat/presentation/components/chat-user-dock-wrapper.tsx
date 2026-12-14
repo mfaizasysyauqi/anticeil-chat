@@ -20,10 +20,10 @@ export interface UserBottomDockWrapperProps {
   setActiveChannelId: (id: string) => void;
   setIsCallPiP: (pip: boolean) => void;
   setActiveCallChannelId: (id: string | null) => void;
-  setIsActivityOpen: (open: boolean) => void;
+  setIsAntAppOpen: (open: boolean) => void;
   onDisconnectCall?: () => void;
-  selectedActivityAppId?: string | null;
-  isActivityOpen?: boolean;
+  selectedAntAppId?: string | null;
+  isAntAppOpen?: boolean;
   isCallPiP?: boolean;
   activeChannel?: ColonyChannel | null;
   colonies?: Colony[];
@@ -49,10 +49,10 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
   setActiveChannelId,
   setIsCallPiP,
   setActiveCallChannelId,
-  setIsActivityOpen,
+  setIsAntAppOpen,
   onDisconnectCall,
-  selectedActivityAppId,
-  isActivityOpen,
+  selectedAntAppId,
+  isAntAppOpen,
   isCallPiP,
   activeChannel,
   colonies = [],
@@ -78,9 +78,9 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
       activeCallChannelId={activeCallChannelId}
       activeCallChannelName={activeCallChannel?.name}
       activeColonyName={activeColony?.name}
-      isActivityChannel={Boolean(selectedActivityAppId) || (!!activeCallChannelId && activeCallChannel?.type !== 'voice')}
-      selectedActivityAppId={selectedActivityAppId}
-      isActivityOpen={isActivityOpen}
+      isAntAppChannel={Boolean(selectedAntAppId) || (!!activeCallChannelId && activeCallChannel?.type !== 'voice')}
+      selectedAntAppId={selectedAntAppId}
+      isAntAppOpen={isAntAppOpen}
       isCallPiP={isCallPiP}
       colonies={colonies}
       onReturnToCall={() => {
@@ -93,13 +93,13 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
           }
           setHomeView?.(null);
           setActiveChannelId(destId);
-        } else if (selectedActivityAppId) {
+        } else if (selectedAntAppId) {
           setActiveColonyId?.('anticeil');
           setActiveChannelId('');
           setHomeView?.('apps');
         }
         setIsCallPiP(false);
-        setIsActivityOpen(true);
+        setIsAntAppOpen(true);
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('anticeil_close_mobile_channels'));
         }
@@ -109,7 +109,7 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
           onDisconnectCall();
         } else {
           setActiveCallChannelId(null);
-          setIsActivityOpen(false);
+          setIsAntAppOpen(false);
           setIsCallPiP(false);
           if (typeof window !== 'undefined') {
             const url = new URL(window.location.href);

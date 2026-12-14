@@ -45,8 +45,8 @@ export interface CallStageProps {
   initialAppId?: string | null;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
-  onToggleActivity?: (open?: boolean) => void;
-  onActivityChange?: (appId: string | null) => void;
+  onToggleAntApp?: (open?: boolean) => void;
+  onAntAppChange?: (appId: string | null) => void;
   onTogglePiP: () => void;
   onEndCall: () => void;
   onNavigateToBilling?: () => void;
@@ -79,8 +79,8 @@ function StandaloneCallStage({
   socket,
   isCallActive,
   initialAppId,
-  onToggleActivity,
-  onActivityChange,
+  onToggleAntApp,
+  onAntAppChange,
   ...viewProps
 }: CallStageProps) {
   const call = useCallWebRTC({
@@ -91,8 +91,8 @@ function StandaloneCallStage({
     socket,
     isCallActive,
     initialAppId,
-    onToggleActivity,
-    onActivityChange,
+    onToggleAntApp,
+    onAntAppChange,
   });
 
   return (
@@ -105,7 +105,7 @@ function StandaloneCallStage({
       socket={socket}
       isCallActive={isCallActive}
       initialAppId={initialAppId}
-      onToggleActivity={onToggleActivity}
+      onToggleAntApp={onToggleAntApp}
       call={call}
     />
   );
@@ -121,8 +121,8 @@ function CallStageView({
   isPiP,
   isChatOpen,
   onToggleChat,
-  onToggleActivity,
-  onActivityChange: _onActivityChange,
+  onToggleAntApp,
+  onAntAppChange: _onAntAppChange,
   onTogglePiP,
   onEndCall,
   onNavigateToBilling,
@@ -159,7 +159,7 @@ function CallStageView({
     handleToggleVideo,
     handleToggleScreenShare,
     handleLaunchApp,
-    handleStopActivity,
+    handleStopAntApp,
   } = call;
 
   useEffect(() => {
@@ -270,9 +270,9 @@ function CallStageView({
         currentUser={currentUser}
         currentUserName={currentUserName}
         socketId={socket?.id}
-        onToggleActivity={onToggleActivity}
+        onToggleAntApp={onToggleAntApp}
         setIsTheaterMode={setIsTheaterMode}
-        handleStopActivity={handleStopActivity}
+        handleStopAntApp={handleStopAntApp}
         onEndCall={onEndCall}
         handleExecuteCopyCallLink={handleExecuteCopyCallLink}
         call={call}
@@ -297,7 +297,7 @@ function CallStageView({
         stageAppId={activeAppId}
         stageActiveApp={currentActiveApp}
         totalInCall={totalInCall}
-        handleStopActivity={handleStopActivity}
+        handleStopAntApp={handleStopAntApp}
         isFilmstripCollapsed={isFilmstripCollapsed}
         setIsFilmstripCollapsed={setIsFilmstripCollapsed}
         handleCopyCallLink={handleCopyCallLink}
@@ -327,7 +327,7 @@ function CallStageView({
         isAppLauncherOpen={isAppLauncherOpen}
         onAppLauncherOpenChange={setIsAppLauncherOpen}
         onLaunchApp={handleLaunchVoiceApp}
-        onStopActivity={handleStopActivity}
+        onStopAntApp={handleStopAntApp}
         activeColony={activeColony}
         onCopyCallLink={handleCopyCallLink}
         onEndCall={onEndCall}
@@ -336,8 +336,8 @@ function CallStageView({
         onToggleChat={() => {
           if (onToggleChat) {
             onToggleChat();
-          } else if (onToggleActivity) {
-            onToggleActivity();
+          } else if (onToggleAntApp) {
+            onToggleAntApp();
           } else {
             onTogglePiP();
           }
