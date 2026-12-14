@@ -28,8 +28,9 @@ defmodule Anticeil.Features.Billing.Plans do
         "Upload file hingga 50MB, Media DM aman & Translate unlimited + Auto-Translate DM/Group DM",
         "Custom Emojis di semua colony & Super Reactions tanpa batas",
         "Streaming HD 720p 60fps",
+        "Tema & ikon aplikasi tier Pollen, memori Atlas 150 item (40K token) & 10 jadwal otomatis",
         "100 Kredit AI Atlas / hari & Badge Pollen",
-        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro & +50 Honey Dew per pembelian (hingga 100 mnt)"
+        "Atlas Copilot: Warm-up Unlimited & +50 Honey Dew per pembelian (hingga 100 mnt)"
       ]
     },
     "nectar_boost" => %{
@@ -43,9 +44,10 @@ defmodule Anticeil.Features.Billing.Plans do
         "Upload 1GB, Streaming 4K 60fps & Auto-Translate DM/Group DM",
         "Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF",
         "2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice",
-        "500 Kredit AI Atlas / hari",
+        "1 slot Voice Cloning, tema & ikon Pollen+Nectar, 500 memori (150K token) & 50 jadwal otomatis",
+        "500 Kredit AI Atlas / hari & pesan hingga 4.000 karakter",
         "BYOK: API key provider sendiri (disimpan lokal di perangkat)",
-        "Atlas Copilot: Warm-up Unlimited, semua suara Kokoro, +200 Honey Dew per pembelian & diskon 15% Honey Dew"
+        "Atlas Copilot: Warm-up Unlimited, +200 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     },
     "royal_enterprise" => %{
@@ -59,6 +61,8 @@ defmodule Anticeil.Features.Billing.Plans do
         "Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari",
         "Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%",
         "10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown",
+        "Semua tema & ikon, 2.000 memori (600K token), 200 jadwal & pesan 4.000 karakter",
+        "BYOK, Free Reward Choice bulanan & aktivasi Royal Colony Tier",
         "1.000 Kredit AI Atlas / hari + Saldo Dew",
         "Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
