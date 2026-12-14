@@ -1,4 +1,3 @@
-import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { AiCommandCenterView } from '@/shared/ui/atlas/atlas-agent-view';
 import { messagesApi } from '@/shared/api/chat/messages-api';
 import { useLocation, useNavigate } from 'react-router-dom';
