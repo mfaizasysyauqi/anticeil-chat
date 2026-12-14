@@ -1,12 +1,12 @@
 defmodule Anticeil.Realtime.Handlers do
   alias Anticeil.Features.Community.Runtime.State
-  alias Anticeil.Features.Community.Runtime.{CallActivities, CallRooms}
+  alias Anticeil.Features.Community.Runtime.{CallAntApps, CallRooms}
 
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do
     user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
 
     replies =
-      CallActivities.dispatch(
+      CallAntApps.dispatch(
         if(is_map(data), do: data, else: %{}),
         %{sid: state.sid, user_id: user_id}
       )

@@ -61,9 +61,9 @@ export function useAppLaunch({
       trackRecentApp(app.id);
       const isFloatingAi = resolveAtlasCopilotAlias(app.id).canonicalId === 'atlas-copilot';
       if (activeCallChannelId && socket && !isFloatingAi) {
-        socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,
-          action: 'ANTAPP_STOP',
+          action: 'ACTIVITY_STOP',
           payload: {},
         });
       }

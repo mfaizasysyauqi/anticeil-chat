@@ -93,9 +93,9 @@ export function CallAntAppSplit({
   const LocalAppIcon = localApp ? resolveValidAppIcon(localApp) : null;
 
   const handleCloseLocal = () => {
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: localChannel.id,
-      action: 'ANTAPP_STOP',
+      action: 'ACTIVITY_STOP',
       payload: {},
     });
     clearChannelWatchCache(localChannel.id);

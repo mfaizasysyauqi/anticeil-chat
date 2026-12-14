@@ -1,16 +1,16 @@
-defmodule AnticeilWeb.CommunityEngineActivityAiQuestsTest do
+defmodule AnticeilWeb.CommunityEngineAntAppAiQuestsTest do
   use Anticeil.DbCase, async: false
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Activities
+  alias Anticeil.Features.Community.AntApps
   alias Anticeil.Features.Community.Engine.{AiSessions, Quests}
 
-  test "activity catalog items can be updated and deleted by their creator" do
+  test "antapp catalog items can be updated and deleted by their creator" do
     creator = sign_up("act-creator@example.com")
     other = sign_up("act-other@example.com")
 
-    Anticeil.Core.Kv.set("community_activities_catalog", [
+    Anticeil.Core.Kv.set("community_ant_apps_catalog", [
       %{
         "id" => "tool_1",
         "title" => "Lama",
@@ -20,10 +20,10 @@ defmodule AnticeilWeb.CommunityEngineActivityAiQuestsTest do
     ])
 
     assert {:error, 403, _} =
-             Activities.update_catalog_item(other["id"], "tool_1", %{"title" => "Nakal"})
+             AntApps.update_catalog_item(other["id"], "tool_1", %{"title" => "Nakal"})
 
     assert {:ok, updated} =
-             Activities.update_catalog_item(creator["id"], "tool_1", %{
+             AntApps.update_catalog_item(creator["id"], "tool_1", %{
                "title" => "Baru",
                "creatorId" => "spoofed",
                "serverCount" => "bogus"
@@ -34,9 +34,9 @@ defmodule AnticeilWeb.CommunityEngineActivityAiQuestsTest do
     assert updated["developer"] == "Creator"
     assert updated["serverCount"] == "0 Colony"
 
-    assert {:error, 403, _} = Activities.delete_catalog_item(other["id"], "tool_1")
-    assert {:ok, %{success: true}} = Activities.delete_catalog_item(creator["id"], "tool_1")
-    assert Anticeil.Core.Kv.get("community_activities_catalog") == []
+    assert {:error, 403, _} = AntApps.delete_catalog_item(other["id"], "tool_1")
+    assert {:ok, %{success: true}} = AntApps.delete_catalog_item(creator["id"], "tool_1")
+    assert Anticeil.Core.Kv.get("community_ant_apps_catalog") == []
   end
 
   test "ai sessions support full lifecycle" do

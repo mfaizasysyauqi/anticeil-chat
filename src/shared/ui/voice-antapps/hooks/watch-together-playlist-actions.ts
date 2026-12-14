@@ -52,21 +52,21 @@ export function createWatchTogetherPlaylistActions(
       setYtPlaylist(nextPlaylist);
     }
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_CHANGE_VIDEO',
       payload: { videoId: video.id, isPlaying: true },
     });
 
     setTimeout(() => {
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_PLAY',
         payload: { videoId: video.id, currentTime: 0, senderId: currentUser?.id || socket?.id },
       });
     }, 1500);
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: nextPlaylist },
@@ -90,7 +90,7 @@ export function createWatchTogetherPlaylistActions(
         },
       ];
       setYtPlaylist(nextPlaylist);
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_UPDATE_PLAYLIST',
         payload: { playlist: nextPlaylist },
@@ -101,7 +101,7 @@ export function createWatchTogetherPlaylistActions(
     if (!activeVideoId) {
       setActiveVideoId(video.id);
       setIsExpandedVideo(false);
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_CHANGE_VIDEO',
         payload: { videoId: video.id },
@@ -115,7 +115,7 @@ export function createWatchTogetherPlaylistActions(
       return;
     }
     setYtPlaylist(newPlaylist);
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: newPlaylist },
@@ -131,7 +131,7 @@ export function createWatchTogetherPlaylistActions(
 
     const nextPlaylist = ytPlaylist.filter((_, i) => i !== index);
     setYtPlaylist(nextPlaylist);
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: nextPlaylist },
@@ -160,7 +160,7 @@ export function createWatchTogetherPlaylistActions(
     nextPlaylist.splice(targetIndex, 0, removed);
 
     setYtPlaylist(nextPlaylist);
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_UPDATE_PLAYLIST',
       payload: { playlist: nextPlaylist },

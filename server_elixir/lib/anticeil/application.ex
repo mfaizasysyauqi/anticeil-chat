@@ -9,7 +9,7 @@ defmodule Anticeil.Application do
       Anticeil.Core.Kv,
       Anticeil.Features.Chat.Runtime.MemoryCache,
       Anticeil.Features.Community.Runtime.AutomodState,
-      Anticeil.Features.Community.Runtime.CallActivities,
+      Anticeil.Features.Community.Runtime.CallAntApps,
       Anticeil.Features.Community.Runtime.CallRooms,
       Anticeil.Features.Community.Runtime.State,
       Anticeil.Features.Community.Runtime.Scheduler,

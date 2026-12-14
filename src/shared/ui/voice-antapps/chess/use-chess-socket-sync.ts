@@ -44,7 +44,7 @@ export function useChessSocketSync({
   useEffect(() => {
     if (!socket) return;
 
-    socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'CHESS_QUERY_STATE',
       payload: {},
@@ -123,7 +123,7 @@ export function useChessSocketSync({
         setIsFreePlay(Boolean(data.payload.isFreePlay));
       } else if (data.action === 'CHESS_QUERY_STATE') {
         if (game.history().length > 0) {
-          socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId,
             action: 'CHESS_SYNC_STATE',
             payload: {
@@ -138,9 +138,9 @@ export function useChessSocketSync({
       }
     };
 
-    socket.on('COMMUNITY_CALL_ANTAPP_EVENT', handleRemoteAntAppEvent);
+    socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleRemoteAntAppEvent);
     return () => {
-      socket.off('COMMUNITY_CALL_ANTAPP_EVENT', handleRemoteAntAppEvent);
+      socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleRemoteAntAppEvent);
     };
   }, [socket, channelId, currentUserName, game, whitePlayer, blackPlayer]);
 }

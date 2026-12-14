@@ -54,7 +54,7 @@ export function useYouTubePlayerSettings({
       playerRef?.current?.setPlaybackRate?.(val);
     } catch (e) {}
     if (canEdit && socket) {
-      socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId: channel.id,
         action: 'YOUTUBE_RATE_CHANGE',
         payload: { rate: val },

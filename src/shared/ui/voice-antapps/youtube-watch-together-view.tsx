@@ -122,13 +122,13 @@ export function YouTubeWatchTogetherView({
               setActiveVideoId(item.id);
               setIsPlaying(true);
               ignoreLocalStateChangeUntilRef.current = Date.now() + 3500;
-              socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+              socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                 channelId: channel.id,
                 action: 'YOUTUBE_CHANGE_VIDEO',
                 payload: { videoId: item.id, isPlaying: true },
               });
               setTimeout(() => {
-                socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+                socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                   channelId: channel.id,
                   action: 'YOUTUBE_PLAY',
                   payload: { videoId: item.id, currentTime: 0, senderId: currentUser?.id || socket?.id },

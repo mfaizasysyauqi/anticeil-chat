@@ -7,6 +7,7 @@ import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeS
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { getNameplateTextClassName, useNameplateTextTone } from '@/shared/ui/nameplate-text-tone';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 
 export interface ProfileCardSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -225,7 +226,7 @@ export function ProfileCardBanner({
 
         <div
           className={cn(
-            'relative rounded-full shrink-0 shadow-xl',
+            'relative rounded-full shrink-0 shadow-xl flex',
             !avatarRingColor && 'ring-3 ring-card bg-card',
           )}
           style={
@@ -269,7 +270,12 @@ export function ProfileNameplateStrip({
   className,
 }: ProfileNameplateStripProps) {
   const { t } = useTranslation();
-  if (!nameplate || nameplate === 'none') return null;
+  const hasNameplate = Boolean(nameplate && nameplate !== 'none');
+  const nameplateMediaUrl = hasNameplate
+    ? resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)
+    : null;
+  const textTone = useNameplateTextTone({ nameplateId: nameplate, imageUrl: nameplateMediaUrl });
+  if (!hasNameplate) return null;
 
   return (
     <div
@@ -280,10 +286,15 @@ export function ProfileNameplateStrip({
     >
       <NameplateRenderer
         nameplateId={nameplate}
-        imageUrl={resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)}
+        imageUrl={nameplateMediaUrl}
         playMode="always-once"
       />
-      <span className="text-2xs font-bold text-foreground relative z-10 truncate drop-shadow-xs">
+      <span
+        className={cn(
+          'text-2xs font-bold relative z-10 truncate',
+          getNameplateTextClassName(textTone),
+        )}
+      >
         {displayName}
       </span>
       <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">

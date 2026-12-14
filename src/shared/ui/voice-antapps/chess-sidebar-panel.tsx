@@ -107,7 +107,7 @@ export function ChessSidebarPanel({
           <button
             onClick={() => {
               setGameMode('pvp');
-              socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+              socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                 channelId,
                 action: 'CHESS_MODE_CHANGE',
                 payload: { mode: 'pvp' },
@@ -127,7 +127,7 @@ export function ChessSidebarPanel({
             onClick={() => {
               setGameMode('vs-bot');
               setOrientation('white');
-              socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+              socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                 channelId,
                 action: 'CHESS_MODE_CHANGE',
                 payload: { mode: 'vs-bot' },
@@ -158,7 +158,7 @@ export function ChessSidebarPanel({
               onClick={() => {
                 const next = !isFreePlay;
                 setIsFreePlay(next);
-                socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+                socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                   channelId,
                   action: 'CHESS_TOGGLE_FREEPLAY',
                   payload: { isFreePlay: next },

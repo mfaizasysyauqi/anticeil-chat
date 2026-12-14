@@ -88,11 +88,11 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
           }
         end
       end,
-      activities_catalog: fn _ctx ->
-        Anticeil.Features.Community.Activities.get_catalog()
+      ant_apps_catalog: fn _ctx ->
+        Anticeil.Features.Community.AntApps.get_catalog()
       end,
-      activities_catalog_by_id: fn ctx ->
-        Anticeil.Features.Community.Activities.get_catalog_by_id(ctx.params["id"])
+      ant_apps_catalog_by_id: fn ctx ->
+        Anticeil.Features.Community.AntApps.get_catalog_by_id(ctx.params["id"])
       end,
       og_page: fn ctx ->
         proto =
@@ -108,24 +108,24 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
         path_and_query = to_string(ctx.headers["x-original-uri"] || "/")
 
         {:html,
-         Anticeil.Features.Community.Activities.render_og_page(
+         Anticeil.Features.Community.AntApps.render_og_page(
            origin,
            path_and_query,
            app_id
          )}
       end,
-      activities_create: fn ctx ->
-        Anticeil.Features.Community.Activities.create_catalog_item(ctx.user_id, ctx.body)
+      ant_apps_create: fn ctx ->
+        Anticeil.Features.Community.AntApps.create_catalog_item(ctx.user_id, ctx.body)
       end,
-      activities_update: fn ctx ->
-        Anticeil.Features.Community.Activities.update_catalog_item(
+      ant_apps_update: fn ctx ->
+        Anticeil.Features.Community.AntApps.update_catalog_item(
           ctx.user_id,
           ctx.params["id"],
           ctx.body
         )
       end,
-      activities_delete: fn ctx ->
-        Anticeil.Features.Community.Activities.delete_catalog_item(
+      ant_apps_delete: fn ctx ->
+        Anticeil.Features.Community.AntApps.delete_catalog_item(
           ctx.user_id,
           ctx.params["id"]
         )

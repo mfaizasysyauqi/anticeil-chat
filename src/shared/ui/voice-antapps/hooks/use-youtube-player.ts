@@ -100,7 +100,7 @@ export function useYouTubePlayer({
       }
       if (Date.now() >= ignoreLocalStateChangeUntilRef.current && canEdit) {
         const time = playerRef.current?.getCurrentTime?.() || 0;
-        socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId,
           action: 'YOUTUBE_PLAY',
           payload: {
@@ -113,7 +113,7 @@ export function useYouTubePlayer({
       setIsPlaying(false);
       const time = playerRef.current?.getCurrentTime?.() || 0;
       if (Date.now() >= ignoreLocalStateChangeUntilRef.current && canEdit && time > 0.5) {
-        socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId,
           action: 'YOUTUBE_PAUSE',
           payload: {

@@ -4,6 +4,11 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import {
+  getDeclaredNameplateTextTone,
+  getNameplateTextClassName,
+  useNameplateTextTone,
+} from '@/shared/ui/nameplate-text-tone';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
@@ -106,6 +111,15 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     NAMEPLATES_LIST.find((n) => n.id === selectedNameplate) ||
     shopNameplates.find((n) => n.id === selectedNameplate);
 
+  const selectedPlateImageUrl =
+    selectedPlateData && ('gifUrl' in selectedPlateData || 'previewIcon' in selectedPlateData)
+      ? (selectedPlateData as any).gifUrl || (selectedPlateData as any).previewIcon
+      : undefined;
+  const selectedTextTone = useNameplateTextTone({
+    nameplateId: selectedNameplate,
+    imageUrl: selectedPlateImageUrl,
+  });
+
   const previewContent = (
     <div className="w-full">
       <div className="text-2xs font-bold text-muted-foreground label-caps mb-3 px-1">
@@ -131,7 +145,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           {selectedNameplate !== 'none' && (
             <NameplateRenderer
               nameplateId={selectedNameplate}
-              imageUrl={selectedPlateData && ('gifUrl' in selectedPlateData || 'previewIcon' in selectedPlateData) ? ((selectedPlateData as any).gifUrl || (selectedPlateData as any).previewIcon) : undefined}
+              imageUrl={selectedPlateImageUrl}
               playMode="always-once"
               playTrigger={selectedNameplate}
             />
@@ -147,7 +161,12 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           />
 
           {/* Display Name */}
-          <span className="font-bold text-sm text-foreground drop-shadow-sm select-none z-10 truncate">
+          <span
+            className={cn(
+              'font-bold text-sm select-none z-10 truncate',
+              getNameplateTextClassName(selectedTextTone),
+            )}
+          >
             {userName}
           </span>
         </div>
@@ -250,7 +269,12 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   nameplateId={owned.id}
                   imageUrl={owned.gifUrl || owned.previewIcon}
                 />
-                <span className="text-xss font-bold text-foreground truncate w-full text-center relative z-10">
+                <span
+                  className={cn(
+                    'text-xss font-bold truncate w-full text-center relative z-10',
+                    getNameplateTextClassName(getDeclaredNameplateTextTone(owned.id)),
+                  )}
+                >
                   {owned.name}
                 </span>
                 <span className="text-3xs text-success-text font-semibold relative z-10">

@@ -78,9 +78,9 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
 
       const isSameVoiceDest = Boolean(voiceDest && activeCallChannelId === voiceDest.id);
       if (activeCallChannelId) {
-        socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,
-          action: 'ANTAPP_STOP',
+          action: 'ACTIVITY_STOP',
           payload: { previousAppId: selectedAntAppId },
         });
         if (voiceDest && !isSameVoiceDest) {
@@ -99,7 +99,7 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
         setIsAntAppOpen(true);
         setIsCallPiP(false);
 
-        socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: voiceDest.id,
           action: 'START_ANTAPP',
           payload: { appId },

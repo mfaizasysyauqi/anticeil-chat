@@ -81,7 +81,7 @@ export function ChessMobileControls({
               onClick={() => {
                 setGameMode('pvp');
                 toast.info(t('Mode PvP Online aktif'));
-                socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+                socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
                   channelId,
                   action: 'CHESS_MODE_CHANGE',
                   payload: { mode: 'pvp' },

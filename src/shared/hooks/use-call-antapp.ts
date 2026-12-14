@@ -82,9 +82,9 @@ export function useCallAntApp({
   const handleLaunchApp = (appId: string) => {
     if (activeAppId && activeAppId !== appId) {
       clearChannelWatchCache(channel.id);
-      roomSocket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId: channel.id,
-        action: 'ANTAPP_STOP',
+        action: 'ACTIVITY_STOP',
         payload: { previousAppId: activeAppId },
       });
     }
@@ -94,9 +94,9 @@ export function useCallAntApp({
     onAntAppChange?.(appId);
 
     const app = DISCORD_APPS.find((a) => a.id === appId);
-    roomSocket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
-      action: 'ANTAPP_LAUNCH',
+      action: 'ACTIVITY_LAUNCH',
       payload: {
         appId,
         appName: app?.title || appId,
@@ -122,9 +122,9 @@ export function useCallAntApp({
     setActiveAppId(null);
     onToggleAntApp?.(false);
     onAntAppChange?.(null);
-    roomSocket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
-      action: 'ANTAPP_STOP',
+      action: 'ACTIVITY_STOP',
       payload: {},
     });
     if (!isStandaloneChannel) {

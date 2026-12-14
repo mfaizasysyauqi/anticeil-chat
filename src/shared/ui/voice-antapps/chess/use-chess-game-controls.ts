@@ -74,7 +74,7 @@ export function useChessGameControls({
     setMoveHistory([]);
     setSelectedSquare(null);
     if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'CHESS_RESET',
         payload: {},
@@ -98,7 +98,7 @@ export function useChessGameControls({
     setMoveHistory(updatedHistory);
 
     if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'CHESS_UNDO',
         payload: {
@@ -125,7 +125,7 @@ export function useChessGameControls({
     }
 
     if (gameMode === 'pvp') {
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'CHESS_CLAIM_ROLE',
         payload: { role, player },

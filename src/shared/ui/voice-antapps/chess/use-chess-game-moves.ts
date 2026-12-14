@@ -72,7 +72,7 @@ export function useChessGameMoves({
         }
 
         if (gameMode === 'pvp') {
-          socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+          socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId,
             action: 'CHESS_MOVE',
             payload: {

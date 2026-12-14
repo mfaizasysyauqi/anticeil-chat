@@ -1,9 +1,12 @@
-defmodule Anticeil.Features.Community.Activities do
+defmodule Anticeil.Features.Community.AntApps do
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.AntApps.Domain.Registry
   alias Anticeil.Features.Community.Engine.Users
 
-  @builtin_activity_meta %{
+  @catalog_key "community_ant_apps_catalog"
+  @legacy_catalog_key "community_activities_catalog"
+
+  @builtin_antapp_meta %{
     "anticeil-flow" => %{
       title: "Anticeil Flow – Visual Workflow & AI Automation",
       description: "Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil.",
@@ -59,7 +62,7 @@ defmodule Anticeil.Features.Community.Activities do
 
   @og_cache_key {__MODULE__, :og_template_cache}
 
-  def builtin_activity_meta, do: @builtin_activity_meta
+  def builtin_antapp_meta, do: @builtin_antapp_meta
 
   def to_og_raster_url(raw_url, origin \\ "") do
     if not is_binary(raw_url) or String.trim(raw_url) == "" do
@@ -105,7 +108,7 @@ defmodule Anticeil.Features.Community.Activities do
     developer =
       if item["developer"] == "Anticeil Native", do: "Anticeil Official", else: item["developer"]
 
-    builtin = @builtin_activity_meta[Registry.normalize_id(item["id"])]
+    builtin = @builtin_antapp_meta[Registry.normalize_id(item["id"])]
 
     banner_image =
       if builtin != nil and
@@ -128,7 +131,7 @@ defmodule Anticeil.Features.Community.Activities do
   end
 
   def get_catalog do
-    list = Kv.get("community_activities_catalog", [])
+    list = catalog()
     colonies = Kv.get("community_colonies", [])
     list = if is_list(list), do: list, else: []
     colonies = if is_list(colonies), do: colonies, else: []
@@ -151,7 +154,7 @@ defmodule Anticeil.Features.Community.Activities do
     if item do
       normalize_activity_catalog_item(item, count)
     else
-      builtin = @builtin_activity_meta[Registry.normalize_id(id)]
+      builtin = @builtin_antapp_meta[Registry.normalize_id(id)]
 
       %{
         "id" => id,
@@ -179,10 +182,10 @@ defmodule Anticeil.Features.Community.Activities do
         |> Map.put("creatorEmail", profile["email"] || "")
         |> Map.put("createdAt", Time.now_iso())
 
-      list = Kv.get("community_activities_catalog", [])
+      list = catalog()
       list = if is_list(list), do: list, else: []
       updated = [new_app | Enum.reject(list, &(is_map(&1) and &1["id"] == new_app["id"]))]
-      Kv.set("community_activities_catalog", updated)
+      Kv.set("community_ant_apps_catalog", updated)
 
       count =
         Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(new_app["id"])
@@ -195,7 +198,7 @@ defmodule Anticeil.Features.Community.Activities do
     if caller_id in [nil, ""] do
       {:error, 401, %{error: "UNAUTHORIZED"}}
     else
-      list = Kv.get("community_activities_catalog", [])
+      list = catalog()
       list = if is_list(list), do: list, else: []
       index = Enum.find_index(list, &(is_map(&1) and &1["id"] == id))
       existing = if index, do: Enum.at(list, index), else: nil
@@ -232,13 +235,13 @@ defmodule Anticeil.Features.Community.Activities do
             |> Map.put("creatorId", caller_id)
             |> Map.put("developer", (existing && existing["developer"]) || "Pengembang Anticeil")
 
-          Kv.set("community_activities_catalog", [new_app | list])
+          Kv.set("community_ant_apps_catalog", [new_app | list])
 
           {:ok,
            new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
         else
           updated = Map.merge(Enum.at(list, index), clean) |> Map.put("id", id)
-          Kv.set("community_activities_catalog", List.replace_at(list, index, updated))
+          Kv.set("community_ant_apps_catalog", List.replace_at(list, index, updated))
 
           {:ok,
            updated |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
@@ -251,7 +254,7 @@ defmodule Anticeil.Features.Community.Activities do
     if caller_id in [nil, ""] do
       {:error, 401, %{error: "UNAUTHORIZED"}}
     else
-      list = Kv.get("community_activities_catalog", [])
+      list = catalog()
       list = if is_list(list), do: list, else: []
       existing = Enum.find(list, &(is_map(&1) and &1["id"] == id))
       is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
@@ -264,7 +267,7 @@ defmodule Anticeil.Features.Community.Activities do
         {:error, 403, %{error: "FORBIDDEN", message: "Akses ditolak."}}
       else
         Kv.set(
-          "community_activities_catalog",
+          "community_ant_apps_catalog",
           Enum.reject(list, &(is_map(&1) and &1["id"] == id))
         )
 
@@ -318,8 +321,8 @@ defmodule Anticeil.Features.Community.Activities do
 
   defp resolve_og_app_meta(app_id, origin) do
     clean_id = app_id |> to_string() |> String.trim()
-    builtin = @builtin_activity_meta[Registry.normalize_id(clean_id)]
-    list = Kv.get("community_activities_catalog", [])
+    builtin = @builtin_antapp_meta[Registry.normalize_id(clean_id)]
+    list = catalog()
     item = if is_list(list), do: Enum.find(list, &(is_map(&1) and &1["id"] == clean_id))
 
     cond do
@@ -444,19 +447,19 @@ defmodule Anticeil.Features.Community.Activities do
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Anticeil Chat</title>
-    <meta name="description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />
+    <meta name="description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Anticeil Chat" />
     <meta property="og:url" content="#{escape_html_attr(origin)}/" />
     <meta property="og:title" content="Anticeil Chat" />
-    <meta property="og:description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />
+    <meta property="og:description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
     <meta property="og:image" content="#{escape_html_attr(origin)}/og-image.png?v=20261202" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Anticeil Chat" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Anticeil Chat" />
-    <meta name="twitter:description" content="Low-latency messaging, WebRTC voice/video, and embedded activities." />
+    <meta name="twitter:description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
     <meta name="twitter:image" content="#{escape_html_attr(origin)}/og-image.png?v=20261202" />
     </head><body><div id="root"></div>
     <script>
@@ -464,17 +467,25 @@ defmodule Anticeil.Features.Community.Activities do
         var ua = navigator.userAgent || "";
         if (/bot|crawler|spider|preview/i.test(ua)) return;
         var url = new URL(window.location.href);
-        if (!url.searchParams.has("app") && !url.searchParams.has("activity")) return;
+        if (!url.searchParams.has("app") && !url.searchParams.has("activity") && !url.searchParams.has("antapp")) return;
         try {
           window.sessionStorage.setItem("anticeil_deep_link", url.search);
         } catch (err) {}
         url.searchParams.delete("app");
         url.searchParams.delete("activity");
+        url.searchParams.delete("antapp");
         window.location.replace(url.toString());
       })();
     </script>
     </body></html>
     """
     |> String.trim()
+  end
+
+  defp catalog do
+    case Kv.get(@catalog_key, nil) do
+      nil -> Kv.get(@legacy_catalog_key, [])
+      list -> list
+    end
   end
 end

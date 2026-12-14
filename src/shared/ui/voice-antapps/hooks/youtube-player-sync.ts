@@ -80,7 +80,7 @@ export function useYouTubePlayerSync({
         const delta = Math.abs(curr - last);
         if (delta > 0.8 && dur > 0 && last > 0) {
           if (canEdit) {
-            socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+            socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
               channelId,
               action: 'YOUTUBE_SEEK',
               payload: {
@@ -106,7 +106,7 @@ export function useYouTubePlayerSync({
       try {
         const time = playerRef.current.getCurrentTime();
         if (typeof time === 'number' && time > 0) {
-          socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId,
             action: 'YOUTUBE_TIME_SYNC',
             payload: {

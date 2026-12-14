@@ -10,6 +10,10 @@ import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import {
+  getDeclaredNameplateTextTone,
+  getNameplateTextClassName,
+} from '@/shared/ui/nameplate-text-tone';
+import {
   resolveCosmeticMediaUrl,
   openUserProfilePopup,
 } from '@/shared/contracts/profile/profile-constants';
@@ -283,9 +287,13 @@ export function ColonyMembersSidebar({
                             }
                             className={cn(
                               'text-xs font-medium truncate',
-                              member.status === 'offline'
-                                ? 'text-muted-foreground/60'
-                                : 'text-foreground group-hover:text-primary',
+                              hasNameplate
+                                ? getNameplateTextClassName(
+                                    getDeclaredNameplateTextTone(memberNameplate),
+                                  )
+                                : member.status === 'offline'
+                                  ? 'text-muted-foreground/60'
+                                  : 'text-foreground group-hover:text-primary',
                             )}
                           />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />

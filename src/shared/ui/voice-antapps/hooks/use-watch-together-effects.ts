@@ -78,7 +78,7 @@ export function useWatchTogetherSyncEffects({
 
   useEffect(() => {
     if (!socket || !activeVideoId || participantsCount <= 1) return;
-    socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_SYNC_STATE',
       payload: {

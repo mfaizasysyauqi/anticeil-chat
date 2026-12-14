@@ -251,7 +251,7 @@ defmodule Anticeil.Features.Community.Runtime.State do
        memory_emojis: %{},
        memory_stickers: %{},
        active_call_rooms: %{},
-       active_call_activities: %{},
+       active_call_antapps: %{},
        user_presence_map: %{},
        invite_pause_state: %{},
        yt_scrape_cache: %{}

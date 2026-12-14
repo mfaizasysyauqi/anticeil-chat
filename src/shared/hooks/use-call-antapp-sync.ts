@@ -38,14 +38,14 @@ export function useCallAntAppSync({
     }) => {
       if (!data) return;
       if (data.channelId && data.channelId !== channelId) return;
-      if (data.action === 'ANTAPP_JOIN_DENIED') {
+      if (data.action === 'ACTIVITY_JOIN_DENIED') {
         toast.warning(
           data.payload?.reason ||
             t('Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung.'),
         );
         return;
       }
-      if (data.action === 'ANTAPP_LAUNCH' || data.action === 'START_ANTAPP') {
+      if (data.action === 'ACTIVITY_LAUNCH' || data.action === 'START_ANTAPP') {
         const { appId, appName, isSync, hostUserId, joinPolicy } = data.payload || {};
         if (appId) {
           const isHost = hostUserId && currentUserId && String(hostUserId) === String(currentUserId);
@@ -73,7 +73,7 @@ export function useCallAntAppSync({
             });
           }
         }
-      } else if (data.action === 'ANTAPP_STOP') {
+      } else if (data.action === 'ACTIVITY_STOP') {
         const wasActive = !!activeAppIdRef.current;
         setActiveAppId(null);
         onToggleAntApp?.(false);
@@ -90,11 +90,11 @@ export function useCallAntAppSync({
             id: `antapp-stop-${channelId}`,
           });
         }
-      } else if (data.action === 'ANTAPP_QUERY' || data.action === 'QUERY_ACTIVE_ANTAPP') {
+      } else if (data.action === 'ACTIVITY_QUERY' || data.action === 'QUERY_ACTIVE_ACTIVITY') {
         if (activeAppIdRef.current) {
-          socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId,
-            action: 'ANTAPP_LAUNCH',
+            action: 'ACTIVITY_LAUNCH',
             payload: {
               appId: activeAppIdRef.current,
               appName: currentActiveAppRef.current?.title || activeAppIdRef.current,
@@ -107,23 +107,23 @@ export function useCallAntAppSync({
       }
     };
 
-    socket.on('COMMUNITY_CALL_ANTAPP_EVENT', handleAntAppEvent);
+    socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleAntAppEvent);
 
-    socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
-      action: 'ANTAPP_QUERY',
+      action: 'ACTIVITY_QUERY',
     });
 
     return () => {
-      socket.off('COMMUNITY_CALL_ANTAPP_EVENT', handleAntAppEvent);
+      socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleAntAppEvent);
     };
   }, [socket, channelId, colonyId, onToggleAntApp, onAntAppChange, currentUserId]);
 
   useEffect(() => {
     if (activeAppIdRef.current && socket && participantsCount > 0) {
-      socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
-        action: 'ANTAPP_LAUNCH',
+        action: 'ACTIVITY_LAUNCH',
         payload: {
           appId: activeAppIdRef.current,
           appName: currentActiveAppRef.current?.title || activeAppIdRef.current,

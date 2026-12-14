@@ -290,7 +290,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
       } else if (data.action === 'YOUTUBE_QUERY_STATE') {
         // If we have an active video (whether host or peer), reply with full sync state to newly joined peer
         if (activeVideoIdRef.current) {
-          socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+          socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
             channelId,
             action: 'YOUTUBE_SYNC_STATE',
             payload: {
@@ -305,16 +305,16 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
             },
           });
         }
-      } else if (data.action === 'ANTAPP_STOP') {
+      } else if (data.action === 'ACTIVITY_STOP') {
         clearChannelWatchCache(channelId);
       }
     };
 
-    socket.on('COMMUNITY_CALL_ANTAPP_EVENT', handleYouTubeSocketEvent);
+    socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleYouTubeSocketEvent);
 
     // Ask peers for current watch state upon entering, with retries until video is loaded
     const queryWatchState = () => {
-      socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_QUERY_STATE',
       });
@@ -336,7 +336,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
     return () => {
       clearInterval(queryInterval);
       socket.off('connect', queryWatchState);
-      socket.off('COMMUNITY_CALL_ANTAPP_EVENT', handleYouTubeSocketEvent);
+      socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleYouTubeSocketEvent);
     };
   }, [socket, channelId, currentUser?.id]);
 }

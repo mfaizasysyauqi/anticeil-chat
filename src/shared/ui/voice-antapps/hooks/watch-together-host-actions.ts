@@ -126,7 +126,7 @@ export function createWatchTogetherHostActions(
     setHostUserAvatar(newHostAvatar);
     setIsHostMenuOpen(false);
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_CHANGE_HOST',
       payload: {
@@ -148,7 +148,7 @@ export function createWatchTogetherHostActions(
     setHostUserAvatar(myAvatar);
     setIsHostMenuOpen(false);
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_CHANGE_HOST',
       payload: {
@@ -167,7 +167,7 @@ export function createWatchTogetherHostActions(
     }
     const nextVal = !allowEveryoneEdit;
     setAllowEveryoneEdit(nextVal);
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_TOGGLE_EDIT_PERMISSION',
       payload: { allowEveryoneEdit: nextVal },

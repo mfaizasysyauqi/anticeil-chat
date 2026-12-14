@@ -125,7 +125,7 @@ export function WhiteboardCanvas({
         if (excalidrawAPI) {
           const currentElements = excalidrawAPI.getSceneElements() || [];
           if (currentElements.length > 0) {
-            socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+            socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
               channelId: channel.id,
               action: 'EXCALIDRAW_SYNC',
               payload: {
@@ -139,16 +139,16 @@ export function WhiteboardCanvas({
       }
     };
 
-    socket.on('COMMUNITY_CALL_ANTAPP_EVENT', handleWhiteboardSocketEvent);
+    socket.on('COMMUNITY_CALL_ACTIVITY_EVENT', handleWhiteboardSocketEvent);
 
     // Query active state when opening whiteboard
-    socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'EXCALIDRAW_QUERY_STATE',
     });
 
     return () => {
-      socket.off('COMMUNITY_CALL_ANTAPP_EVENT', handleWhiteboardSocketEvent);
+      socket.off('COMMUNITY_CALL_ACTIVITY_EVENT', handleWhiteboardSocketEvent);
     };
   }, [socket, channel.id, excalidrawAPI, currentUser?.id, currentUserName]);
 
@@ -169,7 +169,7 @@ export function WhiteboardCanvas({
       }
 
       broadcastDebounceRef.current = setTimeout(() => {
-        socket.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+        socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: channel.id,
           action: 'EXCALIDRAW_SYNC',
           payload: {
@@ -190,7 +190,7 @@ export function WhiteboardCanvas({
     excalidrawAPI.resetScene();
     lastElementsHashRef.current = '';
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'EXCALIDRAW_CLEAR',
       payload: {

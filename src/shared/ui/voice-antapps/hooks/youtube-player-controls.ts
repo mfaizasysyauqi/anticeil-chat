@@ -80,7 +80,7 @@ export function useYouTubePlayerControls({
       }
     } catch (e) {}
 
-    socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+    socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId,
       action: 'YOUTUBE_SEEK',
       payload: {
@@ -117,7 +117,7 @@ export function useYouTubePlayerControls({
       try {
         playerRef.current.pauseVideo();
       } catch (e) {}
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_PAUSE',
         payload: {
@@ -131,7 +131,7 @@ export function useYouTubePlayerControls({
       try {
         playerRef.current.playVideo();
       } catch (e) {}
-      socket?.emit('COMMUNITY_CALL_ANTAPP_EVENT', {
+      socket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
         channelId,
         action: 'YOUTUBE_PLAY',
         payload: {

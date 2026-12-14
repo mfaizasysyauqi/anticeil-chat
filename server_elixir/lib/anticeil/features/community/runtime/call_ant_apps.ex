@@ -1,4 +1,4 @@
-defmodule Anticeil.Features.Community.Runtime.CallActivities do
+defmodule Anticeil.Features.Community.Runtime.CallAntApps do
   use GenServer
 
   alias Anticeil.Features.Users.Permissions.Policy.Relationship
@@ -13,7 +13,7 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
   end
 
   @impl true
-  def init(_opts), do: {:ok, %{activities: %{}, call_rooms: %{}}}
+  def init(_opts), do: {:ok, %{antapps: %{}, call_rooms: %{}}}
 
   @impl true
   def handle_call({:event, data, sender}, _from, engine) do
@@ -22,7 +22,7 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
     if channel_id in [nil, ""] do
       {:reply, [], engine}
     else
-      activity = Map.get(engine.activities, channel_id, %{})
+      antapp = Map.get(engine.antapps, channel_id, %{})
       action = to_string(data["action"] || "")
       payload = if is_map(data["payload"]), do: data["payload"], else: %{}
 
@@ -34,13 +34,13 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
             end)
       }
 
-      case run_action(action, payload, activity, engine, channel_id, sender) do
-        {:reply, replies, activity, stopped?} ->
+      case run_action(action, payload, antapp, engine, channel_id, sender) do
+        {:reply, replies, antapp, stopped?} ->
           engine =
             if stopped? do
-              %{engine | activities: Map.delete(engine.activities, channel_id)}
+              %{engine | antapps: Map.delete(engine.antapps, channel_id)}
             else
-              %{engine | activities: Map.put(engine.activities, channel_id, activity)}
+              %{engine | antapps: Map.put(engine.antapps, channel_id, antapp)}
             end
 
           Anticeil.Realtime.Broadcast.broadcast_from(
@@ -61,23 +61,23 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
     end
   end
 
-  defp run_action("ACTIVITY_LAUNCH", payload, activity, _engine, _channel_id, sender) do
+  defp run_action("ACTIVITY_LAUNCH", payload, antapp, _engine, _channel_id, sender) do
     host_uid = payload["hostUserId"] || sender.user_id
 
-    activity =
-      activity
+    antapp =
+      antapp
       |> Map.put("appId", payload["appId"])
       |> Map.put("appName", payload["appName"])
-      |> Map.put("colonyId", payload["colonyId"] || activity["colonyId"])
+      |> Map.put("colonyId", payload["colonyId"] || antapp["colonyId"])
       |> Map.put("hostUserId", host_uid)
       |> Map.put("hostUserName", payload["hostUserName"])
       |> Map.put("hostUserAvatar", payload["hostUserAvatar"])
 
-    activity =
+    antapp =
       if host_uid not in [nil, "", "default-user"] do
         %{activityPrivacy: activity_privacy} = Settings.load_user_full_settings(host_uid)
 
-        Map.put(activity, "joinPolicy", %{
+        Map.put(antapp, "joinPolicy", %{
           "shareMyActivity" => activity_privacy.shareMyActivity != false,
           "allowFriendsJoinGame" => activity_privacy.allowFriendsJoinGame != false,
           "allowVoiceParticipantsJoinGame" =>
@@ -86,16 +86,16 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
           "activityJoinOverrides" => activity_privacy.activityJoinOverrides || %{}
         })
       else
-        activity
+        antapp
       end
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("ACTIVITY_JOIN_REQUEST", payload, activity, engine, channel_id, sender) do
+  defp run_action("ACTIVITY_JOIN_REQUEST", payload, antapp, engine, channel_id, sender) do
     requester_id = payload["userId"] || sender.user_id
-    host_uid = activity["hostUserId"] || payload["hostUserId"]
-    colony_id = payload["colonyId"] || activity["colonyId"]
+    host_uid = antapp["hostUserId"] || payload["hostUserId"]
+    colony_id = payload["colonyId"] || antapp["colonyId"]
 
     if host_uid && requester_id && to_string(host_uid) != to_string(requester_id) do
       %{activityPrivacy: activity_privacy} = Settings.load_user_full_settings(host_uid)
@@ -152,12 +152,12 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
               "fromUserId" => "server",
               "action" => "ACTIVITY_JOIN_APPROVED",
               "payload" => %{
-                "appId" => activity["appId"],
-                "appName" => activity["appName"],
+                "appId" => antapp["appId"],
+                "appName" => antapp["appName"],
                 "hostUserId" => host_uid
               }
             }}
-         ], activity, false}
+         ], antapp, false}
       else
         {:reply,
          [
@@ -168,15 +168,15 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
               "fromUserId" => "server",
               "action" => "ACTIVITY_JOIN_DENIED",
               "payload" => %{
-                "appId" => activity["appId"],
+                "appId" => antapp["appId"],
                 "reason" =>
                   "Pengaturan Privasi Aktivitas host tidak mengizinkan bergabung langsung tanpa permintaan."
               }
             }}
-         ], activity, false}
+         ], antapp, false}
       end
     else
-      {:reply, [], activity, false}
+      {:reply, [], antapp, false}
     end
   end
 
@@ -184,9 +184,9 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
     {:reply, [], %{}, true}
   end
 
-  defp run_action("YOUTUBE_CHANGE_VIDEO", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("YOUTUBE_CHANGE_VIDEO", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> Map.put("videoId", payload["videoId"])
       |> Map.put("currentTime", 0)
       |> Map.put("isPlaying", true)
@@ -195,12 +195,12 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
         if payload["hostUserId"], do: Map.put(act, "hostUserId", payload["hostUserId"]), else: act
       end)
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_PLAY", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("YOUTUBE_PLAY", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> Map.put("isPlaying", true)
       |> then(fn act ->
         if is_number(payload["currentTime"]),
@@ -209,12 +209,12 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
       end)
       |> Map.put("updatedAt", System.system_time(:millisecond))
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_PAUSE", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("YOUTUBE_PAUSE", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> Map.put("isPlaying", false)
       |> then(fn act ->
         if is_number(payload["currentTime"]),
@@ -223,13 +223,13 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
       end)
       |> Map.put("updatedAt", System.system_time(:millisecond))
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action(action, payload, activity, _engine, _channel_id, _sender)
+  defp run_action(action, payload, antapp, _engine, _channel_id, _sender)
        when action in ["YOUTUBE_SEEK", "YOUTUBE_TIME_SYNC"] do
-    activity =
-      activity
+    antapp =
+      antapp
       |> then(fn act ->
         if is_number(payload["currentTime"]),
           do: Map.put(act, "currentTime", payload["currentTime"]),
@@ -242,21 +242,21 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
       end)
       |> Map.put("updatedAt", System.system_time(:millisecond))
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_UPDATE_PLAYLIST", payload, activity, _engine, _channel_id, _sender) do
-    activity =
+  defp run_action("YOUTUBE_UPDATE_PLAYLIST", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
       if is_list(payload["playlist"]),
-        do: Map.put(activity, "playlist", payload["playlist"]),
-        else: activity
+        do: Map.put(antapp, "playlist", payload["playlist"]),
+        else: antapp
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_CHANGE_HOST", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("YOUTUBE_CHANGE_HOST", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> then(fn act ->
         if payload["hostUserId"], do: Map.put(act, "hostUserId", payload["hostUserId"]), else: act
       end)
@@ -271,28 +271,28 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
           else: act
       end)
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
   defp run_action(
          "YOUTUBE_TOGGLE_EDIT_PERMISSION",
          payload,
-         activity,
+         antapp,
          _engine,
          _channel_id,
          _sender
        ) do
-    activity =
+    antapp =
       if payload["allowEveryoneEdit"] != nil,
-        do: Map.put(activity, "allowEveryoneEdit", payload["allowEveryoneEdit"]),
-        else: activity
+        do: Map.put(antapp, "allowEveryoneEdit", payload["allowEveryoneEdit"]),
+        else: antapp
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_SYNC_STATE", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("YOUTUBE_SYNC_STATE", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> then(fn act ->
         if payload["videoId"], do: Map.put(act, "videoId", payload["videoId"]), else: act
       end)
@@ -326,18 +326,18 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
       end)
       |> Map.put("updatedAt", System.system_time(:millisecond))
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("YOUTUBE_QUERY_STATE", _payload, activity, _engine, channel_id, _sender) do
+  defp run_action("YOUTUBE_QUERY_STATE", _payload, antapp, _engine, channel_id, _sender) do
     replies =
-      if activity["videoId"] do
+      if antapp["videoId"] do
         elapsed =
-          if activity["isPlaying"] && activity["updatedAt"],
-            do: (System.system_time(:millisecond) - activity["updatedAt"]) / 1000,
+          if antapp["isPlaying"] && antapp["updatedAt"],
+            do: (System.system_time(:millisecond) - antapp["updatedAt"]) / 1000,
             else: 0
 
-        estimated = max(0, to_number(activity["currentTime"]) + elapsed)
+        estimated = max(0, to_number(antapp["currentTime"]) + elapsed)
 
         [
           {"COMMUNITY_CALL_ACTIVITY_EVENT",
@@ -347,14 +347,14 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
              "fromUserId" => "server",
              "action" => "YOUTUBE_SYNC_STATE",
              "payload" => %{
-               "videoId" => activity["videoId"],
-               "playlist" => activity["playlist"] || [],
-               "hostUserId" => activity["hostUserId"],
-               "hostUserName" => activity["hostUserName"],
-               "hostUserAvatar" => activity["hostUserAvatar"],
-               "allowEveryoneEdit" => Map.get(activity, "allowEveryoneEdit", true),
+               "videoId" => antapp["videoId"],
+               "playlist" => antapp["playlist"] || [],
+               "hostUserId" => antapp["hostUserId"],
+               "hostUserName" => antapp["hostUserName"],
+               "hostUserAvatar" => antapp["hostUserAvatar"],
+               "allowEveryoneEdit" => Map.get(antapp, "allowEveryoneEdit", true),
                "currentTime" => estimated,
-               "isPlaying" => Map.get(activity, "isPlaying", true)
+               "isPlaying" => Map.get(antapp, "isPlaying", true)
              }
            }}
         ]
@@ -362,13 +362,13 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
         []
       end
 
-    {:reply, replies, activity, false}
+    {:reply, replies, antapp, false}
   end
 
-  defp run_action(action, _payload, activity, _engine, channel_id, _sender)
+  defp run_action(action, _payload, antapp, _engine, channel_id, _sender)
        when action in ["ACTIVITY_QUERY", "QUERY_ACTIVE_ACTIVITY"] do
     replies =
-      if activity["appId"] && get_in(activity, ["joinPolicy", "shareMyActivity"]) != false do
+      if antapp["appId"] && get_in(antapp, ["joinPolicy", "shareMyActivity"]) != false do
         [
           {"COMMUNITY_CALL_ACTIVITY_EVENT",
            %{
@@ -377,11 +377,11 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
              "fromUserId" => "server",
              "action" => "ACTIVITY_LAUNCH",
              "payload" => %{
-               "appId" => activity["appId"],
-               "appName" => activity["appName"] || activity["appId"],
-               "hostUserId" => activity["hostUserId"],
-               "colonyId" => activity["colonyId"],
-               "joinPolicy" => activity["joinPolicy"]
+               "appId" => antapp["appId"],
+               "appName" => antapp["appName"] || antapp["appId"],
+               "hostUserId" => antapp["hostUserId"],
+               "colonyId" => antapp["colonyId"],
+               "joinPolicy" => antapp["joinPolicy"]
              }
            }}
         ]
@@ -389,12 +389,12 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
         []
       end
 
-    {:reply, replies, activity, false}
+    {:reply, replies, antapp, false}
   end
 
-  defp run_action("CHESS_MOVE", payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("CHESS_MOVE", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> Map.put("chessFen", payload["fen"])
       |> Map.put("chessHistory", payload["history"] || [])
       |> Map.put("chessLastMove", payload["move"])
@@ -410,34 +410,34 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
           else: act
       end)
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("CHESS_CLAIM_ROLE", payload, activity, _engine, _channel_id, _sender) do
-    activity =
+  defp run_action("CHESS_CLAIM_ROLE", payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
       case payload["role"] do
-        "white" -> Map.put(activity, "chessWhitePlayer", payload["player"])
-        "black" -> Map.put(activity, "chessBlackPlayer", payload["player"])
-        _ -> activity
+        "white" -> Map.put(antapp, "chessWhitePlayer", payload["player"])
+        "black" -> Map.put(antapp, "chessBlackPlayer", payload["player"])
+        _ -> antapp
       end
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("CHESS_RESET", _payload, activity, _engine, _channel_id, _sender) do
-    activity =
-      activity
+  defp run_action("CHESS_RESET", _payload, antapp, _engine, _channel_id, _sender) do
+    antapp =
+      antapp
       |> Map.delete("chessFen")
       |> Map.delete("chessHistory")
       |> Map.delete("chessLastMove")
       |> Map.delete("chessTurn")
 
-    {:reply, [], activity, false}
+    {:reply, [], antapp, false}
   end
 
-  defp run_action("CHESS_QUERY_STATE", _payload, activity, _engine, channel_id, _sender) do
+  defp run_action("CHESS_QUERY_STATE", _payload, antapp, _engine, channel_id, _sender) do
     replies =
-      if activity["chessFen"] || activity["chessWhitePlayer"] || activity["chessBlackPlayer"] do
+      if antapp["chessFen"] || antapp["chessWhitePlayer"] || antapp["chessBlackPlayer"] do
         [
           {"COMMUNITY_CALL_ACTIVITY_EVENT",
            %{
@@ -446,12 +446,12 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
              "fromUserId" => "server",
              "action" => "CHESS_SYNC_STATE",
              "payload" => %{
-               "fen" => activity["chessFen"],
-               "history" => activity["chessHistory"] || [],
-               "lastMove" => activity["chessLastMove"],
-               "turn" => activity["chessTurn"],
-               "whitePlayer" => activity["chessWhitePlayer"],
-               "blackPlayer" => activity["chessBlackPlayer"]
+               "fen" => antapp["chessFen"],
+               "history" => antapp["chessHistory"] || [],
+               "lastMove" => antapp["chessLastMove"],
+               "turn" => antapp["chessTurn"],
+               "whitePlayer" => antapp["chessWhitePlayer"],
+               "blackPlayer" => antapp["chessBlackPlayer"]
              }
            }}
         ]
@@ -459,11 +459,11 @@ defmodule Anticeil.Features.Community.Runtime.CallActivities do
         []
       end
 
-    {:reply, replies, activity, false}
+    {:reply, replies, antapp, false}
   end
 
-  defp run_action(_action, _payload, activity, _engine, _channel_id, _sender) do
-    {:reply, [], activity, false}
+  defp run_action(_action, _payload, antapp, _engine, _channel_id, _sender) do
+    {:reply, [], antapp, false}
   end
 
   defp to_number(nil), do: 0
