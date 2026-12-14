@@ -1,0 +1,58 @@
+name: Cleanup Storage
+
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Retention in days for caches and untagged image versions
+        default: '14'
+      apply:
+        description: Delete for real (uncheck for a dry run)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write
+  packages: write
+
+concurrency:
+  group: cleanup-storage
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Prune Actions caches and GHCR versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR for manifest inspection
+        continue-on-error: true
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prune caches and old image versions
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_CLEANUP_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPOS: ${{ github.event.repository.name }}
+          GH_PACKAGES: anticeil-chat,anticeil-chat-api
+          RETENTION_DAYS: ${{ inputs.days || '14' }}
+          CACHE_CAP_GB: '3'
+          KEEP_TAGS: latest,dev
+          KEEP_TAGGED: '10'
+        run: |
+          args=(--owner "$GH_OWNER" --repos "$GH_REPOS" --packages "$GH_PACKAGES")
+          args+=(--days "$RETENTION_DAYS" --cache-cap-gb "$CACHE_CAP_GB" --keep-tags "$KEEP_TAGS" --keep-tagged "$KEEP_TAGGED")
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.apply }}" = "true" ]; then
+            args+=(--prune-untagged --apply)
+          fi
+          bash scripts/ci/cleanup-ghcr.sh "${args[@]}"

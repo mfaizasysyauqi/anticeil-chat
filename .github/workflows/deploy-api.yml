@@ -11,6 +11,14 @@ on:
       - 'Dockerfile.api'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner to use (pick self-hosted when hosted runners are billing-blocked)
+        type: choice
+        options:
+          - ubuntu-latest
+          - self-hosted
+        default: ubuntu-latest
 
 permissions:
   contents: read
@@ -23,7 +31,8 @@ jobs:
   deploy-production:
     name: Deploy Production API
     if: github.ref_name == 'main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,8 +79,8 @@ jobs:
             upsert_env_file ".env.chat-api" "CLONE_TTS_TIMEOUT_MS" "600000"
             upsert_env_file ".env.chat-api" "KOKORO_TTS_URL" "http://anticeil-kokoro-tts:8880"
             upsert_env_file ".env.chat-api" "AP_MIDTRANS_IS_PRODUCTION" "true"
-            upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SERVER_KEY }}'
-            upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_CLIENT_KEY }}'
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_SERVER_KEY }}'
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_CLIENT_KEY }}'
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -82,7 +91,8 @@ jobs:
               --restart unless-stopped \
               --env-file .env.chat-api \
               anticeil-chat-api:latest
-            docker image prune -f
+            docker image prune -af --filter "until=168h" || true
+            docker builder prune -f --keep-storage 8GB || docker builder prune -f --filter "until=168h" || true
             for i in $(seq 1 20); do
               if curl -sf http://127.0.0.1:3007/api/v1/chat-api/health >/dev/null 2>&1; then
                 echo "Production API is healthy"
@@ -96,7 +106,8 @@ jobs:
   deploy-development:
     name: Deploy Development API
     if: github.ref_name != 'main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -143,8 +154,8 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "CLONE_TTS_TIMEOUT_MS" "600000"
             upsert_env_file ".env.chat-api.dev" "KOKORO_TTS_URL" "http://${GW}:8880"
             upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_IS_PRODUCTION" "false"
-            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.DEV_AP_MIDTRANS_SERVER_KEY }}'
-            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.DEV_AP_MIDTRANS_CLIENT_KEY }}'
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}'
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}'
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \
@@ -156,7 +167,8 @@ jobs:
               --restart unless-stopped \
               --env-file .env.chat-api.dev \
               anticeil-chat-api:dev
-            docker image prune -f
+            docker image prune -af --filter "until=168h" || true
+            docker builder prune -f --keep-storage 8GB || docker builder prune -f --filter "until=168h" || true
             for i in $(seq 1 20); do
               if curl -sf http://127.0.0.1:3008/api/v1/chat-api/health >/dev/null 2>&1; then
                 echo "Development API is healthy"
