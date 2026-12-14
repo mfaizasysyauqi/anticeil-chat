@@ -8,6 +8,8 @@ COPY server_rust/Cargo.toml server_rust/Cargo.lock ./
 COPY server_rust/src ./src
 COPY server_rust/nif ./nif
 
+ENV RUSTFLAGS="-C target-feature=-crt-static"
+
 RUN cargo build --release --locked -p anticeil-compute -p anticeil_nif
 
 FROM hexpm/elixir:1.20.5-erlang-29.2-alpine-3.21.9 AS builder
