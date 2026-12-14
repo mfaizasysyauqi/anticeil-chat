@@ -71,3 +71,21 @@ html.overlay-window-mode #root {
     max-width: 1400px;
   }
 }
+
+* {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+*:is(
+    .cursor-col-resize,
+    .cursor-row-resize,
+    .cursor-ew-resize,
+    .cursor-ns-resize,
+    .cursor-grab,
+    .cursor-grabbing,
+    .cursor-move
+  ) {
+  user-select: none;
+  -webkit-user-select: none;
+}

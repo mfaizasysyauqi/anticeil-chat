@@ -141,32 +141,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Pelat kobalt gelap dengan bilah prisma cyan & magenta tebal yang berkilau sesaat."
-    },
-    %{
-      id: "dragon_emerald_frame",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Bingkai giok zamrud & emas tebal bertepi gelap dengan permata sudut yang berbinar sesaat."
-    },
-    %{
-      id: "neon_synth_frame",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Bingkai obsidian dengan garis neon cyan & magenta ganda yang berdenyut singkat."
-    },
-    %{
-      id: "thunder_bolt_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Sambaran petir 3D biru cyan bertepi gelap dengan percikan bola listrik sesaat."
-    },
-    %{
-      id: "sakura_crystal_fx",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: false,
-      description: "Kelopak rubi magenta & permata emas bertepi gelap melayang sesaat di tepi kartu."
     }
   ]
 
@@ -217,10 +191,14 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "gold_bee",
                              "obsidian_cyber_frame",
                              "azure_shards_fx",
-                             "solar_fireflies_fx"
+                             "solar_fireflies_fx",
+                             "dragon_emerald_frame",
+                             "neon_synth_frame",
+                             "thunder_bolt_fx",
+                             "sakura_crystal_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v12_blender_bold_contrast"
+  @seed_key "community_shop_catalog_seeded_v13_retired_fx"
 
   @default_shop_collections [
     %{

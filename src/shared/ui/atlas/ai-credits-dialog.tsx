@@ -233,7 +233,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
                     size="sm"
                     variant={isFeatured ? 'default' : 'outline'}
                     onClick={() => handleUpgradeClick(plan.id)}
-                    className="h-8 w-[120px] shrink-0 cursor-pointer rounded-lg px-0 text-xs font-semibold"
+                    className="h-8 min-w-[168px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-4 text-xs font-semibold"
                   >
                     {isRoyal ? (
                       <Crown className="size-3.5" />

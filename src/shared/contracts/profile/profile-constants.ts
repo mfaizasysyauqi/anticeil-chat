@@ -140,10 +140,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   void_horns: blenderMediaSet('void_horns'),
   lava_forge_plate: blenderMediaSet('lava_forge_plate'),
   prism_wave_plate: blenderMediaSet('prism_wave_plate'),
-  dragon_emerald_frame: blenderMediaSet('dragon_emerald_frame'),
-  neon_synth_frame: blenderMediaSet('neon_synth_frame'),
-  thunder_bolt_fx: blenderMediaSet('thunder_bolt_fx'),
-  sakura_crystal_fx: blenderMediaSet('sakura_crystal_fx'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -156,8 +152,6 @@ export const FRAME_OPTIONS = [
   { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
   { id: 'obsidian_katana_frame', label: 'Obsidian Prism' },
   { id: 'crimson_lantern_frame', label: 'Lantern Silk' },
-  { id: 'dragon_emerald_frame', label: 'Emerald Crest' },
-  { id: 'neon_synth_frame', label: 'Synth Grid' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -165,8 +159,6 @@ export const EFFECT_OPTIONS = [
   { id: 'starlight_curtain', label: 'Prism Veil' },
   { id: 'golden_petals_fx', label: 'Autumn Drift' },
   { id: 'jade_fireflies_fx', label: 'Firefly Hollow' },
-  { id: 'thunder_bolt_fx', label: 'Storm Surge' },
-  { id: 'sakura_crystal_fx', label: 'Ruby Blossoms' },
 ];
 
 export const THEME_OPTIONS = [
@@ -203,24 +195,18 @@ const FRAME_RING_MAP: Record<string, string> = {
   gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
   obsidian_katana_frame: 'ring-2 ring-cyan-400/75 ring-offset-2 ring-offset-card',
   crimson_lantern_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
-  dragon_emerald_frame: 'ring-2 ring-emerald-500/80 ring-offset-2 ring-offset-card',
-  neon_synth_frame: 'ring-2 ring-fuchsia-500/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
   obsidian_katana_frame: 'border border-cyan-400/55 shadow-[0_0_18px_rgba(34,211,238,0.20)]',
   crimson_lantern_frame: 'border border-rose-500/65 shadow-[0_0_20px_rgba(244,63,94,0.24)]',
-  dragon_emerald_frame: 'border border-emerald-500/65 shadow-[0_0_20px_rgba(16,185,129,0.25)]',
-  neon_synth_frame: 'border border-fuchsia-500/65 shadow-[0_0_20px_rgba(217,70,239,0.25)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
   golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
   jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
-  thunder_bolt_fx: 'bg-gradient-to-b from-cyan-500/12 via-transparent to-blue-950/15',
-  sakura_crystal_fx: 'bg-gradient-to-b from-rose-500/12 via-transparent to-pink-950/15',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

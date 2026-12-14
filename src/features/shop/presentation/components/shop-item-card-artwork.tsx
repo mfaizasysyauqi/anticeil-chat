@@ -231,7 +231,12 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           <div className={cn('absolute inset-0 opacity-45 pointer-events-none', stageAura)} />
         )}
 
-        <div className="relative z-10 transition-transform duration-300 group-hover:scale-105">
+        <div
+          className={cn(
+            'relative z-10 transition-transform duration-300 group-hover:scale-105',
+            !isEffect && 'scale-90 group-hover:scale-95',
+          )}
+        >
           <ProfilePopupSkeleton
             size="sm"
             effectId={isEffect ? item.id : undefined}

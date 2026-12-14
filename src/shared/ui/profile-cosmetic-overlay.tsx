@@ -74,7 +74,7 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   );
 };
 
-const DEFAULT_FRAME_INSET_CLASS = '-inset-[1.4%] w-[102.8%] h-[102.8%]';
+const DEFAULT_FRAME_INSET_CLASS = '-inset-[10%] w-[120%] h-[120%]';
 
 export interface ProfileFrameOverlayProps {
   frameId?: string | null;

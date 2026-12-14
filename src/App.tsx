@@ -14,7 +14,7 @@ export default function App() {
         <SocketProvider>
           <EventBridge />
           <BrowserRouter>
-            <div className="w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans select-none antialiased bg-background text-foreground">
+            <div className="w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">
               <div className="flex-1 min-w-0 h-full overflow-hidden flex flex-col">
                 <AppRoutes />
               </div>

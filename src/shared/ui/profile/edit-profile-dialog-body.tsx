@@ -160,7 +160,7 @@ export function EditProfileDialogBody({
               'border-b-0 xl:border-r border-border/60'
             )}
           >
-            <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] my-auto">
+            <div className="w-full max-w-[300px] sm:max-w-[316px] 2xl:max-w-[336px] py-6 my-auto">
               <ProfilePreviewCard
                 userId={currentUser?.id}
                 onOpenShop={handleOpenShop}

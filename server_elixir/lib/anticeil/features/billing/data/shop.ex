@@ -25,11 +25,7 @@ defmodule Anticeil.Features.Billing.Shop do
     {"solar_crown", "Solar Crown", "avatar_decoration", true, true, 0, 220},
     {"void_horns", "Obsidian Horns", "avatar_decoration", true, false, 0, 190},
     {"lava_forge_plate", "Molten Forge", "nameplate", true, false, 0, 170},
-    {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180},
-    {"dragon_emerald_frame", "Emerald Crest", "profile_frame", true, true, 0, 170},
-    {"neon_synth_frame", "Synth Grid", "profile_frame", true, false, 0, 150},
-    {"thunder_bolt_fx", "Storm Surge", "profile_effect", true, false, 0, 150},
-    {"sakura_crystal_fx", "Ruby Blossoms", "profile_effect", true, true, 0, 160}
+    {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180}
   ]
 
   def builtin_shop_catalog do

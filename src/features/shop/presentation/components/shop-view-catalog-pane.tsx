@@ -15,6 +15,7 @@ import { ShopItemCard } from '@/features/shop/presentation/components/shop-item-
 import { ShopFilterContent } from '@/features/shop/presentation/components/shop-filter-content';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopCollectionHero, ShopDewHero } from '@/features/shop/presentation/components/shop-view-hero';
+import { ShopFeaturedShowcase } from '@/features/shop/presentation/components/shop-featured-showcase';
 
 export interface ShopViewCatalogPaneProps {
   shop: ShopViewState;
@@ -73,10 +74,17 @@ export function ShopViewCatalogPane({
     browseCategory,
   } = shop;
 
+  const isFeaturedShowcase =
+    activeTab === 'featured' && !searchQuery && activeFilterCount === 0 && filteredItems.length > 0;
+
   return (
     <div className="flex-1 flex min-h-0 overflow-hidden">
       <ScrollArea className="flex-1 min-h-0">
       <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
+        {isFeaturedShowcase ? (
+          <ShopFeaturedShowcase shop={shop} currentUser={currentUser} />
+        ) : (
+          <>
         {/* Top Catalog Toolbar: PageSectionHeader */}
         <PageSectionHeader
           icon={ShoppingBag}
@@ -220,6 +228,8 @@ export function ShopViewCatalogPane({
           ))}
         </div>
       )}
+          </>
+        )}
       </div>
     </ScrollArea>
 
