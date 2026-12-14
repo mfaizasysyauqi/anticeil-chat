@@ -138,7 +138,6 @@ export function AtlasCopilotStage({
     answerLangRef,
     targetRoleRef,
     bypassDubRef,
-    runWarmupTurnText,
     setLatestSubtitle,
     setLatestQuestion,
     setHistoryTurns,
@@ -194,7 +193,14 @@ export function AtlasCopilotStage({
       return;
     }
 
-    if (effectiveMode === 'warm_up' && hasWebSpeechRecognition()) {
+    if (effectiveMode === 'warm_up') {
+      if (!hasWebSpeechRecognition()) {
+        toast.error(
+          t('Browser ini tidak mendukung fitur Warm-up. Coba ganti ke Chrome atau Edge terbaru.'),
+        );
+        return;
+      }
+
       const startedRec = adapter.startRecognition({
         lang: answerLanguage === 'id' ? 'id-ID' : 'en-US',
         onTranscript: (text, isFinal) => {

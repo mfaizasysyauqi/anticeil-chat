@@ -12,7 +12,6 @@ import {
 import type { CopilotTurnEntry, CopilotDubSubtitleEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
 import {
   createSpeechEngineAdapter,
-  hasWebSpeechRecognition,
 } from '@/shared/api/voice/speech-adapter';
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -37,7 +36,6 @@ interface UseAtlasCopilotRecorderOptions {
   answerLangRef: React.MutableRefObject<'id' | 'en'>;
   targetRoleRef: React.MutableRefObject<string>;
   bypassDubRef: React.MutableRefObject<boolean>;
-  runWarmupTurnText: (candidateResponse?: string) => Promise<void>;
   setLatestSubtitle: React.Dispatch<React.SetStateAction<CopilotDubSubtitleEntry | null>>;
   setLatestQuestion: React.Dispatch<React.SetStateAction<CopilotTurnEntry | null>>;
   setHistoryTurns: React.Dispatch<React.SetStateAction<CopilotTurnEntry[]>>;
@@ -53,7 +51,6 @@ export function useAtlasCopilotRecorder({
   answerLangRef,
   targetRoleRef,
   bypassDubRef,
-  runWarmupTurnText,
   setLatestSubtitle,
   setLatestQuestion,
   setHistoryTurns,
@@ -71,24 +68,6 @@ export function useAtlasCopilotRecorder({
       const adapter = adapterRef.current!;
 
       if (mode === 'warm_up') {
-        if (!hasWebSpeechRecognition()) {
-          setIsProcessing(true);
-          try {
-            const b64 = await blobToBase64(blob);
-            const stt = await copilotApi.turnApplicant({
-              audioBase64: b64,
-              mimeType: blob.type,
-              sourceLang: 'en',
-              targetLang: 'en',
-              dubEnabled: false,
-            });
-            if (stt.sourceText) {
-              await runWarmupTurnText(stt.sourceText);
-            }
-          } finally {
-            setIsProcessing(false);
-          }
-        }
         return;
       }
 
