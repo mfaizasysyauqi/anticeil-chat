@@ -1,5 +1,5 @@
 import type { ElementType } from 'react';
-import { AudioLines, Brain, CalendarClock, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
+import { AudioLines, Brain, CalendarClock, KeyRound, NotebookPen, Plug, Sparkles, Zap } from 'lucide-react';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface AtlasAddonSectionMeta {
@@ -12,6 +12,13 @@ export interface AtlasAddonSectionMeta {
 }
 
 export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
+  {
+    id: 'skills',
+    label: 'Skills Atlas',
+    description: 'Semua yang bisa dilakukan Atlas Agent beserta tool yang dipakainya.',
+    icon: Sparkles,
+    fillsHeight: false,
+  },
   {
     id: 'ai-credits',
     label: 'Kredit AI & Saldo Dew',

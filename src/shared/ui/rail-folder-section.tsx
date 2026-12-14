@@ -4,7 +4,6 @@ import { Input } from '@/shared/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { useRailFolderStore } from '@/shared/hooks/folders/use-rail-folder-store';
-import { cn } from '@/shared/utils';
 
 export interface RailFolderItem {
   id: string;
