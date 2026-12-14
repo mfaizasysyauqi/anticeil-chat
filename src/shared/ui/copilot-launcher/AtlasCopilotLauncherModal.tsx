@@ -132,6 +132,7 @@ export function AtlasCopilotLauncherModal({
         open={isTopupOpen}
         onOpenChange={setIsTopupOpen}
         packs={state?.topupPacks}
+        honeyDewOnly
         onStateUpdated={onStateUpdated}
       />
     </div>
