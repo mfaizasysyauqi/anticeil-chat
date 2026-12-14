@@ -79,6 +79,13 @@ defmodule Anticeil.Features.Billing.Plans do
     "royal_enterprise" => 1000
   }
 
+  @memory_limits %{
+    "free" => %{maxItems: 25, maxTokens: 8_000},
+    "nectar_basic" => %{maxItems: 150, maxTokens: 40_000},
+    "nectar_boost" => %{maxItems: 500, maxTokens: 150_000},
+    "royal_enterprise" => %{maxItems: 2_000, maxTokens: 600_000}
+  }
+
   def subscription_plans, do: @subscription_plans
   def plan_dew_rewards, do: @plan_dew_rewards
   def daily_ai_credits_by_plan, do: @daily_ai_credits
@@ -133,6 +140,10 @@ defmodule Anticeil.Features.Billing.Plans do
       "royal_enterprise" -> 4000
       _ -> 2000
     end
+  end
+
+  def get_memory_limits_for_plan(plan_id) do
+    Map.get(@memory_limits, get_subscription_plan_meta(plan_id).planId, @memory_limits["free"])
   end
 
   def get_max_upload_bytes_for_plan(plan_id, colony_boost_tier \\ 0) do

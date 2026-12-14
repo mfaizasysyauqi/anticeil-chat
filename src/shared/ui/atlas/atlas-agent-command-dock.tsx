@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type React from 'react';
 import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, KeyRound, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { AtlasByokDialog } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
-import { useByokAccess } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
@@ -75,7 +74,6 @@ export function AtlasAgentCommandDock({
   horizontalPadding?: string;
   t: Translator;
 }) {
-  const byokAllowed = useByokAccess();
   const [byokOpen, setByokOpen] = useState(false);
 
   return (
@@ -260,15 +258,19 @@ export function AtlasAgentCommandDock({
                     <Sparkles className="size-3.5 shrink-0" />
                     <span>{t('Lihat Kredit AI')}</span>
                   </DropdownMenuItem>
-                  {byokAllowed && (
-                    <DropdownMenuItem
-                      onClick={() => setByokOpen(true)}
-                      className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      <KeyRound className="size-3.5 shrink-0" />
-                      <span>{t('API Key Sendiri (BYOK)')}</span>
-                    </DropdownMenuItem>
-                  )}
+                  <DropdownMenuItem
+                    onClick={() => {
+                      if (onOpenManageModal) {
+                        onOpenManageModal('byok');
+                      } else {
+                        setByokOpen(true);
+                      }
+                    }}
+                    className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    <KeyRound className="size-3.5 shrink-0" />
+                    <span>{t('API Key Sendiri (BYOK)')}</span>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 

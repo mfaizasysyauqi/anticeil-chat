@@ -9,19 +9,25 @@ export interface ProfileShopItemVisualProps {
 export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
   const isDeco = item.category === 'avatar_decoration' || item.itemTypes?.includes('avatar_decoration');
   const isNameplate = item.category === 'nameplate' || item.itemTypes?.includes('nameplate');
-  const mediaUrl = item.gifUrl || (item.previewIcon && item.previewIcon.startsWith('http') ? item.previewIcon : null);
+  const staticUrl = item.staticFrameSrc || item.staticImageUrl || null;
+  const mediaUrl = staticUrl || item.previewIcon || item.gifUrl || null;
 
   if (isDeco) {
     return (
-      <div className="shrink-0 flex items-center justify-center">
+      <div className="relative size-9 shrink-0 flex items-center justify-center">
         <AnticeilAvatarMannequin size="xs" decorationId={item.id} statusDot={false} />
       </div>
     );
   }
   if (isNameplate) {
     return (
-      <div className="w-12 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
-        <NameplateRenderer nameplateId={item.id} imageUrl={mediaUrl} className="scale-60 origin-center" />
+      <div className="relative w-14 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
+        <NameplateRenderer
+          nameplateId={item.id}
+          imageUrl={item.gifUrl || mediaUrl}
+          webpUrl={item.webpUrl}
+          staticUrl={staticUrl || mediaUrl}
+        />
       </div>
     );
   }
@@ -30,12 +36,12 @@ export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
       <img
         src={mediaUrl}
         alt={item.name}
-        className="size-8 rounded-lg object-cover border border-border/60 shrink-0"
+        className="size-9 rounded-lg object-cover border border-border/60 shrink-0"
       />
     );
   }
   return (
-    <div className="shrink-0 flex items-center justify-center">
+    <div className="relative size-9 shrink-0 flex items-center justify-center">
       <AnticeilAvatarMannequin size="xs" statusDot={false} />
     </div>
   );

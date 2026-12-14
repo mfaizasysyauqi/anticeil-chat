@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, FilePlus2, Folder, FolderPlus, FileText, Check, AlertTriangle, AudioLines } from 'lucide-react';
+import { Plus, FilePlus2, Folder, FolderPlus, FileText, Check } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import {
@@ -23,7 +23,7 @@ export interface AtlasPromptPlusMenuProps {
   onSelectProject: (projectId: string | null) => void;
   onOpenCreateProject: () => void;
   onOpenManageModal?: (section: AtlasAddonsSection) => void;
-  onOpenCreditsDialog: () => void;
+  onOpenCreditsDialog?: () => void;
   recentFiles: { name: string; size?: number }[];
   onPickRecentFile: (fileName: string) => void;
 }
@@ -35,7 +35,6 @@ export function AtlasPromptPlusMenu({
   onSelectProject,
   onOpenCreateProject,
   onOpenManageModal,
-  onOpenCreditsDialog,
   recentFiles,
   onPickRecentFile,
 }: AtlasPromptPlusMenuProps) {
@@ -118,14 +117,6 @@ export function AtlasPromptPlusMenu({
           <span>{t('Tambah Konektor')}</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem
-          onClick={() => onOpenManageModal?.('voice')}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-        >
-          <AudioLines className="size-4 text-muted-foreground shrink-0" />
-          <span>{t('Suara Atlas')}</span>
-        </DropdownMenuItem>
-
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
             <FileText className="size-4 text-muted-foreground shrink-0" />
@@ -163,16 +154,6 @@ export function AtlasPromptPlusMenu({
             </div>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-
-        <DropdownMenuSeparator className="my-1" />
-
-        <DropdownMenuItem
-          onClick={onOpenCreditsDialog}
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-        >
-          <AlertTriangle className="size-4 text-muted-foreground shrink-0" />
-          <span>{t('Batas Penggunaan')}</span>
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -1,5 +1,5 @@
 import type { ElementType } from 'react';
-import { AudioLines, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
+import { AudioLines, Brain, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface AtlasAddonSectionMeta {
@@ -8,6 +8,7 @@ export interface AtlasAddonSectionMeta {
   description: string;
   icon: ElementType;
   fillsHeight: boolean;
+  showInMenu?: boolean;
 }
 
 export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
@@ -24,6 +25,7 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     description: 'Catatan meeting, transkrip, dan ringkasan Atlas.',
     icon: NotebookPen,
     fillsHeight: true,
+    showInMenu: false,
   },
   {
     id: 'voice',
@@ -31,6 +33,7 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     description: 'Pilih dan atur suara yang dipakai Atlas.',
     icon: AudioLines,
     fillsHeight: false,
+    showInMenu: false,
   },
   {
     id: 'byok',
@@ -44,6 +47,13 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     label: 'Kredit AI & Saldo Dew',
     description: 'Sisa kredit harian, saldo Dew, dan paket Anda.',
     icon: Zap,
+    fillsHeight: false,
+  },
+  {
+    id: 'memory',
+    label: 'Memori Atlas',
+    description: 'Fakta yang diingat Atlas tentang Anda, dengan kendali penuh.',
+    icon: Brain,
     fillsHeight: false,
   },
 ];

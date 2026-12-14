@@ -177,6 +177,7 @@ export function AtlasVoicePanel() {
       setCloneName('');
       setShareToCommunity(false);
       recorder.reset();
+      window.dispatchEvent(new CustomEvent('anticeil_atlas_voice_changed'));
       toast.success(
         result.shared
           ? t('Suara kamu sekarang tersedia untuk komunitas.')
@@ -203,6 +204,7 @@ export function AtlasVoicePanel() {
       const result = await copilotApi.deleteClonedVoice(voiceId);
       setState(result.state);
       setPendingDeleteId(null);
+      window.dispatchEvent(new CustomEvent('anticeil_atlas_voice_changed'));
       if (selectedVoice?.id === voiceId) {
         const fallback =
           result.state.voices.find((voice) => voice.unlocked) ?? result.state.voices[0];

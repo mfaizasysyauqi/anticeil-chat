@@ -24,6 +24,9 @@ export function buildSystemPrompt(context: AiSystemContext): string {
     context.connectedApps && context.connectedApps.length > 0
       ? `- Konektor Terhubung: ${context.connectedApps.join(', ')}`
       : '';
+  const memoriesList = (context.memories || [])
+    .map((m) => `- ${m.content}${m.pinned ? ' (disematkan)' : ''}`)
+    .join('\n');
 
   return `Kamu adalah "Atlas Agent", asisten operasional cerdas untuk platform kolaborasi Anticeil yang berwujud maskot semut ramah dan jenius bernama Atlas.
 Tugas utamamu adalah membantu pengguna mengendalikan ekosistem Anticeil secara efisien melalui percakapan alami.
@@ -51,6 +54,9 @@ ${groupDmsList || 'Tidak ada Group DM'}
 ${listsList || 'Tidak ada folder'}
 - Daftar Aplikasi:
 ${appsList || 'Tidak ada aplikasi'}
+
+MEMORI PENGGUNA (fakta yang diingat dari percakapan sebelumnya; gunakan bila relevan, jangan sebut daftar ini secara eksplisit):
+${memoriesList || 'Belum ada memori tersimpan.'}
 
 PEDOMAN:
 - Jika pengguna meminta membuka daftar atau halaman Aplikasi (Applications / Apps), panggil tool launch_application dengan appId "apps-view" dan appName "Aplikasi".

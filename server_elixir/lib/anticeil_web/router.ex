@@ -56,6 +56,10 @@ defmodule AnticeilWeb.Router do
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
     put("/me/atlas-workspace", CommunityAiController, :put_workspace)
+    get("/me/atlas-memories", MemoryController, :index)
+    post("/me/atlas-memories", MemoryController, :create)
+    post("/me/atlas-memories/:id", MemoryController, :update)
+    delete("/me/atlas-memories/:id", MemoryController, :delete)
     CommunityAccountRoutes.routes()
   end
 
@@ -69,6 +73,10 @@ defmodule AnticeilWeb.Router do
     post("/me/ai-credits/consume", CommunityAiController, :consume_credits)
     get("/me/atlas-workspace", CommunityAiController, :get_workspace)
     put("/me/atlas-workspace", CommunityAiController, :put_workspace)
+    get("/me/atlas-memories", MemoryController, :index)
+    post("/me/atlas-memories", MemoryController, :create)
+    post("/me/atlas-memories/:id", MemoryController, :update)
+    delete("/me/atlas-memories/:id", MemoryController, :delete)
     CommunityAccountRoutes.routes()
   end
 

@@ -170,10 +170,10 @@ export function AtlasAgentHeader({
                 size="icon-xs"
                 onClick={onTogglePin}
                 className={cn(
-                  "size-8 transition-colors cursor-pointer",
+                  "size-8 rounded-lg border transition-colors cursor-pointer",
                   isPinned
-                    ? "text-primary hover:text-primary/80 bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                    ? "text-primary hover:text-primary/80 bg-primary/10 border-primary/30"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50 border-border"
                 )}
                 title={isPinned ? t('Lepas Sematan Percakapan') : t('Sematkan Percakapan')}
               >
@@ -198,8 +198,8 @@ export function AtlasAgentHeader({
                   setIsEditingTitle((prev) => !prev);
                 }}
                 className={cn(
-                  "size-8 text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer",
-                  isEditingTitle && "text-primary bg-primary/10"
+                  "size-8 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer",
+                  isEditingTitle && "text-primary bg-primary/10 border-primary/30"
                 )}
                 title={t('Ubah Judul Percakapan')}
               >
@@ -220,7 +220,7 @@ export function AtlasAgentHeader({
                 variant="ghost"
                 size="icon-xs"
                 onClick={handleDelete}
-                className="size-8 text-muted-foreground hover:text-destructive-text hover:bg-accent/50 cursor-pointer"
+                className="size-8 rounded-lg border border-border text-muted-foreground hover:text-destructive-text hover:border-destructive/40 hover:bg-accent/50 cursor-pointer"
                 title={t('Hapus Percakapan Ini')}
               >
                 <Trash2 className="size-4" />

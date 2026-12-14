@@ -6,6 +6,8 @@ import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
 import { AtlasByokPanel } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
+import { AtlasMemoryPanel } from '@/shared/ui/atlas/atlas-memory-panel.tsx';
+import type { AtlasMemoryState } from '@/shared/hooks/atlas/use-atlas-memory.ts';
 import {
   ATLAS_ADDONS_CONTENT_CLASS,
   ATLAS_ADDONS_FILL_CLASS,
@@ -39,6 +41,7 @@ export function AtlasAddonsPage({
   connectingAppId,
   githubAccount,
   onToggleConnector,
+  memory,
 }: AtlasAddonsPageProps) {
   const { t } = useTranslation();
   const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
@@ -79,6 +82,7 @@ export function AtlasAddonsPage({
           {section === 'voice' && <AtlasVoicePanel />}
           {section === 'byok' && <AtlasByokPanel />}
           {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
+          {section === 'memory' && <AtlasMemoryPanel memory={memory} />}
         </div>
       )}
     </div>
@@ -179,4 +183,5 @@ export interface AtlasAddonsPageProps {
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
+  memory: AtlasMemoryState;
 }

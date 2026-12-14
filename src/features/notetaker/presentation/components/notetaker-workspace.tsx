@@ -34,6 +34,26 @@ function NotetakerWorkspace({
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const isInline = variant === 'inline';
 
+  const pendingMeetingId = useNotetakerStore((state) => state.selectedMeetingId);
+  const pendingRecordOpen = useNotetakerStore((state) => state.isRecordOpen);
+  const clearPendingAction = useNotetakerStore((state) => state.clearPendingAction);
+
+  useEffect(() => {
+    if (pendingRecordOpen) {
+      if (!controller.isRecording) controller.setActiveMeetingId(null);
+      setIsRecordPanelOpen(true);
+      setIsMobileDetailOpen(true);
+      clearPendingAction();
+    } else if (pendingMeetingId) {
+      if (!controller.isRecording) {
+        controller.setActiveMeetingId(pendingMeetingId);
+        setIsRecordPanelOpen(false);
+        setIsMobileDetailOpen(true);
+      }
+      clearPendingAction();
+    }
+  }, [pendingRecordOpen, pendingMeetingId, clearPendingAction, controller]);
+
   const handleClose = () => {
     if (controller.isRecording) controller.stopRecording();
     onClose?.();

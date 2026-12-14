@@ -105,6 +105,7 @@ function writeMeetingNotes(meetings: MeetingNote[]): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+    window.dispatchEvent(new CustomEvent('anticeil_notetaker_changed'));
   } catch (error) {
     console.warn('Failed to persist notetaker meetings', error);
   }

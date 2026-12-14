@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Sparkles, Plus, Search, X, PanelLeftClose, LayoutGrid } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AudioLines, LayoutGrid, NotebookPen, PanelLeftClose, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
@@ -21,8 +21,14 @@ import {
 import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
 import { useAtlasSidebarProjects } from '@/shared/hooks/atlas/use-atlas-sidebar-projects';
 import { useAtlasSidebarSessions } from '@/shared/hooks/atlas/use-atlas-sidebar-sessions';
-import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
+import {
+  AtlasAgentSidebarSessionSection,
+  type AtlasHistoryFilter,
+} from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
 import { ATLAS_ADDON_SECTIONS } from '@/shared/ui/atlas/atlas-addons-constants';
+import { deleteMeetingNote, listMeetingNotes } from '@/features/notetaker/data/repositories/notetaker-repository';
+import { useNotetakerStore } from '@/features/notetaker/presentation/stores/notetaker-store';
+import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];
@@ -89,7 +95,97 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const onToggleCollapseSidebar = props.onToggleCollapseSidebar;
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [historyFilter, setHistoryFilter] = useState<AtlasHistoryFilter>('all');
   const [projectModalTarget, setProjectModalTarget] = useState<AtlasProject | null>(null);
+  const [meetings, setMeetings] = useState(() => listMeetingNotes());
+  const { state: voiceState, reload: reloadVoices } = useAtlasVoiceLibrary();
+
+  useEffect(() => {
+    const syncNotes = () => setMeetings(listMeetingNotes());
+    window.addEventListener('anticeil_notetaker_changed', syncNotes);
+    window.addEventListener('storage', syncNotes);
+    return () => {
+      window.removeEventListener('anticeil_notetaker_changed', syncNotes);
+      window.removeEventListener('storage', syncNotes);
+    };
+  }, []);
+
+  useEffect(() => {
+    const syncVoices = () => {
+      reloadVoices().catch(() => undefined);
+    };
+    window.addEventListener('anticeil_atlas_voice_changed', syncVoices);
+    return () => {
+      window.removeEventListener('anticeil_atlas_voice_changed', syncVoices);
+    };
+  }, [reloadVoices]);
+
+  const filteredMeetings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return meetings;
+    return meetings.filter(
+      (m) =>
+        m.title.toLowerCase().includes(q) ||
+        (m.notes?.summary || '').toLowerCase().includes(q),
+    );
+  }, [meetings, searchQuery]);
+
+  const filteredVoices = useMemo(() => {
+    const all = voiceState?.voices ?? [];
+    const uid = currentUser?.id ? String(currentUser.id) : null;
+    const mine = uid ? all.filter((v) => v.ownerUserId === uid) : [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return mine;
+    return mine.filter(
+      (v) =>
+        v.name.toLowerCase().includes(q) ||
+        (v.description || '').toLowerCase().includes(q),
+    );
+  }, [voiceState?.voices, currentUser?.id, searchQuery]);
+
+  const handleCreateNewNoteClick = () => {
+    const open = () => {
+      useNotetakerStore.getState().openRecordPanel();
+      props.onOpenAddonsModal?.('notetaker');
+    };
+    if (!currentUser && requireAuth) {
+      requireAuth(
+        open,
+        t('Catatan Baru'),
+        t('Masuk ke Anticeil untuk membuat catatan meeting dengan Atlas Notetaker.'),
+      );
+      return;
+    }
+    open();
+  };
+
+  const handleCreateNewVoiceClick = () => {
+    const open = () => {
+      props.onOpenAddonsModal?.('voice');
+    };
+    if (!currentUser && requireAuth) {
+      requireAuth(
+        open,
+        t('Suara Baru'),
+        t('Masuk ke Anticeil untuk mengatur atau membuat suara Atlas.'),
+      );
+      return;
+    }
+    open();
+  };
+
+  const handleSelectMeeting = (id: string) => {
+    useNotetakerStore.getState().selectMeeting(id);
+    props.onOpenAddonsModal?.('notetaker');
+  };
+
+  const handleDeleteMeeting = (id: string) => {
+    setMeetings(deleteMeetingNote(id));
+  };
+
+  const handleSelectVoice = () => {
+    props.onOpenAddonsModal?.('voice');
+  };
 
   const {
     pinnedProjectIds,
@@ -185,7 +281,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold text-muted-foreground label-caps">
                 {t('Atlas Add-Ons')}
               </DropdownMenuLabel>
-              {ATLAS_ADDON_SECTIONS.map((item) => {
+              {ATLAS_ADDON_SECTIONS.filter((item) => item.showInMenu !== false).map((item) => {
                 const ItemIcon = item.icon;
                 return (
                   <DropdownMenuItem
@@ -200,6 +296,25 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
               })}
             </DropdownMenuContent>
           </DropdownMenu>
+        </div>
+
+        <div className="mb-2 grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={handleCreateNewNoteClick}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0"
+          >
+            <NotebookPen className="size-3.5 text-primary shrink-0" />
+            <span className="truncate">{t('Catatan Baru')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCreateNewVoiceClick}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0"
+          >
+            <AudioLines className="size-3.5 text-info-text shrink-0" />
+            <span className="truncate">{t('Suara Baru')}</span>
+          </button>
         </div>
 
         {visibleSidebarProjects.length > 0 && (
@@ -238,15 +353,24 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         <AtlasAgentSidebarSessionSection
           pinnedSessions={pinnedSessions}
           regularSessions={regularSessions}
+          meetings={filteredMeetings}
+          voices={filteredVoices}
+          historyFilter={historyFilter}
+          onChangeHistoryFilter={setHistoryFilter}
           activeSessionId={activeSessionId}
           orderedProjects={orderedProjects}
           sessionProjectMap={sessionProjectMap}
           onSelectSession={handleSelectSession}
+          onSelectMeeting={handleSelectMeeting}
+          onDeleteMeeting={handleDeleteMeeting}
+          onSelectVoice={handleSelectVoice}
           onRenameSession={onRenameSession}
           onDeleteSession={onDeleteSession}
           onTogglePinSession={onTogglePinSession}
           onAssignSessionProject={handleAssignSessionProject}
           onCreateNew={handleCreateNewClick}
+          onCreateNewNote={handleCreateNewNoteClick}
+          onCreateNewVoice={handleCreateNewVoiceClick}
           t={t}
         />
       </div>

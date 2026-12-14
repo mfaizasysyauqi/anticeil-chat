@@ -20,6 +20,7 @@ import { AtlasAgentHeader } from '@/shared/ui/atlas/atlas-agent-header.tsx';
 import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-context';
 import { useResponsive } from '@/core/hooks/use-responsive';
 import { useAtlasWorkspaceSync } from '@/shared/hooks/atlas/use-atlas-workspace-sync.ts';
+import { useAtlasMemory } from '@/shared/hooks/atlas/use-atlas-memory.ts';
 import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credits-events.ts';
 import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
@@ -137,6 +138,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   );
 
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
+  const atlasMemory = useAtlasMemory();
 
   const { prefs, createList, toggleListItem, updateList, deleteList } = useChatPrefs(currentUser?.id);
   const folderOrganizer = useFolderOrganizer({
@@ -224,6 +226,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     connectedApps,
     dmChannels,
     lists: prefs.lists,
+    memories: atlasMemory.memories,
   });
 
   const { handleSendMessage } = useAtlasSendMessage({
@@ -282,6 +285,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           connectingAppId={connectingAppId}
           githubAccount={githubAccount}
           onToggleConnector={handleToggleConnector}
+          memory={atlasMemory}
         />
       ) : (
         <>

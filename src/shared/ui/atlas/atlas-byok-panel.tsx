@@ -212,18 +212,13 @@ export function AtlasByokPanel() {
   const hasAccess = useByokAccess();
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card">
-      <header className="flex items-start justify-between gap-3 border-b border-border/60 p-4 sm:p-5">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-            <KeyRound className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-sm font-bold text-foreground">{t('API Key Sendiri (BYOK)')}</h2>
-            <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">
-              {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar VIP & Royal Enterprise.')}
-            </p>
-          </div>
+    <section className="space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <h2 className="text-sm font-semibold text-foreground">{t('API Key Sendiri (BYOK)')}</h2>
+          <p className="text-2xs leading-relaxed text-muted-foreground">
+            {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar VIP & Royal Enterprise.')}
+          </p>
         </div>
         {!hasAccess && (
           <Badge variant="secondary" className="shrink-0 px-2 py-0.5 text-2xs font-bold">
@@ -231,10 +226,9 @@ export function AtlasByokPanel() {
             {t('Hanya lihat')}
           </Badge>
         )}
-      </header>
-      <div className="p-4">
-        <AtlasByokForm />
       </div>
+
+      <AtlasByokForm />
     </section>
   );
 }

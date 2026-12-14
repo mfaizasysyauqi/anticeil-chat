@@ -5,6 +5,7 @@ import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
 import { imageAttachments } from '@/shared/utils/atlas/image-attachment.ts';
 import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
+import { selectRelevantMemories } from '@/shared/utils/atlas/atlas-memory-retrieval.ts';
 import {
   getAiCreditsStatus,
   syncAiCreditsFromServer,
@@ -138,9 +139,14 @@ export function useAtlasSendMessage({
         model: selectedModel,
       };
 
+      const contextWithMemories = {
+        ...systemContext,
+        memories: selectRelevantMemories(systemContext.memories ?? [], textToSend),
+      };
+
       const response = await executeAtlasAgentCommand({
         messages: updatedMessages,
-        context: systemContext,
+        context: contextWithMemories,
         config: currentConfig,
       });
 

@@ -42,39 +42,33 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
   };
 
   return (
-    <div className="space-y-4">
-      <section className="overflow-hidden rounded-xl border border-border bg-card">
-        <header className="flex items-start justify-between gap-3 border-b border-border/60 p-4 sm:p-5">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-              <Zap className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-foreground">
-                {isExhausted ? t('Kredit AI & Saldo Dew Habis') : t('Kredit AI & Saldo Dew')}
-              </h2>
-              <p className="mt-0.5 truncate text-2xs text-muted-foreground">
-                {t('Paket {{plan}}', { plan: t(status.planName) })} · {t('Reset 00:00 WIB')}
-              </p>
-            </div>
-          </div>
-          {status.isUnlimited ? (
-            <Badge variant="accent" className="shrink-0 px-2 py-0.5 text-2xs font-bold">
-              <Crown className="size-3" />
-              {t('Tanpa batas')}
-            </Badge>
-          ) : (
-            <Badge
-              variant={isExhausted ? 'destructive' : 'success'}
-              className="shrink-0 px-2 py-0.5 text-2xs font-bold tabular-nums"
-            >
-              {status.remainingToday.toLocaleString(numberLocale)}/
-              {status.dailyLimit.toLocaleString(numberLocale)}
-            </Badge>
-          )}
-        </header>
+    <section className="space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <h2 className="text-sm font-semibold text-foreground">
+            {isExhausted ? t('Kredit AI & Saldo Dew Habis') : t('Kredit AI & Saldo Dew')}
+          </h2>
+          <p className="truncate text-2xs text-muted-foreground">
+            {t('Paket {{plan}}', { plan: t(status.planName) })} · {t('Reset 00:00 WIB')}
+          </p>
+        </div>
+        {status.isUnlimited ? (
+          <Badge variant="accent" className="shrink-0 px-2 py-0.5 text-2xs font-bold">
+            <Crown className="size-3" />
+            {t('Tanpa batas')}
+          </Badge>
+        ) : (
+          <Badge
+            variant={isExhausted ? 'destructive' : 'success'}
+            className="shrink-0 px-2 py-0.5 text-2xs font-bold tabular-nums"
+          >
+            {status.remainingToday.toLocaleString(numberLocale)}/
+            {status.dailyLimit.toLocaleString(numberLocale)}
+          </Badge>
+        )}
+      </div>
 
-        <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60">
+      <div className="grid grid-cols-2 divide-x divide-border/60 overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex min-w-0 flex-col p-4">
             <div className="flex h-5 items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
               <Zap className="size-3.5 shrink-0 text-primary" />
@@ -161,7 +155,7 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
           </div>
         </div>
 
-        <div className="space-y-3 p-4">
+        <div className="space-y-3">
           {(isExhausted || status.usingDewFallback) && (
             <div
               className={cn(
@@ -206,10 +200,10 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
                 <div
                   key={plan.id}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors',
+                    'flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors',
                     isFeatured
                       ? 'border-primary/40 bg-primary/[0.04]'
-                      : 'border-border bg-background/40',
+                      : 'border-border bg-card',
                   )}
                 >
                   <div className="min-w-0 space-y-0.5">
@@ -255,7 +249,6 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
             })}
           </div>
         </div>
-      </section>
 
       <DewTopupDialog
         open={isTopupOpen}
@@ -264,6 +257,6 @@ export function AiCreditsPanel({ status: initialStatus, onTopUp }: AiCreditsPane
           setCachedDewBalance(st.dewMinutesRemaining);
         }}
       />
-    </div>
+    </section>
   );
 }

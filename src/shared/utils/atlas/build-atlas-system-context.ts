@@ -14,6 +14,7 @@ export function buildAtlasSystemContext({
   connectedApps,
   dmChannels,
   lists,
+  memories,
 }: {
   colonies: any[];
   channels: any[];
@@ -27,6 +28,7 @@ export function buildAtlasSystemContext({
   connectedApps: string[];
   dmChannels?: any[];
   lists?: Array<{ id: string; name: string; itemIds: string[] }>;
+  memories?: Array<{ id: string; content: string; pinned?: boolean }>;
 }): AiSystemContext {
   return {
     colonies: colonies.map((c) => ({ id: c.id, name: c.name })),
@@ -69,6 +71,11 @@ export function buildAtlasSystemContext({
       id: list.id,
       name: list.name,
       itemIds: list.itemIds,
+    })),
+    memories: (memories || []).map((memory) => ({
+      id: memory.id,
+      content: memory.content,
+      pinned: memory.pinned,
     })),
   };
 }

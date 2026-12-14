@@ -232,6 +232,31 @@ export interface AiSystemContext {
   connectedApps?: string[];
   groupDms?: Array<{ id: string; name: string; memberCount?: number }>;
   lists?: Array<{ id: string; name: string; itemIds: string[] }>;
+  memories?: AtlasMemoryPromptItem[];
+}
+
+export interface AtlasMemoryPromptItem {
+  id: string;
+  content: string;
+  pinned?: boolean;
+}
+
+export interface AtlasMemory {
+  id: string;
+  content: string;
+  source: 'manual' | 'auto';
+  pinned: boolean;
+  tokens: number;
+  createdAt: string;
+  updatedAt: string;
+  lastUsedAt?: string | null;
+}
+
+export interface AtlasMemoryUsage {
+  count: number;
+  tokens: number;
+  maxItems: number;
+  maxTokens: number;
 }
 
 export interface AtlasProject {
