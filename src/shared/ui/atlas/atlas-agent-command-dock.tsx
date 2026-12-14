@@ -1,7 +1,28 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type React from 'react';
-import { Send, Loader2, Paperclip, X, ChevronDown, Check, Folder, KeyRound, SlidersHorizontal, Sparkles } from 'lucide-react';
+import {
+  AudioLines,
+  Check,
+  ChevronDown,
+  Folder,
+  KeyRound,
+  Loader2,
+  Mic,
+  Paperclip,
+  Send,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
 import { AtlasByokDialog } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
+import { copilotApi } from '@/shared/api/copilot/copilot-api';
+import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
+import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
+import { useAudioCaptureRecorder } from '@/shared/hooks/use-audio-capture-recorder';
+import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
 import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
@@ -33,6 +54,10 @@ export function AtlasAgentCommandDock({
   availableModels,
   selectedModel,
   onSelectModel,
+  generationMode = 'llm',
+  onChangeGenerationMode,
+  selectedVoiceId = 'kokoro_af_heart',
+  onSelectVoice,
   isLoading,
   onSubmit,
   onFileSelect,
@@ -59,6 +84,10 @@ export function AtlasAgentCommandDock({
   availableModels: AiModelOption[];
   selectedModel: string;
   onSelectModel: (modelId: string) => void;
+  generationMode?: 'llm' | 'tts';
+  onChangeGenerationMode?: (mode: 'llm' | 'tts') => void;
+  selectedVoiceId?: string;
+  onSelectVoice?: (voiceId: string) => void;
   isLoading: boolean;
   onSubmit: () => void;
   onFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -75,16 +104,105 @@ export function AtlasAgentCommandDock({
   t: Translator;
 }) {
   const [byokOpen, setByokOpen] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const { state: voiceState } = useAtlasVoiceLibrary();
+  const voices =
+    voiceState?.voices && voiceState.voices.length > 0
+      ? voiceState.voices
+      : DEFAULT_FALLBACK_VOICES;
+  const activeVoice = voices.find((v) => v.id === selectedVoiceId) ?? voices[0];
+
+  const micRecorder = useAudioCaptureRecorder({
+    autoVad: false,
+    onError: (msg) => toast.error(msg),
+    onTooShort: () => toast.info(t('Rekaman terlalu singkat.')),
+    onSegmentReady: async (blob) => {
+      setIsTranscribing(true);
+      try {
+        const text = await transcribeAudioWithActiveProvider(blob, 'id');
+        if (text.trim()) {
+          setInputPrompt((prev) =>
+            prev.trim() ? `${prev.trim()} ${text.trim()}` : text.trim(),
+          );
+        } else {
+          toast.info(t('Tidak ada suara yang terdeteksi.'));
+        }
+      } catch (err) {
+        toast.error(
+          err instanceof Error && err.message
+            ? err.message
+            : t('Gagal menyalin audio ke teks.'),
+        );
+      } finally {
+        setIsTranscribing(false);
+      }
+    },
+  });
+
+  const handleToggleMic = async () => {
+    if (micRecorder.isRecording) {
+      micRecorder.stopRecording();
+      return;
+    }
+    await micRecorder.startRecording('mic');
+  };
+
+  const handlePreviewVoice = async (
+    e: React.MouseEvent,
+    voiceId: string,
+    voiceLang?: string,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current = null;
+    }
+    setPreviewingVoiceId(voiceId);
+    try {
+      const lang = voiceLang || 'id';
+      const sampleText =
+        lang.startsWith('en')
+          ? 'Hello, this is a preview of my Atlas voice.'
+          : 'Halo, ini adalah pratinjau suara Atlas.';
+      const res = await copilotApi.turnApplicant({
+        text: sampleText,
+        sourceLang: lang,
+        targetLang: lang,
+        voiceId,
+        dubEnabled: true,
+      });
+      if (res.audioBase64) {
+        const mime = res.audioMimeType || 'audio/wav';
+        const audio = new Audio(`data:${mime};base64,${res.audioBase64}`);
+        previewAudioRef.current = audio;
+        audio.onended = () => setPreviewingVoiceId((cur) => (cur === voiceId ? null : cur));
+        await audio.play();
+      } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(sampleText);
+        utt.onend = () => setPreviewingVoiceId((cur) => (cur === voiceId ? null : cur));
+        window.speechSynthesis.speak(utt);
+      } else {
+        setPreviewingVoiceId(null);
+      }
+    } catch {
+      toast.error(t('Gagal memutar pratinjau suara.'));
+      setPreviewingVoiceId(null);
+    }
+  };
 
   return (
     <div
       className={cn(
         'sticky bottom-0 z-20 shrink-0 bg-background flex flex-col w-full',
         LAYOUT_PAGE_SPACING.INPUT_DOCK_PADDING,
-        horizontalPadding || LAYOUT_PAGE_SPACING.HORIZONTAL,
+        horizontalPadding || 'px-4 sm:px-6',
       )}
     >
-      <div className="w-full flex flex-col gap-1.5">
+      <div className="mx-auto w-full max-w-3xl flex flex-col gap-1.5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -205,20 +323,149 @@ export function AtlasAgentCommandDock({
             />
 
             <div className="flex items-center gap-1.5 shrink-0 pr-0.5 mb-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={isLoading || isTranscribing}
+                onClick={() => {
+                  handleToggleMic().catch(() => undefined);
+                }}
+                className={cn(
+                  'size-8 rounded-full cursor-pointer shrink-0 transition-colors',
+                  micRecorder.isRecording
+                    ? 'bg-destructive/15 text-destructive hover:bg-destructive/25'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/60',
+                )}
+                title={
+                  micRecorder.isRecording
+                    ? t('Hentikan Rekam Suara')
+                    : t('Rekam Suara ke Teks')
+                }
+                aria-label={
+                  micRecorder.isRecording
+                    ? t('Hentikan Rekam Suara')
+                    : t('Rekam Suara ke Teks')
+                }
+              >
+                {isTranscribing ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : micRecorder.isRecording ? (
+                  <Square className="size-3.5 fill-current" />
+                ) : (
+                  <Mic className="size-4" />
+                )}
+              </Button>
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
                     className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full border border-border/60 transition-colors cursor-pointer select-none"
-                    title={t('Ganti Model AI')}
+                    title={generationMode === 'tts' ? t('Pilih Suara TTS') : t('Ganti Model AI')}
                   >
+                    {generationMode === 'tts' && (
+                      <AudioLines className="size-3.5 text-primary shrink-0" />
+                    )}
                     <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
-                      {getModelDisplayName(selectedModel)}
+                      {generationMode === 'tts'
+                        ? activeVoice?.name || t('Suara TTS')
+                        : getModelDisplayName(selectedModel)}
                     </span>
                     <ChevronDown className="size-3.5 opacity-70 shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-muted/60 mb-1.5">
+                    {(['llm', 'tts'] as const).map((mode) => {
+                      const active = generationMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onChangeGenerationMode?.(mode);
+                          }}
+                          className={cn(
+                            'px-2 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer uppercase',
+                            active
+                              ? 'bg-background text-foreground shadow-2xs'
+                              : 'text-muted-foreground hover:text-foreground',
+                          )}
+                        >
+                          {mode}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {generationMode === 'tts' ? (
+                    <>
+                      <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
+                        {t('Suara TTS')} ({voices.length})
+                      </DropdownMenuLabel>
+                      {voices.map((voice) => {
+                        const isSelected = voice.id === (activeVoice?.id ?? selectedVoiceId);
+                        const isPreviewing = previewingVoiceId === voice.id;
+                        return (
+                          <DropdownMenuItem
+                            key={voice.id}
+                            disabled={!voice.unlocked}
+                            onClick={() => onSelectVoice?.(voice.id)}
+                            className="group flex items-center gap-2 p-2 rounded-lg cursor-pointer"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <span
+                                className={cn(
+                                  'text-xs font-semibold truncate block',
+                                  isSelected
+                                    ? 'text-primary group-data-[highlighted]:text-accent-foreground'
+                                    : 'text-foreground group-data-[highlighted]:text-accent-foreground',
+                                )}
+                              >
+                                {voice.name}
+                              </span>
+                              <p className="text-xss text-muted-foreground group-data-[highlighted]:text-accent-foreground/85 truncate">
+                                {(voice.language || 'id').toUpperCase()} · {voice.description || t('Suara Atlas')}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                handlePreviewVoice(e, voice.id, voice.language).catch(() => undefined);
+                              }}
+                              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground group-data-[highlighted]:text-accent-foreground hover:bg-background/20 cursor-pointer shrink-0"
+                              title={t('Pratinjau Suara')}
+                              aria-label={t('Pratinjau Suara')}
+                            >
+                              {isPreviewing ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                              ) : (
+                                <Volume2 className="size-3.5" />
+                              )}
+                            </button>
+                            {isSelected && (
+                              <Check className="size-4 text-primary group-data-[highlighted]:text-accent-foreground shrink-0" />
+                            )}
+                          </DropdownMenuItem>
+                        );
+                      })}
+                      {onOpenManageModal && (
+                        <>
+                          <DropdownMenuSeparator className="my-1" />
+                          <DropdownMenuItem
+                            onClick={() => onOpenManageModal('voice')}
+                            className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            <AudioLines className="size-3.5 shrink-0" />
+                            <span>{t('Kelola Suara Atlas')}</span>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
                   <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
                     {t('Model')} ({availableModels.length})
                   </DropdownMenuLabel>
@@ -280,6 +527,8 @@ export function AtlasAgentCommandDock({
                     <KeyRound className="size-3.5 shrink-0" />
                     <span>{t('API Key Sendiri (BYOK)')}</span>
                   </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
 

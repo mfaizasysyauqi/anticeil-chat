@@ -4,6 +4,7 @@ import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { VOICE_BOTTOM_BAR_STYLES } from '@/shared/contracts/voice/constants.ts';
+import { CallRecordButton } from '@/shared/ui/voice/call-record-controls';
 import type { StageControlDockProps } from '@/shared/ui/voice/stage/stage-control-dock-types.ts';
 
 export type StageControlDockToolsProps = Pick<
@@ -19,6 +20,10 @@ export type StageControlDockToolsProps = Pick<
   | 'handleToggleScreenShare'
   | 'toggleMusic'
   | 'handleToggleHandRaise'
+  | 'canRecord'
+  | 'isRecording'
+  | 'recordingSeconds'
+  | 'onToggleRecording'
 >;
 
 export function StageControlDockTools({
@@ -33,6 +38,10 @@ export function StageControlDockTools({
   handleToggleScreenShare,
   toggleMusic,
   handleToggleHandRaise,
+  canRecord = false,
+  isRecording = false,
+  recordingSeconds = 0,
+  onToggleRecording,
 }: StageControlDockToolsProps) {
   const { t } = useTranslation();
 
@@ -57,6 +66,15 @@ export function StageControlDockTools({
           {isScreenSharing ? t('Hentikan Berbagi Layar') : t('Bagikan Layar')}
         </TooltipContent>
       </Tooltip>
+
+      {onToggleRecording && (
+        <CallRecordButton
+          canRecord={canRecord}
+          isRecording={isRecording}
+          recordingSeconds={recordingSeconds}
+          onClick={onToggleRecording}
+        />
+      )}
 
       {/* Ambient Music Button */}
       <Tooltip>

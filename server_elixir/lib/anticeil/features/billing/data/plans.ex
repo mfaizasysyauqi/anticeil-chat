@@ -86,6 +86,13 @@ defmodule Anticeil.Features.Billing.Plans do
     "royal_enterprise" => %{maxItems: 2_000, maxTokens: 600_000}
   }
 
+  @schedule_limits %{
+    "free" => %{maxItems: 3, minIntervalMinutes: 1_440, maxRunsPerDay: 3},
+    "nectar_basic" => %{maxItems: 10, minIntervalMinutes: 60, maxRunsPerDay: 24},
+    "nectar_boost" => %{maxItems: 50, minIntervalMinutes: 15, maxRunsPerDay: 120},
+    "royal_enterprise" => %{maxItems: 200, minIntervalMinutes: 5, maxRunsPerDay: 500}
+  }
+
   def subscription_plans, do: @subscription_plans
   def plan_dew_rewards, do: @plan_dew_rewards
   def daily_ai_credits_by_plan, do: @daily_ai_credits
@@ -146,6 +153,14 @@ defmodule Anticeil.Features.Billing.Plans do
     Map.get(@memory_limits, get_subscription_plan_meta(plan_id).planId, @memory_limits["free"])
   end
 
+  def get_schedule_limits_for_plan(plan_id) do
+    Map.get(
+      @schedule_limits,
+      get_subscription_plan_meta(plan_id).planId,
+      @schedule_limits["free"]
+    )
+  end
+
   def get_max_upload_bytes_for_plan(plan_id, colony_boost_tier \\ 0) do
     normalized = get_subscription_plan_meta(plan_id).planId
 
@@ -173,5 +188,4 @@ defmodule Anticeil.Features.Billing.Plans do
   def get_daily_ai_credits_limit_for_plan(plan_id) do
     Map.get(@daily_ai_credits, get_subscription_plan_meta(plan_id).planId, 20)
   end
-
 end

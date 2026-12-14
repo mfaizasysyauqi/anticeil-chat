@@ -1,5 +1,7 @@
 import { Loader2, Mic, NotebookPen, Sparkles, Square } from 'lucide-react';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
+import { cn } from '@/shared/utils/index';
 import { Button } from '@/shared/ui/button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
@@ -32,25 +34,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <NotebookPen className="size-4.5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold leading-tight">{t('Atlas Notetaker')}</h2>
-            <p className="text-[11px] leading-tight text-muted-foreground">
-              {t('Rekam dari panggilan suara atau tab meeting')}
-            </p>
-          </div>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
-          <NotebookPen />
-          {t('Buka library catatan')}
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3 md:px-6">
+      <div className={cn('flex flex-wrap items-center gap-2 border-b', LAYOUT_PAGE_SPACING.HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
         <Select
           value={controller.source}
           onValueChange={(value) => {
@@ -106,6 +90,10 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
               {t('Mentranskrip {{count}} potongan...', { count: controller.pendingSegments })}
             </span>
           )}
+          <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
+            <NotebookPen />
+            {t('Buka library catatan')}
+          </Button>
           <Button
             variant={controller.isRecording ? 'destructive' : 'default'}
             size="sm"
@@ -126,7 +114,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-3 p-4 md:p-6">
+        <div className={cn('space-y-3', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
           {segments.length === 0 && (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <NotebookPen className="size-8 text-muted-foreground/50" />
@@ -148,7 +136,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
       </ScrollArea>
 
       {!controller.isRecording && segments.length > 0 && (
-        <div className="flex flex-wrap justify-end gap-2 border-t p-4">
+        <div className={cn('flex flex-wrap justify-end gap-2 border-t', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
           <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
             {t('Lihat detail')}
           </Button>

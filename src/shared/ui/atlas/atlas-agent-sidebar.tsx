@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AudioLines, LayoutGrid, NotebookPen, PanelLeftClose, Plus, Search, X } from 'lucide-react';
+import { useState } from 'react';
+import { LayoutGrid, PanelLeftClose, Plus, Search, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
@@ -21,14 +21,8 @@ import {
 import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-constants';
 import { useAtlasSidebarProjects } from '@/shared/hooks/atlas/use-atlas-sidebar-projects';
 import { useAtlasSidebarSessions } from '@/shared/hooks/atlas/use-atlas-sidebar-sessions';
-import {
-  AtlasAgentSidebarSessionSection,
-  type AtlasHistoryFilter,
-} from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
+import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
 import { ATLAS_ADDON_SECTIONS } from '@/shared/ui/atlas/atlas-addons-constants';
-import { deleteMeetingNote, listMeetingNotes } from '@/features/notetaker/data/repositories/notetaker-repository';
-import { useNotetakerStore } from '@/features/notetaker/presentation/stores/notetaker-store';
-import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];
@@ -98,97 +92,7 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const onToggleCollapseSidebar = props.onToggleCollapseSidebar;
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [historyFilter, setHistoryFilter] = useState<AtlasHistoryFilter>('all');
   const [projectModalTarget, setProjectModalTarget] = useState<AtlasProject | null>(null);
-  const [meetings, setMeetings] = useState(() => listMeetingNotes());
-  const { state: voiceState, reload: reloadVoices } = useAtlasVoiceLibrary();
-
-  useEffect(() => {
-    const syncNotes = () => setMeetings(listMeetingNotes());
-    window.addEventListener('anticeil_notetaker_changed', syncNotes);
-    window.addEventListener('storage', syncNotes);
-    return () => {
-      window.removeEventListener('anticeil_notetaker_changed', syncNotes);
-      window.removeEventListener('storage', syncNotes);
-    };
-  }, []);
-
-  useEffect(() => {
-    const syncVoices = () => {
-      reloadVoices().catch(() => undefined);
-    };
-    window.addEventListener('anticeil_atlas_voice_changed', syncVoices);
-    return () => {
-      window.removeEventListener('anticeil_atlas_voice_changed', syncVoices);
-    };
-  }, [reloadVoices]);
-
-  const filteredMeetings = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return meetings;
-    return meetings.filter(
-      (m) =>
-        m.title.toLowerCase().includes(q) ||
-        (m.notes?.summary || '').toLowerCase().includes(q),
-    );
-  }, [meetings, searchQuery]);
-
-  const filteredVoices = useMemo(() => {
-    const all = voiceState?.voices ?? [];
-    const uid = currentUser?.id ? String(currentUser.id) : null;
-    const mine = uid ? all.filter((v) => v.ownerUserId === uid) : [];
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return mine;
-    return mine.filter(
-      (v) =>
-        v.name.toLowerCase().includes(q) ||
-        (v.description || '').toLowerCase().includes(q),
-    );
-  }, [voiceState?.voices, currentUser?.id, searchQuery]);
-
-  const handleCreateNewNoteClick = () => {
-    const open = () => {
-      useNotetakerStore.getState().openRecordPanel();
-      props.onOpenAddonsModal?.('notetaker');
-    };
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        open,
-        t('Catatan Baru'),
-        t('Masuk ke Anticeil untuk membuat catatan meeting dengan Atlas Notetaker.'),
-      );
-      return;
-    }
-    open();
-  };
-
-  const handleCreateNewVoiceClick = () => {
-    const open = () => {
-      props.onOpenAddonsModal?.('voice');
-    };
-    if (!currentUser && requireAuth) {
-      requireAuth(
-        open,
-        t('Suara Baru'),
-        t('Masuk ke Anticeil untuk mengatur atau membuat suara Atlas.'),
-      );
-      return;
-    }
-    open();
-  };
-
-  const handleSelectMeeting = (id: string) => {
-    useNotetakerStore.getState().selectMeeting(id);
-    props.onOpenAddonsModal?.('notetaker');
-  };
-
-  const handleDeleteMeeting = (id: string) => {
-    setMeetings(deleteMeetingNote(id));
-  };
-
-  const handleSelectVoice = () => {
-    props.onOpenAddonsModal?.('voice');
-  };
 
   const {
     pinnedProjectIds,
@@ -298,23 +202,6 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
           </DropdownMenu>
         </div>
 
-        <div className="mb-2 grid grid-cols-2 gap-1.5">
-          {[
-            { label: 'Catatan Baru', icon: NotebookPen, iconClass: 'text-primary', onClick: handleCreateNewNoteClick },
-            { label: 'Suara Baru', icon: AudioLines, iconClass: 'text-info-text', onClick: handleCreateNewVoiceClick },
-          ].map(({ label, icon: ActionIcon, iconClass, onClick }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={onClick}
-              className={SIDEBAR_QUICK_ACTION_CLASS}
-            >
-              <ActionIcon className={`size-3.5 shrink-0 ${iconClass}`} />
-              <span className="truncate">{t(label)}</span>
-            </button>
-          ))}
-        </div>
-
         {visibleSidebarProjects.length > 0 && (
           <div className="mb-2">
             <span className="px-2 text-xss font-bold text-muted-foreground label-caps">
@@ -351,24 +238,15 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         <AtlasAgentSidebarSessionSection
           pinnedSessions={pinnedSessions}
           regularSessions={regularSessions}
-          meetings={filteredMeetings}
-          voices={filteredVoices}
-          historyFilter={historyFilter}
-          onChangeHistoryFilter={setHistoryFilter}
           activeSessionId={activeSessionId}
           orderedProjects={orderedProjects}
           sessionProjectMap={sessionProjectMap}
           onSelectSession={handleSelectSession}
-          onSelectMeeting={handleSelectMeeting}
-          onDeleteMeeting={handleDeleteMeeting}
-          onSelectVoice={handleSelectVoice}
           onRenameSession={onRenameSession}
           onDeleteSession={onDeleteSession}
           onTogglePinSession={onTogglePinSession}
           onAssignSessionProject={handleAssignSessionProject}
           onCreateNew={handleCreateNewClick}
-          onCreateNewNote={handleCreateNewNoteClick}
-          onCreateNewVoice={handleCreateNewVoiceClick}
           t={t}
         />
       </div>

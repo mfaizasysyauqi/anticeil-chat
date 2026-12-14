@@ -1,0 +1,50 @@
+PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED (SOURCE-VISIBLE ONLY)
+
+Copyright (c) 2026 Muhammad Faiz Asy Syauqi (Anticeil)
+Official Repository: https://github.com/mfaizasysyauqi/anticeil-chat
+
+1. Ownership & Full Rights of the Copyright Holder
+All source code, assets, documentation, designs, and related files in this
+repository ("Software") are the exclusive intellectual property of
+Muhammad Faiz Asy Syauqi ("Copyright Holder").
+
+Nothing in this License restricts the Copyright Holder in any way. The
+Copyright Holder retains full, unrestricted rights to use, modify, build,
+deploy, commercialize, re-license, close-source, or distribute the Software
+at any time.
+
+2. Source-Visible Only (No License Granted to Third Parties)
+This repository is made publicly visible solely for portfolio, transparency,
+and automated build/CI purposes. NO license or right—express or implied—is
+granted to any third party to:
+  a. Copy, clone for reuse, or reproduce any part of the Software;
+  b. Modify, adapt, translate, or create derivative works;
+  c. Distribute, sublicense, publish, sell, or re-upload the Software;
+  d. Compile, deploy, self-host, or run the Software in production, staging,
+     or local environments for personal or commercial use;
+  e. Train AI/ML models or scrape code for commercial or derivative products;
+without prior explicit written permission from the Copyright Holder.
+
+3. Platform & CI Exception
+GitHub, Inc. and its automated infrastructure are permitted to store, display,
+fork-index, and execute automated CI/CD workflows (such as GitHub Actions) on
+this repository solely as required to operate the GitHub platform on behalf of
+the Copyright Holder.
+
+4. Governing Law, Criminal & Civil Enforcement Notice (Indonesia & DMCA)
+This License is governed by the laws of the Republic of Indonesia.
+- Under Law No. 28 of 2014 on Copyright (Undang-Undang Republik Indonesia
+  Nomor 28 Tahun 2014 tentang Hak Cipta), computer programs are protected
+  copyrighted works (Article 40(1)(s)). Any unauthorized reproduction,
+  distribution, adaptation, or commercial exploitation of this Software is a
+  violation of economic rights and may be subject to civil damages and
+  criminal penalties (imprisonment and/or fines) under Article 113 of Law
+  No. 28 of 2014, as well as applicable provisions of the Indonesian ITE Law
+  (UU ITE).
+- Unauthorized copies or mirrors hosted on GitHub or other platforms will be
+  subject to immediate DMCA takedown notices and legal action.
+
+5. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM UNAUTHORIZED ACCESS OR USE.

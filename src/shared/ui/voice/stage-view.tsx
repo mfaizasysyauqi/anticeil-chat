@@ -9,6 +9,11 @@ import { StageWaitingView } from '@/shared/ui/voice/stage/stage-waiting-view.tsx
 import { StageLiveView } from '@/shared/ui/voice/stage/stage-live-view.tsx';
 import { StageDialogs } from '@/shared/ui/voice/stage/stage-dialogs.tsx';
 import { useStageSession } from '@/shared/ui/voice/stage/use-stage-session.ts';
+import {
+  CallRecordDialogs,
+  PeerRecordingBanner,
+  useCallRecordingPrompt,
+} from '@/shared/ui/voice/call-record-controls';
 
 export function StageView({
   channel,
@@ -66,6 +71,7 @@ export function StageView({
     setUserRole,
     setShowOwnCamera,
     setShowMessagePreviews,
+    recorder,
   } = useStageSession({
     channel,
     activeColony,
@@ -74,6 +80,14 @@ export function StageView({
     isPlusOrAbove,
     onDisconnect,
   });
+
+  const {
+    isConfirmOpen: isRecordConfirmOpen,
+    setIsConfirmOpen: setIsRecordConfirmOpen,
+    isUnavailableOpen: isRecordUnavailableOpen,
+    setIsUnavailableOpen: setIsRecordUnavailableOpen,
+    handleToggleRecording,
+  } = useCallRecordingPrompt(recorder);
 
   return (
     <TooltipProvider>
@@ -90,6 +104,10 @@ export function StageView({
           onToggleHandRaise={handleToggleHandRaise}
           onToggleChat={onToggleChat}
         />
+
+        {stageStatus === 'live' && (
+          <PeerRecordingBanner peerRecordingNames={recorder.peerRecordingNames} />
+        )}
 
         <div
           className={cn(
@@ -151,6 +169,18 @@ export function StageView({
           setUserRole={setUserRole}
           setShowOwnCamera={setShowOwnCamera}
           setShowMessagePreviews={setShowMessagePreviews}
+          canRecord={recorder.isSupported}
+          isRecording={recorder.isRecording}
+          recordingSeconds={recorder.elapsedSeconds}
+          onToggleRecording={handleToggleRecording}
+        />
+
+        <CallRecordDialogs
+          isUnavailableOpen={isRecordUnavailableOpen}
+          onUnavailableOpenChange={setIsRecordUnavailableOpen}
+          isConfirmOpen={isRecordConfirmOpen}
+          onConfirmOpenChange={setIsRecordConfirmOpen}
+          onConfirmStart={recorder.start}
         />
 
         <StageDialogs

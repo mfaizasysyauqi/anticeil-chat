@@ -54,7 +54,6 @@ export function ChatHomeAiView({
 
   return (
     <AiCommandCenterView
-      horizontalPadding={LAYOUT_PAGE_SPACING.HORIZONTAL}
       colonies={colonies}
       channels={channels}
       members={members}

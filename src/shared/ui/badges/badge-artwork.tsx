@@ -39,33 +39,47 @@ export function BadgeArtwork({
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <defs>
-          <linearGradient id={`${uid}-blade`} x1="16" y1="8" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`${uid}-blade`} x1="27" y1="6" x2="37" y2="38" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="var(--scrim-foreground)" stopOpacity="0.95" />
-            <stop offset="35%" stopColor={color} />
+            <stop offset="40%" stopColor={color} />
             <stop offset="100%" stopColor={color} stopOpacity="0.82" />
           </linearGradient>
         </defs>
-        {/* Blade */}
-        <path
-          d="M52 10L41 12L21 32L29 40L49 20L52 10Z"
-          fill={`url(#${uid}-blade)`}
-          stroke={color}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path d="M49 13L25 37" stroke="var(--scrim-foreground)" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
-        {/* Crossguard */}
-        <path
-          d="M16 30L34 48L31 51L13 33L16 30Z"
-          fill="var(--muted-foreground)"
-          stroke="var(--scrim)"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        {/* Grip */}
-        <path d="M21 41L14 48L17 51L24 44Z" fill="#78350f" />
-        {/* Pommel */}
-        <circle cx="13.5" cy="50.5" r="3.5" fill={color} stroke="var(--scrim)" strokeWidth="1.2" />
+        <g transform="rotate(45 32 32)">
+          {/* Blade */}
+          <path
+            d="M32 6L37 15V38H27V15L32 6Z"
+            fill={`url(#${uid}-blade)`}
+            stroke={color}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="32"
+            y1="12"
+            x2="32"
+            y2="36"
+            stroke="var(--scrim-foreground)"
+            strokeOpacity="0.45"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          {/* Crossguard */}
+          <rect
+            x="20"
+            y="38"
+            width="24"
+            height="4.5"
+            rx="2"
+            fill="var(--muted-foreground)"
+            stroke="var(--scrim)"
+            strokeWidth="1.4"
+          />
+          {/* Grip */}
+          <rect x="29.5" y="42.5" width="5" height="9.5" rx="1" fill="#78350f" />
+          {/* Pommel */}
+          <circle cx="32" cy="54" r="3.5" fill={color} stroke="var(--scrim)" strokeWidth="1.2" />
+        </g>
         {isHero && (
           <>
             <path d="M17 16L18.5 19.5L22 21L18.5 22.5L17 26L15.5 22.5L12 21L15.5 19.5Z" fill={color} opacity="0.85" />
@@ -143,24 +157,47 @@ export function BadgeArtwork({
   if (badgeId === 'nectar_subscriber') {
     const rimColor = tierIndex === 0 ? 'var(--muted-foreground)' : color;
     const isOpal = tierIndex >= 8;
+    const nectarGrad = `${uid}-nectar`;
+    const coreGrad = `${uid}-nectar-core`;
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
         <defs>
-          <linearGradient id={`${uid}-nectar`} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+          <linearGradient id={nectarGrad} x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor={isOpal ? 'hsl(var(--tier-nectar-accent))' : rimColor} />
-            <stop offset="50%" stopColor={isOpal ? 'hsl(var(--info))' : color} />
-            <stop offset="100%" stopColor={isOpal ? 'hsl(var(--tier-nectar-end))' : 'var(--muted-foreground)'} />
+            <stop offset="55%" stopColor={isOpal ? 'hsl(var(--info))' : color} />
+            <stop offset="100%" stopColor={isOpal ? 'hsl(var(--tier-nectar-end))' : rimColor} />
+          </linearGradient>
+          <linearGradient id={coreGrad} x1="22" y1="18" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+            <stop offset="45%" stopColor={isOpal ? 'hsl(var(--tier-pollen))' : color} stopOpacity="0.95" />
+            <stop offset="100%" stopColor={rimColor} stopOpacity="0.85" />
           </linearGradient>
         </defs>
-        {isHero && <circle cx="32" cy="32" r="28" fill="var(--surface-elevated)" stroke={rimColor} strokeWidth="4" />}
-        <path
-          d="M14 22H36C44 22 49 27 49 34C49 41 43 46 35 46C27 46 21 41 21 34C21 32 21.5 30 22.5 28H16L14 22Z"
-          fill={`url(#${uid}-nectar)`}
+        {isHero && <circle cx="32" cy="32" r="28" fill="var(--surface-elevated)" stroke={rimColor} strokeWidth="3.5" />}
+        {/* Outer honeycomb hex frame */}
+        <polygon
+          points="32,10 51,21 51,43 32,54 13,43 13,21"
+          fill={`url(#${nectarGrad})`}
+          fillOpacity="0.22"
+          stroke={`url(#${nectarGrad})`}
+          strokeWidth="3"
+          strokeLinejoin="round"
         />
-        <circle cx="35" cy="34" r="5" fill="var(--scrim)" fillOpacity="0.65" />
-        <path d="M12 28H23L20 33H14L12 28Z" fill={`url(#${uid}-nectar)`} opacity="0.85" />
+        {/* Inner faceted nectar droplet / crystal */}
+        <path
+          d="M32 18C32 18 42 29.5 42 36.5C42 42.3 37.5 46.5 32 46.5C26.5 46.5 22 42.3 22 36.5C22 29.5 32 18 32 18Z"
+          fill={`url(#${coreGrad})`}
+        />
+        <path
+          d="M27.5 31.5C26.2 34 25.8 36.5 26.4 39"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity="0.85"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
         {tierIndex >= 8 && (
-          <path d="M48 16L49.5 19.5L53 21L49.5 22.5L48 26L46.5 22.5L43 21L46.5 19.5Z" fill="hsl(var(--tier-pollen))" />
+          <path d="M48 14L49.5 17.5L53 19L49.5 20.5L48 24L46.5 20.5L43 19L46.5 17.5Z" fill="hsl(var(--tier-pollen))" />
         )}
       </svg>
     );
@@ -209,18 +246,41 @@ export function BadgeArtwork({
   }
 
   if (badgeId === 'dew_apprentice') {
+    const gradId = `dew-grad-${uid}`;
+    const sheenId = `dew-sheen-${uid}`;
     return (
       <svg viewBox="0 0 64 64" className={cn(sizeClass, dimClass, className)} aria-hidden="true">
-        <polygon points="32,6 54,19 32,32" fill="#86efac" />
-        <polygon points="54,19 54,45 32,32" fill="#38bdf8" />
-        <polygon points="54,45 32,58 32,32" fill="#8b5cf6" />
-        <polygon points="32,58 10,45 32,32" fill="#6366f1" />
-        <polygon points="10,45 10,19 32,32" fill="#ec4899" />
-        <polygon points="10,19 32,6 32,32" fill="#f472b6" />
-        <polygon points="32,16 45,24 45,40 32,48 19,40 19,24" fill="var(--scrim)" />
+        <defs>
+          <linearGradient id={gradId} x1="20%" y1="8%" x2="80%" y2="96%">
+            <stop offset="0%" stopColor="#67e8f9" />
+            <stop offset="52%" stopColor="#0ea5e9" />
+            <stop offset="100%" stopColor="#0369a1" />
+          </linearGradient>
+          <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#bae6fd" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         <path
-          d="M32 21L35.2 28.8L43 32L35.2 35.2L32 43L28.8 35.2L21 32L28.8 28.8Z"
-          fill="var(--scrim-foreground)"
+          d="M32 6C32 6 12 27.5 12 40.5C12 51.5 21 58 32 58C43 58 52 51.5 52 40.5C52 27.5 32 6 32 6Z"
+          fill={`url(#${gradId})`}
+          stroke="#bae6fd"
+          strokeOpacity="0.55"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M25.5 24.5C21.5 30 18.5 35.8 18.8 41.2C19.1 45.8 21.8 49.4 25.6 51.2"
+          fill="none"
+          stroke={`url(#${sheenId})`}
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <circle cx="24" cy="21" r="2.2" fill="#e0f2fe" fillOpacity="0.9" />
+        <path
+          d="M39.5 35L41 38.8L44.8 40.3L41 41.8L39.5 45.6L38 41.8L34.2 40.3L38 38.8Z"
+          fill="#e0f2fe"
+          fillOpacity="0.92"
         />
       </svg>
     );

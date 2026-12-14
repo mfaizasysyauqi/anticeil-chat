@@ -24,18 +24,25 @@ export function readJsonError(payload: unknown): string | undefined {
   return undefined;
 }
 
+const BYOK_FETCH_TIMEOUT_MS = 45_000;
+
 export async function byokFetch(
   url: string,
-  init: { method?: string; headers?: Record<string, string>; body?: string } = {}
+  init: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal } = {}
 ): Promise<ByokResponse> {
   if (isTauriRuntime()) {
     const { invoke } = await import('@tauri-apps/api/core');
-    const res = await invoke<TauriByokResponse>('byok_http_request', {
-      url,
-      method: init.method || 'GET',
-      headers: init.headers || {},
-      body: init.body ?? null,
-    });
+    const res = await Promise.race([
+      invoke<TauriByokResponse>('byok_http_request', {
+        url,
+        method: init.method || 'GET',
+        headers: init.headers || {},
+        body: init.body ?? null,
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Permintaan AI melebihi batas waktu (timeout).')), BYOK_FETCH_TIMEOUT_MS),
+      ),
+    ]);
     return {
       ok: res.status >= 200 && res.status < 300,
       status: res.status,
@@ -44,11 +51,26 @@ export async function byokFetch(
     };
   }
 
-  const res = await fetch(url, init);
-  return {
-    ok: res.ok,
-    status: res.status,
-    text: () => res.text(),
-    json: () => res.json() as Promise<unknown>,
-  };
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), BYOK_FETCH_TIMEOUT_MS);
+  const onExternalAbort = () => controller.abort();
+  init.signal?.addEventListener('abort', onExternalAbort, { once: true });
+
+  try {
+    const res = await fetch(url, { ...init, signal: controller.signal });
+    return {
+      ok: res.ok,
+      status: res.status,
+      text: () => res.text(),
+      json: () => res.json() as Promise<unknown>,
+    };
+  } catch (err) {
+    if (controller.signal.aborted && !init.signal?.aborted) {
+      throw new Error('Permintaan AI melebihi batas waktu (timeout).');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+    init.signal?.removeEventListener('abort', onExternalAbort);
+  }
 }

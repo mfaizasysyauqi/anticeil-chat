@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
+import { useCallRecorder } from '@/shared/hooks/use-call-recorder';
 import { ambientSynth } from '@/shared/ui/voice/stage/stage-ambient-synth.ts';
 import type { StageViewProps } from '@/shared/ui/voice/stage/stage-types.ts';
 import { partitionStageParticipants } from '@/shared/ui/voice/stage/stage-participant-partition.ts';
@@ -81,6 +82,15 @@ export function useStageSession({
     isPlusOrAbove: !!isPlusOrAbove,
     socket: socket ?? null,
     isCallActive: stageStatus === 'live',
+  });
+
+  const recorder = useCallRecorder({
+    participants,
+    channelId: channel.id,
+    channelName: channel.name,
+    socket: socket ?? null,
+    currentUserId: currentUser?.id,
+    currentUserName: userName,
   });
 
   useStageSessionEvents({
@@ -245,5 +255,6 @@ export function useStageSession({
     setUserRole,
     setShowOwnCamera,
     setShowMessagePreviews,
+    recorder,
   };
 }

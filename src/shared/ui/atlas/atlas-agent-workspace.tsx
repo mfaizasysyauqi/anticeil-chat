@@ -42,6 +42,10 @@ interface AtlasAgentWorkspaceProps {
   availableModels: AiModelOption[];
   selectedModel: string;
   handleSelectModel: (modelId: string) => void;
+  generationMode: 'llm' | 'tts';
+  onChangeGenerationMode: (mode: 'llm' | 'tts') => void;
+  selectedVoiceId: string;
+  onSelectVoice: (voiceId: string) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   onOpenAddons?: (section: AtlasAddonsSection) => void;
@@ -84,6 +88,10 @@ export function AtlasAgentWorkspace({
   availableModels,
   selectedModel,
   handleSelectModel,
+  generationMode,
+  onChangeGenerationMode,
+  selectedVoiceId,
+  onSelectVoice,
   fileInputRef,
   textareaRef,
   onOpenAddons,
@@ -137,6 +145,10 @@ export function AtlasAgentWorkspace({
           availableModels={availableModels}
           selectedModel={selectedModel}
           onSelectModel={handleSelectModel}
+          generationMode={generationMode}
+          onChangeGenerationMode={onChangeGenerationMode}
+          selectedVoiceId={selectedVoiceId}
+          onSelectVoice={onSelectVoice}
           isLoading={isLoading}
           onSubmit={() => handleSendMessage()}
           onFileSelect={handleFileSelect}

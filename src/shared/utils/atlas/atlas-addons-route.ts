@@ -7,6 +7,7 @@ export const ATLAS_ADDONS_SECTIONS = [
   'byok',
   'ai-credits',
   'memory',
+  'schedule',
 ] as const;
 
 export type AtlasAddonsSection = (typeof ATLAS_ADDONS_SECTIONS)[number];

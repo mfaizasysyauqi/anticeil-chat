@@ -31,7 +31,7 @@ export function StageLiveView({
 }: StageLiveViewProps) {
   const { t } = useTranslation();
   return (
-    <div className="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-start space-y-6 animate-in fade-in-50 duration-200">
+    <div className="w-full flex-1 flex flex-col justify-start space-y-6 animate-in fade-in-50 duration-200">
       {isAnyoneScreenSharing && activeScreenStream && (
         <div className="w-full aspect-video max-h-[380px] rounded-2xl overflow-hidden bg-card border border-border shadow-2xl relative mb-4">
           <ScreenVideoView stream={activeScreenStream} className="w-full h-full" />

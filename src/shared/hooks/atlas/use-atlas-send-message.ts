@@ -5,6 +5,7 @@ import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
 import { imageAttachments } from '@/shared/utils/atlas/image-attachment.ts';
 import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
+import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { selectRelevantMemories } from '@/shared/utils/atlas/atlas-memory-retrieval.ts';
 import {
   getAiCreditsStatus,
@@ -30,6 +31,8 @@ export function useAtlasSendMessage({
   setActiveArtifact,
   aiConfig,
   systemContext,
+  generationMode = 'llm',
+  selectedVoiceId = 'kokoro_af_heart',
   t,
 }: {
   currentUser?: any;
@@ -49,6 +52,8 @@ export function useAtlasSendMessage({
   setActiveArtifact: Dispatch<SetStateAction<AiArtifact | null>>;
   aiConfig: AiEngineConfig;
   systemContext: AiSystemContext;
+  generationMode?: 'llm' | 'tts';
+  selectedVoiceId?: string;
   t: (key: string, params?: Record<string, any>) => string;
 }) {
   const handleSendMessage = async (promptToSend?: string, baseMessages?: AiMessage[]) => {
@@ -134,6 +139,43 @@ export function useAtlasSendMessage({
     onUpdateSessionMessages(targetSession.id, updatedMessages);
 
     try {
+      if (generationMode === 'tts' && !baseMessages) {
+        const res = await copilotApi.turnApplicant({
+          text: textToSend,
+          sourceLang: 'id',
+          targetLang: 'id',
+          voiceId: selectedVoiceId || 'kokoro_af_heart',
+          dubEnabled: true,
+        });
+
+        const attachments: AiMessageAttachment[] = [];
+        if (res.audioBase64) {
+          const mime = res.audioMimeType || 'audio/wav';
+          attachments.push({
+            type: 'audio',
+            name: 'atlas-tts.wav',
+            mimeType: mime,
+            dataUrl: `data:${mime};base64,${res.audioBase64}`,
+          });
+        } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(res.translatedText || textToSend);
+          window.speechSynthesis.speak(utterance);
+        }
+
+        const assistantMessage: AiMessage = {
+          id: `msg_${Date.now()}_a`,
+          role: 'assistant',
+          content: res.audioBase64
+            ? t('Audio TTS berhasil dibuat.')
+            : t('Suara diputar melalui TTS browser.'),
+          createdAt: new Date().toISOString(),
+          attachments: attachments.length > 0 ? attachments : undefined,
+        };
+        onUpdateSessionMessages(targetSession.id, [...updatedMessages, assistantMessage]);
+        return;
+      }
+
       const currentConfig = {
         ...aiConfig,
         model: selectedModel,

@@ -231,7 +231,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
             size="sm"
             onClick={() => void handleClaimDailyDew()}
             disabled={isClaimingDew}
-            className="h-7 shrink-0 cursor-pointer rounded-lg bg-currency-dew-paid px-2.5 text-2xs font-bold text-currency-dew-paid-foreground hover:bg-currency-dew-paid/90"
+            className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
           >
             {isClaimingDew ? (
               <Loader2 className="size-3 animate-spin" />
@@ -335,7 +335,7 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
             size="sm"
             onClick={() => void handleVerifyPendingTopup()}
             disabled={topupBusyPack === 'verify'}
-            className="h-7 shrink-0 cursor-pointer rounded-lg bg-currency-dew-paid px-2.5 text-2xs font-bold text-currency-dew-paid-foreground hover:bg-currency-dew-paid/90"
+            className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
           >
             {topupBusyPack === 'verify' ? <Loader2 className="size-3 animate-spin" /> : null}
             {t('Verifikasi')}

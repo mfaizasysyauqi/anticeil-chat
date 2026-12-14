@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { MessageSquare, Server, Volume2, Play, Laptop } from 'lucide-react';
-import { Dialog, DialogContent } from '@/shared/ui/dialog';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
@@ -8,7 +9,7 @@ import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps'
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
-import { AntAppDestinationAppHeader } from '@/features/ant-apps/presentation/components/antapp-destination-app-header';
+import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/antapp-card';
 import { AntAppDestinationServerPicker } from '@/features/ant-apps/presentation/components/antapp-destination-server-picker';
 import { AntAppDestinationDmPicker } from '@/features/ant-apps/presentation/components/antapp-destination-dm-picker';
 
@@ -178,18 +179,72 @@ export function AntAppDestinationDialog({
     onOpenChange(false);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="md" className="relative p-0 overflow-hidden border border-border bg-background shadow-2xl">
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-0 bg-gradient-to-b opacity-20',
-            app.bannerGradient || 'from-accent-indigo via-primary to-accent-purple'
-          )}
-        />
-        <AntAppDestinationAppHeader app={app} />
+  const AppIcon = resolveValidAppIcon(app);
 
-        <div className="relative p-4 sm:p-5 space-y-4">
+  return (
+    <MediumDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      icon={
+        <AppLogo
+          icon={AppIcon}
+          logoUrl={app.logoUrl}
+          title={app.title}
+          iconColor={app.iconColor}
+          className="size-7 rounded-lg"
+          paddingClassName={app.logoUrl ? 'p-0' : 'p-1'}
+          iconClassName="size-4"
+        />
+      }
+      title={app.title}
+      description={app.developer}
+      bodyClassName="space-y-4"
+      footer={
+        <div className="w-full flex items-center justify-between gap-2">
+          {onLaunchStandalone && (!isVoiceOnly || app.supportsStandalone) ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onOpenChange(false);
+                onLaunchStandalone(app);
+              }}
+              className="text-xs h-8 font-medium gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
+              title={t('Buka mandiri tanpa masuk ke saluran')}
+            >
+              <Laptop className="size-3.5 text-primary" />
+              <span>{t('Buka Standalone')}</span>
+            </Button>
+          ) : <div />}
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onOpenChange(false)}
+              className="text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {t('Batal')}
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="default"
+              disabled={isVoiceOnly && voiceChannels.length === 0}
+              onClick={handleLaunch}
+              className="text-xs h-8 px-4 font-bold gap-1.5 cursor-pointer shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Play className="size-3.5 fill-current" />
+              <span>{t('Luncurkan ke Saluran')}</span>
+            </Button>
+          </div>
+        </div>
+      }
+    >
           {!isVoiceOnly ? (
             <div>
               <label className="text-xss font-bold text-muted-foreground label-caps block mb-1.5">
@@ -261,51 +316,6 @@ export function AntAppDestinationDialog({
               setSelectedDMId={setSelectedDMId}
             />
           )}
-
-          <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-            {onLaunchStandalone && (!isVoiceOnly || app.supportsStandalone) ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  onOpenChange(false);
-                  onLaunchStandalone(app);
-                }}
-                className="text-xs h-8 font-medium gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
-                title={t('Buka mandiri tanpa masuk ke saluran')}
-              >
-                <Laptop className="size-3.5 text-primary" />
-                <span>{t('Buka Standalone')}</span>
-              </Button>
-            ) : <div />}
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => onOpenChange(false)}
-                className="text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                {t('Batal')}
-              </Button>
-
-              <Button
-                type="button"
-                size="sm"
-                variant="default"
-                disabled={isVoiceOnly && voiceChannels.length === 0}
-                onClick={handleLaunch}
-                className="text-xs h-8 px-4 font-bold gap-1.5 cursor-pointer shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Play className="size-3.5 fill-current" />
-                <span>{t('Luncurkan ke Saluran')}</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+    </MediumDialog>
   );
 }

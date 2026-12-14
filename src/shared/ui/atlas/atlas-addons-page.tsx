@@ -7,7 +7,9 @@ import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
 import { AtlasByokPanel } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
 import { AtlasMemoryPanel } from '@/shared/ui/atlas/atlas-memory-panel.tsx';
+import { AtlasSchedulePanel } from '@/shared/ui/atlas/atlas-schedule-panel.tsx';
 import type { AtlasMemoryState } from '@/shared/hooks/atlas/use-atlas-memory.ts';
+import type { AtlasScheduleState } from '@/shared/hooks/atlas/use-atlas-schedule.ts';
 import {
   ATLAS_ADDONS_CONTENT_CLASS,
   ATLAS_ADDONS_FILL_CLASS,
@@ -42,6 +44,8 @@ export function AtlasAddonsPage({
   githubAccount,
   onToggleConnector,
   memory,
+  schedule,
+  modelId,
 }: AtlasAddonsPageProps) {
   const { t } = useTranslation();
   const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
@@ -83,6 +87,9 @@ export function AtlasAddonsPage({
           {section === 'byok' && <AtlasByokPanel />}
           {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
           {section === 'memory' && <AtlasMemoryPanel memory={memory} />}
+          {section === 'schedule' && (
+            <AtlasSchedulePanel schedule={schedule} modelId={modelId || ''} />
+          )}
         </div>
       )}
     </div>
@@ -184,4 +191,6 @@ export interface AtlasAddonsPageProps {
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
   memory: AtlasMemoryState;
+  schedule: AtlasScheduleState;
+  modelId?: string;
 }

@@ -29,4 +29,8 @@ export interface StageControlDockProps {
   setUserRole: (role: 'moderator' | 'speaker' | 'audience') => void;
   setShowOwnCamera: (value: boolean) => void;
   setShowMessagePreviews: (value: boolean) => void;
+  canRecord?: boolean;
+  isRecording?: boolean;
+  recordingSeconds?: number;
+  onToggleRecording?: () => void;
 }

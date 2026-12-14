@@ -10,6 +10,7 @@ interface UserBottomDockAntAppProps {
   activeCallChannelName?: string;
   activeColonyName?: string;
   isAntAppChannel: boolean;
+  isStageChannel?: boolean;
   onReturnToCall?: () => void;
   onDisconnectCall?: () => void;
   t: (key: string, params?: Record<string, any>) => string;
@@ -23,6 +24,7 @@ export function UserBottomDockAntApp({
   activeCallChannelName,
   activeColonyName,
   isAntAppChannel,
+  isStageChannel = false,
   onReturnToCall,
   onDisconnectCall,
   t,
@@ -83,7 +85,11 @@ export function UserBottomDockAntApp({
             <Radio className="size-3.5 text-success-text animate-pulse shrink-0" />
             <div className="flex flex-col min-w-0 text-left">
               <span className="text-2xs font-bold text-success-text transition-colors leading-tight">
-                {isAntAppChannel ? t('Aktivitas Berjalan') : t('Voice Terhubung')}
+                {isAntAppChannel
+                  ? t('Aktivitas Berjalan')
+                  : isStageChannel
+                    ? t('Stage Terhubung')
+                    : t('Voice Terhubung')}
               </span>
               <span className="text-xss text-muted-foreground truncate">
                 {activeCallChannelName || t('Panggilan')} / {activeColonyName || t('Workspace')}

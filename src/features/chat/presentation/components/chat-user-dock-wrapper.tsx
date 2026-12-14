@@ -78,7 +78,11 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
       activeCallChannelId={activeCallChannelId}
       activeCallChannelName={activeCallChannel?.name}
       activeColonyName={activeColony?.name}
-      isAntAppChannel={Boolean(selectedAntAppId) || (!!activeCallChannelId && activeCallChannel?.type !== 'voice')}
+      isAntAppChannel={
+        Boolean(selectedAntAppId) ||
+        (!!activeCallChannelId && activeCallChannel?.type !== 'voice' && activeCallChannel?.type !== 'stage')
+      }
+      isStageChannel={activeCallChannel?.type === 'stage'}
       selectedAntAppId={selectedAntAppId}
       isAntAppOpen={isAntAppOpen}
       isCallPiP={isCallPiP}

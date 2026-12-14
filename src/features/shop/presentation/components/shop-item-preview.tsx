@@ -4,6 +4,7 @@ import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
@@ -39,6 +40,21 @@ export function ShopItemPreview({
   const webpMedia = item.webpUrl;
   const staticMedia = item.staticFrameSrc || item.staticImageUrl;
   const playTriggerKey = `${item.id}-${replayCount}`;
+  const nameplateTone = useImageContrastTone(
+    item.category === 'nameplate' ? staticMedia || webpMedia || primaryMedia : null,
+  );
+  const nameplateTextClass =
+    nameplateTone === 'dark'
+      ? 'text-white'
+      : nameplateTone === 'light'
+        ? 'text-neutral-950'
+        : 'text-foreground';
+  const nameplateSubClass =
+    nameplateTone === 'dark'
+      ? 'text-white/75'
+      : nameplateTone === 'light'
+        ? 'text-neutral-700'
+        : 'text-muted-foreground';
 
   return (
     <div
@@ -107,7 +123,9 @@ export function ShopItemPreview({
               playTrigger={playTriggerKey}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
+          {nameplateTone !== 'light' && (
+            <div className="absolute inset-0 bg-gradient-to-r from-scrim/60 via-scrim/25 to-transparent pointer-events-none z-[1]" />
+          )}
 
           <AnticeilAvatarMannequin
             size="md"
@@ -118,11 +136,11 @@ export function ShopItemPreview({
 
           {currentUser?.name ? (
             <div className="min-w-0 z-10 space-y-0.5">
-              <div className="text-xs font-bold text-scrim-foreground drop-shadow-md flex items-center gap-2 leading-none">
+              <div className={cn('text-xs font-bold drop-shadow-sm flex items-center gap-2 leading-none', nameplateTextClass)}>
                 <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
                 <span className="text-4xs px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
               </div>
-              <p className="text-xss text-scrim-muted leading-none truncate">{t('Pratinjau tampilan namecard di chat')}</p>
+              <p className={cn('text-xss leading-none truncate', nameplateSubClass)}>{t('Pratinjau tampilan namecard di chat')}</p>
             </div>
           ) : (
             <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />

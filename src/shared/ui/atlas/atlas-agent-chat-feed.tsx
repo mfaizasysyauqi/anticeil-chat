@@ -44,11 +44,12 @@ export function AtlasAgentChatFeed({
   return (
     <div
       className={cn(
-        'flex-1 min-h-0 overflow-y-auto max-lg:scrollbar-none custom-scrollbar space-y-4 w-full',
-        horizontalPadding || LAYOUT_PAGE_SPACING.BODY_HORIZONTAL,
+        'flex-1 min-h-0 overflow-y-auto max-lg:scrollbar-none custom-scrollbar w-full',
+        horizontalPadding || 'px-4 sm:px-6',
         LAYOUT_PAGE_SPACING.VERTICAL,
       )}
     >
+      <div className="mx-auto w-full max-w-3xl space-y-4">
       {messages.length === 0 ? (
         <div className="max-w-2xl mx-auto py-8 sm:py-12 text-center space-y-6">
           <div className="flex justify-center">
@@ -127,14 +128,23 @@ export function AtlasAgentChatFeed({
                         msg.role === 'user' && 'justify-end',
                       )}
                     >
-                      {msg.attachments.map((attachment, index) => (
-                        <img
-                          key={`${attachment.name}-${index}`}
-                          src={attachment.dataUrl}
-                          alt={attachment.name}
-                          className="max-h-40 max-w-full rounded-lg object-cover"
-                        />
-                      ))}
+                      {msg.attachments.map((attachment, index) =>
+                        attachment.type === 'audio' ? (
+                          <div
+                            key={`${attachment.name}-${index}`}
+                            className="flex flex-col gap-1.5 rounded-lg border border-border/60 bg-background/60 p-2 w-full max-w-xs"
+                          >
+                            <audio controls src={attachment.dataUrl} className="w-full h-9" />
+                          </div>
+                        ) : (
+                          <img
+                            key={`${attachment.name}-${index}`}
+                            src={attachment.dataUrl}
+                            alt={attachment.name}
+                            className="max-h-40 max-w-full rounded-lg object-cover"
+                          />
+                        ),
+                      )}
                     </div>
                   )}
                 </div>
@@ -187,6 +197,7 @@ export function AtlasAgentChatFeed({
           <div ref={messagesEndRef} />
         </div>
       )}
+      </div>
     </div>
   );
 }

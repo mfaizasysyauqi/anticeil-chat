@@ -1,5 +1,19 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { GripVertical, Maximize2, Mic, MicOff, Minus, Monitor, PhoneOff, Tv, Users, Video, VideoOff } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  Maximize2,
+  Mic,
+  MicOff,
+  Minus,
+  Monitor,
+  PhoneOff,
+  Tv,
+  Users,
+  Video,
+  VideoOff,
+} from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { MEDIA_QUERIES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
@@ -104,7 +118,21 @@ export function FloatingCallDock({
     participants,
   ]);
 
+  const [page, setPage] = useState(0);
   const participantCount = participants.length + 1;
+  const totalPages = Math.max(1, Math.ceil(tiles.length / 3));
+  const currentPage = Math.min(page, totalPages - 1);
+  const visibleTiles = useMemo(
+    () => tiles.slice(currentPage * 3, (currentPage + 1) * 3),
+    [tiles, currentPage],
+  );
+
+  useEffect(() => {
+    if (page !== currentPage) {
+      setPage(currentPage);
+    }
+  }, [page, currentPage]);
+
   const hasSpeakingParticipant = tiles.some((tile) => tile.isSpeaking);
   const isAnchored = !isCompact && position === null;
   const positionStyle = !isCompact && position ? { left: position.x, top: position.y } : undefined;
@@ -182,7 +210,7 @@ export function FloatingCallDock({
       data-call-dock-root="true"
       className={cn(
         'fixed z-[60] flex select-none flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-150',
-        isCompact ? 'inset-x-2 bottom-2' : cn('w-[300px]', isAnchored && 'bottom-4 right-4'),
+        isCompact ? 'inset-x-2 bottom-2' : cn('w-[236px]', isAnchored && 'bottom-4 right-4'),
         isDragging && 'cursor-grabbing',
       )}
     >
@@ -235,11 +263,37 @@ export function FloatingCallDock({
         </button>
       )}
 
-      <div className="custom-scrollbar grid max-h-[240px] grid-cols-2 gap-1.5 overflow-y-auto p-1.5">
-        {tiles.map((tile) => (
+      <div className="grid grid-cols-1 gap-1.5 p-2">
+        {visibleTiles.map((tile) => (
           <DockParticipantTile key={tile.id} tile={tile} />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-border/60 px-2 py-1 text-2xs text-muted-foreground">
+          <button
+            type="button"
+            onClick={() => setPage((prev) => (prev - 1 + totalPages) % totalPages)}
+            aria-label={t('Kamera sebelumnya')}
+            title={t('Kamera sebelumnya')}
+            className="flex size-5 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ChevronLeft className="size-3.5" />
+          </button>
+          <span className="font-medium tabular-nums">
+            {currentPage + 1} / {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((prev) => (prev + 1) % totalPages)}
+            aria-label={t('Kamera berikutnya')}
+            title={t('Kamera berikutnya')}
+            className="flex size-5 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ChevronRight className="size-3.5" />
+          </button>
+        </div>
+      )}
 
       {(Boolean(screenSharePeer?.stream) || (isScreenSharing && Boolean(screenStream))) && (
         <div className="mx-1.5 mb-1.5 overflow-hidden rounded-lg border border-primary/40">
@@ -301,11 +355,11 @@ function DockParticipantTile({ tile }: { tile: DockParticipantTileData }) {
           <RemoteVideoView stream={tile.stream} />
         )
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
           <CommunityAvatar
             name={tile.name}
             imageUrl={tile.avatarUrl}
-            size={28}
+            size={36}
             showStatus={false}
             className={cn(
               'rounded-full transition-all',
@@ -315,7 +369,7 @@ function DockParticipantTile({ tile }: { tile: DockParticipantTileData }) {
           <DisplayNameText
             name={tile.name}
             userId={tile.userId}
-            className="max-w-[85%] truncate text-3xs font-medium text-muted-foreground"
+            className="max-w-[85%] truncate text-2xs font-medium text-muted-foreground"
           />
         </div>
       )}

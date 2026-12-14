@@ -15,16 +15,12 @@ import {
   useCallSession,
   type CallSessionRuntime,
 } from '@/shared/ui/voice-call-stage/call-session-context';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog';
-import { Button } from '@/shared/ui/button';
 import type { CallRecorderControls } from '@/shared/hooks/use-call-recorder';
+import {
+  CallRecordDialogs,
+  PeerRecordingBanner,
+  useCallRecordingPrompt,
+} from '@/shared/ui/voice/call-record-controls';
 
 export { YouTubeBadgeIcon };
 
@@ -136,8 +132,13 @@ function CallStageView({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isAppLauncherOpen, setIsAppLauncherOpen] = useState(false);
   const [isFilmstripCollapsed, setIsFilmstripCollapsed] = useState(false);
-  const [isRecordConfirmOpen, setIsRecordConfirmOpen] = useState(false);
-  const [isRecordUnavailableOpen, setIsRecordUnavailableOpen] = useState(false);
+  const {
+    isConfirmOpen: isRecordConfirmOpen,
+    setIsConfirmOpen: setIsRecordConfirmOpen,
+    isUnavailableOpen: isRecordUnavailableOpen,
+    setIsUnavailableOpen: setIsRecordUnavailableOpen,
+    handleToggleRecording,
+  } = useCallRecordingPrompt(recorder);
 
   const isStandaloneChannel =
     channel.colonyId === 'standalone' || String(channel.id || '').startsWith('standalone-');
@@ -278,12 +279,7 @@ function CallStageView({
         call={call}
       />
 
-      {recorder && recorder.peerRecordingNames.length > 0 && (
-        <div className="pointer-events-none absolute right-3 top-14 z-20 flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-2.5 py-1 text-2xs font-semibold text-foreground backdrop-blur-xs">
-          <span className="size-2 animate-pulse rounded-full bg-destructive" />
-          {t('{{names}} sedang merekam', { names: recorder.peerRecordingNames.join(', ') })}
-        </div>
-      )}
+      {recorder && <PeerRecordingBanner peerRecordingNames={recorder.peerRecordingNames} />}
 
       <CallStageContent
         call={call}
@@ -345,21 +341,7 @@ function CallStageView({
         canRecord={Boolean(recorder?.isSupported)}
         isRecording={Boolean(recorder?.isRecording)}
         recordingSeconds={recorder?.elapsedSeconds ?? 0}
-        onToggleRecording={
-          recorder
-            ? () => {
-                if (recorder.isRecording) {
-                  recorder.stop();
-                  return;
-                }
-                if (!recorder.isSupported) {
-                  setIsRecordUnavailableOpen(true);
-                  return;
-                }
-                setIsRecordConfirmOpen(true);
-              }
-            : undefined
-        }
+        onToggleRecording={handleToggleRecording}
       />
 
       <CallStageDialogs
@@ -378,46 +360,13 @@ function CallStageView({
         handleExecuteCopyCallLink={handleExecuteCopyCallLink}
       />
 
-      <Dialog open={isRecordUnavailableOpen} onOpenChange={setIsRecordUnavailableOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t('Rekam Video')}</DialogTitle>
-            <DialogDescription>
-              {t('Rekaman video channel hanya tersedia di aplikasi mobile atau desktop.')}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" onClick={() => setIsRecordUnavailableOpen(false)}>
-              {t('Mengerti')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isRecordConfirmOpen} onOpenChange={setIsRecordConfirmOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t('Mulai merekam channel?')}</DialogTitle>
-            <DialogDescription>
-              {t('Rekaman video peserta akan disimpan di perangkat ini, bukan di server. Semua peserta akan melihat indikator rekaman, pastikan mereka menyetujuinya.')}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsRecordConfirmOpen(false)}>
-              {t('Batal')}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                setIsRecordConfirmOpen(false);
-                recorder?.start();
-              }}
-            >
-              {t('Mulai Rekam')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CallRecordDialogs
+        isUnavailableOpen={isRecordUnavailableOpen}
+        onUnavailableOpenChange={setIsRecordUnavailableOpen}
+        isConfirmOpen={isRecordConfirmOpen}
+        onConfirmOpenChange={setIsRecordConfirmOpen}
+        onConfirmStart={() => recorder?.start()}
+      />
     </div>
   );
 }

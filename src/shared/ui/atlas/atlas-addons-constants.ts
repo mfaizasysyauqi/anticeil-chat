@@ -1,5 +1,5 @@
 import type { ElementType } from 'react';
-import { AudioLines, Brain, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
+import { AudioLines, Brain, CalendarClock, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
 export interface AtlasAddonSectionMeta {
@@ -54,6 +54,13 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     label: 'Memori Atlas',
     description: 'Fakta yang diingat Atlas tentang Anda, dengan kendali penuh.',
     icon: Brain,
+    fillsHeight: false,
+  },
+  {
+    id: 'schedule',
+    label: 'Jadwal Atlas',
+    description: 'Jalankan perintah Atlas otomatis sesuai jadwal.',
+    icon: CalendarClock,
     fillsHeight: false,
   },
 ];

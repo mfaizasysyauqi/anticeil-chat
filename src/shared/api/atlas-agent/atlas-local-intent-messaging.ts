@@ -8,22 +8,35 @@ export function buildMessagingIntent(
   const toolCalls: AiToolCall[] = [];
 
   const channelMatch =
-    prompt.match(/(?:kirim|post|balas|pesan)\s+(?:ke\s+)?(?:channel|saluran\s+)?#?([a-zA-Z0-9_-]+)\s+(?:di|pada|colony\s+)?([a-zA-Z0-9_-]+)?(?:\s*:\s*|\s+bilang\s+|\s+isi\s+)(.+)/i) ||
-    prompt.match(/(?:kirim|post)\s+(?:ke\s+colony\s+)?([a-zA-Z0-9_-]+)\s+(?:channel|saluran\s+)?#?([a-zA-Z0-9_-]+)(?:\s*:\s*|\s+bilang\s+|\s+isi\s+)(.+)/i);
+    prompt.match(/(?:kirim|post|balas|pesan)\s+(?:ke\s+)?(?:channel|saluran\s+)?#([a-zA-Z0-9_-]+)\s+(?:di|pada|colony\s+)([a-zA-Z0-9_-]+)(?:\s*:\s*|\s+bilang\s+|\s+isi\s+)(.+)/i) ||
+    prompt.match(/(?:kirim|post)\s+(?:ke\s+colony\s+)([a-zA-Z0-9_-]+)\s+(?:channel|saluran\s+)?#([a-zA-Z0-9_-]+)(?:\s*:\s*|\s+bilang\s+|\s+isi\s+)(.+)/i);
 
   if (channelMatch) {
-    const rawColony = channelMatch[2] || context.colonies[0]?.name || 'default';
-    const rawChannel = channelMatch[1] || 'general';
+    const isColonyFirst = /(?:kirim|post)\s+(?:ke\s+colony\s+)/i.test(channelMatch[0]);
+    const rawColony = (isColonyFirst ? channelMatch[1] : channelMatch[2])?.trim();
+    const rawChannel = (isColonyFirst ? channelMatch[2] : channelMatch[1])?.trim();
     const content = channelMatch[3]?.trim() || '';
 
-    // match against real colonies
-    const matchedColony = context.colonies.find(
-      (c) => c.name.toLowerCase().includes(rawColony.toLowerCase()) || rawColony.toLowerCase().includes(c.name.toLowerCase()),
-    ) || context.colonies[0];
+    if (!rawColony || !rawChannel || !content) {
+      return null;
+    }
 
-    const matchedChannel = context.channels.find(
-      (ch) => ch.name.toLowerCase().includes(rawChannel.toLowerCase()) || rawChannel.toLowerCase().includes(ch.name.toLowerCase()),
-    ) || { name: rawChannel };
+    const matchedColony = context.colonies.find(
+      (c) => c.name.toLowerCase() === rawColony.toLowerCase() || c.name.toLowerCase().includes(rawColony.toLowerCase()),
+    );
+    if (!matchedColony) {
+      return null;
+    }
+
+    const colonyChannels = context.channels.filter(
+      (ch) => !ch.colonyId || ch.colonyId === matchedColony.id,
+    );
+    const matchedChannel = colonyChannels.find(
+      (ch) => ch.name.toLowerCase() === rawChannel.toLowerCase(),
+    );
+    if (!matchedChannel) {
+      return null;
+    }
 
     toolCalls.push({
       id: `call_${Date.now()}_ch`,

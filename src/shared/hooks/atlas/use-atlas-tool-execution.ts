@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
+import { channelsApi } from '@/shared/api/channels/channels-api';
 import { getActiveUserId } from '@/shared/api/auth/github-oauth';
 import type {
   AiMessage,
@@ -22,7 +23,7 @@ export interface UseAtlasToolExecutionOptions {
   activeSession: AiSession | null;
   currentUser?: { id?: string } | null;
   colonies: Array<{ id: string; name: string }>;
-  channels: Array<{ id: string; name: string }>;
+  channels: Array<{ id: string; name: string; colonyId?: string; type?: string }>;
   onOpenApps?: () => void;
   onLaunchAntApp?: (appId: string, fromChat?: boolean, channelId?: string, colonyId?: string) => void;
   onLaunchStandalone?: (appId: string) => void;
@@ -132,32 +133,69 @@ export function useAtlasToolExecution({
       }
     } else if (toolCall.function.name === 'send_colony_channel_message') {
       const args = toolCall.parsedArgs as SendColonyChannelMessageArgs;
-      const targetColony = colonies.find(
-        (c) =>
-          c.name.toLowerCase().includes(args.colonyName.toLowerCase()) ||
-          args.colonyName.toLowerCase().includes(c.name.toLowerCase()),
-      );
-      const targetChannel = channels.find(
-        (ch) =>
-          ch.name.toLowerCase().includes(args.channelName.toLowerCase()) ||
-          args.channelName.toLowerCase().includes(ch.name.toLowerCase()),
-      );
+      const wantedColony = args.colonyName.trim().toLowerCase();
+      const targetColony =
+        colonies.find((c) => c.name.toLowerCase() === wantedColony) ||
+        colonies.find(
+          (c) =>
+            c.name.toLowerCase().includes(wantedColony) ||
+            wantedColony.includes(c.name.toLowerCase()),
+        );
 
-      const channelId = targetChannel?.id || 'general';
-      try {
-        if (onSendMessageToChannel) {
-          await onSendMessageToChannel(channelId, args.content);
+      if (!targetColony) {
+        toast.error(t('Colony "{{colony}}" tidak ditemukan.', { colony: args.colonyName }));
+        return;
+      }
+
+      let colonyChannels = channels.filter((ch) => ch.colonyId === targetColony.id);
+      if (colonyChannels.length === 0) {
+        try {
+          colonyChannels = await channelsApi.getChannels(targetColony.id);
+        } catch {
+          colonyChannels = [];
         }
-        toast.success(t('Pesan berhasil dikirim ke #{{channel}}!', { channel: args.channelName }));
+      }
+
+      const wantedChannel = args.channelName.replace(/^#/, '').trim().toLowerCase();
+      const textChannels = colonyChannels.filter(
+        (ch) => !ch.type || ch.type === 'text' || ch.type === 'announcement' || ch.type === 'forum',
+      );
+      const searchPool = textChannels.length > 0 ? textChannels : colonyChannels;
+      const targetChannel =
+        searchPool.find((ch) => ch.name.toLowerCase() === wantedChannel) ||
+        searchPool.find(
+          (ch) =>
+            ch.name.toLowerCase().includes(wantedChannel) ||
+            wantedChannel.includes(ch.name.toLowerCase()),
+        );
+
+      if (!targetChannel?.id) {
+        toast.error(
+          t('Saluran #{{channel}} tidak ditemukan di colony {{colony}}.', {
+            channel: args.channelName.replace(/^#/, ''),
+            colony: targetColony.name,
+          }),
+        );
+        return;
+      }
+
+      if (!onSendMessageToChannel) {
+        toast.error(t('Pengirim pesan ke saluran belum tersedia.'));
+        return;
+      }
+
+      try {
+        await onSendMessageToChannel(targetChannel.id, args.content);
+        toast.success(t('Pesan berhasil dikirim ke #{{channel}}!', { channel: targetChannel.name }));
         updateToolCallStatus(messageId, toolCall.id, 'executed', {
           success: true,
           message: t('Terkirim ke #{{channel}} di {{colony}}.', {
-            channel: args.channelName,
-            colony: targetColony?.name || args.colonyName,
+            channel: targetChannel.name,
+            colony: targetColony.name,
           }),
-          targetId: channelId,
+          targetId: targetChannel.id,
         });
-      } catch (e) {
+      } catch {
         toast.error(t('Gagal mengirim pesan ke saluran.'));
       }
     } else if (toolCall.function.name === 'send_direct_message') {

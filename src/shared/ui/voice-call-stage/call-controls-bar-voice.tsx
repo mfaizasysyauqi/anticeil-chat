@@ -8,9 +8,7 @@ import {
   MonitorOff,
   Shapes,
   ChevronDown,
-  Circle,
   PhoneOff,
-  Square,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
@@ -24,6 +22,7 @@ import { CallControlsOptionsMenu } from '@/shared/ui/voice/call-controls-options
 import type { CallControlsBarProps } from '@/shared/ui/voice-call-stage/call-controls-bar-types';
 import { CallControlsBarSideButtons } from '@/shared/ui/voice-call-stage/call-controls-bar-side-buttons';
 import { CallControlsBarInvite } from '@/shared/ui/voice-call-stage/call-controls-bar-invite';
+import { CallRecordButton } from '@/shared/ui/voice/call-record-controls';
 
 type CallControlsBarVoiceBaseProps = Pick<
   CallControlsBarProps,
@@ -191,39 +190,12 @@ export function CallControlsBarVoice({
           </TooltipProvider>
 
           {onToggleRecording && (
-            <TooltipProvider delayDuration={150}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={onToggleRecording}
-                    aria-label={isRecording ? t('Hentikan Rekaman') : t('Rekam Video')}
-                    className={cn(
-                      'h-9 flex items-center justify-center gap-1.5 rounded-lg px-2 transition-colors cursor-pointer',
-                      isRecording
-                        ? 'bg-destructive/20 text-destructive hover:bg-destructive/30'
-                        : canRecord
-                          ? 'text-foreground hover:bg-muted/60'
-                          : 'text-muted-foreground hover:bg-muted/60',
-                    )}
-                  >
-                    {isRecording ? (
-                      <Square className="size-4 fill-current" />
-                    ) : (
-                      <Circle className="size-5" />
-                    )}
-                    {isRecording && (
-                      <span className="hidden sm:inline text-xss font-bold tabular-nums">
-                        {formatDuration(recordingSeconds)}
-                      </span>
-                    )}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="text-xs font-semibold">
-                  {isRecording ? t('Hentikan Rekaman') : t('Rekam Video')}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <CallRecordButton
+              canRecord={canRecord}
+              isRecording={isRecording}
+              recordingSeconds={recordingSeconds}
+              onClick={onToggleRecording}
+            />
           )}
 
           {onAppLauncherOpenChange && onLaunchApp ? (
@@ -328,10 +300,4 @@ export function CallControlsBarVoice({
       <CallControlsBarSideButtons onTogglePiP={onTogglePiP} onToggleFullscreen={onToggleFullscreen} />
     </div>
   );
-}
-
-function formatDuration(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }

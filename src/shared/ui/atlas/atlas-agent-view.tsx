@@ -5,6 +5,7 @@ import type {
   AtlasProject,
 } from '@/shared/contracts/atlas-agent/index';
 import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/shared/api/atlas-agent/ai-storage';
+import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
 import { useTranslation } from '@/core/i18n/index';
 import { useAtlasToolExecution } from '@/shared/hooks/atlas/use-atlas-tool-execution.ts';
 import { useArtifactPanelResize } from '@/shared/hooks/atlas/use-artifact-panel-resize.ts';
@@ -21,6 +22,7 @@ import { useOptionalAtlasAgentContext } from '@/shared/ui/atlas/atlas-agent-cont
 import { useResponsive } from '@/core/hooks/use-responsive';
 import { useAtlasWorkspaceSync } from '@/shared/hooks/atlas/use-atlas-workspace-sync.ts';
 import { useAtlasMemory } from '@/shared/hooks/atlas/use-atlas-memory.ts';
+import { useAtlasSchedule } from '@/shared/hooks/atlas/use-atlas-schedule.ts';
 import { useAtlasAiCreditsEvents } from '@/shared/hooks/atlas/use-atlas-ai-credits-events.ts';
 import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message.ts';
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
@@ -78,6 +80,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const messages = activeSession?.messages || [];
 
+  useEffect(() => {
+    setIsLoading(false);
+  }, [activeSessionId]);
+
   const { latestArtifact, activeArtifact, setActiveArtifact } = useLatestArtifact({
     messages,
     activeSessionId,
@@ -104,6 +110,14 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     [aiConfig, aiModelsVersion]
   );
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
+  const [generationMode, setGenerationMode] = useState<'llm' | 'tts'>('llm');
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(
+    () => atlasVoicePreference.read() ?? 'kokoro_af_heart',
+  );
+  const handleSelectVoice = (voiceId: string) => {
+    setSelectedVoiceId(voiceId);
+    atlasVoicePreference.write(voiceId);
+  };
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [localProjects, setLocalProjects] = useState<AtlasProject[]>(() => {
     try {
@@ -139,6 +153,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
 
   const [creditsStatus, setCreditsStatus] = useState<AiCreditsStatus>(() => getAiCreditsStatus());
   const atlasMemory = useAtlasMemory();
+  const atlasSchedule = useAtlasSchedule();
 
   const { prefs, createList, toggleListItem, updateList, deleteList } = useChatPrefs(currentUser?.id);
   const folderOrganizer = useFolderOrganizer({
@@ -247,6 +262,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     setActiveArtifact,
     aiConfig,
     systemContext,
+    generationMode,
+    selectedVoiceId,
     t,
   });
 
@@ -286,6 +303,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           githubAccount={githubAccount}
           onToggleConnector={handleToggleConnector}
           memory={atlasMemory}
+          schedule={atlasSchedule}
+          modelId={selectedModel}
         />
       ) : (
         <>
@@ -332,6 +351,10 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             availableModels={availableModels}
             selectedModel={selectedModel}
             handleSelectModel={handleSelectModel}
+            generationMode={generationMode}
+            onChangeGenerationMode={setGenerationMode}
+            selectedVoiceId={selectedVoiceId}
+            onSelectVoice={handleSelectVoice}
             fileInputRef={fileInputRef}
             textareaRef={textareaRef}
             onOpenAddons={props.onOpenAddons}

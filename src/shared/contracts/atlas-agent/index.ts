@@ -133,7 +133,7 @@ export interface AiToolCall {
 export type AiModelInputModality = 'text' | 'image';
 
 export interface AiMessageAttachment {
-  type: 'image';
+  type: 'image' | 'audio';
   name: string;
   mimeType: string;
   dataUrl: string;
@@ -257,6 +257,37 @@ export interface AtlasMemoryUsage {
   tokens: number;
   maxItems: number;
   maxTokens: number;
+}
+
+export interface AtlasSchedule {
+  id: string;
+  title: string;
+  prompt: string;
+  modelId: string;
+  intervalMinutes: number;
+  status: 'active' | 'paused';
+  nextRunAt?: string | null;
+  lastRunAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AtlasScheduleRun {
+  id: string;
+  scheduleId: string;
+  title: string;
+  status: 'success' | 'error' | 'skipped';
+  output?: string | null;
+  error?: string | null;
+  createdAt: string;
+}
+
+export interface AtlasScheduleUsage {
+  activeCount: number;
+  maxItems: number;
+  runsToday: number;
+  maxRunsPerDay: number;
+  minIntervalMinutes: number;
 }
 
 export interface AtlasProject {

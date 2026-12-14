@@ -28,6 +28,7 @@ interface UserBottomDockProps {
   activeColonyName?: string;
   /** True when the active call is a text-channel activity, not a voice channel call */
   isAntAppChannel?: boolean;
+  isStageChannel?: boolean;
   selectedAntAppId?: string | null;
   isAntAppOpen?: boolean;
   isCallPiP?: boolean;
@@ -53,6 +54,7 @@ export function UserBottomDock({
   activeCallChannelName,
   activeColonyName,
   isAntAppChannel = false,
+  isStageChannel = false,
   selectedAntAppId,
   isAntAppOpen,
   isCallPiP,
@@ -121,6 +123,7 @@ export function UserBottomDock({
         activeCallChannelName={activeCallChannelName}
         activeColonyName={activeColonyName}
         isAntAppChannel={isAntAppChannel}
+        isStageChannel={isStageChannel}
         onReturnToCall={onReturnToCall}
         onDisconnectCall={onDisconnectCall}
         t={t}

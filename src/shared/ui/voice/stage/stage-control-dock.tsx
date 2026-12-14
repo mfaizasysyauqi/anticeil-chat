@@ -36,6 +36,10 @@ export function StageControlDock({
   setUserRole,
   setShowOwnCamera,
   setShowMessagePreviews,
+  canRecord,
+  isRecording,
+  recordingSeconds,
+  onToggleRecording,
 }: StageControlDockProps) {
   return (
     <>
@@ -64,6 +68,10 @@ export function StageControlDock({
                   handleToggleScreenShare={handleToggleScreenShare}
                   toggleMusic={toggleMusic}
                   handleToggleHandRaise={handleToggleHandRaise}
+                  canRecord={canRecord}
+                  isRecording={isRecording}
+                  recordingSeconds={recordingSeconds}
+                  onToggleRecording={onToggleRecording}
                 />
                 <StageControlDockMoreMenu
                   stageTopic={stageTopic}

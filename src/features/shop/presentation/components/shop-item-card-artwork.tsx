@@ -7,6 +7,7 @@ import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';;
 import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
@@ -24,6 +25,21 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
   const staticUrl = item.staticFrameSrc || item.staticImageUrl;
   const currentUserAvatar = currentUser?.avatar || currentUser?.imageUrl || null;
   const currentUserName = currentUser?.name || 'Anticeil Official';
+  const nameplateTone = useImageContrastTone(
+    item.category === 'nameplate' ? staticUrl || webpUrl || primaryUrl : null,
+  );
+  const nameplateTextClass =
+    nameplateTone === 'dark'
+      ? 'text-white'
+      : nameplateTone === 'light'
+        ? 'text-neutral-950'
+        : 'text-foreground';
+  const nameplateSkeletonClass =
+    nameplateTone === 'dark'
+      ? 'bg-white/30'
+      : nameplateTone === 'light'
+        ? 'bg-black/25'
+        : 'bg-muted-foreground/25';
 
   if (item.category === 'avatar_decoration') {
     return (
@@ -121,7 +137,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 isCardHovered ? 'opacity-100' : 'opacity-0',
               )}
             >
-              <div className="text-2xs font-bold text-foreground drop-shadow-sm flex items-center gap-1.5 leading-none">
+              <div className={cn('text-2xs font-bold drop-shadow-sm flex items-center gap-1.5 leading-none', nameplateTextClass)}>
                 <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate" />
                 {item.badge && (
                   <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
@@ -138,7 +154,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 isCardHovered ? 'opacity-0' : 'opacity-100',
               )}
             >
-              <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
+              <div className={cn('w-20 h-2.5 rounded-full', nameplateSkeletonClass)} />
             </div>
           </div>
         </div>

@@ -297,7 +297,7 @@
     --destructive: 350 89% 52%;
     --destructive-solid: 347 77% 50%;
     --destructive-text: var(--destructive-400);
-    --destructive-foreground: 0 0% 0%;
+    --destructive-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
     --warning-solid: 26 90% 34%;

@@ -60,6 +60,11 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-memories", MemoryController, :create)
     post("/me/atlas-memories/:id", MemoryController, :update)
     delete("/me/atlas-memories/:id", MemoryController, :delete)
+    get("/me/atlas-schedules", ScheduleController, :index)
+    post("/me/atlas-schedules", ScheduleController, :create)
+    delete("/me/atlas-schedules/runs/history", ScheduleController, :clear_runs)
+    post("/me/atlas-schedules/:id", ScheduleController, :update)
+    delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
   end
 
@@ -77,6 +82,11 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-memories", MemoryController, :create)
     post("/me/atlas-memories/:id", MemoryController, :update)
     delete("/me/atlas-memories/:id", MemoryController, :delete)
+    get("/me/atlas-schedules", ScheduleController, :index)
+    post("/me/atlas-schedules", ScheduleController, :create)
+    delete("/me/atlas-schedules/runs/history", ScheduleController, :clear_runs)
+    post("/me/atlas-schedules/:id", ScheduleController, :update)
+    delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
   end
 

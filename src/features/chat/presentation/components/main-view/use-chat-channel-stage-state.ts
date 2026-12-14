@@ -73,7 +73,7 @@ export function useChatChannelStageState(props: ChatChannelViewProps) {
   }, [activeChannel?.id, activeCallChannelId, isAntAppOpen, selectedAntAppId]);
 
   React.useEffect(() => {
-    if (activeChannel?.type === 'voice' && !isCallPiP && activeCallChannelId !== activeChannel.id) {
+    if ((activeChannel?.type === 'voice' || activeChannel?.type === 'stage') && !isCallPiP && activeCallChannelId !== activeChannel.id) {
       setActiveCallChannelId(activeChannel.id);
     } else if (selectedAntAppId && isAntAppOpen && !activeCallChannelId && activeChannel?.id) {
       setActiveCallChannelId(activeChannel.id);

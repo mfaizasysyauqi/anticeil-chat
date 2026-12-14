@@ -91,8 +91,8 @@ export function StageDialogs({
       <SmallDialog
         open={isEndStageModalOpen}
         onOpenChange={setIsEndStageModalOpen}
+        icon={<Podcast className="size-4 text-destructive" />}
         title={t('Do you want to also end the Stage?')}
-        titleClassName="text-base font-bold text-foreground"
         description={t('A Stage with no speakers will automatically end after a few minutes.')}
         confirmLabel={t('Disconnect and End')}
         cancelLabel={t('No, just disconnect quietly')}

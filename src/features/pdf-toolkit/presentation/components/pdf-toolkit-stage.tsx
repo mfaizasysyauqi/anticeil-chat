@@ -253,7 +253,7 @@ export function PdfToolkitStage() {
 
           {error && <p className="text-xs text-destructive-text">{error}</p>}
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               onClick={() => void handleProcess()}
               loading={isProcessing}

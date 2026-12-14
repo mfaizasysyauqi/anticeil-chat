@@ -34,6 +34,13 @@ defmodule Anticeil.Application do
         children
       end
 
+    children =
+      if Application.get_env(:anticeil_chat_api, :start_atlas_scheduler, true) do
+        children ++ [Anticeil.Features.Scheduling.Runtime.Scheduler]
+      else
+        children
+      end
+
     opts = [strategy: :one_for_one, name: Anticeil.Supervisor]
     Supervisor.start_link(children, opts)
   end
