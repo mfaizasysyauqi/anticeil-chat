@@ -109,7 +109,7 @@ export const idPart001: Record<string, string> = {
   "Activity Joining": "Bergabung dengan Aktivitas",
   "Activity Privacy": "Privasi Aktivitas",
   "Activity Widget": "Widget Aktivitas",
-  "Add a new connection": "Tambah konektor baru",
+  "Add a new connection": "Hubungkan aplikasi baru",
   "Add a rule": "Tambah a rule",
   "Add a trait...": "Tambah a trait...",
   "Add another answer": "Tambah jawaban lain",

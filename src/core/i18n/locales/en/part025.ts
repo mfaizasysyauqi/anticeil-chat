@@ -67,5 +67,5 @@ export const enPart025: Record<string, string> = {
   "Buka library catatan": "Open notes library",
   "Peserta call": "Call participants",
   "Pilih sumber audio, mulai merekam, lalu Atlas menyusun catatan setelahnya.": "Pick an audio source, start recording, and Atlas drafts the notes afterwards.",
-  "Kelola konektor, notetaker, kredit AI, dan saldo Dew Atlas.": "Manage connectors, notetaker, AI credits, and your Atlas Dew balance.",
+  "Kelola aplikasi, notetaker, kredit AI, dan saldo Dew Atlas.": "Manage apps, notetaker, AI credits, and your Atlas Dew balance.",
 };

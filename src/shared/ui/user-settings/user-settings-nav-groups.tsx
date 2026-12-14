@@ -212,7 +212,7 @@ export function buildUserSettingsNavGroups({
             label: t('Connected Apps'),
             icon: <Link2 className="size-4" />,
             subItems: [
-              { id: 'connected-connections', label: t('Konektor') },
+              { id: 'connected-connections', label: t('Hubungkan Aplikasi') },
               { id: 'connected-authorized-apps', label: t('Authorized Apps') },
             ],
           },

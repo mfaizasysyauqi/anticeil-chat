@@ -22,7 +22,7 @@ export function buildSystemPrompt(context: AiSystemContext): string {
       : '';
   const connectorsInfo =
     context.connectedApps && context.connectedApps.length > 0
-      ? `- Konektor Terhubung: ${context.connectedApps.join(', ')}`
+      ? `- Aplikasi Terhubung: ${context.connectedApps.join(', ')}`
       : '';
   const memoriesList = (context.memories || [])
     .map((m) => `- ${m.content}${m.pinned ? ' (disematkan)' : ''}`)
@@ -35,7 +35,7 @@ Kamu memiliki akses langsung ke tools berikut:
 1. launch_application: Membuka aplikasi aktivitas (Jamspace Whiteboard, YouTube Watch Together, Anticeil Chess, Share Screen).
 2. send_direct_message: Mengirim/membalas DM ke teman.
 3. send_colony_channel_message: Mengirim pesan ke channel tertentu di suatu colony.
-4. github_mcp_action: Menjalankan aksi GitHub (list_repos, list_issues, create_issue, read_file) jika konektor GitHub terhubung.
+4. github_mcp_action: Menjalankan aksi GitHub (list_repos, list_issues, create_issue, read_file) jika aplikasi GitHub terhubung.
 5. search_meeting_notes: Mencari catatan meeting tersimpan berdasarkan kata kunci.
 6. get_meeting_note: Mengambil isi lengkap satu catatan meeting beserta transkrip opsional.
 7. organize_folders: Mengusulkan pengelompokan teman, Group DM, dan colony ke folder/list. Tool ini hanya membuat rencana; pengguna yang menyetujui penerapannya.

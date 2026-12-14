@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AudioLines, LayoutGrid, NotebookPen, PanelLeftClose, Plus, Search, Sparkles, X } from 'lucide-react';
+import { AudioLines, LayoutGrid, NotebookPen, PanelLeftClose, Plus, Search, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import {
@@ -51,6 +51,9 @@ export interface AtlasAgentSidebarProps {
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
+
+const SIDEBAR_QUICK_ACTION_CLASS =
+  'flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0';
 
 export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const contextValue = useOptionalAtlasAgentContext();
@@ -256,13 +259,10 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
           <button
             type="button"
             onClick={handleCreateNewClick}
-            className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-md bg-accent text-accent-foreground hover:bg-accent/80 text-xs font-semibold transition-all cursor-pointer group shadow-2xs"
+            className={`flex-1 ${SIDEBAR_QUICK_ACTION_CLASS}`}
           >
-            <div className="size-5 rounded-md bg-primary/20 text-primary flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-              <Plus className="size-3.5 stroke-[2.5]" />
-            </div>
-            <span className="flex-1 text-left truncate">{t('Obrolan Baru')}</span>
-            <Sparkles className="size-3.5 text-primary/70 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+            <Plus className="size-3.5 text-primary shrink-0" />
+            <span className="truncate">{t('Obrolan Baru')}</span>
           </button>
 
           <DropdownMenu>
@@ -299,22 +299,20 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         </div>
 
         <div className="mb-2 grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            onClick={handleCreateNewNoteClick}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0"
-          >
-            <NotebookPen className="size-3.5 text-primary shrink-0" />
-            <span className="truncate">{t('Catatan Baru')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCreateNewVoiceClick}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0"
-          >
-            <AudioLines className="size-3.5 text-info-text shrink-0" />
-            <span className="truncate">{t('Suara Baru')}</span>
-          </button>
+          {[
+            { label: 'Catatan Baru', icon: NotebookPen, iconClass: 'text-primary', onClick: handleCreateNewNoteClick },
+            { label: 'Suara Baru', icon: AudioLines, iconClass: 'text-info-text', onClick: handleCreateNewVoiceClick },
+          ].map(({ label, icon: ActionIcon, iconClass, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              className={SIDEBAR_QUICK_ACTION_CLASS}
+            >
+              <ActionIcon className={`size-3.5 shrink-0 ${iconClass}`} />
+              <span className="truncate">{t(label)}</span>
+            </button>
+          ))}
         </div>
 
         {visibleSidebarProjects.length > 0 && (

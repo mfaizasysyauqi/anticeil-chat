@@ -48,7 +48,7 @@ export const idPart004: Record<string, string> = {
   "Connected Games": "Game Terhubung",
   "CONNECTED TEENS": "REMAJA TERHUBUNG",
   "connection": "koneksi",
-  "Connections": "Konektor",
+  "Connections": "Hubungkan Aplikasi",
   "Contact Sales": "Hubungi Sales",
   "Content Filters": "Filter Konten",
   "Content Visibility": "Visibilitas Konten",

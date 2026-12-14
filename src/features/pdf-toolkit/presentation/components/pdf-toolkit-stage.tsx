@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ElementType } from 'react';
 import {
   Download,
-  FileText,
   FileUp,
   Files,
   Images,
@@ -11,7 +10,9 @@ import {
   Scissors,
   Trash2,
 } from 'lucide-react';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
+import { cn } from '@/shared/utils/index';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
@@ -154,20 +155,8 @@ export function PdfToolkitStage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex items-center gap-2.5 border-b px-4 py-3 md:px-6">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <FileText className="size-4.5" />
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold leading-tight">{t('PDF Toolkit')}</h2>
-          <p className="text-[11px] leading-tight text-muted-foreground">
-            {t('Gabung, pecah, rotasi, dan konversi dokumen langsung di perangkat.')}
-          </p>
-        </div>
-      </div>
-
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
+        <div className={cn('w-full space-y-4', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
           <div className="flex flex-wrap gap-1.5">
             {OPERATIONS.map((item) => {
               const Icon = item.icon;

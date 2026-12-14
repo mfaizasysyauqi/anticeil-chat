@@ -190,7 +190,7 @@ export function useAtlasToolExecution({
           message: summary || t('Tool GitHub {{action}} berhasil.', { action: args.action }),
         });
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || t('Gagal menjalankan MCP GitHub. Pastikan konektor GitHub sudah terhubung.'));
+        toast.error(err?.response?.data?.message || err?.message || t('Gagal menjalankan MCP GitHub. Pastikan aplikasi GitHub sudah terhubung.'));
       }
     } else if (toolCall.function.name === 'search_meeting_notes') {
       const args = toSearchMeetingNotesArgs(toolCall.parsedArgs);

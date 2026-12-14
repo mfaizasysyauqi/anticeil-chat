@@ -88,7 +88,7 @@ export const idPart011: Record<string, string> = {
   "Pilih pengguna di bawah untuk mengirim permintaan pertemanan": "Pilih pengguna di bawah untuk mengirim permintaan pertemanan",
   "Pilih peran atau anggota untuk membuat hak akses khusus di channel ini.": "Pilih peran atau anggota untuk membuat hak akses khusus di channel ini.",
   "Pilih Platform": "Pilih Platform",
-  "Pilih Platform Koneksi": "Pilih Platform Konektor",
+  "Pilih Platform Koneksi": "Pilih Platform Aplikasi",
   "Pilih Provider AI": "Pilih Provider AI",
   "Pilih provider AI dan uji koneksi untuk memfilter hanya model yang aktif dan berhasil.": "Pilih provider AI dan uji koneksi untuk memfilter hanya model yang aktif dan berhasil.",
   "Pilih proyek atau sematkan hingga 3 proyek untuk tampil di sidebar.": "Pilih proyek atau sematkan hingga 3 proyek untuk tampil di sidebar.",

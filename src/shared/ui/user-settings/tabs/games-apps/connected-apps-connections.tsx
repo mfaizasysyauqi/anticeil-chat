@@ -32,7 +32,7 @@ export function ConnectedAppsConnections({
     <div id="connected-connections" className="scroll-mt-6 space-y-5">
       <div>
         <h2 className="text-xl font-bold text-foreground">
-          {t('Konektor')}
+          {t('Hubungkan Aplikasi')}
         </h2>
         <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed">
           {t(
@@ -44,7 +44,7 @@ export function ConnectedAppsConnections({
       {/* Add a new connection */}
       <div className="space-y-3">
         <div className="text-xs font-bold label-caps text-muted-foreground">
-          {t('Tambah konektor baru')}
+          {t('Hubungkan aplikasi baru')}
         </div>
         <div className="flex flex-wrap gap-2 pt-1">
           {availablePlatforms.map((p) => {
@@ -118,7 +118,7 @@ export function ConnectedAppsConnections({
       {/* Active Connections List */}
       <div className="space-y-3 pt-2">
         <div className="text-xs font-bold label-caps text-muted-foreground">
-          {t('{{count}} konektor aktif', { count: userConnections.length })}
+          {t('{{count}} aplikasi terhubung', { count: userConnections.length })}
         </div>
 
         <div className="space-y-3">
@@ -150,7 +150,7 @@ export function ConnectedAppsConnections({
                       prev.filter((c) => c.id !== conn.id),
                     );
                     toast.success(
-                      t('Konektor {{platform}} diputuskan', { platform: conn.platformName }),
+                      t('Aplikasi {{platform}} diputuskan', { platform: conn.platformName }),
                     );
                   }}
                   className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"

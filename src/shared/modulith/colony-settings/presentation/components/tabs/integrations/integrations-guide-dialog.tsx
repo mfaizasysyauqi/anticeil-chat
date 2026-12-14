@@ -74,7 +74,7 @@ export function IntegrationsGuideDialog({
           <SettingsCard padding="sm" className="space-y-1.5">
             <span className="font-bold text-foreground block">{t('3. Sinkronisasi Peran Kreator Twitch & YouTube')}</span>
             <p className="text-muted-foreground leading-relaxed">
-              {t('Hubungkan kanal Twitch atau YouTube Anda lalu pilih Peran Colony target (atau buat otomatis). Sistem memindai akun konektor asli milik anggota di Pengaturan Pengguna -> Konektor dan menetapkan peran serta menyinkronkan emote Twitch yang valid.')}
+              {t('Hubungkan kanal Twitch atau YouTube Anda lalu pilih Peran Colony target (atau buat otomatis). Sistem memindai akun aplikasi milik anggota di Pengaturan Pengguna -> Hubungkan Aplikasi dan menetapkan peran serta menyinkronkan emote Twitch yang valid.')}
             </p>
           </SettingsCard>
 

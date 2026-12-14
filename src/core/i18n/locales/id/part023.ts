@@ -355,7 +355,7 @@ export const idPart023: Record<string, string> = {
   "Hanya lihat": "Hanya lihat",
   "BYOK hanya bisa diubah di paket Nectar VIP dan Royal Enterprise.": "BYOK hanya bisa diubah di paket Nectar VIP dan Royal Enterprise.",
   "Di paket Anda saat ini pengaturan ini hanya bisa dilihat.": "Di paket Anda saat ini pengaturan ini hanya bisa dilihat.",
-  "Kelola konektor, notetaker, BYOK, kredit AI, dan saldo Dew Atlas.": "Kelola konektor, notetaker, BYOK, kredit AI, dan saldo Dew Atlas.",
+  "Kelola aplikasi, notetaker, BYOK, kredit AI, dan saldo Dew Atlas.": "Kelola aplikasi, notetaker, BYOK, kredit AI, dan saldo Dew Atlas.",
   "Buka di Tab Mandiri": "Buka di Tab Mandiri",
   "Layar {{name}}": "Layar {{name}}",
   "Semua bahasa": "Semua bahasa",

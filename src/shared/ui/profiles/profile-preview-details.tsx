@@ -111,7 +111,7 @@ export function ProfilePreviewDetails({
       {visibleConnections.length > 0 ? (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-1.5">
           <div className="text-xss font-bold label-caps text-muted-foreground">
-            {t('Konektor')}
+            {t('Hubungkan Aplikasi')}
           </div>
           <div className="space-y-1.5">
             {visibleConnections.map((conn) => (
@@ -138,7 +138,7 @@ export function ProfilePreviewDetails({
       ) : (
         <div className="mt-3 pt-3 border-t border-border/40 space-y-1">
           <div className="text-xss font-bold label-caps text-muted-foreground">
-            {t('Konektor')}
+            {t('Hubungkan Aplikasi')}
           </div>
           <p className="text-2xs text-muted-foreground/60 italic">
             {t('Belum ada akun eksternal yang dihubungkan.')}

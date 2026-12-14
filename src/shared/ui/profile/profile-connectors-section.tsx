@@ -21,7 +21,7 @@ export function ProfileConnectorsSection({
       <div className="flex items-center justify-between">
         <div>
           <span className="text-xs font-bold text-foreground">
-            {t('Konektor')}
+            {t('Hubungkan Aplikasi')}
           </span>
           <p className="text-2xs text-muted-foreground">
             {t('Hubungkan akun GitHub Anda yang terverifikasi.')}

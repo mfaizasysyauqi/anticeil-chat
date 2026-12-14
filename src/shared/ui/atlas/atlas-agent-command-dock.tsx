@@ -233,19 +233,28 @@ export function AtlasAgentCommandDock({
                         <DropdownMenuItem
                           key={model.id}
                           onClick={() => onSelectModel(model.id)}
-                          className="flex items-start gap-2 p-2 rounded-lg cursor-pointer"
+                          className="group flex items-start gap-2 p-2 rounded-lg cursor-pointer"
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className={cn('text-xs font-semibold truncate', isSelected ? 'text-primary' : 'text-foreground')}>
+                              <span
+                                className={cn(
+                                  'text-xs font-semibold truncate',
+                                  isSelected
+                                    ? 'text-primary group-data-[highlighted]:text-accent-foreground'
+                                    : 'text-foreground group-data-[highlighted]:text-accent-foreground',
+                                )}
+                              >
                                 {model.name}
                               </span>
                             </div>
-                            <p className="text-xss text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-xss text-muted-foreground group-data-[highlighted]:text-accent-foreground/85 line-clamp-1 mt-0.5">
                               {model.desc}
                             </p>
                           </div>
-                          {isSelected && <Check className="size-4 text-primary shrink-0 mt-0.5" />}
+                          {isSelected && (
+                            <Check className="size-4 text-primary group-data-[highlighted]:text-accent-foreground shrink-0 mt-0.5" />
+                          )}
                         </DropdownMenuItem>
                       );
                     })

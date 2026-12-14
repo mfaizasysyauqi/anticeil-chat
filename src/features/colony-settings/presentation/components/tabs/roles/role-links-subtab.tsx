@@ -97,7 +97,7 @@ export function RoleLinksSubtab({
       {isAddingRequirement && (
         <SettingsCard padding="md" className="space-y-3">
           <span className="text-xs font-bold text-foreground block">
-            {t('Pilih Platform Konektor')}
+            {t('Pilih Platform Aplikasi')}
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[

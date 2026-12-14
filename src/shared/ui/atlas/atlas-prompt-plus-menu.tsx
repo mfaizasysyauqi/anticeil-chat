@@ -55,7 +55,7 @@ export function AtlasPromptPlusMenu({
           variant="ghost"
           size="icon"
           className="size-8 text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full cursor-pointer shrink-0 mb-0.5"
-          title={t('Tambah lampiran, proyek, keterampilan, atau konektor')}
+          title={t('Tambah lampiran, proyek, keterampilan, atau aplikasi')}
           aria-label={t('Menu tambah lampiran')}
         >
           <Plus className="size-4" />
@@ -114,7 +114,7 @@ export function AtlasPromptPlusMenu({
           className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
         >
           <Plus className="size-4 text-muted-foreground shrink-0" />
-          <span>{t('Tambah Konektor')}</span>
+          <span>{t('Connect Apps')}</span>
         </DropdownMenuItem>
 
         <DropdownMenuSub>

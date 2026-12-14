@@ -1,4 +1,4 @@
-import { AudioLines, MessageSquare, NotebookPen, Plus, Trash2 } from 'lucide-react';
+import { AudioLines, LayoutGrid, MessageSquare, NotebookPen, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
@@ -40,9 +40,9 @@ interface AtlasAgentSidebarSessionSectionProps {
 const FILTER_OPTIONS: ReadonlyArray<{
   id: AtlasHistoryFilter;
   label: string;
-  icon?: typeof MessageSquare;
+  icon: typeof MessageSquare;
 }> = [
-  { id: 'all', label: 'Semua' },
+  { id: 'all', label: 'Semua', icon: LayoutGrid },
   { id: 'chat', label: 'Obrolan', icon: MessageSquare },
   { id: 'notetaker', label: 'Catatan', icon: NotebookPen },
   { id: 'voice', label: 'Suara', icon: AudioLines },
@@ -128,33 +128,34 @@ export function AtlasAgentSidebarSessionSection({
       )}
 
       <div>
-        <div className="px-2 flex items-center justify-between gap-1">
-          <span className="text-xss font-bold text-muted-foreground label-caps">
+        <div className="px-2 flex items-center justify-between gap-1 mb-1.5">
+          <span className="text-xss font-bold text-muted-foreground label-caps truncate">
             {t('Riwayat ({{count}})', { count: entries.length })}
           </span>
-        </div>
-
-        <div className="px-1.5 mt-1.5 mb-1.5 flex items-center gap-1 flex-wrap">
-          {FILTER_OPTIONS.map((opt) => {
-            const Icon = opt.icon;
-            const active = historyFilter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onChangeHistoryFilter(opt.id)}
-                className={cn(
-                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium transition-colors cursor-pointer border',
-                  active
-                    ? 'bg-primary/15 text-primary border-primary/35'
-                    : 'bg-muted/40 text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/70',
-                )}
-              >
-                {Icon && <Icon className="size-3 shrink-0" />}
-                <span>{t(opt.label)}</span>
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-1 shrink-0">
+            {FILTER_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = historyFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChangeHistoryFilter(opt.id)}
+                  title={t(opt.label)}
+                  aria-label={t(opt.label)}
+                  aria-pressed={active}
+                  className={cn(
+                    'size-6 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer border',
+                    active
+                      ? 'bg-primary/15 text-primary border-primary/35'
+                      : 'bg-muted/40 text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/70',
+                  )}
+                >
+                  <Icon className="size-3.5 shrink-0" />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {entries.length === 0 && !showPinned ? (
