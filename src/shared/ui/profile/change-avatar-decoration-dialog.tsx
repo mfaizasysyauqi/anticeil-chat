@@ -111,7 +111,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
       open={open}
       onClose={onClose}
       title={t('Change Avatar Decoration')}
-      size="2xl"
+      size="large"
+      previewWidth="wide"
       onApply={handleApply}
       applyLabel={isSelectedOwned ? t('Apply') : t('Buka di Shop')}
       cancelLabel={t('Cancel')}

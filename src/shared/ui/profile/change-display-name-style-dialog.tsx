@@ -228,7 +228,7 @@ export function ChangeDisplayNameStyleDialog({
       open={open}
       onClose={() => onOpenChange(false)}
       title={t('Change Display Name Style')}
-      size="3xl"
+      size="large"
       previewWidth="wide"
       preview={previewContent}
       footerActions={footerActions}

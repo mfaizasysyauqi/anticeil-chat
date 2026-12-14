@@ -8,7 +8,7 @@ export interface SplitPaneDialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  size?: 'md-lg' | '2xl' | 'wide' | '3xl';
+  size?: 'md-lg' | '2xl' | 'wide' | '3xl' | 'large';
   previewWidth?: 'normal' | 'wide';
   children: React.ReactNode;
   preview: React.ReactNode;
