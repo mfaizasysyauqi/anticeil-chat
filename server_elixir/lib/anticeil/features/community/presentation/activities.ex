@@ -41,6 +41,20 @@ defmodule Anticeil.Features.Community.Activities do
       svg: "/images/apps/atlas-copilot-banner.svg",
       png: "/images/apps/atlas-copilot-banner.png"
     },
+    "notetaker" => %{
+      title: "Atlas Notetaker – Anticeil Chat",
+      description:
+        "Rekam audio rapat atau panggilan suara, transkripsikan secara otomatis, dan susun ringkasan serta action items dengan AI.",
+      svg: "/images/apps/atlas-notetaker-banner.svg",
+      png: "/images/apps/atlas-notetaker-banner.png"
+    },
+    "pdf-toolkit" => %{
+      title: "PDF Toolkit – Anticeil Chat",
+      description:
+        "Gabungkan, pisahkan, kompres, dan kelola dokumen PDF langsung di browser dengan cepat dan privat.",
+      svg: "/images/apps/pdf-toolkit-banner.svg",
+      png: "/images/apps/pdf-toolkit-banner.png"
+    }
   }
 
   @og_cache_key {__MODULE__, :og_template_cache}

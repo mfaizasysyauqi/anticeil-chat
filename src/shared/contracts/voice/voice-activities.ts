@@ -82,6 +82,8 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'Atlas Notetaker merekam suara meeting dari panggilan Anticeil, tab meeting eksternal, atau mikrofon. Setiap potongan ditranskrip otomatis, lalu Atlas menyusun ringkasan, topik, keputusan, action items, dan pertanyaan terbuka yang tersimpan sebagai catatan meeting.',
     howToPlay: 'Buka Atlas Notetaker dari daftar aplikasi atau panggilan suara, pilih sumber audio dan bahasa, lalu mulai merekam. Setelah berhenti, klik Buat catatan AI untuk menyusun ringkasan.',
+    bannerImage: '/images/apps/atlas-notetaker-banner.svg',
+    screenshots: ['/images/apps/atlas-notetaker-banner.svg'],
   },
   {
     id: 'pdf-toolkit',
@@ -105,6 +107,8 @@ export const VOICE_APPS: VoiceAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'PDF Toolkit memproses dokumen langsung di perangkat: menggabungkan beberapa PDF, mengambil atau menghapus rentang halaman, memecah dokumen per halaman menjadi ZIP, memutar halaman, dan mengubah gambar PNG/JPG menjadi PDF. File tidak diunggah ke server.',
     howToPlay: 'Pilih operasi, masukkan file (bisa drag & drop), atur rentang halaman bila perlu, lalu klik Proses dan unduh hasilnya.',
+    bannerImage: '/images/apps/pdf-toolkit-banner.svg',
+    screenshots: ['/images/apps/pdf-toolkit-banner.svg'],
   },
   {
     id: 'atlas-copilot',

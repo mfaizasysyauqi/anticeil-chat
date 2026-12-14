@@ -56,7 +56,7 @@ export function renderPollenAppIcon(
             viewBox="0 0 516 756"
             className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_4px_var(--scrim)]"
           >
-            <path d={ANTICEIL_LOGO_PATH} fill="var(--muted-foreground)" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="#cbd5e1" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -72,7 +72,7 @@ export function renderPollenAppIcon(
         >
           {/* Radial Manga Speed Lines */}
           <svg
-            className="absolute inset-0 w-full h-full opacity-60 pointer-events-none"
+            className="absolute inset-0 w-full h-full opacity-35 pointer-events-none"
             viewBox="0 0 100 100"
           >
             <polygon points="50,50 0,0 20,0" fill="#ffffff" opacity="0.3" />
@@ -86,9 +86,10 @@ export function renderPollenAppIcon(
             <polygon points="50,50 0,80 0,60" fill="#ffffff" opacity="0.3" />
             <polygon points="50,50 0,40 0,20" fill="#ffffff" opacity="0.35" />
           </svg>
+          <div className="absolute inset-0 bg-radial from-black/65 via-black/25 to-transparent pointer-events-none" />
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
           >
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>
@@ -145,15 +146,15 @@ export function renderPollenAppIcon(
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-linear-to-br from-pink-300 via-rose-300 to-pink-400 border border-pink-200 shadow-sm',
+            'relative overflow-hidden flex items-center justify-center bg-linear-to-br from-[#831843] via-[#be185d] to-[#9d174d] border border-pink-300/60 shadow-sm',
             rounded,
             className,
           )}
         >
           {/* Sakura Petals */}
-          <span className="absolute top-1 left-1.5 text-3xs opacity-70 pointer-events-none">🌸</span>
-          <span className="absolute bottom-1 right-1.5 text-3xs opacity-70 pointer-events-none">🌸</span>
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-xs relative z-10">
+          <span className="absolute top-1 left-1.5 text-3xs opacity-80 pointer-events-none">🌸</span>
+          <span className="absolute bottom-1 right-1.5 text-3xs opacity-80 pointer-events-none">🌸</span>
+          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-[0_2px_6px_rgba(80,7,36,0.85)] relative z-10">
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>
         </div>

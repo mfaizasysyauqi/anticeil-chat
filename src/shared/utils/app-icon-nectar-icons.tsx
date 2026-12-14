@@ -24,7 +24,7 @@ export function renderNectarAppIcon(
           </svg>
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_8px_rgba(255,255,255,0.7)]"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
           >
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>
@@ -53,15 +53,9 @@ export function renderNectarAppIcon(
           />
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_0_8px_rgba(6,182,212,0.9)]"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_8px_rgba(15,23,42,0.9)]"
           >
-            <defs>
-              <linearGradient id="synthGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#22d3ee" />
-                <stop offset="100%" stopColor="#f43f5e" />
-              </linearGradient>
-            </defs>
-            <path d={ANTICEIL_LOGO_PATH} fill="url(#synthGrad)" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -123,15 +117,8 @@ export function renderNectarAppIcon(
             className,
           )}
         >
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-sm">
-            <defs>
-              <linearGradient id="holoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#4f46e5" />
-                <stop offset="50%" stopColor="#ec4899" />
-                <stop offset="100%" stopColor="#06b6d4" />
-              </linearGradient>
-            </defs>
-            <path d={ANTICEIL_LOGO_PATH} fill="url(#holoGrad)" fillRule="evenodd" />
+          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
+            <path d={ANTICEIL_LOGO_PATH} fill="#0f172a" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -196,16 +183,9 @@ export function renderNectarAppIcon(
           <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_bottom,rgba(245,158,11,0.4)_0%,transparent_70%)]" />
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_0_8px_rgba(245,158,11,0.9)]"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
           >
-            <defs>
-              <linearGradient id="magmaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="50%" stopColor="#f97316" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </linearGradient>
-            </defs>
-            <path d={ANTICEIL_LOGO_PATH} fill="url(#magmaGrad)" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="#fef3c7" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -234,7 +214,8 @@ export function renderNectarAppIcon(
             className,
           )}
         >
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-md">
+          <div className="absolute inset-0 bg-radial from-black/45 via-black/20 to-transparent pointer-events-none" />
+          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>
         </div>
@@ -249,8 +230,8 @@ export function renderNectarAppIcon(
             className,
           )}
         >
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-sm">
-            <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
+          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
+            <path d={ANTICEIL_LOGO_PATH} fill="#1e1b4b" fillRule="evenodd" />
           </svg>
         </div>
       );

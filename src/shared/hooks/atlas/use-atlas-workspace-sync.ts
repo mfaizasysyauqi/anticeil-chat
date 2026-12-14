@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { ApiError } from '@/core/errors';
 import { api } from '@/core/network/api';
 import {
   getActiveUserId,
@@ -7,6 +8,8 @@ import {
 } from '@/shared/api/auth/github-oauth';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
+
+const WORKSPACE_SYNC_DEBOUNCE_MS = 1500;
 
 export function useAtlasWorkspaceSync({
   currentUser,
@@ -31,6 +34,7 @@ export function useAtlasWorkspaceSync({
 }) {
   const workspaceHydratedRef = useRef(false);
   const workspaceSyncFailedRef = useRef(false);
+  const lastSyncedWorkspaceRef = useRef('');
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
 
@@ -77,18 +81,25 @@ export function useAtlasWorkspaceSync({
 
   useEffect(() => {
     if (!workspaceHydratedRef.current) return;
-    api
-      .put('/v1/users/me/atlas-workspace', {
-        projects,
-        enabledSkills,
-      })
-      .then(() => {
-        workspaceSyncFailedRef.current = false;
-      })
-      .catch(() => {
-        if (workspaceSyncFailedRef.current) return;
-        workspaceSyncFailedRef.current = true;
-        toast.error(t('Gagal menyinkronkan proyek Atlas ke server'));
-      });
+    const payload = JSON.stringify({ projects, enabledSkills });
+    if (payload === lastSyncedWorkspaceRef.current) return;
+
+    const handle = window.setTimeout(() => {
+      lastSyncedWorkspaceRef.current = payload;
+      api
+        .request('PUT', '/v1/users/me/atlas-workspace', { projects, enabledSkills })
+        .then(() => {
+          workspaceSyncFailedRef.current = false;
+        })
+        .catch((err: unknown) => {
+          lastSyncedWorkspaceRef.current = '';
+          const status = err instanceof ApiError ? err.status : 0;
+          if (status === 429 || workspaceSyncFailedRef.current) return;
+          workspaceSyncFailedRef.current = true;
+          toast.error(t('Gagal menyinkronkan proyek Atlas ke server'));
+        });
+    }, WORKSPACE_SYNC_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(handle);
   }, [projects, enabledSkills, t]);
 }

@@ -134,6 +134,14 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
     }
   };
 
+  const openRedirect = (redirectUrl?: string) => {
+    if (redirectUrl) {
+      window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      toast.error(t('Gagal membuka pembayaran Midtrans.'));
+    }
+  };
+
   const handleTopupCheckout = async (packId: string) => {
     setTopupBusyPack(packId);
     try {
@@ -152,15 +160,19 @@ export function DewTopupPanel({ active = true, packs, onStateUpdated }: DewTopup
       const snap = getSnap();
 
       if (snap && res.snapToken) {
-        snap.pay(res.snapToken, {
-          onSuccess: () => void verifyTopup(res.orderId),
-          onPending: () => toast.info(t('Pembayaran pending. Selesaikan lalu klik Verifikasi.')),
-          onError: () => toast.error(t('Pembayaran gagal atau dibatalkan.')),
-          onClose: () =>
-            toast.info(t('Jendela pembayaran ditutup. Klik Verifikasi setelah membayar.')),
-        });
-      } else if (res.redirectUrl) {
-        window.open(res.redirectUrl, '_blank', 'noopener,noreferrer');
+        try {
+          snap.pay(res.snapToken, {
+            onSuccess: () => void verifyTopup(res.orderId),
+            onPending: () => toast.info(t('Pembayaran pending. Selesaikan lalu klik Verifikasi.')),
+            onError: () => toast.error(t('Pembayaran gagal atau dibatalkan.')),
+            onClose: () =>
+              toast.info(t('Jendela pembayaran ditutup. Klik Verifikasi setelah membayar.')),
+          });
+        } catch {
+          openRedirect(res.redirectUrl);
+        }
+      } else {
+        openRedirect(res.redirectUrl);
       }
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memulai checkout top-up Dew.'));

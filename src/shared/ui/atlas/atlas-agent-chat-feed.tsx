@@ -116,20 +116,26 @@ export function AtlasAgentChatFeed({
                       activeArtifactId={activeArtifact?.id}
                     />
                   )}
-                </div>
 
-                {msg.attachments && msg.attachments.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 justify-end">
-                    {msg.attachments.map((attachment, index) => (
-                      <img
-                        key={`${attachment.name}-${index}`}
-                        src={attachment.dataUrl}
-                        alt={attachment.name}
-                        className="max-h-40 max-w-full rounded-lg border border-border object-cover shadow-xs"
-                      />
-                    ))}
-                  </div>
-                )}
+                  {msg.attachments && msg.attachments.length > 0 && (
+                    <div
+                      className={cn(
+                        'flex flex-wrap gap-1.5',
+                        msg.content && 'mt-2',
+                        msg.role === 'user' && 'justify-end',
+                      )}
+                    >
+                      {msg.attachments.map((attachment, index) => (
+                        <img
+                          key={`${attachment.name}-${index}`}
+                          src={attachment.dataUrl}
+                          alt={attachment.name}
+                          className="max-h-40 max-w-full rounded-lg object-cover"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {msg.toolCalls && msg.toolCalls.length > 0 && (
                   <div className="w-full space-y-2 mt-1">

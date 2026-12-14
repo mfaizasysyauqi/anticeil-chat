@@ -1,25 +1,57 @@
 defmodule Anticeil.Features.Billing.Gateway do
   def get_midtrans_config do
-    is_production = System.get_env("AP_MIDTRANS_IS_PRODUCTION") == "true"
+    requested_production = System.get_env("AP_MIDTRANS_IS_PRODUCTION") == "true"
 
-    {server_key, client_key} =
-      if is_production do
-        {first_env(["AP_MIDTRANS_PRODUCTION_SERVER_KEY", "AP_MIDTRANS_SERVER_KEY", "MIDTRANS_SERVER_KEY"]),
-         first_env([
-           "AP_MIDTRANS_PRODUCTION_CLIENT_KEY",
-           "AP_MIDTRANS_CLIENT_KEY",
-           "VITE_MIDTRANS_CLIENT_KEY"
-         ])}
-      else
-        {first_env(["AP_MIDTRANS_SANDBOX_SERVER_KEY", "AP_MIDTRANS_SERVER_KEY", "MIDTRANS_SERVER_KEY"]),
-         first_env([
-           "AP_MIDTRANS_SANDBOX_CLIENT_KEY",
-           "AP_MIDTRANS_CLIENT_KEY",
-           "VITE_MIDTRANS_CLIENT_KEY"
-         ])}
-      end
+    server_key =
+      first_env([
+        if(requested_production,
+          do: "AP_MIDTRANS_PRODUCTION_SERVER_KEY",
+          else: "AP_MIDTRANS_SANDBOX_SERVER_KEY"
+        ),
+        "AP_MIDTRANS_SERVER_KEY",
+        "MIDTRANS_SERVER_KEY",
+        if(requested_production,
+          do: "AP_MIDTRANS_SANDBOX_SERVER_KEY",
+          else: "AP_MIDTRANS_PRODUCTION_SERVER_KEY"
+        )
+      ])
+
+    is_production = resolve_midtrans_environment(server_key, requested_production)
+
+    server_key =
+      first_env([
+        if(is_production,
+          do: "AP_MIDTRANS_PRODUCTION_SERVER_KEY",
+          else: "AP_MIDTRANS_SANDBOX_SERVER_KEY"
+        ),
+        "AP_MIDTRANS_SERVER_KEY",
+        "MIDTRANS_SERVER_KEY"
+      ])
+
+    client_key =
+      first_env([
+        if(is_production,
+          do: "AP_MIDTRANS_PRODUCTION_CLIENT_KEY",
+          else: "AP_MIDTRANS_SANDBOX_CLIENT_KEY"
+        ),
+        "AP_MIDTRANS_CLIENT_KEY",
+        "VITE_MIDTRANS_CLIENT_KEY"
+      ])
+      |> reject_server_key()
 
     %{serverKey: server_key, clientKey: client_key, isProduction: is_production}
+  end
+
+  defp resolve_midtrans_environment(server_key, requested_production) do
+    cond do
+      String.starts_with?(server_key, "SB-Mid-server-") -> false
+      String.starts_with?(server_key, "Mid-server-") -> true
+      true -> requested_production
+    end
+  end
+
+  defp reject_server_key(key) do
+    if String.starts_with?(key, ["Mid-server-", "SB-Mid-server-"]), do: "", else: key
   end
 
   defp first_env(names) do

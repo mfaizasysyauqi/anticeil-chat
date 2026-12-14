@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060d1a"/>
+      <stop offset="50%" stop-color="#0d1e3a"/>
+      <stop offset="100%" stop-color="#080a14"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.25" cy="0.45" r="0.52">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.78" cy="0.55" r="0.52">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="150" y1="337" x2="430" y2="337" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="linkGrad" x1="430" y1="337" x2="545" y2="337" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glow1)"/>
+  <rect width="1200" height="675" fill="url(#glow2)"/>
+
+  <!-- Subtle architectural grid matching AntApps banners -->
+  <g stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 135H1200M0 270H1200M0 405H1200M0 540H1200"/>
+    <path d="M200 0V675M400 0V675M600 0V675M800 0V675M1000 0V675"/>
+  </g>
+
+  <!-- Left Recording Capsule + Live Audio Waveform -->
+  <g transform="translate(135, 222)">
+    <rect width="295" height="230" rx="22" fill="#0f172a" fill-opacity="0.72" stroke="#3b82f6" stroke-opacity="0.38" stroke-width="1.5"/>
+    <!-- Recording status pill -->
+    <rect x="26" y="24" width="96" height="24" rx="12" fill="#ef4444" fill-opacity="0.14" stroke="#ef4444" stroke-opacity="0.4"/>
+    <circle cx="44" cy="36" r="5" fill="#f87171"/>
+    <rect x="58" y="32" width="48" height="8" rx="4" fill="#fca5a5" fill-opacity="0.65"/>
+
+    <!-- Voice waveform bars -->
+    <g stroke="url(#wave)" stroke-linecap="round" stroke-width="6">
+      <line x1="44" y1="115" x2="44" y2="145"/>
+      <line x1="70" y1="96" x2="70" y2="164"/>
+      <line x1="96" y1="78" x2="96" y2="182"/>
+      <line x1="122" y1="102" x2="122" y2="158"/>
+      <line x1="148" y1="68" x2="148" y2="192"/>
+      <line x1="174" y1="90" x2="174" y2="170"/>
+      <line x1="200" y1="108" x2="200" y2="152"/>
+      <line x1="226" y1="84" x2="226" y2="176"/>
+      <line x1="252" y1="106" x2="252" y2="154"/>
+    </g>
+  </g>
+
+  <!-- Connector path from Audio -> Structured Notes -->
+  <path d="M430 337H545" stroke="url(#linkGrad)" stroke-width="2.5" stroke-dasharray="6 6"/>
+  <circle cx="430" cy="337" r="5" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+  <circle cx="488" cy="337" r="4" fill="#38bdf8"/>
+  <circle cx="545" cy="337" r="5" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+
+  <!-- Right Structured AI Meeting Notes & Action Items Card -->
+  <g transform="translate(545, 138)">
+    <rect width="515" height="398" rx="24" fill="#0f172a" fill-opacity="0.78" stroke="#22d3ee" stroke-opacity="0.38" stroke-width="1.5"/>
+    <!-- Header icon + title skeleton -->
+    <rect x="32" y="28" width="38" height="38" rx="11" fill="#3b82f6" fill-opacity="0.18" stroke="#60a5fa" stroke-opacity="0.5"/>
+    <path d="M51 37L53.5 44.5L61 47L53.5 49.5L51 57L48.5 49.5L41 47L48.5 44.5Z" fill="#38bdf8"/>
+    <rect x="86" y="35" width="185" height="14" rx="7" fill="#e2e8f0" fill-opacity="0.82"/>
+    <rect x="86" y="57" width="110" height="8" rx="4" fill="#38bdf8" fill-opacity="0.45"/>
+
+    <!-- AI Summary block -->
+    <rect x="32" y="90" width="451" height="106" rx="14" fill="#1e293b" fill-opacity="0.55" stroke="#38bdf8" stroke-opacity="0.18"/>
+    <rect x="50" y="110" width="390" height="10" rx="5" fill="#e2e8f0" fill-opacity="0.35"/>
+    <rect x="50" y="134" width="355" height="10" rx="5" fill="#e2e8f0" fill-opacity="0.22"/>
+    <rect x="50" y="158" width="295" height="10" rx="5" fill="#e2e8f0" fill-opacity="0.22"/>
+
+    <!-- Action items section -->
+    <rect x="32" y="218" width="451" height="66" rx="14" fill="#10b981" fill-opacity="0.09" stroke="#10b981" stroke-opacity="0.32"/>
+    <circle cx="62" cy="251" r="12" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
+    <path d="M56 251L60 255L68 247" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="90" y="240" width="260" height="10" rx="5" fill="#a7f3d0" fill-opacity="0.6"/>
+    <rect x="90" y="258" width="165" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+
+    <rect x="32" y="300" width="451" height="66" rx="14" fill="#3b82f6" fill-opacity="0.09" stroke="#60a5fa" stroke-opacity="0.28"/>
+    <circle cx="62" cy="333" r="12" fill="#3b82f6" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.5"/>
+    <path d="M56 333L60 337L68 329" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="90" y="322" width="290" height="10" rx="5" fill="#bae6fd" fill-opacity="0.55"/>
+    <rect x="90" y="340" width="195" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  </g>
+</svg>

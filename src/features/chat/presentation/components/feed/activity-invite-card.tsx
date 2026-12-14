@@ -37,11 +37,20 @@ export function ActivityInviteCard({
   return (
     <div
       className={cn(
-        'my-2 max-w-sm sm:max-w-md rounded-2xl border bg-gradient-to-b shadow-2xl p-4 sm:p-5 relative overflow-hidden select-none',
+        'my-2 max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-b shadow-2xl p-4 sm:p-5 relative overflow-hidden select-none',
         gradientClass,
       )}
     >
- <span className="text-2xs font-bold text-scrim-muted label-caps block mb-3.5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-scrim-border/60"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-scrim/25 via-50% to-scrim/85"
+      />
+      <div className="relative z-10">
+      <span className="text-2xs font-bold text-scrim-muted label-caps block mb-3.5">
         {t('AntApp Invitation')}
       </span>
 
@@ -90,6 +99,7 @@ export function ActivityInviteCard({
       >
         <span>{isAlreadyPlaying ? t('Joined') : isActivityCurrentlyActive ? t('Join') : t('Play')}</span>
       </button>
+      </div>
     </div>
   );
 }

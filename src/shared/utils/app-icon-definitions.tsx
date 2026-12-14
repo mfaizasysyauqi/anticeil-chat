@@ -65,16 +65,16 @@ export function AnticeilAppIcon({
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-linear-to-br from-amber-600 via-yellow-400 to-amber-700 border-2 border-yellow-200/80 shadow-[0_0_12px_rgba(234,179,8,0.4)]',
+            'relative overflow-hidden flex items-center justify-center bg-linear-to-br from-amber-800 via-amber-600 to-yellow-700 border-2 border-yellow-300/80 shadow-[0_0_12px_rgba(234,179,8,0.4)]',
             rounded,
             className,
           )}
         >
           {/* Radiant Shimmer overlay */}
-          <div className="absolute inset-0 bg-linear-to-tr from-transparent via-white/30 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-tr from-transparent via-amber-200/20 to-transparent pointer-events-none" />
           <svg
             viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(113,63,18,0.7)]"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
           >
             <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
           </svg>

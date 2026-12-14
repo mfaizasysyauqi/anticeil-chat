@@ -21,27 +21,41 @@ export interface SnapClient {
 export const getSnap = (): SnapClient | null =>
   (window as Window & { snap?: SnapClient }).snap ?? null;
 
+const SNAP_LOAD_TIMEOUT_MS = 8000;
+
+let snapLoadPromise: Promise<void> | null = null;
+
 export const loadMidtransSnap = (clientKey?: string, isProduction?: boolean): Promise<void> => {
-  return new Promise((resolve) => {
-    if (getSnap()) {
+  if (getSnap()) return Promise.resolve();
+  if (snapLoadPromise) return snapLoadPromise;
+
+  const resolvedKey = clientKey || DEFAULT_MIDTRANS_CLIENT_KEY;
+  const isProd = isProduction ?? isMidtransProduction();
+  const src = isProd
+    ? 'https://app.midtrans.com/snap/snap.js'
+    : 'https://app.sandbox.midtrans.com/snap/snap.js';
+
+  snapLoadPromise = new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
       resolve();
-      return;
-    }
-    const resolvedKey = clientKey || DEFAULT_MIDTRANS_CLIENT_KEY;
-    const isProd = isProduction ?? isMidtransProduction();
-    const src = isProd
-      ? 'https://app.midtrans.com/snap/snap.js'
-      : 'https://app.sandbox.midtrans.com/snap/snap.js';
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) {
-      existing.addEventListener('load', () => resolve());
-      return;
-    }
+    };
+    const timer = window.setTimeout(finish, SNAP_LOAD_TIMEOUT_MS);
+
+    document.querySelector(`script[src="${src}"]`)?.remove();
+
     const script = document.createElement('script');
     script.src = src;
     script.setAttribute('data-client-key', resolvedKey);
-    script.onload = () => resolve();
-    script.onerror = () => resolve();
+    script.onload = finish;
+    script.onerror = finish;
     document.head.appendChild(script);
+  }).then(() => {
+    snapLoadPromise = null;
   });
+
+  return snapLoadPromise;
 };

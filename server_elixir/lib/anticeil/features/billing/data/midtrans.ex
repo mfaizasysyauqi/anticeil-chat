@@ -6,6 +6,8 @@ defmodule Anticeil.Features.Billing.Midtrans do
 
   alias Anticeil.Features.Billing.Gateway
 
+  @receive_timeout 20_000
+
   def is_configured do
     Gateway.get_midtrans_config().serverKey != ""
   end
@@ -24,59 +26,45 @@ defmodule Anticeil.Features.Billing.Midtrans do
       isProduction: is_production
     } = Gateway.get_midtrans_config()
 
-    if server_key == "" do
-      {:error, "Midtrans belum dikonfigurasi di server."}
-    else
-      auth = Base.encode64("#{server_key}:")
+    cond do
+      server_key == "" ->
+        {:error, "Midtrans belum dikonfigurasi di server."}
 
-      endpoint =
-        if is_production,
-          do: "https://app.midtrans.com/snap/v1/transactions",
-          else: "https://app.sandbox.midtrans.com/snap/v1/transactions"
+      not is_number(gross_amount) or gross_amount <= 0 ->
+        {:error, "Nominal pembayaran tidak valid."}
 
-      response =
-        Req.post(endpoint,
-          json: %{
-            transaction_details: %{order_id: order_id, gross_amount: gross_amount},
-            customer_details: %{first_name: user_name, email: user_email},
-            item_details: [
-              %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
-            ]
-          },
-          headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
-          retry: false
-        )
+      true ->
+        auth = Base.encode64("#{server_key}:")
 
-      case response do
-        {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
-          if data["token"] in [nil, ""] do
-            error =
-              (is_list(data["error_messages"]) && List.first(data["error_messages"])) ||
-                "Gagal membuat token pembayaran Midtrans"
+        endpoint =
+          if is_production,
+            do: "https://app.midtrans.com/snap/v1/transactions",
+            else: "https://app.sandbox.midtrans.com/snap/v1/transactions"
 
-            {:error, error}
-          else
-            {:ok,
-             %{
-               orderId: order_id,
-               snapToken: data["token"],
-               redirectUrl: data["redirect_url"],
-               clientKey: client_key,
-               isProduction: is_production
-             }}
-          end
+        response =
+          Req.post(endpoint,
+            json: %{
+              transaction_details: %{order_id: order_id, gross_amount: gross_amount},
+              customer_details: %{first_name: user_name, email: user_email},
+              item_details: [
+                %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
+              ]
+            },
+            headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
+            retry: false,
+            receive_timeout: @receive_timeout
+          )
 
-        {:ok, %{body: data}} ->
-          error =
-            (is_map(data) && is_list(data["error_messages"]) &&
-               List.first(data["error_messages"])) ||
-              "Gagal membuat token pembayaran Midtrans"
+        case response do
+          {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
+            snap_result(data, order_id, client_key, is_production)
 
-          {:error, error}
+          {:ok, %{status: status, body: data}} ->
+            {:error, http_error_message(status, data)}
 
-        _ ->
-          {:error, "Gagal menghubungi Midtrans"}
-      end
+          {:error, error} ->
+            {:error, connection_error_message(error)}
+        end
     end
   end
 
@@ -97,6 +85,60 @@ defmodule Anticeil.Features.Billing.Midtrans do
         |> Base.encode16(case: :lower)
 
       byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
+    end
+  end
+
+  defp snap_result(data, order_id, client_key, is_production) do
+    if data["token"] in [nil, ""] do
+      {:error, first_error_message(data) || "Gagal membuat token pembayaran Midtrans"}
+    else
+      {:ok,
+       %{
+         orderId: order_id,
+         snapToken: data["token"],
+         redirectUrl: data["redirect_url"],
+         clientKey: client_key,
+         isProduction: is_production
+       }}
+    end
+  end
+
+  defp http_error_message(status, data) do
+    detail =
+      first_error_message(data) ||
+        (is_map(data) && data["status_message"]) ||
+        "Tanpa detail dari Midtrans."
+
+    case status do
+      401 ->
+        "Midtrans menolak kredensial (HTTP 401). Server key tidak cocok dengan mode sandbox/production yang dipakai. #{detail}"
+
+      402 ->
+        "Akun Midtrans belum mengaktifkan Snap (HTTP 402). #{detail}"
+
+      429 ->
+        "Midtrans membatasi permintaan (HTTP 429). Coba lagi beberapa saat. #{detail}"
+
+      _ ->
+        "Midtrans mengembalikan HTTP #{status}: #{detail}"
+    end
+  end
+
+  defp first_error_message(data) do
+    if is_map(data) and is_list(data["error_messages"]) do
+      List.first(data["error_messages"])
+    end
+  end
+
+  defp connection_error_message(%{reason: reason}) when is_atom(reason) do
+    "Gagal menghubungi Midtrans (#{reason}). Periksa koneksi keluar server."
+  end
+
+  defp connection_error_message(error) do
+    if is_exception(error) do
+      "Gagal menghubungi Midtrans: #{Exception.message(error)}"
+    else
+      "Gagal menghubungi Midtrans."
     end
   end
 end
