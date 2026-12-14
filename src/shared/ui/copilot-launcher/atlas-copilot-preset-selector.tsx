@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Languages, Layers, MessageSquare, Monitor, Radio, Sparkles, Users, Video } from 'lucide-react';
+import { Briefcase, Droplet, Languages, Layers, MessageSquare, Monitor, Plus, Radio, Sparkles, Users, Video } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
@@ -9,10 +9,13 @@ interface AtlasCopilotPresetSelectorProps {
   selectedMode: CopilotMode;
   planTier: string;
   selectedTargetApp: CopilotTargetApp;
+  warmupLeft: number | null | undefined;
+  dewMins: number;
   isCompact: boolean;
   onSelectMode: (mode: CopilotMode) => void;
   onLaunch: (mode: CopilotMode) => void;
   onSelectTargetApp: (app: CopilotTargetApp) => void;
+  onOpenTopup: () => void;
 }
 
 const PRESET_CARDS: Array<{
@@ -78,18 +81,45 @@ export function AtlasCopilotPresetSelector({
   selectedMode,
   planTier,
   selectedTargetApp,
+  warmupLeft,
+  dewMins,
   isCompact,
   onSelectMode,
   onLaunch,
   onSelectTargetApp,
+  onOpenTopup,
 }: AtlasCopilotPresetSelectorProps) {
   const { t } = useTranslation();
 
   return (
     <>
       <div>
-        <div className="text-2xs font-bold label-caps text-muted-foreground mb-2">
-          {t('1. Pilih Preset Mode (4 in 1)')}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
+          <div className="text-2xs font-bold label-caps text-muted-foreground">
+            {t('1. Pilih Preset Mode (4 in 1)')}
+          </div>
+          <div className="flex items-center gap-1.5 ml-auto shrink-0">
+            <div
+              className="px-2 py-0.5 rounded-md bg-muted/60 border border-border text-2xs font-semibold flex items-center gap-1 text-accent-teal-text"
+              title={t('Sisa kuota gratis Warm-up hari ini')}
+            >
+              <Sparkles className="size-3 shrink-0" />
+              <span>
+                {warmupLeft === null || warmupLeft === undefined ? t('Warm-up ∞') : formatTimerShort(warmupLeft)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenTopup}
+              title={t('Saldo Dew Permanen (Klik untuk Top Up)')}
+              className="px-2.5 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-2xs font-bold flex items-center gap-1 text-currency-dew-paid-text cursor-pointer transition-colors"
+            >
+              <Droplet className="size-3 shrink-0" />
+              <span>{dewMins.toLocaleString()} Dew</span>
+              <Plus className="size-3 ml-0.5" />
+            </button>
+          </div>
         </div>
         <div className={cn('grid gap-2.5', isCompact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2')}>
           {PRESET_CARDS.map((card) => {
@@ -173,4 +203,10 @@ export function AtlasCopilotPresetSelector({
       </div>
     </>
   );
+}
+
+function formatTimerShort(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }

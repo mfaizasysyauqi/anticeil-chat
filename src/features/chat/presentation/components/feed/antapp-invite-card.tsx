@@ -38,7 +38,7 @@ export function AntAppInviteCard({
   return (
     <div
       className={cn(
-        'my-2 max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-b shadow-2xl p-4 sm:p-5 relative overflow-hidden select-none',
+        'my-2 max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-b via-40%! shadow-2xl p-4 sm:p-5 relative overflow-hidden select-none',
         gradientClass,
       )}
     >
@@ -48,7 +48,7 @@ export function AntAppInviteCard({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-scrim/25 via-50% to-scrim/85"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-scrim/25 via-40% to-scrim/85"
       />
       <div className="relative z-10">
       <span className="text-2xs font-bold text-scrim-muted label-caps block mb-3.5">

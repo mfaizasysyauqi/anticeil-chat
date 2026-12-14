@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { DewTopupDialog } from '@/shared/ui/dew-topup-dialog';
 import { cn } from '@/shared/utils';
+import { CHANNEL_HORIZONTAL_BODY, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import type {
   CopilotEntitlementStateDto,
   CopilotMode,
@@ -11,7 +12,6 @@ import type {
 } from '@/shared/api/copilot/copilot-api';
 import { AtlasCopilotCvSection } from './atlas-copilot-cv-section';
 import { AtlasCopilotLauncherFooter } from './atlas-copilot-launcher-footer';
-import { AtlasCopilotLauncherHeader } from './atlas-copilot-launcher-header';
 import { AtlasCopilotPresetSelector } from './atlas-copilot-preset-selector';
 import { AtlasCopilotVoiceDialog } from './atlas-copilot-voice-dialog';
 import { AtlasCopilotVoiceSelector } from './atlas-copilot-voice-selector';
@@ -77,26 +77,20 @@ export function AtlasCopilotLauncherModal({
   const selectedVoiceMeta = resolveVoiceMeta(selectedVoice);
 
   return (
-    <div className="flex flex-col h-full bg-card text-foreground overflow-hidden">
-      <AtlasCopilotLauncherHeader
-        state={state}
-        planTier={planTier}
-        dewMins={dewMins}
-        warmupLeft={warmupLeft}
-        isCompact={isCompact}
-        onOpenTopup={() => setIsTopupOpen(true)}
-      />
-
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
       <ScrollArea className="flex-1 min-h-0">
-        <div className={cn('space-y-4', isCompact ? 'p-3' : 'p-5 max-w-4xl mx-auto')}>
+        <div className={cn('space-y-4', CHANNEL_HORIZONTAL_BODY, CHANNEL_VERTICAL_PADDING)}>
           <AtlasCopilotPresetSelector
             selectedMode={selectedMode}
             planTier={planTier}
             selectedTargetApp={selectedTargetApp}
+            warmupLeft={warmupLeft}
+            dewMins={dewMins}
             isCompact={isCompact}
             onSelectMode={onSelectMode}
             onLaunch={onLaunch}
             onSelectTargetApp={onSelectTargetApp}
+            onOpenTopup={() => setIsTopupOpen(true)}
           />
 
           <AtlasCopilotCvSection
