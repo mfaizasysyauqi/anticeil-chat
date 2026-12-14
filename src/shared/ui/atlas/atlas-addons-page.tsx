@@ -1,5 +1,4 @@
-import type { ElementType } from 'react';
-import { ArrowLeft, AudioLines, KeyRound, NotebookPen, Plug, Zap } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { Button } from '@/shared/ui/button';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
@@ -7,8 +6,13 @@ import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
 import { AtlasByokPanel } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
+import {
+  ATLAS_ADDONS_CONTENT_CLASS,
+  ATLAS_ADDONS_FILL_CLASS,
+  ATLAS_ADDONS_HEADER_CLASS,
+  ATLAS_ADDON_SECTIONS,
+} from '@/shared/ui/atlas/atlas-addons-constants.ts';
 import { NotetakerPanel } from '@/features/notetaker';
-import { cn } from '@/shared/utils/index';
 import type { AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
@@ -37,45 +41,11 @@ export function AtlasAddonsPage({
   onToggleConnector,
 }: AtlasAddonsPageProps) {
   const { t } = useTranslation();
-
-  const sectionMeta: Record<
-    AtlasAddonsSection,
-    { title: string; description: string; icon: ElementType }
-  > = {
-    connectors: {
-      title: t('Connect Apps'),
-      description: t('Hubungkan aplikasi eksternal agar Atlas dapat membantu pekerjaan Anda.'),
-      icon: Plug,
-    },
-    notetaker: {
-      title: t('Atlas Notetaker'),
-      description: t('Catatan meeting, transkrip, dan ringkasan Atlas.'),
-      icon: NotebookPen,
-    },
-    voice: {
-      title: t('Suara Atlas'),
-      description: t('Pilih dan atur suara yang dipakai Atlas.'),
-      icon: AudioLines,
-    },
-    byok: {
-      title: t('API Key Sendiri (BYOK)'),
-      description: t('Gunakan API key milik Anda untuk model AI Atlas.'),
-      icon: KeyRound,
-    },
-    'ai-credits': {
-      title: t('Kredit AI & Saldo Dew'),
-      description: t('Sisa kredit harian, saldo Dew, dan paket Anda.'),
-      icon: Zap,
-    },
-  };
-
-  const meta = sectionMeta[section];
-  const SectionIcon = meta.icon;
-  const isNotetaker = section === 'notetaker';
+  const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
 
   return (
     <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-background">
-      <header className="h-12 shrink-0 border-b border-sidebar-border flex items-center gap-2 px-3 sm:px-4 bg-background">
+      <header className={ATLAS_ADDONS_HEADER_CLASS}>
         <SidebarNavToggle onClick={onOpenSidebar} />
 
         <Button
@@ -88,49 +58,43 @@ export function AtlasAddonsPage({
         >
           <ArrowLeft className="size-4" />
         </Button>
-
-        <SectionIcon className="size-4 text-muted-foreground shrink-0" />
-
-        <span className="text-sm font-semibold text-foreground truncate">{meta.title}</span>
-        <span className="hidden sm:inline text-2xs text-muted-foreground truncate">
-          {meta.description}
-        </span>
       </header>
 
-      <div
-        className={cn(
-          'flex-1 min-h-0',
-          isNotetaker ? 'flex flex-col overflow-hidden' : 'overflow-y-auto custom-scrollbar',
-        )}
-      >
-        {isNotetaker ? (
+      {meta.fillsHeight ? (
+        <div className={ATLAS_ADDONS_FILL_CLASS}>
           <NotetakerPanel />
-        ) : (
-          <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
-            {section === 'connectors' && (
-              <ConnectorsSection
-                connectedApps={connectedApps}
-                connectingAppId={connectingAppId}
-                githubAccount={githubAccount}
-                onToggleConnector={onToggleConnector}
-              />
-            )}
-            {section === 'voice' && <AtlasVoicePanel />}
-            {section === 'byok' && <AtlasByokPanel />}
-            {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className={ATLAS_ADDONS_CONTENT_CLASS}>
+          {section === 'connectors' && (
+            <ConnectorsSection
+              title={t(meta.label)}
+              description={t(meta.description)}
+              connectedApps={connectedApps}
+              connectingAppId={connectingAppId}
+              githubAccount={githubAccount}
+              onToggleConnector={onToggleConnector}
+            />
+          )}
+          {section === 'voice' && <AtlasVoicePanel />}
+          {section === 'byok' && <AtlasByokPanel />}
+          {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
+        </div>
+      )}
     </div>
   );
 }
 
 function ConnectorsSection({
+  title,
+  description,
   connectedApps,
   connectingAppId,
   githubAccount,
   onToggleConnector,
 }: {
+  title: string;
+  description: string;
   connectedApps: string[];
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
@@ -139,9 +103,16 @@ function ConnectorsSection({
   const { t } = useTranslation();
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        <p className="text-2xs text-muted-foreground">{description}</p>
+      </div>
+
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold text-foreground">{t('Aplikasi')}</h2>
+        <h3 className="text-2xs font-semibold text-muted-foreground label-caps">
+          {t('Aplikasi')}
+        </h3>
         <span className="text-2xs text-muted-foreground">
           {t('{{count}} terhubung', { count: connectedApps.length })}
         </span>
