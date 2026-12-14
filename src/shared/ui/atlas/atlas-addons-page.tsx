@@ -8,6 +8,7 @@ import { AtlasByokPanel } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
 import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
 import { AtlasMemoryPanel } from '@/shared/ui/atlas/atlas-memory-panel.tsx';
 import { AtlasSchedulePanel } from '@/shared/ui/atlas/atlas-schedule-panel.tsx';
+import { AtlasSkillsSection } from '@/shared/ui/atlas/atlas-skills-section.tsx';
 import type { AtlasMemoryState } from '@/shared/hooks/atlas/use-atlas-memory.ts';
 import type { AtlasScheduleState } from '@/shared/hooks/atlas/use-atlas-schedule.ts';
 import {
@@ -118,6 +119,7 @@ export function AtlasAddonsSectionBody({
 
   return (
     <>
+      {section === 'skills' && <AtlasSkillsSection />}
       {section === 'connectors' && (
         <ConnectorsSection
           title={t(meta.label)}

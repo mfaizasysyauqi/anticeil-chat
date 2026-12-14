@@ -1,6 +1,7 @@
 export const ATLAS_ADDONS_BASE_PATH = '/ai/addons';
 
 export const ATLAS_ADDONS_SECTIONS = [
+  'skills',
   'connectors',
   'notetaker',
   'voice',
