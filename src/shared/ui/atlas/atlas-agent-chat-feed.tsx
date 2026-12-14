@@ -23,6 +23,7 @@ export function AtlasAgentChatFeed({
   activeArtifact,
   onSendPrompt,
   horizontalPadding,
+  modelLabel,
   t,
 }: {
   messages: AiMessage[];
@@ -37,6 +38,7 @@ export function AtlasAgentChatFeed({
   activeArtifact: AiArtifact | null;
   onSendPrompt: (prompt: string) => void;
   horizontalPadding?: string;
+  modelLabel: string;
   t: Translator;
 }) {
   return (
@@ -178,7 +180,7 @@ export function AtlasAgentChatFeed({
               </div>
               <div className="flex items-center gap-1.5 bg-card px-3 py-2 rounded-xl border border-border/40">
                 <Loader2 className="size-3.5 animate-spin text-primary" />
-                <span>{t('Atlas sedang memproses perintah dengan Groq LPU...')}</span>
+                <span>{t('Atlas sedang memproses perintah dengan {{model}}...', { model: modelLabel })}</span>
               </div>
             </div>
           )}

@@ -18,6 +18,7 @@ import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
+import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 
@@ -214,7 +215,7 @@ export function AtlasAgentCommandDock({
                     title={t('Ganti Model AI')}
                   >
                     <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
-                      {availableModels.find((m) => m.id === selectedModel)?.name.replace(' Versatile', '').replace(' Instant', '') || selectedModel}
+                      {getModelDisplayName(selectedModel)}
                     </span>
                     <ChevronDown className="size-3.5 opacity-70 shrink-0" />
                   </button>

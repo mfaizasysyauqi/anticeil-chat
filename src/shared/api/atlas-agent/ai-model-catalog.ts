@@ -43,6 +43,11 @@ export function getPlanAiModels(): AiModelOption[] {
   return [...STANDARD_AI_MODELS, ...byokModels];
 }
 
+export function getModelDisplayName(modelId: string): string {
+  const match = getPlanAiModels().find((item) => item.id === modelId);
+  return (match?.name || modelId).replace(' Versatile', '').replace(' Instant', '');
+}
+
 export function getStoredProviderKey(provider: AiProviderId): string {
   if (typeof window === 'undefined') return '';
   try {

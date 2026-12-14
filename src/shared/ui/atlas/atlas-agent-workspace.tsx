@@ -6,6 +6,7 @@ import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route
 import { AtlasAgentChatFeed } from '@/shared/ui/atlas/atlas-agent-chat-feed.tsx';
 import { AtlasAgentCommandDock } from '@/shared/ui/atlas/atlas-agent-command-dock.tsx';
 import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
+import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
 
 interface AtlasAgentWorkspaceProps {
   workspaceRef: React.RefObject<HTMLDivElement | null>;
@@ -120,6 +121,7 @@ export function AtlasAgentWorkspace({
           activeArtifact={activeArtifact}
           onSendPrompt={handleSendMessage}
           horizontalPadding={horizontalPadding}
+          modelLabel={getModelDisplayName(selectedModel)}
           t={t}
         />
 

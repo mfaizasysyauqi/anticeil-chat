@@ -86,7 +86,7 @@ export const enPart022: Record<string, string> = {
   "Atlas Agent - Asisten Pintar Anticeil": "Atlas Agent - Anticeil Smart Assistant",
   "Halo! Saya Atlas, maskot dan asisten pintar Anticeil. Tanyakan apa saja, perintahkan untuk membuka aplikasi, membuat Artifact interaktif (game, kalkulator, UI), atau mengelola ekosistem Anticeil Anda!": "Hi! I'm Atlas, Anticeil's mascot and smart assistant. Ask anything, launch apps, build interactive Artifacts (games, calculators, UI), or manage your Anticeil ecosystem!",
   "Atlas": "Atlas",
-  "Atlas sedang memproses perintah dengan Groq LPU...": "Atlas is processing your command with Groq LPU...",
+  "Atlas sedang memproses perintah dengan {{model}}...": "Atlas is processing your command with {{model}}...",
   "Lepas proyek": "Detach project",
   "Hapus keterampilan": "Remove skill",
   "Hapus file": "Remove file",
