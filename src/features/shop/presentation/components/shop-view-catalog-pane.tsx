@@ -1,4 +1,4 @@
-import { ShoppingBag, Flame, ArrowRight } from 'lucide-react';
+import { Flame, ArrowRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { FilterToggleButton } from '@/shared/ui/filter-toggle-button';
 import { ShopEmptyState } from '@/features/shop/presentation/components/shop-empty-state';
@@ -7,14 +7,13 @@ import { AppFilterDrawer } from '@/shared/ui/app-filter-drawer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
-import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import { ShopItemCard } from '@/features/shop/presentation/components/shop-item-card';
 import { ShopFilterContent } from '@/features/shop/presentation/components/shop-filter-content';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';
-import { ShopCollectionHero, ShopDewHero } from '@/features/shop/presentation/components/shop-view-hero';
+import { ShopDewHero } from '@/features/shop/presentation/components/shop-view-hero';
 import { ShopFeaturedShowcase } from '@/features/shop/presentation/components/shop-featured-showcase';
 
 export interface ShopViewCatalogPaneProps {
@@ -39,7 +38,6 @@ export function ShopViewCatalogPane({
     setSearchQuery,
     items,
     collections,
-    heroCollection,
     sortBy,
     setSortBy,
     ownedItemIds,
@@ -85,43 +83,6 @@ export function ShopViewCatalogPane({
           <ShopFeaturedShowcase shop={shop} currentUser={currentUser} />
         ) : (
           <>
-        {/* Top Catalog Toolbar: PageSectionHeader */}
-        <PageSectionHeader
-          icon={ShoppingBag}
-          title={t('Katalog')}
-          count={filteredItems.length}
-          countLabel={t('item')}
-        >
-          {/* Sort dropdown */}
-          <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
-            <SelectTrigger size="xs" className="w-auto min-w-[7.5rem] px-2.5 sm:px-3 h-7 rounded-md text-xs bg-muted/40 border-border gap-1.5 whitespace-nowrap shrink-0">
-              <SelectValue placeholder={t('Recently Added')} />
-            </SelectTrigger>
-            <SelectContent align="end" className="w-auto min-w-[var(--radix-select-trigger-width)] bg-card border-border z-[160]">
-              <SelectItem value="recent">{t('Recently Added')}</SelectItem>
-              <SelectItem value="price_asc">{t('Price: Low to High')}</SelectItem>
-              <SelectItem value="price_desc">{t('Price: High to Low')}</SelectItem>
-              <SelectItem value="name_asc">{t('Name (A-Z)')}</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {/* Filter Sheet / Sidebar Trigger */}
-          <FilterToggleButton
-            isOpen={isFilterDrawerOpen}
-            label={t('Filter')}
-            activeCount={activeFilterCount}
-            onClick={() => setIsFilterDrawerOpen((prev) => !prev)}
-          />
-        </PageSectionHeader>
-
-      <ShopCollectionHero
-        heroCollection={heroCollection}
-        searchQuery={searchQuery}
-        activeTab={activeTab}
-        itemsLength={items.length}
-        onShowAllCatalog={handleShowAllCatalog}
-      />
-
       <ShopDewHero
         searchQuery={searchQuery}
         activeTab={activeTab}
@@ -131,53 +92,70 @@ export function ShopViewCatalogPane({
       />
 
       {/* ── Content by Section: Consistent Header & Cards ── */}
-      {filteredItems.length === 0 ? (
-        <ShopEmptyState
-          variant={
-            searchQuery
-              ? 'search'
-              : activeFilterCount > 0
-              ? 'filter'
-              : (activeTab as any)
-          }
-          searchQuery={searchQuery}
-          selectedApp={selectedApp || undefined}
-          hasActiveFilters={activeFilterCount > 0}
-          isAdmin={isAdmin}
-          onResetSearch={() => setSearchQuery('')}
-          onResetFilters={handleResetFilters}
-          onOpenAddProduct={handleOpenCreateProduct}
-        />
-      ) : (
-        <div className="space-y-4">
-          {/* Section Header: Matching AppsView Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-border/50">
-            <div className="flex items-center gap-2">
-              <Flame className="size-4 text-primary shrink-0" />
-              <h3 className="text-xs font-bold text-foreground label-caps">
-                {activeTab === 'featured'
-                  ? t('Item Populer & Unggulan')
-                  : activeTab === 'dew'
-                  ? t('Item Dew Shop')
-                  : activeTab === 'app_shops' && selectedApp
-                  ? t('Toko {{app}}', { app: selectedApp })
-                  : activeTab === 'browse' && browseCategory
-                  ? t(
-                      ITEM_TYPE_OPTIONS.find((opt) => opt.id === browseCategory)?.label ||
-                        'Browse Katalog',
-                    )
-                  : t('Semua Item Shop')}
-              </h3>
-              <span className="text-2xs font-semibold text-muted-foreground">
-                ({filteredItems.length})
-              </span>
-            </div>
-            <p className="text-2xs text-muted-foreground">
-              {t('Dekorasi avatar, efek kartu profil, dan nameplate eksklusif Anticeil.')}
-            </p>
+      <div className="space-y-4">
+        {/* Section Header: Title left, Sort & Filter controls right */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border/50">
+          <div className="flex items-center gap-2">
+            <Flame className="size-4 text-primary shrink-0" />
+            <h3 className="text-xs font-bold text-foreground label-caps">
+              {activeTab === 'featured'
+                ? t('Item Populer & Unggulan')
+                : activeTab === 'dew'
+                ? t('Item Dew Shop')
+                : activeTab === 'app_shops' && selectedApp
+                ? t('Toko {{app}}', { app: selectedApp })
+                : activeTab === 'browse' && browseCategory
+                ? t(
+                    ITEM_TYPE_OPTIONS.find((opt) => opt.id === browseCategory)?.label ||
+                      'Browse Katalog',
+                  )
+                : t('Semua Item Shop')}
+            </h3>
+            <span className="text-2xs font-semibold text-muted-foreground">
+              ({filteredItems.length})
+            </span>
           </div>
 
-          {/* Reusable Cards Grid: Matching ActivityCard Layout (4 desktop, 3 tablet, 2 mobile) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Select value={sortBy} onValueChange={(val: any) => setSortBy(val)}>
+              <SelectTrigger size="xs" className="w-auto min-w-[7.5rem] px-2.5 sm:px-3 h-7 rounded-md text-xs bg-muted/40 border-border gap-1.5 whitespace-nowrap shrink-0">
+                <SelectValue placeholder={t('Recently Added')} />
+              </SelectTrigger>
+              <SelectContent align="end" className="w-auto min-w-[var(--radix-select-trigger-width)] bg-card border-border z-[160]">
+                <SelectItem value="recent">{t('Recently Added')}</SelectItem>
+                <SelectItem value="price_asc">{t('Price: Low to High')}</SelectItem>
+                <SelectItem value="price_desc">{t('Price: High to Low')}</SelectItem>
+                <SelectItem value="name_asc">{t('Name (A-Z)')}</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <FilterToggleButton
+              isOpen={isFilterDrawerOpen}
+              label={t('Filter')}
+              activeCount={activeFilterCount}
+              onClick={() => setIsFilterDrawerOpen((prev) => !prev)}
+            />
+          </div>
+        </div>
+
+        {filteredItems.length === 0 ? (
+          <ShopEmptyState
+            variant={
+              searchQuery
+                ? 'search'
+                : activeFilterCount > 0
+                ? 'filter'
+                : (activeTab as any)
+            }
+            searchQuery={searchQuery}
+            selectedApp={selectedApp || undefined}
+            hasActiveFilters={activeFilterCount > 0}
+            isAdmin={isAdmin}
+            onResetSearch={() => setSearchQuery('')}
+            onResetFilters={handleResetFilters}
+            onOpenAddProduct={handleOpenCreateProduct}
+          />
+        ) : (
           <div className={SURFACE_STYLES.CARD_GRID}>
             {filteredItems.map((item) => (
               <ShopItemCard
@@ -194,8 +172,8 @@ export function ShopViewCatalogPane({
               />
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* ── Reusable Secondary Collection Banners ── */}
       {!searchQuery && (activeTab === 'all' || activeTab === 'featured') && collections.length > 1 && (
