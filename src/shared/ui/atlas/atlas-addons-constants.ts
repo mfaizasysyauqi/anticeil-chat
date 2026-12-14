@@ -13,36 +13,6 @@ export interface AtlasAddonSectionMeta {
 
 export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
   {
-    id: 'connectors',
-    label: 'Connect Apps',
-    description: 'Hubungkan aplikasi eksternal agar Atlas dapat membantu pekerjaan Anda.',
-    icon: Plug,
-    fillsHeight: false,
-  },
-  {
-    id: 'notetaker',
-    label: 'Atlas Notetaker',
-    description: 'Catatan meeting, transkrip, dan ringkasan Atlas.',
-    icon: NotebookPen,
-    fillsHeight: true,
-    showInMenu: false,
-  },
-  {
-    id: 'voice',
-    label: 'Suara Atlas',
-    description: 'Pilih dan atur suara yang dipakai Atlas.',
-    icon: AudioLines,
-    fillsHeight: false,
-    showInMenu: false,
-  },
-  {
-    id: 'byok',
-    label: 'API Key Sendiri (BYOK)',
-    description: 'Gunakan API key milik Anda untuk model AI Atlas.',
-    icon: KeyRound,
-    fillsHeight: false,
-  },
-  {
     id: 'ai-credits',
     label: 'Kredit AI & Saldo Dew',
     description: 'Sisa kredit harian, saldo Dew, dan paket Anda.',
@@ -62,6 +32,36 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     description: 'Jalankan perintah Atlas otomatis sesuai jadwal.',
     icon: CalendarClock,
     fillsHeight: false,
+  },
+  {
+    id: 'connectors',
+    label: 'Connect Apps',
+    description: 'Hubungkan aplikasi eksternal agar Atlas dapat membantu pekerjaan Anda.',
+    icon: Plug,
+    fillsHeight: false,
+  },
+  {
+    id: 'byok',
+    label: 'API Key Sendiri (BYOK)',
+    description: 'Gunakan API key milik Anda untuk model AI Atlas.',
+    icon: KeyRound,
+    fillsHeight: false,
+  },
+  {
+    id: 'notetaker',
+    label: 'Atlas Notetaker',
+    description: 'Catatan meeting, transkrip, dan ringkasan Atlas.',
+    icon: NotebookPen,
+    fillsHeight: true,
+    showInMenu: false,
+  },
+  {
+    id: 'voice',
+    label: 'Suara Atlas',
+    description: 'Pilih dan atur suara yang dipakai Atlas.',
+    icon: AudioLines,
+    fillsHeight: false,
+    showInMenu: false,
   },
 ];
 

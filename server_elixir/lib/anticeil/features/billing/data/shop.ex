@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261214_r2"
+  @cosmetic_asset_version "20261214_r4"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
@@ -25,7 +25,13 @@ defmodule Anticeil.Features.Billing.Shop do
     {"solar_crown", "Solar Crown", "avatar_decoration", true, true, 0, 220},
     {"void_horns", "Obsidian Horns", "avatar_decoration", true, false, 0, 190},
     {"lava_forge_plate", "Molten Forge", "nameplate", true, false, 0, 170},
-    {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180}
+    {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180},
+    {"crystal_seraph_frame", "Seraph Wings", "profile_frame", true, true, 0, 280},
+    {"amber_stag_frame", "Amber Stag", "profile_frame", true, false, 0, 240},
+    {"cyber_glitch_fx", "Cyber Glitch", "profile_effect", true, false, 0, 170},
+    {"meteor_shower_fx", "Meteor Shower", "profile_effect", true, true, 0, 200},
+    {"witch_hat_deco", "Mystic Witch Hat", "avatar_decoration", true, true, 0, 240},
+    {"neon_arcade_plate", "Neon Arcade", "nameplate", true, false, 0, 180}
   ]
 
   def builtin_shop_catalog do

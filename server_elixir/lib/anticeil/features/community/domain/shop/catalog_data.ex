@@ -141,6 +141,45 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Pelat kobalt gelap dengan bilah prisma cyan & magenta tebal yang berkilau sesaat."
+    },
+    %{
+      id: "crystal_seraph_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai perak es dengan sayap malaikat kristal & halo emas melayang di luar tepi kartu."
+    },
+    %{
+      id: "amber_stag_frame",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Bingkai perunggu hutan dengan tanduk rusa emas & jimat kristal amber di sisi luar kartu."
+    },
+    %{
+      id: "cyber_glitch_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Distorsi kubus neon cyan & magenta melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "meteor_shower_fx",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Hujan komet emas & biru melesat diagonal sesaat lalu memudar bersih tanpa jejak."
+    },
+    %{
+      id: "witch_hat_deco",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Topi penyihir ungu beludru beraksen gesper emas & bintang melayang di puncak avatar."
+    },
+    %{
+      id: "neon_arcade_plate",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Pelat arcade retro gelap dengan bingkai neon cyan & permata pink berkilau sesaat."
     }
   ]
 
@@ -198,7 +237,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "sakura_crystal_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v13_retired_fx"
+  @seed_key "community_shop_catalog_seeded_v14_batch2"
 
   @default_shop_collections [
     %{

@@ -124,14 +124,13 @@ export function useShopTabs() {
     }
   }, [activeTab, selectedApp, browseCategory]);
 
-  const showAppShops = collapsedCount < 3;
-  const showBrowse = collapsedCount < 2;
-  const showDewShop = collapsedCount < 1;
+  const showAppShops = collapsedCount < 2;
+  const showBrowse = collapsedCount < 1;
+  const showDewShop = false;
   const hasOverflow = collapsedCount > 0;
 
   const isMoreActive =
     (!showAppShops && activeTab === 'app_shops') ||
-    (!showDewShop && activeTab === 'dew') ||
     (!showBrowse && (activeTab === 'browse' || activeTab === 'all'));
 
   return {

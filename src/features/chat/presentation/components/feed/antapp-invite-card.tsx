@@ -2,7 +2,8 @@ import confetti from 'canvas-confetti';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment } from '@/core/types';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { getAppVisualInfo, renderAppIcon } from '@/features/chat/presentation/components/feed/app-visual';
+import { AppLogo } from '@/shared/ui/app-logo';
+import { getAppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 
 export interface AntAppInviteCardProps {
   att: ColonyAttachment;
@@ -55,11 +56,15 @@ export function AntAppInviteCard({
       </span>
 
       <div className="flex items-center gap-3.5 mb-4">
-        <div className="size-14 rounded-2xl bg-scrim-foreground/10 border border-scrim-border flex items-center justify-center shrink-0 shadow-xl overflow-hidden">
-          <div className={cn('size-10 rounded-xl flex items-center justify-center shadow-xs', itemActInfo.type === 'youtube' ? 'bg-qr-bg p-1' : itemActInfo.bg)}>
-            {renderAppIcon(itemActInfo.type, 'md')}
-          </div>
-        </div>
+        <AppLogo
+          icon={itemActInfo.icon}
+          logoUrl={itemActInfo.logoUrl}
+          title={itemAct.name || itemActInfo.name}
+          iconColor={itemActInfo.iconColor}
+          className="size-12 rounded-2xl shadow-xl"
+          borderClassName="border-2"
+          paddingClassName={itemActInfo.logoUrl ? 'p-0' : 'p-2'}
+        />
 
         <div className="flex-1 min-w-0">
           <h4 className="text-sm sm:text-base font-bold text-scrim-foreground leading-tight truncate">

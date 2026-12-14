@@ -1,4 +1,4 @@
-import { ChevronDown, Droplet } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -22,7 +22,6 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
     setSearchQuery,
     setIsMoreOpen,
     showAppShops,
-    showDewShop,
     showBrowse,
     appShops,
     handleShowAllCatalog,
@@ -95,28 +94,7 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
         </div>
       )}
 
-      {/* B. Collapsed Dew Shop */}
-      {!showDewShop && (
-        <DropdownMenuItem
-          onClick={() => {
-            setActiveTab('dew');
-            setBrowseCategory(null);
-            setSelectedApp(null);
-            setIsMoreOpen(false);
-          }}
-          className={cn(
-            'text-xs cursor-pointer py-1.5 px-2.5 font-medium rounded-md hover:bg-muted flex items-center justify-between',
-            activeTab === 'dew' && 'text-currency-dew-text font-bold bg-currency-dew/10'
-          )}
-        >
-          <div className="flex items-center gap-1.5">
-            <Droplet className="size-3.5 text-currency-dew-text shrink-0" />
-            <span>{t('Dew Shop')}</span>
-          </div>
-        </DropdownMenuItem>
-      )}
-
-      {/* C. Collapsed App Shops Submenu (Accordion to prevent mobile flyout horizontal overflow) */}
+      {/* B. Collapsed App Shops Submenu (Accordion to prevent mobile flyout horizontal overflow) */}
       {!showAppShops && (
         <div className="space-y-0.5">
           <button

@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261214_r2';
+const COSMETIC_ASSET_VERSION = '20261214_r4';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -140,6 +140,12 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   void_horns: blenderMediaSet('void_horns'),
   lava_forge_plate: blenderMediaSet('lava_forge_plate'),
   prism_wave_plate: blenderMediaSet('prism_wave_plate'),
+  crystal_seraph_frame: blenderMediaSet('crystal_seraph_frame'),
+  amber_stag_frame: blenderMediaSet('amber_stag_frame'),
+  cyber_glitch_fx: blenderMediaSet('cyber_glitch_fx'),
+  meteor_shower_fx: blenderMediaSet('meteor_shower_fx'),
+  witch_hat_deco: blenderMediaSet('witch_hat_deco'),
+  neon_arcade_plate: blenderMediaSet('neon_arcade_plate'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -152,6 +158,8 @@ export const FRAME_OPTIONS = [
   { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
   { id: 'obsidian_katana_frame', label: 'Obsidian Prism' },
   { id: 'crimson_lantern_frame', label: 'Lantern Silk' },
+  { id: 'crystal_seraph_frame', label: 'Seraph Wings' },
+  { id: 'amber_stag_frame', label: 'Amber Stag' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -159,6 +167,8 @@ export const EFFECT_OPTIONS = [
   { id: 'starlight_curtain', label: 'Prism Veil' },
   { id: 'golden_petals_fx', label: 'Autumn Drift' },
   { id: 'jade_fireflies_fx', label: 'Firefly Hollow' },
+  { id: 'cyber_glitch_fx', label: 'Cyber Glitch' },
+  { id: 'meteor_shower_fx', label: 'Meteor Shower' },
 ];
 
 export const THEME_OPTIONS = [
@@ -181,6 +191,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'aurora_tiara', label: 'Frost Tiara', icon: 'sparkles' },
   { id: 'solar_crown', label: 'Solar Crown', icon: 'sparkles' },
   { id: 'void_horns', label: 'Obsidian Horns', icon: 'sparkles' },
+  { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -195,18 +206,24 @@ const FRAME_RING_MAP: Record<string, string> = {
   gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
   obsidian_katana_frame: 'ring-2 ring-cyan-400/75 ring-offset-2 ring-offset-card',
   crimson_lantern_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
+  crystal_seraph_frame: 'ring-2 ring-sky-300/80 ring-offset-2 ring-offset-card',
+  amber_stag_frame: 'ring-2 ring-amber-500/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
   obsidian_katana_frame: 'border border-cyan-400/55 shadow-[0_0_18px_rgba(34,211,238,0.20)]',
   crimson_lantern_frame: 'border border-rose-500/65 shadow-[0_0_20px_rgba(244,63,94,0.24)]',
+  crystal_seraph_frame: 'border border-sky-300/65 shadow-[0_0_20px_rgba(125,211,252,0.25)]',
+  amber_stag_frame: 'border border-amber-500/65 shadow-[0_0_20px_rgba(245,158,11,0.25)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
   golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
   jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
+  cyber_glitch_fx: 'bg-gradient-to-b from-fuchsia-500/12 via-transparent to-cyan-900/15',
+  meteor_shower_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-sky-900/18',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

@@ -3,6 +3,7 @@ import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import { DewBalancePopover } from '@/shared/ui/dew-balance-popover';
 import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
 import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
@@ -46,7 +47,6 @@ export function ShopViewHeader({
     setExpandedMoreSubmenu,
     tabsContainerRef,
     showAppShops,
-    showDewShop,
     showBrowse,
     hasOverflow,
     isMoreActive,
@@ -131,22 +131,7 @@ export function ShopViewHeader({
           </DropdownMenu>
         )}
 
-        {/* 3. Dew Shop Tab (Visible if width permits) */}
-        {showDewShop && (
-          <TopBarTabButton
-            data-tab-id="dew"
-            active={activeTab === 'dew'}
-            onClick={() => {
-              setActiveTab('dew');
-              setBrowseCategory(null);
-              setSelectedApp(null);
-            }}
-          >
-            <span className={cn(activeTab === 'dew' && 'text-currency-dew-text')}>{t('Dew Shop')}</span>
-          </TopBarTabButton>
-        )}
-
-        {/* 4. App Shops Tab with Dropdown (Visible if width permits) */}
+        {/* 3. App Shops Tab with Dropdown (Visible if width permits) */}
         {showAppShops && (
           <DropdownMenu open={isAppShopsOpen} onOpenChange={setIsAppShopsOpen}>
             <DropdownMenuTrigger asChild>
@@ -174,9 +159,15 @@ export function ShopViewHeader({
                   }}
                   className="flex items-center gap-2.5 px-2 py-1.5 text-xs rounded-md cursor-pointer hover:bg-muted font-medium transition-colors"
                 >
-                  <div className={cn('size-6 rounded-md border flex items-center justify-center text-xs shrink-0 shadow-xs p-1', app.iconBg)}>
-                    <app.icon className="size-3.5 shrink-0" />
-                  </div>
+                  <AppLogo
+                    icon={app.icon}
+                    logoUrl={app.logoUrl}
+                    title={app.name}
+                    iconColor={app.iconColor}
+                    className="size-7 rounded-md shadow-xs"
+                    borderClassName="border"
+                    paddingClassName={app.logoUrl ? 'p-0' : 'p-1.5'}
+                  />
                   <div className="flex-1 min-w-0">
                     <div className="truncate text-xs font-semibold text-foreground">{app.name}</div>
                   </div>

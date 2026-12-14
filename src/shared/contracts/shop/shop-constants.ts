@@ -54,6 +54,8 @@ export interface AppShopEntry {
   id: string;
   name: string;
   icon: React.ElementType;
+  iconColor?: string;
+  logoUrl?: string;
   tag: string;
   tagColor: string;
   iconBg: string;
@@ -112,9 +114,11 @@ export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
       id: app.id,
       name: app.title,
       icon: app.icon,
+      iconColor: app.iconColor,
+      logoUrl: app.logoUrl,
       tag: badgeTag,
       tagColor: badgeColor,
-      iconBg: override?.iconBg || `${app.iconBg || 'bg-primary/10'} ${app.iconColor || 'text-primary'} border-border/60`,
+      iconBg: override?.iconBg || `${app.iconBg || 'bg-card'} ${app.iconColor || 'text-primary'} border-border/60`,
       query: override?.query || app.title.toLowerCase(),
     };
   });

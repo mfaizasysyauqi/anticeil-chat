@@ -4,6 +4,7 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { AppLogo } from '@/shared/ui/app-logo';
 import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/antapp-card';
 
 export interface RecentAppsStripProps {
@@ -34,24 +35,21 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                     onClick={() => onOpenDetail(app)}
                     className="group relative flex flex-col items-center cursor-pointer shrink-0"
                   >
-                    <div className="size-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden">
-                      <div
-                        className={cn(
-                          'size-10 sm:size-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105',
-                          app.iconColor || 'text-primary'
-                        )}
-                      >
-                        {app.logoUrl ? (
-                          <img src={app.logoUrl} alt={app.title} className="w-full h-full object-contain" />
-                        ) : (
-                          <AppIcon className="size-7 sm:size-8" />
-                        )}
-                      </div>
+                    <div className="relative">
+                      <AppLogo
+                        icon={AppIcon}
+                        logoUrl={app.logoUrl}
+                        title={app.title}
+                        iconColor={app.iconColor}
+                        className="size-9 sm:size-12 rounded-lg sm:rounded-2xl shadow-xs transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg"
+                        borderClassName="border-2"
+                        paddingClassName={app.logoUrl ? 'p-0' : 'p-1.5 sm:p-2'}
+                      />
 
                       <button
                         type="button"
                         onClick={(e) => onRemove(e, app.id)}
-                        className="group/btn absolute top-1 right-1 size-4.5 rounded-full bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
+                        className="group/btn absolute -top-1 -right-1 size-4.5 rounded-full bg-background/90 hover:bg-destructive-solid border border-border/80 hover:border-destructive items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20 flex shadow-sm cursor-pointer"
                         title={t('Hapus dari riwayat')}
                         aria-label={t('Hapus dari riwayat')}
                       >
@@ -59,7 +57,7 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                       </button>
                     </div>
 
-                    <span className="text-2xs font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[70px] sm:max-w-[76px] text-center mt-1.5 drop-shadow-2xs">
+                    <span className="text-2xs font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[68px] sm:max-w-[74px] text-center mt-1.5 drop-shadow-2xs">
                       {app.title}
                     </span>
                   </div>

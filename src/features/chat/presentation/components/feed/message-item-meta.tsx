@@ -5,7 +5,8 @@ import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment, ColonyMessage } from '@/core/types';
 import { DecryptedMessageText } from '@/shared/utils/format-message';
-import { renderAppIcon, type AppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
+import { AppLogo } from '@/shared/ui/app-logo';
+import { type AppVisualInfo } from '@/features/chat/presentation/components/feed/app-visual';
 
 type Translator = (key: string, params?: Record<string, any>) => string;
 
@@ -79,9 +80,15 @@ export function MessageCommandSpine({
       title={t('Klik untuk melihat pesan command')}
     >
       <div className="absolute left-2.5 top-2 w-3.5 h-3 rounded-tl-md border-t-2 border-l-2 border-border/80 pointer-events-none group-hover/cmd:border-foreground/60 transition-colors" />
-      <div className={cn('size-4 rounded-full flex items-center justify-center shrink-0 shadow-2xs overflow-hidden', actInfo.type === 'youtube' ? 'bg-qr-bg p-0.5' : actInfo.bg)}>
-        {renderAppIcon(actInfo.type, 'xs')}
-      </div>
+      <AppLogo
+        icon={actInfo.icon}
+        logoUrl={actInfo.logoUrl}
+        title={act.name || actInfo.name}
+        iconColor={actInfo.iconColor}
+        className="size-4 rounded-full shadow-2xs"
+        borderClassName="border"
+        paddingClassName={actInfo.logoUrl ? 'p-0' : 'p-0.5'}
+      />
       <span className="bg-primary text-primary-foreground text-3xs font-bold px-1 py-0.2 rounded-[3px] flex items-center gap-0.5 leading-none shadow-2xs">
         <Check className="size-2 stroke-[3]" />
         <span>{t('APP')}</span>
@@ -116,14 +123,16 @@ export function MessageSenderAvatar({
 }) {
   if (act && actInfo) {
     return (
-      <div
-        className={cn(
-          'w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-md border border-border overflow-hidden',
-          actInfo.type === 'youtube' ? 'bg-qr-bg p-1.5' : actInfo.bg,
-        )}
-        title={act.name}
-      >
-        {renderAppIcon(actInfo.type, 'md')}
+      <div className="shrink-0 mt-0.5" title={act.name}>
+        <AppLogo
+          icon={actInfo.icon}
+          logoUrl={actInfo.logoUrl}
+          title={act.name || actInfo.name}
+          iconColor={actInfo.iconColor}
+          className="w-[38px] h-[38px] rounded-full shadow-md"
+          borderClassName="border"
+          paddingClassName={actInfo.logoUrl ? 'p-0' : 'p-2'}
+        />
       </div>
     );
   }
