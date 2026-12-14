@@ -129,7 +129,8 @@ export function getCachedClientTranslation(
 ): CachedMessageTranslation | null {
   hydrateMemoryCache();
   const key = buildClientCacheKey(plainText, targetLang);
-  return memoryCache.get(key) || null;
+  const entry = memoryCache.get(key) || null;
+  return entry && entry.provider !== 'fallback' ? entry : null;
 }
 
 export function setCachedClientTranslation(
@@ -303,7 +304,7 @@ export async function requestChatTranslations(params: {
       };
       results[tr.id] = entry;
       const srcText = srcById.get(tr.id);
-      if (srcText && !tr.skipped) {
+      if (srcText && !tr.skipped && tr.provider !== 'fallback') {
         setCachedClientTranslation(srcText, entry);
       }
     }

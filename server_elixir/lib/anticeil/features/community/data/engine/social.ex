@@ -13,12 +13,13 @@ defmodule Anticeil.Features.Community.Engine.Social do
     else
       case Db.query(
              """
-             SELECT u.id, ui."firstName", ui."lastName", ui.email, ui."imageUrl", p.avatar_url
+             SELECT u.id, ui."firstName", ui."lastName", ui.email, ui.username, ui."imageUrl", p.avatar_url
              FROM "user" u
              LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
              LEFT JOIN anticeil_user_profiles p ON (p.user_id = u.id OR p.user_id = ui.id)
              WHERE u.id = $1
                 OR ui.id = $1
+                OR LOWER(ui.username) = $2
                 OR LOWER(ui.email) = $2
                 OR LOWER(ui.email) LIKE $3
                 OR REGEXP_REPLACE(LOWER(SPLIT_PART(ui.email, '@', 1)), '[^a-z0-9_]', '', 'g') = $2
@@ -44,15 +45,16 @@ defmodule Anticeil.Features.Community.Engine.Social do
                 )
               ),
             "username" =>
-              if(u["email"],
-                do:
-                  u["email"]
-                  |> String.split("@")
-                  |> List.first()
-                  |> String.downcase()
-                  |> String.replace(~r/[^a-z0-9_]/, ""),
-                else: nil
-              ),
+              (u["username"] not in [nil, ""] && to_string(u["username"])) ||
+                if(u["email"],
+                  do:
+                    u["email"]
+                    |> String.split("@")
+                    |> List.first()
+                    |> String.downcase()
+                    |> String.replace(~r/[^a-z0-9_]/, ""),
+                  else: nil
+                ),
             "email" => u["email"] || "",
             "avatar" => sanitize_avatar(u["avatar_url"] || u["imageUrl"])
           }

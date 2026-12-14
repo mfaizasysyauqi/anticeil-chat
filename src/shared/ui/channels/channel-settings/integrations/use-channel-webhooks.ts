@@ -94,7 +94,11 @@ export function useChannelWebhooks({
   };
 
   const handleCreateWebhook = async () => {
-    const defaultName = webhooks.length === 0 ? 'Spidey Bot' : `Captain Hook ${webhooks.length + 1}`;
+    const botNames = ['AntBot', 'Scout Ant', 'Worker Ant', 'Relay Ant'];
+    const defaultName =
+      webhooks.length < botNames.length
+        ? botNames[webhooks.length]
+        : `AntBot ${webhooks.length + 1}`;
     const created = await webhooksApi.createColonyWebhook(colonyId, {
       name: defaultName,
       channelId: channel.id,

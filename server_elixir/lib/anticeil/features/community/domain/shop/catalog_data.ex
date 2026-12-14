@@ -115,6 +115,58 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       collection: "Anticeil Originals",
       featured: false,
       description: "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang."
+    },
+    %{
+      id: "solar_crown",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Mahkota surya emas berbingkai obsidian tebal dengan pijar permata kuning yang memancar sesaat."
+    },
+    %{
+      id: "void_horns",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Tanduk obsidian tebal beraksen kristal ungu neon yang menyala singkat lalu kembali hening."
+    },
+    %{
+      id: "lava_forge_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat besi tempa gelap bertepi tebal dengan balok lava pijar yang berdenyut sebentar."
+    },
+    %{
+      id: "prism_wave_plate",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Pelat kobalt gelap dengan bilah prisma cyan & magenta tebal yang berkilau sesaat."
+    },
+    %{
+      id: "dragon_emerald_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai giok zamrud & emas tebal bertepi gelap dengan permata sudut yang berbinar sesaat."
+    },
+    %{
+      id: "neon_synth_frame",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Bingkai obsidian dengan garis neon cyan & magenta ganda yang berdenyut singkat."
+    },
+    %{
+      id: "thunder_bolt_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Sambaran petir 3D biru cyan bertepi gelap dengan percikan bola listrik sesaat."
+    },
+    %{
+      id: "sakura_crystal_fx",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: false,
+      description: "Kelopak rubi magenta & permata emas bertepi gelap melayang sesaat di tepi kartu."
     }
   ]
 
@@ -168,7 +220,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "solar_fireflies_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v11_expanded_discord"
+  @seed_key "community_shop_catalog_seeded_v12_blender_bold_contrast"
 
   @default_shop_collections [
     %{

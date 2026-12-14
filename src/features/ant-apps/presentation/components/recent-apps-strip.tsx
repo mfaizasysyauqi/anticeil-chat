@@ -37,14 +37,14 @@ export function RecentAppsStrip({ recentApps, onOpenDetail, onRemove }: RecentAp
                     <div className="size-14 sm:w-16 sm:h-16 rounded-2xl bg-card border border-border flex items-center justify-center transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg shadow-xs relative overflow-hidden">
                       <div
                         className={cn(
-                          'size-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105',
+                          'size-10 sm:size-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105',
                           app.iconColor || 'text-primary'
                         )}
                       >
                         {app.logoUrl ? (
                           <img src={app.logoUrl} alt={app.title} className="w-full h-full object-contain" />
                         ) : (
-                          <AppIcon className="size-5 sm:w-5 sm:h-5" />
+                          <AppIcon className="size-7 sm:size-8" />
                         )}
                       </div>
 

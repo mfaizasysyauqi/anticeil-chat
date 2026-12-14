@@ -27,6 +27,7 @@ export interface ChatHomeViewsProps {
   isCalendarView: boolean;
   calendarEvents: CalendarEvent[];
   colonies: Colony[];
+  unreadCounts?: Record<string, number | string>;
   channels: ColonyChannel[];
   dmChannels?: ColonyChannel[];
   setActiveColonyId: (id: string) => void;

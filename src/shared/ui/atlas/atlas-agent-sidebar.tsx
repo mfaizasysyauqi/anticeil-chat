@@ -2,13 +2,6 @@ import { useState } from 'react';
 import { LayoutGrid, PanelLeftClose, Plus, Search, X } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-} from '@/shared/ui/dropdown-menu';
 import { useTranslation } from '@/core/i18n/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
@@ -22,7 +15,6 @@ import { MAX_PINNED_PROJECTS } from '@/shared/ui/atlas/atlas-agent-sidebar-const
 import { useAtlasSidebarProjects } from '@/shared/hooks/atlas/use-atlas-sidebar-projects';
 import { useAtlasSidebarSessions } from '@/shared/hooks/atlas/use-atlas-sidebar-sessions';
 import { AtlasAgentSidebarSessionSection } from '@/shared/ui/atlas/atlas-agent-sidebar-session-section';
-import { ATLAS_ADDON_SECTIONS } from '@/shared/ui/atlas/atlas-addons-constants';
 
 export interface AtlasAgentSidebarProps {
   sessions?: AiSession[];
@@ -47,7 +39,7 @@ export interface AtlasAgentSidebarProps {
 }
 
 const SIDEBAR_QUICK_ACTION_CLASS =
-  'flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border/60 min-w-0';
+  'flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border min-w-0';
 
 export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const contextValue = useOptionalAtlasAgentContext();
@@ -169,37 +161,32 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
             <span className="truncate">{t('Obrolan Baru')}</span>
           </button>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 type="button"
                 aria-label={t('Atlas Add-Ons')}
+                onClick={() => {
+                  const ev = new CustomEvent('anticeil_open_atlas_addons_dialog', {
+                    detail: { section: 'connectors' as AtlasAddonsSection },
+                    cancelable: true,
+                  });
+                  const handled = !window.dispatchEvent(ev);
+                  if (!handled) {
+                    props.onOpenAddonsModal?.('connectors');
+                  }
+                }}
                 className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               >
                 <LayoutGrid className="size-4" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="right" sideOffset={8} className="w-60 p-1.5">
-              <DropdownMenuLabel className="px-2 py-1 text-2xs font-semibold text-muted-foreground label-caps">
-                {t('Atlas Add-Ons')}
-              </DropdownMenuLabel>
-              {ATLAS_ADDON_SECTIONS.filter((item) => item.showInMenu !== false).map((item) => {
-                const ItemIcon = item.icon;
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={() => props.onOpenAddonsModal?.(item.id)}
-                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer"
-                  >
-                    <ItemIcon className="size-4 text-muted-foreground shrink-0" />
-                    <span>{t(item.label)}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="text-xs">
+              {t('Atlas Add-Ons')}
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {visibleSidebarProjects.length > 0 && (

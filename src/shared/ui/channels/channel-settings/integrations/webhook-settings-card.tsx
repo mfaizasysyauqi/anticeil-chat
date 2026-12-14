@@ -15,7 +15,7 @@ import {
 import { Switch } from '@/shared/ui/switch';
 import type { ColonyChannel } from '@/core/types';
 import type { ColonyWebhook } from '@/shared/webhooks';
-import { DiscordClydeIcon } from '@/shared/ui/channels/channel-settings/integrations/discord-clyde-icon.tsx';
+import { AnticeilBotAvatar } from '@/shared/ui/channels/channel-settings/integrations/anticeil-bot-avatar.tsx';
 
 interface WebhookSettingsCardProps {
   hook: ColonyWebhook;
@@ -76,13 +76,13 @@ export function WebhookSettingsCard({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <DiscordClydeIcon className="size-5" />
+              <AnticeilBotAvatar seed={hook.id || currentName} logoClassName="size-5" className="rounded-full" />
             )}
           </div>
 
           <div className="min-w-0">
             <span className="text-sm font-bold text-foreground block truncate">
-              {currentName || 'Spidey Bot'}
+              {currentName || 'AntBot'}
             </span>
             <span className="text-2xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
               <Clock className="size-3 shrink-0" />
@@ -119,7 +119,7 @@ export function WebhookSettingsCard({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <DiscordClydeIcon className="size-12" />
+                  <AnticeilBotAvatar seed={hook.id || currentName} logoClassName="size-12" className="rounded-2xl" />
                 )}
 
                 <div className="absolute top-1.5 right-1.5 size-6 rounded-full border border-border bg-background/85 text-foreground flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -136,7 +136,7 @@ export function WebhookSettingsCard({
                 <SettingsInput
                   value={currentName}
                   onChange={(e) => onDraftChange(hook.id, 'name', e.target.value)}
-                  placeholder="Spidey Bot"
+                  placeholder="AntBot"
                 />
               </SettingsField>
 

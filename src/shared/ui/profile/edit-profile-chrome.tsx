@@ -18,7 +18,7 @@ export function EditProfileChrome({
   const { t } = useTranslation();
   return (
     <>
-      <div className="flex md:hidden items-center justify-between px-4 py-2.5 border-b border-border/60 bg-card shrink-0">
+      <div className="flex md:hidden items-center justify-between px-4 py-2.5 border-b border-border/60 bg-background shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold text-foreground">{t('Edit Profil')}</span>
         </div>

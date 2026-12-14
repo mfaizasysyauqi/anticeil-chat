@@ -7,6 +7,7 @@ import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { formatSidebarBadge } from '@/shared/ui/channels/home/home-sidebar-badge.ts';
+import { resolveDmUnreadCount } from '@/shared/utils/rail-utils';
 import { HomeDmActionsMenu } from '@/shared/ui/channels/home/home-dm-actions-menu.tsx';
 
 interface HomeDmListProps {
@@ -301,7 +302,20 @@ export function HomeDmList({
               </span>
             ) : null}
             {(() => {
-              const dmUnread = formatSidebarBadge(unreadCounts?.[dm.id] ?? unreadCounts?.[`dm-${member?.id || otherUserId}`]);
+              const dmUnread = formatSidebarBadge(
+                resolveDmUnreadCount(
+                  unreadCounts,
+                  [
+                    dm.id,
+                    otherUserId ? `dm-${otherUserId}` : null,
+                    member?.id ? `dm-${member.id}` : null,
+                    dm.dmUserId ? `dm-${dm.dmUserId}` : null,
+                    otherUserId,
+                    member?.id,
+                  ],
+                  (dm as any).unreadCount,
+                ),
+              );
               return <CountBadge count={dmUnread} />;
             })()}
             <HomeDmActionsMenu

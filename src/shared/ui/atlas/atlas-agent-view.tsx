@@ -28,6 +28,8 @@ import { useAtlasSendMessage } from '@/shared/hooks/atlas/use-atlas-send-message
 import { buildAtlasSystemContext } from '@/shared/utils/atlas/build-atlas-system-context.ts';
 import { AtlasAgentWorkspace } from '@/shared/ui/atlas/atlas-agent-workspace.tsx';
 import { AtlasAddonsPage } from '@/shared/ui/atlas/atlas-addons-page.tsx';
+import { AtlasAddonsDialog } from '@/shared/ui/atlas/atlas-addons-dialog.tsx';
+import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { useAtlasConnectorActions } from '@/shared/hooks/atlas/use-atlas-connector-actions.ts';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import { useFolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
@@ -76,6 +78,20 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     useArtifactPanelResize(workspaceRef);
 
   useAutoResizeTextarea({ textareaRef, value: inputPrompt });
+
+  const [isAddonsDialogOpen, setIsAddonsDialogOpen] = useState(false);
+  const [addonsDialogSection, setAddonsDialogSection] = useState<AtlasAddonsSection>('connectors');
+
+  useEffect(() => {
+    const onOpenAddonsDialog = (event: Event) => {
+      const customEvent = event as CustomEvent<{ section?: AtlasAddonsSection }>;
+      setAddonsDialogSection(customEvent.detail?.section || 'connectors');
+      setIsAddonsDialogOpen(true);
+      event.preventDefault();
+    };
+    window.addEventListener('anticeil_open_atlas_addons_dialog', onOpenAddonsDialog);
+    return () => window.removeEventListener('anticeil_open_atlas_addons_dialog', onOpenAddonsDialog);
+  }, []);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
   const messages = activeSession?.messages || [];
@@ -369,6 +385,21 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           />
         </>
       )}
+
+      <AtlasAddonsDialog
+        open={isAddonsDialogOpen}
+        onOpenChange={setIsAddonsDialogOpen}
+        section={addonsDialogSection}
+        onSectionChange={setAddonsDialogSection}
+        creditsStatus={creditsStatus}
+        connectedApps={connectedApps}
+        connectingAppId={connectingAppId}
+        githubAccount={githubAccount}
+        onToggleConnector={handleToggleConnector}
+        memory={atlasMemory}
+        schedule={atlasSchedule}
+        modelId={selectedModel}
+      />
 
       <AtlasAgentOverlays
         isCreateProjectOpen={isCreateProjectOpen}

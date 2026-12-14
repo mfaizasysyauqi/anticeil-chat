@@ -20,6 +20,7 @@ import { useColoniesView } from '@/shared/hooks/colonies/use-colonies-view';
 export interface ColoniesViewProps {
   colonies?: Colony[];
   servers?: Colony[];
+  unreadCounts?: Record<string, number | string>;
   onSelectColony?: (colonyId: string) => void;
   onSelectServer?: (serverId: string) => void;
   onOpenCreateColony?: () => void;
@@ -34,6 +35,7 @@ export interface ColoniesViewProps {
 export function ColoniesView({
   colonies,
   servers,
+  unreadCounts,
   onSelectColony,
   onSelectServer,
   onOpenCreateColony,
@@ -229,7 +231,7 @@ export function ColoniesView({
       <ScrollArea className="flex-1 min-h-0">
         <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
         {activeTab === 'joined' ? (
-          <ColoniesJoinedTab model={model} />
+          <ColoniesJoinedTab model={model} unreadCounts={unreadCounts} />
         ) : activeTab === 'pending' ? (
           <ColoniesPendingTab model={model} />
         ) : (

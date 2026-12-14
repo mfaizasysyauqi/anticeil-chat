@@ -35,6 +35,7 @@ interface DragSession {
   originY: number;
   width: number;
   height: number;
+  currentPoint: DockPoint;
 }
 
 export function useFloatingCallDock({
@@ -53,11 +54,6 @@ export function useFloatingCallDock({
   const [isDragging, setIsDragging] = useState(false);
   const positionRef = useRef<DockPoint | null>(position);
   const minimizedRef = useRef<boolean>(minimized);
-
-  const commitPosition = useCallback((next: DockPoint | null) => {
-    positionRef.current = next;
-    setPosition(next);
-  }, []);
 
   const setRootElement = useCallback((element: HTMLDivElement | null) => {
     rootRef.current = element;
@@ -123,45 +119,50 @@ export function useFloatingCallDock({
         originY: rect.top,
         width: rect.width,
         height: rect.height,
+        currentPoint: { x: rect.left, y: rect.top },
       };
+      root.style.willChange = 'transform';
       event.currentTarget.setPointerCapture(event.pointerId);
       setIsDragging(true);
     },
     [dragEnabled],
   );
 
-  const handlePointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      const session = dragRef.current;
-      if (!session || session.pointerId !== event.pointerId) return;
-      commitPosition(
-        floatingCallDockPosition.clampPoint({
-          point: {
-            x: session.originX + event.clientX - session.startX,
-            y: session.originY + event.clientY - session.startY,
-          },
-          dockWidth: session.width,
-          dockHeight: session.height,
-          viewport: getViewport(),
-        }),
-      );
-    },
-    [commitPosition],
-  );
+  const handlePointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const session = dragRef.current;
+    const root = rootRef.current;
+    if (!session || !root || session.pointerId !== event.pointerId) return;
+    const next = floatingCallDockPosition.clampPoint({
+      point: {
+        x: session.originX + event.clientX - session.startX,
+        y: session.originY + event.clientY - session.startY,
+      },
+      dockWidth: session.width,
+      dockHeight: session.height,
+      viewport: getViewport(),
+    });
+    session.currentPoint = next;
+    const dx = next.x - session.originX;
+    const dy = next.y - session.originY;
+    root.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  }, []);
 
   const handlePointerEnd = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
       const session = dragRef.current;
       if (!session) return;
       dragRef.current = null;
+      const root = rootRef.current;
+      if (root) {
+        root.style.transform = '';
+        root.style.willChange = '';
+      }
       setIsDragging(false);
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
-      const current = positionRef.current;
-      if (!current) return;
       const snapped = floatingCallDockPosition.snapPointToEdges({
-        point: current,
+        point: session.currentPoint,
         dockWidth: session.width,
         dockHeight: session.height,
         viewport: getViewport(),

@@ -107,7 +107,7 @@ export function EditProfileDialog({
       <DialogContent
         size="two-pane"
         showCloseButton={false}
-        className={cn(LAYOUT_DIALOG_SPACING.TWO_PANE_CONTAINER, 'bg-card z-[70]')}
+        className={cn(LAYOUT_DIALOG_SPACING.TWO_PANE_CONTAINER, 'bg-background z-[70]')}
         overlayClassName="z-[70]"
       >
         <DialogTitle className="sr-only">{t('Edit Profiles')}</DialogTitle>

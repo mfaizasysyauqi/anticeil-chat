@@ -63,7 +63,7 @@ defmodule Anticeil.Features.Chat.Domain.UseCases.TranslateChatMessages do
 
     batch_res = TranslationRepository.translate_batch(miss_array, target_lang)
 
-    if should_persist_server_cache and batch_res.provider == "groq" do
+    if should_persist_server_cache and batch_res.provider in ["groq", "omniroute", "google"] do
       Enum.each(miss_array, fn item ->
         case batch_res.results[item.key] do
           %{translatedText: text} when is_binary(text) and text != "" ->

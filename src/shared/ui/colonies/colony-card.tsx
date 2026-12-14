@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Users, Plus, ArrowRight, Loader2, Crown, Pin, Heart, BellOff } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { CountBadge } from '@/shared/ui/badge';
 import { Card } from '@/shared/ui/card';
 import { SmartGifImage } from '@/shared/ui/smart-gif-image';
 import { isAnimatedGifUrl } from '@/shared/utils/upload';
@@ -15,12 +16,14 @@ import {
 import { ColonyIcon } from '@/shared/ui/colony-icon';
 import type { Colony } from '@/core/types';
 import { cn } from '@/shared/utils';
+import { formatUnreadBadge } from '@/shared/utils/rail-utils';
 import { useTranslation } from '@/core/i18n';
 
 export interface ColonyCardProps {
   colony: Colony;
   isJoined?: boolean;
   isPinned?: boolean;
+  unreadCount?: number | string;
   prefs?: ChatPrefs;
   onJoin?: (colony: Colony) => void;
   onOpen?: (colonyId: string) => void;
@@ -37,6 +40,7 @@ export function ColonyCard({
   colony,
   isJoined = false,
   isPinned = false,
+  unreadCount,
   prefs = DEFAULT_CHAT_PREFS,
   onJoin,
   onOpen,
@@ -53,6 +57,7 @@ export function ColonyCard({
   const isMuted = Boolean(isItemMuted(prefs, colony.id));
   const isFavourite = prefs.favouriteIds.includes(colony.id);
   const isUnread = prefs.unreadIds.includes(colony.id);
+  const unreadBadge = isJoined ? formatUnreadBadge(unreadCount ?? colony.unreadCount) : null;
 
   const handleCardClick = () => {
     if (isJoined && onOpen) {
@@ -154,13 +159,16 @@ export function ColonyCard({
             </p>
           </div>
 
-          <div
-            className={cn(
-              'size-12 rounded-panel border flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
-              hasBanner ? 'bg-scrim/70 border-scrim-border backdrop-blur-sm' : 'bg-secondary/60 border-border',
-            )}
-          >
-            <ColonyIcon hub={colony} className="rounded-none" />
+          <div className="relative shrink-0">
+            <div
+              className={cn(
+                'size-12 rounded-panel border flex items-center justify-center overflow-hidden shadow-xs group-hover:scale-105 transition-transform',
+                hasBanner ? 'bg-scrim/70 border-scrim-border backdrop-blur-sm' : 'bg-secondary/60 border-border',
+              )}
+            >
+              <ColonyIcon hub={colony} className="rounded-none" />
+            </div>
+            <CountBadge count={unreadBadge} placement="corner" />
           </div>
         </div>
 

@@ -21,6 +21,7 @@ defmodule Anticeil.Features.Community.Engine.ColonyMembers do
                  ui."firstName",
                  ui."lastName",
                  ui.email,
+                 ui.username,
                  ui."imageUrl" as avatar,
                  u."platformRole",
                  u.created as "accountCreatedAt",
@@ -78,13 +79,14 @@ defmodule Anticeil.Features.Community.Engine.ColonyMembers do
       "email" => r["email"] || "",
       "avatar" => (is_map(col_prof) && col_prof["avatar"]) || resolved_avatar,
       "username" =>
-        (r["email"] &&
-           r["email"]
-           |> to_string()
-           |> String.split("@")
-           |> List.first()
-           |> String.downcase()
-           |> String.replace(~r/[^a-z0-9_]/, "")) ||
+        (r["username"] not in [nil, ""] && to_string(r["username"])) ||
+          (r["email"] &&
+             r["email"]
+             |> to_string()
+             |> String.split("@")
+             |> List.first()
+             |> String.downcase()
+             |> String.replace(~r/[^a-z0-9_]/, "")) ||
           nil,
       "role" => r["role"] || "member",
       "roleLabel" =>

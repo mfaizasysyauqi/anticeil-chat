@@ -100,7 +100,7 @@ export function ShopItemPreview({
           playTrigger={playTriggerKey}
         />
       ) : item.category === 'nameplate' ? (
-        <div className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none">
+        <div className="relative w-full max-w-[300px] h-13 rounded-xl bg-card border border-border/80 flex items-center px-3 gap-2.5 overflow-hidden shadow-2xl z-10 select-none">
           {primaryMedia || webpMedia || staticMedia ? (
             <CosmeticMedia
               src={primaryMedia}
@@ -122,9 +122,6 @@ export function ShopItemPreview({
               playMode="always-once"
               playTrigger={playTriggerKey}
             />
-          )}
-          {nameplateTone !== 'light' && (
-            <div className="absolute inset-0 bg-gradient-to-r from-scrim/60 via-scrim/25 to-transparent pointer-events-none z-[1]" />
           )}
 
           <AnticeilAvatarMannequin

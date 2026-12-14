@@ -162,7 +162,7 @@ export function FloatingCallDock({
           title={!isCompact ? t('Seret widget untuk mengatur posisi') : undefined}
           className={cn(
             'flex h-full min-w-0 items-center gap-1.5',
-            !isCompact && 'cursor-grab active:cursor-grabbing',
+            !isCompact && 'touch-none cursor-grab active:cursor-grabbing',
           )}
         >
           <span
@@ -209,7 +209,8 @@ export function FloatingCallDock({
       style={positionStyle}
       data-call-dock-root="true"
       className={cn(
-        'fixed z-[60] flex select-none flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-150',
+        'fixed z-[60] flex select-none flex-col overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground shadow-2xl backdrop-blur-md',
+        !isDragging && !position && 'animate-in fade-in slide-in-from-bottom-2 duration-150',
         isCompact ? 'inset-x-2 bottom-2' : cn('w-[236px]', isAnchored && 'bottom-4 right-4'),
         isDragging && 'cursor-grabbing',
       )}
@@ -221,7 +222,7 @@ export function FloatingCallDock({
           title={!isCompact ? t('Seret widget untuk mengatur posisi') : undefined}
           className={cn(
             'flex h-full min-w-0 flex-1 items-center gap-1.5',
-            !isCompact && 'cursor-grab active:cursor-grabbing',
+            !isCompact && 'touch-none cursor-grab active:cursor-grabbing',
           )}
         >
           {!isCompact && <GripVertical className="size-3.5 shrink-0 text-muted-foreground/70" />}

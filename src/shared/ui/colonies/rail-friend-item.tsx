@@ -4,7 +4,7 @@ import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { GroupDmAvatar } from '@/shared/ui/colony-icon';
-import { formatUnreadBadge, hasHydratedUnreadCounts } from '@/shared/utils/rail-utils';
+import { formatUnreadBadge, resolveDmUnreadCount } from '@/shared/utils/rail-utils';
 import type { RailFriendItem as RailFriendEntry } from '@/shared/utils/colonies/derive-rail-friends';
 import { useTranslation } from '@/core/i18n';
 
@@ -52,9 +52,7 @@ export function RailFriendItem({
       (Boolean(activeChannelId?.startsWith('dm-')) && Boolean(activeChannelId?.includes(f.id)));
     const friendUnread = showUnreadBadges
       ? formatUnreadBadge(
-          unreadCounts?.[f.id] ??
-            unreadCounts?.[`dm-${f.id}`] ??
-            (hasHydratedUnreadCounts(unreadCounts) ? 0 : f.unreadCount),
+          resolveDmUnreadCount(unreadCounts, [f.id, `dm-${f.id}`], f.unreadCount),
         )
       : null;
     const hasProfileImage = Boolean(f.imageUrl || f.avatar);

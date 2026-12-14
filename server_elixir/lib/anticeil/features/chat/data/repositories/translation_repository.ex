@@ -105,7 +105,10 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
     if items == [] do
       fallback_batch(items)
     else
-      translate_with_groq(context) || translate_with_omniroute(context) || fallback_batch(items)
+      translate_with_groq(context) ||
+        translate_with_omniroute(context) ||
+        translate_with_google(context) ||
+        fallback_batch(items)
     end
   end
 
@@ -149,14 +152,18 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
     end
   end
 
-  defp call_chat_completion(params) do
-    body = %{
+  defp call_chat_completion(params, use_json_format \\ true) do
+    base_body = %{
       model: params.model,
       temperature: 0.15,
-      max_tokens: min(2048, length(params.context.items) * 220),
-      response_format: %{type: "json_object"},
+      max_tokens: max(512, min(2048, length(params.context.items) * 260)),
       messages: translation_messages(params.context)
     }
+
+    body =
+      if use_json_format,
+        do: Map.put(base_body, :response_format, %{type: "json_object"}),
+        else: base_body
 
     case Req.post(params.url,
            json: body,
@@ -168,6 +175,9 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
         data
         |> get_in(["choices", Access.at(0), "message", "content"])
         |> parse_translation_items()
+
+      {:ok, %{status: 400}} when use_json_format ->
+        call_chat_completion(params, false)
 
       _ ->
         nil
@@ -205,7 +215,20 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
   end
 
   defp parse_translation_items(content) do
-    case Jason.decode(to_string(content || "{}")) do
+    raw =
+      to_string(content || "{}")
+      |> String.trim()
+      |> String.replace(~r/^```(?:json)?\s*/i, "")
+      |> String.replace(~r/\s*```$/, "")
+      |> String.trim()
+
+    json_str =
+      case Regex.run(~r/\{[\s\S]*\}/, raw) do
+        [matched] -> matched
+        _ -> raw
+      end
+
+    case Jason.decode(json_str) do
       {:ok, %{"items" => rows}} when is_list(rows) ->
         rows
         |> Enum.reduce(%{}, fn row, acc ->
@@ -226,6 +249,51 @@ defmodule Anticeil.Features.Chat.Data.Repositories.TranslationRepository do
       _ ->
         nil
     end
+  end
+
+  defp translate_with_google(%{items: items, targetLang: target_lang}) do
+    mapped =
+      Enum.reduce(items, %{}, fn it, acc ->
+        query = URI.encode_query(%{"client" => "gtx", "sl" => "auto", "tl" => target_lang, "dt" => "t", "q" => it.text})
+        url = "https://translate.googleapis.com/translate_a/single?#{query}"
+
+        case Req.get(url, receive_timeout: 5_000, retry: false) do
+          {:ok, %{status: 200, body: body}} when is_list(body) ->
+            segments = Enum.at(body, 0)
+            detected = Enum.at(body, 2)
+
+            translated =
+              if is_list(segments) do
+                segments
+                |> Enum.map(fn seg -> if is_list(seg), do: Enum.at(seg, 0), else: nil end)
+                |> Enum.reject(&is_nil/1)
+                |> Enum.join("")
+                |> String.trim()
+              else
+                ""
+              end
+
+            if translated != "" do
+              Map.put(acc, it.key, %{
+                translatedText: translated,
+                detectedLang:
+                  to_string(detected || "unknown")
+                  |> String.downcase()
+                  |> String.trim()
+                  |> String.slice(0, 5)
+              })
+            else
+              acc
+            end
+
+          _ ->
+            acc
+        end
+      end)
+
+    if map_size(mapped) > 0, do: %{results: mapped, provider: "google"}, else: nil
+  rescue
+    _ -> nil
   end
 
   defp fallback_batch(items) do

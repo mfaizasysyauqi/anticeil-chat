@@ -73,26 +73,69 @@ export function AtlasAddonsPage({
         </div>
       ) : (
         <div className={ATLAS_ADDONS_CONTENT_CLASS}>
-          {section === 'connectors' && (
-            <ConnectorsSection
-              title={t(meta.label)}
-              description={t(meta.description)}
-              connectedApps={connectedApps}
-              connectingAppId={connectingAppId}
-              githubAccount={githubAccount}
-              onToggleConnector={onToggleConnector}
-            />
-          )}
-          {section === 'voice' && <AtlasVoicePanel />}
-          {section === 'byok' && <AtlasByokPanel />}
-          {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
-          {section === 'memory' && <AtlasMemoryPanel memory={memory} />}
-          {section === 'schedule' && (
-            <AtlasSchedulePanel schedule={schedule} modelId={modelId || ''} />
-          )}
+          <AtlasAddonsSectionBody
+            section={section}
+            creditsStatus={creditsStatus}
+            connectedApps={connectedApps}
+            connectingAppId={connectingAppId}
+            githubAccount={githubAccount}
+            onToggleConnector={onToggleConnector}
+            memory={memory}
+            schedule={schedule}
+            modelId={modelId}
+          />
         </div>
       )}
     </div>
+  );
+}
+
+export interface AtlasAddonsSectionBodyProps {
+  section: AtlasAddonsSection;
+  creditsStatus?: AiCreditsStatus;
+  connectedApps: string[];
+  connectingAppId?: string | null;
+  githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
+  onToggleConnector: (appId: string) => void;
+  memory: AtlasMemoryState;
+  schedule: AtlasScheduleState;
+  modelId?: string;
+}
+
+export function AtlasAddonsSectionBody({
+  section,
+  creditsStatus,
+  connectedApps,
+  connectingAppId,
+  githubAccount,
+  onToggleConnector,
+  memory,
+  schedule,
+  modelId,
+}: AtlasAddonsSectionBodyProps) {
+  const { t } = useTranslation();
+  const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
+
+  return (
+    <>
+      {section === 'connectors' && (
+        <ConnectorsSection
+          title={t(meta.label)}
+          description={t(meta.description)}
+          connectedApps={connectedApps}
+          connectingAppId={connectingAppId}
+          githubAccount={githubAccount}
+          onToggleConnector={onToggleConnector}
+        />
+      )}
+      {section === 'voice' && <AtlasVoicePanel />}
+      {section === 'byok' && <AtlasByokPanel />}
+      {section === 'ai-credits' && <AiCreditsPanel status={creditsStatus} />}
+      {section === 'memory' && <AtlasMemoryPanel memory={memory} />}
+      {section === 'schedule' && (
+        <AtlasSchedulePanel schedule={schedule} modelId={modelId || ''} />
+      )}
+    </>
   );
 }
 

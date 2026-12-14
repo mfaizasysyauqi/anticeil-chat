@@ -24,6 +24,27 @@ export function resolveUnreadCount(
   return fallback;
 }
 
+export function resolveDmUnreadCount(
+  counts: Record<string, number | string> | undefined,
+  keys: Array<string | undefined | null>,
+  fallback?: number | string,
+): number | string | undefined {
+  if (!counts) return fallback;
+  let maxCount = 0;
+  for (const key of keys) {
+    if (!key) continue;
+    const raw = counts[key];
+    if (raw === undefined || raw === null || raw === '') continue;
+    const parsed = typeof raw === 'string' ? parseInt(raw, 10) : raw;
+    if (!isNaN(parsed) && parsed > maxCount) {
+      maxCount = parsed;
+    }
+  }
+  if (maxCount > 0) return maxCount;
+  if (hasHydratedUnreadCounts(counts)) return 0;
+  return fallback;
+}
+
 export function sumServerUnread(
   counts: Record<string, number | string> | undefined,
   servers: Colony[],

@@ -4,6 +4,7 @@ import {
   RecentItemsStrip,
 } from '@/shared/ui/rail-folder-section';
 import { Button } from '@/shared/ui/button';
+import { CountBadge } from '@/shared/ui/badge';
 import { EmptyState } from '@/shared/ui/empty';
 import { SURFACE_STYLES } from '@/core/theme/design-tokens';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
@@ -11,12 +12,14 @@ import type { Colony } from '@/core/types';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';
 import { ColonyCard } from '@/shared/ui/colonies/colony-card';
 import type { ColoniesViewModel } from '@/shared/hooks/colonies/use-colonies-view';
+import { formatUnreadBadge, resolveUnreadCount } from '@/shared/utils/rail-utils';
 
 export interface ColoniesJoinedTabProps {
   model: ColoniesViewModel;
+  unreadCounts?: Record<string, number | string>;
 }
 
-export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
+export function ColoniesJoinedTab({ model, unreadCounts }: ColoniesJoinedTabProps) {
   const {
     t,
     recentColonyIds,
@@ -53,9 +56,17 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
               label: srv.name,
               tooltip: `${srv.name} • ${srv.membersCount || 1} ${t('anggota')}`,
               data: srv,
-              renderIcon: () => (
-                <ColonyAvatar hub={srv} size="md" className="size-9 sm:w-10 sm:h-10" />
-              ),
+              renderIcon: () => {
+                const badge = formatUnreadBadge(
+                  resolveUnreadCount(unreadCounts, srv.id, srv.unreadCount),
+                );
+                return (
+                  <div className="relative">
+                    <ColonyAvatar hub={srv} size="md" className="size-9 sm:w-10 sm:h-10" />
+                    <CountBadge count={badge} placement="corner" />
+                  </div>
+                );
+              },
             }))}
           onSelect={(srv) => handleSelectColony(srv.id)}
           onRemove={removeRecentColony}
@@ -138,6 +149,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
                           key={srv.id}
                           colony={srv}
                           isJoined={true}
+                          unreadCount={resolveUnreadCount(unreadCounts, srv.id, srv.unreadCount)}
                           isPinned={prefs.pinnedColonyIds.includes(srv.id)}
                           prefs={prefs}
                           onOpen={handleSelectColony}
@@ -172,6 +184,7 @@ export function ColoniesJoinedTab({ model }: ColoniesJoinedTabProps) {
                       key={srv.id}
                       colony={srv}
                       isJoined={true}
+                      unreadCount={resolveUnreadCount(unreadCounts, srv.id, srv.unreadCount)}
                       isPinned={prefs.pinnedColonyIds.includes(srv.id)}
                       prefs={prefs}
                       onOpen={handleSelectColony}

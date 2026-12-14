@@ -1,11 +1,10 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Users, Plus, Activity, Gem, Crown, Droplet, Flower2, Gamepad2 } from 'lucide-react';
-import { eventBus } from '@/core/events/eventBus';
+import { Users, Plus, Gem, Crown, Droplet, Flower2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
-import { cn, formatUsername } from '@/shared/utils/index';
+import { cn } from '@/shared/utils/index';
 import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
@@ -29,62 +28,13 @@ export interface ColonyMembersSidebarProps {
 
 export function ColonyMembersSidebar({
   colonyId,
-  activeColony,
+  activeColony: _activeColony,
   displayMembers,
   onInviteClick,
   onStartDM: _onStartDM,
   t,
 }: ColonyMembersSidebarProps) {
   const [roles, setRoles] = useState<CommunityCustomRole[]>([]);
-  const [activityFeedEnabled, setActivityFeedEnabled] = useState(
-    activeColony?.engagementSettings?.activityFeedEnabled !== false,
-  );
-  const [activityFeedItems, setActivityFeedItems] = useState<
-    Array<{
-      userId: string;
-      userName: string;
-      userAvatar?: string | null;
-      appId?: string | null;
-      title: string;
-      subtitle?: string;
-      icon?: string;
-      type?: string;
-      startedAt?: string | null;
-    }>
-  >([]);
-
-  useEffect(() => {
-    setActivityFeedEnabled(activeColony?.engagementSettings?.activityFeedEnabled !== false);
-  }, [activeColony?.id, activeColony?.engagementSettings?.activityFeedEnabled]);
-
-  useEffect(() => {
-    if (!colonyId || colonyId === 'anticeil' || activeColony?.engagementSettings?.activityFeedEnabled === false) {
-      setActivityFeedItems([]);
-      return;
-    }
-    let mounted = true;
-    const loadFeed = () => {
-      colonyApi
-        .getColonyActivityFeed(colonyId)
-        .then((res) => {
-          if (!mounted) return;
-          setActivityFeedEnabled(res.enabled);
-          setActivityFeedItems(res.enabled ? res.items : []);
-        })
-        .catch(() => {});
-    };
-    loadFeed();
-    const onRefresh = () => loadFeed();
-    const unsubscribePresence = eventBus.on('presence:updated', onRefresh);
-    window.addEventListener('anticeil_colony_hub_updated', onRefresh);
-    window.addEventListener('anticeil_user_settings_updated', onRefresh);
-    return () => {
-      mounted = false;
-      unsubscribePresence();
-      window.removeEventListener('anticeil_colony_hub_updated', onRefresh);
-      window.removeEventListener('anticeil_user_settings_updated', onRefresh);
-    };
-  }, [colonyId, activeColony?.engagementSettings?.activityFeedEnabled]);
 
   useEffect(() => {
     if (!colonyId || colonyId === 'anticeil') {
@@ -187,38 +137,6 @@ export function ColonyMembersSidebar({
 
       {/* Members List: SCROLLABLE DAFTAR ANGGOTA */}
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 custom-scrollbar">
-        {colonyId && colonyId !== 'anticeil' && activityFeedEnabled && activityFeedItems.length > 0 && (
-          <div className="mb-4 px-1">
-            <div className="px-1 mb-1.5 text-xss font-bold text-primary label-caps flex items-center justify-between">
-              <span className="flex items-center gap-1">
-                <Activity className="size-3" />
-                {t('Aktivitas Terkini')}
-              </span>
-              <span>{activityFeedItems.length}</span>
-            </div>
-            <div className="space-y-1.5">
-              {activityFeedItems.slice(0, 4).map((item) => (
-                <div
-                  key={`${item.userId}-${item.appId || item.title}`}
-                  className="p-2 rounded-lg border border-border/60 bg-card/70 flex items-center gap-2 text-xs"
-                >
-                  <div className="size-7 rounded-md bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-sm">
-                    {item.icon || <Gamepad2 className="size-4" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-2xs font-semibold text-foreground truncate">
-                      {item.userName}
-                    </div>
-                    <div className="text-xss text-muted-foreground truncate">
-                      {item.title}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {displayMembers.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4 text-center py-8">
             <Users className="size-8 text-muted-foreground/30 mb-2" />
@@ -318,11 +236,6 @@ export function ColonyMembersSidebar({
                             </span>
                           )}
                         </div>
-                        {member.username && (
-                          <span className="text-xss text-muted-foreground/60 truncate font-mono leading-none mt-0.5">
-                            {formatUsername(member.username)}
-                          </span>
-                        )}
                         {member.customStatus && (
                           <span className="text-xss text-muted-foreground/70 truncate">
                             {member.customStatus}

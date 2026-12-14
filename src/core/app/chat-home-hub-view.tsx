@@ -18,6 +18,7 @@ export function ChatHomeHubView({
     isAssignmentsView,
     assignments,
     colonies,
+    unreadCounts,
     setActiveColonyId,
     setActiveChannelId,
     handleDeleteAssignment,
@@ -156,6 +157,7 @@ export function ChatHomeHubView({
     return (
       <ColoniesView
         servers={colonies}
+        unreadCounts={unreadCounts}
         currentUser={currentUser}
         requireAuth={requireAuth}
         onSelectServer={(colonyId) => {
