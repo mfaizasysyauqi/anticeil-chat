@@ -44,12 +44,12 @@ export function StageLiveView({
           <span>{t('Speakers — {{count}}', { count: speakers.length })}</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="flex flex-wrap justify-center gap-3.5 sm:gap-4">
           {speakers.map((speaker) => (
             <div
               key={speaker.id}
               className={cn(
-                'aspect-[4/3] rounded-2xl bg-card hover:bg-muted/30 border transition-all p-4 flex flex-col items-center justify-center relative shadow-xs group overflow-hidden',
+                'w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)] max-w-[420px] aspect-video rounded-2xl bg-card hover:bg-muted/30 border transition-all p-4 flex flex-col items-center justify-center relative shadow-xs group overflow-hidden',
                 speaker.isCameraOn && speaker.isSpeaking
                   ? 'border-success ring-2 ring-success/20 shadow-success/20'
                   : 'border-border',
