@@ -11,6 +11,7 @@ interface RunYouTubeIframeEffectOptions {
   activeVideoId: string | null;
   hasEndedTriggeredRef: MutableRefObject<boolean>;
   playerRef: MutableRefObject<any>;
+  autoplayMutedRef: MutableRefObject<boolean>;
   ignoreLocalStateChangeUntilRef: MutableRefObject<number>;
   initialSeekTimeRef: MutableRefObject<number>;
   lastKnownTimeRef: MutableRefObject<number>;
@@ -26,6 +27,7 @@ export function runYouTubeIframeEffect({
   activeVideoId,
   hasEndedTriggeredRef,
   playerRef,
+  autoplayMutedRef,
   ignoreLocalStateChangeUntilRef,
   initialSeekTimeRef,
   lastKnownTimeRef,
@@ -87,6 +89,7 @@ export function runYouTubeIframeEffect({
               if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(() => {
                   try {
+                    autoplayMutedRef.current = true;
                     playerRef.current?.mute?.();
                     playerRef.current?.playVideo?.();
                     setNeedsUserGesture(true);
@@ -95,6 +98,7 @@ export function runYouTubeIframeEffect({
               }
             } catch (e) {
               try {
+                autoplayMutedRef.current = true;
                 playerRef.current?.mute?.();
                 playerRef.current?.playVideo?.();
                 setNeedsUserGesture(true);
@@ -105,6 +109,7 @@ export function runYouTubeIframeEffect({
               try {
                 const state = playerRef.current?.getPlayerState?.();
                 if (state === -1 || state === 2 || state === 5) {
+                  autoplayMutedRef.current = true;
                   playerRef.current?.mute?.();
                   playerRef.current?.playVideo?.();
                   setNeedsUserGesture(true);
@@ -138,6 +143,12 @@ export function runYouTubeIframeEffect({
             if (!isMounted) return;
             setIsPlayerReady(true);
             try {
+              if (event.target.isMuted?.()) {
+                event.target.unMute?.();
+                event.target.setVolume?.(100);
+              }
+            } catch (e) {}
+            try {
               const dur = event.target.getDuration?.() || 0;
               setDuration(dur);
               if (initialSeekTimeRef.current > 0) {
@@ -148,6 +159,7 @@ export function runYouTubeIframeEffect({
               if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(() => {
                   try {
+                    autoplayMutedRef.current = true;
                     event.target.mute?.();
                     event.target.playVideo?.();
                     setNeedsUserGesture(true);
@@ -165,6 +177,7 @@ export function runYouTubeIframeEffect({
               try {
                 const state = event.target.getPlayerState?.();
                 if (state === -1 || state === 2 || state === 5) {
+                  autoplayMutedRef.current = true;
                   event.target.mute?.();
                   event.target.playVideo?.();
                   setNeedsUserGesture(true);

@@ -5,6 +5,7 @@ import { translate as t } from '@/core/i18n/index';
 
 interface UseYouTubePlayerControlsOptions {
   playerRef: MutableRefObject<any>;
+  autoplayMutedRef: MutableRefObject<boolean>;
   currentTime: number;
   duration: number;
   isPlaying: boolean;
@@ -24,6 +25,7 @@ interface UseYouTubePlayerControlsOptions {
 
 export function useYouTubePlayerControls({
   playerRef,
+  autoplayMutedRef,
   currentTime,
   duration,
   isPlaying,
@@ -40,11 +42,22 @@ export function useYouTubePlayerControls({
   setNeedsUserGesture,
   setIsScrubbing,
 }: UseYouTubePlayerControlsOptions) {
+  const restoreSound = () => {
+    if (!autoplayMutedRef.current) return;
+    autoplayMutedRef.current = false;
+    try {
+      playerRef.current?.unMute?.();
+      playerRef.current?.setVolume?.(100);
+    } catch (e) {}
+  };
+
   const handleUnlockAutoplay = () => {
     setNeedsUserGesture(false);
+    autoplayMutedRef.current = false;
     if (playerRef.current) {
       try {
         playerRef.current.unMute?.();
+        playerRef.current.setVolume?.(100);
         playerRef.current.playVideo?.();
         setIsPlaying(true);
       } catch (e) {}
@@ -73,6 +86,7 @@ export function useYouTubePlayerControls({
     lastKnownTimeRef.current = newTime;
     setCurrentTime(newTime);
     setNeedsUserGesture(false);
+    restoreSound();
 
     try {
       if (typeof playerRef.current.seekTo === 'function') {
@@ -111,6 +125,7 @@ export function useYouTubePlayerControls({
 
     ignoreLocalStateChangeUntilRef.current = Date.now() + 3500;
     setNeedsUserGesture(false);
+    restoreSound();
     const time = playerRef.current.getCurrentTime?.() || currentTime;
     if (isPlaying) {
       setIsPlaying(false);

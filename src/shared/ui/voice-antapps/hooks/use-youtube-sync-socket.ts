@@ -9,6 +9,7 @@ export interface UseYouTubeSyncSocketOptions {
   channelId: string;
   currentUser?: any;
   playerRef: React.MutableRefObject<any>;
+  autoplayMutedRef: React.MutableRefObject<boolean>;
   activeVideoIdRef: React.MutableRefObject<string | null>;
   ignoreLocalStateChangeUntilRef: React.MutableRefObject<number>;
   lastSeekTimestampRef: React.MutableRefObject<number>;
@@ -40,6 +41,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
     channelId,
     currentUser,
     playerRef,
+    autoplayMutedRef,
     activeVideoIdRef,
     ignoreLocalStateChangeUntilRef,
     lastSeekTimestampRef,
@@ -87,6 +89,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
                 if (res && typeof res.catch === 'function') {
                   res.catch(() => {
                     try {
+                      autoplayMutedRef.current = true;
                       playerRef.current?.mute?.();
                       playerRef.current?.playVideo?.();
                       setNeedsUserGesture(true);
@@ -95,6 +98,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
                 }
               } catch (e) {
                 try {
+                  autoplayMutedRef.current = true;
                   playerRef.current?.mute?.();
                   playerRef.current?.playVideo?.();
                   setNeedsUserGesture(true);
@@ -144,6 +148,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
             if (res && typeof res.catch === 'function') {
               res.catch(() => {
                 try {
+                  autoplayMutedRef.current = true;
                   playerRef.current?.mute?.();
                   playerRef.current?.playVideo?.();
                   setNeedsUserGesture(true);
@@ -152,6 +157,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
             }
           } catch (e) {
             try {
+              autoplayMutedRef.current = true;
               playerRef.current?.mute?.();
               playerRef.current?.playVideo?.();
               setNeedsUserGesture(true);
@@ -262,6 +268,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
                 if (res && typeof res.catch === 'function') {
                   res.catch(() => {
                     try {
+                      autoplayMutedRef.current = true;
                       playerRef.current?.mute?.();
                       playerRef.current?.playVideo?.();
                       setNeedsUserGesture(true);
@@ -270,6 +277,7 @@ export function useYouTubeSyncSocket(options: UseYouTubeSyncSocketOptions) {
                 }
               } catch (e) {
                 try {
+                  autoplayMutedRef.current = true;
                   playerRef.current?.mute?.();
                   playerRef.current?.playVideo?.();
                   setNeedsUserGesture(true);

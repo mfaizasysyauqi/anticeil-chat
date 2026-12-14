@@ -51,6 +51,7 @@ export function useYouTubePlayer({
   const [needsUserGesture, setNeedsUserGesture] = useState<boolean>(false);
 
   const playerRef = useRef<any>(null);
+  const autoplayMutedRef = useRef<boolean>(false);
   const ignoreLocalStateChangeUntilRef = useRef<number>(0);
   const lastSeekTimestampRef = useRef<number>(0);
   const lastKnownTimeRef = useRef<number>(cachedState?.currentTime || 0);
@@ -92,7 +93,16 @@ export function useYouTubePlayer({
   const handlePlayerStateChange = (state: number) => {
     if (state === 1) {
       setIsPlaying(true);
-      setNeedsUserGesture(false);
+      let stillMutedForAutoplay = false;
+      if (autoplayMutedRef.current) {
+        try {
+          stillMutedForAutoplay = Boolean(playerRef.current?.isMuted?.());
+        } catch (e) {
+          stillMutedForAutoplay = false;
+        }
+        if (!stillMutedForAutoplay) autoplayMutedRef.current = false;
+      }
+      setNeedsUserGesture(stillMutedForAutoplay);
       const currTime = playerRef.current?.getCurrentTime?.() || 0;
       const durTime = playerRef.current?.getDuration?.() || 0;
       if (durTime > 0 && currTime < durTime - 2) {
@@ -137,6 +147,7 @@ export function useYouTubePlayer({
         activeVideoId,
         hasEndedTriggeredRef,
         playerRef,
+        autoplayMutedRef,
         ignoreLocalStateChangeUntilRef,
         initialSeekTimeRef,
         lastKnownTimeRef,
@@ -231,6 +242,7 @@ export function useYouTubePlayer({
     handleTogglePlayPause,
   } = useYouTubePlayerControls({
     playerRef,
+    autoplayMutedRef,
     currentTime,
     duration,
     isPlaying,
@@ -265,6 +277,7 @@ export function useYouTubePlayer({
 
   return {
     playerRef,
+    autoplayMutedRef,
     currentTime,
     setCurrentTime,
     duration,
