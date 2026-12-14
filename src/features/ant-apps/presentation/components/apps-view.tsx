@@ -4,7 +4,6 @@ import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps'
 import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { AntAppDestinationDialog } from '@/features/ant-apps/presentation/components/antapp-destination-dialog';
-import { AtlasSplitSuggestionDialog } from '@/features/ant-apps/presentation/components/atlas-split-suggestion-dialog';
 import { SplitAppStage } from '@/features/ant-apps/presentation/components/split-app-stage';
 import { AppDetailView } from '@/features/ant-apps/presentation/components/app-detail-view';
 import { AppFormModal } from '@/features/ant-apps/presentation/components/app-form-modal';
@@ -191,22 +190,6 @@ export function AppsView({
           members={members}
           onConfirmLaunch={handleConfirmLaunch}
           onLaunchStandalone={handleLaunchStandalone}
-        />
-
-        <AtlasSplitSuggestionDialog
-          open={Boolean(standalone.copilotSplitSuggestion)}
-          onOpenChange={(open) => {
-            if (!open) standalone.declineCopilotSplit();
-          }}
-          copilotApp={standalone.copilotSplitSuggestion?.copilotApp ?? null}
-          appsToReplace={standalone.copilotSplitSuggestion?.appsToReplace ?? []}
-          onAccept={() => {
-            const copilotAppId = standalone.copilotSplitSuggestion?.copilotApp?.id ?? null;
-            standalone.acceptCopilotSplit();
-            if (copilotAppId) setSelectedAntAppId?.(copilotAppId);
-            setIsAntAppOpen?.(true);
-          }}
-          onDecline={standalone.declineCopilotSplit}
         />
       </>
     );

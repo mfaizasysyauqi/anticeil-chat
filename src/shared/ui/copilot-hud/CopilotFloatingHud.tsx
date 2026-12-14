@@ -63,7 +63,7 @@ export function CopilotFloatingHud({
   };
 
   return (
-    <div className="flex flex-col h-full bg-card text-foreground select-text overflow-hidden">
+    <div className="flex flex-col h-full bg-background text-foreground select-text overflow-hidden">
       <CopilotHudHeader
         activeTab={activeTab}
         effectiveMode={effectiveMode}

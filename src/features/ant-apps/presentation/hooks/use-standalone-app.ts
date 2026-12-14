@@ -21,7 +21,6 @@ export function useStandaloneApp({
   onRequestLaunch,
 }: UseStandaloneAppParams): UseStandaloneAppResult {
   const [panes, setPanes] = useState<StandalonePanesState>(readInitialPanes);
-  const [copilotSplitSuggestionAppId, setCopilotSplitSuggestionAppId] = useState<string | null>(null);
   const { percent: splitPercent, setPercent: setSplitPercent } = useSplitPercent({
     storageKey: 'anticeil_ant_apps_split_percent',
   });
@@ -42,14 +41,12 @@ export function useStandaloneApp({
 
   const openApp = useCallback((app: VoiceAppDefinition) => {
     setPanes((prev) => openIntoPanes(prev, app.id));
-    if (isCopilotAppId(app.id)) setCopilotSplitSuggestionAppId(app.id);
   }, []);
 
   const setStandaloneApp = useCallback(
     (app: VoiceAppDefinition | null) => {
       if (!app) {
         setPanes(EMPTY_PANES);
-        setCopilotSplitSuggestionAppId(null);
         return;
       }
       openApp(app);
@@ -85,37 +82,9 @@ export function useStandaloneApp({
     });
   }, []);
 
-  const isScreenshareOpen = primaryApp?.id === 'screenshare' || secondaryApp?.id === 'screenshare';
-
-  const copilotSplitSuggestion = useMemo<CopilotSplitSuggestion | null>(() => {
-    if (!copilotSplitSuggestionAppId || isScreenshareOpen) return null;
-    const copilotApp = resolveApp(appList, copilotSplitSuggestionAppId);
-    if (!copilotApp) return null;
-    const appsToReplace = [primaryApp, secondaryApp].filter(
-      (app): app is VoiceAppDefinition => Boolean(app && !isCopilotAppId(app.id)),
-    );
-    return { copilotApp, appsToReplace };
-  }, [copilotSplitSuggestionAppId, isScreenshareOpen, appList, primaryApp, secondaryApp]);
-
-  const acceptCopilotSplit = useCallback(() => {
-    if (!copilotSplitSuggestionAppId) return;
-    setPanes({
-      primaryAppId: copilotSplitSuggestionAppId,
-      secondaryAppId: 'screenshare',
-      focusedPane: 'primary',
-      isSplit: true,
-    });
-    setCopilotSplitSuggestionAppId(null);
-  }, [copilotSplitSuggestionAppId]);
-
-  const declineCopilotSplit = useCallback(() => {
-    setCopilotSplitSuggestionAppId(null);
-  }, []);
-
   useEffect(() => {
     if (isAntAppOpen === false) {
       setPanes(EMPTY_PANES);
-      setCopilotSplitSuggestionAppId(null);
       return;
     }
     if (!selectedAntAppId || activeCallChannelId) return;
@@ -127,7 +96,6 @@ export function useStandaloneApp({
   useEffect(() => {
     const handleClose = () => {
       setPanes(EMPTY_PANES);
-      setCopilotSplitSuggestionAppId(null);
     };
     const handleLaunch = (event: Event) => {
       const targetId = (event as CustomEvent<{ appId?: string }>).detail?.appId;
@@ -139,7 +107,6 @@ export function useStandaloneApp({
         return;
       }
       setPanes((prev) => openIntoPanes(prev, app.id));
-      if (isCopilotAppId(app.id)) setCopilotSplitSuggestionAppId(app.id);
     };
     window.addEventListener('anticeil_antapp_close', handleClose);
     window.addEventListener('anticeil_launch_standalone', handleLaunch);
@@ -175,15 +142,8 @@ export function useStandaloneApp({
     focusPane,
     enableSplit,
     swapPanes,
-    copilotSplitSuggestion,
-    acceptCopilotSplit,
-    declineCopilotSplit,
     setSplitPercent,
   };
-}
-
-function isCopilotAppId(appId: string): boolean {
-  return resolveAtlasCopilotAlias(appId).canonicalId === 'atlas-copilot';
 }
 
 function resolveApp(appList: VoiceAppDefinition[], appId: string | null): VoiceAppDefinition | null {
@@ -281,9 +241,6 @@ export interface UseStandaloneAppResult {
   focusPane: (pane: AppPaneId) => void;
   enableSplit: () => void;
   swapPanes: () => void;
-  copilotSplitSuggestion: CopilotSplitSuggestion | null;
-  acceptCopilotSplit: () => void;
-  declineCopilotSplit: () => void;
   setSplitPercent: (percent: number) => void;
 }
 
@@ -292,9 +249,4 @@ interface StandalonePanesState {
   secondaryAppId: string | null;
   focusedPane: AppPaneId;
   isSplit: boolean;
-}
-
-export interface CopilotSplitSuggestion {
-  copilotApp: VoiceAppDefinition;
-  appsToReplace: VoiceAppDefinition[];
 }
