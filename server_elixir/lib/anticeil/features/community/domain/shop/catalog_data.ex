@@ -64,6 +64,57 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       collection: "Anticeil Originals",
       featured: false,
       description: "Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah."
+    },
+    %{
+      id: "crimson_kitsune",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Telinga kitsune porselen dengan lonceng emas berayun sejenak & bara roh lembut."
+    },
+    %{
+      id: "jade_bonsai",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Dahan bonsai giok keramik melepaskan helai daun singkat lalu kembali tenang."
+    },
+    %{
+      id: "aurora_tiara",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Mahkota kristal es perak dengan kilau prisma bintang singkat di puncak avatar."
+    },
+    %{
+      id: "sunset_torii",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Gerbang Torii senja dengan pijar lentera melayang sebentar sebelum kembali hening."
+    },
+    %{
+      id: "moss_terrarium",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Terarium lumut dengan jamur bercahaya & spora mint lembut yang muncul sesaat."
+    },
+    %{
+      id: "obsidian_katana_frame",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut."
+    },
+    %{
+      id: "crimson_lantern_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat."
+    },
+    %{
+      id: "jade_fireflies_fx",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang."
     }
   ]
 
@@ -117,7 +168,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "solar_fireflies_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v10_discord_play_once"
+  @seed_key "community_shop_catalog_seeded_v11_expanded_discord"
 
   @default_shop_collections [
     %{

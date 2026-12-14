@@ -4,50 +4,9 @@ defmodule Anticeil.Features.Community.Automod do
   alias Anticeil.Features.Community.Audit
   alias Anticeil.Features.Community.Runtime.AutomodState, as: State
   alias Anticeil.Features.Community.Moderation.{Members, Safety}
-  alias Anticeil.Features.Users.Permissions.Policy.Content
+  alias Anticeil.Shared.Compute.RustBridge
 
-  @flagged_abuse_words [
-    "scam",
-    "phishing",
-    "carding",
-    "slot gacor",
-    "judol",
-    "judi online",
-    "hack akun",
-    "kirim saldo",
-    "cheat gratis",
-    "token grabber"
-  ]
-
-  @severe_profanity_words [
-    "anjing",
-    "bangsat",
-    "babi",
-    "kontol",
-    "memek",
-    "ngentot",
-    "fuck",
-    "bitch",
-    "asshole",
-    "kys"
-  ]
-
-  @severe_profanity_matchers Enum.map(@severe_profanity_words, fn word ->
-                               {word, Regex.compile!("\\b#{Regex.escape(word)}\\b", "i")}
-                             end)
-
-  @known_spam_patterns [
-    ~r/free[-.\s]?nitro/i,
-    ~r/discord[-.\s]?(?:nitro|gift|app\.ru)/i,
-    ~r/steamcommun[il]ty/i,
-    ~r/airdrop[-.\s]?claim/i,
-    ~r/wallet[-.\s]?connect[-.\s]?claim/i,
-    ~r/grabify\.link/i,
-    ~r/iplogger\.org/i,
-    ~r/@everyone\s+.*(?:http|free|claim|airdrop)/i
-  ]
-
-  @explicit_url_or_name_pattern ~r/(nsfw|porn|xxx|hentai|nude|gore|explicit|bokep|sexvideo)/i
+  require Logger
 
   def evaluate_colony_safety_content(hub_id, params) do
     %{hubRow: hub_row, safety: saved_safety} =
@@ -66,7 +25,6 @@ defmodule Anticeil.Features.Community.Automod do
     is_privileged = sender_role in ["owner", "admin"]
     is_moderator_or_higher = is_privileged or sender_role == "moderator"
     content_str = to_string(params[:content] || "")
-    lower_content = String.downcase(content_str)
     attachments = if is_list(params[:attachments]), do: params[:attachments], else: []
     dry_run = params[:dryRun] == true
 
@@ -97,42 +55,74 @@ defmodule Anticeil.Features.Community.Automod do
       isPrivileged: is_privileged,
       isModeratorOrHigher: is_moderator_or_higher,
       contentStr: content_str,
-      lowerContent: lower_content,
       atts: attachments,
       dryRun: dry_run,
       safety: safety,
       hubRow: hub_row
     }
 
-    timeout_block || run_content_checks(eval) || run_rate_checks(eval) || %{allowed: true}
+    verdict = evaluate_policy(eval)
+
+    timeout_block || run_content_checks(eval, verdict) || run_rate_checks(eval, verdict) ||
+      %{allowed: true}
   end
 
-  defp run_content_checks(e) do
-    safety = e.safety
+  defp evaluate_policy(e) do
+    payload = %{
+      "content" => e.contentStr,
+      "attachments" => e.atts,
+      "isPrivileged" => e.isPrivileged,
+      "hubInviteCode" => hub_field(e.hubRow, "invite_code", "inviteCode"),
+      "hubInviteVanity" => hub_field(e.hubRow, "custom_invite_vanity", "customInviteVanity"),
+      "safety" => %{
+        "blockEveryoneMentions" => e.safety.autoMod.blockEveryoneMentions,
+        "restrictEveryoneMention" => e.safety.permissions.restrictEveryoneMention,
+        "customBlocklist" => blocklist(e.safety.autoMod.customBlocklist),
+        "blockFlaggedWords" => e.safety.autoMod.blockFlaggedWords,
+        "blockSevereProfanity" => e.safety.autoMod.blockSevereProfanity,
+        "blockKnownSpam" => e.safety.dmSpamProtection.blockKnownSpam,
+        "filterInvites" => e.safety.dmSpamProtection.filterInvites,
+        "blockSpamRepeated" => e.safety.autoMod.blockSpamRepeated,
+        "filterExplicitMedia" => e.safety.dmSpamProtection.filterExplicitMedia
+      }
+    }
 
-    everyone_block =
-      if (safety.autoMod.blockEveryoneMentions or safety.permissions.restrictEveryoneMention) and
-           not e.isPrivileged do
-        cond do
-          String.contains?(e.lowerContent, "@everyone") -> everyone_mention_block("@everyone", e)
-          String.contains?(e.lowerContent, "@here") -> everyone_mention_block("@here", e)
-          true -> nil
-        end
-      end
+    case RustBridge.compute("content.evaluate_message", payload) do
+      {:ok, verdict} when is_map(verdict) ->
+        verdict
 
-    everyone_block ||
-      custom_blocklist_block(e) ||
-      flagged_words_block(e) ||
-      profanity_block(e) ||
-      known_spam_block(e) ||
-      invite_filter_block(e)
-  end
-
-  defp everyone_mention_block(keyword, e) do
-    unless e.dryRun do
-      emit_incident(e, "AUTOMOD_BLOCK", keyword, "restrictEveryoneMention")
+      {:error, reason} ->
+        Logger.warning("evaluasi AutoMod di worker Rust gagal: #{inspect(reason)}")
+        %{}
     end
+  end
 
+  defp hub_field(hub_row, snake_key, camel_key) do
+    value = if is_map(hub_row), do: hub_row[snake_key] || hub_row[camel_key], else: nil
+    to_string(value || "")
+  end
+
+  defp blocklist(entries) when is_list(entries), do: Enum.filter(entries, &is_binary/1)
+  defp blocklist(_entries), do: []
+
+  defp run_content_checks(e, verdict) do
+    case verdict do
+      %{"blockedRule" => rule, "matchedKeyword" => keyword} when is_binary(rule) ->
+        unless e.dryRun do
+          emit_incident(e, "AUTOMOD_BLOCK", keyword || rule, audit_rule(rule))
+        end
+
+        block_result(rule, keyword)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp audit_rule("blockEveryoneMentions"), do: "restrictEveryoneMention"
+  defp audit_rule(rule), do: rule
+
+  defp block_result("blockEveryoneMentions", keyword) do
     %{
       allowed: false,
       status: 400,
@@ -144,161 +134,72 @@ defmodule Anticeil.Features.Community.Automod do
     }
   end
 
-  defp custom_blocklist_block(e) do
-    blocklist = e.safety.autoMod.customBlocklist
-
-    matched =
-      if is_list(blocklist) and e.lowerContent != "" do
-        Enum.find(blocklist, fn keyword ->
-          is_binary(keyword) and keyword != "" and
-            String.contains?(e.lowerContent, String.downcase(keyword))
-        end)
-      end
-
-    if matched do
-      unless e.dryRun do
-        emit_incident(e, "AUTOMOD_BLOCK", matched, "customBlocklist")
-      end
-
-      %{
-        allowed: false,
-        status: 400,
-        error: "AUTOMOD_CUSTOM_KEYWORD",
-        rule: "customBlocklist",
-        matchedKeyword: matched,
-        message: "Pesan diblokir oleh AutoMod: mengandung frasa terlarang (\"#{matched}\")."
-      }
-    end
+  defp block_result("customBlocklist", keyword) do
+    %{
+      allowed: false,
+      status: 400,
+      error: "AUTOMOD_CUSTOM_KEYWORD",
+      rule: "customBlocklist",
+      matchedKeyword: keyword,
+      message: "Pesan diblokir oleh AutoMod: mengandung frasa terlarang (\"#{keyword}\")."
+    }
   end
 
-  defp flagged_words_block(e) do
-    if e.safety.autoMod.blockFlaggedWords and e.lowerContent != "" do
-      matched = Enum.find(@flagged_abuse_words, &String.contains?(e.lowerContent, &1))
-
-      if matched do
-        unless e.dryRun do
-          emit_incident(e, "AUTOMOD_BLOCK", matched, "blockFlaggedWords")
-        end
-
-        %{
-          allowed: false,
-          status: 400,
-          error: "AUTOMOD_FLAGGED_WORD",
-          rule: "blockFlaggedWords",
-          matchedKeyword: matched,
-          message:
-            "Pesan diblokir oleh AutoMod: terdeteksi kata berisiko tinggi (\"#{matched}\")."
-        }
-      end
-    end
+  defp block_result("blockFlaggedWords", keyword) do
+    %{
+      allowed: false,
+      status: 400,
+      error: "AUTOMOD_FLAGGED_WORD",
+      rule: "blockFlaggedWords",
+      matchedKeyword: keyword,
+      message: "Pesan diblokir oleh AutoMod: terdeteksi kata berisiko tinggi (\"#{keyword}\")."
+    }
   end
 
-  defp profanity_block(e) do
-    if e.safety.autoMod.blockSevereProfanity and e.lowerContent != "" do
-      matched =
-        Enum.find_value(@severe_profanity_matchers, fn {word, pattern} ->
-          if Regex.match?(pattern, e.lowerContent) or
-               (String.length(word) >= 5 and String.contains?(e.lowerContent, word)) do
-            word
-          end
-        end)
-
-      if matched do
-        unless e.dryRun do
-          emit_incident(e, "AUTOMOD_BLOCK", matched, "blockSevereProfanity")
-        end
-
-        %{
-          allowed: false,
-          status: 400,
-          error: "AUTOMOD_PROFANITY",
-          rule: "blockSevereProfanity",
-          matchedKeyword: matched,
-          message:
-            "Pesan diblokir oleh AutoMod: mengandung kata-kata kasar atau ujaran terlarang."
-        }
-      end
-    end
+  defp block_result("blockSevereProfanity", keyword) do
+    %{
+      allowed: false,
+      status: 400,
+      error: "AUTOMOD_PROFANITY",
+      rule: "blockSevereProfanity",
+      matchedKeyword: keyword,
+      message: "Pesan diblokir oleh AutoMod: mengandung kata-kata kasar atau ujaran terlarang."
+    }
   end
 
-  defp known_spam_block(e) do
-    if e.safety.dmSpamProtection.blockKnownSpam and e.contentStr != "" do
-      matched = Enum.find(@known_spam_patterns, &Regex.match?(&1, e.contentStr))
-
-      if matched do
-        unless e.dryRun do
-          emit_incident(e, "AUTOMOD_BLOCK", "phishing-spam-link", "blockKnownSpam")
-        end
-
-        %{
-          allowed: false,
-          status: 400,
-          error: "AUTOMOD_KNOWN_SPAM",
-          rule: "blockKnownSpam",
-          matchedKeyword: "phishing-spam-link",
-          message:
-            "Pesan diblokir oleh Proteksi Spam: terdeteksi pola tautan phishing atau penipuan."
-        }
-      end
-    end
+  defp block_result("blockKnownSpam", keyword) do
+    %{
+      allowed: false,
+      status: 400,
+      error: "AUTOMOD_KNOWN_SPAM",
+      rule: "blockKnownSpam",
+      matchedKeyword: keyword,
+      message: "Pesan diblokir oleh Proteksi Spam: terdeteksi pola tautan phishing atau penipuan."
+    }
   end
 
-  defp invite_filter_block(e) do
-    if e.safety.dmSpamProtection.filterInvites and not e.isPrivileged and e.contentStr != "" do
-      case Regex.run(
-             ~r/(discord\.(?:gg|com\/invite)|t\.me\/joinchat|t\.me\/[a-zA-Z0-9_]+|anticeil\.com\/invite\/[a-zA-Z0-9_-]+)/i,
-             e.contentStr
-           ) do
-        [matched | _] ->
-          own_code =
-            String.downcase(
-              to_string((e.hubRow && (e.hubRow["invite_code"] || e.hubRow["inviteCode"])) || "")
-            )
-
-          vanity =
-            String.downcase(
-              to_string(
-                (e.hubRow && (e.hubRow["custom_invite_vanity"] || e.hubRow["customInviteVanity"])) ||
-                  ""
-              )
-            )
-
-          matched_str = String.downcase(matched)
-
-          is_self_invite =
-            (own_code != "" and String.contains?(matched_str, own_code)) or
-              (vanity != "" and String.contains?(matched_str, vanity))
-
-          if not is_self_invite do
-            unless e.dryRun do
-              emit_incident(e, "AUTOMOD_BLOCK", matched, "filterInvites")
-            end
-
-            %{
-              allowed: false,
-              status: 400,
-              error: "AUTOMOD_INVITE_FILTERED",
-              rule: "filterInvites",
-              matchedKeyword: matched,
-              message:
-                "Pesan diblokir: tautan undangan komunitas luar tidak diizinkan oleh kebijakan keamanan colony."
-            }
-          end
-
-        _ ->
-          nil
-      end
-    end
+  defp block_result("filterInvites", keyword) do
+    %{
+      allowed: false,
+      status: 400,
+      error: "AUTOMOD_INVITE_FILTERED",
+      rule: "filterInvites",
+      matchedKeyword: keyword,
+      message:
+        "Pesan diblokir: tautan undangan komunitas luar tidak diizinkan oleh kebijakan keamanan colony."
+    }
   end
 
-  defp run_rate_checks(e) do
-    repeated_spam_block(e) || explicit_media_block(e) || unverified_uploads_block(e) ||
-      new_member_rate_limit_block(e)
+  defp block_result(_rule, _keyword), do: nil
+
+  defp run_rate_checks(e, verdict) do
+    repeated_spam_block(e, verdict) || explicit_media_block(e, verdict) ||
+      unverified_uploads_block(e) || new_member_rate_limit_block(e)
   end
 
-  defp repeated_spam_block(e) do
+  defp repeated_spam_block(e, verdict) do
     if e.safety.autoMod.blockSpamRepeated and e.contentStr != "" do
-      char_flood = Regex.match?(~r/(.)\1{8,}/, e.contentStr)
+      char_flood = verdict["charFlood"] == true
 
       key = "#{e.hubId}:#{e.channelId || "ch"}:#{e.senderId || e.senderName}"
       prev = State.get_repeated(key)
@@ -334,30 +235,20 @@ defmodule Anticeil.Features.Community.Automod do
     end
   end
 
-  defp explicit_media_block(e) do
-    if e.safety.dmSpamProtection.filterExplicitMedia and e.atts != [] and not e.isPrivileged do
-      has_explicit_att =
-        Enum.any?(e.atts, fn att ->
-          Regex.match?(@explicit_url_or_name_pattern, "#{att["name"] || ""} #{att["url"] || ""}")
-        end)
-
-      sensitivity =
-        Content.classify_message_sensitivity(e.contentStr, e.atts, nil, %{scanSafeDm: true})
-
-      if has_explicit_att or sensitivity.sensitivity in ["graphic", "mature"] do
-        unless e.dryRun do
-          emit_incident(e, "AUTOMOD_BLOCK", "explicit-media", "filterExplicitMedia")
-        end
-
-        %{
-          allowed: false,
-          status: 400,
-          error: "AUTOMOD_EXPLICIT_MEDIA",
-          rule: "filterExplicitMedia",
-          matchedKeyword: "explicit-media",
-          message: "Unggahan media eksplisit diblokir oleh Filter Keamanan Colony."
-        }
+  defp explicit_media_block(e, verdict) do
+    if verdict["explicitMedia"] == true do
+      unless e.dryRun do
+        emit_incident(e, "AUTOMOD_BLOCK", "explicit-media", "filterExplicitMedia")
       end
+
+      %{
+        allowed: false,
+        status: 400,
+        error: "AUTOMOD_EXPLICIT_MEDIA",
+        rule: "filterExplicitMedia",
+        matchedKeyword: "explicit-media",
+        message: "Unggahan media eksplisit diblokir oleh Filter Keamanan Colony."
+      }
     end
   end
 

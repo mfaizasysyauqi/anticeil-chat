@@ -31,6 +31,7 @@ defmodule Anticeil.MixProject do
       {:postgrex, "~> 0.19"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.5"},
+      {:rustler, "~> 0.38.0", runtime: false},
       {:bcrypt_elixir, "~> 3.0"}
     ]
   end

@@ -18,6 +18,10 @@ config :anticeil_chat_api, AnticeilWeb.Endpoint,
 
 config :phoenix, :json_library, Jason
 
+config :anticeil_chat_api, Anticeil.Shared.Compute.Native,
+  crate: :anticeil_nif,
+  path: "../server_rust/nif"
+
 config :anticeil_chat_api,
        :overlay_repository,
        Anticeil.Features.Overlay.Data.Repositories.OverlayRepository

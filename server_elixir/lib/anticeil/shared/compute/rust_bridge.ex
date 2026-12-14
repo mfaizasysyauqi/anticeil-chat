@@ -13,22 +13,47 @@ defmodule Anticeil.Shared.Compute.RustBridge do
 
   alias Anticeil.Core.Events.EventBus
   alias Anticeil.Core.Ids
-  alias Anticeil.Shared.Compute.{Binary, Worker}
+  alias Anticeil.Shared.Compute.{Binary, Native, Worker}
 
   @timeout 10_000
 
   def compute(op, payload, opts \\ []) when is_binary(op) do
     id = Ids.generate_ap_id(26)
-    request = EventBus.compute_envelope("compute.request", id, %{"op" => op, "payload" => payload})
-    EventBus.publish("rust:compute", request)
+    use_native = native_supports?(op)
 
-    result = dispatch(request, Keyword.get(opts, :timeout, @timeout))
+    request =
+      EventBus.compute_envelope("compute.request", id, %{"op" => op, "payload" => payload})
+
+    EventBus.publish(
+      "rust:compute",
+      Map.put(request, "transport", if(use_native, do: "nif", else: "port"))
+    )
+
+    result =
+      if use_native do
+        dispatch_native(op, payload)
+      else
+        dispatch(request, Keyword.get(opts, :timeout, @timeout))
+      end
 
     publish_result(id, result)
     result
   end
 
   def binary_path, do: Binary.path()
+
+  defp native_supports?(op) do
+    Native.supports(op)
+  rescue
+    ErlangError -> false
+  end
+
+  defp dispatch_native(op, payload) do
+    case Native.compute(op, Jason.encode!(payload)) do
+      {:ok, result_json} -> Jason.decode(result_json)
+      {:error, reason} -> {:error, reason}
+    end
+  end
 
   defp dispatch(request, timeout) do
     if Process.whereis(Worker) do

@@ -21,10 +21,17 @@ export const STANDARD_AI_MODELS: AiModelOption[] = [
   {
     id: 'openrouter/meta/muse-ember-1.1:free',
     name: 'Muse Ember 1.1',
-    desc: 'Model AI untuk percakapan dan tool call',
+    desc: 'Model AI multimodal untuk percakapan, gambar, dan tool call',
     provider: 'openrouter',
+    inputModalities: ['text', 'image'],
   },
 ];
+
+export function modelSupportsImageInput(modelId?: string | null): boolean {
+  if (!modelId) return false;
+  const model = getPlanAiModels().find((item) => item.id === modelId);
+  return model?.inputModalities?.includes('image') === true;
+}
 
 export function getPlanAiModels(): AiModelOption[] {
   if (typeof window === 'undefined' || !hasByokAccess()) {

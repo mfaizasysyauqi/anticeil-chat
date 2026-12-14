@@ -21,4 +21,12 @@ export const enPart026: Record<string, string> = {
   "Unduh hasil": "Download result",
   "Rentang halaman tidak valid.": "Invalid page range.",
   "Tidak boleh menghapus semua halaman.": "You cannot remove every page.",
+  "Telinga kitsune porselen dengan lonceng emas berayun sejenak & bara roh lembut.": "Porcelain kitsune ears with a briefly chiming gold bell and gentle spirit embers.",
+  "Dahan bonsai giok keramik melepaskan helai daun singkat lalu kembali tenang.": "A ceramic jade bonsai branch shedding a fleeting leaf drift before settling still.",
+  "Mahkota kristal es perak dengan kilau prisma bintang singkat di puncak avatar.": "A faceted silver ice-crystal tiara whose prism stars glint briefly above your avatar.",
+  "Gerbang Torii senja dengan pijar lentera melayang sebentar sebelum kembali hening.": "A twilight Torii gate with lantern sparks drifting upward once before resting calm.",
+  "Terarium lumut dengan jamur bercahaya & spora mint lembut yang muncul sesaat.": "A mossy terrarium with glowing emerald mushrooms and fleeting mint spores.",
+  "Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.": "Rounded brushed obsidian frame with cyan prism studs that glint briefly in the corners.",
+  "Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat.": "Lacquered crimson frame trimmed with gold beads and a brief warm lantern glow.",
+  "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang.": "Jade and gold fireflies drift gently once before resting as calm corner glows.",
 };

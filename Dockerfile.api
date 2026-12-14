@@ -6,8 +6,9 @@ WORKDIR /rust
 
 COPY server_rust/Cargo.toml server_rust/Cargo.lock ./
 COPY server_rust/src ./src
+COPY server_rust/nif ./nif
 
-RUN cargo build --release --locked
+RUN cargo build --release --locked -p anticeil-compute -p anticeil_nif
 
 FROM hexpm/elixir:1.20.5-erlang-29.2-alpine-3.21.9 AS builder
 
@@ -22,6 +23,8 @@ RUN mix local.hex --force && mix local.rebar --force && mix deps.get --only prod
 
 COPY server_elixir/config config
 COPY server_elixir/lib lib
+
+COPY --from=rust-builder /rust/target/release/libanticeil_nif.so ./priv/native/anticeil_nif.so
 
 RUN mix deps.compile && mix compile && mix release
 

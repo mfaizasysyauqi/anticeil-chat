@@ -3,6 +3,9 @@ defmodule Anticeil.Features.Users.DataExport do
   alias Anticeil.Features.Community.Engine.{Users}
   alias Anticeil.Features.Community.Runtime.State
   alias Anticeil.Features.Users.ProfilePayload
+  alias Anticeil.Shared.Compute.RustBridge
+
+  require Logger
 
   def export_user_data(caller_id) do
     if caller_id in [nil, "", "default-user", "me"] do
@@ -197,12 +200,12 @@ defmodule Anticeil.Features.Users.DataExport do
               "presence" => State.resolve_public_presence_status(caller_id, caller_id)
             }
           end,
-        "profile" => sanitize_export_record(profile_payload),
+        "profile" => profile_payload,
         "settings" => %{
           "privacy" => full_settings.privacy,
           "permissions" => full_settings.permissions,
           "activityPrivacy" => full_settings.activityPrivacy,
-          "raw" => sanitize_export_record(full_settings.raw)
+          "raw" => full_settings.raw
         },
         "colonies" => member_rows,
         "social" => %{
@@ -215,47 +218,50 @@ defmodule Anticeil.Features.Users.DataExport do
           if(authored_message_rows == [], do: memory_messages, else: authored_message_rows),
         "notifications" => notification_rows,
         "activityAndBadges" => %{
-          "badgesSummary" => sanitize_export_record(badges_summary),
-          "liveActivity" => sanitize_export_record(profile_payload["currentActivity"] || nil),
-          "registeredGames" => sanitize_export_record(kv_registered_games),
-          "overlayReports" => sanitize_export_record(kv_overlay_reports)
+          "badgesSummary" => badges_summary,
+          "liveActivity" => profile_payload["currentActivity"] || nil,
+          "registeredGames" => kv_registered_games,
+          "overlayReports" => kv_overlay_reports
         },
         "connectionsAndApps" => %{
-          "profileConnections" => sanitize_export_record(profile_payload["connections"] || []),
-          "authorizedApps" => sanitize_export_record(kv_auth_apps)
+          "profileConnections" => profile_payload["connections"] || [],
+          "authorizedApps" => kv_auth_apps
         },
-        "sessions" => sanitize_export_record(kv_sessions),
+        "sessions" => kv_sessions,
         "billing" => %{
-          "subscriptions" => sanitize_export_record(subscription_rows),
-          "transactions" => sanitize_export_record(transaction_rows),
-          "gifts" => sanitize_export_record(gift_rows)
+          "subscriptions" => subscription_rows,
+          "transactions" => transaction_rows,
+          "gifts" => gift_rows
         }
       }
 
       date_tag = Date.utc_today() |> Date.to_iso8601()
       filename = "anticeil-data-package-#{caller_id}-#{date_tag}.json"
 
-      {:ok, export_package, filename}
+      case redact_export(export_package) do
+        {:ok, redacted_package} ->
+          {:ok, redacted_package, filename}
+
+        {:error, _reason} ->
+          {:error, 503,
+           %{
+             error: "EXPORT_REDACTION_UNAVAILABLE",
+             message: "Paket data tidak bisa dibuat karena layanan redaksi tidak tersedia."
+           }}
+      end
     end
   end
 
-  def sanitize_export_record(item) when is_list(item),
-    do: Enum.map(item, &sanitize_export_record/1)
+  def redact_export(item) do
+    case RustBridge.compute("users.redact_export", %{"record" => item}) do
+      {:ok, %{"record" => redacted}} ->
+        {:ok, redacted}
 
-  def sanitize_export_record(item) when is_map(item) and not is_struct(item) do
-    Enum.reduce(item, %{}, fn {key, value}, acc ->
-      key_string = to_string(key)
-
-      if Regex.match?(~r/token|password|secret|hash|key/i, key_string) and
-           not Regex.match?(~r/user_id|id|keybind|hotkey|name|title/i, key_string) do
-        acc
-      else
-        Map.put(acc, key, value)
-      end
-    end)
+      {:error, reason} ->
+        Logger.warning("redaksi data ekspor di worker Rust gagal: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
-
-  def sanitize_export_record(item), do: item
 
   defp kv_or_empty(key) do
     case Anticeil.Core.Kv.get(key, []) do

@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261213_r1';
+const COSMETIC_ASSET_VERSION = '20261214_r1';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -120,14 +120,22 @@ function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
 export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   sleepy_kitty: blenderMediaSet('sleepy_kitty'),
   stellar_monocle: blenderMediaSet('stellar_monocle'),
+  crimson_kitsune: blenderMediaSet('crimson_kitsune'),
+  aurora_tiara: blenderMediaSet('aurora_tiara'),
   froggy_lily: blenderMediaSet('froggy_lily'),
   cherry_breeze: blenderMediaSet('cherry_breeze'),
+  jade_bonsai: blenderMediaSet('jade_bonsai'),
   midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
   koi_serenity: blenderMediaSet('koi_serenity'),
   cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
+  sunset_torii: blenderMediaSet('sunset_torii'),
+  moss_terrarium: blenderMediaSet('moss_terrarium'),
   gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),
+  obsidian_katana_frame: blenderMediaSet('obsidian_katana_frame'),
+  crimson_lantern_frame: blenderMediaSet('crimson_lantern_frame'),
   starlight_curtain: blenderMediaSet('starlight_curtain'),
   golden_petals_fx: blenderMediaSet('golden_petals_fx'),
+  jade_fireflies_fx: blenderMediaSet('jade_fireflies_fx'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -138,12 +146,15 @@ export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaS
 export const FRAME_OPTIONS = [
   { id: 'none', label: 'Tanpa Frame' },
   { id: 'gilded_botanical_frame', label: 'Botanical Filigree' },
+  { id: 'obsidian_katana_frame', label: 'Obsidian Prism' },
+  { id: 'crimson_lantern_frame', label: 'Lantern Silk' },
 ];
 
 export const EFFECT_OPTIONS = [
   { id: 'none', label: 'Tanpa Efek' },
   { id: 'starlight_curtain', label: 'Prism Veil' },
   { id: 'golden_petals_fx', label: 'Autumn Drift' },
+  { id: 'jade_fireflies_fx', label: 'Firefly Hollow' },
 ];
 
 export const THEME_OPTIONS = [
@@ -161,6 +172,9 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'stellar_monocle', label: 'Astral Loupe', icon: 'telescope' },
   { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
   { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
+  { id: 'crimson_kitsune', label: 'Kitsune Mask', icon: 'sparkles' },
+  { id: 'jade_bonsai', label: 'Jade Bonsai', icon: 'leaf' },
+  { id: 'aurora_tiara', label: 'Frost Tiara', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -173,15 +187,20 @@ export const DISPLAY_NAME_STYLE_OPTIONS = [
 
 const FRAME_RING_MAP: Record<string, string> = {
   gilded_botanical_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
+  obsidian_katana_frame: 'ring-2 ring-cyan-400/75 ring-offset-2 ring-offset-card',
+  crimson_lantern_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   gilded_botanical_frame: 'border border-amber-400/60 shadow-[0_0_20px_rgba(251,191,36,0.25)]',
+  obsidian_katana_frame: 'border border-cyan-400/55 shadow-[0_0_18px_rgba(34,211,238,0.20)]',
+  crimson_lantern_frame: 'border border-rose-500/65 shadow-[0_0_20px_rgba(244,63,94,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
   golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
+  jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

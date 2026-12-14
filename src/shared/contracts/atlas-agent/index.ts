@@ -130,6 +130,15 @@ export interface AiToolCall {
   };
 }
 
+export type AiModelInputModality = 'text' | 'image';
+
+export interface AiMessageAttachment {
+  type: 'image';
+  name: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
 export interface AiMessage {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -137,6 +146,7 @@ export interface AiMessage {
   createdAt: string;
   toolCalls?: AiToolCall[];
   artifacts?: AiArtifact[];
+  attachments?: AiMessageAttachment[];
 }
 
 export type AiArtifactType =
@@ -199,6 +209,7 @@ export interface AiModelOption {
   name: string;
   desc: string;
   provider?: AiProviderId;
+  inputModalities?: AiModelInputModality[];
 }
 
 export interface AiEngineConfig {

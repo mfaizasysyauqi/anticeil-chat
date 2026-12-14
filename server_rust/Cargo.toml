@@ -5,6 +5,18 @@ edition = "2021"
 description = "Anticeil Rust compute worker (media/audio pipeline, WebRTC worker, heavy calculation)"
 license = "MIT"
 
+[lib]
+name = "anticeil_compute"
+path = "src/lib.rs"
+
+[[bin]]
+name = "anticeil-compute"
+path = "src/main.rs"
+
+[workspace]
+members = ["nif"]
+resolver = "2"
+
 [dependencies]
 tokio = { version = "1", features = ["sync", "rt", "macros", "time"] }
 serde = { version = "1", features = ["derive"] }

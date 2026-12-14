@@ -37,7 +37,7 @@ defmodule Anticeil.Shared.Compute.RustBridgeTest do
     EventBus.unsubscribe("rust:result")
   end
 
-  test "telemetry mencatat hasil compute" do
+  test "telemetry mencatat hasil compute dan p95 per op" do
     before = Telemetry.stats()
 
     assert {:ok, %{"pong" => true}} = RustBridge.compute("ping", %{})
@@ -45,16 +45,53 @@ defmodule Anticeil.Shared.Compute.RustBridgeTest do
     after_stats = Telemetry.stats()
     assert after_stats.completed >= before.completed + 1
     assert after_stats.failed == before.failed
+    assert is_integer(after_stats.p95_ms)
+    assert after_stats.per_op["ping"].count >= 1
+    assert is_integer(after_stats.per_op["ping"].p95_ms)
+  end
+
+  test "NIF menangani op mikro dan menolak op berat" do
+    alias Anticeil.Shared.Compute.Native
+
+    assert Native.supports("ping")
+    refute Native.supports("cv.extract")
+    assert {:ok, "{\"pong\":true}"} = Native.compute("ping", "{}")
+    assert {:error, message} = Native.compute("cv.extract", "{}")
+    assert message =~ "tidak diizinkan"
+  end
+
+  test "op mikro dikirim lewat NIF, op berat lewat port" do
+    :ok = EventBus.subscribe("rust:compute")
+
+    assert {:ok, %{"pong" => true}} = RustBridge.compute("ping", %{})
+    assert_receive {:anticeil_event, "rust:compute", nif_request}, 1_000
+    assert nif_request["op"] == "ping"
+    assert nif_request["transport"] == "nif"
+
+    assert {:ok, %{"text" => "Halo"}} = RustBridge.compute("cv.extract", %{"rawText" => "Halo"})
+    assert_receive {:anticeil_event, "rust:compute", port_request}, 1_000
+    assert port_request["op"] == "cv.extract"
+    assert port_request["transport"] == "port"
+
+    EventBus.unsubscribe("rust:compute")
   end
 
   test "persistent worker memakai satu port untuk banyak request" do
-    assert {:ok, _} = RustBridge.compute("ping", %{})
+    assert {:ok, _} = RustBridge.compute("cv.extract", %{"rawText" => "halo"})
     %{port: first_port, port_open: true} = Worker.status()
 
-    assert {:ok, _} = RustBridge.compute("ping", %{})
+    assert {:ok, _} = RustBridge.compute("cv.extract", %{"rawText" => "halo"})
     %{port: second_port, port_open: true, pending: 0} = Worker.status()
 
     assert first_port == second_port
+  end
+
+  test "pool worker dibatasi oleh pool_size" do
+    assert {:ok, _} = RustBridge.compute("cv.extract", %{"rawText" => "halo"})
+    %{open_ports: open_ports, pool_size: pool_size} = Worker.status()
+
+    assert open_ports >= 1
+    assert open_ports <= pool_size
   end
 
   test "persistent worker melayani request bersamaan dengan korelasi id" do

@@ -15,9 +15,10 @@ defmodule Anticeil.Features.Users.Permissions.Policy.ContentTest do
   end
 
   test "klasifikasi sensitivitas konten dan attachment" do
-    result = Content.classify_message_sensitivity("[gore] lihat", [
-      %{"name" => "photo", "url" => "nsfw_1.png", "extra" => "tetap"}
-    ])
+    result =
+      Content.classify_message_sensitivity("[gore] lihat", [
+        %{"name" => "photo", "url" => "nsfw_1.png", "extra" => "tetap"}
+      ])
 
     assert result.sensitivity == "graphic"
     assert [attachment] = result.annotatedAttachments
@@ -36,5 +37,16 @@ defmodule Anticeil.Features.Users.Permissions.Policy.ContentTest do
     result = Content.classify_message_sensitivity(nil, [%{"url" => "gore_1.png"}])
     assert result.sensitivity == "graphic"
     assert result.dmSafetyFlag == nil
+  end
+
+  test "evaluasi AutoMod dijalankan oleh engine Rust" do
+    assert {:ok, verdict} =
+             Anticeil.Shared.Compute.RustBridge.compute("content.evaluate_message", %{
+               "content" => "hai @everyone",
+               "safety" => %{"blockEveryoneMentions" => true}
+             })
+
+    assert verdict["blockedRule"] == "blockEveryoneMentions"
+    assert verdict["matchedKeyword"] == "@everyone"
   end
 end

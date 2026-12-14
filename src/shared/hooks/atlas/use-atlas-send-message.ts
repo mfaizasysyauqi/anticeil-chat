@@ -1,7 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
-import type { AiArtifact, AiEngineConfig, AiMessage, AiSession, AiSystemContext } from '@/shared/contracts/atlas-agent/index';
+import type { AiArtifact, AiEngineConfig, AiMessage, AiMessageAttachment, AiSession, AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
+import { imageAttachments } from '@/shared/utils/atlas/image-attachment.ts';
 import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
 import {
@@ -86,9 +87,12 @@ export function useAtlasSendMessage({
       setAttachedFiles([]);
     }
 
-    if (filesToProcess.length > 0) {
+    const imageFiles = filesToProcess.filter((file) => imageAttachments.isImageFile(file));
+    const otherFiles = filesToProcess.filter((file) => !imageAttachments.isImageFile(file));
+
+    if (otherFiles.length > 0) {
       const fileSummaries = await Promise.all(
-        filesToProcess.map(async (file) => {
+        otherFiles.map(async (file) => {
           if (file.type.startsWith('text/') || file.name.match(/\.(txt|md|json|js|ts|tsx|jsx|css|html|csv)$/i)) {
             try {
               const content = await file.text();
@@ -104,11 +108,24 @@ export function useAtlasSendMessage({
       textToSend = `${textToSend ? textToSend + '\n' : ''}${fileSummaries.join('\n')}`;
     }
 
+    const attachments = (
+      await Promise.all(
+        imageFiles
+          .slice(0, imageAttachments.maxPerMessage)
+          .map((file) => imageAttachments.fromFile(file))
+      )
+    ).filter((attachment): attachment is AiMessageAttachment => attachment !== null);
+
+    if (imageFiles.length > 0 && attachments.length === 0) {
+      textToSend = `${textToSend ? textToSend + '\n' : ''}[${imageFiles.length} gambar dilampirkan tetapi tidak bisa diproses]`;
+    }
+
     const userMessage: AiMessage = {
       id: `msg_${Date.now()}_u`,
       role: 'user',
       content: textToSend,
       createdAt: new Date().toISOString(),
+      attachments: attachments.length > 0 ? attachments : undefined,
     };
 
     const currentMsgs = baseMessages ?? targetSession.messages ?? [];

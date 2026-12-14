@@ -67,7 +67,9 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
     description:
       item.id === 'starlight_curtain'
         ? 'Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.'
-        : 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.',
+        : item.id === 'jade_fireflies_fx'
+          ? 'Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang.'
+          : 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.',
     priceIdr: 0,
     priceDew: 140,
     allowDew: true,
@@ -75,20 +77,25 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
     ...spreadBlenderUrls(item.id),
   })),
   ...FRAME_OPTIONS.filter((f) => f.id !== 'none').map((item) => {
-    const isNectar = item.id === 'gilded_botanical_frame';
+    const isNectar = item.id === 'gilded_botanical_frame' || item.id === 'crimson_lantern_frame';
+    const isPaid = item.id === 'crimson_lantern_frame';
     return {
       id: item.id,
       name: item.label,
       collection: isNectar ? 'Nectar Exclusive' : 'Anticeil Originals',
       category: 'profile_frame' as const,
-      description: isNectar
-        ? 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.'
-        : 'Bingkai profil Anticeil.',
+      description:
+        item.id === 'gilded_botanical_frame'
+          ? 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.'
+          : item.id === 'crimson_lantern_frame'
+            ? 'Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat.'
+            : 'Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.',
       priceIdr: 0,
-      priceDew: 140,
+      priceDew: isPaid ? 180 : 140,
       allowDew: true,
+      paidOnly: isPaid,
       badge: isNectar ? 'Nectar' : undefined,
-      featured: !isNectar,
+      featured: item.id !== 'gilded_botanical_frame',
       ...spreadBlenderUrls(item.id),
     };
   }),

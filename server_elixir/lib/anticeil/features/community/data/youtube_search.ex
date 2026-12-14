@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.YouTubeSearch do
   alias Anticeil.Features.Community.Runtime.State
+  alias Anticeil.Shared.Compute.RustBridge
 
   @discovery_queries [
     "trending music videos",
@@ -73,33 +74,23 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
            retry: false
          ) do
       {:ok, %{status: status, body: html}} when status < 400 ->
-        case Regex.run(~r/ytInitialData\s*=\s*(\{.+?\});<\/script>/, to_string(html)) do
-          [_, json_string] ->
-            case Jason.decode(json_string) do
-              {:ok, json} ->
-                items = extract_search_items(json)
-                items = if items == [], do: extract_trending_items(json), else: items
-                limited = Enum.take(items, 16)
+        case extract_items(to_string(html)) do
+          nil ->
+            {:ok, %{items: fallback_items, page: page, hasMore: false}}
 
-                if limited != [] do
-                  State.update(:yt_scrape_cache, fn existing ->
-                    existing = if is_map(existing), do: existing, else: %{}
+          items ->
+            if items != [] do
+              State.update(:yt_scrape_cache, fn existing ->
+                existing = if is_map(existing), do: existing, else: %{}
 
-                    Map.put(existing, cache_key, %{
-                      "timestamp" => System.system_time(:millisecond),
-                      "items" => limited
-                    })
-                  end)
-                end
-
-                {:ok, %{items: limited, page: page, hasMore: limited != [] and page < 10}}
-
-              _ ->
-                {:ok, %{items: fallback_items, page: page, hasMore: false}}
+                Map.put(existing, cache_key, %{
+                  "timestamp" => System.system_time(:millisecond),
+                  "items" => items
+                })
+              end)
             end
 
-          _ ->
-            {:ok, %{items: fallback_items, page: page, hasMore: false}}
+            {:ok, %{items: items, page: page, hasMore: items != [] and page < 10}}
         end
 
       _ ->
@@ -107,101 +98,12 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
     end
   end
 
-  def extract_search_items(json) when is_map(json) do
-    json
-    |> get_in_safe([
-      "contents",
-      "twoColumnSearchResultsRenderer",
-      "primaryContents",
-      "sectionListRenderer",
-      "contents"
-    ])
-    |> List.wrap()
-    |> Enum.flat_map(fn section ->
-      section
-      |> get_in_safe(["itemSectionRenderer", "contents"])
-      |> List.wrap()
-      |> Enum.flat_map(fn item ->
-        video = item["videoRenderer"]
-        if is_map(video) and video["videoId"], do: [map_video(video)], else: []
-      end)
-    end)
-  end
-
-  def extract_search_items(_), do: []
-
-  def extract_trending_items(json) when is_map(json) do
-    json
-    |> get_in_safe(["contents", "twoColumnBrowseResultsRenderer", "tabs"])
-    |> List.wrap()
-    |> Enum.flat_map(fn tab ->
-      tab
-      |> get_in_safe(["tabRenderer", "content", "sectionListRenderer", "contents"])
-      |> List.wrap()
-      |> Enum.flat_map(fn section ->
-        section
-        |> get_in_safe([
-          "itemSectionRenderer",
-          "contents",
-          0,
-          "shelfRenderer",
-          "content",
-          "expandedShelfContentsRenderer",
-          "items"
-        ])
-        |> List.wrap()
-        |> Enum.flat_map(fn item ->
-          video = item["videoRenderer"]
-          if is_map(video) and video["videoId"], do: [map_video(video)], else: []
-        end)
-      end)
-    end)
-  end
-
-  def extract_trending_items(_), do: []
-
-  defp map_video(video) do
-    thumbnails = get_in_safe(video, ["thumbnail", "thumbnails"]) || []
-
-    thumbnail =
-      List.wrap(thumbnails) |> List.last() |> then(&(&1 && &1["url"])) ||
-        "https://i.ytimg.com/vi/#{video["videoId"]}/hqdefault.jpg"
-
-    %{
-      "id" => video["videoId"],
-      "title" => get_in_safe(video, ["title", "runs", 0, "text"]) || "YouTube Video",
-      "channel" => get_in_safe(video, ["ownerText", "runs", 0, "text"]) || "YouTube",
-      "duration" => get_in_safe(video, ["lengthText", "simpleText"]) || "",
-      "views" => get_in_safe(video, ["viewCountText", "simpleText"]) || "",
-      "uploadedAt" => get_in_safe(video, ["publishedTimeText", "simpleText"]) || "",
-      "thumbnail" => thumbnail
-    }
-  end
-
-  defp get_in_safe(data, keys) do
-    Enum.reduce_while(keys, data, fn key, acc ->
-      case fetch(acc, key) do
-        {:ok, value} -> {:cont, value}
-        :error -> {:halt, nil}
-      end
-    end)
-  end
-
-  defp fetch(map, key) when is_map(map) do
-    case Map.fetch(map, key) do
-      {:ok, value} -> {:ok, value}
-      :error -> :error
+  def extract_items(html) do
+    case RustBridge.compute("community.youtube_extract", %{"html" => to_string(html)}) do
+      {:ok, %{"items" => items}} when is_list(items) -> items
+      _ -> nil
     end
   end
-
-  defp fetch(list, key) when is_list(list) and is_integer(key) do
-    case Enum.fetch(list, key) do
-      {:ok, value} -> {:ok, value}
-      :error -> :error
-    end
-  end
-
-  defp fetch(_, _), do: :error
 
   defp to_int(nil, default), do: default
   defp to_int(value, _default) when is_integer(value), do: value

@@ -1,19 +1,27 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261213_r1"
+  @cosmetic_asset_version "20261214_r1"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
     {"stellar_monocle", "Astral Loupe", "avatar_decoration", true, true, 0, 260},
+    {"crimson_kitsune", "Kitsune Mask", "avatar_decoration", true, true, 0, 220},
+    {"aurora_tiara", "Frost Tiara", "avatar_decoration", true, true, 0, 240},
     {"froggy_lily", "Pond Sprout", "avatar_decoration", true, false, 0, 180},
     {"cherry_breeze", "Sakura Twigs", "avatar_decoration", true, false, 0, 180},
+    {"jade_bonsai", "Jade Bonsai", "avatar_decoration", true, false, 0, 180},
     {"midnight_cat_walk", "Midnight Alleys", "nameplate", true, false, 0, 160},
     {"koi_serenity", "Zen Koi Pond", "nameplate", true, false, 0, 160},
     {"cyber_hud_strip", "Telemetry Rail", "nameplate", true, false, 0, 160},
+    {"sunset_torii", "Sunset Torii", "nameplate", true, false, 0, 160},
+    {"moss_terrarium", "Moss Terrarium", "nameplate", true, false, 0, 160},
     {"gilded_botanical_frame", "Botanical Filigree", "profile_frame", true, false, 0, 140},
+    {"obsidian_katana_frame", "Obsidian Prism", "profile_frame", true, false, 0, 140},
+    {"crimson_lantern_frame", "Lantern Silk", "profile_frame", true, true, 0, 180},
     {"starlight_curtain", "Prism Veil", "profile_effect", true, false, 0, 140},
-    {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140}
+    {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140},
+    {"jade_fireflies_fx", "Firefly Hollow", "profile_effect", true, false, 0, 140}
   ]
 
   def builtin_shop_catalog do

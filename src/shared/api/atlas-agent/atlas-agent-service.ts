@@ -6,7 +6,8 @@ import type {
   AiToolCall,
   OrganizeFolderInput,
 } from '@/shared/contracts/atlas-agent/index';
-import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta } from '@/shared/api/atlas-agent/ai-storage';
+import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta, modelSupportsImageInput } from '@/shared/api/atlas-agent/ai-storage';
+import { imageAttachments } from '@/shared/utils/atlas/image-attachment';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
 import { buildSystemPrompt } from './atlas-agent-system-prompt';
 import { byokFetch, isRecord, readJsonError } from './byok-http';
@@ -249,9 +250,10 @@ export async function executeAtlasAgentCommand({
 
   try {
     const systemPrompt = systemPromptOverride ?? buildSystemPrompt(context);
+    const supportsImages = modelSupportsImageInput(config.model);
     const recentMessages = messages.slice(-6).map((m) => ({
       role: m.role === 'system' ? 'user' : m.role,
-      content: m.content,
+      message: m,
     }));
 
     // ── Anthropic / Anthropic-Compatible Messages API ──
@@ -274,7 +276,10 @@ export async function executeAtlasAgentCommand({
           model: config.model || 'claude-3-5-sonnet-latest',
           max_tokens: 4096,
           system: systemPrompt,
-          messages: recentMessages,
+          messages: recentMessages.map(({ role, message }) => ({
+            role,
+            content: toAnthropicContent(message, supportsImages),
+          })),
           ...(disableTools ? {} : { tools: anthropicTools }),
           temperature: config.temperature ?? 0.2,
         }),
@@ -320,7 +325,10 @@ export async function executeAtlasAgentCommand({
     // ── OpenAI-Compatible Chat Completions API (Groq, Gemini, OpenAI, OpenRouter, OpenAI Compat) ──
     const apiMessages = [
       { role: 'system', content: systemPrompt },
-      ...recentMessages,
+      ...recentMessages.map(({ role, message }) => ({
+        role,
+        content: toOpenAiContent(message, supportsImages),
+      })),
     ];
 
     const activeModel = config.model || DEFAULT_STANDARD_AI_MODEL;
@@ -416,4 +424,35 @@ export async function executeAtlasAgentCommand({
       toolCalls: [],
     };
   }
+}
+
+type ChatContent = string | unknown[];
+
+function toOpenAiContent(message: AiMessage, supportsImages: boolean): ChatContent {
+  const attachments = supportsImages ? message.attachments ?? [] : [];
+  const text = withImageNote(message, supportsImages);
+
+  if (attachments.length === 0) return text;
+
+  return [
+    ...(text ? [{ type: 'text', text }] : []),
+    ...attachments.map(imageAttachments.toOpenAiPart),
+  ];
+}
+
+function toAnthropicContent(message: AiMessage, supportsImages: boolean): ChatContent {
+  const blocks = (supportsImages ? message.attachments ?? [] : [])
+    .map(imageAttachments.toAnthropicBlock)
+    .filter((block): block is NonNullable<typeof block> => block !== null);
+  const text = withImageNote(message, supportsImages);
+
+  if (blocks.length === 0) return text;
+
+  return [...(text ? [{ type: 'text', text }] : []), ...blocks];
+}
+
+function withImageNote(message: AiMessage, supportsImages: boolean): string {
+  if (supportsImages || !message.attachments?.length) return message.content;
+  const names = message.attachments.map((attachment) => attachment.name).join(', ');
+  return `${message.content}${message.content ? '\n' : ''}[Gambar dilampirkan: ${names}]`;
 }

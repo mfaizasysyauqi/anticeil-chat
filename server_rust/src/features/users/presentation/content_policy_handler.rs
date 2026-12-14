@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::core::error::{ComputeError, ComputeResult};
 use crate::features::users::data::content_policy_payload::{
-    self, ClassifyPayload, SpamPayload,
+    self, ClassifyPayload, EvaluateMessagePayload, SpamPayload,
 };
 
 pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
@@ -19,6 +19,11 @@ pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
             let payload: ClassifyPayload = serde_json::from_value(payload)
                 .map_err(|error| ComputeError::InvalidPayload(error.to_string()))?;
             Ok(content_policy_payload::classify(payload))
+        }
+        "content.evaluate_message" => {
+            let payload: EvaluateMessagePayload = serde_json::from_value(payload)
+                .map_err(|error| ComputeError::InvalidPayload(error.to_string()))?;
+            Ok(content_policy_payload::evaluate_message(payload))
         }
         _ => Err(ComputeError::InvalidPayload(format!(
             "unknown content op: {op}"
@@ -47,6 +52,16 @@ mod tests {
         )
         .expect("classify");
         assert_eq!(result["sensitivity"], "graphic");
+    }
+
+    #[test]
+    fn dispatches_automod_evaluation() {
+        let result = handle(
+            "content.evaluate_message",
+            json!({ "content": "hai @everyone", "safety": { "blockEveryoneMentions": true } }),
+        )
+        .expect("evaluate");
+        assert_eq!(result["blockedRule"], "blockEveryoneMentions");
     }
 
     #[test]

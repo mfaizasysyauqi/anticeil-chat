@@ -21,4 +21,12 @@ export const idPart026: Record<string, string> = {
   "Unduh hasil": "Unduh hasil",
   "Rentang halaman tidak valid.": "Rentang halaman tidak valid.",
   "Tidak boleh menghapus semua halaman.": "Tidak boleh menghapus semua halaman.",
+  "Telinga kitsune porselen dengan lonceng emas berayun sejenak & bara roh lembut.": "Telinga kitsune porselen dengan lonceng emas berayun sejenak & bara roh lembut.",
+  "Dahan bonsai giok keramik melepaskan helai daun singkat lalu kembali tenang.": "Dahan bonsai giok keramik melepaskan helai daun singkat lalu kembali tenang.",
+  "Mahkota kristal es perak dengan kilau prisma bintang singkat di puncak avatar.": "Mahkota kristal es perak dengan kilau prisma bintang singkat di puncak avatar.",
+  "Gerbang Torii senja dengan pijar lentera melayang sebentar sebelum kembali hening.": "Gerbang Torii senja dengan pijar lentera melayang sebentar sebelum kembali hening.",
+  "Terarium lumut dengan jamur bercahaya & spora mint lembut yang muncul sesaat.": "Terarium lumut dengan jamur bercahaya & spora mint lembut yang muncul sesaat.",
+  "Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.": "Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.",
+  "Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat.": "Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat.",
+  "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang.": "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang.",
 };

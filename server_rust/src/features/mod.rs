@@ -5,6 +5,7 @@
 //! envelope `compute.request`, dan satu-satunya keluaran adalah
 //! `compute.result`. Fitur tidak memanggil fitur lain secara langsung.
 
+pub mod community;
 pub mod copilot;
 pub mod media;
 pub mod users;
@@ -36,6 +37,10 @@ fn dispatch(op: &str, payload: Value) -> ComputeResult<Value> {
         op if op.starts_with("media.") => {
             media::presentation::media_handler::handle(op, payload)
         }
+        op if op.starts_with("community.") => {
+            community::presentation::youtube_handler::handle(op, payload)
+        }
+        op if op.starts_with("users.") => users::presentation::export_handler::handle(op, payload),
         "ping" => Ok(serde_json::json!({ "pong": true })),
         _ => Err(ComputeError::InvalidPayload(format!("unknown op: {op}"))),
     }

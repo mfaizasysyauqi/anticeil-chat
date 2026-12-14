@@ -1,11 +1,6 @@
 //! Anticeil compute worker: proses CPU/memory-intensive (media/audio pipeline,
 //! WebRTC worker, kalkulasi berat) dengan event bus internal.
 //!
-//! Arsitektur:
-//! - `core/`: config, error, telemetry, event bus (+ bridge ke Elixir)
-//! - `shared/`: utilitas dan tipe bersama
-//! - `features/`: modul feature-first `domain/` -> `data/` -> `presentation/`
-//!
 //! Mode headless: membaca envelope `compute.request` (JSON per baris) dari
 //! stdin dan menulis `compute.result` ke stdout, sehingga Elixir dapat
 //! memanggilnya lewat port/stdio tanpa Redis.
@@ -13,13 +8,11 @@
 //! Alur event-driven: request dipublikasikan ke `EventBus`, router fitur
 //! mengonsumsinya dan mempublikasikan result, lalu writer menulis result.
 
-pub mod core;
-pub mod features;
-pub mod shared;
-
 use std::io::{BufRead, Write};
 
-use crate::core::events::event_bus::{EventBus, EventEnvelope};
+use anticeil_compute::core::events::event_bus::{EventBus, EventEnvelope};
+use anticeil_compute::features;
+
 
 fn main() {
     let bus = EventBus::new(256);
