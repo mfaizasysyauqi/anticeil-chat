@@ -192,7 +192,7 @@ export const idPart021: Record<string, string> = {
   "Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil...": "Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil...",
   "Bangun dan orkestrasi otomasi alur kerja visual seperti n8n dengan trigger, action, dan webhook terintegrasi SSO Anticeil.": "Bangun dan orkestrasi otomasi alur kerja visual seperti n8n dengan trigger, action, dan webhook terintegrasi SSO Anticeil.",
   "OFFICIAL": "RESMI",
-  "Watch Together": "Tonton Bersama",
+  "Watch Together": "Watch Together",
   "entertainment": "hiburan",
   "Tonton video YouTube bersama...": "Tonton video YouTube bersama...",
   "Nikmati video YouTube, playlist, musik, dan livestream bersama seluruh anggota panggilan secara sinkron tanpa jeda waktu.": "Nikmati video YouTube, playlist, musik, dan livestream bersama seluruh anggota panggilan secara sinkron tanpa jeda waktu.",
