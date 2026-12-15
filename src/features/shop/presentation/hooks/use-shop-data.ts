@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
-import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '@/shared/api/shop/shop-api';
+import { shopApi, resetShopUserCache, type ShopItem, type ShopCollection, type ShopBalance } from '@/shared/api/shop/shop-api';
 import { antAppsApi } from '@/shared/api/ant-apps/ant-apps-api';
 import { APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '@/shared/contracts/shop/shop-constants';
 
 export interface UseShopDataOptions {
   currentUser?: any;
 }
+
+let lastShopUserId: string | null = null;
 
 export function useShopData({ currentUser }: UseShopDataOptions) {
   const [items, setItems] = useState<ShopItem[]>([]);
@@ -67,6 +69,11 @@ export function useShopData({ currentUser }: UseShopDataOptions) {
   };
 
   useEffect(() => {
+    const nextUserId = currentUser?.id ?? null;
+    if (lastShopUserId !== nextUserId) {
+      resetShopUserCache();
+      lastShopUserId = nextUserId;
+    }
     fetchShopData();
     const handleBalanceChanged = (e: any) => {
       if (e.detail) {

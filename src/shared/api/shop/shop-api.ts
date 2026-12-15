@@ -10,6 +10,7 @@ import type {
   ShopItem,
 } from '@/shared/contracts/shop/shop';
 import { filterShopItems } from '@/shared/contracts/shop/filter-shop-items';
+import { createTtlCache } from '@/shared/utils/ttl-cache';
 
 export type {
   ShopBalance,
@@ -111,17 +112,41 @@ export const FALLBACK_HERO_COLLECTION: ShopCollection = {
   items: [],
 };
 
+const SHOP_CATALOG_TTL_MS = 5 * 60_000;
+const SHOP_USER_CACHE_TTL_MS = 60_000;
+
+const shopCatalogCache = createTtlCache<ShopItem[]>({
+  ttlMs: SHOP_CATALOG_TTL_MS,
+  maxEntries: 30,
+});
+const shopFeaturedCache = createTtlCache<ShopFeaturedResponse>({
+  ttlMs: SHOP_CATALOG_TTL_MS,
+  maxEntries: 4,
+});
+const shopUserCache = createTtlCache<ShopItem[]>({
+  ttlMs: SHOP_USER_CACHE_TTL_MS,
+  maxEntries: 10,
+});
+
+export function resetShopUserCache(): void {
+  shopUserCache.clear();
+}
+
 export const shopApi = {
   async getItems(category?: string, query?: string): Promise<ShopItem[]> {
     const hasFilter = Boolean((category && category !== 'all') || query?.trim());
+    const cacheKey = `items:${category || 'all'}:${query?.trim() || ''}`;
     try {
-      const params: Record<string, string> = {};
-      if (category && category !== 'all') params.category = category;
-      if (query) params.q = query;
-      const res = await api.get<any>('/v1/community/shop/items', { params });
-      if (Array.isArray(res) && (res.length > 0 || hasFilter)) {
-        return res;
-      }
+      return await shopCatalogCache.getOrLoad(cacheKey, async () => {
+        const params: Record<string, string> = {};
+        if (category && category !== 'all') params.category = category;
+        if (query) params.q = query;
+        const res = await api.get<any>('/v1/community/shop/items', { params });
+        if (Array.isArray(res) && (res.length > 0 || hasFilter)) {
+          return res;
+        }
+        throw new Error('empty shop catalog response');
+      });
     } catch {}
 
     return filterShopItems({ items: FALLBACK_SHOP_ITEMS, category, query });
@@ -129,16 +154,27 @@ export const shopApi = {
 
   async getFeatured(): Promise<ShopFeaturedResponse | null> {
     try {
-      const res = await api.get<any>('/v1/community/shop/featured');
-      if (res && (res.heroCollection || (Array.isArray(res.featuredItems) && res.featuredItems.length > 0))) {
+      return await shopFeaturedCache.getOrLoad('featured', async () => {
+        const res = await api.get<any>('/v1/community/shop/featured');
+        if (
+          !res ||
+          (!res.heroCollection &&
+            !(Array.isArray(res.featuredItems) && res.featuredItems.length > 0))
+        ) {
+          throw new Error('empty featured response');
+        }
         return {
           heroCollection: res.heroCollection || FALLBACK_HERO_COLLECTION,
-          collections: Array.isArray(res.collections) && res.collections.length > 0 ? res.collections : [FALLBACK_HERO_COLLECTION],
-          featuredItems: Array.isArray(res.featuredItems) && res.featuredItems.length > 0
-            ? res.featuredItems
-            : FALLBACK_SHOP_ITEMS.filter((i) => i.featured),
+          collections:
+            Array.isArray(res.collections) && res.collections.length > 0
+              ? res.collections
+              : [FALLBACK_HERO_COLLECTION],
+          featuredItems:
+            Array.isArray(res.featuredItems) && res.featuredItems.length > 0
+              ? res.featuredItems
+              : FALLBACK_SHOP_ITEMS.filter((i) => i.featured),
         };
-      }
+      });
     } catch {}
     return {
       heroCollection: FALLBACK_HERO_COLLECTION,
@@ -184,7 +220,13 @@ export const shopApi = {
 
   async purchaseItem(itemId: string, currency: 'dew' | 'idr' | 'orbs' = 'dew', orderId?: string): Promise<{ success: boolean; message: string; item?: ShopItem; newBalance?: ShopBalance }> {
     try {
-      return await api.request('POST', '/v1/community/shop/purchase', { itemId, currency, orderId });
+      const res = await api.request<{ success: boolean; message: string; item?: ShopItem; newBalance?: ShopBalance }>(
+        'POST',
+        '/v1/community/shop/purchase',
+        { itemId, currency, orderId },
+      );
+      if (res?.success) shopUserCache.delete('inventory');
+      return res;
     } catch (err: any) {
       return { success: false, message: err?.message || t('Gagal membeli item') };
     }
@@ -192,16 +234,22 @@ export const shopApi = {
 
   async getInventory(): Promise<ShopItem[]> {
     try {
-      const res = await api.get<any>('/v1/community/shop/inventory');
-      if (Array.isArray(res)) return res;
+      return await shopUserCache.getOrLoad('inventory', async () => {
+        const res = await api.get<any>('/v1/community/shop/inventory');
+        if (!Array.isArray(res)) throw new Error('invalid inventory response');
+        return res;
+      });
     } catch {}
     return [];
   },
 
   async getWishlist(): Promise<ShopItem[]> {
     try {
-      const res = await api.get<any>('/v1/community/shop/wishlist');
-      if (Array.isArray(res)) return res;
+      return await shopUserCache.getOrLoad('wishlist', async () => {
+        const res = await api.get<any>('/v1/community/shop/wishlist');
+        if (!Array.isArray(res)) throw new Error('invalid wishlist response');
+        return res;
+      });
     } catch {}
     return [];
   },
@@ -211,7 +259,12 @@ export const shopApi = {
     item?: Partial<ShopItem>,
   ): Promise<{ success: boolean; isWishlisted: boolean; wishlist?: ShopItem[] }> {
     try {
-      return await api.post(`/v1/community/shop/wishlist/${itemId}`, item ? { item } : {});
+      const res = await api.post<{ success: boolean; isWishlisted: boolean; wishlist?: ShopItem[] }>(
+        `/v1/community/shop/wishlist/${itemId}`,
+        item ? { item } : {},
+      );
+      if (res?.success) shopUserCache.delete('wishlist');
+      return res;
     } catch {
       return { success: false, isWishlisted: false };
     }
@@ -227,7 +280,10 @@ export const shopApi = {
 
   async createItem(item: Partial<ShopItem>): Promise<{ success: boolean; message: string; item?: ShopItem }> {
     try {
-      return await api.post('/v1/community/shop/items', item);
+      const res = await api.post<any>('/v1/community/shop/items', item);
+      shopCatalogCache.clear();
+      shopFeaturedCache.clear();
+      return res;
     } catch (err: any) {
       return { success: false, message: err?.message || t('Gagal menambahkan item ke database') };
     }
@@ -235,7 +291,10 @@ export const shopApi = {
 
   async updateItem(itemId: string, item: Partial<ShopItem>): Promise<{ success: boolean; message: string; item?: ShopItem }> {
     try {
-      return await api.put(`/v1/community/shop/items/${itemId}`, item);
+      const res = await api.put<any>(`/v1/community/shop/items/${itemId}`, item);
+      shopCatalogCache.clear();
+      shopFeaturedCache.clear();
+      return res;
     } catch (err: any) {
       return { success: false, message: err?.message || t('Gagal memperbarui item') };
     }
@@ -243,7 +302,10 @@ export const shopApi = {
 
   async deleteItem(itemId: string): Promise<{ success: boolean; message: string }> {
     try {
-      return await api.delete(`/v1/community/shop/items/${itemId}`);
+      const res = await api.delete<any>(`/v1/community/shop/items/${itemId}`);
+      shopCatalogCache.clear();
+      shopFeaturedCache.clear();
+      return res;
     } catch (err: any) {
       return { success: false, message: err?.message || t('Gagal menghapus item') };
     }

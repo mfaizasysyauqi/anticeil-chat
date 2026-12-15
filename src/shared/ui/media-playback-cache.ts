@@ -1,7 +1,27 @@
 import { useEffect, useState } from 'react';
 
-export const frameZeroCache = new Map<string, string>();
-export const cosmeticBlobCache = new Map<string, Blob>();
+class BoundedMap<K, V> extends Map<K, V> {
+  private readonly maxEntries: number;
+
+  constructor(maxEntries: number) {
+    super();
+    this.maxEntries = maxEntries;
+  }
+
+  set(key: K, value: V): this {
+    if (this.has(key)) this.delete(key);
+    super.set(key, value);
+    while (this.size > this.maxEntries) {
+      const oldest = this.keys().next();
+      if (oldest.done) break;
+      this.delete(oldest.value);
+    }
+    return this;
+  }
+}
+
+export const frameZeroCache = new BoundedMap<string, string>(20);
+export const cosmeticBlobCache = new BoundedMap<string, Blob>(40);
 const cosmeticBlobInflight = new Map<string, Promise<Blob | null>>();
 
 export function fetchCosmeticBlob(url: string): Promise<Blob | null> {
