@@ -27,5 +27,6 @@ defmodule Anticeil.Features.Billing.Presentation.Controllers.BillingController d
   def transactions(conn, params), do: Transaction.transactions(conn, params)
 
   def claim_daily_dew(conn, params), do: DewClaim.claim_daily_dew(conn, params)
+  def dew_balance(conn, params), do: DewSpend.dew_balance(conn, params)
   def spend_dew(conn, params), do: DewSpend.spend_dew(conn, params)
 end
