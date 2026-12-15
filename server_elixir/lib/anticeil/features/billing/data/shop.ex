@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261215_r13"
+  @cosmetic_asset_version "20261215_r14"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
