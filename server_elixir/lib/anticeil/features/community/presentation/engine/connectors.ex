@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.Connectors do
   alias Anticeil.Core.Kv
+  alias Anticeil.Features.Community.Data.Engine.AppTokens
 
   def load_user_connectors(user_id) do
     user_id
@@ -48,12 +49,12 @@ defmodule Anticeil.Features.Community.Engine.Connectors do
           "github" ->
             Kv.set("github_connector_#{user_id}", nil)
 
-          provider when provider in ["twitch", "youtube"] ->
+          provider when provider in ["twitch", "youtube", "gmail", "drive", "calendar"] ->
             if target["oauthConnected"] == true,
               do: Kv.set("#{provider}_connector_#{user_id}", nil)
 
-          _ ->
-            :ok
+          provider ->
+            AppTokens.disconnect(user_id, provider)
         end
       end
 

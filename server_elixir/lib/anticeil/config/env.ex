@@ -140,6 +140,20 @@ defmodule Anticeil.Config.Env do
     )
   end
 
+  def google_oauth_client_id do
+    String.trim(
+      System.get_env("GOOGLE_CLIENT_ID") || System.get_env("YOUTUBE_CLIENT_ID") ||
+        System.get_env("AP_GOOGLE_CLIENT_ID") || ""
+    )
+  end
+
+  def google_oauth_client_secret do
+    String.trim(
+      System.get_env("GOOGLE_CLIENT_SECRET") || System.get_env("YOUTUBE_CLIENT_SECRET") ||
+        System.get_env("AP_GOOGLE_CLIENT_SECRET") || ""
+    )
+  end
+
   def google_redirect_uri do
     String.trim(
       System.get_env("GOOGLE_REDIRECT_URI") || System.get_env("AUTH_REDIRECT_URI") ||

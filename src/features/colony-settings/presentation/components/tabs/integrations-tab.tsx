@@ -10,7 +10,6 @@ import {
   FollowedChannelsDialog,
   IntegrationsGuideDialog,
   ManageBotPermissionsDialog,
-  TwitchIntegrationModal,
   YoutubeIntegrationModal,
 } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-modals.tsx';
 import { useIntegrationsTabData } from '@/features/colony-settings/presentation/components/tabs/integrations/use-integrations-tab-data';
@@ -53,8 +52,6 @@ export function IntegrationsTab({
     setIsGuideOpen,
     isFollowedChannelsOpen,
     setIsFollowedChannelsOpen,
-    isTwitchModalOpen,
-    setIsTwitchModalOpen,
     isYoutubeModalOpen,
     setIsYoutubeModalOpen,
     managingApp,
@@ -71,9 +68,7 @@ export function IntegrationsTab({
     handleCreatorUpdated,
   } = useIntegrationsTabData({ activeColony, channels, onUpdateColony, t });
 
-  const twitchCfg = activeColony.integrations?.twitch;
   const youtubeCfg = activeColony.integrations?.youtube;
-  const isTwitchConnected = Boolean(twitchCfg?.connected);
   const isYoutubeConnected = Boolean(youtubeCfg?.connected);
 
   return (
@@ -82,7 +77,7 @@ export function IntegrationsTab({
         title={t('Integrations')}
         description={
           <>
-            {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.')}{' '}
+            {t('Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as YouTube settings for creators.')}{' '}
             <button
               type="button"
               onClick={() => setIsGuideOpen(true)}
@@ -146,11 +141,8 @@ export function IntegrationsTab({
 
         <IntegrationsCreatorCards
           t={t}
-          twitchCfg={twitchCfg}
           youtubeCfg={youtubeCfg}
-          isTwitchConnected={isTwitchConnected}
           isYoutubeConnected={isYoutubeConnected}
-          onOpenTwitch={() => setIsTwitchModalOpen(true)}
           onOpenYoutube={() => setIsYoutubeModalOpen(true)}
         />
       </div>
@@ -194,17 +186,6 @@ export function IntegrationsTab({
         colonyId={activeColony.id}
         channels={channels}
         onChanged={setFollowedChannels}
-        t={t}
-      />
-
-      <TwitchIntegrationModal
-        isOpen={isTwitchModalOpen}
-        onOpenChange={setIsTwitchModalOpen}
-        colonyId={activeColony.id}
-        channels={channels}
-        roles={colonyRoles}
-        initialConfig={twitchCfg}
-        onUpdated={handleCreatorUpdated}
         t={t}
       />
 

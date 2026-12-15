@@ -30,7 +30,6 @@ export function useIntegrationsTabData({
 
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isFollowedChannelsOpen, setIsFollowedChannelsOpen] = useState(false);
-  const [isTwitchModalOpen, setIsTwitchModalOpen] = useState(false);
   const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
   const [managingApp, setManagingApp] = useState<ColonyApp | null>(null);
   const [isSavingBotPerms, setIsSavingBotPerms] = useState(false);
@@ -268,8 +267,6 @@ export function useIntegrationsTabData({
     setIsGuideOpen,
     isFollowedChannelsOpen,
     setIsFollowedChannelsOpen,
-    isTwitchModalOpen,
-    setIsTwitchModalOpen,
     isYoutubeModalOpen,
     setIsYoutubeModalOpen,
     managingApp,

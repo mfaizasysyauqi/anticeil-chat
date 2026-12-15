@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.Community.CreatorIntegration
+  alias Anticeil.Features.Community.Data.Engine.AppTokens
   alias Anticeil.Features.Community.Engine.Connectors
 
   def create_connector(user_id, body) do
@@ -23,8 +24,12 @@ defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
           provider when provider in ["twitch", "youtube"] ->
             create_creator(user_id, provider, body)
 
-          _ ->
-            {:error, 400, %{message: "Platform konektor tidak didukung."}}
+          provider ->
+            if AppTokens.supported?(provider) do
+              AppTokens.connect(user_id, provider, body)
+            else
+              {:error, 400, %{message: "Platform konektor tidak didukung."}}
+            end
         end
       end
     end
@@ -141,7 +146,7 @@ defmodule Anticeil.Features.Community.Engine.ConnectorCreate do
       |> Map.put("id", "conn_#{provider}_#{user_id}")
       |> Map.put("displayOnProfile", body["displayOnProfile"] != false)
       |> Map.put("displayStatus", body["displayStatus"] != false)
-      |> Map.put("verified", true)
+      |> Map.put_new("verified", true)
       |> Map.put("connectedAt", Time.now_iso())
 
     updated = [new_conn | Enum.reject(list, &(is_map(&1) and &1["platformId"] == provider))]

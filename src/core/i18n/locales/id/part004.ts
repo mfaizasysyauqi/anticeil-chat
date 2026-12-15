@@ -131,7 +131,7 @@ export const idPart004: Record<string, string> = {
   "Customize channels and roles for your new members. Give them the perfect starting experience.": "Kustomisasi saluran dan peran untuk anggota baru. Berikan pengalaman awal terbaik.",
   "Customize how your colony appears in invite links and, if enabled, in Colony Discovery and Announcement Channel messages": "Sesuaikan tampilan colony Anda di tautan undangan serta di Penemuan Colony dan pesan Saluran Pengumuman",
   "Customize your colony with integrations. Manage webhooks and followed channels that post into this channel.": "Sesuaikan colony Anda dengan integrasi. Kelola webhook dan saluran yang diikuti yang mengirim pesan ke saluran ini.",
-  "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.": "Sesuaikan colony Anda dengan integrasi. Kelola webhook, saluran yang diikuti, aplikasi, serta pengaturan Twitch dan YouTube untuk kreator.",
+  "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as YouTube settings for creators.": "Sesuaikan colony Anda dengan integrasi. Kelola webhook, saluran yang diikuti, aplikasi, serta pengaturan YouTube untuk kreator.",
   "Cute & Cozy": "Imut & Nyaman",
   "Daftar Aktivitas Realtime": "Daftar Aktivitas Realtime",
   "Daftar Blokir": "Ban List",

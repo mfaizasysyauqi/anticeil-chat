@@ -113,6 +113,13 @@ export const gamesAppsApi = {
     await api.request('DELETE', `/v1/community/connectors/${encodeURIComponent(id)}`);
   },
 
+  connectAppToken: async (
+    platformId: string,
+    payload: { token: string; accountName?: string; baseUrl?: string },
+  ): Promise<void> => {
+    await api.request('POST', '/v1/community/connectors', { platformId, ...payload });
+  },
+
   // Live Activity Presence (Fullstack DB)
   getActiveActivity: async (userId?: string): Promise<LiveActivityPresence | null> => {
     try {

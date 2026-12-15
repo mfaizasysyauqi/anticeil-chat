@@ -78,6 +78,96 @@ defmodule AnticeilWeb.CreatorOAuthTest do
     assert Kv.get("twitch_connector_#{user["id"]}") == nil
   end
 
+  test "token connectors store the secret outside the public connector list" do
+    user = sign_up("app-token-conn@example.com")
+    token = user["token"]
+
+    created =
+      request(
+        :post,
+        "/v1/community/connectors",
+        %{
+          "platformId" => "notion",
+          "token" => "secret_notion_token",
+          "accountName" => "Tim Anticeil"
+        },
+        token
+      )
+
+    assert created.status == 200
+    body = json_body(created)
+    assert body["platformId"] == "notion"
+    assert body["accountName"] == "Tim Anticeil"
+    assert body["tokenConnected"] == true
+    refute Map.has_key?(body, "token")
+
+    stored = Kv.get("app_token_notion_#{user["id"]}")
+    assert stored["token"] == "secret_notion_token"
+
+    list = request(:get, "/v1/community/connectors", nil, token) |> json_body()
+    notion = Enum.find(list, &(&1["platformId"] == "notion"))
+    assert notion != nil
+    refute Map.has_key?(notion, "token")
+
+    deleted = request(:delete, "/v1/community/connectors/#{notion["id"]}", nil, token)
+
+    assert deleted.status == 200
+    assert Kv.get("app_token_notion_#{user["id"]}") == nil
+  end
+
+  test "token connectors require a token" do
+    user = sign_up("app-token-missing@example.com")
+
+    missing =
+      request(:post, "/v1/community/connectors", %{"platformId" => "telegram"}, user["token"])
+
+    assert missing.status == 400
+  end
+
+  test "google connectors build an OAuth URL with workspace scopes" do
+    user = sign_up("google-workspace-oauth@example.com")
+    token = user["token"]
+
+    System.put_env("GOOGLE_CLIENT_ID", "test-google-client")
+    System.put_env("GOOGLE_CLIENT_SECRET", "test-google-secret")
+
+    on_exit(fn ->
+      System.delete_env("GOOGLE_CLIENT_ID")
+      System.delete_env("GOOGLE_CLIENT_SECRET")
+    end)
+
+    status = request(:get, "/v1/connectors/creator/gmail/status", nil, token) |> json_body()
+    assert status["provider"] == "gmail"
+    assert status["configured"] == true
+    assert status["connected"] == false
+
+    for {provider, scope} <- [
+          {"gmail", "gmail.readonly"},
+          {"drive", "drive.readonly"},
+          {"calendar", "calendar.readonly"}
+        ] do
+      init =
+        request(
+          :post,
+          "/v1/connectors/creator/#{provider}/authorize-init",
+          %{"origin" => "http://localhost:3000"},
+          token
+        )
+
+      assert init.status == 200
+      authorize_path = json_body(init)["authorizeUrl"]
+      assert authorize_path =~ "/connectors/creator/#{provider}/authorize?ticket="
+
+      authorize = request(:get, authorize_path, nil, token)
+      assert authorize.status == 302
+
+      location = authorize |> Plug.Conn.get_resp_header("location") |> List.first()
+      decoded = URI.decode_www_form(location)
+      assert decoded =~ "accounts.google.com"
+      assert decoded =~ scope
+    end
+  end
+
   test "creator integration routes are dispatched through the engine" do
     user = sign_up("creator-oauth-route@example.com")
     token = user["token"]
