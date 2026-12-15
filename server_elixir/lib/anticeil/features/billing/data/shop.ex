@@ -31,7 +31,11 @@ defmodule Anticeil.Features.Billing.Shop do
     {"cyber_glitch_fx", "Cyber Glitch", "profile_effect", true, false, 0, 170},
     {"meteor_shower_fx", "Meteor Shower", "profile_effect", true, true, 0, 200},
     {"witch_hat_deco", "Mystic Witch Hat", "avatar_decoration", true, true, 0, 240},
-    {"neon_arcade_plate", "Neon Arcade", "nameplate", true, false, 0, 180}
+    {"neon_arcade_plate", "Neon Arcade", "nameplate", true, false, 0, 180},
+    {"gravebone_skull_crown", "Gravebone Crown", "avatar_decoration", true, false, 0, 220},
+    {"gravebone_nameplate", "Gravebone Rail", "nameplate", true, false, 0, 160},
+    {"gravebone_frame", "Gravebone Frame", "profile_frame", true, false, 0, 240},
+    {"gravebone_fx", "Gravebone Drift", "profile_effect", true, false, 0, 170}
   ]
 
   def builtin_shop_catalog do

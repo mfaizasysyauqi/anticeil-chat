@@ -146,6 +146,10 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   meteor_shower_fx: blenderMediaSet('meteor_shower_fx'),
   witch_hat_deco: blenderMediaSet('witch_hat_deco'),
   neon_arcade_plate: blenderMediaSet('neon_arcade_plate'),
+  gravebone_skull_crown: blenderMediaSet('gravebone_skull_crown'),
+  gravebone_nameplate: blenderMediaSet('gravebone_nameplate'),
+  gravebone_frame: blenderMediaSet('gravebone_frame'),
+  gravebone_fx: blenderMediaSet('gravebone_fx'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -160,6 +164,7 @@ export const FRAME_OPTIONS = [
   { id: 'crimson_lantern_frame', label: 'Lantern Silk' },
   { id: 'crystal_seraph_frame', label: 'Seraph Wings' },
   { id: 'amber_stag_frame', label: 'Amber Stag' },
+  { id: 'gravebone_frame', label: 'Gravebone Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -169,6 +174,7 @@ export const EFFECT_OPTIONS = [
   { id: 'jade_fireflies_fx', label: 'Firefly Hollow' },
   { id: 'cyber_glitch_fx', label: 'Cyber Glitch' },
   { id: 'meteor_shower_fx', label: 'Meteor Shower' },
+  { id: 'gravebone_fx', label: 'Gravebone Drift' },
 ];
 
 export const THEME_OPTIONS = [
@@ -192,6 +198,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'solar_crown', label: 'Solar Crown', icon: 'sparkles' },
   { id: 'void_horns', label: 'Obsidian Horns', icon: 'sparkles' },
   { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
+  { id: 'gravebone_skull_crown', label: 'Gravebone Crown', icon: 'ghost' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -222,6 +229,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
   golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
   jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
+  gravebone_fx: 'bg-gradient-to-b from-teal-500/10 via-transparent to-emerald-950/15',
   cyber_glitch_fx: 'bg-gradient-to-b from-fuchsia-500/12 via-transparent to-cyan-900/15',
   meteor_shower_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-sky-900/18',
 };

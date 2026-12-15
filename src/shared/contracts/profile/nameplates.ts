@@ -69,4 +69,15 @@ export const NAMEPLATES_LIST: NameplateItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.moss_terrarium.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.moss_terrarium.png,
   },
+  {
+    id: 'gravebone_nameplate',
+    name: 'Gravebone Rail',
+    category: 'shop',
+    isLockedInShop: true,
+    description: 'Batang tulang panjang dengan tengkorak kecil melenting & pijar jiwa teal menyusuri strip nama.',
+    backgroundClass: 'bg-[#101410] border-teal-500/40',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.gravebone_nameplate.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.gravebone_nameplate.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.gravebone_nameplate.png,
+  },
 ];

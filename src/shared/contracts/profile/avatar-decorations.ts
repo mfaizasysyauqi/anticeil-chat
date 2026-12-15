@@ -129,4 +129,16 @@ export const AVATAR_DECORATIONS_LIST: AvatarDecorationItem[] = [
     webpUrl: BLENDER_COSMETIC_MEDIA.void_horns.webp,
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.void_horns.png,
   },
+  {
+    id: 'gravebone_skull_crown',
+    name: 'Gravebone Crown',
+    category: 'shop',
+    isLockedInShop: true,
+    priceDew: 220,
+    description: 'Mahkota tengkorak gading dengan tulang silang & permata jiwa teal yang berayun lembut di puncak avatar.',
+    gradient: 'from-stone-400 to-teal-600',
+    animatedUrl: BLENDER_COSMETIC_MEDIA.gravebone_skull_crown.apng,
+    webpUrl: BLENDER_COSMETIC_MEDIA.gravebone_skull_crown.webp,
+    staticFrameSrc: BLENDER_COSMETIC_MEDIA.gravebone_skull_crown.png,
+  },
 ];

@@ -180,6 +180,30 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       collection: "Anticeil Originals",
       featured: true,
       description: "Pelat arcade retro gelap dengan bingkai neon cyan & permata pink berkilau sesaat."
+    },
+    %{
+      id: "gravebone_skull_crown",
+      collection: "Gravebone",
+      featured: true,
+      description: "Mahkota tengkorak gading dengan tulang silang & permata jiwa teal yang berayun lembut di puncak avatar."
+    },
+    %{
+      id: "gravebone_nameplate",
+      collection: "Gravebone",
+      featured: false,
+      description: "Batang tulang panjang dengan tengkorak kecil melenting & pijar jiwa teal menyusuri strip nama."
+    },
+    %{
+      id: "gravebone_frame",
+      collection: "Gravebone",
+      featured: true,
+      description: "Bingkai tulang kokoh dengan tengkorak sudut & permata jiwa teal berdenyut di tepi kartu."
+    },
+    %{
+      id: "gravebone_fx",
+      collection: "Gravebone",
+      featured: false,
+      description: "Fragmen tulang & pijar jiwa teal melintas sesaat lalu memudar bersih tanpa jejak."
     }
   ]
 
@@ -237,7 +261,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "sakura_crystal_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v14_batch2"
+  @seed_key "community_shop_catalog_seeded_v15_gravebone"
 
   @default_shop_collections [
     %{

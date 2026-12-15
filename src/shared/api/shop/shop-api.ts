@@ -70,7 +70,9 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
         ? 'Komet & kilau bintang tipis menyapu sejenak saat kartu profil dibuka.'
         : item.id === 'jade_fireflies_fx'
           ? 'Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang.'
-          : 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.',
+          : item.id === 'gravebone_fx'
+            ? 'Fragmen tulang & pijar jiwa teal melintas sesaat lalu memudar bersih tanpa jejak.'
+            : 'Hembusan daun ginkgo gugur sebentar menyisakan daun tenang di sudut bawah.',
     priceIdr: 0,
     priceDew: 140,
     allowDew: true,
@@ -90,9 +92,11 @@ export const FALLBACK_SHOP_ITEMS: ShopItem[] = [
           ? 'Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu.'
           : item.id === 'crimson_lantern_frame'
             ? 'Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat.'
-            : 'Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.',
+            : item.id === 'gravebone_frame'
+              ? 'Bingkai tulang kokoh dengan tengkorak sudut & permata jiwa teal berdenyut di tepi kartu.'
+              : 'Bingkai obsidian membulat dengan aksen prisma cyan yang berkilau sesaat di sudut.',
       priceIdr: 0,
-      priceDew: isPaid ? 180 : 140,
+      priceDew: item.id === 'gravebone_frame' ? 240 : isPaid ? 180 : 140,
       allowDew: true,
       paidOnly: isPaid,
       badge: isNectar ? 'Nectar' : undefined,
