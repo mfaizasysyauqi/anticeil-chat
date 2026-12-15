@@ -14,6 +14,8 @@ const NAMEPLATE_COMPACT_AVATAR_PX = 28;
 const NAMEPLATE_MEDIA_OVERSCAN_CLASS =
   'absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0';
 const NAMEPLATE_CHAT_ROW_CLASS = 'flex h-14 items-center gap-2.5 px-2.5';
+const NAMEPLATE_PREVIEW_NAME_CLASS = 'text-sm font-bold leading-none';
+const NAMEPLATE_PREVIEW_SKELETON_CLASS = 'w-28 sm:w-36 h-4 sm:h-4.5';
 const AVATAR_DECORATION_CANVAS_PX = 320;
 const AVATAR_DECORATION_CIRCLE_PX = 240;
 const AVATAR_DECORATION_SCALE =
@@ -59,26 +61,26 @@ export const NAMEPLATE_LAYOUT = {
       avatarMannequinSize: 'md',
       avatarPx: NAMEPLATE_PREVIEW_AVATAR_PX,
       avatarBoxClass: 'size-10',
-      nameClass: 'text-sm font-bold leading-none',
-      skeletonClass: 'w-28 sm:w-36 h-4 sm:h-4.5',
+      nameClass: NAMEPLATE_PREVIEW_NAME_CLASS,
+      skeletonClass: NAMEPLATE_PREVIEW_SKELETON_CLASS,
     },
     card: {
-      containerClass: 'w-[92%] rounded-xl',
+      containerClass: 'w-full max-w-[300px] rounded-xl',
       paddingClass: 'p-2',
       gapClass: 'gap-2.5',
       avatarMannequinSize: 'sm',
       avatarPx: NAMEPLATE_CARD_AVATAR_PX,
-      nameClass: 'text-2xs font-bold leading-none',
-      skeletonClass: 'w-20 h-2.5',
+      nameClass: NAMEPLATE_PREVIEW_NAME_CLASS,
+      skeletonClass: 'w-24 h-3.5',
     },
     strip: {
       containerClass: 'w-full rounded-xl',
       paddingClass: 'px-3',
       gapClass: 'gap-2.5',
-      avatarMannequinSize: 'sm',
-      avatarPx: NAMEPLATE_COMPACT_AVATAR_PX,
-      nameClass: 'text-xs font-bold leading-none',
-      skeletonClass: 'w-24 sm:w-32 h-3',
+      avatarMannequinSize: 'md',
+      avatarPx: NAMEPLATE_PREVIEW_AVATAR_PX,
+      nameClass: NAMEPLATE_PREVIEW_NAME_CLASS,
+      skeletonClass: NAMEPLATE_PREVIEW_SKELETON_CLASS,
       labelClass:
         'text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60',
     },
@@ -87,7 +89,7 @@ export const NAMEPLATE_LAYOUT = {
       nameClass: 'text-xs font-bold leading-none',
     },
     catalog: {
-      containerClass: 'w-full max-w-[300px] rounded-lg',
+      containerClass: 'w-full max-w-[300px] rounded-xl mx-auto',
       thumbClass: 'w-full rounded-lg',
       gridThumbWidthClass: 'w-28',
     },

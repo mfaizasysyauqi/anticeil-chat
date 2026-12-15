@@ -99,7 +99,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             NAMEPLATE_LAYOUT.SIZES.card.paddingClass,
             NAMEPLATE_LAYOUT.SIZES.card.gapClass,
           )}
-          style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+          style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
         >
           {primaryUrl || webpUrl || staticUrl ? (
             <CosmeticMedia

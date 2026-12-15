@@ -69,7 +69,11 @@ export function NameplateChatPreview({
         {GHOST_ROW_BAR_WIDTHS.slice(0, 2).map(renderGhostRow)}
 
         <div
-          className={cn('relative overflow-hidden rounded-lg', NAMEPLATE_LAYOUT.CHAT_ROW_CLASS)}
+          className={cn(
+            'relative mx-auto overflow-hidden rounded-lg',
+            NAMEPLATE_LAYOUT.CHAT_ROW_CLASS,
+          )}
+          style={NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE}
         >
           {hasNameplate && (
             <NameplateRenderer

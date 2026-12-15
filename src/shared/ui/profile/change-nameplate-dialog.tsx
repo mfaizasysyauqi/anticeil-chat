@@ -8,6 +8,8 @@ import {
   PROFILE_CARD_LAYOUT,
 } from '@/shared/contracts/profile/profile-layout';
 import { NameplateShowcase } from '@/shared/ui/nameplate-renderer';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
 import {
   getDeclaredNameplateTextTone,
   getNameplateTextClassName,
@@ -296,7 +298,42 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                     NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
                     'shrink-0 bg-scrim/40',
                   )}
-                />
+                >
+                  <div
+                    className={cn(
+                      'absolute inset-0 z-10 flex items-center justify-center',
+                      NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
+                      NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
+                    )}
+                  >
+                    <AnticeilAvatarMannequin
+                      size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
+                      avatarUrl={avatarUrl}
+                      statusDot
+                      statusColor="hsl(var(--status-online))"
+                    />
+                    {userName ? (
+                      <DisplayNameText
+                        name={userName}
+                        userId={userId}
+                        className={cn(
+                          'min-w-0 truncate',
+                          NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
+                          getNameplateTextClassName(
+                            getDeclaredNameplateTextTone(plate.id),
+                          ),
+                        )}
+                      />
+                    ) : (
+                      <div
+                        className={cn(
+                          NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
+                          'rounded-full bg-scrim-foreground/20 backdrop-blur-md',
+                        )}
+                      />
+                    )}
+                  </div>
+                </NameplateShowcase>
 
                 <div className="flex w-full items-center gap-2.5">
                   <div className="min-w-0 flex-1">
