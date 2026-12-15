@@ -96,7 +96,7 @@ export function EditProfileAvatarSection({
             style={avatarSizeStyle}
           >
             <AnticeilAvatarMannequin
-              size="md"
+              size="xl"
               statusDot={false}
               className="size-full"
               style={fullSizeStyle}
