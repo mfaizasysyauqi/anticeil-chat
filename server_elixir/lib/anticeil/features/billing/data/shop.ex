@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261214_r4"
+  @cosmetic_asset_version "20261215_r6"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
@@ -31,8 +31,24 @@ defmodule Anticeil.Features.Billing.Shop do
     {"cyber_glitch_fx", "Cyber Glitch", "profile_effect", true, false, 0, 170},
     {"meteor_shower_fx", "Meteor Shower", "profile_effect", true, true, 0, 200},
     {"witch_hat_deco", "Mystic Witch Hat", "avatar_decoration", true, true, 0, 240},
-    {"neon_arcade_plate", "Neon Arcade", "nameplate", true, false, 0, 180}
+    {"neon_arcade_plate", "Neon Arcade", "nameplate", true, false, 0, 180},
+    {"skeleton_crown_deco", "Bone Crown", "avatar_decoration", true, false, 0, 220},
+    {"skeleton_ribcage_frame", "Ossuary Frame", "profile_frame", true, true, 0, 260},
+    {"skeleton_crypt_plate", "Crypt Bone Plate", "nameplate", true, false, 0, 170},
+    {"skeleton_soul_fx", "Soul Wisp", "profile_effect", true, false, 0, 180},
+    {"skeleton_reaper_bundle", "4pc Skeleton Bundle", "bundle", true, true, 0, 640}
   ]
+
+  @bundle_children %{
+    "skeleton_reaper_bundle" => [
+      "skeleton_crown_deco",
+      "skeleton_ribcage_frame",
+      "skeleton_crypt_plate",
+      "skeleton_soul_fx"
+    ]
+  }
+
+  def bundle_child_ids(bundle_id), do: Map.get(@bundle_children, to_string(bundle_id || ""), [])
 
   def builtin_shop_catalog do
     Map.new(@builtin_ids, fn {id, name, category, allow_dew, paid_only, price_idr, price_dew} ->
@@ -134,7 +150,8 @@ defmodule Anticeil.Features.Billing.Shop do
               |> Map.put("transactionId", order_id)
               |> Map.put("paymentGateway", gateway || "midtrans")
 
-            Kv.set(inventory_key, inventory ++ [purchased_record])
+            extra_records = expand_bundle_records(target_item.id, inventory, purchased_record["purchasedAt"], order_id, gateway || "midtrans")
+            Kv.set(inventory_key, inventory ++ [purchased_record] ++ extra_records)
 
             Kv.set(idempotency_key, %{
               "item" => purchased_record,
@@ -145,6 +162,29 @@ defmodule Anticeil.Features.Billing.Shop do
         end
       end
     end
+  end
+
+  def expand_bundle_records(item_id, existing_inventory, purchased_at, tx_id, gateway) do
+    existing_ids = MapSet.new(existing_inventory, &to_string(&1["id"] || &1[:id] || ""))
+    catalog = builtin_shop_catalog()
+
+    bundle_child_ids(item_id)
+    |> Enum.reject(&MapSet.member?(existing_ids, &1))
+    |> Enum.flat_map(fn child_id ->
+      case Map.get(catalog, child_id) do
+        nil ->
+          []
+
+        child ->
+          [
+            child
+            |> stringify_keys()
+            |> Map.put("purchasedAt", purchased_at)
+            |> Map.put("transactionId", tx_id)
+            |> Map.put("paymentGateway", gateway)
+          ]
+      end
+    end)
   end
 
   defp stringify_keys(map) when is_map(map) do

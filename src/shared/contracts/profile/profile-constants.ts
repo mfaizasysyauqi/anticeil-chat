@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261215_r5';
+const COSMETIC_ASSET_VERSION = '20261215_r6';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -146,6 +146,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   meteor_shower_fx: blenderMediaSet('meteor_shower_fx'),
   witch_hat_deco: blenderMediaSet('witch_hat_deco'),
   neon_arcade_plate: blenderMediaSet('neon_arcade_plate'),
+  skeleton_crown_deco: blenderMediaSet('skeleton_crown_deco'),
+  skeleton_ribcage_frame: blenderMediaSet('skeleton_ribcage_frame'),
+  skeleton_crypt_plate: blenderMediaSet('skeleton_crypt_plate'),
+  skeleton_soul_fx: blenderMediaSet('skeleton_soul_fx'),
+  skeleton_reaper_bundle: blenderMediaSet('skeleton_reaper_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -160,6 +165,7 @@ export const FRAME_OPTIONS = [
   { id: 'crimson_lantern_frame', label: 'Lantern Silk' },
   { id: 'crystal_seraph_frame', label: 'Seraph Wings' },
   { id: 'amber_stag_frame', label: 'Amber Stag' },
+  { id: 'skeleton_ribcage_frame', label: 'Ossuary Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -169,6 +175,7 @@ export const EFFECT_OPTIONS = [
   { id: 'jade_fireflies_fx', label: 'Firefly Hollow' },
   { id: 'cyber_glitch_fx', label: 'Cyber Glitch' },
   { id: 'meteor_shower_fx', label: 'Meteor Shower' },
+  { id: 'skeleton_soul_fx', label: 'Soul Wisp' },
 ];
 
 export const THEME_OPTIONS = [
@@ -192,6 +199,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'solar_crown', label: 'Solar Crown', icon: 'sparkles' },
   { id: 'void_horns', label: 'Obsidian Horns', icon: 'sparkles' },
   { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
+  { id: 'skeleton_crown_deco', label: 'Bone Crown', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -208,6 +216,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   crimson_lantern_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
   crystal_seraph_frame: 'ring-2 ring-sky-300/80 ring-offset-2 ring-offset-card',
   amber_stag_frame: 'ring-2 ring-amber-500/80 ring-offset-2 ring-offset-card',
+  skeleton_ribcage_frame: 'ring-2 ring-teal-300/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -216,6 +225,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   crimson_lantern_frame: 'border border-rose-500/65 shadow-[0_0_20px_rgba(244,63,94,0.24)]',
   crystal_seraph_frame: 'border border-sky-300/65 shadow-[0_0_20px_rgba(125,211,252,0.25)]',
   amber_stag_frame: 'border border-amber-500/65 shadow-[0_0_20px_rgba(245,158,11,0.25)]',
+  skeleton_ribcage_frame: 'border border-teal-300/65 shadow-[0_0_20px_rgba(94,234,212,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -224,6 +234,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
   cyber_glitch_fx: 'bg-gradient-to-b from-fuchsia-500/12 via-transparent to-cyan-900/15',
   meteor_shower_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-sky-900/18',
+  skeleton_soul_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-slate-900/20',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

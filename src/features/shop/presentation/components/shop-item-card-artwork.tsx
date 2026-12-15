@@ -217,7 +217,6 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
       <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
 
       <div className="relative size-14 rounded-full bg-card border border-border/60 flex items-center justify-center z-10 shadow-lg">
-        <span className="text-muted-foreground/50 text-sm font-bold">❄</span>
         {(primaryUrl || webpUrl || staticUrl) && (
           <AvatarDecorationRenderer
             imageUrl={primaryUrl}
@@ -232,7 +231,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
       </div>
 
       <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
-        {t('3PC BUNDLE')}
+        {t('4PC BUNDLE')}
       </span>
     </div>
   );

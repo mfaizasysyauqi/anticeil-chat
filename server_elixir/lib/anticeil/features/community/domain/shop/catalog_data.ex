@@ -180,6 +180,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       collection: "Anticeil Originals",
       featured: true,
       description: "Pelat arcade retro gelap dengan bingkai neon cyan & permata pink berkilau sesaat."
+    },
+    %{
+      id: "skeleton_crown_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota tengkorak gading 3D & tulang bersilang dengan mata roh cyan di puncak avatar."
+    },
+    %{
+      id: "skeleton_ribcage_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai tulang gading dengan crest tengkorak bertanduk & duri rusuk menonjol di luar tepi kartu."
+    },
+    %{
+      id: "skeleton_crypt_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat kripta gelap tanpa border berhiaskan tengkorak & tulang bersilang gading di sisi kanan."
+    },
+    %{
+      id: "skeleton_soul_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Roh tengkorak cyan melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "skeleton_reaper_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Skeleton: Bone Crown, Ossuary Frame, Crypt Bone Plate, & Soul Wisp."
     }
   ]
 
@@ -237,7 +269,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "sakura_crystal_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v16_remove_gravebone"
+  @seed_key "community_shop_catalog_seeded_v17_skeleton_bundle"
 
   @default_shop_collections [
     %{

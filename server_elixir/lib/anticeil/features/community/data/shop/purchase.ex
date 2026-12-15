@@ -167,16 +167,19 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
                    end
                }}
             else
+              tx_id = "dew_#{System.system_time(:millisecond)}_#{Fields.random_suffix()}"
+              purchased_at = Anticeil.Core.Time.now_iso()
+
               purchased =
                 target_item
                 |> stringify_item()
-                |> Map.put("purchasedAt", Anticeil.Core.Time.now_iso())
-                |> Map.put(
-                  "transactionId",
-                  "dew_#{System.system_time(:millisecond)}_#{Fields.random_suffix()}"
-                )
+                |> Map.put("purchasedAt", purchased_at)
+                |> Map.put("transactionId", tx_id)
 
-              Kv.set(inventory_key, fresh_inventory ++ [purchased])
+              extra_records =
+                Shop.expand_bundle_records(item_id, fresh_inventory, purchased_at, tx_id, "dew")
+
+              Kv.set(inventory_key, fresh_inventory ++ [purchased] ++ extra_records)
 
               Anticeil.Features.Family.Safeguards.notify_guardians_of_teen_purchase(
                 caller_id,
