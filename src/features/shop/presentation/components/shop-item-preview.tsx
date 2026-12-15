@@ -104,8 +104,13 @@ export function ShopItemPreview({
         />
       ) : item.category === 'nameplate' ? (
         <div
-          className="relative w-full max-w-[300px] rounded-xl bg-card border border-border/80 flex items-center px-3 gap-2.5 overflow-hidden shadow-2xl z-10 select-none"
-          style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+          className={cn(
+            'relative flex items-center bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none',
+            NAMEPLATE_LAYOUT.SIZES.preview.containerClass,
+            NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
+            NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
+          )}
+          style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
         >
           {primaryMedia || webpMedia || staticMedia ? (
             <CosmeticMedia
@@ -116,7 +121,7 @@ export function ShopItemPreview({
               playMode="always-once"
               playTrigger={playTriggerKey}
               alt={item.name}
-              className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0"
+              className={NAMEPLATE_LAYOUT.MEDIA_OVERSCAN_CLASS}
               loading="eager"
             />
           ) : (
@@ -131,7 +136,7 @@ export function ShopItemPreview({
           )}
 
           <AnticeilAvatarMannequin
-            size="md"
+            size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
             avatarUrl={currentUser?.avatar}
             statusDot
             statusColor="hsl(var(--status-online))"
@@ -141,10 +146,19 @@ export function ShopItemPreview({
             <DisplayNameText
               name={currentUser.name}
               userId={currentUser.id}
-              className={cn('relative z-10 min-w-0 truncate text-xs font-bold leading-none', nameplateTextClass)}
+              className={cn(
+                'relative z-10 min-w-0 truncate',
+                NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
+                nameplateTextClass,
+              )}
             />
           ) : (
-            <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
+            <div
+              className={cn(
+                NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
+                'rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10',
+              )}
+            />
           )}
         </div>
       ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (

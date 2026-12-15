@@ -139,7 +139,7 @@ export function ProfileCardBanner({
   avatarRingColor,
   status = 'online',
   showStatus = true,
-  avatarSize = 62,
+  avatarSize = PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX,
   topRightActions,
   isCopiedUsername = false,
   onCopyUsername,
@@ -299,7 +299,10 @@ export function ProfileNameplateStrip({
   return (
     <div
       className={cn(
-        'relative w-full rounded-xl border border-border/70 bg-card/60 overflow-hidden flex items-center px-2.5 gap-2',
+        'relative border border-border/70 bg-card/60 overflow-hidden flex items-center',
+        NAMEPLATE_LAYOUT.SIZES.strip.containerClass,
+        NAMEPLATE_LAYOUT.SIZES.strip.paddingClass,
+        NAMEPLATE_LAYOUT.SIZES.strip.gapClass,
         className,
       )}
       style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
@@ -314,12 +317,18 @@ export function ProfileNameplateStrip({
         userId={userId}
         displayNameStyle={displayNameStyle}
         className={cn(
-          'text-xs font-bold relative z-10 truncate',
+          'relative z-10 truncate',
+          NAMEPLATE_LAYOUT.SIZES.strip.nameClass,
           getNameplateTextClassName(textTone),
         )}
       />
       {showLabel && (
-        <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
+        <span
+          className={cn(
+            'ml-auto relative z-10 shrink-0',
+            NAMEPLATE_LAYOUT.SIZES.strip.labelClass,
+          )}
+        >
           {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
         </span>
       )}

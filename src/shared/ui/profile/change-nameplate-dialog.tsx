@@ -3,7 +3,10 @@ import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
-import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+import {
+  NAMEPLATE_LAYOUT,
+  PROFILE_CARD_LAYOUT,
+} from '@/shared/contracts/profile/profile-layout';
 import { NameplateShowcase } from '@/shared/ui/nameplate-renderer';
 import {
   getDeclaredNameplateTextTone,
@@ -218,7 +221,8 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 type="button"
                 onClick={() => setSelectedNameplate(owned.id)}
                 className={cn(
-                  'w-28 rounded-xl flex flex-col items-center gap-1 cursor-pointer transition-all border relative p-1.5 text-left',
+                  'rounded-xl flex flex-col items-center gap-1 cursor-pointer transition-all border relative p-1.5 text-left',
+                  NAMEPLATE_LAYOUT.SIZES.catalog.gridThumbWidthClass,
                   isSelected
                     ? 'border-primary bg-primary/20 ring-2 ring-primary/40 shadow-md'
                     : 'border-border/70 bg-card hover:bg-muted/60'
@@ -230,7 +234,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   imageUrl={owned.gifUrl || owned.previewIcon}
                   webpUrl={owned.webpUrl}
                   staticUrl={owned.staticFrameSrc}
-                  className="w-full rounded-lg bg-scrim/40"
+                  className={cn(NAMEPLATE_LAYOUT.SIZES.catalog.thumbClass, 'bg-scrim/40')}
                 />
                 <span
                   className={cn(
@@ -288,7 +292,10 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   imageUrl={plate.animatedUrl || plate.gifUrl || plate.previewIcon}
                   webpUrl={plate.webpUrl}
                   staticUrl={plate.staticFrameSrc}
-                  className="w-full shrink-0 rounded-md bg-scrim/40"
+                  className={cn(
+                    NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
+                    'shrink-0 bg-scrim/40',
+                  )}
                 />
 
                 <div className="flex w-full items-center gap-2.5">

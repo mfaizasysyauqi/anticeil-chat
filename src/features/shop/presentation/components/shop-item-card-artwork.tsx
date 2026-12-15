@@ -68,22 +68,15 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             </span>
           )}
 
-          {/* Layered Animated Decoration (WebP 60fps preferred in grid, Static PNG for Reduced Motion) */}
-          {primaryUrl || webpUrl || staticUrl ? (
-            <CosmeticMedia
-              src={primaryUrl}
-              webpSrc={webpUrl}
-              staticSrc={staticUrl}
-              preferWebp
-              playMode="on-active"
-              active={isCardHovered}
-              alt={item.name}
-              className="absolute -inset-3.5 size-[calc(100%+28px)] object-contain pointer-events-none select-none z-10 drop-shadow-[0_0_12px_rgba(0,0,0,0.8)]"
-              loading="lazy"
-            />
-          ) : (
-            <AvatarDecorationRenderer decorationId={item.id} playMode="on-active" active={isCardHovered} />
-          )}
+          <AvatarDecorationRenderer
+            decorationId={item.id}
+            imageUrl={primaryUrl}
+            webpUrl={webpUrl}
+            staticUrl={staticUrl}
+            preferWebp
+            playMode="on-active"
+            active={isCardHovered}
+          />
         </div>
 
         <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
@@ -100,7 +93,12 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
 
         {/* Discord/Anticeil Chat Row Preview */}
         <div
-          className="w-[92%] rounded-xl bg-card border border-border/60 p-2 flex items-center gap-2.5 relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors"
+          className={cn(
+            'bg-card border border-border/60 flex items-center relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors',
+            NAMEPLATE_LAYOUT.SIZES.card.containerClass,
+            NAMEPLATE_LAYOUT.SIZES.card.paddingClass,
+            NAMEPLATE_LAYOUT.SIZES.card.gapClass,
+          )}
           style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
         >
           {primaryUrl || webpUrl || staticUrl ? (
@@ -112,7 +110,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
               playMode="on-active"
               active={isCardHovered}
               alt={item.name}
-              className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0 group-hover:scale-105 transition-transform duration-500"
+              className={`${NAMEPLATE_LAYOUT.MEDIA_OVERSCAN_CLASS} group-hover:scale-105 transition-transform duration-500`}
               loading="lazy"
             />
           ) : (
@@ -127,7 +125,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           )}
 
           <AnticeilAvatarMannequin
-            size="sm"
+            size={NAMEPLATE_LAYOUT.SIZES.card.avatarMannequinSize}
             avatarUrl={currentUserAvatar}
             avatarVisible={isCardHovered}
             statusDot
@@ -144,7 +142,11 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
               <DisplayNameText
                 name={currentUserName}
                 userId={currentUser?.id}
-                className={cn('truncate text-2xs font-bold leading-none', nameplateTextClass)}
+                className={cn(
+                  'truncate',
+                  NAMEPLATE_LAYOUT.SIZES.card.nameClass,
+                  nameplateTextClass,
+                )}
               />
             </div>
 
@@ -155,7 +157,13 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 isCardHovered ? 'opacity-0' : 'opacity-100',
               )}
             >
-              <div className={cn('w-20 h-2.5 rounded-full', nameplateSkeletonClass)} />
+              <div
+                className={cn(
+                  NAMEPLATE_LAYOUT.SIZES.card.skeletonClass,
+                  'rounded-full',
+                  nameplateSkeletonClass,
+                )}
+              />
             </div>
           </div>
         </div>
@@ -306,16 +314,14 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
       <div className="relative size-14 rounded-full bg-card border border-border/60 flex items-center justify-center z-10 shadow-lg">
         <span className="text-muted-foreground/50 text-sm font-bold">❄</span>
         {(primaryUrl || webpUrl || staticUrl) && (
-          <CosmeticMedia
-            src={primaryUrl}
-            webpSrc={webpUrl}
-            staticSrc={staticUrl}
+          <AvatarDecorationRenderer
+            imageUrl={primaryUrl}
+            webpUrl={webpUrl}
+            staticUrl={staticUrl}
             preferWebp
             playMode="on-active"
             active={isCardHovered}
-            alt={item.name}
-            className="absolute -inset-3 size-[calc(100%+24px)] object-contain pointer-events-none select-none z-10 drop-shadow-md group-hover:scale-110 transition-transform duration-300"
-            loading="lazy"
+            className="transition-transform duration-300 group-hover:scale-110"
           />
         )}
       </div>

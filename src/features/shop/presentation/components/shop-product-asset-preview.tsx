@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopExtraMediaSlot } from '@/features/shop/presentation/hooks/use-shop-view';
@@ -81,12 +82,11 @@ export function ShopProductAssetPreview({
             </div>
 
             {productImagePreview ? (
-              <CosmeticMedia
-                src={productImagePreview}
-                webpSrc={extraMediaPreviews.webp || undefined}
-                staticSrc={extraMediaPreviews.staticPng || undefined}
-                alt={t('Avatar Decoration Preview')}
-                className="absolute -inset-4 sm:-inset-4.5 size-[calc(100%+32px)] sm:size-[calc(100%+36px)] object-contain pointer-events-none select-none z-20 drop-shadow-[0_0_16px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200"
+              <AvatarDecorationRenderer
+                imageUrl={productImagePreview}
+                webpUrl={extraMediaPreviews.webp || undefined}
+                staticUrl={extraMediaPreviews.staticPng || undefined}
+                className="animate-in fade-in zoom-in-95 duration-200"
               />
             ) : (
               <div className="absolute -inset-2.5 rounded-full border-2 border-dashed border-primary/40 pointer-events-none select-none" />
@@ -144,8 +144,8 @@ export function ShopProductAssetPreview({
 
           <div
             onClick={() => productFileInputRef.current?.click()}
-            className="relative w-full max-w-[340px] rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
-            style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+            className={`relative bg-card border border-border/80 flex items-center overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02] ${NAMEPLATE_LAYOUT.SIZES.preview.containerClass} ${NAMEPLATE_LAYOUT.SIZES.preview.paddingClass} ${NAMEPLATE_LAYOUT.SIZES.preview.gapClass}`}
+            style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
             title={t('Klik untuk upload / ganti file animasi nameplate')}
           >
             {productImagePreview ? (
@@ -163,12 +163,14 @@ export function ShopProductAssetPreview({
             <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
 
             <AnticeilAvatarMannequin
-              size="sm"
+              size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
               statusDot
               statusColor="hsl(var(--status-online))"
             />
 
-            <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
+            <div
+              className={`${NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass} rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10`}
+            />
           </div>
 
           <p className="text-xss text-muted-foreground text-center max-w-[300px] leading-tight">

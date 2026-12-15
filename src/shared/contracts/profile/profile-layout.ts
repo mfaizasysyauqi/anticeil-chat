@@ -6,6 +6,18 @@ const PROFILE_PREVIEW_WIDTH_PX = 280;
 const PROFILE_PREVIEW_PANE_PADDING_PX = 32;
 const NAMEPLATE_ASPECT_WIDTH = 5;
 const NAMEPLATE_ASPECT_HEIGHT = 1;
+const NAMEPLATE_PREVIEW_WIDTH_PX = 300;
+const NAMEPLATE_CHAT_ROW_HEIGHT_PX = 56;
+const NAMEPLATE_PREVIEW_AVATAR_PX = 40;
+const NAMEPLATE_CARD_AVATAR_PX = 28;
+const NAMEPLATE_COMPACT_AVATAR_PX = 28;
+const NAMEPLATE_MEDIA_OVERSCAN_CLASS =
+  'absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0';
+const NAMEPLATE_CHAT_ROW_CLASS = 'flex h-14 items-center gap-2.5 px-2.5';
+const AVATAR_DECORATION_CANVAS_PX = 320;
+const AVATAR_DECORATION_CIRCLE_PX = 240;
+const AVATAR_DECORATION_SCALE =
+  AVATAR_DECORATION_CANVAS_PX / AVATAR_DECORATION_CIRCLE_PX;
 
 export const PROFILE_CARD_LAYOUT = {
   ASPECT_WIDTH: PROFILE_CARD_ASPECT_WIDTH,
@@ -34,6 +46,64 @@ export const NAMEPLATE_LAYOUT = {
   ASPECT_WIDTH: NAMEPLATE_ASPECT_WIDTH,
   ASPECT_HEIGHT: NAMEPLATE_ASPECT_HEIGHT,
   ASPECT_STYLE: { aspectRatio: `${NAMEPLATE_ASPECT_WIDTH} / ${NAMEPLATE_ASPECT_HEIGHT}` },
+  MEDIA_OVERSCAN_CLASS: NAMEPLATE_MEDIA_OVERSCAN_CLASS,
+  PREVIEW_WIDTH_PX: NAMEPLATE_PREVIEW_WIDTH_PX,
+  PREVIEW_WIDTH_STYLE: { width: '100%', maxWidth: `${NAMEPLATE_PREVIEW_WIDTH_PX}px` },
+  CHAT_ROW_HEIGHT_PX: NAMEPLATE_CHAT_ROW_HEIGHT_PX,
+  CHAT_ROW_CLASS: NAMEPLATE_CHAT_ROW_CLASS,
+  SIZES: {
+    preview: {
+      containerClass: 'w-full rounded-xl',
+      paddingClass: 'px-3',
+      gapClass: 'gap-2.5',
+      avatarMannequinSize: 'md',
+      avatarPx: NAMEPLATE_PREVIEW_AVATAR_PX,
+      avatarBoxClass: 'size-10',
+      nameClass: 'text-sm font-bold leading-none',
+      skeletonClass: 'w-28 sm:w-36 h-4 sm:h-4.5',
+    },
+    card: {
+      containerClass: 'w-[92%] rounded-xl',
+      paddingClass: 'p-2',
+      gapClass: 'gap-2.5',
+      avatarMannequinSize: 'sm',
+      avatarPx: NAMEPLATE_CARD_AVATAR_PX,
+      nameClass: 'text-2xs font-bold leading-none',
+      skeletonClass: 'w-20 h-2.5',
+    },
+    strip: {
+      containerClass: 'w-full rounded-xl',
+      paddingClass: 'px-3',
+      gapClass: 'gap-2.5',
+      avatarMannequinSize: 'sm',
+      avatarPx: NAMEPLATE_COMPACT_AVATAR_PX,
+      nameClass: 'text-xs font-bold leading-none',
+      skeletonClass: 'w-24 sm:w-32 h-3',
+      labelClass:
+        'text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60',
+    },
+    compact: {
+      avatarPx: NAMEPLATE_COMPACT_AVATAR_PX,
+      nameClass: 'text-xs font-bold leading-none',
+    },
+    catalog: {
+      containerClass: 'w-full max-w-[300px] rounded-lg',
+      thumbClass: 'w-full rounded-lg',
+      gridThumbWidthClass: 'w-28',
+    },
+    thumbnail: {
+      containerClass: 'w-20 shrink-0 rounded',
+    },
+  },
+} as const;
+
+export const AVATAR_DECORATION_LAYOUT = {
+  CANVAS_PX: AVATAR_DECORATION_CANVAS_PX,
+  CIRCLE_PX: AVATAR_DECORATION_CIRCLE_PX,
+  SCALE_PERCENT: AVATAR_DECORATION_SCALE * 100,
+  INSET_PERCENT: -((AVATAR_DECORATION_SCALE - 1) / 2) * 100,
 } as const;
 
 export type ProfileTemplateSize = keyof typeof PROFILE_CARD_LAYOUT.TEMPLATE_WIDTHS_PX;
+
+export type NameplateSize = keyof typeof NAMEPLATE_LAYOUT.SIZES;

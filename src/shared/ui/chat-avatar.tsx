@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
+import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 import {
   Tooltip,
   TooltipContent,
@@ -65,7 +66,9 @@ export function ChatAvatar({
   tooltipText,
   variant,
   isActive = false,
+  avatarDecoration,
   avatarDecorationUrl,
+  decorationPlayMode,
 }: ChatAvatarProps) {
   const [imageError, setImageError] = useState(false);
   const [, setIsAvatarHovered] = useState(false);
@@ -173,11 +176,11 @@ export function ChatAvatar({
           </div>
         )}
       </div>
-      {avatarDecorationUrl && (
-        <img
-          src={avatarDecorationUrl}
-          alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+      {(avatarDecorationUrl || (avatarDecoration && avatarDecoration !== 'none')) && (
+        <AvatarDecorationRenderer
+          decorationId={avatarDecoration}
+          imageUrl={avatarDecorationUrl}
+          playMode={decorationPlayMode}
         />
       )}
       {statusIndicator}

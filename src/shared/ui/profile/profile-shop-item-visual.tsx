@@ -16,14 +16,21 @@ export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
   if (isDeco) {
     return (
       <div className="relative size-9 shrink-0 flex items-center justify-center">
-        <AnticeilAvatarMannequin size="xs" decorationId={item.id} statusDot={false} />
+        <AnticeilAvatarMannequin
+          size="xs"
+          decorationId={item.id}
+          decorationImageUrl={item.animatedUrl || item.gifUrl || item.previewIcon || staticUrl}
+          decorationWebpUrl={item.webpUrl}
+          decorationStaticUrl={staticUrl}
+          statusDot={false}
+        />
       </div>
     );
   }
   if (isNameplate) {
     return (
       <div
-        className="relative w-20 shrink-0 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50"
+        className={`relative flex items-center justify-center overflow-hidden bg-scrim/55 border border-border/50 ${NAMEPLATE_LAYOUT.SIZES.thumbnail.containerClass}`}
         style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
       >
         <NameplateRenderer

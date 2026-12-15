@@ -6,6 +6,7 @@ import {
   useNameplateTextTone,
 } from '@/shared/ui/nameplate-text-tone';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { cn } from '@/shared/utils/index';
 
 const GHOST_ROW_BAR_WIDTHS = ['w-24', 'w-16', 'w-20', 'w-28'] as const;
@@ -51,12 +52,13 @@ export function NameplateChatPreview({
   });
 
   const renderGhostRow = (barWidthClass: string) => (
-    <div
-      key={barWidthClass}
-      aria-hidden="true"
-      className="flex h-14 items-center gap-2.5 px-2.5"
-    >
-      <span className="size-10 shrink-0 rounded-full bg-foreground/10" />
+    <div key={barWidthClass} aria-hidden="true" className={NAMEPLATE_LAYOUT.CHAT_ROW_CLASS}>
+      <span
+        className={cn(
+          NAMEPLATE_LAYOUT.SIZES.preview.avatarBoxClass,
+          'shrink-0 rounded-full bg-foreground/10',
+        )}
+      />
       <span className={cn('h-4 rounded-md bg-foreground/10', barWidthClass)} />
     </div>
   );
@@ -66,7 +68,9 @@ export function NameplateChatPreview({
       <div className="space-y-1 rounded-xl border border-sidebar-border bg-sidebar p-2">
         {GHOST_ROW_BAR_WIDTHS.slice(0, 2).map(renderGhostRow)}
 
-        <div className="relative flex h-14 items-center gap-2.5 overflow-hidden rounded-lg px-2.5">
+        <div
+          className={cn('relative overflow-hidden rounded-lg', NAMEPLATE_LAYOUT.CHAT_ROW_CLASS)}
+        >
           {hasNameplate && (
             <NameplateRenderer
               nameplateId={nameplateId}
@@ -86,7 +90,7 @@ export function NameplateChatPreview({
               avatarDecoration,
               null,
             )}
-            size={40}
+            size={NAMEPLATE_LAYOUT.SIZES.preview.avatarPx}
             status="online"
             showStatus
             className="relative z-10"
@@ -96,7 +100,8 @@ export function NameplateChatPreview({
             userId={userId}
             displayNameStyle={displayNameStyle}
             className={cn(
-              'relative z-10 min-w-0 truncate text-sm font-bold',
+              'relative z-10 min-w-0 truncate',
+              NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
               hasNameplate
                 ? getNameplateTextClassName(textTone)
                 : 'text-sidebar-foreground',

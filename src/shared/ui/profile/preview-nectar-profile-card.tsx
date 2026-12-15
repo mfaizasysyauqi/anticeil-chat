@@ -66,7 +66,10 @@ export function PreviewNectarProfileCard({
             {/* Avatar */}
             <div className="relative">
               <AvatarDecorationRenderer decorationId={avatarDecoration} />
-              <div className="size-20 rounded-full border-4 border-card bg-muted overflow-hidden shadow-xl">
+              <div
+                className="rounded-full border-4 border-card bg-muted overflow-hidden shadow-xl"
+                style={{ width: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX, height: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX }}
+              >
                 {avatarUrl ? (
                   <img src={avatarUrl} alt={t('Avatar')} className="size-full object-cover" />
                 ) : (

@@ -16,6 +16,7 @@ import {
   resolveCosmeticMediaUrl,
   openUserProfilePopup,
 } from '@/shared/contracts/profile/profile-constants';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 
 export interface ColonyMembersSidebarProps {
   colonyId?: string;
@@ -187,7 +188,7 @@ export function ColonyMembersSidebar({
                           anyMember.avatarDecoration,
                           memberCustomUrls,
                         )}
-                        size={28}
+                        size={NAMEPLATE_LAYOUT.SIZES.compact.avatarPx}
                         status={member.status}
                         showStatus
                         className="z-10"
@@ -204,14 +205,20 @@ export function ColonyMembersSidebar({
                                 : undefined
                             }
                             className={cn(
-                              'text-xs font-medium truncate',
+                              'truncate',
                               hasNameplate
-                                ? getNameplateTextClassName(
-                                    getDeclaredNameplateTextTone(memberNameplate),
+                                ? cn(
+                                    NAMEPLATE_LAYOUT.SIZES.compact.nameClass,
+                                    getNameplateTextClassName(
+                                      getDeclaredNameplateTextTone(memberNameplate),
+                                    ),
                                   )
-                                : member.status === 'offline'
-                                  ? 'text-muted-foreground/60'
-                                  : 'text-foreground group-hover:text-primary',
+                                : cn(
+                                    'text-xs font-medium',
+                                    member.status === 'offline'
+                                      ? 'text-muted-foreground/60'
+                                      : 'text-foreground group-hover:text-primary',
+                                  ),
                             )}
                           />
                           <RoleBadge role={member.role} roleLabel={member.roleLabel} />

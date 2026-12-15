@@ -195,7 +195,7 @@ function UserProfileDialogContent({
           profileFrame={profileFrame}
           customCosmeticUrls={customUrls}
           avatarRingColor={surface.customPrimaryColor}
-          avatarSize={60}
+          avatarSize={PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX}
           showStatus
           status={resolvedStatus}
           topRightActions={topRightActions}

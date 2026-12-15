@@ -98,7 +98,11 @@ export function EditProfileFormColumn({
           </span>
           <div
             onClick={onOpenNameplate}
-            className="rounded-xl border border-border bg-muted/40 hover:border-primary/70 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
+            className={cn(
+              'border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden',
+              NAMEPLATE_LAYOUT.SIZES.strip.containerClass,
+              NAMEPLATE_LAYOUT.SIZES.strip.paddingClass,
+            )}
             style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
             title={t('Change Nameplate')}
           >
@@ -106,18 +110,33 @@ export function EditProfileFormColumn({
               <NameplateRenderer nameplateId={profileNameplate} />
             )}
 
-            <div className="flex items-center gap-3 relative z-10 pointer-events-none">
+            <div
+              className={cn(
+                'flex items-center relative z-10 pointer-events-none',
+                NAMEPLATE_LAYOUT.SIZES.strip.gapClass,
+              )}
+            >
               <AnticeilAvatarMannequin
-                size="sm"
+                size={NAMEPLATE_LAYOUT.SIZES.strip.avatarMannequinSize}
                 statusDot
                 statusColor="hsl(var(--status-offline))"
               />
               {profileNameplate && profileNameplate !== 'none' ? (
-                <span className="font-bold text-xs text-scrim-foreground drop-shadow-sm">
+                <span
+                  className={cn(
+                    NAMEPLATE_LAYOUT.SIZES.strip.nameClass,
+                    'text-scrim-foreground drop-shadow-sm',
+                  )}
+                >
                   {NAMEPLATES_LIST.find((n) => n.id === profileNameplate)?.name || profileNameplate}
                 </span>
               ) : (
-                <div className="w-24 sm:w-32 h-3 rounded-full bg-muted-foreground/25" />
+                <div
+                  className={cn(
+                    NAMEPLATE_LAYOUT.SIZES.strip.skeletonClass,
+                    'rounded-full bg-muted-foreground/25',
+                  )}
+                />
               )}
             </div>
 

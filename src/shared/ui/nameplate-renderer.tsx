@@ -58,7 +58,7 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
           playTrigger={playTrigger}
           preferAnimatedStill={hasCustomCosmeticMedia(builtin, { imageUrl, webpUrl, staticUrl })}
           alt="Nameplate Graphic"
-          className="absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0"
+          className={NAMEPLATE_LAYOUT.MEDIA_OVERSCAN_CLASS}
         />
       )}
       {/* MANGA EYES */}

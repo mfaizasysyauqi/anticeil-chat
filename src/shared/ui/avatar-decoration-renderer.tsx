@@ -4,6 +4,14 @@ import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-imag
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '@/shared/contracts/profile/profile-constants';
 import { AvatarDecorationArtCyber } from '@/shared/ui/avatar-decoration-art-cyber';
 import { AvatarDecorationArtMystic } from '@/shared/ui/avatar-decoration-art-mystic';
+import { AVATAR_DECORATION_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+
+const DECORATION_BOX_STYLE = {
+  width: `${AVATAR_DECORATION_LAYOUT.SCALE_PERCENT}%`,
+  height: `${AVATAR_DECORATION_LAYOUT.SCALE_PERCENT}%`,
+  left: `${AVATAR_DECORATION_LAYOUT.INSET_PERCENT}%`,
+  top: `${AVATAR_DECORATION_LAYOUT.INSET_PERCENT}%`,
+} as const;
 
 interface AvatarDecorationRendererProps {
   decorationId?: string | null;
@@ -48,7 +56,10 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
 
   if (resolvedImg) {
     return (
-      <div className={cn('absolute -inset-[12%] size-[124%] pointer-events-none select-none z-30', className)}>
+      <div
+        style={DECORATION_BOX_STYLE}
+        className={cn('absolute pointer-events-none select-none z-30', className)}
+      >
         <CosmeticMedia
           src={resolvedImg}
           webpSrc={webpUrl || builtin?.webp}
@@ -68,13 +79,14 @@ export const AvatarDecorationRenderer: React.FC<AvatarDecorationRendererProps> =
   // Pure SVG Animated Decorations
   return (
     <div
+      style={DECORATION_BOX_STYLE}
       className={cn(
-        'absolute -inset-[12%] size-[124%] pointer-events-none select-none z-30 flex items-center justify-center',
+        'absolute pointer-events-none select-none z-30 flex items-center justify-center',
         className
       )}
     >
       <svg
-        viewBox="0 0 120 120"
+        viewBox="-2.6667 -2.6667 125.3333 125.3333"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="size-full overflow-visible"
