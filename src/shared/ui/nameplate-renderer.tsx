@@ -1,6 +1,9 @@
 import React from 'react';
 import { cn } from '@/shared/utils/index';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
+import { AnticeilAvatarMannequin, type AnticeilAvatarMannequinProps } from '@/shared/ui/anticeil-avatar-mannequin';
+import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { getDeclaredNameplateTextTone, getNameplateTextClassName } from '@/shared/ui/nameplate-text-tone';
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '@/shared/contracts/profile/profile-constants';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 
@@ -297,3 +300,114 @@ export const NameplateShowcase: React.FC<NameplateShowcaseProps> = ({
     {children}
   </div>
 );
+
+export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, 'className'> {
+  displayName?: string;
+  userId?: string | null;
+  avatarUrl?: string | null;
+  avatarSize?: AnticeilAvatarMannequinProps['size'];
+  textClassName?: string;
+  revealOnHover?: boolean;
+  skeletonClassName?: string;
+  mediaClassName?: string;
+  className?: string;
+}
+
+export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
+  displayName,
+  userId,
+  avatarUrl,
+  avatarSize,
+  textClassName,
+  revealOnHover = false,
+  skeletonClassName,
+  mediaClassName,
+  className,
+  active = false,
+  nameplateId,
+  ...rendererProps
+}) => {
+  const resolvedTextClass =
+    textClassName ?? getNameplateTextClassName(getDeclaredNameplateTextTone(nameplateId));
+
+  const displayNameText = displayName ? (
+    <DisplayNameText
+      name={displayName}
+      userId={userId}
+      className={cn(
+        'min-w-0 truncate',
+        NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
+        resolvedTextClass,
+      )}
+    />
+  ) : (
+    <div
+      className={cn(
+        NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
+        'rounded-full bg-scrim-foreground/20 backdrop-blur-md',
+      )}
+    />
+  );
+
+  return (
+    <div
+      className={cn(
+        'relative overflow-hidden',
+        NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
+        className,
+      )}
+      style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+    >
+      <NameplateRenderer
+        nameplateId={nameplateId}
+        active={active}
+        className={mediaClassName}
+        {...rendererProps}
+      />
+      <div
+        className={cn(
+          'absolute inset-0 z-10 flex items-center justify-start',
+          NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
+          NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
+        )}
+      >
+        <AnticeilAvatarMannequin
+          size={avatarSize ?? NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
+          avatarUrl={avatarUrl}
+          avatarVisible={revealOnHover ? active : undefined}
+          statusDot
+          statusColor="hsl(var(--status-online))"
+        />
+        {revealOnHover ? (
+          <div className="min-w-0 grid grid-cols-1 items-center">
+            <div
+              className={cn(
+                'col-start-1 row-start-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                active ? 'opacity-100' : 'opacity-0',
+              )}
+            >
+              {displayNameText}
+            </div>
+            <div
+              aria-hidden="true"
+              className={cn(
+                'col-start-1 row-start-1 flex items-center transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                active ? 'opacity-0' : 'opacity-100',
+              )}
+            >
+              <div
+                className={cn(
+                  NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
+                  'rounded-full',
+                  skeletonClassName,
+                )}
+              />
+            </div>
+          </div>
+        ) : (
+          displayNameText
+        )}
+      </div>
+    </div>
+  );
+};

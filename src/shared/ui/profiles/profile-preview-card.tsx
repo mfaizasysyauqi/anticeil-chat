@@ -98,7 +98,7 @@ export function ProfilePreviewCard({
   const usernameHandle = currentUserName.toLowerCase().replace(/\s+/g, '');
 
   return (
-    <div className="mx-auto overflow-hidden" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
+    <div className="mx-auto" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
       <ProfileCardSurface
         profileFrame={profileFrame}
         profileEffect={profileEffect}

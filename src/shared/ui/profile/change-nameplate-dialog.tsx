@@ -4,14 +4,12 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import { NameplateShowcase } from '@/shared/ui/nameplate-renderer';
-import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { DisplayNameText } from '@/shared/ui/display-name-text';
+import { NameplateRowPreview, NameplateShowcase } from '@/shared/ui/nameplate-renderer';
 import {
   getDeclaredNameplateTextTone,
   getNameplateTextClassName,
 } from '@/shared/ui/nameplate-text-tone';
-import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { SplitPaneDialog, SplitPaneInlinePreview } from '@/shared/ui/split-pane-dialog';
 import { NameplateChatPreview } from '@/shared/ui/profile/nameplate-chat-preview';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
@@ -252,6 +250,10 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
         </div>
       </div>
 
+      <SplitPaneInlinePreview previewWidth={NAMEPLATE_LAYOUT.PREVIEW_PANE_WIDTH_PX}>
+        {previewContent}
+      </SplitPaneInlinePreview>
+
       {/* Section: See What's in Shop (Connected to Database) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
@@ -286,51 +288,16 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 )}
                 title={`${plate.name} - ${plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString()}`}`}
               >
-                <NameplateShowcase
+                <NameplateRowPreview
                   nameplateId={plate.id}
                   imageUrl={plate.animatedUrl || plate.gifUrl || plate.previewIcon}
                   webpUrl={plate.webpUrl}
                   staticUrl={plate.staticFrameSrc}
-                  className={cn(
-                    NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
-                    'shrink-0 bg-scrim/40',
-                  )}
-                >
-                  <div
-                    className={cn(
-                      'absolute inset-0 z-10 flex items-center justify-start',
-                      NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
-                      NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
-                    )}
-                  >
-                    <AnticeilAvatarMannequin
-                      size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
-                      avatarUrl={avatarUrl}
-                      statusDot
-                      statusColor="hsl(var(--status-online))"
-                    />
-                    {userName ? (
-                      <DisplayNameText
-                        name={userName}
-                        userId={userId}
-                        className={cn(
-                          'min-w-0 truncate',
-                          NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
-                          getNameplateTextClassName(
-                            getDeclaredNameplateTextTone(plate.id),
-                          ),
-                        )}
-                      />
-                    ) : (
-                      <div
-                        className={cn(
-                          NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
-                          'rounded-full bg-scrim-foreground/20 backdrop-blur-md',
-                        )}
-                      />
-                    )}
-                  </div>
-                </NameplateShowcase>
+                  displayName={userName}
+                  userId={userId}
+                  avatarUrl={avatarUrl}
+                  className="shrink-0 bg-scrim/40"
+                />
 
                 <div className="flex w-full items-center gap-2.5">
                   <div className="min-w-0 flex-1">

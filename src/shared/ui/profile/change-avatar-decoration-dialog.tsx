@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { AVATAR_DECORATIONS_LIST } from '@/shared/contracts/profile/avatar-decorations';
-import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { SplitPaneDialog, SplitPaneInlinePreview } from '@/shared/ui/split-pane-dialog';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
@@ -107,6 +107,19 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
     onClose();
   };
 
+  const previewContent = (
+    <ChangeAvatarDecorationPreview
+      avatarUrl={avatarUrl}
+      selectedDecoration={selectedDecoration}
+      selectedDecImageUrl={selectedDecImageUrl}
+      selectedDecData={selectedDecData}
+      isSelectedOwned={isSelectedOwned}
+      onShopRedirect={handleShopRedirect}
+      locale={locale}
+      t={t}
+    />
+  );
+
   return (
     <SplitPaneDialog
       open={open}
@@ -117,18 +130,7 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
       onApply={handleApply}
       applyLabel={isSelectedOwned ? t('Apply') : t('Buka di Shop')}
       cancelLabel={t('Cancel')}
-      preview={
-        <ChangeAvatarDecorationPreview
-          avatarUrl={avatarUrl}
-          selectedDecoration={selectedDecoration}
-          selectedDecImageUrl={selectedDecImageUrl}
-          selectedDecData={selectedDecData}
-          isSelectedOwned={isSelectedOwned}
-          onShopRedirect={handleShopRedirect}
-          locale={locale}
-          t={t}
-        />
-      }
+      preview={previewContent}
       footerActions={
         !isSelectedOwned && selectedDecoration !== 'none' ? (
           <div className="flex items-center gap-2">
@@ -160,6 +162,11 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
         onShopRedirect={handleShopRedirect}
         avatarUrl={avatarUrl}
         t={t}
+        afterYourSection={
+          <SplitPaneInlinePreview previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}>
+            {previewContent}
+          </SplitPaneInlinePreview>
+        }
       />
     </SplitPaneDialog>
   );

@@ -157,6 +157,8 @@ export function ShopItemPreview({
           primaryMedia={primaryMedia}
           webpMedia={webpMedia}
           staticMedia={staticMedia}
+          userName={currentUser?.name || 'Anticeil Official'}
+          userAvatarUrl={currentUser?.avatar || currentUser?.imageUrl || null}
         />
       ) : item.category === 'profile_badge' ? (
         <div className="relative flex flex-col items-center justify-center gap-2 z-10">

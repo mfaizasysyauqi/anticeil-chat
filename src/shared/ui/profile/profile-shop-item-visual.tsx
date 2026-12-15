@@ -1,13 +1,14 @@
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { NameplateRenderer, NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export interface ProfileShopItemVisualProps {
   item: ShopItem;
+  variant?: 'thumb' | 'rowPreview';
 }
 
-export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
+export function ProfileShopItemVisual({ item, variant = 'thumb' }: ProfileShopItemVisualProps) {
   const isDeco = item.category === 'avatar_decoration' || item.itemTypes?.includes('avatar_decoration');
   const isNameplate = item.category === 'nameplate' || item.itemTypes?.includes('nameplate');
   const staticUrl = item.staticFrameSrc || item.staticImageUrl || null;
@@ -28,6 +29,17 @@ export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
     );
   }
   if (isNameplate) {
+    if (variant === 'rowPreview') {
+      return (
+        <NameplateRowPreview
+          nameplateId={item.id}
+          imageUrl={item.gifUrl || mediaUrl}
+          webpUrl={item.webpUrl}
+          staticUrl={staticUrl || mediaUrl}
+          avatarSize="xs"
+        />
+      );
+    }
     return (
       <div
         className={`relative flex items-center justify-center overflow-hidden bg-scrim/55 border border-border/50 ${NAMEPLATE_LAYOUT.SIZES.thumbnail.containerClass}`}

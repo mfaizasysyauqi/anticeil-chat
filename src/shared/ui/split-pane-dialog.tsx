@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
+import { useResponsive } from '@/core/hooks/use-responsive';
 import { cn } from '@/shared/utils';
 import { SPLIT_PANE_SIZES } from '@/core/constants/layout';
 
@@ -34,6 +35,7 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
   isApplyDisabled = false,
 }) => {
   const { t } = useTranslation();
+  const { isDesktop } = useResponsive();
 
   useEffect(() => {
     if (!open) return;
@@ -71,23 +73,31 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
         </div>
 
         {/* Body: 2 Kolom (Kiri Konten, Kanan Preview) */}
-        <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-4 sm:gap-6 p-4 sm:p-6 md:min-h-[460px] overflow-y-auto md:overflow-hidden custom-scrollbar">
+        <div
+          className={cn(
+            'flex-1 min-h-0 flex gap-4 sm:gap-6 p-4 sm:p-6 custom-scrollbar',
+            isDesktop ? 'flex-row min-h-[460px] overflow-hidden' : 'flex-col overflow-y-auto',
+          )}
+        >
           {/* Kolom Kiri */}
-          <div className="md:flex-1 md:max-h-[460px] md:overflow-y-auto md:pr-2 custom-scrollbar space-y-5 sm:space-y-6">
+          <div
+            className={cn(
+              'custom-scrollbar space-y-5 sm:space-y-6',
+              isDesktop && 'flex-1 max-h-[460px] overflow-y-auto pr-2',
+            )}
+          >
             {children}
           </div>
 
-          {/* Kolom Kanan: Preview Box */}
-          <div
-            className={cn(
-              'shrink-0 flex flex-col justify-center bg-muted/30 p-4 rounded-xl border border-border/50 w-full',
-              typeof previewWidth !== 'number' &&
-                (previewWidth === 'wide' ? 'md:w-[340px]' : 'md:w-[260px]'),
-            )}
-            style={typeof previewWidth === 'number' ? { maxWidth: previewWidth } : undefined}
-          >
-            {preview}
-          </div>
+          {/* Kolom Kanan: Preview Box (desktop only; mobile/tablet uses SplitPaneInlinePreview) */}
+          {isDesktop && (
+            <div
+              className="shrink-0 flex flex-col justify-center bg-muted/30 p-4 rounded-xl border border-border/50"
+              style={{ width: resolvePreviewPaneWidth(previewWidth) }}
+            >
+              {preview}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
@@ -116,6 +126,35 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+};
+
+function resolvePreviewPaneWidth(previewWidth: SplitPaneDialogProps['previewWidth']): number {
+  if (typeof previewWidth === 'number') return previewWidth;
+  return previewWidth === 'wide' ? 340 : 260;
+}
+
+export interface SplitPaneInlinePreviewProps {
+  previewWidth?: SplitPaneDialogProps['previewWidth'];
+  children: React.ReactNode;
+}
+
+export const SplitPaneInlinePreview: React.FC<SplitPaneInlinePreviewProps> = ({
+  previewWidth = 'normal',
+  children,
+}) => {
+  const { isDesktop } = useResponsive();
+  if (isDesktop) return null;
+
+  return (
+    <div className="w-full flex justify-center">
+      <div
+        className="flex w-full flex-col justify-center bg-muted/30 p-4 rounded-xl border border-border/50"
+        style={{ maxWidth: resolvePreviewPaneWidth(previewWidth) }}
+      >
+        {children}
       </div>
     </div>
   );

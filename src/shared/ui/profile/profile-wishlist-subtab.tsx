@@ -131,13 +131,13 @@ export function ProfileWishlistSubtab({
                 key={item.id}
                 className="p-3 rounded-xl border border-border/80 bg-card flex flex-col justify-between hover:border-sidebar-primary/60 transition-colors shadow-2xs group"
               >
-                <div className="flex items-start justify-between">
-                  <ProfileShopItemVisual item={item} />
+                <div className="relative">
+                  <ProfileShopItemVisual item={item} variant="rowPreview" />
                   <button
                     type="button"
                     onClick={() => onToggleWishlist(item.id, item.name)}
                     className={cn(
-                      'p-1 rounded-full transition-colors cursor-pointer',
+                      'absolute right-0 top-0 z-10 p-1 rounded-full transition-colors cursor-pointer',
                       isHearted
                         ? 'text-accent-pink-text hover:text-accent-pink'
                         : 'text-muted-foreground hover:text-accent-pink-text',

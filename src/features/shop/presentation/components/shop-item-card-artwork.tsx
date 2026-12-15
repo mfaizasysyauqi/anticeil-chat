@@ -1,13 +1,10 @@
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';;
 import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
-import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -92,81 +89,22 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         <div className="absolute inset-0 bg-radial from-currency-dew/10 via-transparent to-transparent pointer-events-none" />
 
         {/* Discord/Anticeil Chat Row Preview */}
-        <div
-          className={cn(
-            'bg-card border border-border/60 flex items-center justify-start relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors',
-            NAMEPLATE_LAYOUT.SIZES.card.containerClass,
-            NAMEPLATE_LAYOUT.SIZES.card.paddingClass,
-            NAMEPLATE_LAYOUT.SIZES.card.gapClass,
-          )}
-          style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
-        >
-          {primaryUrl || webpUrl || staticUrl ? (
-            <CosmeticMedia
-              src={primaryUrl}
-              webpSrc={webpUrl}
-              staticSrc={staticUrl}
-              preferWebp
-              playMode="on-active"
-              active={isCardHovered}
-              alt={item.name}
-              className={`${NAMEPLATE_LAYOUT.MEDIA_OVERSCAN_CLASS} group-hover:scale-105 transition-transform duration-500`}
-              loading="lazy"
-            />
-          ) : (
-            <NameplateRenderer
-              nameplateId={item.id}
-              imageUrl={item.previewIcon}
-              webpUrl={webpUrl}
-              staticUrl={staticUrl}
-              playMode="on-active"
-              active={isCardHovered}
-            />
-          )}
-
-          <AnticeilAvatarMannequin
-            size={NAMEPLATE_LAYOUT.SIZES.card.avatarMannequinSize}
-            avatarUrl={currentUserAvatar}
-            avatarVisible={isCardHovered}
-            statusDot
-            statusColor="hsl(var(--status-online))"
-          />
-
-          <div className="min-w-0 z-10 grid grid-cols-1 items-center">
-            <div
-              className={cn(
-                'col-start-1 row-start-1 space-y-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
-                isCardHovered ? 'opacity-100' : 'opacity-0',
-              )}
-            >
-              <DisplayNameText
-                name={currentUserName}
-                userId={currentUser?.id}
-                className={cn(
-                  'truncate',
-                  NAMEPLATE_LAYOUT.SIZES.card.nameClass,
-                  nameplateTextClass,
-                )}
-              />
-            </div>
-
-            <div
-              aria-hidden="true"
-              className={cn(
-                'col-start-1 row-start-1 flex items-center transition-opacity duration-300 ease-out motion-reduce:transition-none',
-                isCardHovered ? 'opacity-0' : 'opacity-100',
-              )}
-            >
-              <div
-                className={cn(
-                  NAMEPLATE_LAYOUT.SIZES.card.skeletonClass,
-                  'rounded-full',
-                  nameplateSkeletonClass,
-                )}
-              />
-            </div>
-          </div>
-        </div>
+        <NameplateRowPreview
+          nameplateId={item.id}
+          imageUrl={primaryUrl}
+          webpUrl={webpUrl}
+          staticUrl={staticUrl}
+          playMode="on-active"
+          active={isCardHovered}
+          mediaClassName="group-hover:scale-105 transition-transform duration-500"
+          displayName={currentUserName}
+          userId={currentUser?.id}
+          avatarUrl={currentUserAvatar}
+          textClassName={nameplateTextClass}
+          revealOnHover
+          skeletonClassName={nameplateSkeletonClass}
+          className="bg-card border border-border/60 shadow-lg group-hover:border-primary/50 transition-colors"
+        />
 
         <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('NAMEPLATE')}

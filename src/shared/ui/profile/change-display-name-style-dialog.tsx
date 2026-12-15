@@ -7,7 +7,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { SplitPaneDialog, SplitPaneInlinePreview } from '@/shared/ui/split-pane-dialog';
 import { ProfileCardPreview } from '@/shared/ui/profile-card-preview';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import {
@@ -178,6 +178,10 @@ export function ChangeDisplayNameStyleDialog({
           })}
         </div>
       </div>
+
+      <SplitPaneInlinePreview previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}>
+        {previewContent}
+      </SplitPaneInlinePreview>
 
       {/* 2. Choose Effect */}
       <div className="space-y-2">

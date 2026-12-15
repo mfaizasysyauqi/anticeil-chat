@@ -7,6 +7,8 @@ export interface ShopItemProfilePreviewProps {
   primaryMedia: string | undefined;
   webpMedia: string | undefined;
   staticMedia: string | undefined;
+  userName?: string | null;
+  userAvatarUrl?: string | null;
 }
 
 export function ShopItemProfilePreview({
@@ -15,6 +17,8 @@ export function ShopItemProfilePreview({
   primaryMedia,
   webpMedia,
   staticMedia,
+  userName,
+  userAvatarUrl,
 }: ShopItemProfilePreviewProps) {
   const isEffect = item.category === 'profile_effect';
 
@@ -32,6 +36,9 @@ export function ShopItemProfilePreview({
       preferWebp={false}
       playMode="always-once"
       playTrigger={playTriggerKey}
+      revealUser
+      userName={userName}
+      userAvatarUrl={userAvatarUrl}
       className="z-10 shadow-2xl"
     />
   );

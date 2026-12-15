@@ -168,15 +168,15 @@ export function EditProfileDialogBody({
           {/* COLUMN 2: MIDDLE AREA LIVE PROFILE CARD PREVIEW */}
           <div
             className={cn(
-              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 items-center justify-start overflow-y-auto custom-scrollbar overflow-x-hidden flex-col',
+              'flex-1 min-h-0 md:flex-initial md:h-full bg-muted/20 items-center justify-start overflow-y-auto custom-scrollbar flex-col',
               LAYOUT_DIALOG_SPACING.COMPACT_PANE_PADDING,
               activeViewMode === 'preview' ? 'flex' : 'hidden',
               'md:flex md:order-2 xl:order-none',
-              'w-full md:w-1/2 xl:w-[380px] 2xl:w-[420px]',
+              'w-full md:w-1/2 xl:w-[420px] 2xl:w-[460px]',
               'border-b-0 xl:border-r border-border/60'
             )}
           >
-            <div className="py-6 my-auto" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
+            <div className="py-14 my-auto" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
               <ProfilePreviewCard
                 userId={currentUser?.id}
                 onOpenShop={handleOpenShop}

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { cn } from '@/shared/utils/index';
+import { useReducedMotionPreference } from '@/shared/ui/media-playback-cache';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { PROFILE_EFFECT_BG_MAP, getBuiltinBlenderMedia, hasCustomCosmeticMedia, isCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 
@@ -12,9 +13,17 @@ export interface ProfileEffectOverlayProps {
   playMode?: CosmeticPlayMode;
   active?: boolean;
   playTrigger?: number | string | null;
+  durationMs?: number;
   className?: string;
 }
 
+const EFFECT_FADE_MS = 700;
+const DEFAULT_EFFECT_DURATION_MS = 2480;
+
+// Profile effects are transient overlays: in 'always-once' mode the animation
+// plays a single run, fades out, and unmounts. Nothing may rest permanently on
+// the card (no static frame, no parked shapes over buttons/text). See the
+// authoring rule in public/shop/blender/README.md before exporting new effects.
 export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   effectId,
   imageUrl,
@@ -24,8 +33,29 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   playMode = 'always-once',
   active = false,
   playTrigger,
+  durationMs = DEFAULT_EFFECT_DURATION_MS,
   className,
 }) => {
+  const isReducedMotion = useReducedMotionPreference();
+  const isTransient = playMode === 'always-once';
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const [isExited, setIsExited] = useState(false);
+
+  useEffect(() => {
+    setIsFadingOut(false);
+    setIsExited(false);
+    if (!isTransient || isReducedMotion) return;
+
+    const fadeTimer = window.setTimeout(() => setIsFadingOut(true), durationMs);
+    const exitTimer = window.setTimeout(() => setIsExited(true), durationMs + EFFECT_FADE_MS);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(exitTimer);
+    };
+  }, [isTransient, isReducedMotion, effectId, imageUrl, playTrigger, durationMs]);
+
+  if (isTransient && isReducedMotion) return null;
+  if (isExited) return null;
   if (!effectId || effectId === 'none') {
     if (!imageUrl) return null;
   }
@@ -35,7 +65,14 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   const bgClass = (effectId && PROFILE_EFFECT_BG_MAP[effectId]) || '';
 
   return (
-    <div className={cn('absolute inset-0 pointer-events-none select-none z-30 overflow-hidden rounded-[inherit]', bgClass, className)}>
+    <div
+      className={cn(
+        'absolute inset-0 pointer-events-none select-none z-30 overflow-hidden rounded-[inherit] transition-opacity duration-700',
+        bgClass,
+        className,
+        isFadingOut && 'opacity-0',
+      )}
+    >
       {!mediaSrc && effectId === 'teal_sparkles' && (
         <>
           <span className="absolute top-[12%] left-[16%] size-1.5 rounded-full bg-accent-cyan shadow-[0_0_8px_hsl(var(--accent-cyan))] " />
@@ -61,11 +98,12 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
         <CosmeticMedia
           src={mediaSrc}
           webpSrc={webpUrl || builtin?.webp}
-          staticSrc={staticUrl || builtin?.png}
+          staticSrc={isTransient ? undefined : staticUrl || builtin?.png}
           preferWebp={preferWebp}
           playMode={playMode}
           active={active}
           playTrigger={playTrigger}
+          durationMs={durationMs}
           alt="Profile Effect"
           className="absolute inset-0 size-full object-fill pointer-events-none select-none animate-in fade-in duration-300"
         />

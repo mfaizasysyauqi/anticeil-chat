@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Ban, Store } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { SplitPaneDialog, SplitPaneInlinePreview } from '@/shared/ui/split-pane-dialog';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
@@ -137,6 +137,24 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
     onClose();
   };
 
+  const previewContent = (
+    <ChangeProfileCosmeticPreview
+      isEffect={isEffect}
+      selectedId={selectedId}
+      profileEffect={profileEffect}
+      profileFrame={profileFrame}
+      selectedMediaUrl={selectedMediaUrl}
+      bannerColor={bannerColor}
+      bannerUrl={bannerUrl}
+      avatarUrl={avatarUrl}
+      userName={userName}
+      avatarDecoration={avatarDecoration}
+      userId={userId}
+      displayNameStyle={displayNameStyle}
+      username={username}
+    />
+  );
+
   return (
     <SplitPaneDialog
       open={open}
@@ -147,23 +165,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       cancelLabel={t('Batal')}
       applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
       onApply={handleApply}
-      preview={
-        <ChangeProfileCosmeticPreview
-          isEffect={isEffect}
-          selectedId={selectedId}
-          profileEffect={profileEffect}
-          profileFrame={profileFrame}
-          selectedMediaUrl={selectedMediaUrl}
-          bannerColor={bannerColor}
-          bannerUrl={bannerUrl}
-          avatarUrl={avatarUrl}
-          userName={userName}
-          avatarDecoration={avatarDecoration}
-          userId={userId}
-          displayNameStyle={displayNameStyle}
-          username={username}
-        />
-      }
+      preview={previewContent}
     >
       <div className="space-y-4">
         {/* Your Effects / Frames */}
@@ -206,6 +208,10 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
             ))}
           </div>
         </div>
+
+        <SplitPaneInlinePreview previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}>
+          {previewContent}
+        </SplitPaneInlinePreview>
 
         {/* Exclusive to Nectar (for Effects) */}
         {nectarItems.length > 0 && (

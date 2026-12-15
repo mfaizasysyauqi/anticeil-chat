@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Ban, Store, Lock, Sparkles } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
@@ -12,6 +13,7 @@ interface ChangeAvatarDecorationSectionsProps {
   onShopRedirect: () => void;
   avatarUrl?: string | null;
   t: (key: string, params?: Record<string, any>) => string;
+  afterYourSection?: ReactNode;
 }
 
 export function ChangeAvatarDecorationSections({
@@ -23,6 +25,7 @@ export function ChangeAvatarDecorationSections({
   onShopRedirect,
   avatarUrl,
   t,
+  afterYourSection,
 }: ChangeAvatarDecorationSectionsProps) {
   return (
     <>
@@ -89,6 +92,8 @@ export function ChangeAvatarDecorationSections({
           })}
         </div>
       </div>
+
+      {afterYourSection}
 
       {/* Section: Exclusive to Nitro / Nectar */}
       <div>
