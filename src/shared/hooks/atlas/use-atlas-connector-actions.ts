@@ -6,7 +6,9 @@ import {
 } from '@/shared/api/auth/github-oauth';
 import {
   connectCreatorWithOAuth,
+  creatorProviderLabel,
   disconnectCreatorPlatform,
+  isCreatorOAuthProvider,
 } from '@/shared/api/auth/creator-oauth';
 
 const CONNECTORS_STORAGE_KEY = 'anticeil_atlas_connectors';
@@ -49,32 +51,38 @@ export function useAtlasConnectorActions({
     );
   };
 
-  const handleToggleYouTube = async () => {
-    const isCurrentlyConnected = connectedApps.includes('youtube');
+  const handleToggleCreator = async (appId: string) => {
+    if (!isCreatorOAuthProvider(appId)) return;
+    const isCurrentlyConnected = connectedApps.includes(appId);
+    const label = creatorProviderLabel(appId);
 
     if (isCurrentlyConnected) {
-      await disconnectCreatorPlatform('youtube');
-      persistApps(connectedApps.filter((id) => id !== 'youtube'));
-      toast.success(t('Koneksi YouTube diputus'));
+      await disconnectCreatorPlatform(appId);
+      persistApps(connectedApps.filter((id) => id !== appId));
+      toast.success(t('Koneksi {{app}} diputus', { app: label }));
       return;
     }
 
-    const res = await connectCreatorWithOAuth('youtube');
-    persistApps([...connectedApps.filter((id) => id !== 'youtube'), 'youtube']);
+    const res = await connectCreatorWithOAuth(appId);
+    persistApps([...connectedApps.filter((id) => id !== appId), appId]);
     toast.success(
-      t('YouTube terhubung (@{{login}}) via OAuth!', { login: res.accountName || 'YouTube' }),
+      t('{{app}} terhubung (@{{login}}) via OAuth!', {
+        app: label,
+        login: res.accountName || label,
+      }),
     );
   };
 
   const handleToggleConnector = async (appId: string) => {
-    if (connectingAppId || !['github', 'youtube'].includes(appId)) return;
+    if (connectingAppId) return;
+    if (appId !== 'github' && !isCreatorOAuthProvider(appId)) return;
     setConnectingAppId(appId);
 
     try {
-      if (appId === 'youtube') {
-        await handleToggleYouTube();
-      } else {
+      if (appId === 'github') {
         await handleToggleGitHub();
+      } else {
+        await handleToggleCreator(appId);
       }
     } catch (error) {
       const message =

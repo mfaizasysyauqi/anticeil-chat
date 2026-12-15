@@ -9,6 +9,7 @@ import {
 import { getCreatorConnectorStatus } from '@/shared/api/auth/creator-oauth';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 
 const WORKSPACE_SYNC_DEBOUNCE_MS = 1500;
 
@@ -45,12 +46,16 @@ export function useAtlasWorkspaceSync({
     Promise.all([
       getGitHubConnectorStatus(userId),
       getCreatorConnectorStatus('youtube').catch(() => null),
+      gamesAppsApi.getUserConnections().catch(() => []),
     ])
-      .then(([status, youtube]) => {
-        const next = [
-          ...(status.connected ? ['github'] : []),
-          ...(youtube?.connected ? ['youtube'] : []),
-        ];
+      .then(([status, youtube, connections]) => {
+        const next = Array.from(
+          new Set([
+            ...(status.connected ? ['github'] : []),
+            ...(youtube?.connected ? ['youtube'] : []),
+            ...connections.map((connection) => connection.platformId),
+          ]),
+        );
         setConnectedApps(next);
         setGithubAccount(status.connected ? { login: status.login, avatarUrl: status.avatarUrl } : null);
         try {

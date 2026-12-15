@@ -56,7 +56,6 @@ export function EditProfileDialogBody({
     setIsThemeColorPickerOpen,
     setIsSelectImageOpen,
     setSelectImageMode,
-    setIsConnectModalOpen,
   } = ui;
   const {
     profileNameplate,
@@ -213,7 +212,7 @@ export function EditProfileDialogBody({
             persistWidgets={persistWidgets}
             userColoniesList={userColoniesList}
             userConnections={userConnections}
-            onOpenConnectModal={() => setIsConnectModalOpen(true)}
+            onOpenConnectModal={() => actions.handleOpenConnectApps()}
             wishlistItems={wishlistItems}
             catalogItems={catalogItems}
             ownedItems={profile.ownedItems}
