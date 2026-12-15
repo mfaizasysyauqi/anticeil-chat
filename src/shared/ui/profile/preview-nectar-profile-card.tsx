@@ -1,6 +1,7 @@
 import type React from 'react';
 import { Calendar, Crown, Gamepad2, Shield, Zap } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { LiveActivityPresence, UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
@@ -43,10 +44,13 @@ export function PreviewNectarProfileCard({
       }}
     >
       {/* Live Profile Card Container */}
-      <div className="w-full max-w-[420px] rounded-2xl bg-card border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div
+        className="rounded-2xl bg-card border border-border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}
+      >
         {/* Banner */}
         <div
-          className="h-28 bg-cover bg-center relative"
+          className={cn('bg-cover bg-center relative', PROFILE_CARD_LAYOUT.BANNER_HEIGHT_CLASS)}
           style={{
             backgroundColor: bannerColor,
             backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,

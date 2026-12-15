@@ -6,6 +6,7 @@ import type {
   UserProfileDialogMode,
 } from '@/shared/contracts/profile/profile-constants';
 import { cn } from '@/shared/utils/index';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { useTranslation } from '@/core/i18n/index';
 import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
 import { openBadgesModal } from '@/shared/api/badges/badges-api';
@@ -47,11 +48,11 @@ export interface UserProfileDialogProps {
 
 const ANCHOR_POSITION_CLASSES: Record<ProfileDialogAnchor, string> = {
   'bottom-left':
-    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(580px,calc(100dvh-158px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
+    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 max-h-[min(580px,calc(100dvh-158px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
   'top-right':
-    'fixed top-[84px] lg:top-[89px] left-2 right-2 sm:left-auto sm:right-4 z-50 w-auto sm:w-[340px] max-w-[calc(100vw-1rem)] max-h-[min(580px,calc(100dvh-156px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
+    'fixed top-[84px] lg:top-[89px] left-2 right-2 sm:left-auto sm:right-4 z-50 max-h-[min(580px,calc(100dvh-156px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
   center:
-    'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100vw-1rem)] sm:w-[340px] max-w-[340px] max-h-[min(580px,calc(100dvh-96px))] animate-in fade-in-0 zoom-in-95 duration-150',
+    'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-h-[min(580px,calc(100dvh-96px))] animate-in fade-in-0 zoom-in-95 duration-150',
 };
 export function UserProfileDialog(props: UserProfileDialogProps) {
   if (!props.isOpen || typeof document === 'undefined') return null;
@@ -173,6 +174,7 @@ function UserProfileDialogContent({
         surface={surface}
         scrollable
         footer={dialogFooter}
+        style={{ ...PROFILE_CARD_LAYOUT.POPUP_WIDTH_STYLE, ...PROFILE_CARD_LAYOUT.ASPECT_STYLE }}
         className={cn(
           ANCHOR_POSITION_CLASSES[anchor],
           'ring-1 ring-border/40 shadow-2xl',
@@ -199,7 +201,6 @@ function UserProfileDialogContent({
           topRightActions={topRightActions}
           isCopiedUsername={isCopiedUsername}
           onCopyUsername={handleCopyUsername}
-          bannerHeightClassName="h-28 sm:h-32"
         />
 
         <div className="px-3.5 pt-2.5 pb-3 relative space-y-2.5">

@@ -4,6 +4,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
@@ -130,7 +131,7 @@ export function ProfileCardBanner({
   topRightActions,
   isCopiedUsername = false,
   onCopyUsername,
-  bannerHeightClassName = 'h-32 sm:h-36',
+  bannerHeightClassName = PROFILE_CARD_LAYOUT.BANNER_HEIGHT_CLASS,
 }: ProfileCardBannerProps) {
   const { t } = useTranslation();
   const formattedHandle = username ? formatUsername(username) : null;

@@ -4,6 +4,7 @@ import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 
 interface ChangeProfileCosmeticPreviewProps {
   isEffect: boolean;
@@ -51,9 +52,10 @@ export function ChangeProfileCosmeticPreview({
     <div className="flex items-center justify-center h-full">
       <div
         className={cn(
-          'relative w-full max-w-[300px] rounded-2xl bg-card overflow-visible shadow-xl transition-all',
+          'relative rounded-2xl bg-card overflow-visible shadow-xl transition-all',
           frameCls,
         )}
+        style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}
       >
         {activeEffect && activeEffect !== 'none' && (
           <ProfileEffectOverlay
@@ -77,7 +79,7 @@ export function ChangeProfileCosmeticPreview({
         <div className="relative z-10 overflow-hidden rounded-[inherit]">
         {/* Banner */}
         <div
-          className="h-20 w-full bg-cover bg-center"
+          className={cn('w-full bg-cover bg-center', PROFILE_CARD_LAYOUT.BANNER_HEIGHT_CLASS)}
           style={{
             backgroundColor: bannerColor || 'var(--profile-default-banner)',
             backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,

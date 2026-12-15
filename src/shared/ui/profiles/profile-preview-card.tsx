@@ -8,6 +8,7 @@ import {
   ProfileNameplateStrip,
 } from '@/shared/ui/profile-card';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
 import { useUserBadges } from '@/shared/hooks/use-user-badges';
 import { openBadgesModal } from '@/shared/api/badges/badges-api';
@@ -103,7 +104,7 @@ export function ProfilePreviewCard({
   const usernameHandle = currentUserName.toLowerCase().replace(/\s+/g, '');
 
   return (
-    <div className="w-full max-w-[340px] sm:max-w-[360px] 2xl:max-w-[380px] mx-auto overflow-hidden">
+    <div className="mx-auto overflow-hidden" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
       <ProfileCardSurface
         profileFrame={profileFrame}
         profileEffect={profileEffect}
@@ -112,6 +113,8 @@ export function ProfilePreviewCard({
         bannerColor={profileBannerColor}
         customCosmeticUrls={customCosmeticUrls}
         surface={surface}
+        scrollable
+        style={PROFILE_CARD_LAYOUT.ASPECT_STYLE}
       >
         <ProfileCardBanner
           displayName={currentUserName}
@@ -129,7 +132,6 @@ export function ProfilePreviewCard({
           avatarSize={72}
           showStatus
           status="online"
-          bannerHeightClassName="h-36 sm:h-40"
         />
 
         {/* Card Body below banner */}
