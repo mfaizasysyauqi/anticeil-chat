@@ -1,6 +1,25 @@
 import { api } from '@/core/network/api';
 
-export type CreatorOAuthProvider = 'twitch' | 'youtube';
+export type CreatorOAuthProvider =
+  | 'twitch'
+  | 'youtube'
+  | 'gmail'
+  | 'drive'
+  | 'calendar'
+  | 'notion';
+
+const CREATOR_OAUTH_PROVIDERS: readonly string[] = [
+  'twitch',
+  'youtube',
+  'gmail',
+  'drive',
+  'calendar',
+  'notion',
+];
+
+export function isCreatorOAuthProvider(value: string): value is CreatorOAuthProvider {
+  return CREATOR_OAUTH_PROVIDERS.includes(value);
+}
 
 export interface CreatorConnectorStatus {
   provider: CreatorOAuthProvider;
@@ -35,7 +54,20 @@ function isCreatorOAuthEvent(value: unknown): value is CreatorOAuthEventPayload 
 }
 
 function providerLabel(provider: CreatorOAuthProvider): string {
-  return provider === 'twitch' ? 'Twitch' : 'YouTube';
+  switch (provider) {
+    case 'twitch':
+      return 'Twitch';
+    case 'youtube':
+      return 'YouTube';
+    case 'gmail':
+      return 'Gmail';
+    case 'drive':
+      return 'Google Drive';
+    case 'calendar':
+      return 'Google Calendar';
+    case 'notion':
+      return 'Notion';
+  }
 }
 
 export async function getCreatorConnectorStatus(

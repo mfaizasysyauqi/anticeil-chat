@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Billing.Tables
+  alias Anticeil.Features.Billing.{Dew, Tables}
   alias Anticeil.Features.Copilot.Db
 
   setup do
@@ -90,6 +90,119 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
 
     assert exhausted.status == 402
     assert json_body(exhausted)["code"] == "WARMUP_QUOTA_EXHAUSTED"
+  end
+
+  test "water dew funds copilot minutes before honey dew" do
+    session = sign_up("copilot-water@example.com")
+    Dew.credit_seasonal_dew(session["id"], 10)
+
+    started =
+      request(:post, "/v1/copilot/sessions/start", %{"mode" => "interview"}, session["token"])
+
+    assert started.status == 200
+    started_body = json_body(started)
+    assert started_body["isTrial"] == false
+    assert started_body["state"]["seasonalDewBalance"] == 10.0
+    assert started_body["state"]["waterSecondsRemaining"] == 600
+    session_id = started_body["session"]["id"]
+
+    heartbeat =
+      request(
+        :post,
+        "/v1/copilot/sessions/#{session_id}/heartbeat",
+        %{"deltaSeconds" => 30, "mode" => "interview"},
+        session["token"]
+      )
+
+    assert heartbeat.status == 200
+    body = json_body(heartbeat)
+    assert body["ok"] == true
+    assert body["wallet"]["waterSecondsUsedToday"] == 15
+    assert body["waterSecondsRemaining"] == 585
+    assert body["dewMinutesRemaining"] == 9.75
+
+    balance = Dew.load_user_dew_balance(session["id"])
+    assert balance.seasonalDew == 9.75
+    assert balance.paidDew == 0.0
+  end
+
+  test "water daily cap falls back to honey dew and resets the next day" do
+    session = sign_up("copilot-water-cap@example.com")
+    Dew.credit_seasonal_dew(session["id"], 50)
+    Dew.credit_paid_dew(session["id"], 10)
+
+    state = request(:get, "/v1/copilot/state", nil, session["token"]) |> json_body()
+    assert state["waterDailyLimitSeconds"] == 600
+    assert state["waterSecondsRemaining"] == 600
+
+    future_reset = DateTime.utc_now() |> DateTime.add(1, :day)
+
+    Repo.query!(
+      ~s|UPDATE user_copilot_wallets SET water_seconds_used_today = 600, water_reset_at = $2 WHERE user_id = $1|,
+      [session["id"], future_reset]
+    )
+
+    started =
+      request(:post, "/v1/copilot/sessions/start", %{"mode" => "interview"}, session["token"])
+
+    assert started.status == 200
+    session_id = json_body(started)["session"]["id"]
+
+    heartbeat =
+      request(
+        :post,
+        "/v1/copilot/sessions/#{session_id}/heartbeat",
+        %{"deltaSeconds" => 30, "mode" => "interview"},
+        session["token"]
+      )
+
+    body = json_body(heartbeat)
+    assert body["ok"] == true
+    assert body["wallet"]["waterSecondsUsedToday"] == 600
+    assert body["waterSecondsRemaining"] == 0
+
+    balance = Dew.load_user_dew_balance(session["id"])
+    assert balance.seasonalDew == 50.0
+    assert balance.paidDew == 9.75
+
+    past_reset = DateTime.utc_now() |> DateTime.add(-1, :day)
+
+    Repo.query!(
+      ~s|UPDATE user_copilot_wallets SET water_reset_at = $2 WHERE user_id = $1|,
+      [session["id"], past_reset]
+    )
+
+    state_after = request(:get, "/v1/copilot/state", nil, session["token"]) |> json_body()
+    assert state_after["wallet"]["waterSecondsUsedToday"] == 0
+    assert state_after["waterSecondsRemaining"] == 600
+  end
+
+  test "water daily cap scales with the plan tier" do
+    session = sign_up("copilot-water-tier@example.com")
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Enterprise Tier', 'active', 10, 'month', $2)|,
+      [session["id"], DateTime.add(DateTime.utc_now(), 20, :day)]
+    )
+
+    state = request(:get, "/v1/copilot/state", nil, session["token"]) |> json_body()
+    assert state["wallet"]["planTier"] == "royal"
+    assert state["waterDailyLimitSeconds"] == 7200
+
+    Dew.credit_seasonal_dew(session["id"], 50)
+
+    future_reset = DateTime.utc_now() |> DateTime.add(1, :day)
+
+    Repo.query!(
+      ~s|UPDATE user_copilot_wallets SET water_seconds_used_today = 7200, water_reset_at = $2 WHERE user_id = $1|,
+      [session["id"], future_reset]
+    )
+
+    blocked =
+      request(:post, "/v1/copilot/sessions/start", %{"mode" => "interview"}, session["token"])
+
+    assert blocked.status == 402
+    assert json_body(blocked)["code"] == "WATER_DAILY_LIMIT"
   end
 
   test "free interview trial meters down and locks after the limit" do
@@ -263,11 +376,27 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     assert shared.status == 200
     shared_body = json_body(shared)
     assert shared_body["shared"] == true
+    assert shared_body["state"]["customCloneUsedSlots"] == 1
 
     [[shared_expires_at]] =
       Repo.query!("SELECT expires_at FROM voice_profiles WHERE id = $1", [shared_body["id"]]).rows
 
     assert shared_expires_at == nil
+
+    second_private =
+      request(
+        :post,
+        "/v1/copilot/voices/clone",
+        %{
+          "name" => "Second Private Voice",
+          "sampleText" => "Saya menyetujui suara saya digunakan di Anticeil.",
+          "recordedAudioBase64" => recording
+        },
+        session["token"]
+      )
+
+    assert second_private.status == 200
+    assert json_body(second_private)["state"]["customCloneUsedSlots"] == 2
 
     over_limit =
       request(

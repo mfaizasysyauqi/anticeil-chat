@@ -78,6 +78,7 @@ export function YouTubeWatchTogether({
 
   const {
     playerRef,
+    autoplayMutedRef,
     currentTime: _currentTime,
     setCurrentTime,
     duration: _duration,
@@ -144,6 +145,7 @@ export function YouTubeWatchTogether({
     channelId: channel.id,
     currentUser,
     playerRef,
+    autoplayMutedRef,
     activeVideoIdRef,
     ignoreLocalStateChangeUntilRef,
     lastSeekTimestampRef,

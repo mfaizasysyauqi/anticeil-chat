@@ -5,7 +5,14 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
 
   alias Anticeil.Config.Env
   alias Anticeil.Core.Kv
-  alias Anticeil.Features.Connectors.Data.Clients.{TwitchClient, YouTubeClient}
+  alias Anticeil.Features.Connectors.Data.Clients.{
+    CalendarClient,
+    DriveClient,
+    GmailClient,
+    NotionClient,
+    TwitchClient,
+    YouTubeClient
+  }
 
   @broadcast_channel "anticeil_creator_oauth"
 
@@ -237,7 +244,7 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
   end
 
   defp validate_provider(conn, provider) do
-    if provider in ["twitch", "youtube"] do
+    if provider in ["twitch", "youtube", "gmail", "drive", "calendar", "notion"] do
       {:ok, provider}
     else
       {:error,
@@ -249,9 +256,17 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
 
   defp oauth_client("twitch"), do: TwitchClient
   defp oauth_client("youtube"), do: YouTubeClient
+  defp oauth_client("gmail"), do: GmailClient
+  defp oauth_client("drive"), do: DriveClient
+  defp oauth_client("calendar"), do: CalendarClient
+  defp oauth_client("notion"), do: NotionClient
 
   defp platform_name("twitch"), do: "Twitch"
   defp platform_name("youtube"), do: "YouTube"
+  defp platform_name("gmail"), do: "Gmail"
+  defp platform_name("drive"), do: "Google Drive"
+  defp platform_name("calendar"), do: "Google Calendar"
+  defp platform_name("notion"), do: "Notion"
 
   defp configured?("twitch") do
     Env.twitch_client_id() != "" and Env.twitch_client_secret() != ""
@@ -259,6 +274,14 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
 
   defp configured?("youtube") do
     Env.youtube_client_id() != "" and Env.youtube_client_secret() != ""
+  end
+
+  defp configured?("notion") do
+    Env.notion_client_id() != "" and Env.notion_client_secret() != ""
+  end
+
+  defp configured?(_google_provider) do
+    Env.google_oauth_client_id() != "" and Env.google_oauth_client_secret() != ""
   end
 
   defp get_connector(provider, user_id) do
@@ -303,11 +326,7 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
   end
 
   defp resolve_creator_callback_url(conn, provider, explicit_origin) do
-    explicit =
-      case provider do
-        "twitch" -> System.get_env("TWITCH_CALLBACK_URL") || ""
-        "youtube" -> System.get_env("YOUTUBE_CALLBACK_URL") || ""
-      end
+    explicit = System.get_env("#{String.upcase(provider)}_CALLBACK_URL") || ""
 
     if String.trim(explicit) != "" do
       explicit
@@ -356,6 +375,9 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
 
   defp default_callback_url("twitch"), do: Env.twitch_callback_url()
   defp default_callback_url("youtube"), do: Env.youtube_callback_url()
+
+  defp default_callback_url(provider),
+    do: "#{Env.frontend_url()}/api/v1/connectors/creator/#{provider}/callback"
 
   defp upsert_community_connector(user_id, provider, connector) do
     if user_id not in ["", "default-user"] do

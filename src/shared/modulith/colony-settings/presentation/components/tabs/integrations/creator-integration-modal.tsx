@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link2, RefreshCw, Send, Tv } from 'lucide-react';
 import { SettingsBadge, SettingsButton } from '@/shared/ui/settings-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
@@ -19,8 +19,10 @@ import {
 } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body.tsx';
 import type { CreatorRoleOption } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/creator-integration/creator-integration-body.tsx';
 
-function CreatorIntegrationModal({
-  provider,
+const PROVIDER = 'youtube';
+const PLATFORM_LABEL = 'YouTube';
+
+export function YoutubeIntegrationModal({
   isOpen,
   onOpenChange,
   colonyId,
@@ -30,7 +32,6 @@ function CreatorIntegrationModal({
   onUpdated,
   t,
 }: {
-  provider: 'twitch' | 'youtube';
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   colonyId: string;
@@ -40,44 +41,32 @@ function CreatorIntegrationModal({
   onUpdated?: (integrations: Colony['integrations']) => void;
   t: TranslateFn;
 }) {
-  const isTwitch = provider === 'twitch';
   const [channelInput, setChannelInput] = useState('');
   const [roleId, setRoleId] = useState('__auto__');
   const [graceDays, setGraceDays] = useState('7');
-  const [syncEmotes, setSyncEmotes] = useState(true);
   const [notifChannelId, setNotifChannelId] = useState('');
-  const [customEmoteName, setCustomEmoteName] = useState('');
-  const [customEmoteUrl, setCustomEmoteUrl] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isTestingLive, setIsTestingLive] = useState(false);
   const [configState, setConfigState] = useState<ColonyCreatorIntegration | undefined>(initialConfig);
   const [oauthStatus, setOauthStatus] = useState<CreatorConnectorStatus | null>(null);
   const [isOauthBusy, setIsOauthBusy] = useState(false);
-  const platformLabel = isTwitch ? 'Twitch' : 'YouTube';
 
   useEffect(() => {
     if (isOpen) {
       setConfigState(initialConfig);
-      setChannelInput(
-        (isTwitch ? initialConfig?.accountName : initialConfig?.channelName) ||
-          initialConfig?.channelUrl ||
-          '',
-      );
+      setChannelInput(initialConfig?.channelName || initialConfig?.channelUrl || '');
       setRoleId(initialConfig?.roleId || '__auto__');
       setGraceDays(String(initialConfig?.gracePeriodDays || 7));
-      setSyncEmotes(initialConfig?.syncEmotes !== false);
       setNotifChannelId(initialConfig?.notificationChannelId || channels[0]?.id || '');
-      setCustomEmoteName('');
-      setCustomEmoteUrl('');
     }
-  }, [isOpen, initialConfig, isTwitch, channels]);
+  }, [isOpen, initialConfig, channels]);
 
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
 
-    getCreatorConnectorStatus(provider)
+    getCreatorConnectorStatus(PROVIDER)
       .then((status) => {
         if (!active) return;
         setOauthStatus(status);
@@ -90,25 +79,25 @@ function CreatorIntegrationModal({
     return () => {
       active = false;
     };
-  }, [isOpen, provider]);
+  }, [isOpen]);
 
   const handleOAuthConnect = async () => {
     setIsOauthBusy(true);
     try {
-      const status = await connectCreatorWithOAuth(provider);
+      const status = await connectCreatorWithOAuth(PROVIDER);
       setOauthStatus(status);
       if (status.accountName) setChannelInput(status.accountName);
       toast.success(
         t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
-          platform: platformLabel,
-          login: status.accountName || platformLabel,
+          platform: PLATFORM_LABEL,
+          login: status.accountName || PLATFORM_LABEL,
         }),
       );
     } catch (e) {
       toast.error(
         e instanceof Error
           ? e.message
-          : t('Gagal menghubungkan {{platform}} via OAuth.', { platform: platformLabel }),
+          : t('Gagal menghubungkan {{platform}} via OAuth.', { platform: PLATFORM_LABEL }),
       );
     } finally {
       setIsOauthBusy(false);
@@ -118,7 +107,7 @@ function CreatorIntegrationModal({
   const handleOAuthDisconnect = async () => {
     setIsOauthBusy(true);
     try {
-      await disconnectCreatorPlatform(provider);
+      await disconnectCreatorPlatform(PROVIDER);
       setOauthStatus((prev) =>
         prev
           ? {
@@ -132,12 +121,12 @@ function CreatorIntegrationModal({
           : prev,
       );
       setChannelInput('');
-      toast.info(t('Akun {{platform}} diputuskan.', { platform: platformLabel }));
+      toast.info(t('Akun {{platform}} diputuskan.', { platform: PLATFORM_LABEL }));
     } catch (e) {
       toast.error(
         e instanceof Error
           ? e.message
-          : t('Gagal memutuskan akun {{platform}}.', { platform: platformLabel }),
+          : t('Gagal memutuskan akun {{platform}}.', { platform: PLATFORM_LABEL }),
       );
     } finally {
       setIsOauthBusy(false);
@@ -146,28 +135,25 @@ function CreatorIntegrationModal({
 
   const handleSave = async () => {
     if (!channelInput.trim() && !oauthStatus?.connected) {
-      toast.error(t(isTwitch ? 'Masukkan username atau URL Twitch terlebih dahulu.' : 'Masukkan handle atau URL YouTube terlebih dahulu.'));
+      toast.error(t('Masukkan handle atau URL YouTube terlebih dahulu.'));
       return;
     }
     setIsSaving(true);
     try {
       const selectedRole = roles.find((r) => r.id === roleId);
-      const res = await coloniesApi.saveCreatorIntegration(colonyId, provider, {
-        ...(isTwitch ? { accountName: channelInput.trim() } : { channelName: channelInput.trim() }),
+      const res = await coloniesApi.saveCreatorIntegration(colonyId, PROVIDER, {
+        channelName: channelInput.trim(),
         channelUrl: channelInput.trim(),
         roleId: roleId === '__auto__' ? undefined : roleId,
         roleName: selectedRole?.name,
         gracePeriodDays: Number(graceDays),
-        syncEmotes: isTwitch ? syncEmotes : undefined,
         notificationChannelId: notifChannelId || undefined,
       });
       if (res?.integration) {
         setConfigState(res.integration);
         onUpdated?.(res.integrations);
         toast.success(
-          isTwitch
-            ? t('Akun Twitch {{name}} berhasil disimpan!', { name: res.integration.accountName })
-            : t('Channel YouTube {{name}} berhasil disimpan!', { name: res.integration.channelName }),
+          t('Channel YouTube {{name}} berhasil disimpan!', { name: res.integration.channelName }),
         );
       }
     } catch (e: any) {
@@ -181,38 +167,24 @@ function CreatorIntegrationModal({
     setIsSyncing(true);
     try {
       const selectedRole = roles.find((r) => r.id === roleId);
-      const customEmotes =
-        isTwitch && customEmoteName.trim() && customEmoteUrl.trim()
-          ? [{ name: customEmoteName.trim(), url: customEmoteUrl.trim() }]
-          : undefined;
-      const res = await coloniesApi.syncCreatorIntegration(colonyId, provider, {
+      const res = await coloniesApi.syncCreatorIntegration(colonyId, PROVIDER, {
         ...(channelInput.trim()
-          ? isTwitch
-            ? { accountName: channelInput.trim(), channelUrl: channelInput.trim() }
-            : { channelName: channelInput.trim(), channelUrl: channelInput.trim() }
+          ? { channelName: channelInput.trim(), channelUrl: channelInput.trim() }
           : {}),
         roleId: roleId === '__auto__' ? undefined : roleId,
         roleName: selectedRole?.name,
         gracePeriodDays: Number(graceDays),
-        syncEmotes: isTwitch ? syncEmotes : undefined,
         notificationChannelId: notifChannelId || undefined,
-        customEmotes,
       });
       if (res?.integration) {
         setConfigState(res.integration);
         if (res.integration.roleId) setRoleId(res.integration.roleId);
         onUpdated?.(res.integrations);
-        setCustomEmoteName('');
-        setCustomEmoteUrl('');
         toast.success(
           `${t('Sinkronisasi selesai: {{count}} anggota cocok ({{role}})', {
             count: res.syncedMembersCount || 0,
             role: res.role?.name || t('Peran'),
-          })}${
-            isTwitch && res.syncedEmotesCount
-              ? ` • ${t('+{{count}} emote ditambahkan', { count: res.syncedEmotesCount })}`
-              : ''
-          }.`,
+          })}.`,
         );
       }
     } catch (e: any) {
@@ -225,7 +197,7 @@ function CreatorIntegrationModal({
   const handleTestLive = async () => {
     setIsTestingLive(true);
     try {
-      await coloniesApi.testCreatorAnnouncement(colonyId, provider, {
+      await coloniesApi.testCreatorAnnouncement(colonyId, PROVIDER, {
         channelId: notifChannelId || channels[0]?.id,
       });
       toast.success(t('Notifikasi pengumuman live berhasil dikirim ke saluran pilihan!'));
@@ -237,10 +209,10 @@ function CreatorIntegrationModal({
   };
 
   const handleDisconnect = async () => {
-    const res = await coloniesApi.disconnectCreatorIntegration(colonyId, provider);
+    const res = await coloniesApi.disconnectCreatorIntegration(colonyId, PROVIDER);
     onUpdated?.(res?.integrations);
     setConfigState(undefined);
-    toast.info(t(isTwitch ? 'Integrasi Twitch diputuskan.' : 'Integrasi YouTube diputuskan.'));
+    toast.info(t('Integrasi YouTube diputuskan.'));
     onOpenChange(false);
   };
 
@@ -251,14 +223,12 @@ function CreatorIntegrationModal({
       <DialogContent size="md" className="max-h-[88vh] overflow-y-auto bg-background border border-border text-foreground custom-scrollbar">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Tv className={cn('size-4', isTwitch ? 'text-brand-twitch' : 'text-destructive')} />
-            <span>{t(isTwitch ? 'Integrasi Kreator Twitch' : 'Integrasi Kreator YouTube')}</span>
+            <Tv className="size-4 text-destructive" />
+            <span>{t('Integrasi Kreator YouTube')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t(
-              isTwitch
-                ? 'Sinkronkan pelanggan Twitch ke Role Colony, aktifkan periode tenggang, emote khusus, dan notifikasi siaran langsung.'
-                : 'Hubungkan kanal YouTube untuk sinkronisasi Role membership dan pengiriman pengumuman live/video otomatis.',
+              'Hubungkan kanal YouTube untuk sinkronisasi Role membership dan pengiriman pengumuman live/video otomatis.',
             )}
           </DialogDescription>
         </DialogHeader>
@@ -267,7 +237,6 @@ function CreatorIntegrationModal({
           <CreatorIntegrationConnectedCard
             isConnected={isConnected}
             configState={configState}
-            isTwitch={isTwitch}
             t={t}
           />
 
@@ -276,7 +245,7 @@ function CreatorIntegrationModal({
               {oauthStatus?.connected && oauthStatus.avatarUrl ? (
                 <img
                   src={oauthStatus.avatarUrl}
-                  alt={oauthStatus.displayName || platformLabel}
+                  alt={oauthStatus.displayName || PLATFORM_LABEL}
                   className="size-8 rounded-full object-cover border border-border shrink-0"
                 />
               ) : (
@@ -289,7 +258,7 @@ function CreatorIntegrationModal({
                   <span className="truncate">
                     {oauthStatus?.connected
                       ? oauthStatus.displayName || oauthStatus.accountName
-                      : t('Hubungkan akun {{platform}} via OAuth', { platform: platformLabel })}
+                      : t('Hubungkan akun {{platform}} via OAuth', { platform: PLATFORM_LABEL })}
                   </span>
                   {oauthStatus?.connected && (
                     <SettingsBadge tone="success">{t('Terverifikasi')}</SettingsBadge>
@@ -328,7 +297,6 @@ function CreatorIntegrationModal({
           </div>
 
           <CreatorIntegrationFormFields
-            isTwitch={isTwitch}
             channelLocked={Boolean(oauthStatus?.connected)}
             channelInput={channelInput}
             setChannelInput={setChannelInput}
@@ -340,12 +308,6 @@ function CreatorIntegrationModal({
             channels={channels}
             notifChannelId={notifChannelId}
             setNotifChannelId={setNotifChannelId}
-            syncEmotes={syncEmotes}
-            setSyncEmotes={setSyncEmotes}
-            customEmoteName={customEmoteName}
-            setCustomEmoteName={setCustomEmoteName}
-            customEmoteUrl={customEmoteUrl}
-            setCustomEmoteUrl={setCustomEmoteUrl}
             t={t}
           />
 
@@ -385,25 +347,10 @@ function CreatorIntegrationModal({
             </SettingsButton>
           )}
           <SettingsButton variant="primary" disabled={isSaving} onClick={handleSave}>
-            {isSaving ? t('Menyimpan...') : isConnected ? t('Simpan Pengaturan') : t(isTwitch ? 'Hubungkan Twitch' : 'Hubungkan YouTube')}
+            {isSaving ? t('Menyimpan...') : isConnected ? t('Simpan Pengaturan') : t('Hubungkan YouTube')}
           </SettingsButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-
-export function TwitchIntegrationModal(
-  props: Omit<React.ComponentProps<typeof CreatorIntegrationModal>, 'provider'>,
-) {
-  return <CreatorIntegrationModal provider="twitch" {...props} />;
-}
-
-export function YoutubeIntegrationModal(
-  props: Omit<React.ComponentProps<typeof CreatorIntegrationModal>, 'provider'>,
-) {
-  return <CreatorIntegrationModal provider="youtube" {...props} />;
-}
-
-// ── 5. Shared Manage Bot Permissions & Channel Scope Dialog ─────────────────
-

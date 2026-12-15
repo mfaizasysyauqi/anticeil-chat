@@ -39,7 +39,7 @@ export function IntegrationsGuideDialog({
             <span>{t('Panduan Mengelola Integrasi Colony')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Referensi resmi arsitektur webhook, cross-post saluran pengumuman, sinkronisasi kreator Twitch/YouTube, dan kontrol izin bot.')}
+            {t('Referensi resmi arsitektur webhook, cross-post saluran pengumuman, sinkronisasi kreator YouTube, dan kontrol izin bot.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -72,9 +72,9 @@ export function IntegrationsGuideDialog({
           </SettingsCard>
 
           <SettingsCard padding="sm" className="space-y-1.5">
-            <span className="font-bold text-foreground block">{t('3. Sinkronisasi Peran Kreator Twitch & YouTube')}</span>
+            <span className="font-bold text-foreground block">{t('3. Sinkronisasi Peran Kreator YouTube')}</span>
             <p className="text-muted-foreground leading-relaxed">
-              {t('Hubungkan kanal Twitch atau YouTube Anda lalu pilih Peran Colony target (atau buat otomatis). Sistem memindai akun aplikasi milik anggota di Pengaturan Pengguna -> Hubungkan Aplikasi dan menetapkan peran serta menyinkronkan emote Twitch yang valid.')}
+              {t('Hubungkan kanal YouTube Anda lalu pilih Peran Colony target (atau buat otomatis). Sistem memindai akun aplikasi milik anggota di Pengaturan Pengguna -> Hubungkan Aplikasi dan menetapkan peran serta menyinkronkan membership YouTube yang valid.')}
             </p>
           </SettingsCard>
 

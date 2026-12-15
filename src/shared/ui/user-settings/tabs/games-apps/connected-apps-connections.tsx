@@ -1,13 +1,17 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { X } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import { availablePlatforms } from '@/shared/contracts/user-settings/platforms';
+import {
+  availablePlatforms,
+  type ConnectedPlatformItem,
+} from '@/shared/contracts/user-settings/platforms';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { connectGitHubWithOAuth } from '@/shared/api/auth/github-oauth';
-import { connectCreatorWithOAuth } from '@/shared/api/auth/creator-oauth';
+import { connectCreatorWithOAuth, isCreatorOAuthProvider } from '@/shared/api/auth/creator-oauth';
+import { ConnectAppTokenDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-app-token-dialog';
 import {
   gamesAppsApi,
   type UserConnectionItem,
@@ -27,6 +31,7 @@ export function ConnectedAppsConnections({
   setIsConnecting,
 }: ConnectedAppsConnectionsProps) {
   const { t } = useTranslation();
+  const [tokenPlatform, setTokenPlatform] = useState<ConnectedPlatformItem | null>(null);
 
   return (
     <div id="connected-connections" className="scroll-mt-6 space-y-5">
@@ -62,10 +67,14 @@ export function ConnectedAppsConnections({
                     toast.info(t('{{platform}} sudah terhubung.', { platform: p.name }));
                     return;
                   }
+                  if (p.connectMode === 'token') {
+                    setTokenPlatform(p);
+                    return;
+                  }
                   setIsConnecting(true);
                   try {
                     let accountName = p.name;
-                    if (p.id === 'twitch' || p.id === 'youtube') {
+                    if (p.connectMode === 'oauth_creator' && isCreatorOAuthProvider(p.id)) {
                       const res = await connectCreatorWithOAuth(p.id);
                       accountName = res.accountName || p.name;
                     } else {
@@ -103,7 +112,9 @@ export function ConnectedAppsConnections({
                     ? t('Menyambung...')
                     : isConnected
                     ? `${p.name} (${t('Terhubung')})`
-                    : `${t('Hubungkan')} ${p.name} OAuth`}
+                    : p.connectMode === 'oauth_github'
+                      ? `${t('Hubungkan')} ${p.name} OAuth`
+                      : `${t('Hubungkan')} ${p.name}`}
                 </span>
                 {isConnected && (
                   <span className="size-2 rounded-full bg-success" />
@@ -214,6 +225,17 @@ export function ConnectedAppsConnections({
           ))}
         </div>
       </div>
+
+      <ConnectAppTokenDialog
+        platform={tokenPlatform}
+        onOpenChange={(open) => {
+          if (!open) setTokenPlatform(null);
+        }}
+        onConnected={async () => {
+          const refreshed = await gamesAppsApi.getUserConnections();
+          setUserConnections(refreshed);
+        }}
+      />
     </div>
   );
 }

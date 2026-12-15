@@ -6,6 +6,7 @@ import {
   getActiveUserId,
   getGitHubConnectorStatus,
 } from '@/shared/api/auth/github-oauth';
+import { getCreatorConnectorStatus } from '@/shared/api/auth/creator-oauth';
 import type { AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import { syncAiCreditsFromServer, type AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 
@@ -40,9 +41,16 @@ export function useAtlasWorkspaceSync({
 
   useEffect(() => {
     const userId = getActiveUserId(currentUser?.id);
-    getGitHubConnectorStatus(userId)
-      .then((status) => {
-        const next = status.connected ? ['github'] : [];
+
+    Promise.all([
+      getGitHubConnectorStatus(userId),
+      getCreatorConnectorStatus('youtube').catch(() => null),
+    ])
+      .then(([status, youtube]) => {
+        const next = [
+          ...(status.connected ? ['github'] : []),
+          ...(youtube?.connected ? ['youtube'] : []),
+        ];
         setConnectedApps(next);
         setGithubAccount(status.connected ? { login: status.login, avatarUrl: status.avatarUrl } : null);
         try {

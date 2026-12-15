@@ -131,7 +131,7 @@ export const enPart004: Record<string, string> = {
   "Customize channels and roles for your new members. Give them the perfect starting experience.": "Customize channels and roles for your new members. Give them the perfect starting experience.",
   "Customize how your colony appears in invite links and, if enabled, in Colony Discovery and Announcement Channel messages": "Customize how your colony appears in invite links and, if enabled, in Colony Discovery and Announcement Channel messages",
   "Customize your colony with integrations. Manage webhooks and followed channels that post into this channel.": "Customize your colony with integrations. Manage webhooks and followed channels that post into this channel.",
-  "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.": "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as Twitch and YouTube settings for creators.",
+  "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as YouTube settings for creators.": "Customize your colony with integrations. Manage webhooks, followed channels, and apps, as well as YouTube settings for creators.",
   "Cute & Cozy": "Cute & Cozy",
   "Daftar Aktivitas Realtime": "Real-time Activity Feed",
   "Daftar Blokir": "Ban List",

@@ -33,6 +33,11 @@ const CONNECTOR_APPS: ConnectorApp[] = [
     name: 'GitHub',
     desc: 'Cari kode, issue, dan pull request di repositori Anda melalui GitHub OAuth.',
   },
+  {
+    id: 'youtube',
+    name: 'YouTube',
+    desc: 'Hubungkan kanal YouTube melalui OAuth untuk sinkronisasi membership dan pengumuman live/video.',
+  },
 ];
 
 export function AtlasAddonsPage({

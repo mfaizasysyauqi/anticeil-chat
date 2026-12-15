@@ -81,6 +81,10 @@ jobs:
             upsert_env_file ".env.chat-api" "AP_MIDTRANS_IS_PRODUCTION" "true"
             upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_SERVER_KEY }}'
             upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_CLIENT_KEY }}'
+            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_ID" '${{ secrets.GOOGLE_CLIENT_ID }}'
+            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
+            upsert_env_file ".env.chat-api" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
+            upsert_env_file ".env.chat-api" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -156,6 +160,10 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_IS_PRODUCTION" "false"
             upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}'
             upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}'
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_ID" '${{ secrets.GOOGLE_CLIENT_ID }}'
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
+            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
+            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \

@@ -1,3 +1,5 @@
+﻿export type ConnectMode = 'oauth_github' | 'oauth_creator' | 'token';
+
 export interface ConnectedPlatformItem {
   id: string;
   name: string;
@@ -6,6 +8,10 @@ export interface ConnectedPlatformItem {
   text: string;
   placeholder: string;
   description: string;
+  connectMode: ConnectMode;
+  tokenLabel?: string;
+  tokenPlaceholder?: string;
+  supportsBaseUrl?: boolean;
 }
 
 export const availablePlatforms: ConnectedPlatformItem[] = [
@@ -17,15 +23,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Hubungkan akun GitHub via OAuth',
     description: 'Verifikasi akun, repositori, issue, dan pull request GitHub melalui OAuth.',
-  },
-  {
-    id: 'twitch',
-    name: 'Twitch',
-    icon: 'twitch',
-    bg: 'bg-brand-twitch',
-    text: 'text-scrim-foreground',
-    placeholder: 'Masukkan username atau URL Twitch',
-    description: 'Hubungkan akun Twitch Anda untuk sinkronisasi otomatis peran Subscriber kreator di Colony.',
+    connectMode: 'oauth_github',
   },
   {
     id: 'youtube',
@@ -35,6 +33,84 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Masukkan handle (@nama) atau URL YouTube',
     description: 'Hubungkan kanal YouTube Anda untuk sinkronisasi peran Membership di Colony.',
+    connectMode: 'oauth_creator',
+  },
+  {
+    id: 'gmail',
+    name: 'Gmail',
+    icon: 'gmail',
+    bg: 'bg-[#EA4335]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Hubungkan Gmail via Google OAuth',
+    description: 'Hubungkan Gmail untuk membaca email melalui Google OAuth.',
+    connectMode: 'oauth_creator',
+  },
+  {
+    id: 'drive',
+    name: 'Google Drive',
+    icon: 'drive',
+    bg: 'bg-[#FBBC05]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Hubungkan Google Drive via Google OAuth',
+    description: 'Hubungkan Google Drive untuk membaca file melalui Google OAuth.',
+    connectMode: 'oauth_creator',
+  },
+  {
+    id: 'calendar',
+    name: 'Google Calendar',
+    icon: 'calendar',
+    bg: 'bg-[#4285F4]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Hubungkan Google Calendar via Google OAuth',
+    description: 'Hubungkan Google Calendar agar Atlas dapat membaca jadwal dan konteks meeting Anda.',
+    connectMode: 'oauth_creator',
+  },
+  {
+    id: 'notion',
+    name: 'Notion',
+    icon: 'notion',
+    bg: 'bg-foreground',
+    text: 'text-background',
+    placeholder: 'Tempel integration token Notion',
+    description: 'Hubungkan workspace Notion dengan integration token dari pengaturan integrasi Notion.',
+    connectMode: 'oauth_creator',
+  },
+  {
+    id: 'telegram',
+    name: 'Telegram',
+    icon: 'telegram',
+    bg: 'bg-[#229ED9]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Tempel bot token Telegram',
+    description: 'Hubungkan bot Telegram dengan token dari @BotFather.',
+    connectMode: 'token',
+    tokenLabel: 'Bot token',
+    tokenPlaceholder: '123456789:AA...',
+  },
+  {
+    id: 'discord',
+    name: 'Discord',
+    icon: 'discord',
+    bg: 'bg-[#5865F2]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Tempel bot token Discord',
+    description: 'Hubungkan bot Discord dengan token dari Discord Developer Portal.',
+    connectMode: 'token',
+    tokenLabel: 'Bot token',
+    tokenPlaceholder: 'MTIz...',
+  },
+  {
+    id: 'anticeil-flow',
+    name: 'Anticeil Flow',
+    icon: 'anticeil-flow',
+    bg: 'bg-primary',
+    text: 'text-primary-foreground',
+    placeholder: 'Tempel API key Anticeil Flow',
+    description: 'Hubungkan workspace Anticeil Flow dengan API key dari pengaturan akun Flow.',
+    connectMode: 'token',
+    tokenLabel: 'API key',
+    tokenPlaceholder: 'ap_...',
+    supportsBaseUrl: true,
   },
 ];
 

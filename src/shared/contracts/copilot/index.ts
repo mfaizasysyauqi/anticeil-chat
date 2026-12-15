@@ -50,6 +50,8 @@ export interface CopilotEntitlementStateDto {
     dewBalanceSeconds: number;
     warmupSecondsUsedToday: number;
     warmupResetAt: string;
+    waterSecondsUsedToday: number;
+    waterResetAt: string;
     planTier: CopilotPlanTier;
     deviceHash: string | null;
     trialSecondsUsed: number;
@@ -63,6 +65,8 @@ export interface CopilotEntitlementStateDto {
   seasonEndsAt?: string;
   warmupDailyLimitSeconds: number | null;
   warmupSecondsRemaining: number | null;
+  waterDailyLimitSeconds?: number;
+  waterSecondsRemaining?: number;
   freeTrialLimitSeconds: number;
   freeTrialRemainingSeconds: number;
   ssoEnabled: boolean;

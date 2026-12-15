@@ -144,7 +144,7 @@ export function MessageItem({
       <div
         id={`msg-${msg.id}`}
         className={cn(
-          'group relative flex gap-3 px-2 py-1.5 -mx-2 rounded-lg hover:bg-muted/40 transition-colors',
+          'group relative flex items-start gap-3 px-2 py-1.5 -mx-2 rounded-lg hover:bg-muted/40 transition-colors',
           msg.isPinned && 'border-l-2 border-primary bg-primary/5',
         )}
       >

@@ -10,6 +10,8 @@ defmodule Anticeil.Features.Copilot.Db do
     dew_balance_seconds INTEGER NOT NULL DEFAULT 0,
     warmup_seconds_used_today INTEGER NOT NULL DEFAULT 0,
     warmup_reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    water_seconds_used_today INTEGER NOT NULL DEFAULT 0,
+    water_reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     plan_tier TEXT NOT NULL DEFAULT 'free' CHECK (plan_tier IN ('free', 'pollen', 'nectar', 'royal')),
     device_hash TEXT,
     trial_seconds_used INTEGER NOT NULL DEFAULT 0,
@@ -17,6 +19,8 @@ defmodule Anticeil.Features.Copilot.Db do
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  ALTER TABLE user_copilot_wallets ADD COLUMN IF NOT EXISTS water_seconds_used_today INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE user_copilot_wallets ADD COLUMN IF NOT EXISTS water_reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
   CREATE TABLE IF NOT EXISTS copilot_sessions (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -114,7 +118,8 @@ defmodule Anticeil.Features.Copilot.Db do
     db_wallet =
       case Db.query(
              """
-             SELECT user_id, dew_balance_seconds, warmup_seconds_used_today, warmup_reset_at, plan_tier,
+             SELECT user_id, dew_balance_seconds, warmup_seconds_used_today, warmup_reset_at,
+                    water_seconds_used_today, water_reset_at, plan_tier,
                     device_hash, trial_seconds_used, trial_cooldown_until, updated_at
              FROM user_copilot_wallets WHERE user_id = $1 LIMIT 1
              """,
@@ -126,6 +131,8 @@ defmodule Anticeil.Features.Copilot.Db do
             dewBalanceSeconds: to_int(row["dew_balance_seconds"]),
             warmupSecondsUsedToday: to_int(row["warmup_seconds_used_today"]),
             warmupResetAt: Time.to_js_iso(row["warmup_reset_at"]) || Time.now_iso(),
+            waterSecondsUsedToday: to_int(row["water_seconds_used_today"]),
+            waterResetAt: Time.to_js_iso(row["water_reset_at"]) || Time.now_iso(),
             planTier: row["plan_tier"] || "free",
             deviceHash: row["device_hash"] || nil,
             trialSecondsUsed: to_int(row["trial_seconds_used"]),
@@ -148,13 +155,16 @@ defmodule Anticeil.Features.Copilot.Db do
         """
         INSERT INTO user_copilot_wallets (
           user_id, dew_balance_seconds, warmup_seconds_used_today, warmup_reset_at,
+          water_seconds_used_today, water_reset_at,
           plan_tier, device_hash, trial_seconds_used, trial_cooldown_until, updated_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
         ON CONFLICT (user_id) DO UPDATE SET
           dew_balance_seconds = EXCLUDED.dew_balance_seconds,
           warmup_seconds_used_today = EXCLUDED.warmup_seconds_used_today,
           warmup_reset_at = EXCLUDED.warmup_reset_at,
+          water_seconds_used_today = EXCLUDED.water_seconds_used_today,
+          water_reset_at = EXCLUDED.water_reset_at,
           plan_tier = EXCLUDED.plan_tier,
           device_hash = COALESCE(EXCLUDED.device_hash, user_copilot_wallets.device_hash),
           trial_seconds_used = EXCLUDED.trial_seconds_used,
@@ -166,6 +176,8 @@ defmodule Anticeil.Features.Copilot.Db do
           max(0, round(wallet.dewBalanceSeconds)),
           max(0, round(wallet.warmupSecondsUsedToday)),
           to_db_time(wallet.warmupResetAt),
+          max(0, round(wallet.waterSecondsUsedToday)),
+          to_db_time(wallet.waterResetAt),
           wallet.planTier,
           wallet[:deviceHash] || nil,
           max(0, round(wallet.trialSecondsUsed)),
@@ -335,6 +347,8 @@ defmodule Anticeil.Features.Copilot.Db do
       dewBalanceSeconds: to_int(map["dewBalanceSeconds"]),
       warmupSecondsUsedToday: to_int(map["warmupSecondsUsedToday"]),
       warmupResetAt: map["warmupResetAt"] || Time.now_iso(),
+      waterSecondsUsedToday: to_int(map["waterSecondsUsedToday"]),
+      waterResetAt: map["waterResetAt"] || Time.now_iso(),
       planTier: map["planTier"] || "free",
       deviceHash: map["deviceHash"],
       trialSecondsUsed: to_int(map["trialSecondsUsed"]),
