@@ -47,7 +47,7 @@ export function ChatInputAttachmentStrip({
   if (attachments.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-3 overflow-x-auto custom-scrollbar p-2 mb-2 max-w-full rounded-panel bg-muted/40 border border-border/60 animate-in slide-in-from-bottom-1">
+    <div className="flex items-center gap-3 overflow-x-auto custom-scrollbar p-2 self-start max-w-full rounded-panel bg-muted/40 border border-border/60 animate-in slide-in-from-bottom-1">
       {attachments.map((att, idx) => {
         const isImage = isImageAttachment(att);
         const isVideo = isVideoAttachment(att);

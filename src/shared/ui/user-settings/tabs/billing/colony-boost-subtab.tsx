@@ -187,7 +187,7 @@ export function ColonyBoostSubtab({
                 <div className="text-xs font-bold text-foreground flex items-center gap-2">
                   <span>
                     {getEffectivePlanId(userSub) === 'royal_enterprise'
-                      ? t('Langganan Royal Enterprise Aktif')
+                      ? t('Langganan Royal Aktif')
                       : getEffectivePlanId(userSub) === 'nectar_boost'
                       ? t('Langganan Nectar Aktif')
                       : getEffectivePlanId(userSub) === 'nectar_basic'
@@ -201,7 +201,7 @@ export function ColonyBoostSubtab({
                 <div className="text-2xs text-muted-foreground">
                   {(userSub?.boostSlots ?? 0) > 0
                     ? t('Anda dapat meningkatkan colony favorit Anda sekarang!')
-                    : t('Berlangganan Nectar (2 slot) atau Royal Enterprise (10 slot), atau beli slot boost langsung.')}
+                    : t('Berlangganan Nectar (2 slot) atau Royal (10 slot), atau beli slot boost langsung.')}
                 </div>
               </div>
             </div>

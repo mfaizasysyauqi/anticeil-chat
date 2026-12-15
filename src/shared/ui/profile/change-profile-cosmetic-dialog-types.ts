@@ -10,7 +10,6 @@ export interface ChangeProfileCosmeticDialogProps {
   username?: string | null;
   avatarUrl?: string | null;
   avatarDecoration?: string;
-  nameplate?: string;
   bannerColor?: string;
   bannerUrl?: string | null;
   themePrimary?: string;

@@ -55,7 +55,7 @@ export function NectarPlanGrid({
               <p className="text-2xs text-success-text font-semibold">
                 {t('Paket aktif saat ini:')}{' '}
                 {activePlanId === 'royal_enterprise'
-                  ? 'Royal Enterprise'
+                  ? 'Royal'
                   : activePlanId === 'nectar_boost'
                     ? 'Nectar'
                     : 'Pollen'}
@@ -137,12 +137,12 @@ export function NectarPlanGrid({
               ? t('Mengaktifkan...')
               : isCurrentPlan
                 ? isRoyal
-                  ? t('Perpanjang Royal Enterprise')
+                  ? t('Perpanjang Royal')
                   : isNectar
-                    ? t('Perpanjang Nectar VIP')
+                    ? t('Perpanjang Nectar')
                     : t('Perpanjang Pollen')
                 : isRoyal
-                  ? t('Dapatkan Royal Enterprise')
+                  ? t('Dapatkan Royal')
                   : isNectar
                     ? t('Get Nectar')
                     : t('Get Pollen');

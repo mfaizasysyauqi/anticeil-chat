@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { VoiceNoteRecorder } from '@/shared/ui/chat-input/voice-note-recorder.tsx';
 import { ChatInputPlusMenu } from '@/shared/ui/chat-input/chat-input-plus-menu.tsx';
 import { ChatInputTextarea } from '@/shared/ui/chat-input/chat-input-textarea.tsx';
@@ -7,6 +7,7 @@ import { cn } from '@/shared/utils/index';
 import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.ts';
 import type { useMentionAutocomplete } from '@/shared/hooks/chat-input/use-mention-autocomplete.ts';
 import type { useChatInputAttachments } from '@/shared/hooks/chat-input/use-chat-input-attachments.ts';
+import { useMultilineTextareaLayout } from '@/shared/hooks/chat-input/use-multiline-textarea-layout.ts';
 
 export interface ChatInputComposerProps extends ChatInputBarProps {
   mention: ReturnType<typeof useMentionAutocomplete>;
@@ -100,6 +101,19 @@ export function ChatInputComposer({
     handleDrop,
   } = attachmentState;
 
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const isMultiline = useMultilineTextareaLayout({
+    textareaRef,
+    actionsRef,
+    text: inputText,
+    fixTextareaHeight: () => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    },
+  });
+
   return (
     <>
       {isRecordingVoice ? (
@@ -117,6 +131,7 @@ export function ChatInputComposer({
           onDrop={handleDrop}
           className={cn(
             'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-xl bg-muted/70 dark:bg-card border transition-all shadow-xs px-3 py-2',
+            isMultiline && 'flex-wrap',
             isDraggingOver
               ? 'border-primary ring-2 ring-primary/40 bg-primary/5'
               : 'border-border hover:border-foreground/30 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20'
@@ -169,6 +184,7 @@ export function ChatInputComposer({
           onSendMessage={onSendMessage}
           myTimeoutUntil={myTimeoutUntil}
           activeChannel={activeChannel}
+          isMultiline={isMultiline}
           tx={tx}
           t={t}
         />
@@ -200,6 +216,8 @@ export function ChatInputComposer({
           onOpenQuickAddEmoji={onOpenQuickAddEmoji}
           onOpenQuickAddSticker={onOpenQuickAddSticker}
           hideGifsAndStickers={hideGifsAndStickers}
+          actionsRef={actionsRef}
+          isMultiline={isMultiline}
           isTemplatePopoverOpen={isTemplatePopoverOpen}
           setIsTemplatePopoverOpen={setIsTemplatePopoverOpen}
           appsSearchQuery={appsSearchQuery}

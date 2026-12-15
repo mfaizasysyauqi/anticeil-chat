@@ -40,7 +40,7 @@ export const idPart022: Record<string, string> = {
   "POLLEN": "POLLEN",
   "100 Kredit / Hari": "100 Kredit / Hari",
   "IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited": "IDR 29,000/bulan • Upload 50MB, +150 Dew & Warm-up Unlimited",
-  "NECTAR VIP 🍯": "NECTAR VIP 🍯",
+  "NECTAR 🍯": "NECTAR 🍯",
   "500 Kredit / Hari": "500 Kredit / Hari",
   "{{credits}} Kredit AI / hari": "{{credits}} Kredit AI / hari",
   "Kredit AI tanpa batas": "Kredit AI tanpa batas",

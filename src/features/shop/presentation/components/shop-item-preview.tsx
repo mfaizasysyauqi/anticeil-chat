@@ -94,7 +94,7 @@ export function ShopItemPreview({
       ) : item.category === 'nameplate' ? (
         <div
           className={cn(
-            'relative flex items-center bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none',
+            'relative flex items-center justify-start bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none',
             NAMEPLATE_LAYOUT.SIZES.preview.containerClass,
             NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
             NAMEPLATE_LAYOUT.SIZES.preview.gapClass,

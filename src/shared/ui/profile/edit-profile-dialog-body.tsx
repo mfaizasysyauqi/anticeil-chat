@@ -69,6 +69,14 @@ export function EditProfileDialogBody({
     setHoveredShopDecoration,
     hoveredShopDecoration,
     effectiveDecoration,
+    handleHoverEffectBox,
+    handleHoverFrameBox,
+    setHoveredShopEffect,
+    setHoveredShopFrame,
+    hoveredShopEffect,
+    hoveredShopFrame,
+    effectiveProfileEffect,
+    effectiveProfileFrame,
     profileEffect,
     profileFrame,
     displayNameStyle,
@@ -134,6 +142,14 @@ export function EditProfileDialogBody({
             effectiveDecoration={effectiveDecoration}
             onOpenProfileEffect={() => setIsProfileEffectDialogOpen(true)}
             onOpenProfileFrame={() => setIsProfileFrameDialogOpen(true)}
+            onHoverEffectEnter={handleHoverEffectBox}
+            onHoverEffectLeave={() => setHoveredShopEffect(null)}
+            hoveredShopEffectName={hoveredShopEffect?.name ?? null}
+            effectiveProfileEffect={effectiveProfileEffect}
+            onHoverFrameEnter={handleHoverFrameBox}
+            onHoverFrameLeave={() => setHoveredShopFrame(null)}
+            hoveredShopFrameName={hoveredShopFrame?.name ?? null}
+            effectiveProfileFrame={effectiveProfileFrame}
             profileEffect={profileEffect}
             profileFrame={profileFrame}
             displayNameStyle={displayNameStyle}
@@ -182,9 +198,8 @@ export function EditProfileDialogBody({
                 isEditingBioText={isEditingBioText}
                 setIsEditingBioText={setIsEditingBioText}
                 onNavigateSection={handleNectarCta}
-                nameplate={profileNameplate}
-                profileFrame={profileFrame}
-                profileEffect={profileEffect}
+                profileFrame={effectiveProfileFrame}
+                profileEffect={effectiveProfileEffect}
                 profileTheme={profileTheme}
                 avatarDecoration={effectiveDecoration}
                 customCosmeticUrls={profileWidgets.customCosmeticUrls}

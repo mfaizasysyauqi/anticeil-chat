@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/shared/ui/profile-card';
+import { ProfileCardBanner, ProfileCardSurface } from '@/shared/ui/profile-card';
 import type {
   ProfileDialogAnchor,
   UserProfileDialogMode,
@@ -107,7 +107,6 @@ function UserProfileDialogContent({
     resolvedStatus,
     isCopiedUsername,
     handleCopyUsername,
-    nameplate,
     badgesSummary,
     handleSendFriendRequest,
     peerMemberPayload,
@@ -204,14 +203,6 @@ function UserProfileDialogContent({
         />
 
         <div className="px-3.5 pt-2.5 pb-3 relative space-y-2.5">
-          <ProfileNameplateStrip
-            nameplate={nameplate}
-            displayName={resolvedDisplayName}
-            userId={targetUserId}
-            displayNameStyle={displayNameStyle}
-            customCosmeticUrls={customUrls}
-          />
-
           {(isSelfMode ||
             Boolean(badgesSummary?.badges?.some((b) => b.unlocked && b.visibleOnProfile))) && (
             <div className="flex items-center justify-between gap-2 flex-wrap">

@@ -41,7 +41,7 @@ defmodule Anticeil.Features.Billing.Checkout do
 
           cond do
             gift_key in ["royal", "royal_enterprise", "gift_royal"] ->
-              {"royal_enterprise", 499_000, "Hadiah Anticeil: Royal Enterprise (1 Bulan)"}
+              {"royal_enterprise", 499_000, "Hadiah Anticeil: Royal (1 Bulan)"}
 
             gift_key in ["nectar_basic", "pollen", "pollen_1m", "gift_pollen"] ->
               {"nectar_basic", 29_000, "Hadiah Anticeil: Pollen Tier (1 Bulan)"}
@@ -50,10 +50,10 @@ defmodule Anticeil.Features.Billing.Checkout do
               {"boost_1m", 65_000, "Hadiah Anticeil: 2x Colony Boost (1 Bulan)"}
 
             gift_key in ["nectar_1y", "gift_nectar_1y"] ->
-              {"nectar_1y", 850_000, "Hadiah Anticeil: Nectar VIP (1 Tahun)"}
+              {"nectar_1y", 850_000, "Hadiah Anticeil: Nectar (1 Tahun)"}
 
             true ->
-              {"nectar_boost", 85_000, "Hadiah Anticeil: Nectar VIP (1 Bulan)"}
+              {"nectar_boost", 85_000, "Hadiah Anticeil: Nectar (1 Bulan)"}
           end
 
         is_boost_order ->
@@ -106,13 +106,13 @@ defmodule Anticeil.Features.Billing.Checkout do
           name =
             case plan_id do
               "royal_enterprise" ->
-                "Anticeil Royal Enterprise #{if billing_cycle == "year", do: "Yearly", else: "Monthly"} Subscription"
+                "Anticeil Royal #{if billing_cycle == "year", do: "Yearly", else: "Monthly"} Subscription"
 
               "nectar_basic" ->
                 "Anticeil Pollen #{if billing_cycle == "year", do: "Yearly", else: "Monthly"} Subscription"
 
               _ ->
-                "Anticeil Nectar VIP #{if billing_cycle == "year", do: "Yearly", else: "Monthly"} Subscription"
+                "Anticeil Nectar #{if billing_cycle == "year", do: "Yearly", else: "Monthly"} Subscription"
             end
 
           {plan_id, gross, name}

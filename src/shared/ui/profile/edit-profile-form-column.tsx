@@ -8,7 +8,6 @@ import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
 import { EditProfileAvatarSection } from '@/shared/ui/profile/edit-profile-avatar-section.tsx';
@@ -38,6 +37,14 @@ export function EditProfileFormColumn({
   effectiveDecoration,
   onOpenProfileEffect,
   onOpenProfileFrame,
+  onHoverEffectEnter,
+  onHoverEffectLeave,
+  hoveredShopEffectName,
+  effectiveProfileEffect,
+  onHoverFrameEnter,
+  onHoverFrameLeave,
+  hoveredShopFrameName,
+  effectiveProfileFrame,
   profileEffect,
   profileFrame,
   displayNameStyle,
@@ -106,13 +113,9 @@ export function EditProfileFormColumn({
             style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
             title={t('Change Nameplate')}
           >
-            {profileNameplate && profileNameplate !== 'none' && (
-              <NameplateRenderer nameplateId={profileNameplate} />
-            )}
-
             <div
               className={cn(
-                'flex items-center relative z-10 pointer-events-none',
+                'flex items-center justify-start relative z-10 pointer-events-none',
                 NAMEPLATE_LAYOUT.SIZES.strip.gapClass,
               )}
             >
@@ -125,7 +128,7 @@ export function EditProfileFormColumn({
                 <span
                   className={cn(
                     NAMEPLATE_LAYOUT.SIZES.strip.nameClass,
-                    'text-scrim-foreground drop-shadow-sm',
+                    'text-foreground',
                   )}
                 >
                   {NAMEPLATES_LIST.find((n) => n.id === profileNameplate)?.name || profileNameplate}
@@ -224,20 +227,28 @@ export function EditProfileFormColumn({
             <button
               type="button"
               onClick={onOpenProfileEffect}
-              title={t('Change Profile Effect')}
+              onMouseEnter={onHoverEffectEnter}
+              onMouseLeave={onHoverEffectLeave}
+              title={
+                hoveredShopEffectName
+                  ? t('Contoh Toko: {{name}}', { name: hoveredShopEffectName })
+                  : t('Change Profile Effect')
+              }
               className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
             >
               <div className="opacity-85 group-hover:opacity-100 transition-opacity">
-                <ProfilePopupSkeleton size="xs" effectId={profileEffect} />
+                <ProfilePopupSkeleton size="xs" effectId={effectiveProfileEffect} />
               </div>
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                 <div className="size-7 rounded-full bg-background/90 border border-border text-foreground flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                   <Plus className="size-4" />
                 </div>
               </div>
-              {profileEffect && profileEffect !== 'none' && (
+              {(hoveredShopEffectName || (profileEffect && profileEffect !== 'none')) && (
                 <span className="absolute bottom-1.5 inset-x-1.5 text-3xs font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
-                  {EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label || profileEffect}
+                  {hoveredShopEffectName ||
+                    EFFECT_OPTIONS.find((e) => e.id === profileEffect)?.label ||
+                    profileEffect}
                 </span>
               )}
             </button>
@@ -245,15 +256,21 @@ export function EditProfileFormColumn({
             <button
               type="button"
               onClick={onOpenProfileFrame}
-              title={t('Change Profile Frame')}
+              onMouseEnter={onHoverFrameEnter}
+              onMouseLeave={onHoverFrameLeave}
+              title={
+                hoveredShopFrameName
+                  ? t('Contoh Toko: {{name}}', { name: hoveredShopFrameName })
+                  : t('Change Profile Frame')
+              }
               className="relative aspect-square rounded-xl bg-muted/40 border border-border hover:border-primary/70 p-2 flex items-center justify-center overflow-hidden transition-all cursor-pointer group"
             >
               <div className="opacity-85 group-hover:opacity-100 transition-opacity">
                 <ProfilePopupSkeleton
                   size="xs"
-                  frameId={profileFrame}
+                  frameId={effectiveProfileFrame}
                   frameClassName={
-                    !profileFrame || profileFrame === 'none'
+                    !effectiveProfileFrame || effectiveProfileFrame === 'none'
                       ? 'border border-dashed border-border/80'
                       : undefined
                   }
@@ -264,9 +281,11 @@ export function EditProfileFormColumn({
                   <Plus className="size-4" />
                 </div>
               </div>
-              {profileFrame && profileFrame !== 'none' && (
+              {(hoveredShopFrameName || (profileFrame && profileFrame !== 'none')) && (
                 <span className="absolute bottom-1.5 inset-x-1.5 text-3xs font-bold text-center text-primary bg-background/90 border border-primary/30 rounded-full px-1.5 py-0.5 truncate z-20">
-                  {FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label || profileFrame}
+                  {hoveredShopFrameName ||
+                    FRAME_OPTIONS.find((f) => f.id === profileFrame)?.label ||
+                    profileFrame}
                 </span>
               )}
             </button>

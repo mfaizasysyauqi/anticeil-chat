@@ -2,6 +2,7 @@ import type React from 'react';
 import { toast } from 'sonner';
 import type { MentionOption } from '@/shared/ui/chat-input/mention-autocomplete.tsx';
 import type { ColonyChannel } from '@/core/types';
+import { cn } from '@/shared/utils/index';
 
 interface ChatInputTextareaProps {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -24,6 +25,7 @@ interface ChatInputTextareaProps {
   onSendMessage: () => void;
   myTimeoutUntil: string | null;
   activeChannel: ColonyChannel | null;
+  isMultiline: boolean;
   tx: (key: string, params?: Record<string, any>) => string;
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -49,6 +51,7 @@ export function ChatInputTextarea({
   onSendMessage,
   myTimeoutUntil,
   activeChannel,
+  isMultiline,
   tx,
   t,
 }: ChatInputTextareaProps) {
@@ -166,7 +169,10 @@ export function ChatInputTextarea({
                 : tx('Message #{{name}}', { name: activeChannel.name })
               : t('Pilih atau buat channel terlebih dahulu...')
       }
-      className="border-0 outline-none focus:outline-none focus:ring-0 text-sm px-1 py-1.5 bg-transparent flex-1 placeholder:text-muted-foreground/90 text-foreground font-medium disabled:opacity-50 resize-none min-h-[32px] max-h-[calc(50vh-2rem)] overflow-y-auto custom-scrollbar leading-relaxed"
+      className={cn(
+        "border-0 outline-none focus:outline-none focus:ring-0 text-sm px-1 py-1.5 bg-transparent placeholder:text-muted-foreground/90 text-foreground font-medium disabled:opacity-50 resize-none min-h-[32px] max-h-[calc(50vh-2rem)] overflow-y-auto custom-scrollbar leading-relaxed",
+        isMultiline ? "order-first basis-full max-h-[calc(50vh-60px)]" : "flex-1",
+      )}
     />
   );
 }

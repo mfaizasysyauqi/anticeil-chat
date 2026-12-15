@@ -4,8 +4,8 @@
  * Implements unit-economic cost control and tier-based limits:
  * - Free: 20 credits / day (auto-resets at 00:00)
  * - Pollen (nectar_basic): 100 credits / day
- * - Nectar VIP (nectar_boost): 500 credits / day
- * - Royal Enterprise (royal_enterprise): 1.000 credits / day
+ * - Nectar (nectar_boost): 500 credits / day
+ * - Royal (royal_enterprise): 1.000 credits / day
  */
 
 import { api } from '@/core/network/api';
@@ -30,12 +30,12 @@ export const PLAN_CREDITS_CONFIG: Record<string, PlanCreditsConfig> = {
   },
   nectar_boost: {
     dailyCredits: 500,
-    name: 'Nectar VIP',
+    name: 'Nectar',
     badge: 'Nectar',
   },
   royal_enterprise: {
     dailyCredits: 1000,
-    name: 'Royal Enterprise',
+    name: 'Royal',
     badge: 'Royal 👑',
   },
 };

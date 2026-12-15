@@ -31,7 +31,7 @@ export function NectarSalesDialog({ open, onOpenChange }: NectarSalesDialogProps
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-base font-bold flex items-center gap-2 text-tier-royal-text">
             <Building2 className="size-5" />
-            <span>{t('Royal Enterprise Custom Contract')}</span>
+            <span>{t('Royal Custom Contract')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {t('Untuk PO/Invoice perusahaan, MSA/SLA khusus, atau volume deployment lebih dari 1 Colony.')}
@@ -84,7 +84,7 @@ export function NectarSalesDialog({ open, onOpenChange }: NectarSalesDialogProps
               size="sm"
               onClick={() => {
                 const summary = t(
-                  'Anticeil Royal Enterprise Inquiry\nPerusahaan: {{company}}\nEmail: {{email}}\nUkuran Tim: {{teamSize}}\nCatatan: {{notes}}',
+                  'Anticeil Royal Inquiry\nPerusahaan: {{company}}\nEmail: {{email}}\nUkuran Tim: {{teamSize}}\nCatatan: {{notes}}',
                   {
                     company: salesCompany || '-',
                     email: salesEmail || '-',
@@ -122,8 +122,8 @@ export function NectarSalesDialog({ open, onOpenChange }: NectarSalesDialogProps
                   setSalesNotes('');
                   toast.success(
                     ticketLabel
-                      ? t('Permintaan Royal Enterprise tercatat ({{code}}). Tim kami akan menghubungi Anda.', { code: ticketLabel })
-                      : t('Permintaan Royal Enterprise berhasil dikirim ke tim sales.'),
+                      ? t('Permintaan Royal tercatat ({{code}}). Tim kami akan menghubungi Anda.', { code: ticketLabel })
+                      : t('Permintaan Royal berhasil dikirim ke tim sales.'),
                   );
                 } catch (err: any) {
                   toast.error(err?.message || t('Gagal mengirim permintaan enterprise.'));

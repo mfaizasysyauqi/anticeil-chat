@@ -94,7 +94,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         {/* Discord/Anticeil Chat Row Preview */}
         <div
           className={cn(
-            'bg-card border border-border/60 flex items-center relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors',
+            'bg-card border border-border/60 flex items-center justify-start relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors',
             NAMEPLATE_LAYOUT.SIZES.card.containerClass,
             NAMEPLATE_LAYOUT.SIZES.card.paddingClass,
             NAMEPLATE_LAYOUT.SIZES.card.gapClass,
@@ -132,7 +132,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             statusColor="hsl(var(--status-online))"
           />
 
-          <div className="min-w-0 z-10 grid grid-cols-1">
+          <div className="min-w-0 z-10 grid grid-cols-1 items-center">
             <div
               className={cn(
                 'col-start-1 row-start-1 space-y-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
@@ -153,7 +153,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             <div
               aria-hidden="true"
               className={cn(
-                'col-start-1 row-start-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                'col-start-1 row-start-1 flex items-center transition-opacity duration-300 ease-out motion-reduce:transition-none',
                 isCardHovered ? 'opacity-0' : 'opacity-100',
               )}
             >

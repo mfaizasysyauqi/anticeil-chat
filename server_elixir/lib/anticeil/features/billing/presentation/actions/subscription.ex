@@ -135,7 +135,7 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.Subscription do
         success: false,
         error: "NECTAR_REQUIRED",
         message:
-          "Free Reward Choice hanya tersedia bagi pelanggan aktif Nectar atau Royal Enterprise."
+          "Free Reward Choice hanya tersedia bagi pelanggan aktif Nectar atau Royal."
       })
     else
       period_key =

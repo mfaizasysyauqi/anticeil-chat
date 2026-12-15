@@ -1,6 +1,6 @@
 export const enPart003: Record<string, string> = {
   "Berkomunikasi secara real-time, berbagi template otomatisasi instan, dan kolaborasi terpadu dengan rekan tim kerja Anda. Buka fitur ini dengan upgrade ke paket Plus (hingga 5 pengguna) atau Team.": "Communicate in real time, share instant automation templates, and collaborate seamlessly with your team. Unlock with an upgrade to Plus (up to 5 users) or Team.",
-  "Berlangganan Nectar (2 slot) atau Royal Enterprise (10 slot), atau beli slot boost langsung.": "Subscribe to Nectar (2 slots) or Royal Enterprise (10 slots), or purchase boost slots directly.",
+  "Berlangganan Nectar (2 slot) atau Royal (10 slot), atau beli slot boost langsung.": "Subscribe to Nectar (2 slots) or Royal (10 slots), or purchase boost slots directly.",
   "Berlangganan Nectar untuk mendapatkan 2 slot boost gratis.": "Subscribe to Nectar to receive 2 free boost slots.",
   "Bersihkan chat": "Bersihkan chat",
   "Bersihkan Percakapan": "Bersihkan Percakapan",

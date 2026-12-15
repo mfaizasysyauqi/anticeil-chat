@@ -32,6 +32,14 @@ export interface EditProfileFormColumnProps {
   effectiveDecoration: string | null;
   onOpenProfileEffect: () => void;
   onOpenProfileFrame: () => void;
+  onHoverEffectEnter: () => void;
+  onHoverEffectLeave: () => void;
+  hoveredShopEffectName: string | null;
+  effectiveProfileEffect: string | null;
+  onHoverFrameEnter: () => void;
+  onHoverFrameLeave: () => void;
+  hoveredShopFrameName: string | null;
+  effectiveProfileFrame: string | null;
   profileEffect: string | null;
   profileFrame: string | null;
   displayNameStyle: ComponentProps<typeof NectarLockedSection>['displayNameStyle'];

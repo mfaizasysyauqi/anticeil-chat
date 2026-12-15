@@ -72,7 +72,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
     }
     const isSuper = Boolean(opts?.isSuper);
     if (isSuper && !hasSuperReactionAccess()) {
-      toast.info(t('Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise.'));
+      toast.info(t('Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal.'));
       window.dispatchEvent(new CustomEvent('anticeil_open_user_settings', { detail: { section: 'nitro' } }));
       return;
     }

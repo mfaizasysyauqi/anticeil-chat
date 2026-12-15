@@ -122,10 +122,10 @@ export function GiftAttachmentCard({
               isRoyalGift ? 'text-tier-royal-text' : 'text-tier-nectar-text',
             )}
           >
-            {t(isRoyalGift ? 'ROYAL ENTERPRISE GIFT!' : 'A WILD GIFT APPEARS!')}
+            {t(isRoyalGift ? 'ROYAL GIFT!' : 'A WILD GIFT APPEARS!')}
           </span>
           <h4 className="text-xs font-black text-foreground italic tracking-wide">
-            {att.name || (isRoyalGift ? t('Anticeil Royal Enterprise Gift') : t('Anticeil Nectar Gift'))}
+            {att.name || (isRoyalGift ? t('Anticeil Royal Gift') : t('Anticeil Nectar Gift'))}
           </h4>
           <p className="text-xss text-muted-foreground truncate">
             {att.giftData?.price ||

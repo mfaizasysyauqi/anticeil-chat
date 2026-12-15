@@ -120,7 +120,7 @@ export const idPart009: Record<string, string> = {
   "Memutar preview Text-to-Speech": "Playing Text-to-Speech preview",
   "Memverifikasi autentikasi...": "Memverifikasi autentikasi...",
   "Memverifikasi pembayaran hadiah...": "Memverifikasi pembayaran hadiah...",
-  "Memverifikasi pembayaran Royal Enterprise...": "Memverifikasi pembayaran Royal Enterprise...",
+  "Memverifikasi pembayaran Royal...": "Memverifikasi pembayaran Royal...",
   "Memverifikasi pembayaran...": "Memverifikasi pembayaran...",
   "Memverifikasi pembelian hadiah...": "Memverifikasi pembelian hadiah...",
   "Memverifikasi transaksi...": "Memverifikasi transaksi...",

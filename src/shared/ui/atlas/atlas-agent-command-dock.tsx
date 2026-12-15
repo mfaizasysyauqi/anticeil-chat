@@ -25,6 +25,7 @@ import { ttsByok } from '@/shared/api/voice/tts-byok';
 import type { VoiceProfileDto } from '@/shared/contracts/copilot/index';
 import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
 import { useAudioCaptureRecorder } from '@/shared/hooks/use-audio-capture-recorder';
+import { useMultilineTextareaLayout } from '@/shared/hooks/chat-input/use-multiline-textarea-layout.ts';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
 import { Button } from '@/shared/ui/button';
 import {
@@ -210,6 +211,31 @@ export function AtlasAgentCommandDock({
     }
   };
 
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const isMultiline = useMultilineTextareaLayout({
+    textareaRef,
+    actionsRef,
+    text: inputPrompt,
+    fixTextareaHeight: () => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      if (!inputPrompt) {
+        textarea.style.height = `${MIN_TEXTAREA_HEIGHT_PX}px`;
+        textarea.style.overflowY = 'hidden';
+        return;
+      }
+      textarea.style.height = 'auto';
+      const scrollHeight = textarea.scrollHeight;
+      if (scrollHeight > MAX_TEXTAREA_HEIGHT_PX) {
+        textarea.style.height = `${MAX_TEXTAREA_HEIGHT_PX}px`;
+        textarea.style.overflowY = 'auto';
+      } else {
+        textarea.style.height = `${Math.max(MIN_TEXTAREA_HEIGHT_PX, scrollHeight)}px`;
+        textarea.style.overflowY = 'hidden';
+      }
+    },
+  });
+
   return (
     <div
       className={cn(
@@ -292,7 +318,7 @@ export function AtlasAgentCommandDock({
             </div>
           )}
 
-          <div className="flex items-end gap-1.5 w-full">
+          <div className={cn('flex items-end gap-1.5 w-full', isMultiline && 'flex-wrap')}>
             <AtlasPromptPlusMenu
               onUploadFile={() => {
                 if (!currentUser && requireAuth) {
@@ -330,7 +356,8 @@ export function AtlasAgentCommandDock({
               }}
               placeholder={t("Tanya atau perintahkan Atlas (contoh: 'buatkan kalkulator', 'buka whiteboard', 'kirim DM')...")}
               className={cn(
-                "flex-1 resize-none border-0 bg-transparent py-2 px-2 text-xs leading-5 focus:outline-hidden placeholder:text-muted-foreground/60 transition-colors custom-scrollbar",
+                "resize-none border-0 bg-transparent py-2 px-2 text-xs leading-5 focus:outline-hidden placeholder:text-muted-foreground/60 transition-colors custom-scrollbar",
+                isMultiline ? "order-first basis-full" : "flex-1",
                 !inputPrompt
                   ? "h-[36px] min-h-[36px] max-h-[36px] overflow-hidden whitespace-nowrap text-ellipsis placeholder:truncate placeholder:whitespace-nowrap placeholder:overflow-hidden placeholder:text-ellipsis"
                   : "min-h-[36px] max-h-[156px] whitespace-pre-wrap break-words"
@@ -338,41 +365,13 @@ export function AtlasAgentCommandDock({
               rows={1}
             />
 
-            <div className="flex items-center gap-1.5 shrink-0 pr-0.5 mb-0.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                disabled={isLoading || isTranscribing}
-                onClick={() => {
-                  handleToggleMic().catch(() => undefined);
-                }}
-                className={cn(
-                  'size-8 rounded-full cursor-pointer shrink-0 transition-colors',
-                  micRecorder.isRecording
-                    ? 'bg-destructive/15 text-destructive hover:bg-destructive/25'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/60',
-                )}
-                title={
-                  micRecorder.isRecording
-                    ? t('Hentikan Rekam Suara')
-                    : t('Rekam Suara ke Teks')
-                }
-                aria-label={
-                  micRecorder.isRecording
-                    ? t('Hentikan Rekam Suara')
-                    : t('Rekam Suara ke Teks')
-                }
-              >
-                {isTranscribing ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : micRecorder.isRecording ? (
-                  <Square className="size-3.5 fill-current" />
-                ) : (
-                  <Mic className="size-4" />
-                )}
-              </Button>
-
+            <div
+              ref={actionsRef}
+              className={cn(
+                'flex items-center gap-1.5 shrink-0 pr-0.5 mb-0.5',
+                isMultiline && 'ml-auto',
+              )}
+            >
               <DropdownMenu
                 onOpenChange={(open) => {
                   if (open && generationMode === 'tts') prefetchVoicePreviews(voices);
@@ -553,6 +552,40 @@ export function AtlasAgentCommandDock({
               </DropdownMenu>
 
               <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={isLoading || isTranscribing}
+                onClick={() => {
+                  handleToggleMic().catch(() => undefined);
+                }}
+                className={cn(
+                  'size-8 rounded-full cursor-pointer shrink-0 transition-colors',
+                  micRecorder.isRecording
+                    ? 'bg-destructive/15 text-destructive hover:bg-destructive/25'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/60',
+                )}
+                title={
+                  micRecorder.isRecording
+                    ? t('Hentikan Rekam Suara')
+                    : t('Rekam Suara ke Teks')
+                }
+                aria-label={
+                  micRecorder.isRecording
+                    ? t('Hentikan Rekam Suara')
+                    : t('Rekam Suara ke Teks')
+                }
+              >
+                {isTranscribing ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : micRecorder.isRecording ? (
+                  <Square className="size-3.5 fill-current" />
+                ) : (
+                  <Mic className="size-4" />
+                )}
+              </Button>
+
+              <Button
                 type="submit"
                 size="icon"
                 disabled={(!inputPrompt.trim() && attachedFiles.length === 0) || isLoading}
@@ -573,3 +606,6 @@ export function AtlasAgentCommandDock({
     </div>
   );
 }
+
+const MIN_TEXTAREA_HEIGHT_PX = 36;
+const MAX_TEXTAREA_HEIGHT_PX = 156;

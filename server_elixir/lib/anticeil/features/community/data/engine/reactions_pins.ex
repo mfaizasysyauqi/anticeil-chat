@@ -15,7 +15,7 @@ defmodule Anticeil.Features.Community.Engine.ReactionsPins do
       {:error, 403,
        %{
          error: "SUPER_REACTION_REQUIRES_PAID",
-         message: "Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal Enterprise."
+         message: "Super Reactions tersedia untuk pelanggan Pollen, Nectar, dan Royal."
        }}
     else
       {channel_id, msg_sender_id, msg_content, reactions, super_reactions} =

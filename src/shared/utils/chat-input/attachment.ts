@@ -110,7 +110,7 @@ export async function processFileObject(
 
   if (file.size > maxLimit) {
     if (maxLimit < POLLEN_TIER_LIMIT && file.size <= NECTAR_TIER_LIMIT) {
-      const suggestedTier = file.size <= POLLEN_TIER_LIMIT ? 'Pollen (50MB)' : 'Nectar VIP (1GB)';
+      const suggestedTier = file.size <= POLLEN_TIER_LIMIT ? 'Pollen (50MB)' : 'Nectar (1GB)';
       toast.error(
         translate(
           'File "{{name}}" ({{size}}) melebihi batas {{limit}}. Tingkatkan ke {{tier}} untuk batas upload lebih besar!',
@@ -129,7 +129,7 @@ export async function processFileObject(
     } else if (currentPlan === 'nectar_basic' && file.size <= NECTAR_TIER_LIMIT) {
       toast.error(
         translate(
-          'File "{{name}}" ({{size}}) melebihi batas {{limit}}. Tingkatkan ke Nectar VIP untuk upload hingga 1GB!',
+          'File "{{name}}" ({{size}}) melebihi batas {{limit}}. Tingkatkan ke Nectar untuk upload hingga 1GB!',
           { name: file.name, size: formatSize(file.size), limit: formatSize(maxLimit) }
         ),
         {

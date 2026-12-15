@@ -28,7 +28,6 @@ export interface ChangeDisplayNameStyleDialogProps {
   bannerUrl?: string | null;
   initialStyle?: string;
   avatarDecoration?: string;
-  nameplate?: string;
   profileEffect?: string;
   profileFrame?: string;
   onApply: (styleString: string) => void;
@@ -43,7 +42,6 @@ export function ChangeDisplayNameStyleDialog({
   bannerUrl,
   initialStyle,
   avatarDecoration,
-  nameplate,
   profileEffect,
   profileFrame,
   onApply,
@@ -99,7 +97,6 @@ export function ChangeDisplayNameStyleDialog({
       avatarDecoration={avatarDecoration}
       bannerColor={bannerColor}
       bannerUrl={bannerUrl}
-      nameplate={nameplate}
       profileEffect={profileEffect}
       profileFrame={profileFrame}
     />

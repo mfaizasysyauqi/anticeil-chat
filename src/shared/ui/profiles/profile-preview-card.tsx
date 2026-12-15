@@ -2,11 +2,7 @@ import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import {
-  ProfileCardBanner,
-  ProfileCardSurface,
-  ProfileNameplateStrip,
-} from '@/shared/ui/profile-card';
+import { ProfileCardBanner, ProfileCardSurface } from '@/shared/ui/profile-card';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';
@@ -38,7 +34,6 @@ export interface ProfilePreviewCardProps {
   isEditingBioText: boolean;
   setIsEditingBioText: (b: boolean) => void;
   onNavigateSection?: (section: string) => void;
-  nameplate?: string;
   profileFrame?: string;
   profileEffect?: string;
   profileTheme?: string;
@@ -70,7 +65,6 @@ export function ProfilePreviewCard({
   isEditingBioText,
   setIsEditingBioText,
   onNavigateSection,
-  nameplate,
   profileFrame,
   profileEffect,
   profileTheme,
@@ -136,13 +130,6 @@ export function ProfilePreviewCard({
 
         {/* Card Body below banner */}
         <div className="px-4 py-3 space-y-3 relative">
-          <ProfileNameplateStrip
-            nameplate={nameplate}
-            displayName={currentUserName}
-            userId={userId}
-            displayNameStyle={displayNameStyle}
-            customCosmeticUrls={customCosmeticUrls}
-          />
           {/* Status Cloud & Pronouns / Tag Row */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {/* Pronouns & Tag */}

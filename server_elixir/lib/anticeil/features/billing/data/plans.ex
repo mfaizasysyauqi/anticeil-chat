@@ -52,7 +52,7 @@ defmodule Anticeil.Features.Billing.Plans do
     },
     "royal_enterprise" => %{
       planId: "royal_enterprise",
-      planName: "Royal Enterprise Tier",
+      planName: "Royal Tier",
       monthlyPriceIdr: 499_000,
       yearlyPriceIdr: 4_990_000,
       boostSlots: 10,

@@ -187,10 +187,10 @@ export function getPlanDisplayBadge(planId?: string): {
 } | null {
   const normalized = normalizePlanId(planId);
   if (normalized === 'royal_enterprise') {
-    return { planId: normalized, label: 'Royal Enterprise', icon: 'crown' };
+    return { planId: normalized, label: 'Royal', icon: 'crown' };
   }
   if (normalized === 'nectar_boost') {
-    return { planId: normalized, label: 'Nectar VIP', icon: 'honey' };
+    return { planId: normalized, label: 'Nectar', icon: 'honey' };
   }
   if (normalized === 'nectar_basic') {
     return { planId: normalized, label: 'Pollen Tier', icon: 'flower' };

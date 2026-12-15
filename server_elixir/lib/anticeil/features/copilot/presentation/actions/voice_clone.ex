@@ -29,7 +29,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.VoiceClone do
           |> json(%{
             ok: false,
             code: "CLONE_PLAN_REQUIRED",
-            message: "Custom Voice Cloning tersedia untuk paket Nectar dan Royal Enterprise."
+            message: "Custom Voice Cloning tersedia untuk paket Nectar dan Royal."
           })
 
         state.customCloneUsedSlots >= state.customCloneMaxSlots ->

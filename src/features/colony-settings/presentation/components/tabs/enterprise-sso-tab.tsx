@@ -86,10 +86,10 @@ export function EnterpriseSsoTab({
         checkoutPayload: { plan: 'royal_enterprise', colonyId: activeColony.id },
         createMidtransToken: () => subscriptionsApi.createMidtransToken('royal_enterprise'),
         verifyMidtransPayment: (orderId) => subscriptionsApi.verifyMidtransPayment(orderId),
-        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran Royal Enterprise untuk mengaktifkan SSO.'),
-        verifyLoadingMessage: t('Memverifikasi pembayaran Royal Enterprise...'),
+        openMessage: t('Halaman pembayaran Midtrans dibuka. Selesaikan pembayaran Royal untuk mengaktifkan SSO.'),
+        verifyLoadingMessage: t('Memverifikasi pembayaran Royal...'),
         pendingMessage: t('Pembayaran pending. Selesaikan pembayaran di QRIS/VA lalu coba aktifkan kembali.'),
-        redirectMessage: t('Selesaikan pembayaran Royal Enterprise di tab baru, lalu cek status di menu Tagihan.'),
+        redirectMessage: t('Selesaikan pembayaran Royal di tab baru, lalu cek status di menu Tagihan.'),
         onDone: () => setIsUpgrading(false),
         onVerified: async () => {
           await subscriptionsApi.getSubscription().catch(() => null);

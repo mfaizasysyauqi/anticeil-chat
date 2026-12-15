@@ -119,9 +119,10 @@ export function ChangeAvatarDecorationSections({
                   <Sparkles className="size-2.5 text-accent-pink-foreground" />
                 </span>
 
-                <div className="relative size-11 flex items-center justify-center">
+                <div className="relative size-20 sm:size-24 flex items-center justify-center">
                   <AnticeilAvatarMannequin
-                    size="md"
+                    size="lg"
+                    className="size-16 sm:size-20"
                     decorationId={item.id}
                     decorationImageUrl={item.animatedUrl || item.gifUrl || item.previewIcon || null}
                     decorationWebpUrl={item.webpUrl || null}
@@ -175,9 +176,10 @@ export function ChangeAvatarDecorationSections({
                   </span>
                 )}
 
-                <div className="relative size-11 flex items-center justify-center">
+                <div className="relative size-20 sm:size-24 flex items-center justify-center">
                   <AnticeilAvatarMannequin
-                    size="md"
+                    size="lg"
+                    className="size-16 sm:size-20"
                     decorationId={item.id}
                     decorationImageUrl={item.animatedUrl || item.gifUrl || item.previewIcon || null}
                     decorationWebpUrl={item.webpUrl || null}

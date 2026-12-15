@@ -28,7 +28,6 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
   username,
   avatarUrl,
   avatarDecoration,
-  nameplate,
   bannerColor,
   bannerUrl,
   themePrimary: _themePrimary,
@@ -163,7 +162,6 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           userId={userId}
           displayNameStyle={displayNameStyle}
           username={username}
-          nameplate={nameplate}
         />
       }
     >

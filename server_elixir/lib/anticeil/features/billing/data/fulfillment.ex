@@ -70,11 +70,11 @@ defmodule Anticeil.Features.Billing.Fulfillment do
       gift_title =
         opts[:itemDesc] ||
           case opts.planId do
-            "royal_enterprise" -> "Hadiah Royal Enterprise (1 Bulan)"
+            "royal_enterprise" -> "Hadiah Royal (1 Bulan)"
             "nectar_basic" -> "Hadiah Pollen (1 Bulan)"
             "boost_1m" -> "Hadiah 2x Colony Boost"
-            "nectar_1y" -> "Hadiah Nectar VIP (1 Tahun)"
-            _ -> "Hadiah Nectar VIP (1 Bulan)"
+            "nectar_1y" -> "Hadiah Nectar (1 Tahun)"
+            _ -> "Hadiah Nectar (1 Bulan)"
           end
 
       created_at = Time.now_iso()

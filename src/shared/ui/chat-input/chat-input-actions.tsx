@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { Gift, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
@@ -32,6 +33,8 @@ interface ChatInputActionsProps {
   onOpenQuickAddEmoji: () => void;
   onOpenQuickAddSticker: () => void;
   hideGifsAndStickers: boolean;
+  actionsRef: RefObject<HTMLDivElement | null>;
+  isMultiline: boolean;
   isTemplatePopoverOpen: boolean;
   setIsTemplatePopoverOpen: (open: boolean) => void;
   appsSearchQuery: string;
@@ -66,6 +69,8 @@ export function ChatInputActions({
   onOpenQuickAddEmoji,
   onOpenQuickAddSticker,
   hideGifsAndStickers,
+  actionsRef,
+  isMultiline,
   isTemplatePopoverOpen,
   setIsTemplatePopoverOpen,
   appsSearchQuery,
@@ -74,7 +79,7 @@ export function ChatInputActions({
   t,
 }: ChatInputActionsProps) {
   return (
-    <div className="flex items-center gap-2 shrink-0 mb-1">
+    <div ref={actionsRef} className={cn("flex items-center gap-2 shrink-0 mb-1", isMultiline && "ml-auto")}>
       {inputText.length > maxMessageChars && (
         <span
           className="text-xs font-mono font-bold text-destructive px-1 select-none transition-colors animate-pulse"

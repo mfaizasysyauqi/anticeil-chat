@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { resolveProfileThemeSurface } from '@/shared/contracts/profile/profile-constants';
-import { ProfileCardBanner, ProfileCardSurface, ProfileNameplateStrip } from '@/shared/ui/profile-card';
+import { ProfileCardBanner, ProfileCardSurface } from '@/shared/ui/profile-card';
 
 const PREVIEW_CARD_HEIGHT_PX =
   (PROFILE_CARD_LAYOUT.WIDTH_PX * PROFILE_CARD_LAYOUT.ASPECT_HEIGHT) /
@@ -19,12 +19,10 @@ export interface ProfileCardPreviewProps {
   avatarDecoration?: string | null;
   bannerColor?: string | null;
   bannerUrl?: string | null;
-  nameplate?: string | null;
   profileEffect?: string | null;
   profileFrame?: string | null;
   customCosmeticUrls?: Record<string, string> | null;
   playTrigger?: number | string | null;
-  showNameplateLabel?: boolean;
 }
 
 export function ProfileCardPreview({
@@ -36,12 +34,10 @@ export function ProfileCardPreview({
   avatarDecoration,
   bannerColor,
   bannerUrl,
-  nameplate,
   profileEffect,
   profileFrame,
   customCosmeticUrls,
   playTrigger,
-  showNameplateLabel = true,
 }: ProfileCardPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState<number>(PROFILE_CARD_LAYOUT.PREVIEW_WIDTH_PX);
@@ -109,15 +105,6 @@ export function ProfileCardPreview({
           />
 
           <div className="relative flex-1 min-h-0 overflow-hidden px-3.5 pt-2.5 pb-3 space-y-2.5">
-            <ProfileNameplateStrip
-              nameplate={nameplate}
-              displayName={displayName}
-              userId={userId}
-              displayNameStyle={displayNameStyle}
-              customCosmeticUrls={customCosmeticUrls}
-              showLabel={showNameplateLabel}
-            />
-
             <div className="flex items-center gap-1.5">
               {SKELETON_BADGE_WIDTHS.map((widthClass) => (
                 <span

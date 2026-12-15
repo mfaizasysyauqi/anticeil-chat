@@ -127,7 +127,7 @@ defmodule Anticeil.Features.Badges.Definitions.Account do
       name: "Nectar Starter",
       defaultTitle: "NECTAR STARTER",
       description:
-        "Stay subscribed to Pollen, Nectar, or Royal Enterprise to evolve your supporter emblem.",
+        "Stay subscribed to Pollen, Nectar, or Royal to evolve your supporter emblem.",
       lockedDescription: "Subscribe to Nectar to unlock this badge.",
       actionType: "nectar",
       actionLabel: "Get Nectar",

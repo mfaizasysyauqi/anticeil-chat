@@ -144,7 +144,7 @@ export function ShopProductAssetPreview({
 
           <div
             onClick={() => productFileInputRef.current?.click()}
-            className={`relative bg-card border border-border/80 flex items-center overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02] ${NAMEPLATE_LAYOUT.SIZES.preview.containerClass} ${NAMEPLATE_LAYOUT.SIZES.preview.paddingClass} ${NAMEPLATE_LAYOUT.SIZES.preview.gapClass}`}
+            className={`relative bg-card border border-border/80 flex items-center justify-start overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02] ${NAMEPLATE_LAYOUT.SIZES.preview.containerClass} ${NAMEPLATE_LAYOUT.SIZES.preview.paddingClass} ${NAMEPLATE_LAYOUT.SIZES.preview.gapClass}`}
             style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
             title={t('Klik untuk upload / ganti file animasi nameplate')}
           >

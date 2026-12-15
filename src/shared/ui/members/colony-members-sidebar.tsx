@@ -171,7 +171,7 @@ export function ColonyMembersSidebar({
                           source: 'member-list',
                         })
                       }
-                      className="w-full relative overflow-hidden flex items-center gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
+                      className="w-full relative overflow-hidden flex items-center justify-start gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
                     >
                       {hasNameplate && (
                         <NameplateRenderer
@@ -228,12 +228,12 @@ export function ColonyMembersSidebar({
                             </span>
                           )}
                           {member.subscriptionPlan === 'royal_enterprise' && (
-                            <span title={t('Royal Enterprise')} className="text-tier-royal-text shrink-0">
+                            <span title={t('Royal')} className="text-tier-royal-text shrink-0">
                               <Crown className="size-3" />
                             </span>
                           )}
                           {member.subscriptionPlan === 'nectar_boost' && (
-                            <span title={t('Nectar VIP')} className="text-tier-nectar-text shrink-0">
+                            <span title={t('Nectar')} className="text-tier-nectar-text shrink-0">
                               <Droplet className="size-3" />
                             </span>
                           )}

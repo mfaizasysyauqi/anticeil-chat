@@ -3,10 +3,7 @@ import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
-import {
-  NAMEPLATE_LAYOUT,
-  PROFILE_CARD_LAYOUT,
-} from '@/shared/contracts/profile/profile-layout';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { NameplateShowcase } from '@/shared/ui/nameplate-renderer';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
@@ -156,7 +153,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
       onClose={onClose}
       title={t('Change Nameplate')}
       size="3xl"
-      previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}
+      previewWidth={NAMEPLATE_LAYOUT.PREVIEW_PANE_WIDTH_PX}
       onApply={handleApply}
       applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
       cancelLabel={t('Cancel')}
@@ -301,7 +298,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 >
                   <div
                     className={cn(
-                      'absolute inset-0 z-10 flex items-center justify-center',
+                      'absolute inset-0 z-10 flex items-center justify-start',
                       NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
                       NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
                     )}

@@ -72,6 +72,10 @@ export function useEditProfileLoader({
   const [ownedItemIds, setOwnedItemIds] = useState<string[]>([]);
   const [shopAvatarDecorations, setShopAvatarDecorations] = useState<ShopItem[]>([]);
   const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
+  const [shopProfileEffects, setShopProfileEffects] = useState<ShopItem[]>([]);
+  const [shopProfileFrames, setShopProfileFrames] = useState<ShopItem[]>([]);
+  const [hoveredShopEffect, setHoveredShopEffect] = useState<ShopItem | null>(null);
+  const [hoveredShopFrame, setHoveredShopFrame] = useState<ShopItem | null>(null);
   const [, setIsLoadingWishlist] = useState(false);
 
   const [userConnections, setUserConnections] = useState<UserConnectionItem[]>([]);
@@ -206,6 +210,10 @@ export function useEditProfileLoader({
         } else if (Array.isArray(cList)) {
           setShopAvatarDecorations(cList.filter(i => i.category === 'avatar_decoration' || i.itemTypes?.includes('avatar_decoration')));
         }
+        if (Array.isArray(cList)) {
+          setShopProfileEffects(cList.filter(i => i.category === 'profile_effect' || i.itemTypes?.includes('profile_effect')));
+          setShopProfileFrames(cList.filter(i => i.category === 'profile_frame' || i.itemTypes?.includes('profile_frame')));
+        }
       })
       .catch(() => {})
       .finally(() => setIsLoadingWishlist(false));
@@ -248,6 +256,55 @@ export function useEditProfileLoader({
   const effectiveDecoration = hoveredShopDecoration
     ? (hoveredShopDecoration.gifUrl || hoveredShopDecoration.bannerUrl || hoveredShopDecoration.previewIcon || hoveredShopDecoration.id)
     : profileAvatarDecoration;
+
+  const resolveShopCategoryItems = useCallback(
+    async (category: 'profile_effect' | 'profile_frame', cached: ShopItem[]) => {
+      let list = cached;
+      if (!list || list.length === 0) {
+        if (catalogItems.length > 0) {
+          list = catalogItems.filter(
+            (i) => i.category === category || i.itemTypes?.includes(category),
+          );
+        }
+        if (!list || list.length === 0) {
+          try {
+            const items = await shopApi.getItems(category);
+            if (Array.isArray(items) && items.length > 0) {
+              list = items;
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+      return list || [];
+    },
+    [catalogItems],
+  );
+
+  const handleHoverEffectBox = useCallback(async () => {
+    const list = await resolveShopCategoryItems('profile_effect', shopProfileEffects);
+    if (list.length > 0) {
+      if (shopProfileEffects.length === 0) setShopProfileEffects(list);
+      setHoveredShopEffect(list[Math.floor(Math.random() * list.length)]);
+    }
+  }, [resolveShopCategoryItems, shopProfileEffects]);
+
+  const handleHoverFrameBox = useCallback(async () => {
+    const list = await resolveShopCategoryItems('profile_frame', shopProfileFrames);
+    if (list.length > 0) {
+      if (shopProfileFrames.length === 0) setShopProfileFrames(list);
+      setHoveredShopFrame(list[Math.floor(Math.random() * list.length)]);
+    }
+  }, [resolveShopCategoryItems, shopProfileFrames]);
+
+  const effectiveProfileEffect = hoveredShopEffect
+    ? (hoveredShopEffect.animatedUrl || hoveredShopEffect.gifUrl || hoveredShopEffect.previewIcon || hoveredShopEffect.id)
+    : profileEffect;
+
+  const effectiveProfileFrame = hoveredShopFrame
+    ? (hoveredShopFrame.animatedUrl || hoveredShopFrame.gifUrl || hoveredShopFrame.previewIcon || hoveredShopFrame.id)
+    : profileFrame;
 
   return {
     profileBannerColor,
@@ -299,6 +356,14 @@ export function useEditProfileLoader({
     setShopAvatarDecorations,
     hoveredShopDecoration,
     setHoveredShopDecoration,
+    shopProfileEffects,
+    setShopProfileEffects,
+    shopProfileFrames,
+    setShopProfileFrames,
+    hoveredShopEffect,
+    setHoveredShopEffect,
+    hoveredShopFrame,
+    setHoveredShopFrame,
     userConnections,
     setUserConnections,
     savedSnapshot,
@@ -306,6 +371,10 @@ export function useEditProfileLoader({
     buildProfileSnapshot,
     handleHoverDecorationBox,
     effectiveDecoration,
+    handleHoverEffectBox,
+    handleHoverFrameBox,
+    effectiveProfileEffect,
+    effectiveProfileFrame,
   };
 }
 

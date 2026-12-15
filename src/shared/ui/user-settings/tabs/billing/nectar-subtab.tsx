@@ -155,9 +155,9 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       toast.success(
         plan === 'royal_enterprise'
-          ? t('Selamat! Anda sekarang berlangganan Royal Enterprise (+{{amount}} Bonus Dew)!', { amount: resolvedDew })
+          ? t('Selamat! Anda sekarang berlangganan Royal (+{{amount}} Bonus Dew)!', { amount: resolvedDew })
           : plan === 'nectar_boost'
-          ? t('Selamat! Anda sekarang berlangganan Nectar VIP (+{{amount}} Bonus Dew)!', { amount: resolvedDew })
+          ? t('Selamat! Anda sekarang berlangganan Nectar (+{{amount}} Bonus Dew)!', { amount: resolvedDew })
           : t('Selamat! Anda sekarang berlangganan Pollen (+{{amount}} Bonus Dew)!', { amount: resolvedDew }),
       );
     };

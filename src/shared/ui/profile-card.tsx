@@ -4,11 +4,8 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
-import { NAMEPLATE_LAYOUT, PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import { getNameplateTextClassName, useNameplateTextTone } from '@/shared/ui/nameplate-text-tone';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 
 export interface ProfileCardSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -265,73 +262,6 @@ export function ProfileCardBanner({
           />
         </div>
       </div>
-    </div>
-  );
-}
-
-export interface ProfileNameplateStripProps {
-  nameplate?: string | null;
-  displayName: string;
-  userId?: string | null;
-  displayNameStyle?: string | null;
-  customCosmeticUrls?: Record<string, string> | null;
-  className?: string;
-  showLabel?: boolean;
-}
-
-export function ProfileNameplateStrip({
-  nameplate,
-  displayName,
-  userId,
-  displayNameStyle,
-  customCosmeticUrls,
-  className,
-  showLabel = true,
-}: ProfileNameplateStripProps) {
-  const { t } = useTranslation();
-  const hasNameplate = Boolean(nameplate && nameplate !== 'none');
-  const nameplateMediaUrl = hasNameplate
-    ? resolveCosmeticMediaUrl('nameplate', nameplate, customCosmeticUrls)
-    : null;
-  const textTone = useNameplateTextTone({ nameplateId: nameplate, imageUrl: nameplateMediaUrl });
-  if (!hasNameplate) return null;
-
-  return (
-    <div
-      className={cn(
-        'relative border border-border/70 bg-card/60 overflow-hidden flex items-center',
-        NAMEPLATE_LAYOUT.SIZES.strip.containerClass,
-        NAMEPLATE_LAYOUT.SIZES.strip.paddingClass,
-        NAMEPLATE_LAYOUT.SIZES.strip.gapClass,
-        className,
-      )}
-      style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
-    >
-      <NameplateRenderer
-        nameplateId={nameplate}
-        imageUrl={nameplateMediaUrl}
-        playMode="always-once"
-      />
-      <DisplayNameText
-        name={displayName}
-        userId={userId}
-        displayNameStyle={displayNameStyle}
-        className={cn(
-          'relative z-10 truncate',
-          NAMEPLATE_LAYOUT.SIZES.strip.nameClass,
-          getNameplateTextClassName(textTone),
-        )}
-      />
-      {showLabel && (
-        <span
-          className={cn(
-            'ml-auto relative z-10 shrink-0',
-            NAMEPLATE_LAYOUT.SIZES.strip.labelClass,
-          )}
-        >
-          {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
-        </span>
-      )}
     </div>
   );
 }

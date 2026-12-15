@@ -29,7 +29,7 @@ export function AtlasByokDialog({
             {t('BYOK - Pakai API Key Sendiri')}
           </DialogTitle>
           <DialogDescription>
-            {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar VIP & Royal Enterprise.')}
+            {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar & Royal.')}
           </DialogDescription>
         </DialogHeader>
 

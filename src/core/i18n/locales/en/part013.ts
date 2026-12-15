@@ -73,6 +73,7 @@ export const enPart013: Record<string, string> = {
   "Soundboard Volume hanya memengaruhi volume yang Anda dengar, bukan pengguna lain.": "Soundboard Volume only affects the volume you hear, not other users.",
   "Sounds": "Sounds",
   "SOUNDS": "SOUNDS",
+  "Sovereign": "Sovereign",
   "Sovereign Colony for corporate teams with SSO & Domain Capture": "Sovereign Colony for corporate teams with SSO & Domain Capture",
   "Sovereign Enterprise": "Sovereign Enterprise",
   "Space between message groups": "Space between message groups",

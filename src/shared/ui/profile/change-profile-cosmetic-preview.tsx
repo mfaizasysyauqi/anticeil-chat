@@ -14,7 +14,6 @@ interface ChangeProfileCosmeticPreviewProps {
   userId?: string;
   displayNameStyle?: string;
   username?: string | null;
-  nameplate?: string;
 }
 
 export function ChangeProfileCosmeticPreview({
@@ -31,7 +30,6 @@ export function ChangeProfileCosmeticPreview({
   userId,
   displayNameStyle,
   username,
-  nameplate,
 }: ChangeProfileCosmeticPreviewProps) {
   const activeEffect = isEffect ? selectedId : profileEffect;
   const activeFrame = isEffect ? profileFrame : selectedId;
@@ -50,7 +48,6 @@ export function ChangeProfileCosmeticPreview({
         avatarDecoration={avatarDecoration}
         bannerColor={bannerColor}
         bannerUrl={bannerUrl}
-        nameplate={nameplate}
         profileEffect={activeEffect}
         profileFrame={activeFrame}
         customCosmeticUrls={customCosmeticUrls}

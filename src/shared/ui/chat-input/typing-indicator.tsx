@@ -57,6 +57,8 @@ function buildTypingLabel({
 export function TypingIndicator({ userIds, members, activeChannel }: TypingIndicatorProps) {
   const { t } = useTranslation();
   const uniqueIds = [...new Set(userIds)];
+  if (uniqueIds.length === 0) return null;
+
   const names = uniqueIds.map(
     (userId) =>
       resolveTypingName({ userId, members, activeChannel }) ?? t('Seseorang'),
@@ -68,20 +70,16 @@ export function TypingIndicator({ userIds, members, activeChannel }: TypingIndic
       className="flex h-4 items-center gap-1.5 overflow-hidden text-2xs text-muted-foreground"
       aria-live="polite"
     >
-      {uniqueIds.length > 0 && (
-        <>
-          <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden>
-            {[0, 1, 2].map((dot) => (
-              <span
-                key={dot}
-                className="size-1 animate-bounce rounded-full bg-muted-foreground motion-reduce:animate-none"
-                style={{ animationDelay: `${dot * 150}ms`, animationDuration: '900ms' }}
-              />
-            ))}
-          </span>
-          <span className="truncate">{label}</span>
-        </>
-      )}
+      <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden>
+        {[0, 1, 2].map((dot) => (
+          <span
+            key={dot}
+            className="size-1 animate-bounce rounded-full bg-muted-foreground motion-reduce:animate-none"
+            style={{ animationDelay: `${dot * 150}ms`, animationDuration: '900ms' }}
+          />
+        ))}
+      </span>
+      <span className="truncate">{label}</span>
     </div>
   );
 }

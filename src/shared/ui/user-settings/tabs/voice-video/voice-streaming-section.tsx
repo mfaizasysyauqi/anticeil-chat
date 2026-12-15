@@ -70,7 +70,7 @@ export function VoiceStreamingSection({
           value={streamResolution}
           onChange={(val) => {
             if (!canHighRes && val !== '720p') {
-              openNectarUpgrade(t('Streaming Full HD hingga 4K (2160p) & Source tersedia di paket Nectar & Royal Enterprise.'));
+              openNectarUpgrade(t('Streaming Full HD hingga 4K (2160p) & Source tersedia di paket Nectar & Royal.'));
               return;
             }
             updateSetting('streamResolution', val as StreamResolutionType);
@@ -89,7 +89,7 @@ export function VoiceStreamingSection({
           onChange={(val) => {
             const fpsNum = Number(val) as StreamFpsType;
             if (!canHighFps && fpsNum > 30) {
-              openNectarUpgrade(t('Streaming 60 FPS tersedia mulai paket Pollen, Nectar, dan Royal Enterprise.'));
+              openNectarUpgrade(t('Streaming 60 FPS tersedia mulai paket Pollen, Nectar, dan Royal.'));
               return;
             }
             updateSetting('streamFps', fpsNum);

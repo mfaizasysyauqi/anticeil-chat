@@ -92,7 +92,7 @@ export function AtlasByokForm() {
           <Lock className="mt-px size-3.5 shrink-0 text-primary" />
           <div className="min-w-0 space-y-1.5">
             <p className="font-semibold text-foreground">
-              {t('BYOK hanya bisa diubah di paket Nectar VIP dan Royal Enterprise.')}
+              {t('BYOK hanya bisa diubah di paket Nectar dan Royal.')}
             </p>
             <p>{t('Di paket Anda saat ini pengaturan ini hanya bisa dilihat.')}</p>
             <Button
@@ -208,7 +208,7 @@ export function AtlasByokPanel() {
         <div className="space-y-1 min-w-0">
           <h2 className="text-sm font-semibold text-foreground">{t('API Key Sendiri (BYOK)')}</h2>
           <p className="text-2xs leading-relaxed text-muted-foreground">
-            {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar VIP & Royal Enterprise.')}
+            {t('Kunci disimpan hanya di perangkat ini (localStorage), tidak dikirim ke server Anticeil. Tersedia untuk paket Nectar & Royal.')}
           </p>
         </div>
         {!hasAccess && (

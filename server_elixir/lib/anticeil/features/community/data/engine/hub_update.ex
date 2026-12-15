@@ -92,7 +92,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
           if caller_plan != "royal_enterprise" and not is_admin do
             %{
               error: "ROYAL_SUBSCRIPTION_REQUIRED",
-              message: "Mengaktifkan Tier Royal memerlukan langganan Royal Enterprise aktif."
+              message: "Mengaktifkan Tier Royal memerlukan langganan Royal aktif."
             }
           end
         end
@@ -185,7 +185,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate do
              %{
                error: "VANITY_REQUIRES_BOOST_LV3",
                message:
-                 "Custom Vanity URL (.gg/nama) terbuka pada Colony Boost Level 3 atau Royal Enterprise."
+                 "Custom Vanity URL (.gg/nama) terbuka pada Colony Boost Level 3 atau Royal."
              }}
 
           String.length(cleaned) < 3 or String.length(cleaned) > 32 ->

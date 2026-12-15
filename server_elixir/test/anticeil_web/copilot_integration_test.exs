@@ -181,7 +181,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     session = sign_up("copilot-water-tier@example.com")
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Enterprise Tier', 'active', 10, 'month', $2)|,
+      ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Tier', 'active', 10, 'month', $2)|,
       [session["id"], DateTime.add(DateTime.utc_now(), 20, :day)]
     )
 
@@ -296,7 +296,7 @@ defmodule AnticeilWeb.CopilotIntegrationTest do
     assert json_body(denied)["code"] == "CLONE_PLAN_REQUIRED"
 
     Repo.query!(
-      ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Enterprise Tier', 'active', 10, 'month', $2)|,
+      ~s|INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, renews_at) VALUES ($1, 'royal_enterprise', 'Royal Tier', 'active', 10, 'month', $2)|,
       [session["id"], DateTime.add(DateTime.utc_now(), 20, :day)]
     )
 

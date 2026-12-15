@@ -35,9 +35,9 @@ const GIFT_OPTIONS = [
   },
   {
     id: 'nectar_1y',
-    name: 'Nectar VIP Pass (1 Tahun)',
+    name: 'Nectar Pass (1 Tahun)',
     price: formatPlanIdr(getPaidPlanById('nectar_boost').yearlyPriceIdr),
-    description: `12 bulan akses penuh Nectar VIP (hemat 17%) — ${getPaidPlanById('nectar_boost').summaryDescription}`,
+    description: `12 bulan akses penuh Nectar (hemat 17%) — ${getPaidPlanById('nectar_boost').summaryDescription}`,
     icon: 'rocket',
     badge: 'Hemat 17%',
   },
