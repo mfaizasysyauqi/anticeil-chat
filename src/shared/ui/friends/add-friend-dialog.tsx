@@ -1,15 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import { UserPlus, Search, Loader2, QrCode, ScanLine } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog';
-import { Button } from '@/shared/ui/button';
+import { Dialog, DialogContent } from '@/shared/ui/dialog';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { Input } from '@/shared/ui/input';
+import { FormDialogHeader, FormPrimaryButton } from '@/shared/ui/form-dialog';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { friendsApi, deduplicateUsers } from '@/shared/api/friends/friends-api';
@@ -159,15 +153,11 @@ export function AddFriendDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">
-        <DialogHeader className="pb-1 text-left">
-          <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <UserPlus className="size-5 text-primary" />
-            <span>{t('Tambah Teman')}</span>
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {t('Cari nama pengguna atau nama lengkap teman untuk mengirim permintaan.')}
-          </DialogDescription>
-        </DialogHeader>
+        <FormDialogHeader
+          icon={<UserPlus className="size-5 text-primary" />}
+          title={t('Tambah Teman')}
+          description={t('Cari nama pengguna atau nama lengkap teman untuk mengirim permintaan.')}
+        />
 
         <div className="mt-2 flex items-center gap-2">
           <div className="flex items-center gap-1.5 shrink-0">
@@ -192,7 +182,7 @@ export function AddFriendDialog({
           </div>
 
           <form onSubmit={handleSearch} className="flex-1 min-w-0">
-            <div className="relative flex items-center rounded-lg bg-background border border-border focus-within:border-primary/80 transition-colors p-1 shadow-2xs">
+            <div className="relative flex items-center rounded-lg border border-input-border bg-background shadow-xs transition-colors p-1 focus-within:border-primary/80 focus-within:ring-1 focus-within:ring-primary/40">
               <Search className="size-4 text-muted-foreground ml-2 shrink-0" />
               <Input
                 value={query}
@@ -209,13 +199,9 @@ export function AddFriendDialog({
                 className="border-0 bg-transparent shadow-none focus-visible:ring-0 text-xs px-2.5 h-8 placeholder:text-muted-foreground/60 flex-1 text-foreground"
                 autoFocus
               />
-              <Button
-                type="submit"
-                disabled={!query.trim() || isSearching}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-3.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
-              >
+              <FormPrimaryButton type="submit" disabled={!query.trim() || isSearching} className="shrink-0">
                 {isSearching ? <Loader2 className="size-3.5 animate-spin" /> : t('Cari')}
-              </Button>
+              </FormPrimaryButton>
             </div>
           </form>
         </div>

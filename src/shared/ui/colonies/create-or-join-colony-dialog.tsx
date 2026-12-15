@@ -1,16 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Server, Globe, Lock } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/shared/ui/dialog';
+import { Camera, Server, Globe, Lock, Plus, Link2 } from 'lucide-react';
+import { Dialog, DialogContent } from '@/shared/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/shared/ui/tabs';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
+import {
+  FormActions,
+  FormDialogHeader,
+  FormField,
+  FormInput,
+} from '@/shared/ui/form-dialog';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils';
 
@@ -90,25 +87,30 @@ export function CreateOrJoinColonyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">
         <Tabs defaultValue="create" className="w-full">
-          <DialogHeader className="pb-2">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <Server className="size-5 text-primary" />
-              <span>{t('Buat Colony')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('Buat colony baru untuk proyek Anda atau gabung ke colony lain menggunakan kode/link undangan.')}
-            </DialogDescription>
-            <TabsList className="grid w-full grid-cols-2 mt-2">
-              <TabsTrigger value="create" className="data-[state=active]:text-primary">
+          <FormDialogHeader
+            icon={<Server className="size-5 text-primary" />}
+            title={t('Buat Colony')}
+            description={t('Buat colony baru untuk proyek Anda atau gabung ke colony lain menggunakan kode/link undangan.')}
+          >
+            <TabsList className="mt-2 grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-border/60 bg-muted/50 p-1">
+              <TabsTrigger
+                value="create"
+                className="h-9 gap-1.5 rounded-lg text-xs font-semibold text-muted-foreground transition-all duration-200 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:hover:text-primary-foreground"
+              >
+                <Plus className="size-3.5" />
                 {t('Buat Colony Baru')}
               </TabsTrigger>
-              <TabsTrigger value="join" className="data-[state=active]:text-primary">
+              <TabsTrigger
+                value="join"
+                className="h-9 gap-1.5 rounded-lg text-xs font-semibold text-muted-foreground transition-all duration-200 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:hover:text-primary-foreground"
+              >
+                <Link2 className="size-3.5" />
                 {t('Gabung via Link/Kode')}
               </TabsTrigger>
             </TabsList>
-          </DialogHeader>
+          </FormDialogHeader>
 
-          <TabsContent value="create">
+          <TabsContent value="create" className="animate-in fade-in duration-200">
             <form onSubmit={handleSubmit}>
               <div className="grid gap-3 py-3">
                 {/* Server Picture Uploader */}
@@ -150,31 +152,26 @@ export function CreateOrJoinColonyDialog({
                   <p className="text-2xs text-muted-foreground mt-1.5">{t('Pilih ikon atau logo untuk colony Anda (opsional)')}</p>
                 </div>
 
-                <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold">{t('Nama Colony')}</label>
-                  <Input
+                <FormField label={t('Nama Colony')}>
+                  <FormInput
                     value={serverName}
                     onChange={(e) => setServerName(e.target.value)}
                     placeholder={t('contoh: Komunitas AI & Bot / Proyek Alpha')}
-                    className="text-xs focus-visible:ring-primary/40 focus-visible:border-primary/80"
                     required
                     autoFocus
                   />
-                </div>
+                </FormField>
 
-                <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold">{t('Deskripsi (Opsional)')}</label>
-                  <Input
+                <FormField label={t('Deskripsi (Opsional)')}>
+                  <FormInput
                     value={serverDesc}
                     onChange={(e) => setServerDesc(e.target.value)}
                     placeholder={t('Ruang diskusi untuk alur kerja dan bot...')}
-                    className="text-xs focus-visible:ring-primary/40 focus-visible:border-primary/80"
                   />
-                </div>
+                </FormField>
 
                 {/* Colony Visibility: Public vs Private */}
-                <div className="grid gap-1.5 pt-0.5">
-                  <label className="text-xs font-semibold">{t('Visibilitas Colony')}</label>
+                <FormField label={t('Visibilitas Colony')} className="pt-0.5">
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -210,62 +207,40 @@ export function CreateOrJoinColonyDialog({
                       </div>
                     </button>
                   </div>
-                </div>
+                </FormField>
               </div>
 
-              <DialogFooter className="pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  className="text-xs h-8 px-3"
-                >
-                  {t('Batal')}
-                </Button>
-                <Button
-                  type="submit"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-4 cursor-pointer transition-all shadow-xs"
-                >
-                  {t('Buat Colony')}
-                </Button>
-              </DialogFooter>
+              <FormActions
+                onCancel={() => onOpenChange(false)}
+                cancelLabel={t('Batal')}
+                submitLabel={t('Buat Colony')}
+              />
             </form>
           </TabsContent>
 
-          <TabsContent value="join">
+          <TabsContent value="join" className="animate-in fade-in duration-200">
             <div className="grid gap-3 py-3">
-              <div className="grid gap-1.5">
-                <label className="text-xs font-semibold">{t('Kode Undangan atau Blueprint Template')}</label>
-                <Input
+              <FormField
+                label={t('Kode Undangan atau Blueprint Template')}
+                hint={t('Tempel link undangan anggota atau kode template (tpl-...) untuk menduplikasi blueprint channel & peran komunitas.')}
+              >
+                <FormInput
                   value={joinInviteCode}
                   onChange={(e) => setJoinInviteCode(e.target.value)}
                   placeholder={t('contoh: inv_9f2a1b atau tpl-k9x2m1...')}
-                  className="text-xs focus-visible:ring-primary/40 focus-visible:border-primary/80"
                   autoFocus
                 />
-                <p className="text-2xs text-muted-foreground mt-0.5">
-                  {t('Tempel link undangan anggota atau kode template (tpl-...) untuk menduplikasi blueprint channel & peran komunitas.')}
-                </p>
-              </div>
+              </FormField>
             </div>
 
-            <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                className="text-xs h-8 px-3"
-              >
-                {t('Batal')}
-              </Button>
-              <Button
-                onClick={handleJoin}
-                disabled={isJoining || !joinInviteCode.trim()}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-8 px-4 cursor-pointer transition-all shadow-xs disabled:opacity-50"
-              >
-                {isJoining ? t('Bergabung...') : t('Gabung Colony')}
-              </Button>
-            </DialogFooter>
+            <FormActions
+              onCancel={() => onOpenChange(false)}
+              cancelLabel={t('Batal')}
+              submitLabel={isJoining ? t('Bergabung...') : t('Gabung Colony')}
+              submitType="button"
+              submitDisabled={isJoining || !joinInviteCode.trim()}
+              onSubmit={handleJoin}
+            />
           </TabsContent>
         </Tabs>
       </DialogContent>
