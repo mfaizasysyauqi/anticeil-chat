@@ -5,6 +5,12 @@ export type AiToolName =
   | 'github_mcp_action'
   | 'calendar_action'
   | 'notion_action'
+  | 'youtube_action'
+  | 'gmail_action'
+  | 'drive_action'
+  | 'sheets_action'
+  | 'docs_action'
+  | 'slides_action'
   | 'search_meeting_notes'
   | 'get_meeting_note'
   | 'organize_folders';
@@ -133,6 +139,52 @@ export interface NotionActionArgs {
   content?: string;
 }
 
+export interface YouTubeActionArgs {
+  action: 'channel_info' | 'list_videos' | 'video_stats' | 'search_videos' | 'list_comments';
+  query?: string;
+  videoIds?: string;
+  videoId?: string;
+  maxResults?: number;
+}
+
+export interface GmailActionArgs {
+  action: 'list_messages' | 'get_message' | 'list_labels';
+  query?: string;
+  messageId?: string;
+  maxResults?: number;
+}
+
+export interface DriveActionArgs {
+  action: 'list_files' | 'search_files' | 'get_file' | 'read_file';
+  query?: string;
+  fileId?: string;
+  maxResults?: number;
+}
+
+export interface SheetsActionArgs {
+  action: 'get_spreadsheet' | 'read_range' | 'write_range' | 'append_rows' | 'create_spreadsheet';
+  spreadsheetId?: string;
+  range?: string;
+  values?: Array<Array<string | number>>;
+  title?: string;
+}
+
+export interface DocsActionArgs {
+  action: 'get_document' | 'create_document' | 'append_text' | 'replace_text';
+  documentId?: string;
+  title?: string;
+  text?: string;
+  find?: string;
+  replace?: string;
+}
+
+export interface SlidesActionArgs {
+  action: 'get_presentation' | 'create_presentation' | 'add_slide';
+  presentationId?: string;
+  title?: string;
+  body?: string;
+}
+
 export type AiToolArgs =
   | LaunchAppArgs
   | SendDirectMessageArgs
@@ -140,6 +192,12 @@ export type AiToolArgs =
   | GithubMcpArgs
   | CalendarActionArgs
   | NotionActionArgs
+  | YouTubeActionArgs
+  | GmailActionArgs
+  | DriveActionArgs
+  | SheetsActionArgs
+  | DocsActionArgs
+  | SlidesActionArgs
   | SearchMeetingNotesArgs
   | GetMeetingNoteArgs
   | OrganizeFoldersArgs;

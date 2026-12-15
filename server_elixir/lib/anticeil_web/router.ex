@@ -124,6 +124,66 @@ defmodule AnticeilWeb.Router do
     )
   end
 
+  scope "/v1/connectors/youtube" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.YouTubeController,
+      :action
+    )
+  end
+
+  scope "/v1/connectors/gmail" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.GmailController,
+      :action
+    )
+  end
+
+  scope "/v1/connectors/drive" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.DriveController,
+      :action
+    )
+  end
+
+  scope "/v1/connectors/sheets" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.SheetsController,
+      :action
+    )
+  end
+
+  scope "/v1/connectors/docs" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.DocsController,
+      :action
+    )
+  end
+
+  scope "/v1/connectors/slides" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.SlidesController,
+      :action
+    )
+  end
+
   scope "/api/v1/connectors/creator" do
     pipe_through(:api)
 

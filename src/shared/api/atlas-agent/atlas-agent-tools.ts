@@ -223,6 +223,218 @@ export const ATLAS_AGENT_TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'youtube_action',
+      description:
+        'Baca YouTube milik pengguna yang terhubung: info kanal, daftar video terbaru, statistik video, cari video, atau baca komentar.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['channel_info', 'list_videos', 'video_stats', 'search_videos', 'list_comments'],
+            description:
+              'Aksi YouTube: channel_info, list_videos, video_stats, search_videos, atau list_comments.',
+          },
+          query: {
+            type: 'string',
+            description: 'Kata kunci untuk search_videos.',
+          },
+          videoIds: {
+            type: 'string',
+            description: 'Satu atau beberapa ID video dipisahkan koma untuk video_stats.',
+          },
+          videoId: {
+            type: 'string',
+            description: 'ID video untuk list_comments.',
+          },
+          maxResults: {
+            type: 'number',
+            description: 'Jumlah maksimum hasil (default 10, maksimum 50).',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'gmail_action',
+      description:
+        'Baca Gmail milik pengguna yang terhubung: daftar/cari pesan, baca isi satu pesan, atau daftar label.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['list_messages', 'get_message', 'list_labels'],
+            description: 'Aksi Gmail: list_messages, get_message, atau list_labels.',
+          },
+          query: {
+            type: 'string',
+            description: 'Kata kunci pencarian Gmail (sintaks Gmail, misal from:bos is:unread).',
+          },
+          messageId: {
+            type: 'string',
+            description: 'ID pesan untuk get_message, didapat dari list_messages.',
+          },
+          maxResults: {
+            type: 'number',
+            description: 'Jumlah maksimum pesan (default 5, maksimum 20).',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'drive_action',
+      description:
+        'Baca Google Drive milik pengguna yang terhubung: daftar file, cari file, ambil metadata, atau baca isi file teks/Docs/Sheets.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['list_files', 'search_files', 'get_file', 'read_file'],
+            description: 'Aksi Drive: list_files, search_files, get_file, atau read_file.',
+          },
+          query: {
+            type: 'string',
+            description: 'Kata kunci nama/isi file untuk search_files.',
+          },
+          fileId: {
+            type: 'string',
+            description: 'ID file untuk get_file atau read_file, didapat dari list_files/search_files.',
+          },
+          maxResults: {
+            type: 'number',
+            description: 'Jumlah maksimum file (default 10, maksimum 50).',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'sheets_action',
+      description:
+        'Baca dan tulis Google Sheets milik pengguna yang terhubung: lihat metadata spreadsheet, baca range, tulis range, tambah baris, atau buat spreadsheet baru.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: [
+              'get_spreadsheet',
+              'read_range',
+              'write_range',
+              'append_rows',
+              'create_spreadsheet',
+            ],
+            description:
+              'Aksi Sheets: get_spreadsheet, read_range, write_range, append_rows, atau create_spreadsheet.',
+          },
+          spreadsheetId: {
+            type: 'string',
+            description: 'ID spreadsheet untuk aksi baca/tulis.',
+          },
+          range: {
+            type: 'string',
+            description: 'Range A1, contoh "Sheet1!A1:D10". Untuk append, cukup "Sheet1!A1".',
+          },
+          values: {
+            type: 'array',
+            items: { type: 'array', items: { type: 'string' } },
+            description:
+              'Baris data untuk write_range/append_rows, contoh [["Nama","Skor"],["Budi","90"]]. Angka boleh dikirim sebagai string.',
+          },
+          title: {
+            type: 'string',
+            description: 'Judul spreadsheet untuk create_spreadsheet.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'docs_action',
+      description:
+        'Baca dan tulis Google Docs milik pengguna yang terhubung: baca isi dokumen, buat dokumen, tambahkan teks, atau ganti teks.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['get_document', 'create_document', 'append_text', 'replace_text'],
+            description: 'Aksi Docs: get_document, create_document, append_text, atau replace_text.',
+          },
+          documentId: {
+            type: 'string',
+            description: 'ID dokumen untuk aksi baca/tulis.',
+          },
+          title: {
+            type: 'string',
+            description: 'Judul dokumen untuk create_document.',
+          },
+          text: {
+            type: 'string',
+            description: 'Teks yang ditambahkan untuk append_text.',
+          },
+          find: {
+            type: 'string',
+            description: 'Teks yang dicari untuk replace_text.',
+          },
+          replace: {
+            type: 'string',
+            description: 'Teks pengganti untuk replace_text.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'slides_action',
+      description:
+        'Baca dan tulis Google Slides milik pengguna yang terhubung: baca isi presentasi, buat presentasi, atau tambahkan slide dengan judul dan isi.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['get_presentation', 'create_presentation', 'add_slide'],
+            description: 'Aksi Slides: get_presentation, create_presentation, atau add_slide.',
+          },
+          presentationId: {
+            type: 'string',
+            description: 'ID presentasi untuk aksi baca/tulis.',
+          },
+          title: {
+            type: 'string',
+            description: 'Judul presentasi atau slide baru.',
+          },
+          body: {
+            type: 'string',
+            description: 'Isi teks slide baru untuk add_slide.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'search_meeting_notes',
       description:
         'Cari catatan meeting milik pengguna yang tersimpan di Atlas Notetaker berdasarkan kata kunci (judul, ringkasan, topik, keputusan, action item, atau isi transkrip).',

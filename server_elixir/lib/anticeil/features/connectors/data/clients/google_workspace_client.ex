@@ -100,7 +100,8 @@ defmodule Anticeil.Features.Connectors.Data.Clients.GoogleWorkspaceClient do
     do: "openid email profile https://www.googleapis.com/auth/gmail.readonly"
 
   def scope("drive"),
-    do: "openid email profile https://www.googleapis.com/auth/drive.readonly"
+    do:
+      "openid email profile https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/presentations"
 
   def scope("calendar"),
     do: "openid email profile https://www.googleapis.com/auth/calendar.events"
