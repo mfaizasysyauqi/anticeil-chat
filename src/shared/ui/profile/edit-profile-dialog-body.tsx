@@ -71,10 +71,13 @@ export function EditProfileDialogBody({
     effectiveDecoration,
     handleHoverEffectBox,
     handleHoverFrameBox,
+    handleHoverNameplateBox,
     setHoveredShopEffect,
     setHoveredShopFrame,
+    setHoveredShopNameplate,
     hoveredShopEffect,
     hoveredShopFrame,
+    hoveredShopNameplate,
     effectiveProfileEffect,
     effectiveProfileFrame,
     profileEffect,
@@ -120,6 +123,9 @@ export function EditProfileDialogBody({
             setActiveViewMode={setActiveViewMode}
             profileNameplate={profileNameplate}
             onOpenNameplate={() => setIsNameplateDialogOpen(true)}
+            onHoverNameplateEnter={handleHoverNameplateBox}
+            onHoverNameplateLeave={() => setHoveredShopNameplate(null)}
+            hoveredShopNameplate={hoveredShopNameplate}
             avatarInputRef={avatarInputRef}
             bannerInputRef={bannerInputRef}
             compressAndLoadImage={compressAndLoadImage}

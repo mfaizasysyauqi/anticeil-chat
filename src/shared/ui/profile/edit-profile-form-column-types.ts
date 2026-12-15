@@ -1,5 +1,6 @@
 import type { ComponentProps, RefObject } from 'react';
 import type { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
+import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export type EditProfileViewMode = 'edit' | 'preview' | 'widgets';
 
@@ -8,6 +9,9 @@ export interface EditProfileFormColumnProps {
   setActiveViewMode: (mode: EditProfileViewMode) => void;
   profileNameplate: string | null;
   onOpenNameplate: () => void;
+  onHoverNameplateEnter: () => void;
+  onHoverNameplateLeave: () => void;
+  hoveredShopNameplate: ShopItem | null;
   avatarInputRef: RefObject<HTMLInputElement | null>;
   bannerInputRef: RefObject<HTMLInputElement | null>;
   compressAndLoadImage: (

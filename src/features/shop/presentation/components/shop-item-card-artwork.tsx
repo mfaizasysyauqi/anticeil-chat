@@ -6,6 +6,7 @@ import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
 import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
 import { SHOP_BUNDLE_CHILDREN } from '@/shared/contracts/shop/shop-constants';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { getBuiltinBlenderMedia, PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
@@ -209,7 +210,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
     const effectMedia = getBuiltinBlenderMedia(effectId);
 
     return (
-      <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center px-3 pt-7 pb-6">
+      <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center pl-3 pr-11 pt-4 pb-5">
         <div className="absolute inset-0 bg-radial from-primary/15 via-transparent to-transparent pointer-events-none" />
 
         <div className="relative z-10 w-full flex items-center justify-center gap-3 min-w-0">
@@ -217,7 +218,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5">
             {decoMedia && (
               <AnticeilAvatarMannequin
-                size="sm"
+                size="md"
                 avatarUrl={currentUserAvatar}
                 decorationId={decoId}
                 decorationImageUrl={decoMedia.apng}
@@ -244,7 +245,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 avatarUrl={currentUserAvatar}
                 revealOnHover
                 skeletonClassName={nameplateSkeletonClass}
-                className="w-full max-w-[144px] bg-card shadow-sm"
+                className={cn('max-w-[144px] bg-card shadow-sm', NAMEPLATE_LAYOUT.SIZES.catalog.thumbClass)}
               />
             )}
           </div>

@@ -37,17 +37,6 @@ export const NAMEPLATES_LIST: NameplateItem[] = [
     staticFrameSrc: BLENDER_COSMETIC_MEDIA.koi_serenity.png,
   },
   {
-    id: 'cyber_hud_strip',
-    name: 'Telemetry Rail',
-    category: 'shop',
-    isLockedInShop: true,
-    description: 'Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis.',
-    backgroundClass: 'bg-[#12141b] border-cyan-500/40',
-    animatedUrl: BLENDER_COSMETIC_MEDIA.cyber_hud_strip.apng,
-    webpUrl: BLENDER_COSMETIC_MEDIA.cyber_hud_strip.webp,
-    staticFrameSrc: BLENDER_COSMETIC_MEDIA.cyber_hud_strip.png,
-  },
-  {
     id: 'sunset_torii',
     name: 'Sunset Torii',
     category: 'shop',

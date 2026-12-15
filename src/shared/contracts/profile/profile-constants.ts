@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261215_r7';
+const COSMETIC_ASSET_VERSION = '20261215_r8';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -127,7 +127,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   jade_bonsai: blenderMediaSet('jade_bonsai'),
   midnight_cat_walk: blenderMediaSet('midnight_cat_walk'),
   koi_serenity: blenderMediaSet('koi_serenity'),
-  cyber_hud_strip: blenderMediaSet('cyber_hud_strip'),
   sunset_torii: blenderMediaSet('sunset_torii'),
   moss_terrarium: blenderMediaSet('moss_terrarium'),
   gilded_botanical_frame: blenderMediaSet('gilded_botanical_frame'),

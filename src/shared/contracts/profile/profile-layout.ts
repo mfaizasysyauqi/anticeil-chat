@@ -15,7 +15,7 @@ const NAMEPLATE_COMPACT_AVATAR_PX = 28;
 const NAMEPLATE_MEDIA_OVERSCAN_CLASS =
   'absolute -inset-x-[1.6%] -inset-y-[5%] w-[103.2%] h-[110%] object-fill opacity-95 pointer-events-none select-none z-0';
 const NAMEPLATE_CHAT_ROW_CLASS = 'flex h-14 items-center justify-start gap-2.5 px-2.5';
-const NAMEPLATE_PREVIEW_NAME_CLASS = 'text-sm font-bold leading-none -translate-y-[0.14em]';
+const NAMEPLATE_PREVIEW_NAME_CLASS = 'text-sm font-bold leading-none';
 const NAMEPLATE_PREVIEW_SKELETON_CLASS = 'w-28 sm:w-36 h-4 sm:h-4.5';
 const AVATAR_DECORATION_CANVAS_PX = 320;
 const AVATAR_DECORATION_CIRCLE_PX = 240;
