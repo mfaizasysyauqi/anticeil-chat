@@ -76,6 +76,16 @@ function toAiToolCall(
     typeof value === 'string' ? value : undefined;
   const id = rawId || `call_${Date.now()}`;
 
+  if (rawName.startsWith('mcp__')) {
+    return {
+      id,
+      type: 'function',
+      function: { name: rawName, arguments: argumentText },
+      parsedArgs: args,
+      status: 'pending',
+    };
+  }
+
   switch (rawName) {
     case 'launch_application': {
       const appId = text(args.appId);
@@ -221,6 +231,7 @@ export async function executeAtlasAgentCommand({
   systemPromptOverride?: string;
   disableTools?: boolean;
 }): Promise<{ replyText: string; toolCalls: AiToolCall[]; errorStatus?: number }> {
+  const activeTools = [...ATLAS_AGENT_TOOLS, ...(context.mcpTools ?? [])];
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
 
@@ -258,7 +269,7 @@ export async function executeAtlasAgentCommand({
 
     // ── Anthropic / Anthropic-Compatible Messages API ──
     if (meta.apiFormat === 'anthropic') {
-      const anthropicTools = ATLAS_AGENT_TOOLS.map((tool) => ({
+      const anthropicTools = activeTools.map((tool) => ({
         name: tool.function.name,
         description: tool.function.description,
         input_schema: tool.function.parameters,
@@ -368,7 +379,7 @@ export async function executeAtlasAgentCommand({
       body: JSON.stringify({
         model: activeModel,
         messages: apiMessages,
-        ...(disableTools ? {} : { tools: ATLAS_AGENT_TOOLS, tool_choice: 'auto' }),
+        ...(disableTools ? {} : { tools: activeTools, tool_choice: 'auto' }),
         temperature: config.temperature ?? 0.2,
       }),
     });

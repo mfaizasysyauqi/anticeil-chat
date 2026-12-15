@@ -185,6 +185,10 @@ export interface SlidesActionArgs {
   body?: string;
 }
 
+export interface McpToolArgs {
+  [key: string]: unknown;
+}
+
 export type AiToolArgs =
   | LaunchAppArgs
   | SendDirectMessageArgs
@@ -200,13 +204,14 @@ export type AiToolArgs =
   | SlidesActionArgs
   | SearchMeetingNotesArgs
   | GetMeetingNoteArgs
-  | OrganizeFoldersArgs;
+  | OrganizeFoldersArgs
+  | McpToolArgs;
 
 export interface AiToolCall {
   id: string;
   type: 'function';
   function: {
-    name: AiToolName;
+    name: string;
     arguments: string; // JSON string
   };
   parsedArgs?: AiToolArgs;
@@ -322,6 +327,23 @@ export interface AiSystemContext {
   groupDms?: Array<{ id: string; name: string; memberCount?: number }>;
   lists?: Array<{ id: string; name: string; itemIds: string[] }>;
   memories?: AtlasMemoryPromptItem[];
+  mcpTools?: AtlasMcpToolDefinition[];
+  mcpToolMap?: Record<string, AtlasMcpToolTarget>;
+}
+
+export interface AtlasMcpToolTarget {
+  serverId: string;
+  serverName: string;
+  toolName: string;
+}
+
+export interface AtlasMcpToolDefinition {
+  type: 'function';
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
 }
 
 export interface AtlasMemoryPromptItem {

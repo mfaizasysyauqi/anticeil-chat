@@ -34,6 +34,8 @@ import { useAtlasConnectorActions } from '@/shared/hooks/atlas/use-atlas-connect
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import { useFolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
 import { folderPlanUtils } from '@/shared/utils/folders/folder-plan';
+import { buildMcpToolDefinitions } from '@/shared/utils/atlas/build-mcp-tool-definitions.ts';
+import { mcpServersApi, type McpServerDto } from '@/shared/api/user-settings/mcp-servers-api';
 import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
@@ -160,6 +162,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [connectedApps, setConnectedApps] = useState<string[]>([]);
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
+  const [mcpServers, setMcpServers] = useState<McpServerDto[]>([]);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
 
   const recentFiles = useMemo(
@@ -197,6 +200,15 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   });
 
   useAtlasAiCreditsEvents({ setCreditsStatus });
+
+  useEffect(() => {
+    mcpServersApi
+      .list()
+      .then(setMcpServers)
+      .catch(() => {});
+  }, []);
+
+  const mcpToolDefinitions = useMemo(() => buildMcpToolDefinitions(mcpServers), [mcpServers]);
 
   const { handleToggleConnector } = useAtlasConnectorActions({
     currentUser,
@@ -244,21 +256,25 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     return () => window.removeEventListener('anticeil_ai_preset_prompt', handlePreset);
   }, [activeSession, isLoading]);
 
-  const systemContext = buildAtlasSystemContext({
-    colonies,
-    channels,
-    members,
-    friends,
-    currentUser,
-    projects,
-    activeProjectId,
-    activeSkills,
-    enabledSkills,
-    connectedApps,
-    dmChannels,
-    lists: prefs.lists,
-    memories: atlasMemory.memories,
-  });
+  const systemContext = {
+    ...buildAtlasSystemContext({
+      colonies,
+      channels,
+      members,
+      friends,
+      currentUser,
+      projects,
+      activeProjectId,
+      activeSkills,
+      enabledSkills,
+      connectedApps,
+      dmChannels,
+      lists: prefs.lists,
+      memories: atlasMemory.memories,
+    }),
+    mcpTools: mcpToolDefinitions.tools,
+    mcpToolMap: mcpToolDefinitions.toolMap,
+  };
 
   const { handleSendMessage } = useAtlasSendMessage({
     currentUser,
@@ -291,6 +307,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
       channels,
       folderOrganizer,
       folderCandidates,
+      mcpToolMap: mcpToolDefinitions.toolMap,
       onOpenApps,
       onLaunchAntApp,
       onLaunchStandalone: props.onLaunchStandalone,

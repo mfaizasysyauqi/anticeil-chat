@@ -6,7 +6,7 @@ import type {
   AiMessage,
   AiSession,
   AiToolCall,
-  AiToolName,
+  AtlasMcpToolTarget,
   CalendarActionArgs,
   DocsActionArgs,
   DriveActionArgs,
@@ -26,6 +26,7 @@ import type {
   YouTubeActionArgs,
 } from '@/shared/contracts/atlas-agent/index';
 import type { FolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer';
+import { mcpServersApi } from '@/shared/api/user-settings/mcp-servers-api';
 
 export interface UseAtlasToolExecutionOptions {
   activeSession: AiSession | null;
@@ -41,8 +42,9 @@ export interface UseAtlasToolExecutionOptions {
   onGetMeetingNote?: (args: GetMeetingNoteArgs) => MeetingNoteContent | null;
   folderOrganizer?: FolderOrganizer;
   folderCandidates?: FolderPlanItem[];
+  mcpToolMap?: Record<string, AtlasMcpToolTarget>;
   onToolResult?: (payload: {
-    toolName: AiToolName;
+    toolName: string;
     message: string;
     sessionId: string;
     messages: AiMessage[];
@@ -65,6 +67,7 @@ export function useAtlasToolExecution({
   onGetMeetingNote,
   folderOrganizer,
   folderCandidates,
+  mcpToolMap,
   onToolResult,
   onUpdateSessionMessages,
   t,
@@ -91,6 +94,34 @@ export function useAtlasToolExecution({
 
   const handleExecuteTool = async (messageId: string, toolCall: AiToolCall) => {
     if (!activeSession) return;
+
+    const mcpTarget = mcpToolMap?.[toolCall.function.name];
+
+    if (mcpTarget) {
+      const args = isRecord(toolCall.parsedArgs) ? toolCall.parsedArgs : {};
+
+      try {
+        const result = await mcpServersApi.callTool(mcpTarget.serverId, mcpTarget.toolName, args);
+        toast.success(
+          t('MCP {{server}}: {{tool}} selesai!', {
+            server: mcpTarget.serverName,
+            tool: mcpTarget.toolName,
+          }),
+        );
+        updateToolCallStatus(messageId, toolCall.id, 'executed', {
+          success: !result.isError,
+          message: result.text || t('Tool MCP selesai tanpa output.'),
+        });
+      } catch (err: any) {
+        toast.error(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('Gagal menjalankan tool MCP. Periksa server MCP Anda.'),
+        );
+      }
+
+      return;
+    }
 
     if (toolCall.function.name === 'launch_application') {
       const args = toolCall.parsedArgs as LaunchAppArgs;
