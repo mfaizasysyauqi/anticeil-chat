@@ -141,14 +141,11 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 isCardHovered ? 'opacity-100' : 'opacity-0',
               )}
             >
-              <div className={cn('text-2xs font-bold flex items-center gap-1.5 leading-none', nameplateTextClass)}>
-                <DisplayNameText name={currentUserName} userId={currentUser?.id} className="truncate" />
-                {item.badge && (
-                  <span className="text-4xs px-1 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold">
-                    {t(item.badge)}
-                  </span>
-                )}
-              </div>
+              <DisplayNameText
+                name={currentUserName}
+                userId={currentUser?.id}
+                className={cn('truncate text-2xs font-bold leading-none', nameplateTextClass)}
+              />
             </div>
 
             <div

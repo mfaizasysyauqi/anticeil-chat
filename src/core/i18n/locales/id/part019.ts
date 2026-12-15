@@ -189,8 +189,6 @@ export const idPart019: Record<string, string> = {
   "Pilih teman penerima hadiah terlebih dahulu.": "Pilih teman penerima hadiah terlebih dahulu.",
   "Hadiah \"{{name}}\" berhasil dikirim!": "Hadiah \"{{name}}\" berhasil dikirim!",
   "Gagal mengirim hadiah shop.": "Gagal mengirim hadiah shop.",
-  "NAMECARD": "NAMECARD",
-  "Pratinjau tampilan namecard di chat": "Pratinjau tampilan namecard di chat",
   "Profile Badge": "Lencana Profil",
   "Overlay animasi latar profil": "Overlay animasi latar profil",
   "Hadiahkan": "Hadiahkan",

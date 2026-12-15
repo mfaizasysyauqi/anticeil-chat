@@ -14,6 +14,13 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { ShopItemProfilePreview } from '@/features/shop/presentation/components/shop-item-profile-preview';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+
+const PROFILE_PREVIEW_PANE_MIN_HEIGHT_PX =
+  PROFILE_CARD_LAYOUT.TEMPLATE_HEIGHT_PX *
+    (PROFILE_CARD_LAYOUT.TEMPLATE_WIDTHS_PX.md / PROFILE_CARD_LAYOUT.TEMPLATE_WIDTH_PX) *
+    1.2 +
+  24;
 
 export interface ShopItemPreviewProps {
   item: ShopItem;
@@ -50,21 +57,16 @@ export function ShopItemPreview({
       : nameplateTone === 'light'
         ? 'text-neutral-950'
         : 'text-foreground';
-  const nameplateSubClass =
-    nameplateTone === 'dark'
-      ? 'text-white/75'
-      : nameplateTone === 'light'
-        ? 'text-neutral-700'
-        : 'text-muted-foreground';
+  const isProfilePreview =
+    item.category === 'profile_effect' || item.category === 'profile_frame';
 
   return (
     <div
       className={cn(
         'relative bg-muted/30 flex items-center justify-center p-4 sm:p-5 border-b border-border/60 overflow-hidden shrink-0',
-        item.category === 'profile_effect' || item.category === 'profile_frame'
-          ? 'min-h-[380px] sm:min-h-[400px] py-4 sm:py-5'
-          : 'h-36 sm:h-44',
+        isProfilePreview ? 'py-4 sm:py-5' : 'h-36 sm:h-44',
       )}
+      style={isProfilePreview ? { minHeight: PROFILE_PREVIEW_PANE_MIN_HEIGHT_PX } : undefined}
     >
       {(primaryMedia || webpMedia) && item.category !== 'profile_badge' && (
         <button
@@ -136,13 +138,11 @@ export function ShopItemPreview({
           />
 
           {currentUser?.name ? (
-            <div className="min-w-0 z-10 space-y-0.5">
-              <div className={cn('text-xs font-bold flex items-center gap-2 leading-none', nameplateTextClass)}>
-                <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
-                <span className="text-4xs px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
-              </div>
-              <p className={cn('text-xss leading-none truncate', nameplateSubClass)}>{t('Pratinjau tampilan namecard di chat')}</p>
-            </div>
+            <DisplayNameText
+              name={currentUser.name}
+              userId={currentUser.id}
+              className={cn('relative z-10 min-w-0 truncate text-xs font-bold leading-none', nameplateTextClass)}
+            />
           ) : (
             <div className="w-28 sm:w-36 h-4 sm:h-4.5 rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10" />
           )}

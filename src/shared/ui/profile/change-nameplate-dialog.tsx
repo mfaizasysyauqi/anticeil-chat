@@ -10,7 +10,7 @@ import {
   getNameplateTextClassName,
 } from '@/shared/ui/nameplate-text-tone';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
-import { ProfileCardPreview } from '@/shared/ui/profile-card-preview';
+import { NameplateChatPreview } from '@/shared/ui/profile/nameplate-chat-preview';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 
@@ -47,7 +47,6 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
   userName = 'User',
   avatarDecoration = 'none',
   displayNameStyle,
-  username,
   userId,
   onOpenShop,
 }) => {
@@ -129,19 +128,20 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
   const selectedPlateImageUrl = resolveNameplateMedia(selectedPlateData);
 
   const previewContent = (
-    <ProfileCardPreview
+    <NameplateChatPreview
       displayName={userName}
-      username={username}
       userId={userId}
       displayNameStyle={displayNameStyle}
       avatarUrl={avatarUrl}
       avatarDecoration={avatarDecoration}
-      nameplate={selectedNameplate}
-      customCosmeticUrls={
-        selectedPlateImageUrl ? { nameplate: selectedPlateImageUrl } : undefined
-      }
+      nameplateId={selectedNameplate}
+      nameplateImageUrl={selectedPlateImageUrl}
+      nameplateWebpUrl={selectedPlateData?.webpUrl}
+      nameplateStaticUrl={selectedPlateData?.staticFrameSrc}
       playTrigger={selectedNameplate}
-      showNameplateLabel={false}
+      caption={
+        selectedNameplate === 'none' ? t('None') : selectedPlateData?.name
+      }
     />
   );
 
