@@ -102,17 +102,32 @@ export function ShopItemProfilePreview({
     const memberSinceFormatted = memberSinceRaw
       ? dayjs(memberSinceRaw).locale('id').format('D MMMM YYYY')
       : 'Anggota Aktif';
+    const previewScale =
+      PROFILE_CARD_LAYOUT.TEMPLATE_WIDTHS_PX.md / PROFILE_CARD_LAYOUT.TEMPLATE_WIDTH_PX;
+    const previewWidth = PROFILE_CARD_LAYOUT.TEMPLATE_WIDTHS_PX.md;
+    const previewHeight = PROFILE_CARD_LAYOUT.TEMPLATE_HEIGHT_PX * previewScale;
 
     return (
       <>
         {previewToggle}
         <div
-          className={cn(
-            'relative rounded-2xl bg-card overflow-visible z-10 select-none',
-            frameClass,
-          )}
-          style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}
+          className="relative shrink-0 select-none"
+          style={{ width: previewWidth, height: previewHeight }}
         >
+          <div
+            className="absolute left-0 top-0 origin-top-left"
+            style={{
+              width: PROFILE_CARD_LAYOUT.TEMPLATE_WIDTH_PX,
+              height: PROFILE_CARD_LAYOUT.TEMPLATE_HEIGHT_PX,
+              transform: `scale(${previewScale})`,
+            }}
+          >
+            <div
+              className={cn(
+                'relative flex h-full flex-col rounded-2xl bg-card overflow-visible z-10 select-none',
+                frameClass,
+              )}
+            >
         {isEffect && (
           <ProfileEffectOverlay
             effectId={item.id}
@@ -138,7 +153,7 @@ export function ShopItemProfilePreview({
           />
         )}
 
-        <div className="relative z-10 overflow-hidden rounded-[inherit]">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
         <div
           className={cn(
             'w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0',
@@ -151,7 +166,7 @@ export function ShopItemProfilePreview({
         >
           <div className="absolute inset-0 bg-gradient-to-t from-card via-card/75 via-40% to-transparent pointer-events-none z-10" />
 
-          <div className="relative z-20 px-3 pb-2 flex items-end justify-between gap-2">
+          <div className="relative z-20 px-3.5 pb-2.5 flex items-end justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
                 <DisplayNameText
@@ -162,15 +177,15 @@ export function ShopItemProfilePreview({
                     profileData?.displayNameStyle ||
                     profileData?.widgets?.displayNameStyle
                   }
-                  className="text-sm font-black text-foreground leading-tight truncate tracking-tight"
+                  className="text-base font-black text-foreground leading-tight truncate tracking-tight"
                 />
                 {pronouns && (
-                  <span className="text-xss text-muted-foreground font-normal shrink-0">
+                  <span className="text-2xs text-muted-foreground font-normal shrink-0">
                     ({pronouns})
                   </span>
                 )}
               </div>
-              <div className="text-xss text-muted-foreground font-mono truncate mt-0.5">
+              <div className="text-2xs text-muted-foreground font-mono truncate mt-1">
                 {formatUsername(resolvedHandle)}
               </div>
             </div>
@@ -187,42 +202,48 @@ export function ShopItemProfilePreview({
           </div>
         </div>
 
-        <div className="px-3 pt-2 pb-2.5 space-y-2 relative">
-          <UserBadgeStrip badges={badges} size="xs" />
+        <div className="relative flex min-h-0 flex-1 flex-col justify-between px-3.5 pt-3 pb-3.5">
+          <div className="space-y-2.5">
+            <UserBadgeStrip badges={badges} size="xs" />
 
-          <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-card/60 border border-border/50 text-xss text-foreground">
-            <Smile className="size-3 text-primary shrink-0" />
-            <span className="truncate italic">"{resolvedThought}"</span>
-          </div>
-
-          <div className="h-px bg-border/60" />
-
-          <div className="space-y-0.5">
-            <div className="text-3xs font-bold label-caps text-muted-foreground">
-              {t('TENTANG SAYA')}
+            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-card/60 border border-border/50 text-xs text-foreground">
+              <Smile className="size-3.5 text-primary shrink-0" />
+              <span className="truncate italic">"{resolvedThought}"</span>
             </div>
-            {resolvedBio ? (
-              <p className="text-xss text-muted-foreground/90 bg-card/40 p-1.5 rounded-md border border-border/40 line-clamp-2">
-                {resolvedBio}
-              </p>
-            ) : (
-              <p className="text-xss text-muted-foreground/60 italic">
-                {t('Belum ada bio yang ditulis.')}
-              </p>
-            )}
           </div>
 
-          <div className="space-y-0.5">
-            <div className="text-3xs font-bold label-caps text-muted-foreground">
+          <div className="space-y-2.5">
+            <div className="h-px bg-border/60" />
+
+            <div className="space-y-1">
+              <div className="text-xss font-bold label-caps text-muted-foreground">
+                {t('TENTANG SAYA')}
+              </div>
+              {resolvedBio ? (
+                <p className="text-xs text-muted-foreground/90 bg-card/40 p-2 rounded-md border border-border/40 line-clamp-3">
+                  {resolvedBio}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground/60 italic">
+                  {t('Belum ada bio yang ditulis.')}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="text-xss font-bold label-caps text-muted-foreground">
               {t('Anggota Sejak')}
             </div>
-            <div className="flex items-center gap-1.5 text-xss text-foreground/90">
-              <Calendar className="size-3 text-primary shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs text-foreground/90">
+              <Calendar className="size-3.5 text-primary shrink-0" />
               <span>{memberSinceFormatted}</span>
             </div>
           </div>
         </div>
         </div>
+            </div>
+          </div>
         </div>
       </>
     );

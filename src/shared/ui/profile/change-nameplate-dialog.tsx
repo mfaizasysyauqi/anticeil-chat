@@ -276,7 +276,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 type="button"
                 onClick={() => setSelectedNameplate(plate.id)}
                 className={cn(
-                  'w-full rounded-xl border flex items-center gap-2.5 p-2 relative overflow-hidden transition-all cursor-pointer group text-left bg-card',
+                  'w-full rounded-xl border flex flex-col gap-2 p-2.5 relative overflow-hidden transition-all cursor-pointer text-left bg-card',
                   isSelected
                     ? 'border-primary ring-2 ring-primary/40 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70 hover:border-border'
@@ -288,15 +288,16 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                   imageUrl={plate.animatedUrl || plate.gifUrl || plate.previewIcon}
                   webpUrl={plate.webpUrl}
                   staticUrl={plate.staticFrameSrc}
-                  className="w-24 shrink-0 rounded-lg bg-scrim/40"
+                  className="w-full shrink-0 rounded-md bg-scrim/40"
                 />
 
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-foreground truncate">{plate.name}</div>
-                  <div className="text-xss text-muted-foreground truncate">{plate.description}</div>
-                </div>
+                <div className="flex w-full items-center gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold text-foreground truncate">{plate.name}</div>
+                    <div className="text-xss text-muted-foreground truncate">{plate.description}</div>
+                  </div>
 
-                <div className="relative z-10 flex items-center gap-1.5 shrink-0 pointer-events-none">
+                  <div className="relative z-10 flex items-center gap-1.5 shrink-0 pointer-events-none">
                   {isOwned ? (
                     <span className="text-xss font-bold text-success-text bg-success/15 px-2 py-0.5 rounded-full border border-success/30">
                       {t('Dimiliki')}
@@ -309,6 +310,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                       </span>
                     </div>
                   )}
+                  </div>
                 </div>
               </button>
             );
