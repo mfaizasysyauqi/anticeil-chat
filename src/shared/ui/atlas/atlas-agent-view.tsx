@@ -87,6 +87,11 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [isAddonsDialogOpen, setIsAddonsDialogOpen] = useState(false);
   const [addonsDialogSection, setAddonsDialogSection] = useState<AtlasAddonsSection>('connectors');
 
+  const openAddonsDialog = (section: AtlasAddonsSection) => {
+    setAddonsDialogSection(section);
+    setIsAddonsDialogOpen(true);
+  };
+
   useEffect(() => {
     const onOpenAddonsDialog = (event: Event) => {
       const customEvent = event as CustomEvent<{ section?: AtlasAddonsSection }>;
@@ -293,7 +298,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     activeSession,
     onCreateNewSession,
     onUpdateSessionMessages,
-    onOpenCredits: () => props.onOpenAddons?.('ai-credits'),
+    onOpenCredits: () => openAddonsDialog('ai-credits'),
     setCreditsStatus,
     setActiveArtifact,
     aiConfig,
@@ -412,8 +417,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             onSelectVoice={handleSelectVoice}
             fileInputRef={fileInputRef}
             textareaRef={textareaRef}
-            onOpenAddons={props.onOpenAddons}
-            onOpenCredits={() => props.onOpenAddons?.('ai-credits')}
+            onOpenAddons={openAddonsDialog}
+            onOpenCredits={() => openAddonsDialog('ai-credits')}
             setIsCreateProjectOpen={setIsCreateProjectOpen}
             recentFiles={recentFiles}
             requireAuth={requireAuth}

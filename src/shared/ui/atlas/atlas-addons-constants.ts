@@ -68,7 +68,6 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
     description: 'Pilih dan atur suara yang dipakai Atlas.',
     icon: AudioLines,
     fillsHeight: false,
-    showInMenu: false,
   },
 ];
 
