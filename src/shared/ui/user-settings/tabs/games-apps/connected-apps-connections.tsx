@@ -141,7 +141,7 @@ export function ConnectedAppsConnections({
                 )}
                 title={t(p.description)}
               >
-                <PlatformLogo platformId={p.id} className="size-4 text-foreground" />
+                <PlatformLogo platformId={p.id} className="size-4" />
                 <span>
                   {isConnecting
                     ? t('Menyambung...')
@@ -226,8 +226,8 @@ export function ConnectedAppsConnections({
               {/* Top Header Row with Icon, Names, and X button */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-full bg-brand-github text-scrim-foreground flex items-center justify-center shadow-sm border border-border/60">
-                    <PlatformLogo platformId={conn.platformId || 'github'} className="size-5 text-scrim-foreground" />
+                  <div className="size-9 rounded-full bg-muted/60 border border-border/60 flex items-center justify-center shadow-sm">
+                    <PlatformLogo platformId={conn.platformId || 'github'} className="size-5" />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-foreground">

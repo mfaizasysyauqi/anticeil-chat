@@ -36,6 +36,9 @@ import { useFolderOrganizer } from '@/shared/hooks/folders/use-folder-organizer'
 import { folderPlanUtils } from '@/shared/utils/folders/folder-plan';
 import { buildMcpToolDefinitions } from '@/shared/utils/atlas/build-mcp-tool-definitions.ts';
 import { mcpServersApi, type McpServerDto } from '@/shared/api/user-settings/mcp-servers-api';
+import { ConnectAppTokenDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-app-token-dialog';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
+import type { ConnectedPlatformItem } from '@/shared/contracts/user-settings/platforms';
 import type { AtlasAgentViewProps } from '@/shared/ui/atlas/atlas-agent-view-types';
 
 export function AtlasAgentView(props: AtlasAgentViewProps) {
@@ -163,6 +166,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   const [githubAccount, setGithubAccount] = useState<{ login?: string | null; avatarUrl?: string | null } | null>(null);
   const [connectingAppId, setConnectingAppId] = useState<string | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerDto[]>([]);
+  const [tokenPlatform, setTokenPlatform] = useState<ConnectedPlatformItem | null>(null);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
 
   const recentFiles = useMemo(
@@ -326,6 +330,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 w-full bg-background relative overflow-hidden select-none">
       {props.addonsSection && props.onOpenAddons && props.onCloseAddons ? (
+        <>
         <AtlasAddonsPage
           section={props.addonsSection}
           onBack={props.onCloseAddons}
@@ -335,10 +340,25 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           connectingAppId={connectingAppId}
           githubAccount={githubAccount}
           onToggleConnector={handleToggleConnector}
+          onConnectToken={setTokenPlatform}
           memory={atlasMemory}
           schedule={atlasSchedule}
           modelId={selectedModel}
         />
+
+        <ConnectAppTokenDialog
+          platform={tokenPlatform}
+          onOpenChange={(open) => {
+            if (!open) setTokenPlatform(null);
+          }}
+          onConnected={async () => {
+            const connections = await gamesAppsApi.getUserConnections();
+            setConnectedApps((prev) =>
+              Array.from(new Set([...prev, ...connections.map((connection) => connection.platformId)])),
+            );
+          }}
+        />
+        </>
       ) : (
         <>
           <AtlasAgentHeader

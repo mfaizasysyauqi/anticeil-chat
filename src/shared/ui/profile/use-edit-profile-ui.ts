@@ -13,7 +13,6 @@ export function useEditProfileUi() {
   const [isNameplateDialogOpen, setIsNameplateDialogOpen] = useState(false);
   const [isProfileEffectDialogOpen, setIsProfileEffectDialogOpen] = useState(false);
   const [isProfileFrameDialogOpen, setIsProfileFrameDialogOpen] = useState(false);
-  const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
 
   return {
     profileSubTab,
@@ -40,8 +39,6 @@ export function useEditProfileUi() {
     setIsProfileEffectDialogOpen,
     isProfileFrameDialogOpen,
     setIsProfileFrameDialogOpen,
-    isConnectModalOpen,
-    setIsConnectModalOpen,
   };
 }
 

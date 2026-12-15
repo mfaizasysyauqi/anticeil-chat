@@ -20,25 +20,10 @@ import {
 import { NotetakerPanel } from '@/features/notetaker';
 import type { AiCreditsStatus } from '@/shared/api/atlas-agent/ai-credits-service';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
-
-interface ConnectorApp {
-  id: string;
-  name: string;
-  desc: string;
-}
-
-const CONNECTOR_APPS: ConnectorApp[] = [
-  {
-    id: 'github',
-    name: 'GitHub',
-    desc: 'Cari kode, issue, dan pull request di repositori Anda melalui GitHub OAuth.',
-  },
-  {
-    id: 'youtube',
-    name: 'YouTube',
-    desc: 'Hubungkan kanal YouTube melalui OAuth untuk sinkronisasi membership dan pengumuman live/video.',
-  },
-];
+import {
+  availablePlatforms,
+  type ConnectedPlatformItem,
+} from '@/shared/contracts/user-settings/platforms';
 
 export function AtlasAddonsPage({
   section,
@@ -49,6 +34,7 @@ export function AtlasAddonsPage({
   connectingAppId,
   githubAccount,
   onToggleConnector,
+  onConnectToken,
   memory,
   schedule,
   modelId,
@@ -86,6 +72,7 @@ export function AtlasAddonsPage({
             connectingAppId={connectingAppId}
             githubAccount={githubAccount}
             onToggleConnector={onToggleConnector}
+            onConnectToken={onConnectToken}
             memory={memory}
             schedule={schedule}
             modelId={modelId}
@@ -103,6 +90,7 @@ export interface AtlasAddonsSectionBodyProps {
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
+  onConnectToken?: (platform: ConnectedPlatformItem) => void;
   memory: AtlasMemoryState;
   schedule: AtlasScheduleState;
   modelId?: string;
@@ -115,6 +103,7 @@ export function AtlasAddonsSectionBody({
   connectingAppId,
   githubAccount,
   onToggleConnector,
+  onConnectToken,
   memory,
   schedule,
   modelId,
@@ -133,6 +122,7 @@ export function AtlasAddonsSectionBody({
           connectingAppId={connectingAppId}
           githubAccount={githubAccount}
           onToggleConnector={onToggleConnector}
+          onConnectToken={onConnectToken}
         />
       )}
       {section === 'voice' && <AtlasVoicePanel />}
@@ -153,6 +143,7 @@ function ConnectorsSection({
   connectingAppId,
   githubAccount,
   onToggleConnector,
+  onConnectToken,
 }: {
   title: string;
   description: string;
@@ -160,6 +151,7 @@ function ConnectorsSection({
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
+  onConnectToken?: (platform: ConnectedPlatformItem) => void;
 }) {
   const { t } = useTranslation();
 
@@ -180,14 +172,15 @@ function ConnectorsSection({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {CONNECTOR_APPS.map((app) => {
+        {availablePlatforms.map((app) => {
           const isConnected = connectedApps.includes(app.id);
           const isBusy = connectingAppId === app.id;
+          const isToken = app.connectMode === 'token';
 
           const subtitle =
             isConnected && app.id === 'github' && githubAccount?.login
               ? t('Terhubung via OAuth sebagai @{{login}}', { login: githubAccount.login })
-              : t(app.desc);
+              : t(app.description);
 
           return (
             <div
@@ -196,7 +189,7 @@ function ConnectorsSection({
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="size-9 rounded-md border border-border bg-muted/40 flex items-center justify-center shrink-0">
-                  <PlatformLogo platformId={app.id} className="size-4 text-foreground" />
+                  <PlatformLogo platformId={app.id} className="size-4" />
                 </div>
 
                 <div className="min-w-0">
@@ -220,10 +213,18 @@ function ConnectorsSection({
                 size="sm"
                 variant={isConnected ? 'outline' : 'default'}
                 disabled={isBusy}
-                onClick={() => onToggleConnector(app.id)}
+                onClick={() => (isToken ? onConnectToken?.(app) : onToggleConnector(app.id))}
                 className="h-7 px-3 text-2xs shrink-0 cursor-pointer"
               >
-                {isBusy ? t('Menyambung...') : isConnected ? t('Putuskan') : t('Hubungkan')}
+                {isBusy
+                  ? t('Menyambung...')
+                  : isToken
+                    ? isConnected
+                      ? t('Kelola')
+                      : t('Hubungkan')
+                    : isConnected
+                      ? t('Putuskan')
+                      : t('Hubungkan')}
               </Button>
             </div>
           );
@@ -242,6 +243,7 @@ export interface AtlasAddonsPageProps {
   connectingAppId?: string | null;
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
+  onConnectToken?: (platform: ConnectedPlatformItem) => void;
   memory: AtlasMemoryState;
   schedule: AtlasScheduleState;
   modelId?: string;

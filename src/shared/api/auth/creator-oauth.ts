@@ -53,7 +53,7 @@ function isCreatorOAuthEvent(value: unknown): value is CreatorOAuthEventPayload 
   return isRecord(value) && typeof value.type === 'string';
 }
 
-function providerLabel(provider: CreatorOAuthProvider): string {
+export function creatorProviderLabel(provider: CreatorOAuthProvider): string {
   switch (provider) {
     case 'twitch':
       return 'Twitch';
@@ -104,7 +104,7 @@ export async function connectCreatorWithOAuth(
   }
 
   if (!current.configured) {
-    throw new Error(`${providerLabel(provider)} OAuth belum dikonfigurasi di server.`);
+    throw new Error(`${creatorProviderLabel(provider)} OAuth belum dikonfigurasi di server.`);
   }
 
   const initRes = await api.post<{ authorizeUrl?: string; ticket?: string }>(
@@ -119,7 +119,7 @@ export async function connectCreatorWithOAuth(
       : '');
 
   if (!authUrl) {
-    throw new Error(`Gagal memulai autentikasi ${providerLabel(provider)} OAuth.`);
+    throw new Error(`Gagal memulai autentikasi ${creatorProviderLabel(provider)} OAuth.`);
   }
 
   const popup = window.open(
@@ -130,7 +130,7 @@ export async function connectCreatorWithOAuth(
 
   if (!popup) {
     throw new Error(
-      `Popup browser diblokir. Izinkan popup untuk melanjutkan login ${providerLabel(provider)} OAuth.`,
+      `Popup browser diblokir. Izinkan popup untuk melanjutkan login ${creatorProviderLabel(provider)} OAuth.`,
     );
   }
 
@@ -162,7 +162,7 @@ export async function connectCreatorWithOAuth(
       } catch {}
       settled = true;
       cleanup();
-      reject(new Error(`Autentikasi ${providerLabel(provider)} OAuth dibatalkan atau belum selesai.`));
+      reject(new Error(`Autentikasi ${creatorProviderLabel(provider)} OAuth dibatalkan atau belum selesai.`));
     };
 
     const handleEventData = (data: unknown) => {
@@ -186,7 +186,7 @@ export async function connectCreatorWithOAuth(
       } else if (data.type === 'ANTICEIL_CREATOR_ERROR') {
         settled = true;
         cleanup();
-        reject(new Error(data.error || `Gagal menghubungkan ${providerLabel(provider)} via OAuth.`));
+        reject(new Error(data.error || `Gagal menghubungkan ${creatorProviderLabel(provider)} via OAuth.`));
       }
     };
 
@@ -211,7 +211,7 @@ export async function connectCreatorWithOAuth(
       if (!settled) {
         settled = true;
         cleanup();
-        reject(new Error(`Waktu login ${providerLabel(provider)} OAuth habis. Silakan coba lagi.`));
+        reject(new Error(`Waktu login ${creatorProviderLabel(provider)} OAuth habis. Silakan coba lagi.`));
       }
     }, 3 * 60 * 1000);
   });

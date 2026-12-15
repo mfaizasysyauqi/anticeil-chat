@@ -4,8 +4,6 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
-import { connectGitHubWithOAuth, disconnectGitHubOAuth } from '@/shared/api/auth/github-oauth';
-import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { profileApi, type UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import { useProfileWishlist } from '@/shared/hooks/profile/use-profile-wishlist.ts';
 import {
@@ -35,7 +33,6 @@ export function useEditProfileActions({
   ui,
   profileWidgets,
   setProfileWidgets,
-  currentUser,
   defaultAvatar,
   onOpenChange,
   onOpenUserSettings,
@@ -77,7 +74,6 @@ export function useEditProfileActions({
     setDisplayNameStyle,
     setThemePrimary,
     setThemeAccent,
-    setUserConnections,
   } = profile;
   const {
     themeColorPickerTarget,
@@ -87,12 +83,10 @@ export function useEditProfileActions({
     setIsNameStyleDialogOpen,
     setIsPreviewNectarOpen,
     setIsThemeColorPickerOpen,
-    setIsConnectModalOpen,
   } = ui;
 
   const [isSaving, setIsSaving] = useState(false);
   const [newCustomWishlistInput, setNewCustomWishlistInput] = useState('');
-  const [isConnectingPlatform, setIsConnectingPlatform] = useState(false);
 
   const handleSaveProfile = async () => {
     setIsSaving(true);
@@ -237,42 +231,15 @@ export function useEditProfileActions({
     setIsNameStyleDialogOpen(false);
     setIsPreviewNectarOpen(false);
     setIsThemeColorPickerOpen(false);
-    setIsConnectModalOpen(false);
     onOpenChange(false);
     shopNavigation.navigateToShop(category ? { category } : {});
     window.dispatchEvent(new CustomEvent('anticeil:close-all-modals'));
     toast.success(t('Membuka Shop Katalog!'));
   };
 
-  const handleConnectGitHubOAuth = async () => {
-    if (isConnectingPlatform) return;
-    setIsConnectingPlatform(true);
-    try {
-      const gh = await connectGitHubWithOAuth(currentUser?.id);
-      const updatedList = await gamesAppsApi.getUserConnections();
-      setUserConnections(updatedList);
-      setIsConnectModalOpen(false);
-      toast.success(t('Akun GitHub (@{{username}}) terverifikasi & terhubung via OAuth!', { username: gh.login || 'GitHub' }));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menghubungkan akun GitHub via OAuth'));
-    } finally {
-      setIsConnectingPlatform(false);
-    }
-  };
-
-  const handleDisconnectGitHubOAuth = async () => {
-    if (isConnectingPlatform) return;
-    setIsConnectingPlatform(true);
-    try {
-      await disconnectGitHubOAuth(currentUser?.id);
-      setUserConnections((prev) => prev.filter((c) => c.platformId !== 'github'));
-      setIsConnectModalOpen(false);
-      toast.success(t('Koneksi GitHub diputus'));
-    } catch {
-      toast.error(t('Gagal memutus koneksi GitHub'));
-    } finally {
-      setIsConnectingPlatform(false);
-    }
+  const handleOpenConnectApps = () => {
+    onOpenChange(false);
+    onOpenUserSettings?.('connected_apps');
   };
 
   const applyCosmeticWithUrl = (
@@ -305,9 +272,7 @@ export function useEditProfileActions({
     setNewCustomWishlistInput,
     handlePreviewShopItem,
     handleOpenShop,
-    isConnectingPlatform,
-    handleConnectGitHubOAuth,
-    handleDisconnectGitHubOAuth,
+    handleOpenConnectApps,
     applyCosmeticWithUrl,
   };
 }

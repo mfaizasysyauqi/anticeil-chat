@@ -8,7 +8,6 @@ import { resolveCssVarHex } from '@/shared/utils/color';
 import type { Colony } from '@/core/types';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import { profileApi } from '@/shared/api/profile/profile-api';
-import { ConnectGithubDialog } from '@/shared/ui/profile/connect-github-dialog.tsx';
 import { EditProfileChrome } from '@/shared/ui/profile/edit-profile-chrome.tsx';
 import { EditProfileDialogBody } from '@/shared/ui/profile/edit-profile-dialog-body.tsx';
 import { EditProfileSaveBar } from '@/shared/ui/profile/edit-profile-save-bar.tsx';
@@ -80,8 +79,7 @@ export function EditProfileDialog({
     onNavigateSection,
   });
 
-  const { activeViewMode, setActiveViewMode, isConnectModalOpen, setIsConnectModalOpen } = ui;
-  const { isConnectingPlatform, handleConnectGitHubOAuth, handleDisconnectGitHubOAuth } = actions;
+  const { activeViewMode, setActiveViewMode } = ui;
   const activeAvatar = profile.profileAvatarUrl || defaultAvatar;
   const activeName = currentUserName;
 
@@ -135,15 +133,6 @@ export function EditProfileDialog({
 
           <EditProfileSaveBar profile={profile} actions={actions} onOpenChange={onOpenChange} />
         </div>
-
-        <ConnectGithubDialog
-          open={isConnectModalOpen}
-          onClose={() => setIsConnectModalOpen(false)}
-          userConnections={profile.userConnections}
-          isConnecting={isConnectingPlatform}
-          onConnect={handleConnectGitHubOAuth}
-          onDisconnect={handleDisconnectGitHubOAuth}
-        />
 
         <EditProfileSubDialogsSection
           profile={profile}

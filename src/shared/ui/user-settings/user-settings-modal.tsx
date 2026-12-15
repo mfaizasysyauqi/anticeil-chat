@@ -185,6 +185,22 @@ export function UserSettingsModal({
   }, [open, initialSection]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const url = new URL(window.location.href);
+
+    if (open) {
+      if (url.searchParams.get('settings') === activeSection) return;
+      url.searchParams.set('settings', activeSection);
+    } else {
+      if (!url.searchParams.has('settings')) return;
+      url.searchParams.delete('settings');
+    }
+
+    window.history.replaceState({}, '', url.toString());
+  }, [open, activeSection]);
+
+  useEffect(() => {
     if (!open || !activeSection || typeof document === 'undefined') return;
     const raf = requestAnimationFrame(() => {
       const el = document.getElementById(activeSection);

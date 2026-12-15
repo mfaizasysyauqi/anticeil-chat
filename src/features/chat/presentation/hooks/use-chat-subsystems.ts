@@ -66,12 +66,32 @@ export function useChatSubsystems({
   });
 
   // 7. Modals / Search state
-  const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
-  const [userSettingsInitialSection, setUserSettingsInitialSection] = useState<string>('account');
+  const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(
+    () => readSettingsSectionFromUrl() !== null,
+  );
+  const [userSettingsInitialSection, setUserSettingsInitialSection] = useState<string>(
+    () => readSettingsSectionFromUrl() || 'account',
+  );
   const handleOpenUserSettings = (section: string = 'account') => {
     setUserSettingsInitialSection(section);
     setIsUserSettingsOpen(true);
   };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const section = readSettingsSectionFromUrl();
+
+      if (section) {
+        setUserSettingsInitialSection(section);
+        setIsUserSettingsOpen(true);
+      } else {
+        setIsUserSettingsOpen(false);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     const handleOpenSettingsEvent = (e: any) => {
@@ -150,4 +170,9 @@ export function useChatSubsystems({
     isCreateGroupDmOpen,
     setIsCreateGroupDmOpen,
   };
+}
+
+function readSettingsSectionFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get('settings');
 }
