@@ -1,44 +1,38 @@
-# Aturan Export Effect Profil (Blender)
+# Standar Global Produk Kosmetik Shop (Blender) — Anticeil Chat
 
-Berlaku untuk **profile effect** saja (overlay satu kartu profil: Prism Veil,
-Autumn Drift, Firefly Hollow, Cyber Glitch, Meteor Shower). Frame, nameplate,
-dan dekorasi avatar **tidak** kena aturan ini — artwork diam permanen memang
-disengaja untuk mereka.
+Dokumen ini adalah standar wajib untuk seluruh aset kosmetik 3D Blender di `public/shop/blender/` (`PNG` statis + `APNG` + `WebP` animasi).
 
-## Aturan wajib
+## 1. Standar Durasi & Pola Pemutaran (Discord Standard)
 
-1. **Transient saja, tidak ada yang permanen.** Animasi effect diputar sekali
-   lalu hilang total. Frame **terakhir wajib transparan penuh**.
-2. **Tidak ada bentuk diam yang menempel di area UI.** Elemen effect hanya
-   partikel kecil yang bergerak masuk–keluar frame (daun, kelopak, kunang,
-   sparkle). Dilarang blob/bentuk besar yang berhenti dan diam di tepi atau
-   tengah kartu — itu menutupi tombol (Pesan, link) dan teks bio.
-3. **Area sensitif harus bersih:** tengah kartu dan sepertiga bawah (tempat
-   tombol aksi) tidak boleh tertutup elemen effect yang besar/terang.
-   Jaga opacity elemen rendah (≤ ±60%) dan ukuran kecil relatif kartu.
-4. **Durasi 1,5–2,5 detik, fade in + fade out.** Animasikan alpha material,
-   scale, atau gerakkan elemen keluar frame di akhir. Tidak boleh ada
-   "residu" visible setelah animasi selesai, di frame mana pun.
-5. **Export PNG statis effect = frame kosong/transparan.** Runtime tidak
-   memakai PNG sebagai resting state untuk effect; kalau PNG terpaksa
-   terisi, beri catatan di deskripsi PR.
-6. **Jangan jadikan gradient/tint full-card sebagai bagian permanen effect.**
-   Wash permanen di atas kartu mengganggu keterbacaan UI.
+| Kategori | Durasi Siklus | `loop` APNG/WebP | Pola Pemutaran Runtime |
+| --- | --- | --- | --- |
+| **Avatar Decoration** (`avatar_decoration`) | **2 – 5 detik** (default `140ms/frame`) | `0` (loop terus) | Looping terus-menerus saat profil dibuka atau saat avatar di-hover di daftar anggota/chat (`loop` / `on-active`). |
+| **Profile Effect** (`profile_effect`) | **± 3 – 6 detik** (default `165ms/frame`) | `1` (sekali putar) | Sekali putar saat profil dibuka (`always-once`), fade in & fade out, lalu berhenti bersih tanpa jejak. |
+| **Nameplate** (`nameplate`) | **2 – 4 detik** (default `140ms/frame`) | `0` (loop terus) | Looping halus saat kursor diarahkan (*hover*) ke nama pengguna di daftar anggota, DM, atau kartu toko (`on-active`). |
+| **Profile Frame** (`profile_frame`) | **3 – 6 detik** (default `190ms/frame`) | `0` (loop terus) | Looping ambien di sekeliling kartu profil selama kartu profil/preview terbuka (`loop`), dan `on-active` di grid toko. |
+| **Bundle** (`bundle`) | **2 – 5 detik** (default `140ms/frame`) | `0` (loop terus) | Preview bundle wajib memakai komponen reusable (`ShopBundlePreviewCard` / `SHOP_BUNDLE_CHILDREN`), bukan layout hardcode baru. |
 
-## Kontrak runtime
+## 2. Aturan Desain & Kualitas 3D per Kategori
 
-`ProfileEffectOverlay` mode `always-once`: animasi main sekali →
-fade out 700ms → unmount. Tidak ada layer yang tersisa di kartu.
-Pengguna dengan `prefers-reduced-motion` tidak melihat effect sama sekali.
+1. **Tebal & Kontras di Light/Dark Mode**
+   - Gunakan mesh 3D tebal dengan `DarkRim` outline (`SOLIDIFY`, offset `1.0`, flipped normals) dan aksen `emission` secukupnya agar terbaca jelas di tema terang maupun gelap (kecuali pelat datar nameplate yang memang tanpa border).
+2. **Avatar Decoration (`320x320`, ortho `5.6`)**
+   - Posisikan elemen di puncak/sisi lingkaran avatar agar tidak menutup wajah avatar; komponen yang berpasangan (telinga, kumis, tanduk, pedang) wajib simetris dan mengarah alami (mis. kumis melebar keluar dari pipi).
+3. **Profile Frame (`300x420`, ortho `8.4`)**
+   - Dianjurkan memiliki ornamen menonjol (*protruding*) di luar tepi bingkai tanpa ter-crop; pastikan ornamen atas tidak turun menutupi display name di dalam kartu, dan perhatikan kedalaman sumbu `Y` (*layering*) agar pedang/aksen berada di depan rail bingkai namun di belakang emblem utama.
+4. **Nameplate (`480x96`, ortho `10.0`)**
+   - **Wajib tanpa border (`borderless`)**: gunakan `add_borderless_plate(..., outline=0.0)` dan jangan memberi outline/bingkai luar pada pelat.
+   - Letakkan ilustrasi di sisi kanan (`x ≈ 3.0..4.5`) dengan ukuran proporsional agar teks display name di kiri/tengah tetap terbaca jelas dan center vertikal.
+5. **Profile Effect (`300x420`, ortho `8.4`) — Wajib Zero-Trace**
+   - Frame pertama (`frame 0`) dan frame terakhir (`frame -1`) **wajib 100% transparan** (`(0, 0, 0, 0)`).
+   - Terapkan fade-in & fade-out alpha halus (mis. `sin(pi * t)^0.75`) dan hindari bentuk besar statis yang menetap di area tombol/teks profil.
 
-## Tes sebelum commit
+## 3. Registrasi & Cache-Busting (Wajib Lengkap)
 
-Buka profil selama 10 detik: setelah animasi selesai kartu harus bersih
-seperti tanpa effect. Scrub frame pertama–terakhir APNG/WebP: tidak boleh
-ada frame dengan bentuk diam besar di area tombol/teks.
-
-## Konteks
-
-Aset lama (`golden_petals_fx`, `starlight_curtain`, `jade_fireflies_fx`)
-masih memuat bentuk diam di frame mereka; runtime di atas menyembunyikannya
-setelah sekali putar. Saat re-export, kosongkan frame terakhirnya.
+Setiap produk/bundle baru atau perubahan aset wajib memperbarui:
+1. File `.png`, `.apng`, `.webp` di `public/shop/blender/`.
+2. `BLENDER_COSMETIC_MEDIA` & `FRAME_OPTIONS`/`EFFECT_OPTIONS`/`AVATAR_DECORATION_OPTIONS`/map style di `src/shared/contracts/profile/profile-constants.ts`.
+3. `SHOP_BUNDLE_CHILDREN` di `src/shared/contracts/shop/shop-constants.ts` (untuk bundle).
+4. `@builtin_ids` & `@bundle_children` di `server_elixir/lib/anticeil/features/billing/data/shop.ex`.
+5. `@builtin_shop_descriptions` di `server_elixir/lib/anticeil/features/community/domain/shop/catalog_data.ex`.
+6. **Selalu naikkan versi cache-buster** `COSMETIC_ASSET_VERSION` (`profile-constants.ts`) dan `@cosmetic_asset_version` (`shop.ex`) secara identik — `CatalogData.seed_key/0` otomatis mengikuti `@cosmetic_asset_version` sehingga Postgres KV langsung ter-reseed tanpa URL basi.
