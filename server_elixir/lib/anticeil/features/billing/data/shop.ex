@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261215_r8"
+  @cosmetic_asset_version "20261215_r10"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
@@ -13,7 +13,6 @@ defmodule Anticeil.Features.Billing.Shop do
     {"jade_bonsai", "Jade Bonsai", "avatar_decoration", true, false, 0, 180},
     {"midnight_cat_walk", "Midnight Alleys", "nameplate", true, false, 0, 160},
     {"koi_serenity", "Zen Koi Pond", "nameplate", true, false, 0, 160},
-    {"cyber_hud_strip", "Telemetry Rail", "nameplate", true, false, 0, 160},
     {"sunset_torii", "Sunset Torii", "nameplate", true, false, 0, 160},
     {"moss_terrarium", "Moss Terrarium", "nameplate", true, false, 0, 160},
     {"gilded_botanical_frame", "Botanical Filigree", "profile_frame", true, false, 0, 140},
@@ -41,7 +40,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"black_cat_prowl_frame", "Midnight Cat Frame", "profile_frame", true, true, 0, 260},
     {"black_cat_moon_plate", "Moonlit Cat Plate", "nameplate", true, false, 0, 170},
     {"black_cat_paws_fx", "Phantom Paws", "profile_effect", true, false, 0, 180},
-    {"black_cat_bundle", "4pc Black Cat Bundle", "bundle", true, true, 0, 640}
+    {"black_cat_bundle", "4pc Black Cat Bundle", "bundle", true, true, 0, 640},
+    {"knight_helm_deco", "Paladin Crest Helm", "avatar_decoration", true, false, 0, 230},
+    {"knight_bastion_frame", "Bastion Shield Frame", "profile_frame", true, true, 0, 270},
+    {"knight_herald_plate", "Vanguard Shield Plate", "nameplate", true, false, 0, 170},
+    {"knight_slash_fx", "Valor Slash", "profile_effect", true, false, 0, 180},
+    {"knight_vanguard_bundle", "4pc Royal Knight Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -56,6 +60,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "black_cat_prowl_frame",
       "black_cat_moon_plate",
       "black_cat_paws_fx"
+    ],
+    "knight_vanguard_bundle" => [
+      "knight_helm_deco",
+      "knight_bastion_frame",
+      "knight_herald_plate",
+      "knight_slash_fx"
     ]
   }
 

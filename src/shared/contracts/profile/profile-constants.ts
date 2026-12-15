@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261215_r8';
+const COSMETIC_ASSET_VERSION = '20261215_r10';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -155,6 +155,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   black_cat_moon_plate: blenderMediaSet('black_cat_moon_plate'),
   black_cat_paws_fx: blenderMediaSet('black_cat_paws_fx'),
   black_cat_bundle: blenderMediaSet('black_cat_bundle'),
+  knight_helm_deco: blenderMediaSet('knight_helm_deco'),
+  knight_bastion_frame: blenderMediaSet('knight_bastion_frame'),
+  knight_herald_plate: blenderMediaSet('knight_herald_plate'),
+  knight_slash_fx: blenderMediaSet('knight_slash_fx'),
+  knight_vanguard_bundle: blenderMediaSet('knight_vanguard_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -171,6 +176,7 @@ export const FRAME_OPTIONS = [
   { id: 'amber_stag_frame', label: 'Amber Stag' },
   { id: 'skeleton_ribcage_frame', label: 'Ossuary Frame' },
   { id: 'black_cat_prowl_frame', label: 'Midnight Cat Frame' },
+  { id: 'knight_bastion_frame', label: 'Bastion Shield Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -182,6 +188,7 @@ export const EFFECT_OPTIONS = [
   { id: 'meteor_shower_fx', label: 'Meteor Shower' },
   { id: 'skeleton_soul_fx', label: 'Soul Wisp' },
   { id: 'black_cat_paws_fx', label: 'Phantom Paws' },
+  { id: 'knight_slash_fx', label: 'Valor Slash' },
 ];
 
 export const THEME_OPTIONS = [
@@ -207,6 +214,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
   { id: 'skeleton_crown_deco', label: 'Bone Crown', icon: 'sparkles' },
   { id: 'black_cat_ears_deco', label: 'Velvet Cat Ears', icon: 'cat' },
+  { id: 'knight_helm_deco', label: 'Paladin Crest Helm', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -225,6 +233,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   amber_stag_frame: 'ring-2 ring-amber-500/80 ring-offset-2 ring-offset-card',
   skeleton_ribcage_frame: 'ring-2 ring-teal-300/80 ring-offset-2 ring-offset-card',
   black_cat_prowl_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
+  knight_bastion_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -235,6 +244,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   amber_stag_frame: 'border border-amber-500/65 shadow-[0_0_20px_rgba(245,158,11,0.25)]',
   skeleton_ribcage_frame: 'border border-teal-300/65 shadow-[0_0_20px_rgba(94,234,212,0.24)]',
   black_cat_prowl_frame: 'border border-amber-400/65 shadow-[0_0_20px_rgba(251,191,36,0.24)]',
+  knight_bastion_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -245,6 +255,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   meteor_shower_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-sky-900/18',
   skeleton_soul_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-slate-900/20',
   black_cat_paws_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-zinc-950/20',
+  knight_slash_fx: 'bg-gradient-to-b from-sky-500/12 via-transparent to-amber-500/12',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

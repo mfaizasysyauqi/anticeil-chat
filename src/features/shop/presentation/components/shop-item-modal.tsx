@@ -143,7 +143,6 @@ export function ShopItemModal({
 
   const primaryMedia = activePreviewItem.animatedUrl || activePreviewItem.gifUrl || activePreviewItem.previewIcon;
   const webpMedia = activePreviewItem.webpUrl;
-  const staticMedia = activePreviewItem.staticFrameSrc || activePreviewItem.staticImageUrl;
   const playTriggerKey = `${activePreviewItem.id}-${replayCount}`;
 
   const canUseDew = item.allowDew !== false && (item.priceDew ?? item.priceOrbs ?? 0) > 0;

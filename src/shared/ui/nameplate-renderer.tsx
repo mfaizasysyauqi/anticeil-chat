@@ -344,6 +344,9 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
 
   const stageScale = stageWidth / NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX;
   const stageHeight = NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX / NAMEPLATE_LAYOUT.ASPECT_WIDTH;
+  // Corner radius must scale with the stage (rounded-xl = 12px at design
+  // width) or mini strips render as full pills instead of gentle corners.
+  const stageRadiusPx = 12 * stageScale;
 
   const resolvedTextClass =
     textClassName ?? getNameplateTextClassName(getDeclaredNameplateTextTone(nameplateId));
@@ -375,7 +378,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
         NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
         className,
       )}
-      style={{ height: stageHeight * stageScale }}
+      style={{ height: stageHeight * stageScale, borderRadius: stageRadiusPx }}
     >
       <div
         className="absolute left-0 top-0"

@@ -17,6 +17,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'black_cat_moon_plate',
     'black_cat_paws_fx',
   ],
+  knight_vanguard_bundle: [
+    'knight_helm_deco',
+    'knight_bastion_frame',
+    'knight_herald_plate',
+    'knight_slash_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

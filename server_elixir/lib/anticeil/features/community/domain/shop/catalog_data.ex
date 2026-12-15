@@ -40,13 +40,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       description: "Ikan koi meluncur singkat dengan riak air halus sebelum kembali tenang."
     },
     %{
-      id: "cyber_hud_strip",
-      collection: "Anticeil Originals",
-      featured: false,
-      description:
-        "Garis pemindai cyan melintas singkat lalu menyisakan aksen titanium minimalis."
-    },
-    %{
       id: "gilded_botanical_frame",
       collection: "Nectar Exclusive",
       badge: "Nectar",
@@ -217,7 +210,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       id: "black_cat_ears_deco",
       collection: "Anticeil Originals",
       featured: true,
-      description: "Telinga kucing beludru hitam dengan aksen pink lembut & lonceng emas di puncak avatar."
+      description: "Telinga kucing beludru hitam dengan aksen pink lembut & kumis kucing di sisi avatar."
     },
     %{
       id: "black_cat_prowl_frame",
@@ -244,6 +237,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Black Cat: Velvet Cat Ears, Midnight Cat Frame, Moonlit Cat Plate, & Phantom Paws."
+    },
+    %{
+      id: "knight_helm_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Helm ksatria baja beraksen emas & jambul merah kerajaan di puncak avatar."
+    },
+    %{
+      id: "knight_bastion_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai baja ksatria dengan perisai heraldik & pedang bersilang menonjol di luar tepi kartu."
+    },
+    %{
+      id: "knight_herald_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat biru-baja tanpa border berhiaskan perisai kerajaan & pedang ksatria di sisi kanan."
+    },
+    %{
+      id: "knight_slash_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Tebasan pedang emas & azure menyapu singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "knight_vanguard_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Knight: Paladin Crest Helm, Bastion Shield Frame, Vanguard Shield Plate, & Valor Slash."
     }
   ]
 
@@ -298,10 +323,11 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "dragon_emerald_frame",
                              "neon_synth_frame",
                              "thunder_bolt_fx",
-                             "sakura_crystal_fx"
+                             "sakura_crystal_fx",
+                             "cyber_hud_strip"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v18_black_cat_bundle"
+  @seed_key "community_shop_catalog_seeded_v20_black_cat_whiskers"
 
   @default_shop_collections [
     %{
