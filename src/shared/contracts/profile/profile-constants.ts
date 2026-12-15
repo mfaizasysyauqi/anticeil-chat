@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261215_r14';
+const COSMETIC_ASSET_VERSION = '20261215_r15';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -283,10 +283,11 @@ export function resolveCosmeticMediaUrl(
   customUrls?: Record<string, string> | null,
 ): string | null {
   if (isCosmeticMediaUrl(id)) return id!;
+  const builtin = getBuiltinBlenderMedia(id);
+  if (builtin) return builtin.apng;
   const mapped = customUrls?.[slot];
   if (isCosmeticMediaUrl(mapped)) return mapped!;
-  const builtin = getBuiltinBlenderMedia(id);
-  return builtin ? builtin.apng : null;
+  return null;
 }
 
 /**

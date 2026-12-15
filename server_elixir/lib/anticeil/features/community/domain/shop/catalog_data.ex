@@ -369,6 +369,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
 
   def builtin_shop_descriptions, do: @builtin_shop_descriptions
   def legacy_retired_shop_ids, do: @legacy_retired_shop_ids
-  def seed_key, do: @seed_key
+  def seed_key, do: "#{@seed_key}_#{Anticeil.Features.Billing.Shop.cosmetic_asset_version()}"
   def default_shop_collections, do: @default_shop_collections
 end
