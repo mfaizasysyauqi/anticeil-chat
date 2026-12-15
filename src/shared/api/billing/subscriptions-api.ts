@@ -66,6 +66,7 @@ export const subscriptionsApi = {
     waterDew: number;
     honeyDew: number;
     seasonEndsAt?: string;
+    nextDailyClaimAt?: string;
   }> => {
     return api.request('POST', '/v1/billing/dew/daily-claim', {});
   },

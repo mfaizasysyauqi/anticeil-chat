@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Droplet, Loader2, Plus, ShieldCheck } from 'lucide-react';
+import { Check, Droplet, Loader2, Plus, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import {
@@ -20,6 +20,26 @@ import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { shopApi } from '@/shared/api/shop/shop-api';
 import type { ShopBalance } from '@/shared/contracts/shop/shop';
 
+const DAILY_CLAIM_STORAGE_KEY = 'anticeil_daily_dew_claim_date';
+
+function utcDateKey(date: Date = new Date()): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function nextUtcMidnightMs(fromMs: number = Date.now()): number {
+  const d = new Date(fromMs);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+}
+
+function formatCountdown(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
+
 export interface DewTopupPanelProps {
   active?: boolean;
   packs?: DewTopupPackDto[];
@@ -39,6 +59,39 @@ export function DewTopupPanel({
   const [topupBusyPack, setTopupBusyPack] = useState<string | null>(null);
   const [balance, setBalance] = useState<ShopBalance | null>(null);
   const [isClaimingDew, setIsClaimingDew] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [claimedToday, setClaimedToday] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(DAILY_CLAIM_STORAGE_KEY) === utcDateKey();
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [active]);
+
+  useEffect(() => {
+    if (typeof balance?.dailyClaimedToday === 'boolean') {
+      setClaimedToday(balance.dailyClaimedToday);
+    }
+  }, [balance?.dailyClaimedToday]);
+
+  const parsedNextClaimAt = balance?.nextDailyClaimAt ? Date.parse(balance.nextDailyClaimAt) : NaN;
+  const nextClaimAtMs = Number.isFinite(parsedNextClaimAt)
+    ? parsedNextClaimAt
+    : nextUtcMidnightMs(nowMs);
+
+  useEffect(() => {
+    if (!claimedToday || nowMs < nextClaimAtMs) return;
+    setClaimedToday(false);
+    try {
+      localStorage.removeItem(DAILY_CLAIM_STORAGE_KEY);
+    } catch {}
+  }, [claimedToday, nowMs, nextClaimAtMs]);
   const [pendingOrder, setPendingOrder] = useState<{
     orderId: string;
     redirectUrl?: string;
@@ -71,7 +124,13 @@ export function DewTopupPanel({
         honeyDew: res.honeyDew,
         seasonEndsAt: res.seasonEndsAt || prev?.seasonEndsAt,
         dailyClaimDew: res.amount,
+        dailyClaimedToday: true,
+        nextDailyClaimAt: res.nextDailyClaimAt || prev?.nextDailyClaimAt,
       }));
+      setClaimedToday(true);
+      try {
+        localStorage.setItem(DAILY_CLAIM_STORAGE_KEY, utcDateKey());
+      } catch {}
       toast.success(
         res.claimed
           ? t('+{{amount}} Water Dew berhasil diklaim!', { amount: res.amount })
@@ -241,20 +300,28 @@ export function DewTopupPanel({
                 ? t('Water Dew hangus pada {{date}}', { date: seasonEndLabel })
                 : t('Water Dew dipakai lebih dulu, lalu Honey Dew.')}
             </p>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => void handleClaimDailyDew()}
-              disabled={isClaimingDew}
-              className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
-            >
-              {isClaimingDew ? (
-                <Loader2 className="size-3 animate-spin" />
-              ) : (
-                <Plus className="size-3" />
-              )}
-              {t('Klaim Harian')}
-            </Button>
+            {claimedToday ? (
+              <span className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-success/40 bg-success/10 px-2.5 text-2xs font-bold text-success-text">
+                <Check className="size-3.5" />
+                <span>{t('Sudah diklaim hari ini')}</span>
+                <span className="tabular-nums opacity-80">· {formatCountdown(nextClaimAtMs - nowMs)}</span>
+              </span>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void handleClaimDailyDew()}
+                disabled={isClaimingDew}
+                className="h-7 shrink-0 cursor-pointer rounded-lg bg-primary px-2.5 text-2xs font-bold text-primary-foreground hover:bg-primary/90"
+              >
+                {isClaimingDew ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  <Plus className="size-3" />
+                )}
+                {t('Klaim Harian')}
+              </Button>
+            )}
           </div>
         )}
       </section>

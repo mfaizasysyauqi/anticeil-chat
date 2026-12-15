@@ -196,6 +196,8 @@ export const shopApi = {
           waterDew: typeof res.waterDew === 'number' ? res.waterDew : undefined,
           honeyDew: typeof res.honeyDew === 'number' ? res.honeyDew : undefined,
           dailyClaimDew: typeof res.dailyClaimDew === 'number' ? res.dailyClaimDew : undefined,
+          dailyClaimedToday: res.dailyClaimedToday === true ? true : undefined,
+          nextDailyClaimAt: typeof res.nextDailyClaimAt === 'string' ? res.nextDailyClaimAt : undefined,
           seasonKey: typeof res.seasonKey === 'string' ? res.seasonKey : undefined,
           seasonLabel: typeof res.seasonLabel === 'string' ? res.seasonLabel : undefined,
           seasonEndsAt: typeof res.seasonEndsAt === 'string' ? res.seasonEndsAt : undefined,

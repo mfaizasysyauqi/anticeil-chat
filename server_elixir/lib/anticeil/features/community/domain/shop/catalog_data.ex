@@ -269,6 +269,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Knight: Paladin Crest Helm, Bastion Shield Frame, Vanguard Shield Plate, & Valor Slash."
+    },
+    %{
+      id: "autumn_leaf_crown_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota daun maple merah, jingga, & emas dengan buah ek amber di puncak avatar."
+    },
+    %{
+      id: "autumn_wood_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai kayu ek hangat beraksen emas amber dengan daun maple & buah ek menonjol di sudut kartu."
+    },
+    %{
+      id: "autumn_maple_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat musim gugur tanpa border berhiaskan gugusan daun maple merah, jingga, & emas di sisi kanan."
+    },
+    %{
+      id: "autumn_gust_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Pusaran daun maple musim gugur melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "autumn_harvest_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Autumn: Maple Crown, Amberwood Frame, Crimson Maple Plate, & Maple Gust."
     }
   ]
 
@@ -327,7 +359,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "cyber_hud_strip"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v20_black_cat_whiskers"
+  @seed_key "community_shop_catalog_seeded_v21_autumn_harvest"
 
   @default_shop_collections [
     %{

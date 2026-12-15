@@ -23,6 +23,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'knight_herald_plate',
     'knight_slash_fx',
   ],
+  autumn_harvest_bundle: [
+    'autumn_leaf_crown_deco',
+    'autumn_wood_frame',
+    'autumn_maple_plate',
+    'autumn_gust_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

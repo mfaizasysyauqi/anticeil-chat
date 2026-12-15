@@ -45,7 +45,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"knight_bastion_frame", "Bastion Shield Frame", "profile_frame", true, true, 0, 270},
     {"knight_herald_plate", "Vanguard Shield Plate", "nameplate", true, false, 0, 170},
     {"knight_slash_fx", "Valor Slash", "profile_effect", true, false, 0, 180},
-    {"knight_vanguard_bundle", "4pc Royal Knight Bundle", "bundle", true, true, 0, 660}
+    {"knight_vanguard_bundle", "4pc Royal Knight Bundle", "bundle", true, true, 0, 660},
+    {"autumn_leaf_crown_deco", "Maple Crown", "avatar_decoration", true, false, 0, 220},
+    {"autumn_wood_frame", "Amberwood Frame", "profile_frame", true, true, 0, 260},
+    {"autumn_maple_plate", "Crimson Maple Plate", "nameplate", true, false, 0, 170},
+    {"autumn_gust_fx", "Maple Gust", "profile_effect", true, false, 0, 180},
+    {"autumn_harvest_bundle", "4pc Autumn Harvest Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -66,6 +71,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "knight_bastion_frame",
       "knight_herald_plate",
       "knight_slash_fx"
+    ],
+    "autumn_harvest_bundle" => [
+      "autumn_leaf_crown_deco",
+      "autumn_wood_frame",
+      "autumn_maple_plate",
+      "autumn_gust_fx"
     ]
   }
 

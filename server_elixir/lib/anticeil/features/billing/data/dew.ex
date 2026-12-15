@@ -65,7 +65,27 @@ defmodule Anticeil.Features.Billing.Dew do
   def load_user_dew_balance(user_id) do
     :global.trans({{:dew_balance, user_id}, self()}, fn ->
       read_or_migrate_dew_balance(user_id)
+      |> Map.put(:dailyClaimedToday, daily_claimed_today?(user_id))
+      |> Map.put(:nextDailyClaimAt, next_daily_claim_at_iso())
     end)
+  end
+
+  def daily_claimed_today?(user_id) do
+    Anticeil.Features.Billing.Tables.ensure_billing_tables()
+
+    case Anticeil.Core.Db.query(
+           "SELECT 1 FROM anticeil_dew_daily_claims WHERE user_id = $1 AND claim_date = $2::date",
+           [user_id, Date.utc_today()]
+         ) do
+      {:ok, [_ | _]} -> true
+      _ -> false
+    end
+  end
+
+  def next_daily_claim_at_iso do
+    tomorrow = Date.utc_today() |> Date.add(1)
+    {:ok, dt} = DateTime.new(tomorrow, ~T[00:00:00], "Etc/UTC")
+    Time.to_js_iso(dt)
   end
 
   def credit_paid_dew(user_id, amount) do

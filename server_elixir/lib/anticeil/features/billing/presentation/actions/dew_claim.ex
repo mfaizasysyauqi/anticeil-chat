@@ -15,6 +15,7 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.DewClaim do
         waterDew: result.balance.waterDew,
         honeyDew: result.balance.honeyDew,
         seasonEndsAt: result.balance.seasonEndsAt,
+        nextDailyClaimAt: Dew.next_daily_claim_at_iso(),
         balance: result.balance
       })
     end)

@@ -445,4 +445,5 @@ export const idPart023: Record<string, string> = {
   "Bagikan ke komunitas: semua pengguna Atlas bisa memakai suara ini dan suara disimpan permanen. Kalau tidak dibagikan, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.": "Bagikan ke komunitas: semua pengguna Atlas bisa memakai suara ini dan suara disimpan permanen. Kalau tidak dibagikan, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.",
   "Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.": "Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.",
   "Setiap suara yang didonasikan mendapat reward Dew (maksimal 2 suara per akun).": "Setiap suara yang didonasikan mendapat reward Dew (maksimal 2 suara per akun).",
+  "Sudah diklaim hari ini": "Sudah diklaim hari ini",
 };

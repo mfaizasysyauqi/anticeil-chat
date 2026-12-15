@@ -493,4 +493,5 @@ export const enPart023: Record<string, string> = {
   "Bagikan ke komunitas: semua pengguna Atlas bisa memakai suara ini dan suara disimpan permanen. Kalau tidak dibagikan, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.": "Share with the community: every Atlas user can use this voice and it is kept permanently. If not shared, the voice is deleted 90 days after the Nectar/Royal plan ends.",
   "Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.": "Share this voice with the community: every Atlas Copilot user can use it and the voice is kept permanently. If disabled, the voice is deleted 90 days after the Nectar/Royal plan ends.",
   "Setiap suara yang didonasikan mendapat reward Dew (maksimal 2 suara per akun).": "Each donated voice earns a Dew reward (max 2 voices per account).",
+  "Sudah diklaim hari ini": "Already claimed today",
 };

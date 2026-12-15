@@ -49,6 +49,8 @@ export interface ShopBalance {
   waterDew?: number;
   honeyDew?: number;
   dailyClaimDew?: number;
+  dailyClaimedToday?: boolean;
+  nextDailyClaimAt?: string;
   seasonKey?: string;
   seasonLabel?: string;
   seasonEndsAt?: string;
