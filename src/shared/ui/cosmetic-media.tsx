@@ -8,7 +8,7 @@ import {
   useReducedMotionPreference,
 } from './media-playback-cache';
 
-export type CosmeticPlayMode = 'idle' | 'on-active' | 'always-once';
+export type CosmeticPlayMode = 'idle' | 'on-active' | 'always-once' | 'loop';
 
 export interface CosmeticMediaProps {
   src?: string | null;
@@ -17,10 +17,11 @@ export interface CosmeticMediaProps {
   videoSrc?: string | null;
   preferWebp?: boolean;
   preferVideo?: boolean;
-  /** Play-once control:
+  /** Playback control aligned with Discord cosmetic rules:
    * - 'idle': calm static resting frame only
-   * - 'on-active': plays once from frame 0 when `active` flips true (e.g. desktop hover), then settles on static frame
-   * - 'always-once': plays once on mount / `playTrigger` change, then settles on static frame (never loops infinitely)
+   * - 'on-active': loops continuously while `active` is true (e.g. hover in member list/chat/grid), then settles on static frame
+   * - 'always-once': plays once on mount / `playTrigger` change, then settles on static frame (used for Profile Effects)
+   * - 'loop': loops continuously while mounted (used for open Profile Card frames/decorations)
    */
   playMode?: CosmeticPlayMode;
   active?: boolean;
@@ -39,7 +40,7 @@ export interface CosmeticMediaProps {
   preferAnimatedStill?: boolean;
 }
 
-const DEFAULT_COSMETIC_DURATION_MS = 2480;
+const DEFAULT_COSMETIC_DURATION_MS = 3200;
 
 /**
  * Renders Discord-style non-looping cosmetic media:
@@ -72,12 +73,14 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     : src || webpSrc || staticSrc || null;
 
   const explicitVideo = isVideoMediaUrl(videoSrc) ? videoSrc : isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null;
-  const shouldPlayOnce =
+  const shouldPlayOnce = !isReducedMotion && playMode === 'always-once';
+  const shouldLoop =
     !isReducedMotion &&
-    (playMode === 'always-once' || (playMode === 'on-active' && Boolean(active)));
+    (playMode === 'loop' || (playMode === 'on-active' && Boolean(active)));
+  const shouldPlay = shouldPlayOnce || shouldLoop;
 
   const shouldRenderVideo = Boolean(
-    explicitVideo && shouldPlayOnce && (preferVideo || isVideoMediaUrl(animatedImgSrc)),
+    explicitVideo && shouldPlay && (preferVideo || isVideoMediaUrl(animatedImgSrc)),
   );
 
   const stillCandidate = staticSrc || null;
@@ -123,7 +126,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   }, [stillCandidate, captureSrc, preferAnimatedStill]);
 
   useEffect(() => {
-    if (!shouldPlayOnce || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) {
+    if (!shouldPlay || !animatedImgSrc || isVideoMediaUrl(animatedImgSrc)) {
       setPlayingRunUrl(null);
       return;
     }
@@ -141,15 +144,17 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
         // Fallback for data:/cross-origin assets without CORS fetch access
         setPlayingRunUrl(animatedImgSrc);
       }
-      timerId = window.setTimeout(() => {
-        if (!cancelled) {
-          setPlayingRunUrl(null);
-          if (objectUrl) {
-            URL.revokeObjectURL(objectUrl);
-            objectUrl = null;
+      if (shouldPlayOnce) {
+        timerId = window.setTimeout(() => {
+          if (!cancelled) {
+            setPlayingRunUrl(null);
+            if (objectUrl) {
+              URL.revokeObjectURL(objectUrl);
+              objectUrl = null;
+            }
           }
-        }
-      }, durationMs);
+        }, durationMs);
+      }
     };
 
     if (animatedImgSrc.startsWith('data:') || animatedImgSrc.startsWith('blob:')) {
@@ -171,7 +176,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [shouldPlayOnce, animatedImgSrc, playTrigger, durationMs]);
+  }, [shouldPlay, shouldPlayOnce, animatedImgSrc, playTrigger, durationMs]);
 
   if (shouldRenderVideo && explicitVideo) {
     const posterImg = stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null) || undefined;
@@ -180,6 +185,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
         src={explicitVideo}
         poster={posterImg}
         autoPlay
+        loop={shouldLoop}
         muted
         playsInline
         preload="metadata"
@@ -193,7 +199,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     ? animatedFrameZero || stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null)
     : stillCandidate || animatedFrameZero || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
 
-  const finalImgSrc = shouldPlayOnce && playingRunUrl ? playingRunUrl : restingSrc;
+  const finalImgSrc = shouldPlay && playingRunUrl ? playingRunUrl : restingSrc;
 
   if (!finalImgSrc) return null;
 

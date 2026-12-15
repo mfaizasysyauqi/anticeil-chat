@@ -172,15 +172,8 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           />
         </div>
 
-        <span
-          className={cn(
-            'absolute bottom-2 text-4xs font-bold tracking-wider z-20',
-            isEffect
-              ? 'right-2.5 text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs border border-border/40'
-              : 'left-2 text-muted-foreground/60',
-          )}
-        >
-          {isEffect ? (primaryUrl ? t('OVERLAY') : t('PROFILE EFFECT')) : t('PROFILE FRAME')}
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider z-20">
+          {isEffect ? t('PROFILE EFFECT') : t('PROFILE FRAME')}
         </span>
       </div>
     );

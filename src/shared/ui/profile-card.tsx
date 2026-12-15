@@ -254,7 +254,7 @@ export function ProfileCardBanner({
               avatarDecoration,
               customCosmeticUrls,
             )}
-            decorationPlayMode="always-once"
+            decorationPlayMode="loop"
             profileFrame={profileFrame}
             size={avatarSize}
             showStatus={showStatus}

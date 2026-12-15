@@ -41,6 +41,12 @@ export const ITEM_TYPE_OPTIONS = [
   { id: 'bundle', label: 'Bundles' },
 ];
 
+export const SHOP_FILTER_EXCLUDED_ITEM_TYPE_IDS = ['profile_banner', 'animated_avatar'] as const;
+
+export const SHOP_FILTER_ITEM_TYPES = ITEM_TYPE_OPTIONS.filter(
+  (opt) => !(SHOP_FILTER_EXCLUDED_ITEM_TYPE_IDS as readonly string[]).includes(opt.id),
+);
+
 export const SHOP_ITEM_SLOT_BY_CATEGORY: Record<string, string> = {
   avatar_decoration: 'avatarDecoration',
   profile_effect: 'profileEffect',

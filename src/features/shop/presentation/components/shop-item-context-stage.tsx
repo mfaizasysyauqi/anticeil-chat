@@ -64,7 +64,7 @@ export function ShopItemContextStage({
                 decorationWebpUrl={!isAnimatedAvatar ? webpMedia : undefined}
                 decorationStaticUrl={!isAnimatedAvatar ? staticMedia : undefined}
                 preferWebp={false}
-                playMode="always-once"
+                playMode="loop"
                 playTrigger={playTriggerKey}
               />
             </div>
@@ -86,7 +86,7 @@ export function ShopItemContextStage({
               decorationWebpUrl={!isAnimatedAvatar ? webpMedia : undefined}
               decorationStaticUrl={!isAnimatedAvatar ? staticMedia : undefined}
               preferWebp={false}
-              playMode="always-once"
+              playMode="loop"
               playTrigger={playTriggerKey}
             />
             <div className="min-w-0 flex-1">

@@ -213,7 +213,7 @@ export function ShopItemModal({
           decorationWebpUrl={!isAnim ? target.webpUrl : undefined}
           decorationStaticUrl={!isAnim ? target.staticFrameSrc || target.staticImageUrl : undefined}
           preferWebp={false}
-          playMode="always-once"
+          playMode="loop"
           playTrigger={playTriggerKey}
         />
       );
@@ -227,7 +227,7 @@ export function ShopItemModal({
             webpUrl={target.webpUrl}
             staticUrl={target.staticFrameSrc || target.staticImageUrl}
             preferWebp={false}
-            playMode="always-once"
+            playMode={target.category === 'profile_frame' ? 'loop' : 'always-once'}
             playTrigger={playTriggerKey}
             displayName={currentUser?.name}
             userId={currentUser?.id}
@@ -259,7 +259,7 @@ export function ShopItemModal({
                 : undefined
             }
             preferWebp={false}
-            playMode="always-once"
+            playMode={target.category === 'profile_frame' ? 'loop' : 'always-once'}
             playTrigger={playTriggerKey}
           />
         </div>

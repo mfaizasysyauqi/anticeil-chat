@@ -156,7 +156,7 @@ export function ShopViewCatalogPane({
             onOpenAddProduct={handleOpenCreateProduct}
           />
         ) : (
-          <div className={SURFACE_STYLES.CARD_GRID}>
+          <div className={cn(SURFACE_STYLES.CARD_GRID, isFilterDrawerOpen && 'xl:grid-cols-3')}>
             {filteredItems.map((item) => (
               <ShopItemCard
                 key={item.id}

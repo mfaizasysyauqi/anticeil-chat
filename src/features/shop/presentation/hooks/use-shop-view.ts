@@ -59,7 +59,7 @@ export function useShopView({ currentUser, requireAuth }: UseShopViewOptions) {
     tabs.setSelectedApp(null);
     tabs.setSearchQuery('');
     filters.handleResetFilters();
-    filters.setIsFilterDrawerOpen(false);
+    filters.setIsFilterDrawerOpen(true);
     tabs.setIsBrowseOpen(false);
     tabs.setIsMoreOpen(false);
   };

@@ -18,7 +18,7 @@ export interface ProfileEffectOverlayProps {
 }
 
 const EFFECT_FADE_MS = 700;
-const DEFAULT_EFFECT_DURATION_MS = 2480;
+const DEFAULT_EFFECT_DURATION_MS = 3200;
 
 // Profile effects are transient overlays: in 'always-once' mode the animation
 // plays a single run, fades out, and unmounts. Nothing may rest permanently on
@@ -30,7 +30,7 @@ export const ProfileEffectOverlay: React.FC<ProfileEffectOverlayProps> = ({
   webpUrl,
   staticUrl,
   preferWebp = true,
-  playMode = 'always-once',
+  playMode = 'loop',
   active = false,
   playTrigger,
   durationMs = DEFAULT_EFFECT_DURATION_MS,
@@ -133,7 +133,7 @@ export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
   webpUrl,
   staticUrl,
   preferWebp = true,
-  playMode = 'always-once',
+  playMode = 'loop',
   active = false,
   playTrigger,
   alt = 'Profile Frame',

@@ -71,7 +71,9 @@ export function ChatAvatar({
   decorationPlayMode,
 }: ChatAvatarProps) {
   const [imageError, setImageError] = useState(false);
-  const [, setIsAvatarHovered] = useState(false);
+  const [isAvatarHovered, setIsAvatarHovered] = useState(false);
+  const effectiveDecorationPlayMode =
+    !decorationPlayMode || decorationPlayMode === 'idle' ? 'on-active' : decorationPlayMode;
   const initials = getInitials(name);
   const gradient = getInitialsGradient(name);
 
@@ -180,7 +182,8 @@ export function ChatAvatar({
         <AvatarDecorationRenderer
           decorationId={avatarDecoration}
           imageUrl={avatarDecorationUrl}
-          playMode={decorationPlayMode}
+          playMode={effectiveDecorationPlayMode}
+          active={isAvatarHovered}
         />
       )}
       {statusIndicator}

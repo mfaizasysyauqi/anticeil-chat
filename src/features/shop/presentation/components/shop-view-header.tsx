@@ -11,6 +11,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { ITEM_TYPE_OPTIONS } from '@/shared/contracts/shop/shop-constants';
 import type { ShopViewState } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopViewHeaderMoreMenu } from '@/features/shop/presentation/components/shop-view-header-more-menu';
+import { AppShopTagBadge } from '@/features/shop/presentation/components/app-shop-tag-badge';
 
 export interface ShopViewHeaderProps {
   shop: ShopViewState;
@@ -157,7 +158,7 @@ export function ShopViewHeader({
                     setSelectedApp(app.name);
                     setSearchQuery(app.query);
                   }}
-                  className="flex items-center gap-2.5 px-2 py-1.5 text-xs rounded-md cursor-pointer hover:bg-muted font-medium transition-colors"
+                  className="group flex items-center gap-2.5 px-2 py-1.5 text-xs rounded-md cursor-pointer hover:bg-muted font-medium transition-colors"
                 >
                   <AppLogo
                     icon={app.icon}
@@ -171,9 +172,7 @@ export function ShopViewHeader({
                   <div className="flex-1 min-w-0">
                     <div className="truncate text-xs font-semibold text-foreground">{app.name}</div>
                   </div>
-                  <span className={cn('text-3xs font-bold px-1.5 py-0.5 rounded border shrink-0', app.tagColor)}>
-                    {app.tag}
-                  </span>
+                  <AppShopTagBadge tag={app.tag} tagColor={app.tagColor} />
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

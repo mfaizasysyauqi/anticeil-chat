@@ -36,6 +36,7 @@ export function ColonyMembersSidebar({
   t,
 }: ColonyMembersSidebarProps) {
   const [roles, setRoles] = useState<CommunityCustomRole[]>([]);
+  const [hoveredMemberId, setHoveredMemberId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!colonyId || colonyId === 'anticeil') {
@@ -163,6 +164,8 @@ export function ColonyMembersSidebar({
                     return (
                     <button
                       key={member.id}
+                      onMouseEnter={() => setHoveredMemberId(member.id)}
+                      onMouseLeave={() => setHoveredMemberId((prev) => (prev === member.id ? null : prev))}
                       onClick={() =>
                         openUserProfilePopup({
                           userId: member.id,
@@ -177,6 +180,8 @@ export function ColonyMembersSidebar({
                         <NameplateRenderer
                           nameplateId={memberNameplate}
                           imageUrl={resolveCosmeticMediaUrl('nameplate', memberNameplate, memberCustomUrls)}
+                          playMode="on-active"
+                          active={hoveredMemberId === member.id}
                         />
                       )}
                       <CommunityAvatar

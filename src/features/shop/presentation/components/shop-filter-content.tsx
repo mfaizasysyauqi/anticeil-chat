@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { ContentIcon } from '@/shared/ui/content-icon';
 import { useTranslation } from '@/core/i18n/index';
 import {
-  ITEM_TYPE_OPTIONS,
+  SHOP_FILTER_ITEM_TYPES,
   COLOR_OPTIONS,
   THEME_OPTIONS,
 } from '@/shared/contracts/shop/shop-constants';
@@ -51,7 +51,7 @@ export function ShopFilterContent({
           {t('Item Type')}
         </h4>
         <div className="space-y-1.5">
-          {ITEM_TYPE_OPTIONS.map((opt) => {
+          {SHOP_FILTER_ITEM_TYPES.map((opt) => {
             const isSelected = selectedTypes.includes(opt.id);
             return (
               <button
