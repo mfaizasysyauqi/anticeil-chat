@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 import type { ColonyChannel } from '@/core/types';
 import { getFlowSsoUrl, getPlatformSsoUrl } from '@/shared/utils/platform-sso.ts';
 import { useTranslation } from '@/core/i18n/index';
-import { ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
+import { ExternalLink, AlertTriangle } from 'lucide-react';
 
 export interface AnticeilPlatformStageProps {
   channel: ColonyChannel;
@@ -46,26 +46,6 @@ export function AnticeilPlatformStage({
 
   return (
     <div className="w-full h-full flex flex-col bg-background text-foreground select-none relative overflow-hidden">
-      {/* Floating Action Controls in top-right corner */}
-      <div className="absolute top-3 right-4 z-20 flex items-center gap-2">
-        <button
-          onClick={handleOpenNewTab}
-          title={t('Buka di Tab Baru')}
-          aria-label={t('Buka di Tab Baru')}
-          className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
-        >
-          <ExternalLink className="size-3.5" />
-        </button>
-        <button
-          onClick={handleReload}
-          title={t('Muat Ulang')}
-          aria-label={t('Muat Ulang')}
-          className="p-1.5 rounded-md bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md border border-border/40 shadow-xs transition-colors cursor-pointer"
-        >
-          <RefreshCw className="size-3.5" />
-        </button>
-      </div>
-
       {/* Embedded Platform / Flow IFrame Container */}
       <div className="flex-1 w-full h-full relative overflow-hidden bg-card">
         {hasError ? (
