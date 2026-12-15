@@ -7,11 +7,13 @@ import type {
   AiSession,
   AiToolCall,
   AiToolName,
+  CalendarActionArgs,
   FolderPlanItem,
   GetMeetingNoteArgs,
   LaunchAppArgs,
   MeetingNoteContent,
   MeetingNoteSearchHit,
+  NotionActionArgs,
   OrganizeFoldersArgs,
   SearchMeetingNotesArgs,
   SendColonyChannelMessageArgs,
@@ -230,6 +232,46 @@ export function useAtlasToolExecution({
       } catch (err: any) {
         toast.error(err?.response?.data?.message || err?.message || t('Gagal menjalankan MCP GitHub. Pastikan aplikasi GitHub sudah terhubung.'));
       }
+    } else if (toolCall.function.name === 'calendar_action') {
+      const args = toCalendarActionArgs(toolCall.parsedArgs);
+      try {
+        const res = await api.post<{ success: boolean; action: string; data: any }>(
+          '/v1/connectors/creator/calendar/events',
+          args,
+        );
+        const summary = formatCalendarResult(args.action, res?.data);
+        toast.success(t('Google Calendar ({{action}}) berhasil dibaca!', { action: args.action }));
+        updateToolCallStatus(messageId, toolCall.id, 'executed', {
+          success: true,
+          message: summary,
+        });
+      } catch (err: any) {
+        toast.error(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('Gagal membaca Google Calendar. Pastikan Calendar sudah terhubung.'),
+        );
+      }
+    } else if (toolCall.function.name === 'notion_action') {
+      const args = toNotionActionArgs(toolCall.parsedArgs);
+      try {
+        const res = await api.post<{ success: boolean; action: string; data: any }>(
+          '/v1/connectors/notion/action',
+          args,
+        );
+        const summary = formatNotionResult(args.action, res?.data);
+        toast.success(t('Notion ({{action}}) berhasil!', { action: args.action }));
+        updateToolCallStatus(messageId, toolCall.id, 'executed', {
+          success: true,
+          message: summary,
+        });
+      } catch (err: any) {
+        toast.error(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('Gagal menjalankan aksi Notion. Pastikan Notion sudah terhubung.'),
+        );
+      }
     } else if (toolCall.function.name === 'search_meeting_notes') {
       const args = toSearchMeetingNotesArgs(toolCall.parsedArgs);
       const results = onSearchMeetingNotes ? onSearchMeetingNotes(args) : [];
@@ -316,6 +358,137 @@ export function useAtlasToolExecution({
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function toCalendarActionArgs(value: unknown): CalendarActionArgs {
+  const record = isRecord(value) ? value : {};
+
+  const action =
+    record.action === 'search_events' ||
+    record.action === 'get_event' ||
+    record.action === 'create_event'
+      ? record.action
+      : 'list_events';
+
+  const range =
+    record.range === 'today' || record.range === 'week' || record.range === 'month'
+      ? record.range
+      : undefined;
+
+  return {
+    action,
+    query: typeof record.query === 'string' ? record.query : undefined,
+    range,
+    timeMin: typeof record.timeMin === 'string' ? record.timeMin : undefined,
+    timeMax: typeof record.timeMax === 'string' ? record.timeMax : undefined,
+    maxResults:
+      typeof record.maxResults === 'number' && Number.isFinite(record.maxResults)
+        ? record.maxResults
+        : undefined,
+    eventId: typeof record.eventId === 'string' ? record.eventId : undefined,
+    calendarId: typeof record.calendarId === 'string' ? record.calendarId : undefined,
+    summary: typeof record.summary === 'string' ? record.summary : undefined,
+    start: typeof record.start === 'string' ? record.start : undefined,
+    end: typeof record.end === 'string' ? record.end : undefined,
+    description: typeof record.description === 'string' ? record.description : undefined,
+    location: typeof record.location === 'string' ? record.location : undefined,
+    attendees: Array.isArray(record.attendees)
+      ? record.attendees.filter((item): item is string => typeof item === 'string')
+      : undefined,
+    createMeet: record.createMeet === true ? true : undefined,
+  };
+}
+
+function formatCalendarResult(action: string, data: unknown): string {
+  if ((action === 'get_event' || action === 'create_event') && isRecord(data)) {
+    const summary = typeof data.summary === 'string' ? data.summary : '';
+    const start = typeof data.start === 'string' ? data.start : '';
+    const location = typeof data.location === 'string' && data.location ? ` • ${data.location}` : '';
+    const meetingLink =
+      typeof data.meetingLink === 'string' && data.meetingLink ? ` • ${data.meetingLink}` : '';
+    return `${summary} • ${start}${location}${meetingLink}`.trim();
+  }
+
+  if (Array.isArray(data)) {
+    if (data.length === 0) return 'Tidak ada event pada rentang ini.';
+
+    return data
+      .slice(0, 10)
+      .map((item, index) => {
+        const event = isRecord(item) ? item : {};
+        const summary = typeof event.summary === 'string' ? event.summary : '(tanpa judul)';
+        const start = typeof event.start === 'string' ? event.start : '';
+        const location =
+          typeof event.location === 'string' && event.location ? ` • ${event.location}` : '';
+        const meetingLink =
+          typeof event.meetingLink === 'string' && event.meetingLink
+            ? ` • ${event.meetingLink}`
+            : '';
+        return `${index + 1}. ${summary} • ${start}${location}${meetingLink}`;
+      })
+      .join('\n');
+  }
+
+  return JSON.stringify(data, null, 2).slice(0, 800);
+}
+
+function toNotionActionArgs(value: unknown): NotionActionArgs {
+  const record = isRecord(value) ? value : {};
+
+  const action =
+    record.action === 'get_page' ||
+    record.action === 'create_page' ||
+    record.action === 'append_content' ||
+    record.action === 'update_title' ||
+    record.action === 'list_comments'
+      ? record.action
+      : 'search';
+
+  return {
+    action,
+    query: typeof record.query === 'string' ? record.query : undefined,
+    pageId: typeof record.pageId === 'string' ? record.pageId : undefined,
+    parentPageId: typeof record.parentPageId === 'string' ? record.parentPageId : undefined,
+    title: typeof record.title === 'string' ? record.title : undefined,
+    content: typeof record.content === 'string' ? record.content : undefined,
+  };
+}
+
+function formatNotionResult(action: string, data: unknown): string {
+  if (action === 'search' && Array.isArray(data)) {
+    if (data.length === 0) return 'Tidak ada halaman Notion yang cocok.';
+
+    return data
+      .slice(0, 8)
+      .map((item, index) => {
+        const page = isRecord(item) ? item : {};
+        const title = typeof page.title === 'string' ? page.title : 'Untitled';
+        const id = typeof page.id === 'string' ? page.id : '';
+        return `${index + 1}. ${title} (${id})`;
+      })
+      .join('\n');
+  }
+
+  if (action === 'get_page' && isRecord(data)) {
+    const title = typeof data.title === 'string' ? data.title : 'Notion';
+    const content = typeof data.content === 'string' ? data.content.slice(0, 800) : '';
+    return `${title}\n\n${content}`.trim();
+  }
+
+  if (action === 'list_comments' && Array.isArray(data)) {
+    if (data.length === 0) return 'Tidak ada komentar.';
+
+    return data
+      .slice(0, 8)
+      .map((item, index) => {
+        const comment = isRecord(item) ? item : {};
+        const text = typeof comment.text === 'string' ? comment.text : '';
+        return `${index + 1}. ${text}`;
+      })
+      .join('\n');
+  }
+
+  return JSON.stringify(data, null, 2).slice(0, 800);
 }
 
 function toSearchMeetingNotesArgs(value: unknown): SearchMeetingNotesArgs {

@@ -49,11 +49,10 @@ defmodule Anticeil.Features.Community.Engine.Connectors do
           "github" ->
             Kv.set("github_connector_#{user_id}", nil)
 
-          provider when provider in ["twitch", "youtube", "gmail", "drive", "calendar"] ->
+          provider ->
             if target["oauthConnected"] == true,
               do: Kv.set("#{provider}_connector_#{user_id}", nil)
 
-          provider ->
             AppTokens.disconnect(user_id, provider)
         end
       end

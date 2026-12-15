@@ -104,6 +104,125 @@ export const ATLAS_AGENT_TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'calendar_action',
+      description:
+        'Baca dan buat Google Calendar milik pengguna yang terhubung: daftar event (hari ini, minggu ini, bulan ini, atau rentang waktu tertentu), cari event, ambil detail satu event, atau buat event baru.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['list_events', 'search_events', 'get_event', 'create_event'],
+            description:
+              'Aksi Calendar: list_events, search_events, get_event, atau create_event.',
+          },
+          query: {
+            type: 'string',
+            description: 'Kata kunci pencarian untuk search_events.',
+          },
+          range: {
+            type: 'string',
+            enum: ['today', 'week', 'month'],
+            description: 'Rentang waktu untuk list_events (default week).',
+          },
+          timeMin: {
+            type: 'string',
+            description: 'Awal rentang waktu RFC3339, opsional.',
+          },
+          timeMax: {
+            type: 'string',
+            description: 'Akhir rentang waktu RFC3339, opsional.',
+          },
+          maxResults: {
+            type: 'number',
+            description: 'Jumlah maksimum event (default 20, maksimum 50).',
+          },
+          eventId: {
+            type: 'string',
+            description: 'ID event untuk get_event.',
+          },
+          calendarId: {
+            type: 'string',
+            description: 'ID kalender, default "primary".',
+          },
+          summary: {
+            type: 'string',
+            description: 'Judul event untuk create_event.',
+          },
+          start: {
+            type: 'string',
+            description: 'Waktu mulai event RFC3339 untuk create_event, contoh 2026-12-15T10:00:00+07:00.',
+          },
+          end: {
+            type: 'string',
+            description: 'Waktu selesai event RFC3339; default 1 jam setelah start.',
+          },
+          description: {
+            type: 'string',
+            description: 'Deskripsi atau agenda event.',
+          },
+          location: {
+            type: 'string',
+            description: 'Lokasi event.',
+          },
+          attendees: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Daftar email peserta untuk create_event.',
+          },
+          createMeet: {
+            type: 'boolean',
+            description: 'Buat link Google Meet otomatis untuk event baru.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'notion_action',
+      description:
+        'Baca dan tulis Notion milik pengguna yang terhubung: cari halaman, baca isi halaman, buat halaman baru, tambahkan konten, ubah judul, atau baca komentar.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['search', 'get_page', 'create_page', 'append_content', 'update_title', 'list_comments'],
+            description:
+              'Aksi Notion: search, get_page, create_page, append_content, update_title, atau list_comments.',
+          },
+          query: {
+            type: 'string',
+            description: 'Kata kunci untuk search.',
+          },
+          pageId: {
+            type: 'string',
+            description:
+              'ID halaman untuk get_page, append_content, update_title, atau list_comments.',
+          },
+          parentPageId: {
+            type: 'string',
+            description: 'ID halaman induk untuk create_page.',
+          },
+          title: {
+            type: 'string',
+            description: 'Judul halaman untuk create_page atau update_title.',
+          },
+          content: {
+            type: 'string',
+            description: 'Isi teks untuk create_page atau append_content.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'search_meeting_notes',
       description:
         'Cari catatan meeting milik pengguna yang tersimpan di Atlas Notetaker berdasarkan kata kunci (judul, ringkasan, topik, keputusan, action item, atau isi transkrip).',

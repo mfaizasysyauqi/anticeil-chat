@@ -1,6 +1,12 @@
 import { api } from '@/core/network/api';
 
-export type CreatorOAuthProvider = 'twitch' | 'youtube' | 'gmail' | 'drive' | 'calendar';
+export type CreatorOAuthProvider =
+  | 'twitch'
+  | 'youtube'
+  | 'gmail'
+  | 'drive'
+  | 'calendar'
+  | 'notion';
 
 const CREATOR_OAUTH_PROVIDERS: readonly string[] = [
   'twitch',
@@ -8,6 +14,7 @@ const CREATOR_OAUTH_PROVIDERS: readonly string[] = [
   'gmail',
   'drive',
   'calendar',
+  'notion',
 ];
 
 export function isCreatorOAuthProvider(value: string): value is CreatorOAuthProvider {
@@ -58,6 +65,8 @@ function providerLabel(provider: CreatorOAuthProvider): string {
       return 'Google Drive';
     case 'calendar':
       return 'Google Calendar';
+    case 'notion':
+      return 'Notion';
   }
 }
 

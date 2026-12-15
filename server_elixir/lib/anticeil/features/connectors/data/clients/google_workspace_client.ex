@@ -70,6 +70,32 @@ defmodule Anticeil.Features.Connectors.Data.Clients.GoogleWorkspaceClient do
     body
   end
 
+  def refresh_access_token(refresh_token) do
+    response =
+      Req.post!(@token_url,
+        form: %{
+          "client_id" => Env.google_oauth_client_id(),
+          "client_secret" => Env.google_oauth_client_secret(),
+          "grant_type" => "refresh_token",
+          "refresh_token" => refresh_token
+        }
+      )
+
+    token = response.body || %{}
+    access_token = if is_map(token), do: token["access_token"]
+
+    if response.status >= 400 or access_token in [nil, ""] do
+      raise oauth_error(token, "Gagal memperbarui access token Google")
+    end
+
+    %{
+      "accessToken" => access_token,
+      "refreshToken" => refresh_token,
+      "expiresAt" => expires_at(token["expires_in"]),
+      "scope" => token["scope"]
+    }
+  end
+
   def scope("gmail"),
     do: "openid email profile https://www.googleapis.com/auth/gmail.readonly"
 
@@ -77,7 +103,7 @@ defmodule Anticeil.Features.Connectors.Data.Clients.GoogleWorkspaceClient do
     do: "openid email profile https://www.googleapis.com/auth/drive.readonly"
 
   def scope("calendar"),
-    do: "openid email profile https://www.googleapis.com/auth/calendar.readonly"
+    do: "openid email profile https://www.googleapis.com/auth/calendar.events"
 
   def scope(_provider), do: "openid email profile"
 

@@ -1,4 +1,4 @@
-export type ConnectMode = 'oauth_github' | 'oauth_google' | 'token';
+﻿export type ConnectMode = 'oauth_github' | 'oauth_creator' | 'token';
 
 export interface ConnectedPlatformItem {
   id: string;
@@ -33,7 +33,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Masukkan handle (@nama) atau URL YouTube',
     description: 'Hubungkan kanal YouTube Anda untuk sinkronisasi peran Membership di Colony.',
-    connectMode: 'oauth_google',
+    connectMode: 'oauth_creator',
   },
   {
     id: 'gmail',
@@ -43,7 +43,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Hubungkan Gmail via Google OAuth',
     description: 'Hubungkan Gmail untuk membaca email melalui Google OAuth.',
-    connectMode: 'oauth_google',
+    connectMode: 'oauth_creator',
   },
   {
     id: 'drive',
@@ -53,7 +53,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Hubungkan Google Drive via Google OAuth',
     description: 'Hubungkan Google Drive untuk membaca file melalui Google OAuth.',
-    connectMode: 'oauth_google',
+    connectMode: 'oauth_creator',
   },
   {
     id: 'calendar',
@@ -63,7 +63,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-scrim-foreground',
     placeholder: 'Hubungkan Google Calendar via Google OAuth',
     description: 'Hubungkan Google Calendar agar Atlas dapat membaca jadwal dan konteks meeting Anda.',
-    connectMode: 'oauth_google',
+    connectMode: 'oauth_creator',
   },
   {
     id: 'notion',
@@ -73,9 +73,7 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     text: 'text-background',
     placeholder: 'Tempel integration token Notion',
     description: 'Hubungkan workspace Notion dengan integration token dari pengaturan integrasi Notion.',
-    connectMode: 'token',
-    tokenLabel: 'Integration token',
-    tokenPlaceholder: 'ntn_... atau secret_...',
+    connectMode: 'oauth_creator',
   },
   {
     id: 'telegram',

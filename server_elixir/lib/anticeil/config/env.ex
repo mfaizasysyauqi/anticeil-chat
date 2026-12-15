@@ -168,6 +168,16 @@ defmodule Anticeil.Config.Env do
     )
   end
 
+  def notion_client_id do
+    String.trim(System.get_env("NOTION_CLIENT_ID") || System.get_env("AP_NOTION_CLIENT_ID") || "")
+  end
+
+  def notion_client_secret do
+    String.trim(
+      System.get_env("NOTION_CLIENT_SECRET") || System.get_env("AP_NOTION_CLIENT_SECRET") || ""
+    )
+  end
+
   def github_client_secret do
     String.trim(
       System.get_env("GITHUB_CLIENT_SECRET") || System.get_env("AP_GITHUB_CLIENT_SECRET") ||

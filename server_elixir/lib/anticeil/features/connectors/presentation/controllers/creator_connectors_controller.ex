@@ -9,6 +9,7 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
     CalendarClient,
     DriveClient,
     GmailClient,
+    NotionClient,
     TwitchClient,
     YouTubeClient
   }
@@ -243,7 +244,7 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
   end
 
   defp validate_provider(conn, provider) do
-    if provider in ["twitch", "youtube", "gmail", "drive", "calendar"] do
+    if provider in ["twitch", "youtube", "gmail", "drive", "calendar", "notion"] do
       {:ok, provider}
     else
       {:error,
@@ -258,12 +259,14 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
   defp oauth_client("gmail"), do: GmailClient
   defp oauth_client("drive"), do: DriveClient
   defp oauth_client("calendar"), do: CalendarClient
+  defp oauth_client("notion"), do: NotionClient
 
   defp platform_name("twitch"), do: "Twitch"
   defp platform_name("youtube"), do: "YouTube"
   defp platform_name("gmail"), do: "Gmail"
   defp platform_name("drive"), do: "Google Drive"
   defp platform_name("calendar"), do: "Google Calendar"
+  defp platform_name("notion"), do: "Notion"
 
   defp configured?("twitch") do
     Env.twitch_client_id() != "" and Env.twitch_client_secret() != ""
@@ -271,6 +274,10 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
 
   defp configured?("youtube") do
     Env.youtube_client_id() != "" and Env.youtube_client_secret() != ""
+  end
+
+  defp configured?("notion") do
+    Env.notion_client_id() != "" and Env.notion_client_secret() != ""
   end
 
   defp configured?(_google_provider) do

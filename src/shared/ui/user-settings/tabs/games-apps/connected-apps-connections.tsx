@@ -74,7 +74,7 @@ export function ConnectedAppsConnections({
                   setIsConnecting(true);
                   try {
                     let accountName = p.name;
-                    if (p.connectMode === 'oauth_google' && isCreatorOAuthProvider(p.id)) {
+                    if (p.connectMode === 'oauth_creator' && isCreatorOAuthProvider(p.id)) {
                       const res = await connectCreatorWithOAuth(p.id);
                       accountName = res.accountName || p.name;
                     } else {

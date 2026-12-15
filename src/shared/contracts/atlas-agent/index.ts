@@ -3,6 +3,8 @@ export type AiToolName =
   | 'send_direct_message'
   | 'send_colony_channel_message'
   | 'github_mcp_action'
+  | 'calendar_action'
+  | 'notion_action'
   | 'search_meeting_notes'
   | 'get_meeting_note'
   | 'organize_folders';
@@ -40,6 +42,24 @@ export interface GithubMcpArgs {
 export interface SearchMeetingNotesArgs {
   query: string;
   limit?: number;
+}
+
+export interface CalendarActionArgs {
+  action: 'list_events' | 'search_events' | 'get_event' | 'create_event';
+  query?: string;
+  range?: 'today' | 'week' | 'month';
+  timeMin?: string;
+  timeMax?: string;
+  maxResults?: number;
+  eventId?: string;
+  calendarId?: string;
+  summary?: string;
+  start?: string;
+  end?: string;
+  description?: string;
+  location?: string;
+  attendees?: string[];
+  createMeet?: boolean;
 }
 
 export interface GetMeetingNoteArgs {
@@ -104,11 +124,22 @@ export interface MeetingNoteContent {
   content: string;
 }
 
+export interface NotionActionArgs {
+  action: 'search' | 'get_page' | 'create_page' | 'append_content' | 'update_title' | 'list_comments';
+  query?: string;
+  pageId?: string;
+  parentPageId?: string;
+  title?: string;
+  content?: string;
+}
+
 export type AiToolArgs =
   | LaunchAppArgs
   | SendDirectMessageArgs
   | SendColonyChannelMessageArgs
   | GithubMcpArgs
+  | CalendarActionArgs
+  | NotionActionArgs
   | SearchMeetingNotesArgs
   | GetMeetingNoteArgs
   | OrganizeFoldersArgs;

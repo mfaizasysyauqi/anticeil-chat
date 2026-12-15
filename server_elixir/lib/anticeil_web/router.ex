@@ -106,6 +106,22 @@ defmodule AnticeilWeb.Router do
     pipe_through(:api)
 
     ConnectorsRoutes.creator_connector_routes()
+
+    post(
+      "/calendar/events",
+      Anticeil.Features.Connectors.Presentation.Controllers.GoogleCalendarController,
+      :events
+    )
+  end
+
+  scope "/v1/connectors/notion" do
+    pipe_through(:api)
+
+    post(
+      "/action",
+      Anticeil.Features.Connectors.Presentation.Controllers.NotionController,
+      :action
+    )
   end
 
   scope "/api/v1/connectors/creator" do

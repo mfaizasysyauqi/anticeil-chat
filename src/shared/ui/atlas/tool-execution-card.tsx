@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  CalendarDays,
   CheckCircle2,
   FolderPlus,
   GitBranch,
   Mail,
   Megaphone,
+  NotebookText,
   Play,
   Send,
   Undo2,
@@ -35,6 +37,34 @@ function isOrganizeFoldersArgs(value: unknown): value is OrganizeFoldersArgs {
         Array.isArray(folder.items),
     )
   );
+}
+
+function toCalendarPreview(value: unknown) {
+  const record = isRecord(value) ? value : {};
+
+  return {
+    action: typeof record.action === 'string' ? record.action : 'list_events',
+    summary: typeof record.summary === 'string' ? record.summary : '',
+    start: typeof record.start === 'string' ? record.start : '',
+    end: typeof record.end === 'string' ? record.end : '',
+    location: typeof record.location === 'string' ? record.location : '',
+    attendees: Array.isArray(record.attendees)
+      ? record.attendees.filter((item): item is string => typeof item === 'string')
+      : [],
+  };
+}
+
+function toNotionPreview(value: unknown) {
+  const record = isRecord(value) ? value : {};
+
+  return {
+    action: typeof record.action === 'string' ? record.action : 'search',
+    query: typeof record.query === 'string' ? record.query : '',
+    pageId: typeof record.pageId === 'string' ? record.pageId : '',
+    parentPageId: typeof record.parentPageId === 'string' ? record.parentPageId : '',
+    title: typeof record.title === 'string' ? record.title : '',
+    content: typeof record.content === 'string' ? record.content : '',
+  };
 }
 
 export function ToolExecutionCard({
@@ -382,6 +412,139 @@ export function ToolExecutionCard({
           <p className="text-2xs text-muted-foreground leading-relaxed">
             {toolCall.result.message}
           </p>
+        )}
+      </div>
+    );
+  }
+
+  if (toolCall.function.name === 'calendar_action') {
+    const args = toCalendarPreview(toolCall.parsedArgs);
+    const isCreate = args.action === 'create_event';
+    const schedule = [args.start, args.end, args.location].filter(Boolean).join(' • ');
+
+    return (
+      <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarDays className="size-4 shrink-0" />
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-foreground block truncate">
+                {isCreate
+                  ? t('Buat Event Calendar: {{summary}}', { summary: args.summary || '-' })
+                  : t('Baca Google Calendar ({{action}})', { action: args.action })}
+              </span>
+              {schedule && (
+                <span className="block text-xss text-muted-foreground truncate">{schedule}</span>
+              )}
+            </div>
+          </div>
+          {isExecuted && (
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20 shrink-0">
+              <CheckCircle2 className="size-3.5" /> {isCreate ? t('Dibuat') : t('Dibaca')}
+            </span>
+          )}
+        </div>
+
+        {args.attendees.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {args.attendees.slice(0, 6).map((email) => (
+              <span
+                key={email}
+                className="text-2xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
+              >
+                {email}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {toolCall.result?.message && (
+          <pre className="p-2 rounded bg-background border border-border/40 text-2xs font-mono text-foreground/90 whitespace-pre-wrap max-h-40 overflow-y-auto">
+            {toolCall.result.message}
+          </pre>
+        )}
+
+        {!isExecuted && !isCancelled && (
+          <div className="flex items-center gap-2 pt-1 border-t border-border/40">
+            <Button
+              size="sm"
+              onClick={onExecute}
+              className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
+            >
+              {isCreate ? t('Buat Event Sekarang') : t('Baca Calendar')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onCancel}
+              className="text-xs h-7 text-muted-foreground hover:text-foreground"
+            >
+              {t('Batalkan')}
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (toolCall.function.name === 'notion_action') {
+    const args = toNotionPreview(toolCall.parsedArgs);
+    const isWrite = ['create_page', 'append_content', 'update_title'].includes(args.action);
+    const detail = args.title || args.query || args.pageId || args.parentPageId;
+
+    return (
+      <div className="p-3 rounded-xl bg-card border border-border flex flex-col gap-2 shadow-sm text-left">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <NotebookText className="size-4 shrink-0" />
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-foreground block truncate">
+                {isWrite
+                  ? t('Tulis ke Notion: {{action}}', { action: args.action })
+                  : t('Baca Notion: {{action}}', { action: args.action })}
+              </span>
+              {detail && (
+                <span className="block text-xss text-muted-foreground truncate">{detail}</span>
+              )}
+            </div>
+          </div>
+          {isExecuted && (
+            <span className="flex items-center gap-1 text-2xs font-bold text-success-text bg-success/10 px-2 py-0.5 rounded-full border border-success/20 shrink-0">
+              <CheckCircle2 className="size-3.5" /> {isWrite ? t('Dijalankan') : t('Dibaca')}
+            </span>
+          )}
+        </div>
+
+        {args.content && (
+          <div className="p-2 rounded bg-background border border-border/40 text-xs font-mono text-foreground/90 max-h-24 overflow-y-auto whitespace-pre-wrap">
+            {args.content.slice(0, 400)}
+          </div>
+        )}
+
+        {toolCall.result?.message && (
+          <pre className="p-2 rounded bg-background border border-border/40 text-2xs font-mono text-foreground/90 whitespace-pre-wrap max-h-40 overflow-y-auto">
+            {toolCall.result.message}
+          </pre>
+        )}
+
+        {!isExecuted && !isCancelled && (
+          <div className="flex items-center gap-2 pt-1 border-t border-border/40">
+            <Button
+              size="sm"
+              onClick={onExecute}
+              className="text-xs h-7 bg-primary text-primary-foreground font-semibold gap-1 cursor-pointer"
+            >
+              {isWrite ? t('Jalankan Sekarang') : t('Baca Notion')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onCancel}
+              className="text-xs h-7 text-muted-foreground hover:text-foreground"
+            >
+              {t('Batalkan')}
+            </Button>
+          </div>
         )}
       </div>
     );

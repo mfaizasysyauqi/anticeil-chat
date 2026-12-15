@@ -144,7 +144,7 @@ defmodule AnticeilWeb.CreatorOAuthTest do
     for {provider, scope} <- [
           {"gmail", "gmail.readonly"},
           {"drive", "drive.readonly"},
-          {"calendar", "calendar.readonly"}
+          {"calendar", "calendar.events"}
         ] do
       init =
         request(
