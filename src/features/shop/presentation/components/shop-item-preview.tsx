@@ -137,7 +137,7 @@ export function ShopItemPreview({
 
           {currentUser?.name ? (
             <div className="min-w-0 z-10 space-y-0.5">
-              <div className={cn('text-xs font-bold drop-shadow-sm flex items-center gap-2 leading-none', nameplateTextClass)}>
+              <div className={cn('text-xs font-bold flex items-center gap-2 leading-none', nameplateTextClass)}>
                 <DisplayNameText name={currentUser.name} userId={currentUser.id} className="truncate" />
                 <span className="text-4xs px-1.5 py-0.5 rounded bg-primary/40 text-primary-foreground font-bold shrink-0">{t('NAMECARD')}</span>
               </div>

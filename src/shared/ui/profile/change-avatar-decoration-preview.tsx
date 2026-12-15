@@ -33,7 +33,7 @@ export function ChangeAvatarDecorationPreview({
   return (
     <div className="flex flex-col items-center justify-center gap-6 w-full">
       {/* Big Avatar Preview */}
-      <div className="w-[170px] max-w-full aspect-square rounded-xl bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
+      <div className="w-[170px] max-w-full aspect-square rounded-full bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
         <AnticeilAvatarMannequin
           size="xl"
           className="size-full"

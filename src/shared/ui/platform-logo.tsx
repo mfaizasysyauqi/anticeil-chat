@@ -1,6 +1,24 @@
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { cn } from '@/shared/utils/index';
 
+const KNOWN_PLATFORM_IDS = new Set([
+  'github',
+  'twitch',
+  'youtube',
+  'bluesky',
+  'gmail',
+  'drive',
+  'notion',
+  'telegram',
+  'discord',
+  'calendar',
+  'anticeil-flow',
+]);
+
+export function hasPlatformLogo(platformId?: string): boolean {
+  return KNOWN_PLATFORM_IDS.has((platformId || '').toLowerCase());
+}
+
 export interface PlatformLogoProps {
   platformId?: string;
   className?: string;

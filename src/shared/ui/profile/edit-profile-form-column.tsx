@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { Gamepad2, Image as ImageIcon, Layers, Pencil, Plus, Trash2, Zap } from 'lucide-react';
+import { Image as ImageIcon, Layers, Pencil, Plus, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { useTranslation } from '@/core/i18n/index';
@@ -9,6 +9,7 @@ import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
 import { EditProfileAvatarSection } from '@/shared/ui/profile/edit-profile-avatar-section.tsx';
 import type { EditProfileFormColumnProps } from '@/shared/ui/profile/edit-profile-form-column-types.ts';
@@ -106,10 +107,11 @@ export function EditProfileFormColumn({
             )}
 
             <div className="flex items-center gap-3 relative z-10 pointer-events-none">
-              <div className="size-8 rounded-full bg-secondary border border-border flex items-center justify-center relative">
-                <Gamepad2 className="size-4 text-muted-foreground" />
-                <div className="absolute bottom-0 right-0 size-2 rounded-full bg-status-offline border border-card" />
-              </div>
+              <AnticeilAvatarMannequin
+                size="sm"
+                statusDot
+                statusColor="hsl(var(--status-offline))"
+              />
               {profileNameplate && profileNameplate !== 'none' ? (
                 <span className="font-bold text-xs text-scrim-foreground drop-shadow-sm">
                   {NAMEPLATES_LIST.find((n) => n.id === profileNameplate)?.name || profileNameplate}

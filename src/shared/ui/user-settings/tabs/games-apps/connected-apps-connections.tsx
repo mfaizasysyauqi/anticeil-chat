@@ -1,7 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { X } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
-import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import {
@@ -9,6 +8,7 @@ import {
   type ConnectedPlatformItem,
 } from '@/shared/contracts/user-settings/platforms';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
+import { AppConnectorGrid } from '@/shared/ui/app-connector-grid';
 import { connectGitHubWithOAuth } from '@/shared/api/auth/github-oauth';
 import { connectCreatorWithOAuth, isCreatorOAuthProvider } from '@/shared/api/auth/creator-oauth';
 import { ConnectAppTokenDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-app-token-dialog';
@@ -46,6 +46,44 @@ export function ConnectedAppsConnections({
       .catch(() => {});
   }, []);
 
+  const handleConnect = async (platform: ConnectedPlatformItem) => {
+    if (isConnecting) return;
+    if (userConnections.some((connection) => connection.platformId === platform.id)) {
+      toast.info(t('{{platform}} sudah terhubung.', { platform: platform.name }));
+      return;
+    }
+    if (platform.connectMode === 'token') {
+      setTokenPlatform(platform);
+      return;
+    }
+    setIsConnecting(true);
+    try {
+      let accountName = platform.name;
+      if (platform.connectMode === 'oauth_creator' && isCreatorOAuthProvider(platform.id)) {
+        const res = await connectCreatorWithOAuth(platform.id);
+        accountName = res.accountName || platform.name;
+      } else {
+        const res = await connectGitHubWithOAuth();
+        accountName = res.login || platform.name;
+      }
+      const refreshed = await gamesAppsApi.getUserConnections();
+      setUserConnections(refreshed);
+      toast.success(
+        t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
+          platform: platform.name,
+          login: accountName,
+        }),
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : undefined;
+      toast.error(
+        message || t('Gagal menghubungkan {{platform}} via OAuth.', { platform: platform.name }),
+      );
+    } finally {
+      setIsConnecting(false);
+    }
+  };
+
   return (
     <div id="connected-connections" className="scroll-mt-6 space-y-5">
       <div>
@@ -64,78 +102,29 @@ export function ConnectedAppsConnections({
         <div className="text-xs font-bold label-caps text-muted-foreground">
           {t('Hubungkan aplikasi baru')}
         </div>
-        <div className="flex flex-wrap gap-2 pt-1">
-          {availablePlatforms.map((p) => {
+        <AppConnectorGrid
+          entries={availablePlatforms.map((platform) => {
             const isConnected = userConnections.some(
-              (c) => c.platformId === p.id,
+              (connection) => connection.platformId === platform.id,
             );
-            return (
-              <button
-                key={p.id}
-                type="button"
-                disabled={isConnecting}
-                onClick={async () => {
-                  if (isConnecting) return;
-                  if (isConnected) {
-                    toast.info(t('{{platform}} sudah terhubung.', { platform: p.name }));
-                    return;
-                  }
-                  if (p.connectMode === 'token') {
-                    setTokenPlatform(p);
-                    return;
-                  }
-                  setIsConnecting(true);
-                  try {
-                    let accountName = p.name;
-                    if (p.connectMode === 'oauth_creator' && isCreatorOAuthProvider(p.id)) {
-                      const res = await connectCreatorWithOAuth(p.id);
-                      accountName = res.accountName || p.name;
-                    } else {
-                      const res = await connectGitHubWithOAuth();
-                      accountName = res.login || p.name;
-                    }
-                    const refreshed = await gamesAppsApi.getUserConnections();
-                    setUserConnections(refreshed);
-                    toast.success(
-                      t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
-                        platform: p.name,
-                        login: accountName,
-                      }),
-                    );
-                  } catch (err) {
-                    const message = err instanceof Error ? err.message : undefined;
-                    toast.error(
-                      message || t('Gagal menghubungkan {{platform}} via OAuth.', { platform: p.name }),
-                    );
-                  } finally {
-                    setIsConnecting(false);
-                  }
-                }}
-                className={cn(
-                  'h-10 px-3.5 rounded-xl border border-border/70 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm relative group',
-                  isConnected
-                    ? 'bg-success/10 border-success/60 text-foreground'
-                    : 'bg-card hover:bg-muted/40 hover:border-border',
-                )}
-                title={t(p.description)}
-              >
-                <PlatformLogo platformId={p.id} className="size-4" />
-                <span>
-                  {isConnecting
-                    ? t('Menyambung...')
-                    : isConnected
-                    ? `${p.name} (${t('Terhubung')})`
-                    : p.connectMode === 'oauth_github'
-                      ? `${t('Hubungkan')} ${p.name} OAuth`
-                      : `${t('Hubungkan')} ${p.name}`}
-                </span>
-                {isConnected && (
-                  <span className="size-2 rounded-full bg-success" />
-                )}
-              </button>
-            );
+            return {
+              id: platform.id,
+              name: platform.name,
+              subtitle: t(platform.description),
+              connected: isConnected,
+              busy: isConnecting,
+              actionLabel: isConnecting
+                ? t('Menyambung...')
+                : isConnected
+                  ? t('Terhubung')
+                  : t('Hubungkan'),
+            };
           })}
-        </div>
+          onAction={(appId) => {
+            const platform = availablePlatforms.find((item) => item.id === appId);
+            if (platform) void handleConnect(platform);
+          }}
+        />
 
         <McpServersSection servers={mcpServers} setServers={setMcpServers} />
       </div>

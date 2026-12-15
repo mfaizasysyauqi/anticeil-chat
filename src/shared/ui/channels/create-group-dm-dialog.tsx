@@ -245,18 +245,16 @@ export function CreateGroupDmDialog({
       )}
 
       {/* Search Friend Input */}
-      <div className="px-4 py-2.5 border-b border-border/50 bg-background">
-        <div className="relative">
-          <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          <Input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('Ketik nama teman untuk mencari...')}
-            className="h-8.5 pl-8 text-xs bg-muted/40 border-sidebar-border"
-            autoFocus
-          />
-        </div>
+      <div className="relative">
+        <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={t('Ketik nama teman untuk mencari...')}
+          className="h-8.5 pl-8 text-xs bg-muted/40 border-sidebar-border"
+          autoFocus
+        />
       </div>
 
       {/* Friends List */}

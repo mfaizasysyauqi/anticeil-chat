@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { Button } from '@/shared/ui/button';
-import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { AiCreditsPanel } from '@/shared/ui/atlas/ai-credits-dialog.tsx';
 import { AtlasByokPanel } from '@/shared/ui/atlas/atlas-byok-panel.tsx';
@@ -10,6 +9,7 @@ import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
 import { AtlasMemoryPanel } from '@/shared/ui/atlas/atlas-memory-panel.tsx';
 import { AtlasSchedulePanel } from '@/shared/ui/atlas/atlas-schedule-panel.tsx';
 import { AtlasSkillsSection } from '@/shared/ui/atlas/atlas-skills-section.tsx';
+import { AppConnectorGrid } from '@/shared/ui/app-connector-grid';
 import { McpServersSection } from '@/shared/ui/user-settings/tabs/games-apps/mcp-servers-section';
 import type { McpServerDto } from '@/shared/api/user-settings/mcp-servers-api';
 import type { AtlasMemoryState } from '@/shared/hooks/atlas/use-atlas-memory.ts';
@@ -188,65 +188,41 @@ function ConnectorsSection({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {availablePlatforms.map((app) => {
+      <AppConnectorGrid
+        entries={availablePlatforms.map((app) => {
           const isConnected = connectedApps.includes(app.id);
           const isBusy = connectingAppId === app.id;
-          const isToken = app.connectMode === 'token';
 
-          const subtitle =
-            isConnected && app.id === 'github' && githubAccount?.login
-              ? t('Terhubung via OAuth sebagai @{{login}}', { login: githubAccount.login })
-              : t(app.description);
-
-          return (
-            <div
-              key={app.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-3"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="size-9 rounded-md border border-border bg-muted/40 flex items-center justify-center shrink-0">
-                  <PlatformLogo platformId={app.id} className="size-4" />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-foreground truncate">
-                      {app.name}
-                    </span>
-                    {isConnected && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-1.5 py-0.5 text-xss font-medium text-success-text">
-                        <span className="size-1.5 rounded-full bg-success" />
-                        {t('Aktif')}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-2xs text-muted-foreground line-clamp-1">{subtitle}</p>
-                </div>
-              </div>
-
-              <Button
-                type="button"
-                size="sm"
-                variant={isConnected ? 'outline' : 'default'}
-                disabled={isBusy}
-                onClick={() => (isToken ? onConnectToken?.(app) : onToggleConnector(app.id))}
-                className="h-7 px-3 text-2xs shrink-0 cursor-pointer"
-              >
-                {isBusy
-                  ? t('Menyambung...')
-                  : isToken
-                    ? isConnected
-                      ? t('Kelola')
-                      : t('Hubungkan')
-                    : isConnected
-                      ? t('Putuskan')
-                      : t('Hubungkan')}
-              </Button>
-            </div>
-          );
+          return {
+            id: app.id,
+            name: app.name,
+            subtitle:
+              isConnected && app.id === 'github' && githubAccount?.login
+                ? t('Terhubung via OAuth sebagai @{{login}}', { login: githubAccount.login })
+                : t(app.description),
+            connected: isConnected,
+            busy: isBusy,
+            actionLabel: isBusy
+              ? t('Menyambung...')
+              : app.connectMode === 'token'
+                ? isConnected
+                  ? t('Kelola')
+                  : t('Hubungkan')
+                : isConnected
+                  ? t('Putuskan')
+                  : t('Hubungkan'),
+          };
         })}
-      </div>
+        onAction={(appId) => {
+          const app = availablePlatforms.find((item) => item.id === appId);
+          if (!app) return;
+          if (app.connectMode === 'token') {
+            onConnectToken?.(app);
+          } else {
+            onToggleConnector(app.id);
+          }
+        }}
+      />
 
       <McpServersSection servers={mcpServers} setServers={setMcpServers} />
     </section>

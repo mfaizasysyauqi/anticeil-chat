@@ -20,3 +20,7 @@ When generating or updating digital cosmetic products for the Anticeil Shop (`pu
 4. **Bold Geometry & Dual-Mode Contrast (Light & Dark Mode)**:
    - Use thick, beveled 3D geometry so silhouettes read clearly at card thumbnail size.
    - Pair saturated/metallic/emissive cores with a dark rim/outline (`Solidify` with `use_backface_culling = True` on the outline material) so every asset pops cleanly in both Light Mode and Dark Mode.
+
+5. **APNG Frame Disposal — Never `BACKGROUND`**:
+   - `.apng` frames are delta rectangles; they MUST use `dispose_op = NONE` (`APNG_DISPOSE_OP_NONE`) with `blend_op = SOURCE`.
+   - `APNG_DISPOSE_OP_BACKGROUND` clears each frame's rectangle after it is shown, so browsers render only the currently moving region and the rest of the artwork turns transparent between frames.

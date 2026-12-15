@@ -49,9 +49,7 @@ export function getDeclaredNameplateTextTone(nameplateId?: string | null): Namep
 }
 
 export function getNameplateTextClassName(tone: NameplateTextTone): string {
-  return tone === 'dark'
-    ? 'text-neutral-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]'
-    : 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]';
+  return tone === 'dark' ? 'text-neutral-950' : 'text-white';
 }
 
 function getTextToneForRgb(rgb: [number, number, number]): NameplateTextTone {

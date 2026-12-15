@@ -12,10 +12,28 @@ import {
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
+import { hasPlatformLogo, PlatformLogo } from '@/shared/ui/platform-logo';
 import {
   gamesAppsApi,
   type AuthorizedAppDetail,
 } from '@/shared/api/user-settings/games-apps-api';
+
+const MEDIA_URL_PATTERN = /^(https?:\/\/|\/|data:image\/)/i;
+
+function AuthorizedAppIcon({ icon }: { icon?: string }) {
+  const value = (icon || '').trim();
+  if (!value) return null;
+
+  if (MEDIA_URL_PATTERN.test(value)) {
+    return <img src={value} alt="" className="size-full rounded-xl object-cover" />;
+  }
+
+  if (hasPlatformLogo(value)) {
+    return <PlatformLogo platformId={value} className="size-5" />;
+  }
+
+  return <span className="text-xl leading-none">{value}</span>;
+}
 
 interface ConnectedAppsAuthorizedProps {
   authorizedApps: AuthorizedAppDetail[];
@@ -80,8 +98,8 @@ export function ConnectedAppsAuthorized({
                 {/* App Header Row */}
                 <div className="p-4 flex items-center justify-between border-b border-border/40">
                   <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-xl bg-muted border border-border/60 flex items-center justify-center text-xl shadow-inner">
-                      {app.icon}
+                    <div className="size-10 rounded-xl bg-muted border border-border/60 flex items-center justify-center text-xl shadow-inner overflow-hidden">
+                      <AuthorizedAppIcon icon={app.icon} />
                     </div>
                     <div>
                       <div className="text-sm font-bold text-foreground">
