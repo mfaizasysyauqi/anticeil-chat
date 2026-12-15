@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261215_r11"
+  @cosmetic_asset_version "20261215_r12"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
@@ -21,7 +21,6 @@ defmodule Anticeil.Features.Billing.Shop do
     {"starlight_curtain", "Prism Veil", "profile_effect", true, false, 0, 140},
     {"golden_petals_fx", "Autumn Drift", "profile_effect", true, false, 0, 140},
     {"jade_fireflies_fx", "Firefly Hollow", "profile_effect", true, false, 0, 140},
-    {"solar_crown", "Solar Crown", "avatar_decoration", true, true, 0, 220},
     {"void_horns", "Obsidian Horns", "avatar_decoration", true, false, 0, 190},
     {"lava_forge_plate", "Molten Forge", "nameplate", true, false, 0, 170},
     {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180},

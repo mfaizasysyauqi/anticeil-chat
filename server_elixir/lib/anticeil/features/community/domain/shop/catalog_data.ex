@@ -110,13 +110,6 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       description: "Kunang-kunang giok & emas melintas pelan sesaat lalu menyisakan pijar sudut tenang."
     },
     %{
-      id: "solar_crown",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Mahkota surya emas berbingkai obsidian tebal dengan pijar permata kuning yang memancar sesaat."
-    },
-    %{
       id: "void_horns",
       collection: "Anticeil Originals",
       featured: true,
@@ -356,7 +349,8 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "neon_synth_frame",
                              "thunder_bolt_fx",
                              "sakura_crystal_fx",
-                             "cyber_hud_strip"
+                             "cyber_hud_strip",
+                             "solar_crown"
                            ])
 
   @seed_key "community_shop_catalog_seeded_v21_autumn_harvest"

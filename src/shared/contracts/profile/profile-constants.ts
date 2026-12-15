@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261215_r11';
+const COSMETIC_ASSET_VERSION = '20261215_r12';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -135,7 +135,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   starlight_curtain: blenderMediaSet('starlight_curtain'),
   golden_petals_fx: blenderMediaSet('golden_petals_fx'),
   jade_fireflies_fx: blenderMediaSet('jade_fireflies_fx'),
-  solar_crown: blenderMediaSet('solar_crown'),
   void_horns: blenderMediaSet('void_horns'),
   lava_forge_plate: blenderMediaSet('lava_forge_plate'),
   prism_wave_plate: blenderMediaSet('prism_wave_plate'),
@@ -216,7 +215,6 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'crimson_kitsune', label: 'Kitsune Mask', icon: 'sparkles' },
   { id: 'jade_bonsai', label: 'Jade Bonsai', icon: 'leaf' },
   { id: 'aurora_tiara', label: 'Frost Tiara', icon: 'sparkles' },
-  { id: 'solar_crown', label: 'Solar Crown', icon: 'sparkles' },
   { id: 'void_horns', label: 'Obsidian Horns', icon: 'sparkles' },
   { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
   { id: 'skeleton_crown_deco', label: 'Bone Crown', icon: 'sparkles' },
