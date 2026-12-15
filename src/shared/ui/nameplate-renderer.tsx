@@ -353,7 +353,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
       name={displayName}
       userId={userId}
       className={cn(
-        'min-w-0 truncate',
+        'min-w-0 truncate leading-none',
         NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
         resolvedTextClass,
       )}
@@ -410,7 +410,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
           <div className="min-w-0 grid grid-cols-1 items-center">
             <div
               className={cn(
-                'col-start-1 row-start-1 transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                'col-start-1 row-start-1 flex items-center transition-opacity duration-300 ease-out motion-reduce:transition-none',
                 active ? 'opacity-100' : 'opacity-0',
               )}
             >

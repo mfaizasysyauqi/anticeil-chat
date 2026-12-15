@@ -5,7 +5,8 @@ import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
 import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
-import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
+import { SHOP_BUNDLE_CHILDREN } from '@/shared/contracts/shop/shop-constants';
+import { getBuiltinBlenderMedia, PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -199,6 +200,98 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
   }
 
   // Bundle / Fallback
+  const bundleChildren = SHOP_BUNDLE_CHILDREN[item.id];
+  if (item.category === 'bundle' && bundleChildren?.length) {
+    const [decoId, frameId, plateId, effectId] = bundleChildren;
+    const decoMedia = getBuiltinBlenderMedia(decoId);
+    const frameMedia = getBuiltinBlenderMedia(frameId);
+    const plateMedia = getBuiltinBlenderMedia(plateId);
+    const effectMedia = getBuiltinBlenderMedia(effectId);
+
+    return (
+      <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-2">
+        <div className="absolute inset-0 bg-radial from-primary/20 via-transparent to-transparent pointer-events-none" />
+
+        {/* Left: Avatar Decoration */}
+        {decoMedia && (
+          <div className="absolute left-3 top-3 z-10 -rotate-6 transition-transform duration-300 group-hover:scale-105">
+            <AnticeilAvatarMannequin
+              size="md"
+              avatarUrl={currentUserAvatar}
+              decorationId={decoId}
+              decorationImageUrl={decoMedia.apng}
+              decorationWebpUrl={decoMedia.webp}
+              decorationStaticUrl={decoMedia.png}
+              preferWebp
+              playMode="on-active"
+              active={isCardHovered}
+              className="border border-border/70 shadow-md"
+            />
+          </div>
+        )}
+
+        {/* Right: Profile Effect */}
+        {effectMedia && (
+          <div className="absolute right-2.5 top-2 z-10 rotate-6 opacity-90 transition-transform duration-300 group-hover:scale-105">
+            <ProfilePopupSkeleton
+              size="xs"
+              effectId={effectId}
+              effectImageUrl={effectMedia.apng}
+              effectWebpUrl={effectMedia.webp}
+              effectStaticUrl={effectMedia.png}
+              preferWebp
+              playMode="on-active"
+              active={isCardHovered}
+            />
+          </div>
+        )}
+
+        {/* Bottom-left: Nameplate strip */}
+        {plateMedia && (
+          <div className="absolute left-2 bottom-6 z-20 -rotate-3 w-32 sm:w-36 shadow-lg rounded-md overflow-hidden border border-border/70 bg-card transition-transform duration-300 group-hover:scale-105">
+            <NameplateRowPreview
+              nameplateId={plateId}
+              imageUrl={plateMedia.apng}
+              webpUrl={plateMedia.webp}
+              staticUrl={plateMedia.png}
+              preferWebp
+              playMode="on-active"
+              active={isCardHovered}
+              displayName={currentUserName}
+              userId={currentUser?.id}
+              avatarUrl={currentUserAvatar}
+              revealOnHover
+            />
+          </div>
+        )}
+
+        {/* Center Hero: Profile Frame */}
+        {frameMedia && (
+          <div className="relative z-30 -rotate-3 scale-95 transition-transform duration-300 group-hover:scale-105">
+            <ProfilePopupSkeleton
+              size="xs"
+              frameId={frameId}
+              frameImageUrl={frameMedia.apng}
+              frameWebpUrl={frameMedia.webp}
+              frameStaticUrl={frameMedia.png}
+              preferWebp
+              playMode="on-active"
+              active={isCardHovered}
+              revealUser={isCardHovered}
+              userName={currentUserName}
+              userAvatarUrl={currentUserAvatar}
+            />
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-card/90 to-transparent pointer-events-none z-30" />
+        <span className="absolute bottom-2 left-2 text-4xs font-bold text-foreground/80 tracking-wider z-40">
+          {t('{{count}}PC BUNDLE', { count: bundleChildren.length })}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
       {(primaryUrl || webpUrl || staticUrl) && (

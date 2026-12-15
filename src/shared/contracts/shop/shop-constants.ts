@@ -4,6 +4,15 @@ import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 // Discord-style 1:1 Filter Definitions
+export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
+  skeleton_reaper_bundle: [
+    'skeleton_crown_deco',
+    'skeleton_ribcage_frame',
+    'skeleton_crypt_plate',
+    'skeleton_soul_fx',
+  ],
+};
+
 export const ITEM_TYPE_OPTIONS = [
   { id: 'avatar_decoration', label: 'Avatar Decorations' },
   { id: 'nameplate', label: 'Nameplates' },

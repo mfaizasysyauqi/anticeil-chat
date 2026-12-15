@@ -116,6 +116,7 @@ export function ShopView({
       <ShopItemModal
         open={Boolean(activeModalItem)}
         item={activeModalItem}
+        allItems={shop.items}
         onClose={() => setActiveModalItem(null)}
         currentUser={currentUser}
         balance={balance}
