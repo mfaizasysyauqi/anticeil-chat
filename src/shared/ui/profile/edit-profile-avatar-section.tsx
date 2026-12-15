@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
 interface EditProfileAvatarSectionProps {
   avatarInputRef: RefObject<HTMLInputElement | null>;
@@ -96,13 +95,13 @@ export function EditProfileAvatarSection({
             className="relative group-hover:scale-105 transition-transform"
             style={avatarSizeStyle}
           >
-            <div className="size-full rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center">
-              <AnticeilAvatarMannequin size="md" statusDot={false} className="size-full" />
-            </div>
-
-            {effectiveDecoration && effectiveDecoration !== 'none' ? (
-              <AvatarDecorationRenderer decorationId={effectiveDecoration} />
-            ) : null}
+            <AnticeilAvatarMannequin
+              size="md"
+              statusDot={false}
+              className="size-full"
+              style={fullSizeStyle}
+              decorationId={effectiveDecoration}
+            />
 
             {!hasDecoration && (
               <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
@@ -129,4 +128,9 @@ export function EditProfileAvatarSection({
 const avatarSizeStyle = {
   width: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX,
   height: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX,
+};
+
+const fullSizeStyle = {
+  width: '100%',
+  height: '100%',
 };

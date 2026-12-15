@@ -6,6 +6,7 @@ import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer
 
 export interface AnticeilAvatarMannequinProps {
   className?: string;
+  style?: React.CSSProperties;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   avatarUrl?: string | null;
   avatarWebpUrl?: string | null;
@@ -60,6 +61,7 @@ const SIZE_CONFIGS = {
  */
 export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = ({
   className,
+  style,
   size = 'md',
   avatarUrl,
   avatarWebpUrl,
@@ -82,6 +84,7 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
 
   return (
     <div
+      style={style}
       className={cn(
         'relative rounded-full flex items-center justify-center shrink-0 z-10 shadow-xs select-none',
         config.container,

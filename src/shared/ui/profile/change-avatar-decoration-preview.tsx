@@ -31,59 +31,59 @@ export function ChangeAvatarDecorationPreview({
   t,
 }: ChangeAvatarDecorationPreviewProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 w-full">
-      <div className="flex flex-col items-center justify-center gap-4 w-full">
-        {/* Big Avatar Preview */}
-        <div className="size-[170px] max-w-full rounded-xl bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
-          <AnticeilAvatarMannequin
-            size="xl"
-            avatarUrl={avatarUrl}
-            decorationId={selectedDecoration}
-            decorationImageUrl={selectedDecImageUrl}
-            playMode="always-once"
-            playTrigger={selectedDecoration}
-          />
-        </div>
+    <div className="flex flex-col items-center justify-center gap-6 w-full">
+      {/* Big Avatar Preview */}
+      <div className="w-[170px] max-w-full aspect-square rounded-xl bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
+        <AnticeilAvatarMannequin
+          size="xl"
+          className="size-full"
+          style={fullSizeStyle}
+          avatarUrl={avatarUrl}
+          decorationId={selectedDecoration}
+          decorationImageUrl={selectedDecImageUrl}
+          playMode="always-once"
+          playTrigger={selectedDecoration}
+        />
+      </div>
 
-        {/* Row of small avatars showing real scaling */}
-        <div className="flex items-center justify-center gap-3 h-14">
-          <AnticeilAvatarMannequin
-            size="lg"
-            avatarUrl={avatarUrl}
-            decorationId={selectedDecoration}
-            decorationImageUrl={selectedDecImageUrl}
-            playMode="always-once"
-            playTrigger={selectedDecoration}
-          />
+      {/* Row of small avatars showing real scaling */}
+      <div className="flex items-center justify-center gap-3 h-14">
+        <AnticeilAvatarMannequin
+          size="lg"
+          avatarUrl={avatarUrl}
+          decorationId={selectedDecoration}
+          decorationImageUrl={selectedDecImageUrl}
+          playMode="always-once"
+          playTrigger={selectedDecoration}
+        />
 
-          <AnticeilAvatarMannequin
-            size="md"
-            avatarUrl={avatarUrl}
-            decorationId={selectedDecoration}
-            decorationImageUrl={selectedDecImageUrl}
-            playMode="always-once"
-            playTrigger={selectedDecoration}
-          />
+        <AnticeilAvatarMannequin
+          size="md"
+          avatarUrl={avatarUrl}
+          decorationId={selectedDecoration}
+          decorationImageUrl={selectedDecImageUrl}
+          playMode="always-once"
+          playTrigger={selectedDecoration}
+        />
 
-          <AnticeilAvatarMannequin
-            size="xs"
-            avatarUrl={avatarUrl}
-            decorationId={selectedDecoration}
-            decorationImageUrl={selectedDecImageUrl}
-            playMode="always-once"
-            playTrigger={selectedDecoration}
-          />
+        <AnticeilAvatarMannequin
+          size="xs"
+          avatarUrl={avatarUrl}
+          decorationId={selectedDecoration}
+          decorationImageUrl={selectedDecImageUrl}
+          playMode="always-once"
+          playTrigger={selectedDecoration}
+        />
 
-          <AnticeilAvatarMannequin
-            size="xs"
-            className="size-5"
-            avatarUrl={avatarUrl}
-            decorationId={selectedDecoration}
-            decorationImageUrl={selectedDecImageUrl}
-            playMode="always-once"
-            playTrigger={selectedDecoration}
-          />
-        </div>
+        <AnticeilAvatarMannequin
+          size="xs"
+          className="size-5"
+          avatarUrl={avatarUrl}
+          decorationId={selectedDecoration}
+          decorationImageUrl={selectedDecImageUrl}
+          playMode="always-once"
+          playTrigger={selectedDecoration}
+        />
       </div>
 
       {/* Item info badge when locked */}
@@ -119,3 +119,8 @@ export function ChangeAvatarDecorationPreview({
     </div>
   );
 }
+
+const fullSizeStyle = {
+  width: '100%',
+  height: '100%',
+};
