@@ -74,8 +74,10 @@ export function useEditProfileLoader({
   const [hoveredShopDecoration, setHoveredShopDecoration] = useState<ShopItem | null>(null);
   const [shopProfileEffects, setShopProfileEffects] = useState<ShopItem[]>([]);
   const [shopProfileFrames, setShopProfileFrames] = useState<ShopItem[]>([]);
+  const [shopNameplates, setShopNameplates] = useState<ShopItem[]>([]);
   const [hoveredShopEffect, setHoveredShopEffect] = useState<ShopItem | null>(null);
   const [hoveredShopFrame, setHoveredShopFrame] = useState<ShopItem | null>(null);
+  const [hoveredShopNameplate, setHoveredShopNameplate] = useState<ShopItem | null>(null);
   const [, setIsLoadingWishlist] = useState(false);
 
   const [userConnections, setUserConnections] = useState<UserConnectionItem[]>([]);
@@ -213,6 +215,7 @@ export function useEditProfileLoader({
         if (Array.isArray(cList)) {
           setShopProfileEffects(cList.filter(i => i.category === 'profile_effect' || i.itemTypes?.includes('profile_effect')));
           setShopProfileFrames(cList.filter(i => i.category === 'profile_frame' || i.itemTypes?.includes('profile_frame')));
+          setShopNameplates(cList.filter(i => i.category === 'nameplate' || i.itemTypes?.includes('nameplate')));
         }
       })
       .catch(() => {})
@@ -258,7 +261,7 @@ export function useEditProfileLoader({
     : profileAvatarDecoration;
 
   const resolveShopCategoryItems = useCallback(
-    async (category: 'profile_effect' | 'profile_frame', cached: ShopItem[]) => {
+    async (category: 'profile_effect' | 'profile_frame' | 'nameplate', cached: ShopItem[]) => {
       let list = cached;
       if (!list || list.length === 0) {
         if (catalogItems.length > 0) {
@@ -297,6 +300,14 @@ export function useEditProfileLoader({
       setHoveredShopFrame(list[Math.floor(Math.random() * list.length)]);
     }
   }, [resolveShopCategoryItems, shopProfileFrames]);
+
+  const handleHoverNameplateBox = useCallback(async () => {
+    const list = await resolveShopCategoryItems('nameplate', shopNameplates);
+    if (list.length > 0) {
+      if (shopNameplates.length === 0) setShopNameplates(list);
+      setHoveredShopNameplate(list[Math.floor(Math.random() * list.length)]);
+    }
+  }, [resolveShopCategoryItems, shopNameplates]);
 
   const effectiveProfileEffect = hoveredShopEffect
     ? (hoveredShopEffect.animatedUrl || hoveredShopEffect.gifUrl || hoveredShopEffect.previewIcon || hoveredShopEffect.id)
@@ -360,10 +371,14 @@ export function useEditProfileLoader({
     setShopProfileEffects,
     shopProfileFrames,
     setShopProfileFrames,
+    shopNameplates,
+    setShopNameplates,
     hoveredShopEffect,
     setHoveredShopEffect,
     hoveredShopFrame,
     setHoveredShopFrame,
+    hoveredShopNameplate,
+    setHoveredShopNameplate,
     userConnections,
     setUserConnections,
     savedSnapshot,
@@ -373,6 +388,7 @@ export function useEditProfileLoader({
     effectiveDecoration,
     handleHoverEffectBox,
     handleHoverFrameBox,
+    handleHoverNameplateBox,
     effectiveProfileEffect,
     effectiveProfileFrame,
   };

@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261215_r6"
+  @cosmetic_asset_version "20261215_r7"
 
   @builtin_ids [
     {"sleepy_kitty", "Sleepy Kitty", "avatar_decoration", true, true, 0, 200},
@@ -36,7 +36,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"skeleton_ribcage_frame", "Ossuary Frame", "profile_frame", true, true, 0, 260},
     {"skeleton_crypt_plate", "Crypt Bone Plate", "nameplate", true, false, 0, 170},
     {"skeleton_soul_fx", "Soul Wisp", "profile_effect", true, false, 0, 180},
-    {"skeleton_reaper_bundle", "4pc Skeleton Bundle", "bundle", true, true, 0, 640}
+    {"skeleton_reaper_bundle", "4pc Skeleton Bundle", "bundle", true, true, 0, 640},
+    {"black_cat_ears_deco", "Velvet Cat Ears", "avatar_decoration", true, false, 0, 220},
+    {"black_cat_prowl_frame", "Midnight Cat Frame", "profile_frame", true, true, 0, 260},
+    {"black_cat_moon_plate", "Moonlit Cat Plate", "nameplate", true, false, 0, 170},
+    {"black_cat_paws_fx", "Phantom Paws", "profile_effect", true, false, 0, 180},
+    {"black_cat_bundle", "4pc Black Cat Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -45,6 +50,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "skeleton_ribcage_frame",
       "skeleton_crypt_plate",
       "skeleton_soul_fx"
+    ],
+    "black_cat_bundle" => [
+      "black_cat_ears_deco",
+      "black_cat_prowl_frame",
+      "black_cat_moon_plate",
+      "black_cat_paws_fx"
     ]
   }
 

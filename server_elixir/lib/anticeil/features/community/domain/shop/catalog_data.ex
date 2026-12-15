@@ -212,6 +212,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Skeleton: Bone Crown, Ossuary Frame, Crypt Bone Plate, & Soul Wisp."
+    },
+    %{
+      id: "black_cat_ears_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Telinga kucing beludru hitam dengan aksen pink lembut & lonceng emas di puncak avatar."
+    },
+    %{
+      id: "black_cat_prowl_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai kucing hitam dengan telinga menonjol di atas, ekor melingkar di sudut, & tapak amber."
+    },
+    %{
+      id: "black_cat_moon_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat malam tanpa border dengan siluet kucing hitam bermata amber & bulan purnama emas."
+    },
+    %{
+      id: "black_cat_paws_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Jejak tapak kucing emas menyala melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "black_cat_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Black Cat: Velvet Cat Ears, Midnight Cat Frame, Moonlit Cat Plate, & Phantom Paws."
     }
   ]
 
@@ -269,7 +301,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
                              "sakura_crystal_fx"
                            ])
 
-  @seed_key "community_shop_catalog_seeded_v17_skeleton_bundle"
+  @seed_key "community_shop_catalog_seeded_v18_black_cat_bundle"
 
   @default_shop_collections [
     %{

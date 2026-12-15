@@ -11,6 +11,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'skeleton_crypt_plate',
     'skeleton_soul_fx',
   ],
+  black_cat_bundle: [
+    'black_cat_ears_deco',
+    'black_cat_prowl_frame',
+    'black_cat_moon_plate',
+    'black_cat_paws_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

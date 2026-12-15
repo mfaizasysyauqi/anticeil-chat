@@ -51,13 +51,6 @@ export function ShopItemCard({
     >
       {/* Top Media Area */}
       <div className="relative w-full">
-        {/* Badge on top-left if present */}
-        {item.badge && (
-          <span className="absolute top-2.5 left-2.5 z-20 text-3xs font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30 backdrop-blur-md">
-            {t(item.badge)}
-          </span>
-        )}
-
         {/* Wishlist button on top-right */}
         <button
           type="button"
@@ -131,24 +124,32 @@ export function ShopItemCard({
             )}
           </div>
 
-          {isOwned ? (
-            <span className="h-7 px-2 sm:px-2.5 rounded-chip bg-success/15 border border-success/30 text-success-text text-3xs sm:text-xss font-bold flex items-center gap-1 shrink-0">
-              <Check className="size-3 stroke-[3]" />
-              <span>{t('Dimiliki')}</span>
-            </span>
-          ) : (
-            <Button
-              size="sm"
-              variant="default"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenItemDetail(item);
-              }}
-              className="h-7 px-2.5 sm:px-3 text-xs font-semibold cursor-pointer shadow-xs shrink-0"
-            >
-              <span>{t('Buka')}</span>
-            </Button>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {item.badge && (
+              <span className="inline-flex h-7 max-w-24 items-center rounded-full border border-primary/30 bg-primary/20 px-2 text-3xs font-bold text-primary">
+                <span className="truncate">{t(item.badge)}</span>
+              </span>
+            )}
+
+            {isOwned ? (
+              <span className="h-7 px-2 sm:px-2.5 rounded-chip bg-success/15 border border-success/30 text-success-text text-3xs sm:text-xss font-bold flex items-center gap-1 shrink-0">
+                <Check className="size-3 stroke-[3]" />
+                <span>{t('Dimiliki')}</span>
+              </span>
+            ) : (
+              <Button
+                size="sm"
+                variant="default"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenItemDetail(item);
+                }}
+                className="h-7 px-2.5 sm:px-3 text-xs font-semibold cursor-pointer shadow-xs shrink-0"
+              >
+                <span>{t('Buka')}</span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>
