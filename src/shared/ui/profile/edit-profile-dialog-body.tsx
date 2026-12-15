@@ -3,6 +3,7 @@ import { useTheme } from '@/core/theme/index';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { ProfilePreviewCard } from '@/shared/ui/profiles/profile-preview-card';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { compressAndLoadImage } from '@/shared/utils/profile-image-utils';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import type { Colony } from '@/core/types';
@@ -160,7 +161,7 @@ export function EditProfileDialogBody({
               'border-b-0 xl:border-r border-border/60'
             )}
           >
-            <div className="w-full max-w-[300px] sm:max-w-[316px] 2xl:max-w-[336px] py-6 my-auto">
+            <div className="py-6 my-auto" style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}>
               <ProfilePreviewCard
                 userId={currentUser?.id}
                 onOpenShop={handleOpenShop}

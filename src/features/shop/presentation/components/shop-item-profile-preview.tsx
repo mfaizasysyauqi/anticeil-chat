@@ -7,6 +7,7 @@ import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { ProfileEffectOverlay, ProfileFrameOverlay } from '@/shared/ui/profile-cosmetic-overlay';
 import { getProfileFrameClassName } from '@/shared/contracts/profile/profile-constants';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';;
 import { cn, formatUsername } from '@/shared/utils/index';
@@ -60,7 +61,7 @@ export function ShopItemProfilePreview({
         <>
           {previewToggle}
           <ProfilePopupSkeleton
-            size="lg"
+            size="md"
             effectId={isEffect ? item.id : undefined}
             effectImageUrl={isEffect ? mediaSrc : undefined}
             effectWebpUrl={isEffect ? webpMedia : undefined}
@@ -107,9 +108,10 @@ export function ShopItemProfilePreview({
         {previewToggle}
         <div
           className={cn(
-            'relative w-full max-w-[290px] sm:max-w-[310px] rounded-2xl bg-card overflow-visible z-10 select-none',
+            'relative rounded-2xl bg-card overflow-visible z-10 select-none',
             frameClass,
           )}
+          style={PROFILE_CARD_LAYOUT.WIDTH_STYLE}
         >
         {isEffect && (
           <ProfileEffectOverlay
@@ -138,7 +140,10 @@ export function ShopItemProfilePreview({
 
         <div className="relative z-10 overflow-hidden rounded-[inherit]">
         <div
-          className="h-24 w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0"
+          className={cn(
+            'w-full relative bg-cover bg-center overflow-hidden flex flex-col justify-end shrink-0',
+            PROFILE_CARD_LAYOUT.BANNER_HEIGHT_CLASS,
+          )}
           style={{
             backgroundColor: bannerUrl ? undefined : bannerColor,
             backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,

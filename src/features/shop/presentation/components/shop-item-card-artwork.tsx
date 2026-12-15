@@ -238,7 +238,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           )}
         >
           <ProfilePopupSkeleton
-            size="sm"
+            size="xs"
             effectId={isEffect ? item.id : undefined}
             effectImageUrl={isEffect ? primaryUrl : undefined}
             effectWebpUrl={isEffect ? webpUrl : undefined}

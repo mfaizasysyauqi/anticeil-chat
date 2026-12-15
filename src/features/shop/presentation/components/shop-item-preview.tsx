@@ -61,7 +61,7 @@ export function ShopItemPreview({
       className={cn(
         'relative bg-muted/30 flex items-center justify-center p-4 sm:p-5 border-b border-border/60 overflow-hidden shrink-0',
         item.category === 'profile_effect' || item.category === 'profile_frame'
-          ? 'min-h-64 sm:min-h-72 py-4 sm:py-5'
+          ? 'min-h-[380px] sm:min-h-[400px] py-4 sm:py-5'
           : 'h-36 sm:h-44',
       )}
     >
