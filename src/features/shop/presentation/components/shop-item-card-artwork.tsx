@@ -1,9 +1,10 @@
-import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
-import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';;
+import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
+import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
 import { PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
@@ -45,36 +46,19 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         <div className="absolute inset-0 bg-radial from-primary/10 via-transparent to-transparent pointer-events-none" />
 
         {/* Avatar Base Silhouette with Live Avatar Decoration */}
-        <div className="relative size-16 sm:size-18 rounded-full bg-muted border-2 border-border/70 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-          <AnticeilLogo
-            useGradient={false}
-            className={cn(
-              'size-8 sm:size-9 text-muted-foreground/60 transition-opacity duration-300 ease-out motion-reduce:transition-none',
-              isCardHovered && currentUserAvatar && 'opacity-0',
-            )}
-          />
-          {currentUserAvatar && (
-            <span
-              aria-hidden={!isCardHovered}
-              className={cn(
-                'absolute inset-0 rounded-full overflow-hidden transition-opacity duration-300 ease-out motion-reduce:transition-none',
-                isCardHovered ? 'opacity-100' : 'opacity-0',
-              )}
-            >
-              <img src={currentUserAvatar} alt={currentUserName} className="size-full object-cover" />
-            </span>
-          )}
-
-          <AvatarDecorationRenderer
-            decorationId={item.id}
-            imageUrl={primaryUrl}
-            webpUrl={webpUrl}
-            staticUrl={staticUrl}
-            preferWebp
-            playMode="on-active"
-            active={isCardHovered}
-          />
-        </div>
+        <AnticeilAvatarMannequin
+          size="card"
+          avatarUrl={currentUserAvatar}
+          avatarVisible={isCardHovered}
+          decorationId={item.id}
+          decorationImageUrl={primaryUrl}
+          decorationWebpUrl={webpUrl}
+          decorationStaticUrl={staticUrl}
+          playMode="on-active"
+          active={isCardHovered}
+          alt={currentUserName}
+          className="border-2 border-border/70 shadow-lg group-hover:scale-105 transition-transform duration-300"
+        />
 
         <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('DECORATION')}
@@ -116,27 +100,17 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
   if (item.category === 'profile_banner') {
     const bannerUrl = (item as any).bannerUrl || primaryUrl;
     return (
-      <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40">
-        {bannerUrl || webpUrl || staticUrl ? (
-          <CosmeticMedia
-            src={bannerUrl}
-            webpSrc={webpUrl}
-            staticSrc={staticUrl}
-            preferWebp
-            playMode="on-active"
-            active={isCardHovered}
-            alt={item.name}
-            className="absolute inset-0 size-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
-            loading="lazy"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent-indigo to-accent-purple opacity-60" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none" />
-        <span className="absolute bottom-2 left-2 text-4xs font-bold text-foreground/80 bg-background/70 px-1.5 py-0.5 rounded backdrop-blur-xs tracking-wider z-10 border border-border/40">
-          {t('BANNER')}
-        </span>
-      </div>
+      <ShopItemCoverPreview
+        imageUrl={bannerUrl}
+        webpUrl={webpUrl}
+        staticUrl={staticUrl}
+        alt={item.name}
+        playMode="on-active"
+        active={isCardHovered}
+        label={t('BANNER')}
+        mediaClassName="opacity-90 group-hover:scale-105 transition-transform duration-500"
+        className="h-32 sm:h-36 border-b border-border/40"
+      />
     );
   }
 
@@ -144,23 +118,16 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
     return (
       <div className="h-32 sm:h-36 p-3 relative flex items-center justify-center bg-muted/40 border-b border-border/40 overflow-hidden">
         <div className="absolute inset-0 bg-radial from-accent-purple/10 via-transparent to-transparent pointer-events-none" />
-        <div className="relative size-16 sm:size-18 rounded-full bg-secondary border-2 border-border/70 overflow-hidden flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-          {primaryUrl || webpUrl || staticUrl ? (
-            <CosmeticMedia
-              src={primaryUrl}
-              webpSrc={webpUrl}
-              staticSrc={staticUrl}
-              preferWebp
-              playMode="on-active"
-              active={isCardHovered}
-              alt={item.name}
-              className="size-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <AnticeilLogo useGradient={false} className="size-8 sm:size-9 text-muted-foreground/60" />
-          )}
-        </div>
+        <AnticeilAvatarMannequin
+          size="card"
+          avatarUrl={primaryUrl}
+          avatarWebpUrl={webpUrl}
+          avatarStaticUrl={staticUrl}
+          playMode="on-active"
+          active={isCardHovered}
+          alt={item.name}
+          className="border-2 border-border/70 shadow-lg group-hover:scale-105 transition-transform duration-300"
+        />
         <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('ANIMATED AVATAR')}
         </span>
@@ -222,7 +189,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
       <div className="h-32 sm:h-36 relative overflow-hidden bg-muted/40 border-b border-border/40 flex items-center justify-center p-3">
         <div className="absolute inset-0 bg-radial from-accent-purple/15 via-currency-dew/10 to-transparent pointer-events-none" />
         <div className="relative z-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-          <BadgeArtwork badgeId="dew_apprentice" size="lg" />
+          <BadgeArtwork badgeId={resolveShopBadgeArtworkId(item.id)} size="lg" />
         </div>
         <span className="absolute bottom-2 left-2 text-4xs font-bold text-muted-foreground/60 tracking-wider">
           {t('PROFILE BADGE')}

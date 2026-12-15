@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
-import { AnticeilAvatarMannequin, type AnticeilAvatarMannequinProps } from '@/shared/ui/anticeil-avatar-mannequin';
+import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { getDeclaredNameplateTextTone, getNameplateTextClassName } from '@/shared/ui/nameplate-text-tone';
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '@/shared/contracts/profile/profile-constants';
@@ -305,7 +305,6 @@ export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, '
   displayName?: string;
   userId?: string | null;
   avatarUrl?: string | null;
-  avatarSize?: AnticeilAvatarMannequinProps['size'];
   textClassName?: string;
   revealOnHover?: boolean;
   skeletonClassName?: string;
@@ -317,7 +316,6 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   displayName,
   userId,
   avatarUrl,
-  avatarSize,
   textClassName,
   revealOnHover = false,
   skeletonClassName,
@@ -327,6 +325,26 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   nameplateId,
   ...rendererProps
 }) => {
+  // The strip is authored at the fixed preview design width and scaled as a
+  // whole (like resizing an image), so art, avatar, and text always keep the
+  // same proportions at any rendered width.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageWidth, setStageWidth] = useState<number>(NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const nextWidth = entries[0]?.contentRect.width;
+      if (nextWidth) setStageWidth(nextWidth);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const stageScale = stageWidth / NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX;
+  const stageHeight = NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX / NAMEPLATE_LAYOUT.ASPECT_WIDTH;
+
   const resolvedTextClass =
     textClassName ?? getNameplateTextClassName(getDeclaredNameplateTextTone(nameplateId));
 
@@ -351,19 +369,29 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
 
   return (
     <div
+      ref={stageRef}
       className={cn(
         'relative overflow-hidden',
         NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
         className,
       )}
-      style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+      style={{ height: stageHeight * stageScale }}
     >
-      <NameplateRenderer
-        nameplateId={nameplateId}
-        active={active}
-        className={mediaClassName}
-        {...rendererProps}
-      />
+      <div
+        className="absolute left-0 top-0"
+        style={{
+          width: NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX,
+          height: stageHeight,
+          transform: `scale(${stageScale})`,
+          transformOrigin: 'top left',
+        }}
+      >
+        <NameplateRenderer
+          nameplateId={nameplateId}
+          active={active}
+          className={mediaClassName}
+          {...rendererProps}
+        />
       <div
         className={cn(
           'absolute inset-0 z-10 flex items-center justify-start',
@@ -372,7 +400,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
         )}
       >
         <AnticeilAvatarMannequin
-          size={avatarSize ?? NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
+          size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
           avatarUrl={avatarUrl}
           avatarVisible={revealOnHover ? active : undefined}
           statusDot
@@ -407,6 +435,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
         ) : (
           displayNameText
         )}
+      </div>
       </div>
     </div>
   );

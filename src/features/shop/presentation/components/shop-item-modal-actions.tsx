@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { openBadgesModal } from '@/shared/api/badges/badges-api';;
+import { resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { FriendMember } from '@/shared/contracts/friends/index';;
@@ -94,7 +95,7 @@ export function ShopItemModalActions({
             variant="default"
             onClick={() => {
               onClose();
-              openBadgesModal({ initialBadgeId: 'dew_apprentice' });
+              openBadgesModal({ initialBadgeId: resolveShopBadgeArtworkId(item.id) });
             }}
             className="w-full h-9 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
           >

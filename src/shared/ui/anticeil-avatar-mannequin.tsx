@@ -7,7 +7,7 @@ import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer
 export interface AnticeilAvatarMannequinProps {
   className?: string;
   style?: React.CSSProperties;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'card' | 'xl';
   avatarUrl?: string | null;
   avatarWebpUrl?: string | null;
   avatarStaticUrl?: string | null;
@@ -45,6 +45,11 @@ const SIZE_CONFIGS = {
   lg: {
     container: 'size-12 sm:size-14',
     logo: 'size-6.5 sm:size-7',
+    dot: 'size-3.5 -bottom-0.5 -right-0.5 border-2',
+  },
+  card: {
+    container: 'size-16 sm:size-18',
+    logo: 'size-8 sm:size-9',
     dot: 'size-3.5 -bottom-0.5 -right-0.5 border-2',
   },
   xl: {
@@ -107,6 +112,9 @@ export const AnticeilAvatarMannequin: React.FC<AnticeilAvatarMannequinProps> = (
             webpSrc={avatarWebpUrl}
             staticSrc={avatarStaticUrl}
             preferWebp={preferWebp}
+            playMode={playMode}
+            active={active}
+            playTrigger={playTrigger}
             alt={alt}
             className={cn(
               'absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none',

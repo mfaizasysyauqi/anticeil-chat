@@ -1,12 +1,9 @@
 import { RotateCcw } from 'lucide-react';
-import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
-import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
+import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
+import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
+import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
@@ -92,64 +89,20 @@ export function ShopItemPreview({
           playTrigger={playTriggerKey}
         />
       ) : item.category === 'nameplate' ? (
-        <div
-          className={cn(
-            'relative flex items-center justify-start bg-card border border-border/80 overflow-hidden shadow-2xl z-10 select-none',
-            NAMEPLATE_LAYOUT.SIZES.preview.containerClass,
-            NAMEPLATE_LAYOUT.SIZES.preview.paddingClass,
-            NAMEPLATE_LAYOUT.SIZES.preview.gapClass,
-          )}
-          style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
-        >
-          {primaryMedia || webpMedia || staticMedia ? (
-            <CosmeticMedia
-              src={primaryMedia}
-              webpSrc={webpMedia}
-              staticSrc={staticMedia}
-              preferWebp={false}
-              playMode="always-once"
-              playTrigger={playTriggerKey}
-              alt={item.name}
-              className={NAMEPLATE_LAYOUT.MEDIA_OVERSCAN_CLASS}
-              loading="eager"
-            />
-          ) : (
-            <NameplateRenderer
-              nameplateId={item.id}
-              webpUrl={webpMedia}
-              staticUrl={staticMedia}
-              preferWebp={false}
-              playMode="always-once"
-              playTrigger={playTriggerKey}
-            />
-          )}
-
-          <AnticeilAvatarMannequin
-            size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
-            avatarUrl={currentUser?.avatar}
-            statusDot
-            statusColor="hsl(var(--status-online))"
-          />
-
-          {currentUser?.name ? (
-            <DisplayNameText
-              name={currentUser.name}
-              userId={currentUser.id}
-              className={cn(
-                'relative z-10 min-w-0 truncate',
-                NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
-                nameplateTextClass,
-              )}
-            />
-          ) : (
-            <div
-              className={cn(
-                NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass,
-                'rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10',
-              )}
-            />
-          )}
-        </div>
+        <NameplateRowPreview
+          nameplateId={item.id}
+          imageUrl={primaryMedia}
+          webpUrl={webpMedia}
+          staticUrl={staticMedia}
+          preferWebp={false}
+          playMode="always-once"
+          playTrigger={playTriggerKey}
+          displayName={currentUser?.name}
+          userId={currentUser?.id}
+          avatarUrl={currentUser?.avatar}
+          textClassName={nameplateTextClass}
+          className="z-10 border border-border/80 bg-card shadow-2xl select-none"
+        />
       ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (
         <ShopItemProfilePreview
           item={item}
@@ -164,39 +117,28 @@ export function ShopItemPreview({
         <div className="relative flex flex-col items-center justify-center gap-2 z-10">
           <div className="relative flex items-center justify-center">
             <div className="absolute size-24 rounded-full bg-accent-purple/25 blur-2xl pointer-events-none" />
-            <BadgeArtwork badgeId="dew_apprentice" size="hero" />
+            <BadgeArtwork badgeId={resolveShopBadgeArtworkId(item.id)} size="hero" />
           </div>
           <span className="text-xss font-bold label-caps text-muted-foreground">
             {t('Profile Badge')}
           </span>
         </div>
       ) : (
-        <div className="absolute inset-0 size-full overflow-hidden">
-          {(primaryMedia || webpMedia || staticMedia || item.videoUrl) && (
-            <CosmeticMedia
-              src={primaryMedia}
-              webpSrc={webpMedia}
-              staticSrc={staticMedia}
-              videoSrc={item.videoUrl}
-              preferWebp={false}
-              playMode="always-once"
-              playTrigger={playTriggerKey}
-              alt={item.name}
-              className="absolute inset-0 size-full object-cover opacity-85 pointer-events-none select-none"
-              loading="eager"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-card/45 via-transparent to-transparent" />
-          <div className="absolute bottom-3 left-4 flex items-center gap-2.5 z-10">
-            <div className="size-8 rounded-full bg-card border border-border/60 backdrop-blur-xs flex items-center justify-center p-1.5 text-muted-foreground shrink-0">
-              <AnticeilLogo useGradient={false} className="size-full" />
-            </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-scrim-foreground drop-shadow-md truncate">{t(item.name)}</div>
-              <div className="text-xss text-scrim-muted">{t('Overlay animasi latar profil')}</div>
-            </div>
-          </div>
-        </div>
+        <ShopItemCoverPreview
+          imageUrl={primaryMedia}
+          webpUrl={webpMedia}
+          staticUrl={staticMedia}
+          videoUrl={item.videoUrl}
+          preferWebp={false}
+          playMode="always-once"
+          playTrigger={playTriggerKey}
+          alt={item.name}
+          loading="eager"
+          title={t(item.name)}
+          subtitle={t('Overlay animasi latar profil')}
+          mediaClassName="opacity-85 pointer-events-none select-none"
+          className="absolute inset-0 size-full"
+        />
       )}
     </div>
   );

@@ -2,10 +2,9 @@ import React from 'react';
 import { UploadCloud, Trash2, Sparkles } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
-import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
-import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopExtraMediaSlot } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopProductProfilePreview } from '@/features/shop/presentation/components/shop-product-profile-preview';
@@ -144,33 +143,20 @@ export function ShopProductAssetPreview({
 
           <div
             onClick={() => productFileInputRef.current?.click()}
-            className={`relative bg-card border border-border/80 flex items-center justify-start overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02] ${NAMEPLATE_LAYOUT.SIZES.preview.containerClass} ${NAMEPLATE_LAYOUT.SIZES.preview.paddingClass} ${NAMEPLATE_LAYOUT.SIZES.preview.gapClass}`}
-            style={{ ...NAMEPLATE_LAYOUT.PREVIEW_WIDTH_STYLE, ...NAMEPLATE_LAYOUT.ASPECT_STYLE }}
+            className="relative w-full flex justify-center select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
             title={t('Klik untuk upload / ganti file animasi nameplate')}
           >
-            {productImagePreview ? (
-              <CosmeticMedia
-                src={productImagePreview}
-                webpSrc={extraMediaPreviews.webp || undefined}
-                staticSrc={extraMediaPreviews.staticPng || undefined}
-                alt={t('Nameplate Preview')}
-                className="absolute inset-0 size-full object-cover pointer-events-none select-none z-0 opacity-95 animate-in fade-in duration-200"
-              />
-            ) : (
-              <div className="absolute inset-0 size-full bg-gradient-to-r from-accent-purple/20 via-primary/15 to-info/20 border-2 border-dashed border-primary/30 rounded-2xl pointer-events-none" />
-            )}
-
+            <NameplateRowPreview
+              imageUrl={productImagePreview || undefined}
+              webpUrl={extraMediaPreviews.webp || undefined}
+              staticUrl={extraMediaPreviews.staticPng || undefined}
+              className={
+                productImagePreview
+                  ? 'border border-border/80 bg-card shadow-2xl'
+                  : 'border-2 border-dashed border-primary/30 bg-gradient-to-r from-accent-purple/20 via-primary/15 to-info/20'
+              }
+            />
             <div className="absolute inset-0 bg-gradient-to-r from-scrim/80 via-scrim/40 to-transparent pointer-events-none z-[1]" />
-
-            <AnticeilAvatarMannequin
-              size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
-              statusDot
-              statusColor="hsl(var(--status-online))"
-            />
-
-            <div
-              className={`${NAMEPLATE_LAYOUT.SIZES.preview.skeletonClass} rounded-full bg-scrim-foreground/20 backdrop-blur-md z-10`}
-            />
           </div>
 
           <p className="text-xss text-muted-foreground text-center max-w-[300px] leading-tight">

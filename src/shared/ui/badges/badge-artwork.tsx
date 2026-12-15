@@ -22,6 +22,16 @@ export interface BadgeArtworkProps {
   className?: string;
 }
 
+// Shop catalog badge items (dew_apprentice_badge, orbs_apprentice_badge) both
+// award the dew_apprentice artwork badge; other ids pass through unchanged.
+export function resolveShopBadgeArtworkId(shopItemId?: string | null): BadgeId {
+  if (!shopItemId) return 'dew_apprentice';
+  if (shopItemId === 'dew_apprentice_badge' || shopItemId === 'orbs_apprentice_badge') {
+    return 'dew_apprentice';
+  }
+  return shopItemId.replace(/_badge$/, '') as BadgeId;
+}
+
 export function BadgeArtwork({
   badgeId,
   tierIndex = 0,

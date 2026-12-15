@@ -36,7 +36,6 @@ export function ProfileShopItemVisual({ item, variant = 'thumb' }: ProfileShopIt
           imageUrl={item.gifUrl || mediaUrl}
           webpUrl={item.webpUrl}
           staticUrl={staticUrl || mediaUrl}
-          avatarSize="xs"
         />
       );
     }
