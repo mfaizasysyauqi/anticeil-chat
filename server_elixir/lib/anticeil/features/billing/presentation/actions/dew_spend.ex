@@ -31,6 +31,30 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.DewSpend do
     end
   end
 
+  def dew_balance(conn, params) do
+    if authorized?(conn) do
+      user_id = params["userId"] |> to_string() |> String.trim()
+
+      if user_id == "" do
+        conn |> put_status(400) |> json(%{ok: false, error: "USER_ID_REQUIRED"})
+      else
+        balance = Dew.load_user_dew_balance(user_id)
+
+        json(conn, %{
+          ok: true,
+          userId: user_id,
+          dew: balance.dew,
+          waterDew: balance.waterDew,
+          honeyDew: balance.honeyDew,
+          seasonKey: balance.seasonKey,
+          seasonEndsAt: balance.seasonEndsAt
+        })
+      end
+    else
+      conn |> put_status(401) |> json(%{ok: false, error: "INVALID_SERVICE_TOKEN"})
+    end
+  end
+
   defp respond({:ok, response}, conn, user_id) do
     json(conn, Map.merge(%{ok: true, userId: user_id, replayed: false}, response))
   end
