@@ -58,7 +58,15 @@ ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS super_reactions
                     ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS communication_disabled_until TIMESTAMP WITH TIME ZONE;
                     ALTER TABLE anticeil_community_members ADD COLUMN IF NOT EXISTS timeout_reason TEXT;
 
-                    CREATE TABLE IF NOT EXISTS anticeil_community_applications (
+                    DO $$
+                    BEGIN
+                        IF to_regclass('anticeil_community_applications') IS NOT NULL
+                           AND to_regclass('anticeil_community_join_requests') IS NULL THEN
+                            ALTER TABLE anticeil_community_applications RENAME TO anticeil_community_join_requests;
+                        END IF;
+                    END $$;
+                    DROP INDEX IF EXISTS idx_community_applications_hub;
+                    CREATE TABLE IF NOT EXISTS anticeil_community_join_requests (
                         id VARCHAR(128) PRIMARY KEY,
                         hub_id VARCHAR(128) NOT NULL,
                         user_id VARCHAR(128) NOT NULL,
@@ -69,7 +77,13 @@ ALTER TABLE anticeil_community_messages ADD COLUMN IF NOT EXISTS super_reactions
                         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                     );
-                    CREATE INDEX IF NOT EXISTS idx_community_applications_hub ON anticeil_community_applications(hub_id);
+                    CREATE INDEX IF NOT EXISTS idx_community_join_requests_hub ON anticeil_community_join_requests(hub_id);
+                    DO $$
+                    BEGIN
+                        IF to_regclass('anticeil_community_applications') IS NULL THEN
+                            EXECUTE 'CREATE VIEW anticeil_community_applications AS SELECT * FROM anticeil_community_join_requests';
+                        END IF;
+                    END $$;
 
                     CREATE TABLE IF NOT EXISTS anticeil_community_threads (
                         id VARCHAR(128) PRIMARY KEY,

@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopExtraMediaSlot } from '@/features/shop/presentation/hooks/use-shop-view';
 import { ShopProductProfilePreview } from '@/features/shop/presentation/components/shop-product-profile-preview';
@@ -143,7 +144,8 @@ export function ShopProductAssetPreview({
 
           <div
             onClick={() => productFileInputRef.current?.click()}
-            className="relative w-full max-w-[340px] h-14 sm:h-15 rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
+            className="relative w-full max-w-[340px] rounded-2xl bg-card border border-border/80 flex items-center px-3.5 gap-3 overflow-hidden shadow-2xl z-10 select-none cursor-pointer group/nameplate transition-transform hover:scale-[1.02]"
+            style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
             title={t('Klik untuk upload / ganti file animasi nameplate')}
           >
             {productImagePreview ? (

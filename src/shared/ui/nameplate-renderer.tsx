@@ -2,6 +2,7 @@ import React from 'react';
 import { cn } from '@/shared/utils/index';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '@/shared/contracts/profile/profile-constants';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 
 interface NameplateRendererProps {
   nameplateId?: string | null;
@@ -278,3 +279,21 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
     </div>
   );
 };
+
+export interface NameplateShowcaseProps extends NameplateRendererProps {
+  children?: React.ReactNode;
+}
+
+export const NameplateShowcase: React.FC<NameplateShowcaseProps> = ({
+  className,
+  children,
+  ...rendererProps
+}) => (
+  <div
+    className={cn('relative overflow-hidden', className)}
+    style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+  >
+    <NameplateRenderer {...rendererProps} />
+    {children}
+  </div>
+);

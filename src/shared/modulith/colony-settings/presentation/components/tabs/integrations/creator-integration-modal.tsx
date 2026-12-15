@@ -41,7 +41,6 @@ export function YoutubeIntegrationModal({
   onUpdated?: (integrations: Colony['integrations']) => void;
   t: TranslateFn;
 }) {
-  const [channelInput, setChannelInput] = useState('');
   const [roleId, setRoleId] = useState('__auto__');
   const [graceDays, setGraceDays] = useState('7');
   const [notifChannelId, setNotifChannelId] = useState('');
@@ -55,7 +54,6 @@ export function YoutubeIntegrationModal({
   useEffect(() => {
     if (isOpen) {
       setConfigState(initialConfig);
-      setChannelInput(initialConfig?.channelName || initialConfig?.channelUrl || '');
       setRoleId(initialConfig?.roleId || '__auto__');
       setGraceDays(String(initialConfig?.gracePeriodDays || 7));
       setNotifChannelId(initialConfig?.notificationChannelId || channels[0]?.id || '');
@@ -70,9 +68,6 @@ export function YoutubeIntegrationModal({
       .then((status) => {
         if (!active) return;
         setOauthStatus(status);
-        if (status.connected && status.accountName) {
-          setChannelInput(status.accountName);
-        }
       })
       .catch(() => undefined);
 
@@ -86,7 +81,6 @@ export function YoutubeIntegrationModal({
     try {
       const status = await connectCreatorWithOAuth(PROVIDER);
       setOauthStatus(status);
-      if (status.accountName) setChannelInput(status.accountName);
       toast.success(
         t('Akun {{platform}} (@{{login}}) terverifikasi & terhubung via OAuth!', {
           platform: PLATFORM_LABEL,
@@ -120,7 +114,6 @@ export function YoutubeIntegrationModal({
             }
           : prev,
       );
-      setChannelInput('');
       toast.info(t('Akun {{platform}} diputuskan.', { platform: PLATFORM_LABEL }));
     } catch (e) {
       toast.error(
@@ -134,16 +127,17 @@ export function YoutubeIntegrationModal({
   };
 
   const handleSave = async () => {
-    if (!channelInput.trim() && !oauthStatus?.connected) {
-      toast.error(t('Masukkan handle atau URL YouTube terlebih dahulu.'));
+    if (!oauthStatus?.connected) {
+      toast.error(t('Hubungkan akun YouTube via OAuth terlebih dahulu.'));
       return;
     }
     setIsSaving(true);
     try {
       const selectedRole = roles.find((r) => r.id === roleId);
+      const channelIdentity = oauthStatus.accountName || '';
       const res = await coloniesApi.saveCreatorIntegration(colonyId, PROVIDER, {
-        channelName: channelInput.trim(),
-        channelUrl: channelInput.trim(),
+        channelName: channelIdentity,
+        channelUrl: oauthStatus.profileUrl || channelIdentity,
         roleId: roleId === '__auto__' ? undefined : roleId,
         roleName: selectedRole?.name,
         gracePeriodDays: Number(graceDays),
@@ -164,13 +158,17 @@ export function YoutubeIntegrationModal({
   };
 
   const handleSyncNow = async () => {
+    if (!oauthStatus?.connected) {
+      toast.error(t('Hubungkan akun YouTube via OAuth terlebih dahulu.'));
+      return;
+    }
     setIsSyncing(true);
     try {
       const selectedRole = roles.find((r) => r.id === roleId);
+      const channelIdentity = oauthStatus.accountName || '';
       const res = await coloniesApi.syncCreatorIntegration(colonyId, PROVIDER, {
-        ...(channelInput.trim()
-          ? { channelName: channelInput.trim(), channelUrl: channelInput.trim() }
-          : {}),
+        channelName: channelIdentity,
+        channelUrl: oauthStatus.profileUrl || channelIdentity,
         roleId: roleId === '__auto__' ? undefined : roleId,
         roleName: selectedRole?.name,
         gracePeriodDays: Number(graceDays),
@@ -297,9 +295,6 @@ export function YoutubeIntegrationModal({
           </div>
 
           <CreatorIntegrationFormFields
-            channelLocked={Boolean(oauthStatus?.connected)}
-            channelInput={channelInput}
-            setChannelInput={setChannelInput}
             roleId={roleId}
             setRoleId={setRoleId}
             roles={roles}

@@ -10,8 +10,9 @@ import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import {
   gamesAppsApi,
   type RegisteredGame,
-  type LiveActivityPresence,
 } from '@/shared/api/user-settings/games-apps-api';
+import { useLiveActivity } from '@/shared/hooks/use-live-activity';
+import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 
 export type { RegisteredGame };
 
@@ -25,7 +26,7 @@ export function RegisteredGamesSubtab({
   const { t } = useTranslation();
 
   const [registeredGames, setRegisteredGames] = useState<RegisteredGame[]>([]);
-  const [activeActivity, setActiveActivity] = useState<LiveActivityPresence | null>(null);
+  const { activity: activeActivity } = useLiveActivity();
   const [isAddingGameDropdownOpen, setIsAddingGameDropdownOpen] =
     useState(false);
   const [selectedGameToAdd, setSelectedGameToAdd] = useState('');
@@ -33,7 +34,6 @@ export function RegisteredGamesSubtab({
 
   useEffect(() => {
     gamesAppsApi.getRegisteredGames().then(setRegisteredGames);
-    gamesAppsApi.getActiveActivity().then(setActiveActivity);
   }, []);
 
   const detectableGamesPreset = useMemo(
@@ -65,7 +65,7 @@ export function RegisteredGamesSubtab({
           {activeActivity?.title ? (
             <div className="flex items-center justify-center gap-3">
               <div className="size-10 rounded-xl bg-success/15 border border-success/30 flex items-center justify-center text-lg">
-                {activeActivity.icon || '🎮'}
+                <LiveActivityIcon activity={activeActivity} className="size-5" />
               </div>
               <div className="text-left">
                 <div className="text-sm font-bold text-foreground flex items-center gap-2">

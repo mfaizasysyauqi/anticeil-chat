@@ -210,7 +210,7 @@ export const enPart014: Record<string, string> = {
   "Tingkat Prioritas": "Tingkat Prioritas",
   "Tingkat saturasi": "Saturation level",
   "Tingkatkan colony untuk membuka gaya peran kustom.": "Boost colony to unlock custom role styles.",
-  "Tingkatkan keseruan koloni Anda dengan menambahkan game, musik, atau auto-moderasi dari App Directory.": "Level up your colony by adding games, music, or auto-moderation from the App Directory.",
+  "Tingkatkan keseruan koloni Anda dengan menambahkan game, musik, atau auto-moderasi dari App Directory.": "Level up your colony by adding games, music, or auto-moderation from the AntApps Directory.",
   "Tingkatkan paket untuk melanjutkan tanpa jeda.": "Upgrade your plan to continue without interruption.",
   "Tingkatkan Tampilan Profil Anda": "Upgrade Your Profile Look",
   "Tinjau jawaban calon anggota dan tentukan penerimaan atau penolakan.": "Review applicant answers and decide whether to approve or reject.",

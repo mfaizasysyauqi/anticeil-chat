@@ -128,7 +128,7 @@ import type {
 import type {
   Colony,
   ColonyCustomEmoji,
-  ColonyApp,
+  AntApp,
   ColonySafetySettings,
   ColonyCommunitySettings,
   ColonyOnboarding,
@@ -137,10 +137,10 @@ import type {
   ColonyTemplateSettings,
   ColonyInsights,
   ColonyAccessSettings,
-  ColonyApplication,
+  ColonyJoinRequest,
 } from '@/shared/contracts/colonies/colony';
 export type {
-  ColonyApp,
+  AntApp,
   ColonySafetySettings,
   ColonyCommunitySettings,
   ColonyOnboarding,
@@ -149,7 +149,7 @@ export type {
   ColonyTemplateSettings,
   ColonyInsights,
   ColonyAccessSettings,
-  ColonyApplication,
+  ColonyJoinRequest,
 };
 
 // ── Domain Aliases ────────────────────────────────────────────────────

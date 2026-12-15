@@ -12,7 +12,7 @@ export type ColonySettingsSection =
   | 'invites'
   | 'access'
   | 'integrations'
-  | 'app-directory'
+  | 'antapps-directory'
   | 'safety-setup'
   | 'audit-log'
   | 'bans'

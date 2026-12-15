@@ -4,6 +4,7 @@ import { cn } from '@/shared/utils/index';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { LiveActivityPresence, UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 
 interface PreviewNectarProfileCardProps {
   themePrimary: string;
@@ -147,7 +148,7 @@ export function PreviewNectarProfileCard({
                 <div className="p-3 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="size-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
-                      {liveActivity.icon || <Gamepad2 className="size-4" />}
+                      <LiveActivityIcon activity={liveActivity} className="size-4" />
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-foreground truncate">

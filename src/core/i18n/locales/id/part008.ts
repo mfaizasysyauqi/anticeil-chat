@@ -65,7 +65,6 @@ export const idPart008: Record<string, string> = {
   "Koneksi GitHub diputus": "Koneksi GitHub diputus",
   "Koneksi keluarga disimpan ke {{name}}!": "Koneksi keluarga disimpan ke {{name}}!",
   "Koneksi remaja berhasil diputuskan": "Koneksi remaja berhasil diputuskan",
-  "Konektor": "Hubungkan Aplikasi",
   "Hubungkan Aplikasi": "Hubungkan Aplikasi",
   "Konfigurasi hak akses, izin slash command, dan batasan saluran bot.": "Konfigurasi hak akses, izin slash command, dan batasan saluran bot.",
   "Konfigurasi Mesin AI berhasil disimpan!": "Konfigurasi Mesin AI berhasil disimpan!",

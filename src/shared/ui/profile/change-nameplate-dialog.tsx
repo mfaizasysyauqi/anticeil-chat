@@ -3,14 +3,14 @@ import { Ban, Store, Lock, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+import { NameplateShowcase } from '@/shared/ui/nameplate-renderer';
 import {
   getDeclaredNameplateTextTone,
   getNameplateTextClassName,
-  useNameplateTextTone,
 } from '@/shared/ui/nameplate-text-tone';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
-import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { ProfileCardPreview } from '@/shared/ui/profile-card-preview';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 
@@ -22,7 +22,20 @@ interface ChangeNameplateDialogProps {
   avatarUrl?: string | null;
   userName?: string;
   avatarDecoration?: string;
+  displayNameStyle?: string;
+  username?: string | null;
+  userId?: string;
   onOpenShop?: (category?: string) => void;
+}
+
+function resolveNameplateMedia(data?: {
+  animatedUrl?: string;
+  gifUrl?: string;
+  previewIcon?: string;
+  staticFrameSrc?: string;
+}): string | undefined {
+  if (!data) return undefined;
+  return data.animatedUrl || data.gifUrl || data.previewIcon || data.staticFrameSrc;
 }
 
 export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
@@ -33,6 +46,9 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
   avatarUrl,
   userName = 'User',
   avatarDecoration = 'none',
+  displayNameStyle,
+  username,
+  userId,
   onOpenShop,
 }) => {
   const { t, locale } = useTranslation();
@@ -54,7 +70,6 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
           if (Array.isArray(items) && items.length > 0) {
             setShopNameplates(items);
           } else {
-            // Fallback to static list if offline or empty
             setShopNameplates(
               NAMEPLATES_LIST.map((np) => ({
                 id: np.id,
@@ -111,79 +126,22 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     NAMEPLATES_LIST.find((n) => n.id === selectedNameplate) ||
     shopNameplates.find((n) => n.id === selectedNameplate);
 
-  const selectedPlateImageUrl =
-    selectedPlateData && ('gifUrl' in selectedPlateData || 'previewIcon' in selectedPlateData)
-      ? (selectedPlateData as any).gifUrl || (selectedPlateData as any).previewIcon
-      : undefined;
-  const selectedTextTone = useNameplateTextTone({
-    nameplateId: selectedNameplate,
-    imageUrl: selectedPlateImageUrl,
-  });
+  const selectedPlateImageUrl = resolveNameplateMedia(selectedPlateData);
 
   const previewContent = (
-    <div className="w-full">
-      <div className="text-2xs font-bold text-muted-foreground label-caps mb-3 px-1">
-        {t('Preview Member List')}
-      </div>
-
-      <div className="rounded-xl bg-background/80 p-4 flex flex-col gap-3 border border-border/60 shadow-inner">
-        {/* Dummy Row 1 */}
-        <div className="flex items-center gap-3 px-2 py-1 opacity-40">
-          <div className="size-8 rounded-full bg-muted-foreground/30 shrink-0" />
-          <div className="w-24 h-2.5 rounded-full bg-muted-foreground/25" />
-        </div>
-
-        {/* Active User Row 2 (with selected nameplate) */}
-        <div
-          className={cn(
-            'flex items-center gap-3 px-2.5 py-1.5 rounded-xl relative overflow-hidden transition-all',
-            selectedNameplate !== 'none'
-              ? 'bg-gradient-to-r from-primary/20 via-accent-cyan/15 to-accent-indigo/20 border border-primary/40'
-              : 'bg-muted/50 border border-transparent'
-          )}
-        >
-          {selectedNameplate !== 'none' && (
-            <NameplateRenderer
-              nameplateId={selectedNameplate}
-              imageUrl={selectedPlateImageUrl}
-              playMode="always-once"
-              playTrigger={selectedNameplate}
-            />
-          )}
-
-          {/* Anticeil Mannequin Avatar with decoration and status dot */}
-          <AnticeilAvatarMannequin
-            size="md"
-            avatarUrl={avatarUrl}
-            statusDot
-            statusColor="hsl(var(--status-online))"
-            decorationId={avatarDecoration}
-          />
-
-          {/* Display Name */}
-          <span
-            className={cn(
-              'font-bold text-sm select-none z-10 truncate',
-              getNameplateTextClassName(selectedTextTone),
-            )}
-          >
-            {userName}
-          </span>
-        </div>
-
-        {/* Dummy Row 3 */}
-        <div className="flex items-center gap-3 px-2 py-1 opacity-40">
-          <div className="size-8 rounded-full bg-muted-foreground/30 shrink-0" />
-          <div className="w-20 h-2.5 rounded-full bg-muted-foreground/25" />
-        </div>
-
-        {/* Dummy Row 4 */}
-        <div className="flex items-center gap-3 px-2 py-1 opacity-40">
-          <div className="size-8 rounded-full bg-muted-foreground/30 shrink-0" />
-          <div className="w-28 h-2.5 rounded-full bg-muted-foreground/25" />
-        </div>
-      </div>
-    </div>
+    <ProfileCardPreview
+      displayName={userName}
+      username={username}
+      userId={userId}
+      displayNameStyle={displayNameStyle}
+      avatarUrl={avatarUrl}
+      avatarDecoration={avatarDecoration}
+      nameplate={selectedNameplate}
+      customCosmeticUrls={
+        selectedPlateImageUrl ? { nameplate: selectedPlateImageUrl } : undefined
+      }
+      playTrigger={selectedNameplate}
+    />
   );
 
   return (
@@ -191,8 +149,8 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
       open={open}
       onClose={onClose}
       title={t('Change Nameplate')}
-      size="large"
-      previewWidth="wide"
+      size="3xl"
+      previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}
       onApply={handleApply}
       applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
       cancelLabel={t('Cancel')}
@@ -259,16 +217,19 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 type="button"
                 onClick={() => setSelectedNameplate(owned.id)}
                 className={cn(
-                  'w-28 h-20 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-all border relative overflow-hidden p-2 text-left',
+                  'w-28 rounded-xl flex flex-col items-center gap-1 cursor-pointer transition-all border relative p-1.5 text-left',
                   isSelected
                     ? 'border-primary bg-primary/20 ring-2 ring-primary/40 shadow-md'
                     : 'border-border/70 bg-card hover:bg-muted/60'
                 )}
                 title={owned.name}
               >
-                <NameplateRenderer
+                <NameplateShowcase
                   nameplateId={owned.id}
                   imageUrl={owned.gifUrl || owned.previewIcon}
+                  webpUrl={owned.webpUrl}
+                  staticUrl={owned.staticFrameSrc}
+                  className="w-full rounded-lg bg-scrim/40"
                 />
                 <span
                   className={cn(
@@ -314,31 +275,26 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
                 type="button"
                 onClick={() => setSelectedNameplate(plate.id)}
                 className={cn(
-                  'w-full h-12 rounded-xl border flex items-center justify-between px-3 relative overflow-hidden transition-all cursor-pointer group text-left bg-card',
+                  'w-full rounded-xl border flex items-center gap-2.5 p-2 relative overflow-hidden transition-all cursor-pointer group text-left bg-card',
                   isSelected
                     ? 'border-primary ring-2 ring-primary/40 shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                     : 'border-border/70 hover:border-border'
                 )}
                 title={`${plate.name} - ${plate.priceDew ? `${plate.priceDew} Dew` : `Rp ${plate.priceIdr?.toLocaleString()}`}`}
               >
-                <NameplateRenderer
+                <NameplateShowcase
                   nameplateId={plate.id}
                   imageUrl={plate.animatedUrl || plate.gifUrl || plate.previewIcon}
                   webpUrl={plate.webpUrl}
                   staticUrl={plate.staticFrameSrc}
+                  className="w-24 shrink-0 rounded-lg bg-scrim/40"
                 />
 
-                {/* Left: Discord Mock Member Pill: Anticeil Mannequin Avatar + Placeholder bar */}
-                <div className="flex items-center gap-2.5 relative z-10 pointer-events-none">
-                  <AnticeilAvatarMannequin
-                    size="xs"
-                    statusDot
-                    statusColor="hsl(var(--status-online))"
-                  />
-                  <div className="w-20 sm:w-28 h-2 rounded-full bg-scrim-foreground/20 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-foreground truncate">{plate.name}</div>
+                  <div className="text-xss text-muted-foreground truncate">{plate.description}</div>
                 </div>
 
-                {/* Right: Lock with price or Owned badge */}
                 <div className="relative z-10 flex items-center gap-1.5 shrink-0 pointer-events-none">
                   {isOwned ? (
                     <span className="text-xss font-bold text-success-text bg-success/15 px-2 py-0.5 rounded-full border border-success/30">
@@ -361,4 +317,3 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
     </SplitPaneDialog>
   );
 };
-

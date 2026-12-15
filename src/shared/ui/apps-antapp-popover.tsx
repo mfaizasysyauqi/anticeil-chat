@@ -8,9 +8,9 @@ import {
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
-import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
-import { appsApi } from '@/shared/api/apps/apps-api';
+import { ANT_APPS } from '@/shared/contracts/ant-apps/ant-apps-registry';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
+import { antAppsApi } from '@/shared/api/ant-apps/ant-apps-api';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { AppLogo } from '@/shared/ui/app-logo';
 import type { Colony } from '@/core/types';
@@ -22,7 +22,7 @@ export interface AppsAntAppPopoverProps {
   onLaunchAntApp: (antappId: string) => void;
   appsSearchQuery?: string;
   setAppsSearchQuery?: (query: string) => void;
-  apps?: VoiceAppDefinition[];
+  apps?: AntAppDefinition[];
   activeAppId?: string | null;
   onStopAntApp?: () => void;
   activeColony?: Colony | null;
@@ -54,12 +54,12 @@ export function AppsAntAppPopover({
   const appsSearchQuery = controlledQuery !== undefined ? controlledQuery : internalQuery;
   const setAppsSearchQuery = setControlledQuery || setInternalQuery;
 
-  const [appList, setAppList] = useState<VoiceAppDefinition[]>(initialApps || [...NATIVE_APPS]);
+  const [appList, setAppList] = useState<AntAppDefinition[]>(initialApps || [...ANT_APPS]);
 
-  // Sync with appsApi so newly registered or dynamic community apps update automatically
+  // Sync with antAppsApi so newly registered or dynamic community apps update automatically
   useEffect(() => {
     let isMounted = true;
-    appsApi.getApps().then((fetched) => {
+    antAppsApi.getApps().then((fetched) => {
       if (isMounted && Array.isArray(fetched) && fetched.length > 0) {
         setAppList(fetched);
       }
@@ -69,10 +69,12 @@ export function AppsAntAppPopover({
     };
   }, []);
 
-  const installedColonyApps = useMemo(() => activeColony?.installedApps || [], [activeColony?.installedApps]);
+  const installedAntApps = useMemo(() => activeColony?.installedAntApps || [], [activeColony?.installedAntApps]);
 
   const availableApps = useMemo(() => {
-    return isVoiceChannel ? appList : appList.filter((app) => !app.voiceOnly);
+    return isVoiceChannel
+      ? appList
+      : appList.filter((app) => !app.voiceOnly || app.supportsStandalone);
   }, [appList, isVoiceChannel]);
 
   const filteredApps = useMemo(() => {
@@ -87,13 +89,13 @@ export function AppsAntAppPopover({
   }, [availableApps, appsSearchQuery]);
 
   const filteredColonyApps = useMemo(() => {
-    if (!installedColonyApps.length) return [];
-    if (!appsSearchQuery.trim()) return installedColonyApps;
+    if (!installedAntApps.length) return [];
+    if (!appsSearchQuery.trim()) return installedAntApps;
     const q = appsSearchQuery.toLowerCase();
-    return installedColonyApps.filter(
+    return installedAntApps.filter(
       (a) => a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)
     );
-  }, [installedColonyApps, appsSearchQuery]);
+  }, [installedAntApps, appsSearchQuery]);
 
   const defaultTrigger = (
     <button
@@ -159,7 +161,7 @@ export function AppsAntAppPopover({
             {!appsSearchQuery && (
               <div>
                 <span className="text-xs font-bold text-foreground block mb-2">
-                  {t('Aktivitas Resmi Anticeil')}
+                  {t('AntApps Resmi Anticeil')}
                 </span>
                 <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
                   {availableApps.map((app) => {

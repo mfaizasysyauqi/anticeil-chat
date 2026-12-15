@@ -5,11 +5,13 @@ export interface ByokResponse {
   status: number;
   text: () => Promise<string>;
   json: () => Promise<unknown>;
+  base64: () => Promise<string | null>;
 }
 
 interface TauriByokResponse {
   status: number;
   body: string;
+  bodyBase64?: string | null;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -25,6 +27,16 @@ export function readJsonError(payload: unknown): string | undefined {
 }
 
 const BYOK_FETCH_TIMEOUT_MS = 45_000;
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
 
 export async function byokFetch(
   url: string,
@@ -48,6 +60,7 @@ export async function byokFetch(
       status: res.status,
       text: async () => res.body,
       json: async () => JSON.parse(res.body) as unknown,
+      base64: async () => res.bodyBase64 ?? null,
     };
   }
 
@@ -63,6 +76,7 @@ export async function byokFetch(
       status: res.status,
       text: () => res.text(),
       json: () => res.json() as Promise<unknown>,
+      base64: async () => arrayBufferToBase64(await res.arrayBuffer()),
     };
   } catch (err) {
     if (controller.signal.aborted && !init.signal?.aborted) {

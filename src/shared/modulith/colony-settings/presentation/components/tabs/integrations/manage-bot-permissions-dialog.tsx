@@ -4,7 +4,7 @@ import { SettingsButton, SettingsCard, SettingsCheckbox, SettingsFormLabel, Sett
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/shared/ui/dialog';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
-import type { ColonyApp, ColonyChannel } from '@/core/types';
+import type { AntApp, ColonyChannel } from '@/core/types';
 import { copyText, AVAILABLE_BOT_PERMISSIONS } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 import type { TranslateFn } from '@/shared/modulith/colony-settings/presentation/components/tabs/integrations/integrations-shared.ts';
 
@@ -18,7 +18,7 @@ export function ManageBotPermissionsDialog({
   onUninstall,
   t,
 }: {
-  managingApp: ColonyApp | null;
+  managingApp: AntApp | null;
   channels?: ColonyChannel[];
   isSaving?: boolean;
   isRevoking?: boolean;

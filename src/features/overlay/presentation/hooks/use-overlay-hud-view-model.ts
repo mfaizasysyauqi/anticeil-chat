@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { getNativeApp } from '@/shared/contracts/ant-apps/native-apps-registry';
+import { getAntApp } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import type { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 import type { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import type {
@@ -97,7 +97,7 @@ export function useOverlayHudViewModel({
 
   const runningAppMeta = useMemo(() => {
     if (!selectedAntAppId) return null;
-    return getNativeApp(selectedAntAppId) || null;
+    return getAntApp(selectedAntAppId) || null;
   }, [selectedAntAppId]);
 
   const isOverlayChannelDm = Boolean(

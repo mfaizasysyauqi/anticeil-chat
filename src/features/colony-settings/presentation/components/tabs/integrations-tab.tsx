@@ -46,7 +46,7 @@ export function IntegrationsTab({
     copiedUrl,
     followedChannels,
     setFollowedChannels,
-    installedApps,
+    installedAntApps,
     colonyRoles,
     isGuideOpen,
     setIsGuideOpen,
@@ -149,7 +149,7 @@ export function IntegrationsTab({
 
       <IntegrationsAppsSection
         t={t}
-        installedApps={installedApps}
+        installedAntApps={installedAntApps}
         onNavigateSection={onNavigateSection}
         onManageApp={setManagingApp}
         onRemoveApp={handleRemoveApp}

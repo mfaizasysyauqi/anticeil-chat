@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.AntApps
+  alias Anticeil.Features.AntApps.Presentation.AntApps
   alias Anticeil.Core.Kv
 
   test "og raster url conversion handles svg, data and relative paths" do
@@ -37,8 +37,8 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
     ])
 
     Kv.set("community_colonies", [
-      %{"id" => "c1", "installedApps" => [%{"id" => "myapp"}]},
-      %{"id" => "c2", "installedApps" => []}
+      %{"id" => "c1", "installedAntApps" => [%{"id" => "myapp"}]},
+      %{"id" => "c2", "installedAntApps" => []}
     ])
 
     catalog = AntApps.get_catalog()

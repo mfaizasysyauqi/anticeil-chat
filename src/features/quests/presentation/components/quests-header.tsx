@@ -29,7 +29,7 @@ export interface QuestsHeaderProps {
 
 /**
  * Reusable, DRY Quests App Bar Header
- * 100% consistent with FriendsHeader, AppsView, and ShopView.
+ * 100% consistent with FriendsHeader, AntAppsView, and ShopView.
  */
 export function QuestsHeader({
   onOpenSidebar,

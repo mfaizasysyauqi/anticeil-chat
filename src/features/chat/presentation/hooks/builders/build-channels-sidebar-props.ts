@@ -61,7 +61,7 @@ export function buildChannelsSidebarProps(state: any) {
     },
     onOpenChat: () => {
       setHomeView('ai');
-      navigate('/ai');
+      navigate('/atlas');
     },
     t,
   };

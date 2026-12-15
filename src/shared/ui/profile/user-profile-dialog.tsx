@@ -207,6 +207,8 @@ function UserProfileDialogContent({
           <ProfileNameplateStrip
             nameplate={nameplate}
             displayName={resolvedDisplayName}
+            userId={targetUserId}
+            displayNameStyle={displayNameStyle}
             customCosmeticUrls={customUrls}
           />
 

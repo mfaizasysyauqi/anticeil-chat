@@ -28,7 +28,7 @@ function groupAtlasVoices({
   };
 
   for (const voice of voices) {
-    if (voice.provider === 'kokoro_preset') {
+    if (voice.provider === 'kokoro_preset' || voice.provider === 'byok_tts') {
       buckets.preset.push(voice);
     } else if (userId && voice.ownerUserId === userId) {
       buckets.mine.push(voice);

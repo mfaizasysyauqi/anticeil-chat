@@ -167,23 +167,31 @@ defmodule Anticeil.Features.Community.Engine.KvParity do
     Kv.set("colony_templates_kv", next)
   end
 
-  def list_applications_kv(hub_id) do
-    case Kv.get("colony_applications_kv", %{}) do
-      %{} = map -> map[hub_id] || []
+  def list_join_requests_kv(hub_id) do
+    case Map.get(join_requests_map(), hub_id) do
+      list when is_list(list) -> list
       _ -> []
     end
   end
 
-  def upsert_application_kv(hub_id, application) do
-    map =
-      case Kv.get("colony_applications_kv", %{}) do
-        %{} = map -> map
-        _ -> %{}
-      end
-
+  def upsert_join_request_kv(hub_id, request) do
+    map = join_requests_map()
     list = map[hub_id] || []
-    next = [application | Enum.reject(list, &(&1["id"] == application["id"]))]
-    Kv.set("colony_applications_kv", Map.put(map, hub_id, next))
+    next = [request | Enum.reject(list, &(&1["id"] == request["id"]))]
+    Kv.set("colony_join_requests_kv", Map.put(map, hub_id, next))
+  end
+
+  defp join_requests_map do
+    case Kv.get("colony_join_requests_kv", nil) do
+      %{} = map ->
+        map
+
+      _ ->
+        case Kv.get("colony_applications_kv", %{}) do
+          %{} = map -> map
+          _ -> %{}
+        end
+    end
   end
 
   defp to_count(value) when is_integer(value), do: value

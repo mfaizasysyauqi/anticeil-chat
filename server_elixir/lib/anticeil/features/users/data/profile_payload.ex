@@ -1,9 +1,11 @@
 defmodule Anticeil.Features.Users.ProfilePayload do
   alias Anticeil.Core.Kv
   alias Anticeil.Features.Billing.Plans
-  alias Anticeil.Features.Community.Engine.{Connectors, Friends}
+  alias Anticeil.Features.Connectors.Data.Engine.Connectors
+  alias Anticeil.Features.Community.Engine.Friends
   alias Anticeil.Features.Community.Engine.Users, as: EngineUsers
   alias Anticeil.Features.Community.Notifications.Dispatch
+  alias Anticeil.Features.Community.Runtime.LiveActivity
   alias Anticeil.Features.Users.Permissions.{Policy, Settings}
   alias Anticeil.Features.Users.ProfileStore
 
@@ -14,7 +16,7 @@ defmodule Anticeil.Features.Users.ProfilePayload do
       base_payload
     else
       raw_conns = Connectors.load_user_connectors(target_user_id)
-      raw_live_activity = Kv.get("community_user_activity_#{target_user_id}", nil)
+      raw_live_activity = LiveActivity.get(target_user_id)
 
       clean_conns = ProfileStore.sanitize_public_connections(raw_conns)
 

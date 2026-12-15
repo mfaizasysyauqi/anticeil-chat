@@ -54,19 +54,14 @@ export function useUrlSync({
       const rawPathname = window.location.pathname;
       const pathname = rawPathname.toLowerCase();
 
-      if (
-        pathname === '/ai' ||
-        pathname.startsWith('/ai/') ||
-        pathname === '/ai-center' ||
-        pathname === '/command-center'
-      ) {
+      if (isAtlasPathname(pathname)) {
         setHomeView?.('ai');
         setActiveColonyId?.('anticeil');
         setActiveChannelId?.('');
       } else if (
         pathname === '/' ||
         pathname === '' ||
-        pathname === '/applications' ||
+        pathname === '/antapps' ||
         pathname === '/applications&activities' ||
         pathname === '/apps' ||
         pathname === '/app-directory'
@@ -144,19 +139,14 @@ export function useUrlSync({
       try {
         const rawPathname = window.location.pathname;
       const pathname = rawPathname.toLowerCase();
-        if (
-          pathname === '/ai' ||
-          pathname.startsWith('/ai/') ||
-          pathname === '/ai-center' ||
-          pathname === '/command-center'
-        ) {
+        if (isAtlasPathname(pathname)) {
           setHomeView?.('ai');
           setActiveColonyId?.('anticeil');
           setActiveChannelId?.('');
         } else if (
           pathname === '/' ||
           pathname === '' ||
-          pathname === '/applications' ||
+          pathname === '/antapps' ||
           pathname === '/applications&activities' ||
           pathname === '/apps' ||
           pathname === '/app-directory'
@@ -236,7 +226,7 @@ export function useUrlSync({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      let targetPath = '/applications';
+      let targetPath = '/antapps';
 
       if (activeColonyId && activeColonyId !== 'anticeil') {
         targetPath = `/channels/${activeColonyId}${activeChannelId ? '/' + activeChannelId : ''}`;
@@ -251,10 +241,10 @@ export function useUrlSync({
           case 'ai':
             targetPath = isAtlasAddonsPath(window.location.pathname)
               ? window.location.pathname
-              : '/ai';
+              : '/atlas';
             break;
           case 'apps':
-            targetPath = '/applications';
+            targetPath = '/antapps';
             break;
           case 'message-requests':
             targetPath = '/message-requests';
@@ -284,7 +274,7 @@ export function useUrlSync({
             targetPath = '/quests';
             break;
           default:
-            targetPath = '/applications';
+            targetPath = '/antapps';
             break;
         }
       }
@@ -321,4 +311,15 @@ export function useUrlSync({
       }
     } catch {}
   }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedAntAppId, channelsCount, isAntAppOpen]);
+}
+
+function isAtlasPathname(pathname: string): boolean {
+  return (
+    pathname === '/atlas' ||
+    pathname.startsWith('/atlas/') ||
+    pathname === '/ai' ||
+    pathname.startsWith('/ai/') ||
+    pathname === '/ai-center' ||
+    pathname === '/command-center'
+  );
 }

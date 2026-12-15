@@ -2,6 +2,7 @@ import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';;
@@ -98,7 +99,10 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
         <div className="absolute inset-0 bg-radial from-currency-dew/10 via-transparent to-transparent pointer-events-none" />
 
         {/* Discord/Anticeil Chat Row Preview */}
-        <div className="w-[92%] h-13 rounded-xl bg-card border border-border/60 p-2 flex items-center gap-2.5 relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors">
+        <div
+          className="w-[92%] rounded-xl bg-card border border-border/60 p-2 flex items-center gap-2.5 relative overflow-hidden shadow-lg group-hover:border-primary/50 transition-colors"
+          style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+        >
           {primaryUrl || webpUrl || staticUrl ? (
             <CosmeticMedia
               src={primaryUrl}

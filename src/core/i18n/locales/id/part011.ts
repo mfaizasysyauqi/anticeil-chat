@@ -300,6 +300,5 @@ export const idPart011: Record<string, string> = {
   "Reduced Motion": "Pengurangan Gerakan",
   "Reduces background noise and keyboard clicks from your microphone. Powered by Krisp Engine.": "Mengurangi kebisingan latar dan ketukan keyboard dari mikrofon Anda. Didukung oleh Krisp Engine.",
   "Reduces background noise from your mic. Powered by": "Kurangi kebisingan latar mikrofon Anda. Didukung oleh",
-  "Activity Apps": "Aplikasi Aktivitas",
   "Rekam langsung suara pewawancara yang sedang terhubung di panggilan suara ini": "Rekam langsung suara pewawancara yang sedang terhubung di panggilan suara ini",
 };

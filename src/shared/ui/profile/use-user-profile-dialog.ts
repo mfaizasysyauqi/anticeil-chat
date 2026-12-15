@@ -12,6 +12,8 @@ import { deriveUserProfileDialogView } from '@/shared/ui/profile/user-profile-di
 import { useUserProfileFriendship } from '@/shared/ui/profile/use-user-profile-friendship';
 import { useUserProfilePresence } from '@/shared/ui/profile/use-user-profile-presence';
 
+const PEER_PROFILE_REFRESH_MS = 15_000;
+
 interface UseUserProfileDialogParams {
   mode?: UserProfileDialogMode;
   userId?: string;
@@ -122,6 +124,22 @@ export function useUserProfileDialog({
       setMutualHubs(filteredMutual);
     });
 
+    const peerRefresh = !isSelfMode
+      ? window.setInterval(() => {
+          profileApi
+            .getProfile(targetUserId)
+            .then((data) => {
+              if (!active || !data) return;
+              setProfileData((prev) =>
+                prev
+                  ? { ...prev, currentActivity: data.currentActivity, presence: data.presence }
+                  : data,
+              );
+            })
+            .catch(() => {});
+        }, PEER_PROFILE_REFRESH_MS)
+      : undefined;
+
     const handleProfileUpdated = (e: Event) => {
       const detail = (e as CustomEvent<UserProfileData>).detail;
       if (detail && active && isSelfMode) {
@@ -132,6 +150,7 @@ export function useUserProfileDialog({
 
     return () => {
       active = false;
+      if (peerRefresh) window.clearInterval(peerRefresh);
       window.removeEventListener('anticeil_profile_updated', handleProfileUpdated);
       if (noteSaveTimerRef.current) clearTimeout(noteSaveTimerRef.current);
     };

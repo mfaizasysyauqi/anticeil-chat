@@ -59,7 +59,7 @@ export function buildOverlayWindowUrl(): string {
   if (typeof window === 'undefined') return '';
   const url = new URL(window.location.href);
   if (!url.pathname || url.pathname === '/') {
-    url.pathname = '/applications';
+    url.pathname = '/antapps';
   }
   url.searchParams.set(OVERLAY_WINDOW_QUERY_KEY, '1');
   return url.toString();

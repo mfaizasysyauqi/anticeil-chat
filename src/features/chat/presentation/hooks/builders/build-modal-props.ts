@@ -90,7 +90,7 @@ export function buildModalProps(state: any) {
       setActiveColonyId('anticeil');
       setActiveChannelId('');
       setHomeView('apps');
-      navigate('/applications');
+      navigate('/antapps');
     },
     t,
   };

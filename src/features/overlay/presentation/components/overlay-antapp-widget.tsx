@@ -4,14 +4,14 @@ import { LAYOUT_SIZES } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony } from '@/core/types';
 import type { LiveActivityPresence, RegisteredGame } from '@/shared/api/user-settings/games-apps-api';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { DraggableWidgetCard } from '@/features/overlay/presentation/components/draggable-widget-card';
 import type { OverlayWidgetPosition } from '@/features/overlay/presentation/components/overlay-hud-types';
 
 interface OverlayAntAppWidgetProps {
   opacity: number;
   position: OverlayWidgetPosition;
-  runningAppMeta: VoiceAppDefinition | null;
+  runningAppMeta: AntAppDefinition | null;
   liveActivity: LiveActivityPresence | null;
   activeColony?: Colony | null;
   registeredGames: RegisteredGame[];

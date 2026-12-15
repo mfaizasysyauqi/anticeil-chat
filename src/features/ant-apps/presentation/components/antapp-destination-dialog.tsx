@@ -5,7 +5,7 @@ import { AppLogo } from '@/shared/ui/app-logo';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
@@ -16,11 +16,11 @@ import { AntAppDestinationDmPicker } from '@/features/ant-apps/presentation/comp
 export interface AntAppDestinationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  app: VoiceAppDefinition | null;
+  app: AntAppDefinition | null;
   colonies: Colony[];
   channels: ColonyChannel[];
   members?: ColonyMember[];
-  onLaunchStandalone?: (app: VoiceAppDefinition) => void;
+  onLaunchStandalone?: (app: AntAppDefinition) => void;
   onConfirmLaunch: (options: {
     targetType: 'dm' | 'server';
     colonyId?: string;
@@ -42,7 +42,7 @@ export function AntAppDestinationDialog({
   onConfirmLaunch,
 }: AntAppDestinationDialogProps) {
   const { t } = useTranslation();
-  const isVoiceOnly = Boolean(app?.voiceOnly);
+  const isVoiceOnly = Boolean(app?.voiceOnly) && !app?.supportsStandalone;
   const [targetType, setTargetType] = useState<'server' | 'dm'>('server');
   const [searchQuery, setSearchQuery] = useState('');
 

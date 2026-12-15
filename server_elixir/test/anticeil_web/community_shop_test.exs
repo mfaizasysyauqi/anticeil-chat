@@ -247,8 +247,8 @@ defmodule AnticeilWeb.CommunityShopTest do
     assert ShopAdmin.get_community_apps() == []
 
     Anticeil.Core.Kv.set("community_colonies", [
-      %{"id" => "c1", "installedApps" => [%{"id" => "app1"}]},
-      %{"id" => "c2", "installedApps" => []}
+      %{"id" => "c1", "installedAntApps" => [%{"id" => "app1"}]},
+      %{"id" => "c2", "installedAntApps" => []}
     ])
 
     assert ShopAdmin.count_app_colonies_from_kv("app1") == 1

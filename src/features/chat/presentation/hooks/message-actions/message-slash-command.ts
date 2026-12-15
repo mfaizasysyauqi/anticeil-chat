@@ -29,7 +29,7 @@ export async function runSlashCommand({
   // ── Bot Slash Command Handling (Enforce Installed Apps Only) ──
   if (trimmedContent.startsWith('/')) {
     const rawCmd = trimmedContent.split(' ')[0].toLowerCase();
-    const installed = activeColony?.installedApps || [];
+    const installed = activeColony?.installedAntApps || [];
 
     const targetBot = installed.find((b) =>
       b.slashCommands?.some((c) => c.toLowerCase().startsWith(rawCmd)),

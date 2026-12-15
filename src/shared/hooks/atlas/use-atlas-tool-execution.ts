@@ -125,7 +125,7 @@ export function useAtlasToolExecution({
 
     if (toolCall.function.name === 'launch_application') {
       const args = toolCall.parsedArgs as LaunchAppArgs;
-      if (args.appId === 'apps-view' || args.appId === 'apps') {
+      if (args.appId === 'antapps-view' || args.appId === 'apps') {
         if (onOpenApps) {
           onOpenApps();
         } else if (typeof window !== 'undefined') {

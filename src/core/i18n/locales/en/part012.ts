@@ -143,7 +143,7 @@ export const enPart012: Record<string, string> = {
   "Schedule Message": "Schedule Message",
   "Sci-Fi": "Sci-Fi",
   "Screen Time Limits": "Screen Time Limits",
-  "Screening Questions (Pertanyaan Seleksi Masuk)": "Screening Questions (Join Application)",
+  "Screening Questions (Pertanyaan Seleksi Masuk)": "Screening Questions (Join Request)",
   "Search": "Search",
   "Search Bans by User Id or Username": "Search Bans by User Id or Username",
   "Search bots & apps...": "Search bots & apps...",

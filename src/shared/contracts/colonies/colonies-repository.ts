@@ -12,7 +12,7 @@ import type {
 import type {
   Colony,
   ColonyAccessSettings,
-  ColonyApplication,
+  ColonyJoinRequest,
   ColonyInsights,
   ColonySafetySettings,
 } from './colony';
@@ -138,13 +138,13 @@ export interface ColoniesRepository {
     payload: TimeoutColonyMemberInput,
   ) => Promise<{ success: boolean; timeout: ColonyTimeout | null }>;
   removeMemberTimeout: (colonyId: string, userId: string) => Promise<{ success: boolean }>;
-  getColonyApplications: (colonyId: string) => Promise<ColonyApplication[]>;
-  createColonyApplication: (
+  getJoinRequests: (colonyId: string) => Promise<ColonyJoinRequest[]>;
+  createJoinRequest: (
     colonyId: string,
     payload: { answers: Record<string, string>; userId?: string; userName?: string; userAvatar?: string },
-  ) => Promise<{ success: boolean; application?: ColonyApplication }>;
-  approveColonyApplication: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
-  rejectColonyApplication: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
+  ) => Promise<{ success: boolean; joinRequest?: ColonyJoinRequest }>;
+  approveJoinRequest: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
+  rejectJoinRequest: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
   getColonyTag: (colonyId: string) => Promise<Colony['serverTag']>;
   updateColonyTag: (colonyId: string, tag: Colony['serverTag']) => Promise<Colony['serverTag']>;
   getColonyAccess: (colonyId: string) => Promise<ColonyAccessSettings>;

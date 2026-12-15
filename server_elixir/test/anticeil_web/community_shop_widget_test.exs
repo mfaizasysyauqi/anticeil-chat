@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityShopWidgetTest do
 
   @moduletag :db
 
-  alias Anticeil.Core.Kv
+  alias Anticeil.Core.{Kv, Time}
 
   setup do
     for table <- [
@@ -250,7 +250,8 @@ defmodule AnticeilWeb.CommunityShopWidgetTest do
       "subtitle" => "Designing",
       "icon" => "🎨",
       "type" => "app",
-      "startedAt" => "2026-12-11T10:00:00.000Z"
+      "startedAt" => Time.now_iso(),
+      "updatedAt" => Time.now_iso()
     })
 
     feed = request(:get, "/v1/colonies/hub_widget/activity-feed")

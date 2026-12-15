@@ -10,7 +10,7 @@ export { RolesTab } from '@/features/colony-settings/presentation/components/tab
 export { InvitesTab } from '@/features/colony-settings/presentation/components/tabs/invites-tab';
 export { AccessTab } from '@/features/colony-settings/presentation/components/tabs/access-tab';
 export { IntegrationsTab } from '@/features/colony-settings/presentation/components/tabs/integrations-tab';
-export { AppDirectoryTab } from '@/features/colony-settings/presentation/components/tabs/app-directory-tab';
+export { AntAppsDirectoryTab } from '@/features/colony-settings/presentation/components/tabs/antapps-directory-tab';
 export { SafetySetupTab } from '@/features/colony-settings/presentation/components/tabs/safety-setup-tab';
 export { AuditLogTab } from '@/features/colony-settings/presentation/components/tabs/audit-log-tab';
 export { BansTab } from '@/features/colony-settings/presentation/components/tabs/bans-tab';

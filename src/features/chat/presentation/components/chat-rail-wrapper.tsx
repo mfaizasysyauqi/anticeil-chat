@@ -83,14 +83,14 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
         setActiveColonyId('anticeil');
         setActiveChannelId('');
         setHomeView?.('ai');
-        navigate?.('/ai');
+        navigate?.('/atlas');
       }}
       onSelectServer={(id) => {
         if (id === 'ai-center') {
           setActiveColonyId('anticeil');
           setActiveChannelId('');
           setHomeView?.('ai');
-          navigate?.('/ai');
+          navigate?.('/atlas');
           return;
         }
         if (id !== 'anticeil' && !currentUser) {
@@ -108,7 +108,7 @@ export const MiniRailWrapper: React.FC<MiniRailWrapperProps> = ({
             onNavigateToApps();
           } else {
             setHomeView?.('apps');
-            navigate?.('/applications');
+            navigate?.('/antapps');
           }
           return;
         }

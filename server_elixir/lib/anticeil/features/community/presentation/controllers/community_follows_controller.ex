@@ -39,14 +39,27 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityFollowsC
           if Map.has_key?(body, "enabled"), do: Map.put(u, :enabled, body["enabled"]), else: u
         end)
 
-      json(
-        conn,
-        Follows.update_followed_channel(%{
-          colonyId: colony_id,
-          followId: follow_id,
-          updates: updates
-        })
-      )
+      case Follows.update_followed_channel(%{
+             colonyId: colony_id,
+             followId: follow_id,
+             updates: updates
+           }) do
+        nil ->
+          conn
+          |> put_status(404)
+          |> json(%{
+            error: "FOLLOW_NOT_FOUND",
+            message: "Saluran yang diikuti tidak ditemukan."
+          })
+
+        {:error, message} ->
+          conn
+          |> put_status(400)
+          |> json(%{error: "INVALID_FOLLOW_TARGET", message: message})
+
+        updated ->
+          json(conn, updated)
+      end
     end)
   end
 
@@ -103,31 +116,33 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityFollowsC
           {:ok, %{callerId: caller_id}} ->
             actor_name = (conn.assigns[:principal] || %{})["name"] || "Admin"
 
-            try do
-              json(
-                conn,
-                Follows.follow_announcement_channel(%{
-                  sourceChannelId: source_channel_id,
-                  targetColonyId: target_colony_id,
-                  targetChannelId: target_channel_id,
-                  body: body,
-                  userId: caller_id,
-                  actorName: actor_name
-                })
-              )
-            rescue
-              error ->
-                conn
-                |> put_status(403)
-                |> json(%{
-                  error: "INVALID_FOLLOW_SOURCE",
-                  message: Exception.message(error)
-                })
-            end
+            Follows.follow_announcement_channel(%{
+              sourceChannelId: source_channel_id,
+              targetColonyId: target_colony_id,
+              targetChannelId: target_channel_id,
+              body: body,
+              userId: caller_id,
+              actorName: actor_name
+            })
+            |> reply_follow_result(conn)
         end
       end
     end)
   end
+
+  defp reply_follow_result({:error, :invalid_source, message}, conn) do
+    conn
+    |> put_status(403)
+    |> json(%{error: "INVALID_FOLLOW_SOURCE", message: message})
+  end
+
+  defp reply_follow_result({:error, :invalid_target, message}, conn) do
+    conn
+    |> put_status(400)
+    |> json(%{error: "INVALID_FOLLOW_TARGET", message: message})
+  end
+
+  defp reply_follow_result(record, conn), do: json(conn, record)
 
   defp with_colony_manager(conn, colony_id, fun) do
     with_user(conn, fn caller_id, conn ->

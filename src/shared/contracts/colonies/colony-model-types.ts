@@ -1,6 +1,6 @@
 import type {
   ColonyAccessSettings,
-  ColonyApp,
+  AntApp,
   ColonyCommunitySettings,
   ColonyCustomEmoji,
   ColonyId,
@@ -127,7 +127,8 @@ export type Colony = {
   sounds?: ColonySound[];
   ageRestricted?: boolean;
   accessSettings?: ColonyAccessSettings;
-  installedApps?: ColonyApp[];
+  installedAntApps?: AntApp[];
+  installedApps?: AntApp[];
   safetySettings?: ColonySafetySettings;
   communitySettings?: ColonyCommunitySettings;
   onboarding?: ColonyOnboarding;

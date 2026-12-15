@@ -1,5 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import { Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -12,7 +12,7 @@ import { PlatformLogo } from '@/shared/ui/platform-logo';
 import { connectGitHubWithOAuth } from '@/shared/api/auth/github-oauth';
 import { connectCreatorWithOAuth, isCreatorOAuthProvider } from '@/shared/api/auth/creator-oauth';
 import { ConnectAppTokenDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-app-token-dialog';
-import { ConnectMcpServerDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-mcp-server-dialog';
+import { McpServersSection } from '@/shared/ui/user-settings/tabs/games-apps/mcp-servers-section';
 import {
   mcpServersApi,
   type McpServerDto,
@@ -38,8 +38,6 @@ export function ConnectedAppsConnections({
   const { t } = useTranslation();
   const [tokenPlatform, setTokenPlatform] = useState<ConnectedPlatformItem | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerDto[]>([]);
-  const [isMcpDialogOpen, setIsMcpDialogOpen] = useState(false);
-  const [testingMcpId, setTestingMcpId] = useState<string | null>(null);
 
   useEffect(() => {
     mcpServersApi
@@ -47,26 +45,6 @@ export function ConnectedAppsConnections({
       .then(setMcpServers)
       .catch(() => {});
   }, []);
-
-  const handleTestMcp = async (id: string) => {
-    setTestingMcpId(id);
-    try {
-      const updated = await mcpServersApi.test(id);
-      setMcpServers((prev) => prev.map((server) => (server.id === id ? updated : server)));
-      toast.success(t('Server MCP terhubung: {{count}} tool ditemukan.', { count: updated.tools.length }));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : undefined;
-      toast.error(message || t('Gagal menghubungi server MCP.'));
-    } finally {
-      setTestingMcpId(null);
-    }
-  };
-
-  const handleRemoveMcp = async (id: string) => {
-    await mcpServersApi.remove(id);
-    setMcpServers((prev) => prev.filter((server) => server.id !== id));
-    toast.success(t('Server MCP dihapus.'));
-  };
 
   return (
     <div id="connected-connections" className="scroll-mt-6 space-y-5">
@@ -159,56 +137,7 @@ export function ConnectedAppsConnections({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMcpDialogOpen(true)}
-          className="w-full h-10 px-3.5 rounded-xl border border-dashed border-border/70 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all cursor-pointer"
-        >
-          <Plus className="size-4" />
-          {t('Tambahkan Server MCP')}
-        </button>
-
-        {mcpServers.length > 0 && (
-          <div className="space-y-2">
-            {mcpServers.map((server) => (
-              <div
-                key={server.id}
-                className="rounded-xl border border-border/70 bg-card px-3.5 py-2.5 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">{server.name}</div>
-                  <div className="text-2xs text-muted-foreground truncate">
-                    {server.url} • {t('{{count}} tool', { count: server.tools?.length || 0 })}
-                  </div>
-                  {server.lastError && (
-                    <div className="text-2xs text-destructive truncate">{server.lastError}</div>
-                  )}
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => void handleTestMcp(server.id)}
-                    disabled={testingMcpId === server.id}
-                    className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer disabled:opacity-50"
-                    title={t('Tes koneksi')}
-                  >
-                    <RefreshCw
-                      className={cn('size-3.5', testingMcpId === server.id && 'animate-spin')}
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleRemoveMcp(server.id)}
-                    className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-colors cursor-pointer"
-                    title={t('Hapus server')}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <McpServersSection servers={mcpServers} setServers={setMcpServers} />
       </div>
 
       {/* Active Connections List */}
@@ -320,12 +249,6 @@ export function ConnectedAppsConnections({
           const refreshed = await gamesAppsApi.getUserConnections();
           setUserConnections(refreshed);
         }}
-      />
-
-      <ConnectMcpServerDialog
-        open={isMcpDialogOpen}
-        onOpenChange={setIsMcpDialogOpen}
-        onSaved={(server) => setMcpServers((prev) => [server, ...prev])}
       />
     </div>
   );

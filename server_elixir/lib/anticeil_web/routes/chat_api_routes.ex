@@ -83,6 +83,7 @@ defmodule AnticeilWeb.Routes.ChatApiRoutes do
         delete("/community/games/:id", CommunityShopGamesController, :delete_game)
         get("/community/activity", CommunityShopGamesController, :get_activity)
         put("/community/activity", CommunityShopGamesController, :put_activity)
+        put("/community/activity/heartbeat", CommunityShopGamesController, :touch_activity)
 
         delete(
           "/community/message-requests/:id",
@@ -180,6 +181,7 @@ defmodule AnticeilWeb.Routes.ChatApiRoutes do
         delete("/community/games/:id", CommunityShopGamesController, :delete_game)
         get("/community/activity", CommunityShopGamesController, :get_activity)
         put("/community/activity", CommunityShopGamesController, :put_activity)
+        put("/community/activity/heartbeat", CommunityShopGamesController, :touch_activity)
 
         delete(
           "/community/message-requests/:id",

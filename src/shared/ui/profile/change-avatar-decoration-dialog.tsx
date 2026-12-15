@@ -3,6 +3,7 @@ import { ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { AVATAR_DECORATIONS_LIST } from '@/shared/contracts/profile/avatar-decorations';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
@@ -111,8 +112,8 @@ export const ChangeAvatarDecorationDialog: React.FC<ChangeAvatarDecorationDialog
       open={open}
       onClose={onClose}
       title={t('Change Avatar Decoration')}
-      size="large"
-      previewWidth="wide"
+      size="3xl"
+      previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}
       onApply={handleApply}
       applyLabel={isSelectedOwned ? t('Apply') : t('Buka di Shop')}
       cancelLabel={t('Cancel')}

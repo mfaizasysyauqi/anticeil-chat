@@ -6,6 +6,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
@@ -96,7 +97,8 @@ export function EditProfileFormColumn({
           </span>
           <div
             onClick={onOpenNameplate}
-            className="h-14 rounded-xl border border-border bg-muted/40 hover:border-primary/70 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
+            className="rounded-xl border border-border bg-muted/40 hover:border-primary/70 px-4 flex items-center justify-between cursor-pointer group transition-all relative overflow-hidden"
+            style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
             title={t('Change Nameplate')}
           >
             {profileNameplate && profileNameplate !== 'none' && (

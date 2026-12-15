@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
+import { getSocket } from '@/core/providers/socket-provider';
 import type { ColonyChannel } from '@/core/types';
 import {
   webhooksApi,
@@ -76,6 +77,22 @@ export function useChannelWebhooks({
       isMounted = false;
     };
   }, [colonyId, channel.id, channel.name]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    const onFollowUpdated = (data: { colonyId?: string }) => {
+      if (data?.colonyId !== colonyId) return;
+      webhooksApi
+        .getFollowedChannels(colonyId, channel.id)
+        .then((items) => setFollowedChannels(items));
+    };
+
+    socket.on('COLONY_FOLLOWED_CHANNEL_UPDATED', onFollowUpdated);
+
+    return () => {
+      socket.off('COLONY_FOLLOWED_CHANNEL_UPDATED', onFollowUpdated);
+    };
+  }, [colonyId, channel.id]);
 
   const saveLocalWebhooks = (newList: ColonyWebhook[]) => {
     setWebhooks(newList);

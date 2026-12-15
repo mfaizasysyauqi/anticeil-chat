@@ -1,7 +1,7 @@
 import { Crown, Check, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 
@@ -9,7 +9,7 @@ export interface AntAppLauncherDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   activeAppId: string | null;
-  currentActiveApp?: DiscordAppDefinition | null;
+  currentActiveApp?: AntAppDefinition | null;
   onLaunchApp: (appId: string) => void;
   onStopAntApp: () => void;
   isUpgradeModalOpen: boolean;

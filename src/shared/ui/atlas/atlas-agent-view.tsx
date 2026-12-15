@@ -344,6 +344,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
           memory={atlasMemory}
           schedule={atlasSchedule}
           modelId={selectedModel}
+          mcpServers={mcpServers}
+          setMcpServers={setMcpServers}
         />
 
         <ConnectAppTokenDialog
@@ -436,6 +438,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         memory={atlasMemory}
         schedule={atlasSchedule}
         modelId={selectedModel}
+        mcpServers={mcpServers}
+        setMcpServers={setMcpServers}
       />
 
       <AtlasAgentOverlays

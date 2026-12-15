@@ -3,9 +3,11 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityShopGame
 
   import AnticeilWeb.Helpers
 
-  alias Anticeil.Core.{Db, Kv, Time, Users}
+  alias Anticeil.Core.{Db, Kv, Users}
   alias Anticeil.Features.Badges.Preferences
+  alias Anticeil.Features.Community.Runtime.LiveActivity
   alias Anticeil.Features.Users.Permissions.Settings
+  alias Anticeil.Features.Users.ProfileStore
 
   def update_shop_item(conn, %{"itemId" => item_id} = body) do
     with_user(conn, fn caller_id, conn ->
@@ -191,14 +193,17 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityShopGame
           not activity_privacy.shareMyActivity or not privacy.showProfileActivity ->
             json(conn, nil)
 
+          get_in(ProfileStore.get_widgets(requested_id), ["showActivity"]) == false ->
+            json(conn, nil)
+
           colony_id != "" and get_in(activity_privacy.colonyPrivacyMap, [colony_id]) == false ->
             json(conn, nil)
 
           true ->
-            json(conn, Kv.get("community_user_activity_#{requested_id}", nil))
+            json(conn, LiveActivity.get(requested_id))
         end
       else
-        json(conn, Kv.get("community_user_activity_#{requested_id}", nil))
+        json(conn, LiveActivity.get(requested_id))
       end
     end
   end
@@ -209,22 +214,21 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityShopGame
         Settings.get_user_privacy_and_activity_settings(user_id)
 
       if activity_privacy.shareMyActivity == false do
-        Kv.set("community_user_activity_#{user_id}", nil)
+        LiveActivity.clear(user_id)
         json(conn, %{success: true, hiddenByPrivacy: true, activity: nil})
       else
         activity =
           if is_map(body) and body["title"] not in [nil, ""] do
-            %{
+            LiveActivity.put(user_id, %{
               "appId" => body["appId"] || nil,
               "title" => to_string(body["title"]),
               "subtitle" => to_string(body["subtitle"] || ""),
-              "icon" => to_string(body["icon"] || "🎮"),
-              "type" => to_string(body["type"] || "app"),
-              "startedAt" => Time.now_iso()
-            }
+              "icon" => to_string(body["icon"] || ""),
+              "type" => to_string(body["type"] || "app")
+            })
           end
 
-        Kv.set("community_user_activity_#{user_id}", activity)
+        if is_nil(activity), do: LiveActivity.clear(user_id)
 
         if activity != nil and privacy.useDataForImprovement != false do
           Preferences.record_badge_telemetry(user_id, %{
@@ -237,6 +241,12 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityShopGame
 
         json(conn, %{success: true, activity: activity})
       end
+    end)
+  end
+
+  def touch_activity(conn, _body) do
+    with_user(conn, fn user_id, conn ->
+      json(conn, %{success: true, activity: LiveActivity.touch(user_id)})
     end)
   end
 

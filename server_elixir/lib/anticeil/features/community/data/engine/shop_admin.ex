@@ -129,8 +129,12 @@ defmodule Anticeil.Features.Community.Engine.ShopAdmin do
     case Kv.get("community_colonies", []) do
       list when is_list(list) ->
         Enum.count(list, fn colony ->
-          is_map(colony) and is_list(colony["installedApps"]) and
-            Enum.any?(colony["installedApps"], &(is_map(&1) and &1["id"] == app_id))
+          apps =
+            if is_map(colony),
+              do: colony["installedAntApps"] || colony["installedApps"] || [],
+              else: []
+
+          is_list(apps) and Enum.any?(apps, &(is_map(&1) and &1["id"] == app_id))
         end)
 
       _ ->

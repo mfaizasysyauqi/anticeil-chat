@@ -1,16 +1,15 @@
 export type {
-  NativeAppCategory,
-  NativeAppDescriptor,
-} from '@/shared/contracts/ant-apps/native-app';
+  AntAppCategory,
+} from '@/shared/contracts/ant-apps/ant-app';
 export {
-  DEFAULT_RECENT_APP_IDS,
-  getNativeApp,
-  isNativeAppId,
-  NATIVE_APP_ALIASES,
-  NATIVE_APP_IDS,
-  NATIVE_APPS,
-  normalizeNativeAppId,
-} from '@/shared/contracts/ant-apps/native-apps-registry';
+  ANT_APP_ALIASES,
+  ANT_APP_IDS,
+  ANT_APPS,
+  DEFAULT_RECENT_ANT_APP_IDS,
+  getAntApp,
+  isAntAppId,
+  normalizeAntAppId,
+} from '@/shared/contracts/ant-apps/ant-apps-registry';
 export type {
   AntAppPlan,
   AntAppPlanCatalog,

@@ -59,7 +59,7 @@ const AUDIT_ACTION_META: Record<string, AuditActionDescriptor> = {
   APP_INSTALLED: { verb: 'memasang aplikasi', category: 'apps', kind: 'app_event' },
   APP_UNINSTALLED: { verb: 'menghapus aplikasi', category: 'apps', kind: 'app_event' },
   APP_PERMISSIONS_UPDATED: { verb: 'memperbarui izin aplikasi', category: 'apps', kind: 'app_event' },
-  APPLICATION_APPROVED: { verb: 'menyetujui permohonan bergabung', category: 'moderation', kind: 'member_join' },
+  JOIN_REQUEST_APPROVED: { verb: 'menyetujui permohonan bergabung', category: 'moderation', kind: 'member_join' },
   APPLICATION_REJECTED: { verb: 'menolak permohonan bergabung', category: 'moderation', kind: 'member_kick' },
   CREATOR_INTEGRATION_CONNECTED: { verb: 'menghubungkan integrasi kreator', category: 'apps', kind: 'integration_event' },
   CREATOR_INTEGRATION_SYNCED: { verb: 'menyinkronkan integrasi kreator', category: 'apps', kind: 'integration_event' },

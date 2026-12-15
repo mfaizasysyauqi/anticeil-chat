@@ -4,7 +4,6 @@ import {
   SettingsBadge,
   SettingsCard,
   SettingsField,
-  SettingsInput,
   SettingsSelectContent,
   SettingsSelectTrigger,
 } from '@/shared/ui/settings-ui';
@@ -73,9 +72,6 @@ export function CreatorIntegrationConnectedCard({
 }
 
 interface CreatorIntegrationFormFieldsProps {
-  channelLocked?: boolean;
-  channelInput: string;
-  setChannelInput: Dispatch<SetStateAction<string>>;
   roleId: string;
   setRoleId: Dispatch<SetStateAction<string>>;
   roles: CreatorRoleOption[];
@@ -88,9 +84,6 @@ interface CreatorIntegrationFormFieldsProps {
 }
 
 export function CreatorIntegrationFormFields({
-  channelLocked = false,
-  channelInput,
-  setChannelInput,
   roleId,
   setRoleId,
   roles,
@@ -103,15 +96,6 @@ export function CreatorIntegrationFormFields({
 }: CreatorIntegrationFormFieldsProps) {
   return (
     <>
-      <SettingsField label={t('Handle YouTube (@nama) / URL')}>
-        <SettingsInput
-          value={channelInput}
-          readOnly={channelLocked}
-          onChange={(e) => setChannelInput(e.target.value)}
-          placeholder={t('cth. @MrBeast atau https://youtube.com/@handle')}
-        />
-      </SettingsField>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <SettingsField label={t('Peran Target Sinkronisasi')}>
           <Select value={roleId} onValueChange={setRoleId}>

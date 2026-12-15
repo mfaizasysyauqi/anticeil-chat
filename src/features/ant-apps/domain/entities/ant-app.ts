@@ -1,0 +1,35 @@
+export interface AntAppDefinition {
+  id: string;
+  title: string;
+  bannerTitle?: string;
+  developer: string;
+  category: 'game' | 'entertainment' | 'productivity' | 'dev';
+  bannerGradient: string;
+  bannerImage?: string;
+  logoUrl?: string;
+  iconBg: string;
+  iconColor: string;
+  tagline: string;
+  description: string;
+  isRecent?: boolean;
+  isInServer?: boolean;
+  isPromoted?: boolean;
+  voiceOnly?: boolean;
+  supportsStandalone?: boolean;
+  badge?: string;
+  accentColor: string;
+  buttonClass?: string;
+  serverCount?: string;
+  colonyCount?: number;
+  supportedLanguages?: string[];
+  screenshots?: string[];
+  overviewLong?: string;
+  howToPlay?: string;
+  launchUrl?: string;
+  visibility?: 'private' | 'public';
+  isVerified?: boolean;
+  isCustom?: boolean;
+  termsUrl?: string;
+  privacyUrl?: string;
+  supportUrl?: string;
+}

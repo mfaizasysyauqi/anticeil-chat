@@ -3,6 +3,7 @@ import { ProfileSectionBox } from '@/shared/ui/profile-card';
 import { ColonyAvatar } from '@/shared/ui/colony-icon';;
 import { useTranslation } from '@/core/i18n/index';
 import { cn, sanitizeHref } from '@/shared/utils/index';
+import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 import type { UserProfileDialogModel } from '@/shared/ui/profile/use-user-profile-dialog';
 
 interface UserProfileDetailsSectionsProps {
@@ -51,7 +52,7 @@ export function UserProfileDetailsSections({ model, onClose, onSelectColony }: U
           {!isSelfMode && profileData?.currentActivity && (
             <ProfileSectionBox title={t('Aktivitas Saat Ini')}>
               <div className="flex items-center gap-2.5 text-xs">
-                <span className="text-base shrink-0">{profileData.currentActivity.icon || '🎮'}</span>
+                <LiveActivityIcon activity={profileData.currentActivity} className="size-4" />
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground truncate">
                     {profileData.currentActivity.title}

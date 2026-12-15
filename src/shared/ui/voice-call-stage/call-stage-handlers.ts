@@ -1,10 +1,8 @@
 import { toast } from 'sonner';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
 
 export interface CreateCallStageHandlersParams {
   t: (text: string, params?: Record<string, any>) => string;
   handleLaunchApp: (appId: string) => void;
-  handleToggleScreenShare: () => Promise<void>;
   setIsInviteVoiceOpen: (open: boolean) => void;
   setCopiedVoiceCallLink: (copied: boolean) => void;
   callInviteUrl: string | undefined;
@@ -15,7 +13,6 @@ export interface CreateCallStageHandlersParams {
 export function createCallStageHandlers({
   t,
   handleLaunchApp,
-  handleToggleScreenShare,
   setIsInviteVoiceOpen,
   setCopiedVoiceCallLink,
   callInviteUrl,
@@ -23,12 +20,6 @@ export function createCallStageHandlers({
   currentActiveAppTitle,
 }: CreateCallStageHandlersParams) {
   const handleLaunchVoiceApp = (appId: string) => {
-    const isAtlasCopilotActive =
-      resolveAtlasCopilotAlias(activeAppId).canonicalId === 'atlas-copilot';
-    if (appId === 'screenshare' && isAtlasCopilotActive) {
-      handleToggleScreenShare().catch(() => undefined);
-      return;
-    }
     handleLaunchApp(appId);
   };
 

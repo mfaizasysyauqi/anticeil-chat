@@ -22,7 +22,7 @@ export interface ParsedCvSummary {
 export interface VoiceProfileDto {
   id: string;
   name: string;
-  provider: 'kokoro_preset' | 'custom_clone';
+  provider: 'kokoro_preset' | 'custom_clone' | 'byok_tts';
   requiredTier: CopilotPlanTier;
   embeddingRef: string;
   ownerUserId: string | null;

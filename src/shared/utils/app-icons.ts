@@ -1,8 +1,8 @@
 import type React from 'react';
 import { Gamepad2, Sparkles, Tv } from 'lucide-react';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 
-export function resolveValidAppIcon(app: Partial<VoiceAppDefinition>): React.ElementType {
+export function resolveValidAppIcon(app: Partial<AntAppDefinition>): React.ElementType {
   const icon = app.icon as any;
   if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && '$$typeof' in icon)) {
     return icon;

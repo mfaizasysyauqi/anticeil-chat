@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   Eye,
-  Sun,
-  Moon,
   Pipette,
   Dices,
 } from 'lucide-react';
@@ -10,13 +8,14 @@ import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { SplitPaneDialog } from '@/shared/ui/split-pane-dialog';
+import { ProfileCardPreview } from '@/shared/ui/profile-card-preview';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import {
   FONT_OPTIONS,
   EFFECT_OPTIONS,
   COLOR_SWATCHES,
   parseDisplayNameStyle,
   serializeDisplayNameStyle,
-  getDisplayNameInlineStyles,
   type DisplayNameStyleConfig,
 } from '@/shared/utils/display-name-styles';
 
@@ -28,6 +27,10 @@ export interface ChangeDisplayNameStyleDialogProps {
   bannerColor?: string;
   bannerUrl?: string | null;
   initialStyle?: string;
+  avatarDecoration?: string;
+  nameplate?: string;
+  profileEffect?: string;
+  profileFrame?: string;
   onApply: (styleString: string) => void;
 }
 
@@ -39,6 +42,10 @@ export function ChangeDisplayNameStyleDialog({
   bannerColor = 'var(--profile-default-banner)',
   bannerUrl,
   initialStyle,
+  avatarDecoration,
+  nameplate,
+  profileEffect,
+  profileFrame,
   onApply,
 }: ChangeDisplayNameStyleDialogProps) {
   const { t } = useTranslation();
@@ -46,7 +53,6 @@ export function ChangeDisplayNameStyleDialog({
   const [config, setConfig] = useState<DisplayNameStyleConfig>(() =>
     parseDisplayNameStyle(initialStyle)
   );
-  const [previewTheme, setPreviewTheme] = useState<'dark' | 'light'>('dark');
 
   useEffect(() => {
     if (open) {
@@ -83,113 +89,20 @@ export function ChangeDisplayNameStyleDialog({
     onOpenChange(false);
   };
 
-  const inlineStyles = getDisplayNameInlineStyles(config);
+  const previewStyle = serializeDisplayNameStyle(config);
 
   const previewContent = (
-    <div className="flex flex-col justify-between h-full space-y-4">
-      <div
-        className={cn(
-          'p-3.5 rounded-xl border transition-colors space-y-3.5',
-          previewTheme === 'dark'
-            ? 'bg-background/90 border-border text-foreground'
-            : 'bg-swatch-light border-border text-qr-fg'
-        )}
-      >
-        {/* Profile Card Mini Preview */}
-        <div className="rounded-xl overflow-hidden border border-border/70 bg-card shadow-md">
-          <div
-            className="h-18 bg-cover bg-center relative"
-            style={{
-              backgroundColor: bannerColor,
-              backgroundImage: bannerUrl ? `url(${bannerUrl})` : undefined,
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-t from-scrim/80 via-transparent to-transparent" />
-          </div>
-          <div className="px-3.5 pb-3 -mt-7 relative z-10 flex items-end gap-2.5">
-            <div className="min-w-0 flex-1 pb-0.5">
-              <div
-                className="text-base font-black truncate leading-tight tracking-tight"
-                style={inlineStyles}
-              >
-                {currentUserName}
-              </div>
-              <div className="text-2xs text-muted-foreground font-mono">
-                @{currentUserName.toLowerCase().replace(/\s+/g, '')}
-              </div>
-            </div>
-            <div className="size-14 rounded-full border-2 border-background bg-muted overflow-hidden shrink-0 shadow-md">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
-              ) : (
-                <div className="size-full flex items-center justify-center font-bold text-sm text-foreground">
-                  {currentUserName.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Simulated Chat Message Bubbles */}
-        <div className="space-y-2.5 pt-1">
-          <div className="flex items-start gap-2.5">
-            <div className="size-8 rounded-full bg-muted overflow-hidden shrink-0">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
-              ) : (
-                <div className="size-full flex items-center justify-center text-xss font-bold text-foreground">
-                  {currentUserName.slice(0, 1).toUpperCase()}
-                </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline gap-2">
-                <span
-                  className="text-xs font-bold truncate leading-none"
-                  style={inlineStyles}
-                >
-                  {currentUserName}
-                </span>
-                <span className="text-3xs text-muted-foreground font-mono">10:49</span>
-              </div>
-              <p className="text-2xs text-muted-foreground mt-0.5 leading-snug">
-                {t('does anyone read this?')}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 pl-10.5">
-            <span
-              className="text-xs font-bold truncate"
-              style={inlineStyles}
-            >
-              {currentUserName}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Note & Theme Toggle */}
-      <div className="flex items-center justify-between text-2xs text-muted-foreground pt-1">
-        <p className="max-w-[80%] leading-tight text-xss">
-          {t(
-            'Note: Display name colors and effects will not appear in colonies. Styles may also look different across Anticeil and light/dark mode.'
-          )}
-        </p>
-        <button
-          type="button"
-          onClick={() => setPreviewTheme(previewTheme === 'dark' ? 'light' : 'dark')}
-          className="p-1.5 rounded-lg border border-border/80 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          title={t('Toggle Light/Dark Preview')}
-        >
-          {previewTheme === 'dark' ? (
-            <Sun className="size-3.5 text-warning-text" />
-          ) : (
-            <Moon className="size-3.5 text-foreground" />
-          )}
-        </button>
-      </div>
-    </div>
+    <ProfileCardPreview
+      displayName={currentUserName}
+      displayNameStyle={previewStyle}
+      avatarUrl={avatarUrl}
+      avatarDecoration={avatarDecoration}
+      bannerColor={bannerColor}
+      bannerUrl={bannerUrl}
+      nameplate={nameplate}
+      profileEffect={profileEffect}
+      profileFrame={profileFrame}
+    />
   );
 
   const footerActions = (
@@ -228,8 +141,8 @@ export function ChangeDisplayNameStyleDialog({
       open={open}
       onClose={() => onOpenChange(false)}
       title={t('Change Display Name Style')}
-      size="large"
-      previewWidth="wide"
+      size="3xl"
+      previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}
       preview={previewContent}
       footerActions={footerActions}
     >
@@ -336,6 +249,12 @@ export function ChangeDisplayNameStyleDialog({
           })}
         </div>
       </div>
+
+      <p className="text-xss text-muted-foreground leading-tight">
+        {t(
+          'Note: Display name colors and effects will not appear in colonies. Styles may also look different across Anticeil and light/dark mode.'
+        )}
+      </p>
     </SplitPaneDialog>
   );
 }

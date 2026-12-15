@@ -3,7 +3,8 @@ defmodule AnticeilWeb.CommunityEngineColonyLifecycleTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.{AntApps, ColonyMembers, HubDelete}
+  alias Anticeil.Features.AntApps.Data.Engine.AntApps
+  alias Anticeil.Features.Community.Engine.{ColonyMembers, HubDelete}
 
   setup do
     for table <- [

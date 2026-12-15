@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from '@/core/i18n/index';
 import { Button } from '@/shared/ui/button';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
@@ -9,6 +10,8 @@ import { AtlasVoicePanel } from '@/shared/ui/atlas/atlas-voice-panel.tsx';
 import { AtlasMemoryPanel } from '@/shared/ui/atlas/atlas-memory-panel.tsx';
 import { AtlasSchedulePanel } from '@/shared/ui/atlas/atlas-schedule-panel.tsx';
 import { AtlasSkillsSection } from '@/shared/ui/atlas/atlas-skills-section.tsx';
+import { McpServersSection } from '@/shared/ui/user-settings/tabs/games-apps/mcp-servers-section';
+import type { McpServerDto } from '@/shared/api/user-settings/mcp-servers-api';
 import type { AtlasMemoryState } from '@/shared/hooks/atlas/use-atlas-memory.ts';
 import type { AtlasScheduleState } from '@/shared/hooks/atlas/use-atlas-schedule.ts';
 import {
@@ -38,6 +41,8 @@ export function AtlasAddonsPage({
   memory,
   schedule,
   modelId,
+  mcpServers,
+  setMcpServers,
 }: AtlasAddonsPageProps) {
   const { t } = useTranslation();
   const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
@@ -76,6 +81,8 @@ export function AtlasAddonsPage({
             memory={memory}
             schedule={schedule}
             modelId={modelId}
+            mcpServers={mcpServers}
+            setMcpServers={setMcpServers}
           />
         </div>
       )}
@@ -94,6 +101,8 @@ export interface AtlasAddonsSectionBodyProps {
   memory: AtlasMemoryState;
   schedule: AtlasScheduleState;
   modelId?: string;
+  mcpServers: McpServerDto[];
+  setMcpServers: Dispatch<SetStateAction<McpServerDto[]>>;
 }
 
 export function AtlasAddonsSectionBody({
@@ -107,6 +116,8 @@ export function AtlasAddonsSectionBody({
   memory,
   schedule,
   modelId,
+  mcpServers,
+  setMcpServers,
 }: AtlasAddonsSectionBodyProps) {
   const { t } = useTranslation();
   const meta = ATLAS_ADDON_SECTIONS.find((item) => item.id === section) ?? ATLAS_ADDON_SECTIONS[0];
@@ -123,6 +134,8 @@ export function AtlasAddonsSectionBody({
           githubAccount={githubAccount}
           onToggleConnector={onToggleConnector}
           onConnectToken={onConnectToken}
+          mcpServers={mcpServers}
+          setMcpServers={setMcpServers}
         />
       )}
       {section === 'voice' && <AtlasVoicePanel />}
@@ -144,6 +157,8 @@ function ConnectorsSection({
   githubAccount,
   onToggleConnector,
   onConnectToken,
+  mcpServers,
+  setMcpServers,
 }: {
   title: string;
   description: string;
@@ -152,6 +167,8 @@ function ConnectorsSection({
   githubAccount?: { login?: string | null; avatarUrl?: string | null } | null;
   onToggleConnector: (appId: string) => void;
   onConnectToken?: (platform: ConnectedPlatformItem) => void;
+  mcpServers: McpServerDto[];
+  setMcpServers: Dispatch<SetStateAction<McpServerDto[]>>;
 }) {
   const { t } = useTranslation();
 
@@ -230,6 +247,8 @@ function ConnectorsSection({
           );
         })}
       </div>
+
+      <McpServersSection servers={mcpServers} setServers={setMcpServers} />
     </section>
   );
 }
@@ -247,4 +266,6 @@ export interface AtlasAddonsPageProps {
   memory: AtlasMemoryState;
   schedule: AtlasScheduleState;
   modelId?: string;
+  mcpServers: McpServerDto[];
+  setMcpServers: Dispatch<SetStateAction<McpServerDto[]>>;
 }

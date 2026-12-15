@@ -2,15 +2,15 @@ import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
 import { VoiceStageHeader } from '@/shared/ui/voice/voice-stage-header.tsx';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
 export interface CallStageHeaderProps {
   channel: ColonyChannel;
   isTheaterMode: boolean;
   stageAppId: string | null;
-  stageActiveApp: DiscordAppDefinition | null;
+  stageActiveApp: AntAppDefinition | null;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
   onOpenMobileChannels?: () => void;
@@ -57,7 +57,7 @@ export function CallStageHeader({
 
   const handleOpenStandaloneTab = () => {
     if (typeof window === 'undefined') return;
-    const url = new URL('/applications', window.location.origin);
+    const url = new URL('/antapps', window.location.origin);
     url.searchParams.set('activity', 'atlas-copilot');
     window.open(url.toString(), '_blank', 'noopener,noreferrer');
   };

@@ -186,7 +186,7 @@ defmodule AnticeilWeb.CommunityEngineSystemMessagesTest do
     existing = rows |> Enum.map(&List.first/1) |> MapSet.new()
 
     for table <- [
-          "anticeil_community_applications",
+          "anticeil_community_join_requests",
           "anticeil_community_threads",
           "anticeil_community_thread_messages",
           "anticeil_friends",

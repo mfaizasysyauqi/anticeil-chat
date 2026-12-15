@@ -2,7 +2,7 @@ import type { Colony, ColonyChannel } from '@/core/types';
 import { useChannelModals } from '@/shared/hooks/channels/use-channel-modals';
 import { ChannelSettingsDialog } from '@/shared/ui/channels/channel-settings-dialog';;
 import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';;
-import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-ant-apps/hooks/use-youtube-player';
 import { AuthRequiredDialog } from '@/shared/ui/auth/auth-required-dialog';
 import { QrAuthApprovalDialog } from '@/shared/ui/auth/qr-auth-approval-dialog';
 import { UserBadgesModalController } from '@/shared/ui/badges/user-badges-modal';;

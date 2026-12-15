@@ -254,8 +254,8 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
       end,
       get_access: fn ctx -> E.HubAccess.get_access(ctx.params["hubId"]) end,
       update_access: fn ctx -> E.HubAccess.update_access(ctx.params["hubId"], ctx.body) end,
-      get_applications: fn ctx ->
-        E.HubAccess.get_applications(ctx.user_id, ctx.params["hubId"])
+      get_join_requests: fn ctx ->
+        E.HubAccess.get_join_requests(ctx.user_id, ctx.params["hubId"])
       end
     }
   end

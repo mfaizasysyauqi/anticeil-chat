@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityEngineAntAppsTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.Engine.AntApps
+  alias Anticeil.Features.AntApps.Data.Engine.AntApps
 
   setup do
     for table <- ["anticeil_community_hubs", "anticeil_community_members", "anticeil_ant_apps"] do

@@ -9,9 +9,12 @@ services:
       - anticeil_activepieces
     volumes:
       - /home/ubuntu/kokoro-models:/models:ro
+      - /home/ubuntu/kokoro-cache:/cache
     environment:
       KOKORO_MODEL_PATH: /models/kokoro-v1.0.onnx
       KOKORO_VOICES_PATH: /models/voices-v1.0.bin
+      KOKORO_CACHE_DIR: /cache
+      KOKORO_CACHE_MAX_BYTES: "536870912"
       PORT: 8880
 
 networks:

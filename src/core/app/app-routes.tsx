@@ -1,19 +1,22 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CommunityPage } from '@/features/chat/presentation/pages/community-page';
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/applications" replace />} />
-      <Route path="/ai" element={<CommunityPage />} />
-      <Route path="/ai/addons" element={<CommunityPage />} />
-      <Route path="/ai/addons/:section" element={<CommunityPage />} />
-      <Route path="/ai-center" element={<Navigate to="/ai" replace />} />
-      <Route path="/command-center" element={<Navigate to="/ai" replace />} />
-      <Route path="/applications" element={<CommunityPage />} />
-      <Route path="/applications&activities" element={<Navigate to="/applications" replace />} />
-      <Route path="/apps" element={<Navigate to="/applications" replace />} />
-      <Route path="/app-directory" element={<Navigate to="/applications" replace />} />
+      <Route path="/" element={<Navigate to="/antapps" replace />} />
+      <Route path="/atlas" element={<CommunityPage />} />
+      <Route path="/atlas/addons" element={<CommunityPage />} />
+      <Route path="/atlas/addons/:section" element={<CommunityPage />} />
+      <Route path="/ai" element={<Navigate to="/atlas" replace />} />
+      <Route path="/ai/*" element={<LegacyAiRedirect />} />
+      <Route path="/ai-center" element={<Navigate to="/atlas" replace />} />
+      <Route path="/command-center" element={<Navigate to="/atlas" replace />} />
+      <Route path="/antapps" element={<CommunityPage />} />
+      <Route path="/applications" element={<Navigate to="/antapps" replace />} />
+      <Route path="/applications&activities" element={<Navigate to="/antapps" replace />} />
+      <Route path="/apps" element={<Navigate to="/antapps" replace />} />
+      <Route path="/app-directory" element={<Navigate to="/antapps" replace />} />
       <Route path="/shop" element={<CommunityPage />} />
       <Route path="/store" element={<Navigate to="/shop" replace />} />
       <Route path="/quests" element={<CommunityPage />} />
@@ -31,7 +34,13 @@ export function AppRoutes() {
       <Route path="/family-pair" element={<CommunityPage />} />
       <Route path="/channels/@me/:channelId?" element={<CommunityPage />} />
       <Route path="/channels/:colonyId?/:channelId?" element={<CommunityPage />} />
-      <Route path="*" element={<Navigate to="/applications" replace />} />
+      <Route path="*" element={<Navigate to="/antapps" replace />} />
     </Routes>
   );
+}
+
+function LegacyAiRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const suffix = pathname.slice('/ai'.length);
+  return <Navigate to={`/atlas${suffix}${search}${hash}`} replace />;
 }

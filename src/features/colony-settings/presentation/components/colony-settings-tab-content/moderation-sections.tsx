@@ -4,7 +4,7 @@ import {
   InvitesTab,
   AccessTab,
   IntegrationsTab,
-  AppDirectoryTab,
+  AntAppsDirectoryTab,
   SafetySetupTab,
   AuditLogTab,
   BansTab,
@@ -97,8 +97,8 @@ export function ColonySettingsModerationSections(props: ColonySettingsTabContent
       )}
 
       {/* 9b. APP DIRECTORY */}
-      {section === 'app-directory' && (
-        <AppDirectoryTab
+      {section === 'antapps-directory' && (
+        <AntAppsDirectoryTab
           activeColony={activeColony}
           channels={channels}
           onUpdateColony={onUpdateColony}

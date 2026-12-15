@@ -26,11 +26,11 @@ export const colonySettingsRepository: ColonySettingsRepository = {
   getColonyAccess: (colonyId) => colonyApi.getColonyAccess(colonyId),
   updateColonyAccess: (colonyId, accessSettings) =>
     colonyApi.updateColonyAccess(colonyId, accessSettings),
-  getColonyApplications: (colonyId) => colonyApi.getColonyApplications(colonyId),
-  approveColonyApplication: (colonyId, appId) =>
-    colonyApi.approveColonyApplication(colonyId, appId),
-  rejectColonyApplication: (colonyId, appId) =>
-    colonyApi.rejectColonyApplication(colonyId, appId),
+  getJoinRequests: (colonyId) => colonyApi.getJoinRequests(colonyId),
+  approveJoinRequest: (colonyId, appId) =>
+    colonyApi.approveJoinRequest(colonyId, appId),
+  rejectJoinRequest: (colonyId, appId) =>
+    colonyApi.rejectJoinRequest(colonyId, appId),
   getColonyTag: (colonyId) => colonyApi.getColonyTag(colonyId),
   updateColonyTag: (colonyId, tag) => colonyApi.updateColonyTag(colonyId, tag),
   getColonySafety: (colonyId) => colonyApi.getColonySafety(colonyId),

@@ -5,7 +5,7 @@ defmodule AnticeilWeb.CreatorOAuthTest do
 
   alias Anticeil.Core.Kv
   alias Anticeil.Features.Community.CreatorIntegration
-  alias Anticeil.Features.Community.Engine.{ConnectorCreate, Connectors}
+  alias Anticeil.Features.Connectors.Data.Engine.{ConnectorCreate, Connectors}
 
   test "creator connector prefers the OAuth identity" do
     user = sign_up("creator-oauth-conn@example.com")

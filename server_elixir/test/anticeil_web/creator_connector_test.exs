@@ -4,7 +4,7 @@ defmodule AnticeilWeb.CreatorConnectorTest do
   @moduletag :db
 
   alias Anticeil.Features.Community.CreatorIntegration
-  alias Anticeil.Features.Community.Engine.ConnectorCreate
+  alias Anticeil.Features.Connectors.Data.Engine.ConnectorCreate
 
   test "creator channels are normalized for twitch and youtube" do
     assert {:ok, twitch} =

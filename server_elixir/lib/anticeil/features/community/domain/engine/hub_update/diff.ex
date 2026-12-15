@@ -24,6 +24,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate.Diff do
     "serverTag",
     "accessSettings",
     "installedApps",
+    "installedAntApps",
     "engagementSettings",
     "communitySettings"
   ]

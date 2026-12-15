@@ -3,7 +3,7 @@ import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { overlayRepository } from '@/features/overlay/data/repositories/overlay-repository';
 import { matchRegisteredGame } from '@/features/overlay/domain/usecases/match-registered-game';
 
-const POLL_INTERVAL_MS = 30_000;
+const POLL_INTERVAL_MS = 15_000;
 
 interface UseRunningGameDetectionParams {
   enabled: boolean;
@@ -32,7 +32,8 @@ export function useRunningGameDetection({ enabled }: UseRunningGameDetectionPara
             icon: match.game.icon,
             type: 'game',
           });
-          window.dispatchEvent(new CustomEvent('anticeil_activity_changed'));
+        } else {
+          gamesAppsApi.touchActiveActivity();
         }
         return;
       }
@@ -42,7 +43,6 @@ export function useRunningGameDetection({ enabled }: UseRunningGameDetectionPara
       );
       if (currentIsRegisteredGame) {
         await gamesAppsApi.setActiveActivity(null);
-        window.dispatchEvent(new CustomEvent('anticeil_activity_changed'));
       }
     };
 

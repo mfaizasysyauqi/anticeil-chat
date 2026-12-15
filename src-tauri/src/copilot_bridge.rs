@@ -36,6 +36,7 @@ pub struct VirtualMicRouteResult {
 pub struct ByokHttpResponse {
     pub status: u16,
     pub body: String,
+    pub body_base64: Option<String>,
 }
 
 #[derive(Default)]
@@ -1102,11 +1103,21 @@ mod native {
             .await
             .map_err(|err| format!("Request gagal: {}", err))?;
         let status = response.status().as_u16();
-        let body = response
-            .text()
+        let bytes = response
+            .bytes()
             .await
             .map_err(|_| "Gagal membaca respons provider.".to_string())?;
-        Ok(ByokHttpResponse { status, body })
+        let (body, body_base64) = match String::from_utf8(bytes.to_vec()) {
+            Ok(text) => (text, None),
+            Err(err) => {
+                use base64::Engine as _;
+                (
+                    String::new(),
+                    Some(base64::engine::general_purpose::STANDARD.encode(err.into_bytes())),
+                )
+            }
+        };
+        Ok(ByokHttpResponse { status, body, body_base64 })
     }
 }
 

@@ -221,7 +221,6 @@ function CallStageView({
   } = createCallStageHandlers({
     t,
     handleLaunchApp,
-    handleToggleScreenShare,
     setIsInviteVoiceOpen,
     setCopiedVoiceCallLink,
     callInviteUrl,

@@ -1,5 +1,6 @@
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export interface ProfileShopItemVisualProps {
@@ -21,7 +22,10 @@ export function ProfileShopItemVisual({ item }: ProfileShopItemVisualProps) {
   }
   if (isNameplate) {
     return (
-      <div className="relative w-14 h-6 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50 shrink-0">
+      <div
+        className="relative w-20 shrink-0 flex items-center justify-center overflow-hidden rounded bg-scrim/55 border border-border/50"
+        style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+      >
         <NameplateRenderer
           nameplateId={item.id}
           imageUrl={item.gifUrl || mediaUrl}

@@ -48,7 +48,7 @@ export function ChatHomeAiView({
 
   const closeAddons = () => {
     setHomeView?.('ai');
-    navigate('/ai');
+    navigate('/atlas');
   };
 
   return (

@@ -8,7 +8,7 @@ export interface TopBarTabButtonProps extends React.ButtonHTMLAttributes<HTMLBut
 
 /**
  * Universal, DRY App Bar Tab Pill Button
- * 100% consistent with AppsView, ColoniesView, FriendsView, ShopView, and QuestsView.
+ * 100% consistent with AntAppsView, ColoniesView, FriendsView, ShopView, and QuestsView.
  */
 export const TopBarTabButton = React.forwardRef<HTMLButtonElement, TopBarTabButtonProps>(
   ({ active = false, className, children, ...props }, ref) => {

@@ -4,9 +4,9 @@ import { toast } from 'sonner';
 import type { Socket } from 'socket.io-client';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
-import { DISCORD_APPS } from '@/shared/contracts/voice/voice-antapps';
+import { ANT_APPS } from '@/shared/contracts/voice/voice-ant-apps';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
+import { clearChannelWatchCache } from '@/shared/ui/voice-ant-apps/hooks/use-youtube-player';
 
 export interface UseCallAntAppOptions {
   channel: ColonyChannel;
@@ -54,18 +54,18 @@ export function useCallAntApp({
         : activeAppId === 'anticeil-platform' || activeAppId === 'platform' || activeAppId === 'flow'
           ? 'anticeil-flow'
           : activeAppId;
-    const standardApp = DISCORD_APPS.find((app) => app.id === targetId);
+    const standardApp = ANT_APPS.find((app) => app.id === targetId);
     if (standardApp) return standardApp;
 
-    const colonyApp = activeColony?.installedApps?.find((a) => a.id === activeAppId);
-    if (colonyApp) {
+    const antApp = activeColony?.installedAntApps?.find((a) => a.id === activeAppId);
+    if (antApp) {
       return {
-        id: colonyApp.id,
-        title: colonyApp.name,
-        bannerTitle: colonyApp.name.toUpperCase(),
+        id: antApp.id,
+        title: antApp.name,
+        bannerTitle: antApp.name.toUpperCase(),
         developer: 'Colony Bot',
         category: 'game' as const,
-        bannerGradient: 'from-primary via-accent-indigo to-surface-elevated',
+        bannerGradient: 'from-primary to-surface-elevated',
         iconBg: 'bg-primary/10 border border-primary/20',
         iconColor: 'text-primary',
         icon: Bot,
@@ -75,7 +75,7 @@ export function useCallAntApp({
       };
     }
     return null;
-  }, [activeAppId, activeColony?.installedApps, activeColony?.name, t]);
+  }, [activeAppId, activeColony?.installedAntApps, activeColony?.name, t]);
   const currentActiveAppRef = useRef(currentActiveApp);
   currentActiveAppRef.current = currentActiveApp;
 
@@ -93,7 +93,7 @@ export function useCallAntApp({
     onToggleAntApp?.(true);
     onAntAppChange?.(appId);
 
-    const app = DISCORD_APPS.find((a) => a.id === appId);
+    const app = ANT_APPS.find((a) => a.id === appId);
     roomSocket?.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
       channelId: channel.id,
       action: 'ACTIVITY_LAUNCH',

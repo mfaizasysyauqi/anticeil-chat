@@ -9,7 +9,7 @@ export interface SplitPaneDialogProps {
   onClose: () => void;
   title: string;
   size?: 'md-lg' | '2xl' | 'wide' | '3xl' | 'large';
-  previewWidth?: 'normal' | 'wide';
+  previewWidth?: 'normal' | 'wide' | number;
   children: React.ReactNode;
   preview: React.ReactNode;
   footerActions?: React.ReactNode;
@@ -80,9 +80,11 @@ export const SplitPaneDialog: React.FC<SplitPaneDialogProps> = ({
           {/* Kolom Kanan: Preview Box */}
           <div
             className={cn(
-              'shrink-0 flex flex-col justify-center bg-muted/30 p-4 rounded-xl border border-border/50',
-              previewWidth === 'wide' ? 'w-full md:w-[340px]' : 'w-full md:w-[260px]'
+              'shrink-0 flex flex-col justify-center bg-muted/30 p-4 rounded-xl border border-border/50 w-full',
+              typeof previewWidth !== 'number' &&
+                (previewWidth === 'wide' ? 'md:w-[340px]' : 'md:w-[260px]'),
             )}
+            style={typeof previewWidth === 'number' ? { maxWidth: previewWidth } : undefined}
           >
             {preview}
           </div>

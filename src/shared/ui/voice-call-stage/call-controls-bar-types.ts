@@ -1,4 +1,4 @@
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { Colony } from '@/core/types';
 
 export interface CallControlsBarProps {
@@ -24,7 +24,7 @@ export interface CallControlsBarProps {
   isVideoOff: boolean;
   isScreenSharing: boolean;
   activeAppId: string | null;
-  currentActiveApp?: DiscordAppDefinition | null;
+  currentActiveApp?: AntAppDefinition | null;
   isChatOpen?: boolean;
   onToggleMute: () => void;
   onToggleVideo: () => void;

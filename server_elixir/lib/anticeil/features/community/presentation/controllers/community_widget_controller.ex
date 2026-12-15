@@ -2,6 +2,7 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityWidgetCo
   use AnticeilWeb, :controller
 
   alias Anticeil.Core.{Db, Kv, Users}
+  alias Anticeil.Features.Community.Runtime.LiveActivity
   alias Anticeil.Features.Users.Permissions.Settings
 
   def widget_json(conn, %{"id" => id}) do
@@ -106,7 +107,7 @@ defmodule Anticeil.Features.Community.Presentation.Controllers.CommunityWidgetCo
         if uid in [nil, "", "default-user"] do
           []
         else
-          live_activity = Kv.get("community_user_activity_#{uid}", nil)
+          live_activity = LiveActivity.get(uid)
 
           if not is_map(live_activity) or live_activity["hiddenByPrivacy"] == true or
                live_activity["title"] in [nil, ""] do

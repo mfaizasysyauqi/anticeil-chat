@@ -1,6 +1,6 @@
 defmodule Anticeil.Features.Community.Data.Engine.AppTokens do
   alias Anticeil.Core.{Kv, Time}
-  alias Anticeil.Features.Community.Engine.Connectors
+  alias Anticeil.Features.Connectors.Data.Engine.Connectors
 
   @labels %{
     "notion" => "Notion",

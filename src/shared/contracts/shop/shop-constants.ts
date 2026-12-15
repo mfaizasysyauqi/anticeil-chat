@@ -1,6 +1,6 @@
 import React from 'react';
-import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import { ANT_APPS } from '@/shared/contracts/ant-apps/ant-apps-registry';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { ContentIconName } from '@/shared/contracts/icons/content-icon';
 
 // Discord-style 1:1 Filter Definitions
@@ -100,7 +100,7 @@ const APP_TAG_OVERRIDES: Record<string, { tag: string; tagColor: string; iconBg?
   },
 };
 
-export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
+export function mapAppsToShopItems(apps: AntAppDefinition[]): AppShopEntry[] {
   return apps.map((app) => {
     const override = APP_TAG_OVERRIDES[app.id];
     const catMeta = CATEGORY_TAG_META[app.category] || CATEGORY_TAG_META.productivity;
@@ -124,5 +124,5 @@ export function mapAppsToShopItems(apps: VoiceAppDefinition[]): AppShopEntry[] {
   });
 }
 
-// Automatically derived from NATIVE_APPS (synced with Applications directory)
-export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems([...NATIVE_APPS]);
+// Automatically derived from ANT_APPS (synced with Applications directory)
+export const APP_SHOPS_ITEMS: AppShopEntry[] = mapAppsToShopItems([...ANT_APPS]);

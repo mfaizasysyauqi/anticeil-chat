@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Follows do
   alias Anticeil.Core.{Db, Kv, Time}
-  alias Anticeil.Features.Community.{Audit, Runtime}
+  alias Anticeil.Features.Community.Audit
+  alias Anticeil.Realtime.Broadcast
 
   def list_announcement_channels do
     by_id =
@@ -9,7 +10,8 @@ defmodule Anticeil.Features.Community.Follows do
                   h.name AS colony_name, h.icon_url AS colony_icon
            FROM anticeil_community_channels c
            JOIN anticeil_community_hubs h ON h.id = c.hub_id
-           WHERE (c.is_announcement = true OR c.type = 'announcement' OR COALESCE(h.is_public, true) = true)
+           WHERE (c.is_announcement = true OR c.type = 'announcement')
+             AND COALESCE(h.is_public, true) = true
              AND (c.is_direct_message = false OR c.is_direct_message IS NULL)
              AND (c.is_private = false OR c.is_private IS NULL)
            ORDER BY c.created_at DESC
@@ -46,7 +48,11 @@ defmodule Anticeil.Features.Community.Follows do
     else
       Enum.filter(
         safe,
-        &(&1["targetChannelId"] == channel_id_filter or &1["sourceChannelId"] == channel_id_filter)
+        fn item ->
+          is_map(item) and
+            (item["targetChannelId"] == channel_id_filter or
+               item["sourceChannelId"] == channel_id_filter)
+        end
       )
     end
   end
@@ -91,97 +97,63 @@ defmodule Anticeil.Features.Community.Follows do
     target_channel_id = params.targetChannelId
     body = params[:body] || %{}
 
-    if not is_public_followable_source_channel?(source_channel_id) do
-      raise "Hanya saluran pengumuman publik yang dapat diikuti."
-    end
+    with :ok <- assert_followable_source(source_channel_id),
+         {:ok, target_channel_name} <-
+           resolve_target_channel(target_colony_id, target_channel_id) do
+      {source_channel_name, source_colony_id, source_colony_name} =
+        resolve_source_channel(source_channel_id, body)
 
-    source_channel_name = body["sourceChannelName"] || "announcement"
-    source_colony_id = body["sourceColonyId"] || ""
-    source_colony_name = body["sourceColonyName"] || "Colony"
-    target_channel_name = body["targetChannelName"] || ""
+      key = "colony_followed_channels_#{target_colony_id}"
+      existing = Kv.get(key, [])
+      safe = if is_list(existing), do: existing, else: []
 
-    {source_channel_name, source_colony_id, source_colony_name} =
-      case Db.query(
-             """
-             SELECT c.id, c.name, c.hub_id, h.name AS hub_name
-             FROM anticeil_community_channels c
-             LEFT JOIN anticeil_community_hubs h ON h.id = c.hub_id
-             WHERE c.id = $1 LIMIT 1
-             """,
-             [source_channel_id]
-           ) do
-        {:ok, [row | _]} ->
-          {
-            row["name"] || source_channel_name,
-            row["hub_id"] || source_colony_id,
-            row["hub_name"] || source_colony_name
-          }
+      dup =
+        Enum.find(safe, fn f ->
+          is_map(f) and f["sourceChannelId"] == source_channel_id and
+            f["targetChannelId"] == target_channel_id
+        end)
 
-        _ ->
-          {source_channel_name, source_colony_id, source_colony_name}
-      end
-
-    target_channel_name =
-      if target_channel_name == "" do
-        case Db.query("SELECT name FROM anticeil_community_channels WHERE id = $1 LIMIT 1", [
-               target_channel_id
-             ]) do
-          {:ok, [row | _]} -> row["name"] || ""
-          _ -> ""
-        end
+      if dup do
+        dup
       else
-        target_channel_name
-      end
-
-    target_channel_name =
-      if target_channel_name == "",
-        do: Runtime.get_channel_name(target_channel_id, target_channel_id),
-        else: target_channel_name
-
-    key = "colony_followed_channels_#{target_colony_id}"
-    existing = Kv.get(key, [])
-    safe = if is_list(existing), do: existing, else: []
-
-    dup =
-      Enum.find(safe, fn f ->
-        is_map(f) and f["sourceChannelId"] == source_channel_id and
-          f["targetChannelId"] == target_channel_id
-      end)
-
-    if dup do
-      dup
-    else
-      record = %{
-        "id" => "follow_#{System.system_time(:millisecond)}_#{random_hex(2)}",
-        "colonyId" => target_colony_id,
-        "targetChannelId" => target_channel_id,
-        "targetChannelName" => target_channel_name || target_channel_id,
-        "sourceChannelId" => source_channel_id,
-        "sourceChannelName" => source_channel_name,
-        "sourceColonyId" => source_colony_id,
-        "sourceColonyName" => source_colony_name,
-        "enabled" => true,
-        "deliveryCount" => 0,
-        "lastDeliveredAt" => nil,
-        "createdBy" => params[:userId] || "me",
-        "createdAt" => Time.now_iso()
-      }
-
-      Kv.set(key, [record | safe])
-
-      Audit.record_colony_audit_log(%{
-        hubId: target_colony_id,
-        action: "CHANNEL_FOLLOW_ADDED",
-        actorName: params[:actorName] || "Admin",
-        targetName: "##{source_channel_name}",
-        details: %{
-          "followId" => record["id"],
+        record = %{
+          "id" => "follow_#{System.system_time(:millisecond)}_#{random_hex(2)}",
+          "colonyId" => target_colony_id,
+          "targetChannelId" => target_channel_id,
+          "targetChannelName" => target_channel_name || target_channel_id,
           "sourceChannelId" => source_channel_id,
-          "targetChannelId" => target_channel_id
+          "sourceChannelName" => source_channel_name,
+          "sourceColonyId" => source_colony_id,
+          "sourceColonyName" => source_colony_name,
+          "enabled" => true,
+          "deliveryCount" => 0,
+          "lastDeliveredAt" => nil,
+          "createdBy" => params[:userId] || "me",
+          "createdAt" => Time.now_iso()
         }
-      })
 
-      record
+        Kv.set(key, [record | safe])
+
+        Audit.record_colony_audit_log(%{
+          hubId: target_colony_id,
+          action: "CHANNEL_FOLLOW_ADDED",
+          actorName: params[:actorName] || "Admin",
+          targetName: "##{source_channel_name}",
+          details: %{
+            "followId" => record["id"],
+            "sourceChannelId" => source_channel_id,
+            "targetChannelId" => target_channel_id
+          }
+        })
+
+        Broadcast.emit_global("COLONY_FOLLOWED_CHANNEL_UPDATED", %{
+          "colonyId" => target_colony_id,
+          "followId" => record["id"],
+          "action" => "followed"
+        })
+
+        record
+      end
     end
   end
 
@@ -191,48 +163,51 @@ defmodule Anticeil.Features.Community.Follows do
     safe = if is_list(list), do: list, else: []
     updates = params.updates
 
-    resolved_target_name =
-      cond do
-        updates[:targetChannelName] != nil ->
-          to_string(updates[:targetChannelName])
+    case resolve_update_target(params.colonyId, updates) do
+      {:error, message} ->
+        {:error, message}
 
-        updates[:targetChannelId] != nil ->
-          Runtime.get_channel_name(updates[:targetChannelId], updates[:targetChannelId])
+      {:ok, resolved_target_name} ->
+        {next, updated_item} =
+          Enum.map_reduce(safe, nil, fn f, _updated ->
+            if is_map(f) and f["id"] == params.followId do
+              item =
+                f
+                |> then(fn m ->
+                  if updates[:targetChannelId],
+                    do: Map.put(m, "targetChannelId", to_string(updates[:targetChannelId])),
+                    else: m
+                end)
+                |> then(fn m ->
+                  if resolved_target_name != nil,
+                    do: Map.put(m, "targetChannelName", resolved_target_name),
+                    else: m
+                end)
+                |> then(fn m ->
+                  if is_boolean(updates[:enabled]),
+                    do: Map.put(m, "enabled", updates[:enabled]),
+                    else: m
+                end)
+                |> Map.put("updatedAt", Time.now_iso())
 
-        true ->
-          nil
-      end
+              {item, item}
+            else
+              {f, nil}
+            end
+          end)
 
-    {next, updated_item} =
-      Enum.map_reduce(safe, nil, fn f, _updated ->
-        if is_map(f) and f["id"] == params.followId do
-          item =
-            f
-            |> then(fn m ->
-              if updates[:targetChannelId],
-                do: Map.put(m, "targetChannelId", to_string(updates[:targetChannelId])),
-                else: m
-            end)
-            |> then(fn m ->
-              if resolved_target_name != nil,
-                do: Map.put(m, "targetChannelName", resolved_target_name),
-                else: m
-            end)
-            |> then(fn m ->
-              if is_boolean(updates[:enabled]),
-                do: Map.put(m, "enabled", updates[:enabled]),
-                else: m
-            end)
-            |> Map.put("updatedAt", Time.now_iso())
+        if updated_item do
+          Kv.set(key, next)
 
-          {item, item}
-        else
-          {f, nil}
+          Broadcast.emit_global("COLONY_FOLLOWED_CHANNEL_UPDATED", %{
+            "colonyId" => params.colonyId,
+            "followId" => params.followId,
+            "action" => "updated"
+          })
+
+          updated_item
         end
-      end)
-
-    Kv.set(key, next)
-    updated_item || %{success: true, id: params.followId}
+    end
   end
 
   def unfollow_channel(params) do
@@ -245,7 +220,79 @@ defmodule Anticeil.Features.Community.Follows do
         else: []
 
     Kv.set(key, next)
+
+    Broadcast.emit_global("COLONY_FOLLOWED_CHANNEL_UPDATED", %{
+      "colonyId" => params.colonyId,
+      "followId" => params.followId,
+      "action" => "unfollowed"
+    })
+
     %{success: true, id: params.followId}
+  end
+
+  defp assert_followable_source(source_channel_id) do
+    if is_public_followable_source_channel?(source_channel_id) do
+      :ok
+    else
+      {:error, :invalid_source, "Hanya saluran pengumuman publik yang dapat diikuti."}
+    end
+  end
+
+  defp resolve_source_channel(source_channel_id, body) do
+    fallback_name = body["sourceChannelName"] || "announcement"
+    fallback_colony_id = body["sourceColonyId"] || ""
+    fallback_colony_name = body["sourceColonyName"] || "Colony"
+
+    case Db.query(
+           """
+           SELECT c.id, c.name, c.hub_id, h.name AS hub_name
+           FROM anticeil_community_channels c
+           LEFT JOIN anticeil_community_hubs h ON h.id = c.hub_id
+           WHERE c.id = $1 LIMIT 1
+           """,
+           [source_channel_id]
+         ) do
+      {:ok, [row | _]} ->
+        {
+          row["name"] || fallback_name,
+          row["hub_id"] || fallback_colony_id,
+          row["hub_name"] || fallback_colony_name
+        }
+
+      _ ->
+        {fallback_name, fallback_colony_id, fallback_colony_name}
+    end
+  end
+
+  defp resolve_target_channel(target_colony_id, target_channel_id) do
+    case Db.query(
+           "SELECT id, name, hub_id FROM anticeil_community_channels WHERE id = $1 LIMIT 1",
+           [to_string(target_channel_id)]
+         ) do
+      {:ok, [row | _]} ->
+        if to_string(row["hub_id"]) == to_string(target_colony_id) do
+          {:ok, row["name"] || to_string(target_channel_id)}
+        else
+          {:error, :invalid_target, "Saluran tujuan bukan bagian dari Colony ini."}
+        end
+
+      _ ->
+        {:error, :invalid_target, "Saluran tujuan tidak ditemukan."}
+    end
+  end
+
+  defp resolve_update_target(colony_id, updates) do
+    case updates[:targetChannelId] do
+      nil ->
+        name = updates[:targetChannelName]
+        {:ok, if(name == nil, do: nil, else: to_string(name))}
+
+      target_channel_id ->
+        case resolve_target_channel(colony_id, target_channel_id) do
+          {:ok, name} -> {:ok, updates[:targetChannelName] || name}
+          {:error, _code, message} -> {:error, message}
+        end
+    end
   end
 
   defp random_hex(bytes), do: :crypto.strong_rand_bytes(bytes) |> Base.encode16(case: :lower)

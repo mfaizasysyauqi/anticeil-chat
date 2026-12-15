@@ -3,7 +3,8 @@ import { Zap } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { resolveCssVarHex } from '@/shared/utils/color';
-import { gamesAppsApi, type LiveActivityPresence, type UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
+import { gamesAppsApi, type UserConnectionItem } from '@/shared/api/user-settings/games-apps-api';
+import { useLiveActivity } from '@/shared/hooks/use-live-activity';
 import {
   parseDisplayNameStyle,
   getDisplayNameInlineStyles,
@@ -52,12 +53,11 @@ export function PreviewNectarDialog({
 }: PreviewNectarDialogProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'board' | 'activity' | 'wishlist'>('board');
-  const [liveActivity, setLiveActivity] = useState<LiveActivityPresence | null>(null);
+  const { activity: liveActivity } = useLiveActivity({ enabled: open });
   const [connections, setConnections] = useState<UserConnectionItem[]>([]);
 
   useEffect(() => {
     if (!open) return;
-    gamesAppsApi.getActiveActivity().then(setLiveActivity).catch(() => {});
     gamesAppsApi.getUserConnections().then(setConnections).catch(() => {});
   }, [open]);
 

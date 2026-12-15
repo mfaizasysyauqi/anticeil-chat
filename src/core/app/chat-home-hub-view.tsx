@@ -1,7 +1,7 @@
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { AssignmentsView } from '@/shared/ui/assignments/assignments-view';;
 import { CallsView } from '@/shared/ui/calls/calls-view';;
-import { AppsView } from '@/features/ant-apps/index';
+import { AntAppsView } from '@/features/ant-apps/index';
 import { ColoniesView } from '@/shared/ui/colonies/colonies-view';;
 import { ShopView } from '@/features/shop/index';
 import { QuestsView } from '@/features/quests/index';
@@ -104,7 +104,7 @@ export function ChatHomeHubView({
 
   if (isAppsView) {
     return (
-      <AppsView
+      <AntAppsView
         channels={channels}
         colonies={colonies}
         members={members}

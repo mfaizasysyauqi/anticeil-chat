@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
 import { webhooksApi, type ColonyWebhook, type FollowedChannelItem } from '@/shared/webhooks';
-import type { Colony, ColonyChannel, ColonyApp } from '@/core/types';
+import type { Colony, ColonyChannel, AntApp } from '@/core/types';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 
 interface UseIntegrationsTabDataParams {
@@ -25,19 +25,19 @@ export function useIntegrationsTabData({
   const [isSendingTestId, setIsSendingTestId] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [followedChannels, setFollowedChannels] = useState<FollowedChannelItem[]>([]);
-  const [installedApps, setInstalledApps] = useState<ColonyApp[]>(activeColony.installedApps || []);
+  const [installedAntApps, setInstalledApps] = useState<AntApp[]>(activeColony.installedAntApps || []);
   const [colonyRoles, setColonyRoles] = useState<Array<{ id: string; name: string; color?: string }>>([]);
 
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isFollowedChannelsOpen, setIsFollowedChannelsOpen] = useState(false);
   const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
-  const [managingApp, setManagingApp] = useState<ColonyApp | null>(null);
+  const [managingApp, setManagingApp] = useState<AntApp | null>(null);
   const [isSavingBotPerms, setIsSavingBotPerms] = useState(false);
   const [isRevokingBot, setIsRevokingBot] = useState(false);
 
   useEffect(() => {
-    setInstalledApps(activeColony.installedApps || []);
-  }, [activeColony.id, activeColony.installedApps]);
+    setInstalledApps(activeColony.installedAntApps || []);
+  }, [activeColony.id, activeColony.installedAntApps]);
 
   useEffect(() => {
     if (!activeColony?.id) return;
@@ -47,7 +47,7 @@ export function useIntegrationsTabData({
     Promise.all([
       webhooksApi.getColonyWebhooks(activeColony.id),
       webhooksApi.getFollowedChannels(activeColony.id),
-      coloniesApi.getColonyApps(activeColony.id),
+      coloniesApi.getInstalledAntApps(activeColony.id),
       coloniesApi.getRoles(activeColony.id),
     ])
       .then(([whList, followList, appsList, rolesList]) => {
@@ -80,7 +80,7 @@ export function useIntegrationsTabData({
         void webhooksApi.getFollowedChannels(activeColony.id).then(setFollowedChannels);
       }
     };
-    const onAppInstalled = (data: { hubId?: string; app?: ColonyApp }) => {
+    const onAppInstalled = (data: { hubId?: string; app?: AntApp }) => {
       if (data?.hubId === activeColony.id && data.app) {
         setInstalledApps((prev) => [data.app!, ...prev.filter((a) => a.id !== data.app!.id)]);
       }
@@ -208,10 +208,10 @@ export function useIntegrationsTabData({
     setIsSavingBotPerms(true);
     try {
       await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
-      const next = installedApps.map((a) => (a.id === appId ? { ...a, ...updates } : a));
+      const next = installedAntApps.map((a) => (a.id === appId ? { ...a, ...updates } : a));
       setInstalledApps(next);
       if (onUpdateColony) {
-        await onUpdateColony(activeColony.id, { installedApps: next });
+        await onUpdateColony(activeColony.id, { installedAntApps: next });
       }
       toast.success(t('Izin dan ruang lingkup saluran bot diperbarui!'));
       setManagingApp(null);
@@ -225,11 +225,11 @@ export function useIntegrationsTabData({
   const handleRemoveApp = async (appId: string, appName: string) => {
     setIsRevokingBot(true);
     try {
-      const updated = installedApps.filter((a) => a.id !== appId);
-      await coloniesApi.uninstallColonyApp(activeColony.id, appId);
+      const updated = installedAntApps.filter((a) => a.id !== appId);
+      await coloniesApi.uninstallAntApp(activeColony.id, appId);
       setInstalledApps(updated);
       if (onUpdateColony) {
-        await onUpdateColony(activeColony.id, { installedApps: updated });
+        await onUpdateColony(activeColony.id, { installedAntApps: updated });
       }
       setManagingApp(null);
       toast.success(t('{{appName}} telah dihapus dari colony.', { appName }));
@@ -260,7 +260,7 @@ export function useIntegrationsTabData({
     copiedUrl,
     followedChannels,
     setFollowedChannels,
-    installedApps,
+    installedAntApps,
     setInstalledApps,
     colonyRoles,
     isGuideOpen,

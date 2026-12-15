@@ -30,13 +30,13 @@ export const coloniesRepository: ColoniesRepository = {
   timeoutMember: (colonyId, userId, payload) =>
     coloniesApi.timeoutMember(colonyId, userId, payload),
   removeMemberTimeout: (colonyId, userId) => coloniesApi.removeMemberTimeout(colonyId, userId),
-  getColonyApplications: (colonyId) => coloniesApi.getColonyApplications(colonyId),
-  createColonyApplication: (colonyId, payload) =>
-    coloniesApi.createColonyApplication(colonyId, payload),
-  approveColonyApplication: (colonyId, appId) =>
-    coloniesApi.approveColonyApplication(colonyId, appId),
-  rejectColonyApplication: (colonyId, appId) =>
-    coloniesApi.rejectColonyApplication(colonyId, appId),
+  getJoinRequests: (colonyId) => coloniesApi.getJoinRequests(colonyId),
+  createJoinRequest: (colonyId, payload) =>
+    coloniesApi.createJoinRequest(colonyId, payload),
+  approveJoinRequest: (colonyId, appId) =>
+    coloniesApi.approveJoinRequest(colonyId, appId),
+  rejectJoinRequest: (colonyId, appId) =>
+    coloniesApi.rejectJoinRequest(colonyId, appId),
   getColonyTag: (colonyId) => coloniesApi.getColonyTag(colonyId),
   updateColonyTag: (colonyId, tag) => coloniesApi.updateColonyTag(colonyId, tag),
   getColonyAccess: (colonyId) => coloniesApi.getColonyAccess(colonyId),

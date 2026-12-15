@@ -6,6 +6,7 @@ import { CosmeticMedia } from '@/shared/ui/smart-gif-image';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
 import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';;
@@ -100,7 +101,10 @@ export function ShopItemPreview({
           playTrigger={playTriggerKey}
         />
       ) : item.category === 'nameplate' ? (
-        <div className="relative w-full max-w-[300px] h-13 rounded-xl bg-card border border-border/80 flex items-center px-3 gap-2.5 overflow-hidden shadow-2xl z-10 select-none">
+        <div
+          className="relative w-full max-w-[300px] rounded-xl bg-card border border-border/80 flex items-center px-3 gap-2.5 overflow-hidden shadow-2xl z-10 select-none"
+          style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
+        >
           {primaryMedia || webpMedia || staticMedia ? (
             <CosmeticMedia
               src={primaryMedia}

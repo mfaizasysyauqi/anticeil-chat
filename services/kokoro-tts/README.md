@@ -19,6 +19,15 @@ OpenAI-compatible `POST /v1/audio/speech`:
 
 Respons: bytes audio `audio/wav`. `GET /health` melaporkan status model.
 
+## Cache audio
+
+Hasil sintesis disimpan di disk (`KOKORO_CACHE_DIR`, default `/cache`) dengan key
+hash dari `voice|lang|speed|text`. Request yang sama (mis. pratinjau suara) hanya
+disintesis sekali, setelah itu dibaca dari cache. Cache dibatasi
+`KOKORO_CACHE_MAX_BYTES` (default 512 MB) dan entri terlama dihapus otomatis saat
+melewati batas. Header respons `X-Kokoro-Cache: hit|miss` menunjukkan asalnya.
+Set `KOKORO_CACHE=0` untuk mematikan cache.
+
 ## Model
 
 - `kokoro-v1.0.onnx` (±311 MB)

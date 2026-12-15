@@ -91,7 +91,7 @@ export function ConnectMcpServerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>{t('Tambahkan Server MCP')}</DialogTitle>
+          <DialogTitle>{t('Tambahkan Kustom MCP')}</DialogTitle>
           <DialogDescription>
             {t('Menambahkan server MCP jarak jauh agar Atlas dapat menggunakan alatnya dalam percakapan Anda.')}
           </DialogDescription>

@@ -24,7 +24,7 @@ export function buildRailProps(state: any) {
       setActiveColonyId('anticeil');
       setActiveChannelId('');
       setHomeView('apps');
-      navigate('/applications');
+      navigate('/antapps');
     },
     setAuthFeatureInfo,
     setIsAuthRequiredOpen,

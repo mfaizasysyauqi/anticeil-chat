@@ -1,4 +1,4 @@
-import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
+import { ANT_APPS } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import type { AiSystemContext, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 
 export function buildAtlasSystemContext({
@@ -43,7 +43,7 @@ export function buildAtlasSystemContext({
       : Array.isArray(friends?.allFriends)
       ? friends.allFriends.map((f: any) => ({ id: f.id, name: f.name, username: f.username }))
       : members.map((m: any) => ({ id: m.id, name: m.name, username: m.username })),
-    apps: NATIVE_APPS.map((a) => ({
+    apps: ANT_APPS.map((a) => ({
       id: a.id,
       name: a.title || (a as any).name || a.id,
       description: a.description,

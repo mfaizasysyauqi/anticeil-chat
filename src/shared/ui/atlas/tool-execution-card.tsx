@@ -234,12 +234,12 @@ export function ToolExecutionCard({
             </div>
             <div>
               <span className="text-xs font-bold text-foreground">
-                {args.appId === 'apps-view' || args.appId === 'apps'
+                {args.appId === 'antapps-view' || args.appId === 'apps'
                   ? t('Buka: Aplikasi')
                   : t('Luncurkan Aplikasi: {{appName}}', { appName: args.appName || args.appId })}
               </span>
               <span className="block text-xss text-muted-foreground">
-                {args.appId === 'apps-view' || args.appId === 'apps'
+                {args.appId === 'antapps-view' || args.appId === 'apps'
                   ? t('Katalog & eksplorasi aplikasi resmi Anticeil')
                   : t('Mode: Standalone Workspace (Layar Penuh Mandiri)')}
               </span>

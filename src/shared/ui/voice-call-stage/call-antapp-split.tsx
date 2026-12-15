@@ -1,21 +1,20 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { ArrowLeftRight, Bot, Columns2, X } from 'lucide-react';
 import type { Socket } from 'socket.io-client';
-import type { Colony, ColonyApp, ColonyChannel } from '@/core/types';
+import type { Colony, AntApp, ColonyChannel } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { cn } from '@/shared/utils/index';
 import { useSplitPercent, useSplitResize } from '@/shared/hooks/use-split-resize';
-import { normalizeNativeAppId } from '@/shared/contracts/ant-apps/native-apps-registry';
-import { AntAppStage } from '@/shared/ui/voice-antapps/antapp-stage';
-import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
+import { normalizeAntAppId } from '@/shared/contracts/ant-apps/ant-apps-registry';
+import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
+import { clearChannelWatchCache } from '@/shared/ui/voice-ant-apps/hooks/use-youtube-player';
 import { AppLogo } from '@/shared/ui/app-logo';
 import { SplitAppPicker } from '@/shared/ui/split-app-picker';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import {
-  DISCORD_APPS,
-  type DiscordAppDefinition,
-  type VoiceAppDefinition,
-} from '@/shared/contracts/voice/voice-antapps';
+  ANT_APPS,
+  type AntAppDefinition,
+} from '@/shared/contracts/voice/voice-ant-apps';
 
 const LOCAL_SIDE_STORAGE_KEY = 'anticeil_call_app_split_side';
 
@@ -30,7 +29,7 @@ export interface CallAntAppSplitProps {  channel: ColonyChannel;
   screenStream?: MediaStream | null;
   onToggleScreenShare?: () => void;
   primaryAppId: string;
-  primaryApp: DiscordAppDefinition;
+  primaryApp: AntAppDefinition;
   onStopPrimary: () => void;
   localAppId: string | null;
   onLocalAppChange: (appId: string | null) => void;
@@ -259,28 +258,28 @@ export function CallAntAppSplit({
 }
 
 function canonicalAppId(appId: string): string {
-  const normalized = normalizeNativeAppId(appId) || appId;
+  const normalized = normalizeAntAppId(appId) || appId;
   if (normalized === 'youtube') return 'watch-together';
   if (normalized === 'platform' || normalized === 'flow') return 'anticeil-flow';
   return normalized;
 }
 
-function buildLocalAppList({ activeColony }: { activeColony?: Colony | null }): VoiceAppDefinition[] {
-  const nativeApps = DISCORD_APPS.filter((app) => app.id !== 'screenshare');
-  const colonyApps = (activeColony?.installedApps ?? [])
+function buildLocalAppList({ activeColony }: { activeColony?: Colony | null }): AntAppDefinition[] {
+  const nativeApps = ANT_APPS;
+  const antApps = (activeColony?.installedAntApps ?? [])
     .filter((app) => app.enabled !== false)
-    .map((app) => colonyAppToVoiceApp(app));
+    .map((app) => installedAntAppToDefinition(app));
   const existingIds = new Set(nativeApps.map((app) => app.id));
-  return [...nativeApps, ...colonyApps.filter((app) => !existingIds.has(app.id))];
+  return [...nativeApps, ...antApps.filter((app) => !existingIds.has(app.id))];
 }
 
-function colonyAppToVoiceApp(app: ColonyApp): VoiceAppDefinition {
+function installedAntAppToDefinition(app: AntApp): AntAppDefinition {
   return {
     id: app.id,
     title: app.name,
     developer: app.author || 'Colony Bot',
     category: mapColonyCategory(app.category),
-    bannerGradient: 'from-primary via-accent-indigo to-surface-elevated',
+    bannerGradient: 'from-primary to-surface-elevated',
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Bot,
@@ -292,7 +291,7 @@ function colonyAppToVoiceApp(app: ColonyApp): VoiceAppDefinition {
   };
 }
 
-function mapColonyCategory(category?: string): VoiceAppDefinition['category'] {
+function mapColonyCategory(category?: string): AntAppDefinition['category'] {
   const normalized = String(category || '').toLowerCase();
   if (normalized.includes('game')) return 'game';
   if (normalized.includes('entertain') || normalized.includes('media')) return 'entertainment';

@@ -13,6 +13,7 @@ COPY app.py .
 
 ENV KOKORO_MODEL_PATH=/models/kokoro-v1.0.onnx
 ENV KOKORO_VOICES_PATH=/models/voices-v1.0.bin
+ENV KOKORO_CACHE_DIR=/cache
 ENV PORT=8880
 
 EXPOSE 8880

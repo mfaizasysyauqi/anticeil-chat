@@ -1,6 +1,6 @@
 defmodule Anticeil.Features.Connectors.Domain.Entities.GitHubConnector do
   @moduledoc """
-  Profil konektor GitHub yang tersimpan di engine. Murni Elixir tanpa
+  Profil aplikasi GitHub yang tersimpan di engine. Murni Elixir tanpa
   ketergantungan Ecto/Phoenix/Plug.
   """
 

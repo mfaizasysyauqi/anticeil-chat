@@ -9,11 +9,11 @@ import {
 import { FloatingSaveBar } from '@/shared/ui/floating-save-bar';
 import { Switch } from '@/shared/ui/switch';
 import { toast } from 'sonner';
-import type { Colony, ColonyAccessSettings, ColonyApplication } from '@/core/types';
+import type { Colony, ColonyAccessSettings, ColonyJoinRequest } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { AccessJoinMethodSection } from '@/features/colony-settings/presentation/components/tabs/access/access-join-method-section';
 import { AccessScreeningQuestionsSection } from '@/features/colony-settings/presentation/components/tabs/access/access-screening-questions-section';
-import { AccessApplicationsSection } from '@/features/colony-settings/presentation/components/tabs/access/access-applications-section';
+import { AccessJoinRequestsSection } from '@/features/colony-settings/presentation/components/tabs/access/access-join-requests-section';
 import { AccessRulesSection } from '@/features/colony-settings/presentation/components/tabs/access/access-rules-section';
 
 interface AccessTabProps {
@@ -71,12 +71,12 @@ export function AccessTab({
   const [isSaving, setIsSaving] = useState(false);
 
   // Applications Management
-  const [applications, setApplications] = useState<ColonyApplication[]>([]);
-  const [isLoadingApps, setIsLoadingApps] = useState(false);
-  const [appFilter, setAppFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
-  const [processingAppId, setProcessingAppId] = useState<string | null>(null);
+  const [joinRequests, setJoinRequests] = useState<ColonyJoinRequest[]>([]);
+  const [isLoadingRequests, setIsLoadingApps] = useState(false);
+  const [requestFilter, setAppFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [processingRequestId, setProcessingAppId] = useState<string | null>(null);
 
-  // Fetch access settings and applications on mount
+  // Fetch access settings and joinRequests on mount
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
@@ -97,12 +97,12 @@ export function AccessTab({
 
       setIsLoadingApps(true);
       try {
-        const apps = await colonyApi.getColonyApplications(activeColony.id);
+        const requests = await colonyApi.getJoinRequests(activeColony.id);
         if (isMounted) {
-          setApplications(apps);
+          setJoinRequests(requests);
         }
       } catch (err) {
-        console.error('Failed to load colony applications', err);
+        console.error('Failed to load colony joinRequests', err);
       } finally {
         if (isMounted) setIsLoadingApps(false);
       }
@@ -155,11 +155,11 @@ export function AccessTab({
     );
   };
 
-  const handleApproveApplication = async (appId: string) => {
+  const handleApproveJoinRequest = async (appId: string) => {
     setProcessingAppId(appId);
     try {
-      await colonyApi.approveColonyApplication(activeColony.id, appId);
-      setApplications((prev) =>
+      await colonyApi.approveJoinRequest(activeColony.id, appId);
+      setJoinRequests((prev) =>
         prev.map((a) => (a.id === appId ? { ...a, status: 'approved' } : a))
       );
       toast.success(t('Permohonan berhasil disetujui'));
@@ -170,11 +170,11 @@ export function AccessTab({
     }
   };
 
-  const handleRejectApplication = async (appId: string) => {
+  const handleRejectJoinRequest = async (appId: string) => {
     setProcessingAppId(appId);
     try {
-      await colonyApi.rejectColonyApplication(activeColony.id, appId);
-      setApplications((prev) =>
+      await colonyApi.rejectJoinRequest(activeColony.id, appId);
+      setJoinRequests((prev) =>
         prev.map((a) => (a.id === appId ? { ...a, status: 'rejected' } : a))
       );
       toast.info(t('Permohonan telah ditolak'));
@@ -230,12 +230,12 @@ export function AccessTab({
     }
   };
 
-  const filteredApplications = applications.filter((a) => {
-    if (appFilter === 'all') return true;
-    return a.status === appFilter;
+  const filteredJoinRequests = joinRequests.filter((a) => {
+    if (requestFilter === 'all') return true;
+    return a.status === requestFilter;
   });
 
-  const pendingCount = applications.filter((a) => a.status === 'pending').length;
+  const pendingCount = joinRequests.filter((a) => a.status === 'pending').length;
 
   return (
     <div className="space-y-8 w-full">
@@ -270,15 +270,15 @@ export function AccessTab({
             t={t}
           />
 
-          <AccessApplicationsSection
+          <AccessJoinRequestsSection
             pendingCount={pendingCount}
-            appFilter={appFilter}
+            requestFilter={requestFilter}
             onAppFilterChange={setAppFilter}
-            isLoadingApps={isLoadingApps}
-            filteredApplications={filteredApplications}
-            processingAppId={processingAppId}
-            onApprove={handleApproveApplication}
-            onReject={handleRejectApplication}
+            isLoadingRequests={isLoadingRequests}
+            filteredJoinRequests={filteredJoinRequests}
+            processingRequestId={processingRequestId}
+            onApprove={handleApproveJoinRequest}
+            onReject={handleRejectJoinRequest}
             t={t}
           />
 

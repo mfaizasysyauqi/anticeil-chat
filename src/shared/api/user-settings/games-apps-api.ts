@@ -49,6 +49,12 @@ export interface AuthorizedAppDetail {
 
 const GAMES_STORAGE_KEY = 'anticeil_registered_games';
 
+function emitActivityChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('anticeil_activity_changed'));
+  }
+}
+
 export const gamesAppsApi = {
   // Games
   getRegisteredGames: async (): Promise<RegisteredGame[]> => {
@@ -136,6 +142,20 @@ export const gamesAppsApi = {
   setActiveActivity: async (activity: Omit<LiveActivityPresence, 'startedAt'> | null): Promise<void> => {
     try {
       await api.request('PUT', '/v1/community/activity', activity || {});
+    } catch {}
+    emitActivityChanged();
+  },
+
+  clearActiveActivity: async (): Promise<void> => {
+    try {
+      await api.request('PUT', '/v1/community/activity', {});
+    } catch {}
+    emitActivityChanged();
+  },
+
+  touchActiveActivity: async (): Promise<void> => {
+    try {
+      await api.request('PUT', '/v1/community/activity/heartbeat', {});
     } catch {}
   },
 

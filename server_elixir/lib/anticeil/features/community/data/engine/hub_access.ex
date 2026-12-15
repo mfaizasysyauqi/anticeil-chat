@@ -146,11 +146,11 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
      }}
   end
 
-  def list_applications(hub_id) do
+  def list_join_requests(hub_id) do
     Bootstrap.ensure_tables()
 
     case Db.query(
-           "SELECT * FROM anticeil_community_applications WHERE hub_id = $1 ORDER BY created_at DESC",
+           "SELECT * FROM anticeil_community_join_requests WHERE hub_id = $1 ORDER BY created_at DESC",
            [
              hub_id
            ]
@@ -170,18 +170,18 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
         end)
 
       _ ->
-        KvParity.list_applications_kv(hub_id)
+        KvParity.list_join_requests_kv(hub_id)
     end
   end
 
-  def get_applications(caller_id, hub_id) do
+  def get_join_requests(caller_id, hub_id) do
     case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "kick_members") do
       {:error, error} -> {:error, error.status, %{error: error.error, message: error.message}}
-      {:ok, _} -> {:ok, list_applications(hub_id)}
+      {:ok, _} -> {:ok, list_join_requests(hub_id)}
     end
   end
 
-  def create_application(caller_id, hub_id, body) do
+  def create_join_request(caller_id, hub_id, body) do
     Bootstrap.ensure_tables()
 
     if caller_id in [nil, ""] do
@@ -190,18 +190,18 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
       user_name = body["userName"] || "Calon Anggota"
       user_avatar = body["userAvatar"] || nil
       answers = if is_map(body["answers"]), do: body["answers"], else: %{}
-      app_id = "app_#{System.system_time(:millisecond)}_#{random_suffix()}"
+      request_id = "app_#{System.system_time(:millisecond)}_#{random_suffix()}"
 
       Db.query(
         """
-        INSERT INTO anticeil_community_applications (id, hub_id, user_id, user_name, user_avatar, answers, status, created_at, updated_at)
+        INSERT INTO anticeil_community_join_requests (id, hub_id, user_id, user_name, user_avatar, answers, status, created_at, updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, 'pending', NOW(), NOW())
         """,
-        [app_id, hub_id, caller_id, user_name, user_avatar, Jason.encode!(answers)]
+        [request_id, hub_id, caller_id, user_name, user_avatar, Jason.encode!(answers)]
       )
 
-      app_item = %{
-        "id" => app_id,
+      request_item = %{
+        "id" => request_id,
         "hubId" => hub_id,
         "userId" => caller_id,
         "userName" => user_name,
@@ -211,13 +211,13 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
         "createdAt" => Time.now_iso()
       }
 
-      KvParity.upsert_application_kv(hub_id, app_item)
-      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_SUBMITTED", app_item)
-      {:ok, %{success: true, application: app_item}}
+      KvParity.upsert_join_request_kv(hub_id, request_item)
+      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_JOIN_REQUEST_SUBMITTED", request_item)
+      {:ok, %{success: true, joinRequest: request_item, application: request_item}}
     end
   end
 
-  def approve_application(caller_id, hub_id, app_id) do
+  def approve_join_request(caller_id, hub_id, request_id) do
     Bootstrap.ensure_tables()
 
     case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "kick_members") do
@@ -225,11 +225,11 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
         {:error, error.status, %{error: error.error, message: error.message}}
 
       {:ok, _} ->
-        applicant =
+        requester =
           case Db.query(
-                 "SELECT * FROM anticeil_community_applications WHERE id = $1 AND hub_id = $2 LIMIT 1",
+                 "SELECT * FROM anticeil_community_join_requests WHERE id = $1 AND hub_id = $2 LIMIT 1",
                  [
-                   app_id,
+                   request_id,
                    hub_id
                  ]
                ) do
@@ -237,21 +237,21 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
             _ -> nil
           end
 
-        if applicant do
+        if requester do
           Db.query(
-            "UPDATE anticeil_community_applications SET status = $1, updated_at = NOW() WHERE id = $2",
+            "UPDATE anticeil_community_join_requests SET status = $1, updated_at = NOW() WHERE id = $2",
             [
               "approved",
-              app_id
+              request_id
             ]
           )
 
           Db.query(
             "INSERT INTO anticeil_community_members (id, hub_id, user_id, role, role_label) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (hub_id, user_id) DO NOTHING",
             [
-              "mem_#{hub_id}_#{applicant["user_id"]}",
+              "mem_#{hub_id}_#{requester["user_id"]}",
               hub_id,
-              applicant["user_id"],
+              requester["user_id"],
               "member",
               "Anggota"
             ]
@@ -260,31 +260,31 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
           Anticeil.Features.Community.Audit.action(
             caller_id,
             hub_id,
-            "APPLICATION_APPROVED",
-            applicant["user_name"] || app_id,
-            %{"_targetId" => app_id, "appId" => app_id}
+            "JOIN_REQUEST_APPROVED",
+            requester["user_name"] || request_id,
+            %{"_targetId" => request_id, "appId" => request_id}
           )
 
-          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_JOIN_REQUEST_RESOLVED", %{
             "hubId" => hub_id,
-            "appId" => app_id,
+            "appId" => request_id,
             "status" => "approved"
           })
 
           Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_MEMBER_JOINED", %{
             "hubId" => hub_id,
-            "userId" => applicant["user_id"]
+            "userId" => requester["user_id"]
           })
 
           {:ok, %{success: true, message: "Permohonan berhasil disetujui"}}
         else
-          apps = KvParity.list_applications_kv(hub_id)
-          applicant = Enum.find(apps, &(is_map(&1) and &1["id"] == app_id))
+          requests = KvParity.list_join_requests_kv(hub_id)
+          requester = Enum.find(requests, &(is_map(&1) and &1["id"] == request_id))
 
-          if applicant do
-            KvParity.upsert_application_kv(
+          if requester do
+            KvParity.upsert_join_request_kv(
               hub_id,
-              applicant
+              requester
               |> Map.put("status", "approved")
               |> Map.put("updatedAt", Time.now_iso())
             )
@@ -292,7 +292,7 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
             State.update(:memory_hub_members, fn existing ->
               existing = if is_map(existing), do: existing, else: %{}
               members = Map.get(existing, hub_id, %{})
-              Map.put(existing, hub_id, Map.put(members, applicant["userId"], "member"))
+              Map.put(existing, hub_id, Map.put(members, requester["userId"], "member"))
             end)
 
             KvParity.persist_core_store_kv("members", State.get(:memory_hub_members))
@@ -300,9 +300,9 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
             Anticeil.Features.Community.Audit.action(
               caller_id,
               hub_id,
-              "APPLICATION_APPROVED",
-              applicant["userName"] || app_id,
-              %{"_targetId" => app_id, "appId" => app_id}
+              "JOIN_REQUEST_APPROVED",
+              requester["userName"] || request_id,
+              %{"_targetId" => request_id, "appId" => request_id}
             )
 
             {:ok, %{success: true, message: "Permohonan berhasil disetujui"}}
@@ -313,7 +313,7 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
     end
   end
 
-  def reject_application(caller_id, hub_id, app_id) do
+  def reject_join_request(caller_id, hub_id, request_id) do
     Bootstrap.ensure_tables()
 
     case Permissions.assert_colony_moderation_permission(hub_id, caller_id, "kick_members") do
@@ -322,20 +322,20 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
 
       {:ok, _} ->
         Db.query(
-          "UPDATE anticeil_community_applications SET status = $1, updated_at = NOW() WHERE id = $2",
+          "UPDATE anticeil_community_join_requests SET status = $1, updated_at = NOW() WHERE id = $2",
           [
             "rejected",
-            app_id
+            request_id
           ]
         )
 
-        apps = KvParity.list_applications_kv(hub_id)
-        applicant = Enum.find(apps, &(is_map(&1) and &1["id"] == app_id))
+        requests = KvParity.list_join_requests_kv(hub_id)
+        requester = Enum.find(requests, &(is_map(&1) and &1["id"] == request_id))
 
-        if applicant do
-          KvParity.upsert_application_kv(
+        if requester do
+          KvParity.upsert_join_request_kv(
             hub_id,
-            applicant
+            requester
             |> Map.put("status", "rejected")
             |> Map.put("updatedAt", Time.now_iso())
           )
@@ -344,14 +344,14 @@ defmodule Anticeil.Features.Community.Engine.HubAccess do
         Anticeil.Features.Community.Audit.action(
           caller_id,
           hub_id,
-          "APPLICATION_REJECTED",
-          (applicant && applicant["userName"]) || app_id,
-          %{"_targetId" => app_id, "appId" => app_id}
+          "JOIN_REQUEST_REJECTED",
+          (requester && requester["userName"]) || request_id,
+          %{"_targetId" => request_id, "appId" => request_id}
         )
 
-        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_APPLICATION_RESOLVED", %{
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_JOIN_REQUEST_RESOLVED", %{
           "hubId" => hub_id,
-          "appId" => app_id,
+          "appId" => request_id,
           "status" => "rejected"
         })
 

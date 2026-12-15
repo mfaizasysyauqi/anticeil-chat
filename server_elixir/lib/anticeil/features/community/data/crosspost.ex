@@ -1,6 +1,7 @@
 defmodule Anticeil.Features.Community.Crosspost do
   alias Anticeil.Core.{Db, Kv, Time}
   alias Anticeil.Features.Community.{Follows, Runtime}
+  alias Anticeil.Realtime.Broadcast
 
   def deliver_followed_channel_crossposts(params) do
     source_channel_id = params.sourceChannelId
@@ -19,9 +20,9 @@ defmodule Anticeil.Features.Community.Crosspost do
       true ->
         collections = get_all_follow_collections()
 
-        Enum.reduce(collections, 0, fn {key, list}, delivered ->
-          {next_list, delivered} =
-            Enum.reduce(list, {[], delivered}, fn follow, {next_list, delivered} ->
+        Enum.reduce(collections, 0, fn {key, list}, delivered_total ->
+          {next_list, delivered_in_collection} =
+            Enum.reduce(list, {[], 0}, fn follow, {next_list, delivered} ->
               if is_map(follow) and follow["sourceChannelId"] == source_channel_id and
                    follow["targetChannelId"] not in [nil, "", source_channel_id] and
                    follow["enabled"] != false do
@@ -38,11 +39,11 @@ defmodule Anticeil.Features.Community.Crosspost do
               end
             end)
 
-          if delivered > 0 do
+          if delivered_in_collection > 0 do
             Kv.set(key, Enum.reverse(next_list))
           end
 
-          delivered
+          delivered_total + delivered_in_collection
         end)
     end
   end
@@ -87,6 +88,12 @@ defmodule Anticeil.Features.Community.Crosspost do
           end)
 
         Kv.set(key, next)
+
+        Broadcast.emit_global("COLONY_FOLLOWED_CHANNEL_UPDATED", %{
+          "colonyId" => params.colonyId,
+          "followId" => follow["id"],
+          "action" => "tested"
+        })
 
         %{
           ok: true,
@@ -178,7 +185,7 @@ defmodule Anticeil.Features.Community.Crosspost do
         cross_msg["content"],
         Jason.encode!(cross_msg["attachments"]),
         Jason.encode!(cross_msg["reactions"]),
-        now_iso,
+        Time.parse_ms(now_iso) |> DateTime.from_unix!(:millisecond),
         nil,
         Jason.encode!(crosspost_source)
       ]
@@ -188,6 +195,8 @@ defmodule Anticeil.Features.Community.Crosspost do
     existing = Kv.get(target_key, [])
     existing = if is_list(existing), do: existing, else: []
     Kv.set(target_key, existing ++ [cross_msg])
+
+    Broadcast.emit_global("COMMUNITY_CHAT_MESSAGE", cross_msg)
 
     cross_msg
   end

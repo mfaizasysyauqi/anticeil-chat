@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from '@/core/i18n/index';
 import {
   gamesAppsApi,
-  type LiveActivityPresence,
   type RegisteredGame,
 } from '@/shared/api/user-settings/games-apps-api';
+import { useLiveActivity } from '@/shared/hooks/use-live-activity';
 import { usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 import { useOverlaySettings } from '@/shared/hooks/overlay/use-overlay-settings';
 import { useOverlayRealtimeEvents } from '@/features/overlay/presentation/hooks/use-overlay-realtime-events';
@@ -75,7 +75,6 @@ export function AppOverlayController({
   const isOverlayAllowed = Boolean(overlay.enableOverlay || overlay.enableLegacyOverlay);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [callParticipants, setCallParticipants] = useState<LiveCallParticipantInfo[]>([]);
-  const [liveActivity, setLiveActivity] = useState<LiveActivityPresence | null>(null);
   const [registeredGames, setRegisteredGames] = useState<RegisteredGame[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [isSendingChat, setIsSendingChat] = useState(false);
@@ -89,6 +88,10 @@ export function AppOverlayController({
   const isOverlayWindow = overlayRepository.isOverlayWindow();
 
   const overlayActive = isLoggedIn && isOverlayAllowed;
+
+  const { activity: liveActivity } = useLiveActivity({
+    enabled: overlayActive && isUnlocked && Boolean(overlay.widgetActivity),
+  });
 
   const effectiveIsMuted =
     isOverlayWindow && typeof syncedContext?.isMuted === 'boolean'
@@ -233,11 +236,10 @@ export function AppOverlayController({
   useEffect(() => {
     if (!overlayActive || !isUnlocked || !overlay.widgetActivity) return;
     let active = true;
-    Promise.all([gamesAppsApi.getActiveActivity(), gamesAppsApi.getRegisteredGames()])
-      .then(([act, games]) => {
-        if (!active) return;
-        setLiveActivity(act);
-        setRegisteredGames(games);
+    gamesAppsApi
+      .getRegisteredGames()
+      .then((games) => {
+        if (active) setRegisteredGames(games);
       })
       .catch(() => {});
     return () => {

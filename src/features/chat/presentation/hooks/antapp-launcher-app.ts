@@ -1,6 +1,6 @@
-import { getNativeApp } from '@/shared/contracts/ant-apps/native-apps-registry';
+import { getAntApp } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import { EXTENDED_DISCORD_APPS } from '@/shared/contracts/media/anticeil-media-data';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-antapps';
+import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
 
 export function resolveAntAppApp({
   appId,
@@ -11,13 +11,14 @@ export function resolveAntAppApp({
 }) {
   const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
   const appDef =
-    getNativeApp(canonicalAppId) ||
+    getAntApp(canonicalAppId) ||
     EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);
-  const isVoiceOnlyApp = Boolean((appDef as any)?.voiceOnly);
+  const isVoiceOnlyApp =
+    Boolean((appDef as any)?.voiceOnly) && !Boolean((appDef as any)?.supportsStandalone);
 
   const isYoutube = appId === 'youtube';
 
-  const app = getNativeApp(appId) || EXTENDED_DISCORD_APPS.find((a) => a.id === appId) || {
+  const app = getAntApp(appId) || EXTENDED_DISCORD_APPS.find((a) => a.id === appId) || {
     id: appId,
     title: isYoutube ? 'Watch Together' : appId,
     developer: isYoutube ? 'YouTube' : 'Community App',

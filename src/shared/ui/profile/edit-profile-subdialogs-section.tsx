@@ -86,6 +86,10 @@ export function EditProfileSubDialogsSection({
             bannerColor: profileBannerColor,
             bannerUrl: profileBannerUrl,
             initialStyle: displayNameStyle,
+            avatarDecoration: profileAvatarDecoration,
+            nameplate: profileNameplate,
+            profileEffect,
+            profileFrame,
             onApply: (newStyle) => setDisplayNameStyle(newStyle),
           }}
           selectImage={{
@@ -176,6 +180,9 @@ export function EditProfileSubDialogsSection({
             avatarUrl: activeAvatar,
             userName: activeName,
             avatarDecoration: profileAvatarDecoration,
+            displayNameStyle,
+            username: currentUser?.username,
+            userId: currentUser?.id,
             onOpenShop: handleOpenShop,
           }}
           profileEffect={{
@@ -193,6 +200,7 @@ export function EditProfileSubDialogsSection({
             username: currentUser?.username,
             avatarUrl: activeAvatar,
             avatarDecoration: profileAvatarDecoration,
+            nameplate: profileNameplate,
             bannerColor: profileBannerColor,
             bannerUrl: profileBannerUrl,
             profileEffect,
@@ -214,6 +222,7 @@ export function EditProfileSubDialogsSection({
             username: currentUser?.username,
             avatarUrl: activeAvatar,
             avatarDecoration: profileAvatarDecoration,
+            nameplate: profileNameplate,
             bannerColor: profileBannerColor,
             bannerUrl: profileBannerUrl,
             profileEffect,

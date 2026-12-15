@@ -9,7 +9,7 @@ defmodule AnticeilWeb.CommunityEngineHubAccessTest do
     for table <- [
           "anticeil_community_hubs",
           "anticeil_community_members",
-          "anticeil_community_applications"
+          "anticeil_community_join_requests"
         ] do
       Repo.query!("DROP TABLE IF EXISTS #{table} CASCADE")
     end
@@ -40,7 +40,7 @@ defmodule AnticeilWeb.CommunityEngineHubAccessTest do
     """)
 
     Repo.query!("""
-    CREATE TABLE anticeil_community_applications (
+    CREATE TABLE anticeil_community_join_requests (
       id VARCHAR(128) PRIMARY KEY,
       hub_id VARCHAR(128) NOT NULL,
       user_id VARCHAR(128) NOT NULL,
@@ -69,7 +69,7 @@ defmodule AnticeilWeb.CommunityEngineHubAccessTest do
     """)
 
     Repo.query!(
-      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_applications, anticeil_community_audit_log CASCADE"
+      "TRUNCATE anticeil_community_hubs, anticeil_community_members, anticeil_community_join_requests, anticeil_community_audit_log CASCADE"
     )
 
     :ok
@@ -109,21 +109,21 @@ defmodule AnticeilWeb.CommunityEngineHubAccessTest do
     insert_hub(hub_id, owner)
 
     assert {:ok, submitted} =
-             HubAccess.create_application(applicant["id"], hub_id, %{
+             HubAccess.create_join_request(applicant["id"], hub_id, %{
                "userName" => "Applicant",
                "answers" => %{"q1" => "Karena seru"}
              })
 
-    app_id = submitted.application["id"]
-    assert submitted.application["status"] == "pending"
+    request_id = submitted.joinRequest["id"]
+    assert submitted.joinRequest["status"] == "pending"
 
-    assert {:error, 403, _} = HubAccess.get_applications(outsider["id"], hub_id)
+    assert {:error, 403, _} = HubAccess.get_join_requests(outsider["id"], hub_id)
 
-    assert {:ok, listed} = HubAccess.get_applications(owner["id"], hub_id)
+    assert {:ok, listed} = HubAccess.get_join_requests(owner["id"], hub_id)
     assert length(listed) == 1
     assert hd(listed)["answers"] == %{"q1" => "Karena seru"}
 
-    assert {:ok, %{success: true}} = HubAccess.approve_application(owner["id"], hub_id, app_id)
+    assert {:ok, %{success: true}} = HubAccess.approve_join_request(owner["id"], hub_id, request_id)
 
     [[member_count]] =
       Repo.query!(
@@ -137,22 +137,22 @@ defmodule AnticeilWeb.CommunityEngineHubAccessTest do
     assert member_count == 1
 
     [[status]] =
-      Repo.query!("SELECT status FROM anticeil_community_applications WHERE id = $1", [app_id]).rows
+      Repo.query!("SELECT status FROM anticeil_community_join_requests WHERE id = $1", [request_id]).rows
 
     assert status == "approved"
 
     assert {:ok, second} =
-             HubAccess.create_application(outsider["id"], hub_id, %{"userName" => "Outsider"})
+             HubAccess.create_join_request(outsider["id"], hub_id, %{"userName" => "Outsider"})
 
-    second_id = second.application["id"]
-    assert {:ok, %{success: true}} = HubAccess.reject_application(owner["id"], hub_id, second_id)
+    second_id = second.joinRequest["id"]
+    assert {:ok, %{success: true}} = HubAccess.reject_join_request(owner["id"], hub_id, second_id)
 
     [[rejected]] =
-      Repo.query!("SELECT status FROM anticeil_community_applications WHERE id = $1", [second_id]).rows
+      Repo.query!("SELECT status FROM anticeil_community_join_requests WHERE id = $1", [second_id]).rows
 
     assert rejected == "rejected"
 
-    assert {:error, 404, _} = HubAccess.approve_application(owner["id"], hub_id, "app_missing")
+    assert {:error, 404, _} = HubAccess.approve_join_request(owner["id"], hub_id, "app_missing")
   end
 
   defp insert_hub(hub_id, owner) do

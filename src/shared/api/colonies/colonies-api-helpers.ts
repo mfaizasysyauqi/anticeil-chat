@@ -43,6 +43,7 @@ const RESERVED_ROUTE_INVITE_SLUGS = new Set([
   'ai',
   'ai-center',
   'command-center',
+  'antapps',
   'applications',
   'applications&activities',
   'apps',

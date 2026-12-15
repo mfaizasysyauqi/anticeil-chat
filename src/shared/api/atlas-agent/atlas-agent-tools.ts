@@ -10,9 +10,9 @@ export const ATLAS_AGENT_TOOLS = [
         properties: {
           appId: {
             type: 'string',
-            enum: ['watch-together', 'jamspace-whiteboard', 'whiteboard', 'anticeil-chess', 'chess', 'share-screen', 'screenshare', 'anticeil-flow', 'anticeil-platform', 'apps-view'],
+            enum: ['watch-together', 'jamspace-whiteboard', 'whiteboard', 'anticeil-chess', 'chess', 'share-screen', 'screenshare', 'anticeil-flow', 'anticeil-platform', 'antapps-view'],
             description:
-              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Anticeil Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "anticeil-flow" untuk Anticeil Flow, "apps-view" untuk membuka halaman daftar Aplikasi.',
+              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Anticeil Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "anticeil-flow" untuk Anticeil Flow, "antapps-view" untuk membuka halaman daftar Aplikasi.',
           },
           appName: {
             type: 'string',

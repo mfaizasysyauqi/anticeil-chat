@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Terminal, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
-import type { Colony, ColonyApp } from '@/core/types';
+import type { Colony, AntApp } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
 import { isAgeRestrictedAppOrCommand, usePermissionsSettings } from '@/shared/hooks/permissions-evaluator';
 
@@ -33,15 +33,15 @@ export function SlashCommandAutocomplete({
 }: SlashCommandAutocompleteProps) {
   const { t } = useTranslation();
   const perms = usePermissionsSettings();
-  const installedApps: ColonyApp[] = useMemo(() => {
-    return activeColony?.installedApps || [];
-  }, [activeColony?.installedApps]);
+  const installedAntApps: AntApp[] = useMemo(() => {
+    return activeColony?.installedAntApps || [];
+  }, [activeColony?.installedAntApps]);
 
   const allCommandOptions = useMemo(() => {
     const list: SlashCommandOption[] = [];
 
     // 1. Gather commands from installed apps
-    installedApps.forEach((app) => {
+    installedAntApps.forEach((app) => {
       if (app.enabled === false) return;
       const commands = app.slashCommands || [];
       commands.forEach((cmd) => {
@@ -57,7 +57,7 @@ export function SlashCommandAutocomplete({
     });
 
     return list;
-  }, [installedApps, t]);
+  }, [installedAntApps, t]);
 
   const filteredCommands = useMemo(() => {
     if (!inputText.startsWith('/')) return [];

@@ -18,8 +18,11 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AtlasByokDialog } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
-import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
+import { useAtlasVoicePreview } from '@/shared/hooks/atlas/use-atlas-voice-preview';
+import { useTtsByokConfig } from '@/shared/hooks/use-tts-byok';
+import { ttsByok } from '@/shared/api/voice/tts-byok';
+import type { VoiceProfileDto } from '@/shared/contracts/copilot/index';
 import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
 import { useAudioCaptureRecorder } from '@/shared/hooks/use-audio-capture-recorder';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
@@ -107,12 +110,32 @@ export function AtlasAgentCommandDock({
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const { ensureVoicePreview, prefetchVoicePreviews } = useAtlasVoicePreview();
   const { state: voiceState } = useAtlasVoiceLibrary();
-  const voices =
-    voiceState?.voices && voiceState.voices.length > 0
+  const byokConfig = useTtsByokConfig();
+  const byokVoice: VoiceProfileDto | null = ttsByok.isConfigured(byokConfig)
+    ? {
+        id: ttsByok.VOICE_ID,
+        name: ttsByok.activeVoiceLabel(byokConfig),
+        provider: 'byok_tts',
+        requiredTier: 'free',
+        embeddingRef: ttsByok.VOICE_ID,
+        ownerUserId: null,
+        language: byokConfig.languageCode.slice(0, 2).toLowerCase(),
+        description: t('Suara dari API key sendiri'),
+        unlocked: true,
+      }
+    : null;
+  const voices = [
+    ...(byokVoice ? [byokVoice] : []),
+    ...(voiceState?.voices && voiceState.voices.length > 0
       ? voiceState.voices
-      : DEFAULT_FALLBACK_VOICES;
-  const activeVoice = voices.find((v) => v.id === selectedVoiceId) ?? voices[0];
+      : DEFAULT_FALLBACK_VOICES),
+  ];
+  const activeVoice =
+    voices.find((v) => v.id === selectedVoiceId) ??
+    voices.find((v) => v.provider !== 'byok_tts') ??
+    voices[0];
 
   const micRecorder = useAudioCaptureRecorder({
     autoVad: false,
@@ -163,26 +186,19 @@ export function AtlasAgentCommandDock({
     setPreviewingVoiceId(voiceId);
     try {
       const lang = voiceLang || 'id';
-      const sampleText =
-        lang.startsWith('en')
-          ? 'Hello, this is a preview of my Atlas voice.'
-          : 'Halo, ini adalah pratinjau suara Atlas.';
-      const res = await copilotApi.turnApplicant({
-        text: sampleText,
-        sourceLang: lang,
-        targetLang: lang,
-        voiceId,
-        dubEnabled: true,
-      });
-      if (res.audioBase64) {
-        const mime = res.audioMimeType || 'audio/wav';
-        const audio = new Audio(`data:${mime};base64,${res.audioBase64}`);
+      const dataUrl = await ensureVoicePreview(voiceId, lang);
+      if (dataUrl) {
+        const audio = new Audio(dataUrl);
         previewAudioRef.current = audio;
         audio.onended = () => setPreviewingVoiceId((cur) => (cur === voiceId ? null : cur));
         await audio.play();
       } else if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(sampleText);
+        const utt = new SpeechSynthesisUtterance(
+          lang.startsWith('en')
+            ? 'Hello, this is a preview of my Atlas voice.'
+            : 'Halo, ini adalah pratinjau suara Atlas.',
+        );
         utt.onend = () => setPreviewingVoiceId((cur) => (cur === voiceId ? null : cur));
         window.speechSynthesis.speak(utt);
       } else {
@@ -357,7 +373,11 @@ export function AtlasAgentCommandDock({
                 )}
               </Button>
 
-              <DropdownMenu>
+              <DropdownMenu
+                onOpenChange={(open) => {
+                  if (open && generationMode === 'tts') prefetchVoicePreviews(voices);
+                }}
+              >
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"

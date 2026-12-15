@@ -131,7 +131,7 @@ export function ActivityShareSection({
             </div>
             <div>
               <div className="text-xs font-bold text-foreground">
-                {t('Activity Apps')}
+                {t('Aplikasi Terdaftar')}
               </div>
               <div className="text-2xs text-muted-foreground mt-0.5">
                 {registeredGames.length > 0

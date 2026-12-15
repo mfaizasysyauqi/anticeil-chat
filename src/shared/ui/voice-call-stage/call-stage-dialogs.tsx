@@ -5,7 +5,7 @@ import { AntAppLauncherDialog } from '@/shared/ui/voice/antapp-launcher-dialog.t
 import { VoiceInviteDialog } from '@/shared/ui/voice/voice-invite-dialog.tsx';
 import { CameraPreviewModal } from '@/shared/ui/voice/camera-preview-modal.tsx';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 
 export interface CallStageDialogsProps {
   channel: ColonyChannel;
@@ -15,7 +15,7 @@ export interface CallStageDialogsProps {
   isAppLauncherOpen: boolean;
   setIsAppLauncherOpen: React.Dispatch<React.SetStateAction<boolean>>;
   stageAppId: string | null;
-  stageActiveApp: DiscordAppDefinition | null;
+  stageActiveApp: AntAppDefinition | null;
   isInviteVoiceOpen: boolean;
   setIsInviteVoiceOpen: React.Dispatch<React.SetStateAction<boolean>>;
   copiedVoiceCallLink: boolean;

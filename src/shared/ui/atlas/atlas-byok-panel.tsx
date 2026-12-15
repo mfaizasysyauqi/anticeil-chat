@@ -12,9 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/select';
-import { hasByokAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { openUpgradeSubscription } from '@/shared/api/atlas-agent/ai-credits-service';
 import type { AiProviderId } from '@/shared/contracts/atlas-agent/index';
+import { useByokAccess } from '@/shared/hooks/use-byok-access';
+import { AtlasTtsByokForm } from '@/shared/ui/atlas/atlas-tts-byok-form';
 import {
   AI_PROVIDERS,
   clearStoredProviderKey,
@@ -32,16 +33,6 @@ import {
 
 function isAiProviderId(value: string): value is AiProviderId {
   return AI_PROVIDERS.some((provider) => provider.id === value);
-}
-
-export function useByokAccess(): boolean {
-  const [allowed, setAllowed] = useState<boolean>(() => hasByokAccess());
-  useEffect(() => {
-    const sync = () => setAllowed(hasByokAccess());
-    window.addEventListener('anticeil_subscription_changed', sync);
-    return () => window.removeEventListener('anticeil_subscription_changed', sync);
-  }, []);
-  return allowed;
 }
 
 export function AtlasByokForm() {
@@ -229,6 +220,16 @@ export function AtlasByokPanel() {
       </div>
 
       <AtlasByokForm />
+
+      <div className="border-t border-border pt-4 space-y-3">
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold text-foreground">{t('Suara TTS (BYOK)')}</h3>
+          <p className="text-2xs leading-relaxed text-muted-foreground">
+            {t('Pakai API key Google Cloud TTS atau Microsoft Azure Speech sendiri untuk output suara Atlas.')}
+          </p>
+        </div>
+        <AtlasTtsByokForm />
+      </div>
     </section>
   );
 }

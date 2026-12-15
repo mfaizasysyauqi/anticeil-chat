@@ -45,6 +45,7 @@ export interface FeaturedColonyWidget {
 }
 
 export interface ActivityData {
+  appId?: string | null;
   title: string;
   subtitle: string;
   timeAgo?: string;

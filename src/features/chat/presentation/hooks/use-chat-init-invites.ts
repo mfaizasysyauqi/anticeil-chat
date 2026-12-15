@@ -65,7 +65,7 @@ export function useChatInitInvites({
           cleanUrl.searchParams.delete('family_code');
           if (window.location.pathname.toLowerCase().startsWith('/family-pair')) {
             cleanUrl.searchParams.delete('code');
-            cleanUrl.pathname = '/applications';
+            cleanUrl.pathname = '/antapps';
           }
           window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
         }

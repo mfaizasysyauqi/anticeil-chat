@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 
 interface UseVoiceCallStateOptions {
   socket?: any;
@@ -69,6 +70,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
             url.searchParams.delete('activity');
             window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
           }
+          window.dispatchEvent(new CustomEvent('anticeil_activity_changed'));
         }
       }
     };
@@ -84,6 +86,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
     const handleClose = () => {
       setSelectedAntAppId(null);
       setIsAntAppOpen(false);
+      void gamesAppsApi.clearActiveActivity();
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         if (url.searchParams.has('activity')) {

@@ -24,7 +24,7 @@ export type ColonySound = {
   soundType?: string;
 };
 
-export type ColonyApp = {
+export type AntApp = {
   id: string;
   name: string;
   description: string;
@@ -78,7 +78,7 @@ export type ColonyAccessSettings = {
   requireVerification?: boolean;
 };
 
-export type ColonyApplication = {
+export type ColonyJoinRequest = {
   id: string;
   hubId: string;
   userId: string;

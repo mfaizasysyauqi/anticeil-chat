@@ -94,8 +94,8 @@ export function useCallWebRTC({
     if (isStandaloneChannel) {
       const targetActivity = activeAppId || String(channel.id || '').replace(/^standalone-/, '');
       return targetActivity
-        ? `${window.location.origin}/applications?activity=${encodeURIComponent(targetActivity)}`
-        : `${window.location.origin}/applications`;
+        ? `${window.location.origin}/antapps?activity=${encodeURIComponent(targetActivity)}`
+        : `${window.location.origin}/antapps`;
     }
     const base = `${window.location.origin}/channels/${encodeURIComponent(colonyId)}/${encodeURIComponent(channel.id)}?invite=${encodeURIComponent(inviteCode)}`;
     return activeAppId ? `${base}&activity=${encodeURIComponent(activeAppId)}` : base;

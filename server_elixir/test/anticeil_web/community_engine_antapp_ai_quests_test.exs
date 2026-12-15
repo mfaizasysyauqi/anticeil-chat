@@ -3,7 +3,7 @@ defmodule AnticeilWeb.CommunityEngineAntAppAiQuestsTest do
 
   @moduletag :db
 
-  alias Anticeil.Features.Community.AntApps
+  alias Anticeil.Features.AntApps.Presentation.AntApps
   alias Anticeil.Features.Community.Engine.{AiSessions, Quests}
 
   test "antapp catalog items can be updated and deleted by their creator" do

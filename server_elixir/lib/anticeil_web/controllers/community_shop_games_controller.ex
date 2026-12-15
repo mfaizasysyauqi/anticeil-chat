@@ -13,6 +13,7 @@ defmodule AnticeilWeb.CommunityShopGamesController do
   def delete_game(conn, params), do: Impl.delete_game(conn, params)
   def get_activity(conn, params), do: Impl.get_activity(conn, params)
   def put_activity(conn, body), do: Impl.put_activity(conn, body)
+  def touch_activity(conn, body), do: Impl.touch_activity(conn, body)
   def delete_message_request(conn, params), do: Impl.delete_message_request(conn, params)
   def delete_notification(conn, params), do: Impl.delete_notification(conn, params)
   def clear_notifications(conn, params), do: Impl.clear_notifications(conn, params)

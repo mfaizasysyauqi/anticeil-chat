@@ -7,19 +7,19 @@ import {
   SettingsListRow,
 } from '@/shared/ui/settings-ui';
 import { cn } from '@/shared/utils/index';
-import type { ColonyApp } from '@/core/types';
+import type { AntApp } from '@/core/types';
 
 interface IntegrationsAppsSectionProps {
   t: (key: string, params?: Record<string, any>) => string;
-  installedApps: ColonyApp[];
+  installedAntApps: AntApp[];
   onNavigateSection?: (section: string) => void;
-  onManageApp: (app: ColonyApp) => void;
+  onManageApp: (app: AntApp) => void;
   onRemoveApp: (appId: string, appName: string) => void;
 }
 
 export function IntegrationsAppsSection({
   t,
-  installedApps,
+  installedAntApps,
   onNavigateSection,
   onManageApp,
   onRemoveApp,
@@ -32,7 +32,7 @@ export function IntegrationsAppsSection({
           <SettingsButton
             size="xs"
             variant="ghost"
-            onClick={() => onNavigateSection('app-directory')}
+            onClick={() => onNavigateSection('antapps-directory')}
             className="text-primary hover:text-primary"
           >
             <Plus className="size-3.5" />
@@ -41,7 +41,7 @@ export function IntegrationsAppsSection({
         )}
       </div>
 
-      {installedApps.length === 0 ? (
+      {installedAntApps.length === 0 ? (
         <SettingsEmptyState
           dashed={false}
           icon={<Search className="size-5 text-primary" />}
@@ -51,7 +51,7 @@ export function IntegrationsAppsSection({
               {t('Visit the')}{' '}
               <button
                 type="button"
-                onClick={() => onNavigateSection?.('app-directory')}
+                onClick={() => onNavigateSection?.('antapps-directory')}
                 className="text-primary hover:underline font-semibold cursor-pointer"
               >
                 {t('AntApps Directory')}
@@ -62,7 +62,7 @@ export function IntegrationsAppsSection({
         />
       ) : (
         <SettingsListCard>
-          {installedApps.map((app) => {
+          {installedAntApps.map((app) => {
             const isEnabled = app.enabled !== false;
             const scopeCount = app.allowedChannels?.length || 0;
             return (

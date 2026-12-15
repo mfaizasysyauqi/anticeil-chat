@@ -5,7 +5,7 @@ import { Badge } from '@/shared/ui/badge';
 import { AppLogo } from '@/shared/ui/app-logo';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 
 export { resolveValidAppIcon } from '@/shared/utils/app-icons';
 
@@ -17,8 +17,8 @@ export function getAppCategoryLabel(category: string | undefined, t: (key: strin
 }
 
 export interface AntAppCardProps {
-  app: VoiceAppDefinition;
-  onOpenDetail: (app: VoiceAppDefinition) => void;
+  app: AntAppDefinition;
+  onOpenDetail: (app: AntAppDefinition) => void;
   showStatusBadges?: boolean;
   showLaunchUrl?: boolean;
   footer?: React.ReactNode;

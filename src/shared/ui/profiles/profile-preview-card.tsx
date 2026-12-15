@@ -129,7 +129,7 @@ export function ProfilePreviewCard({
           profileFrame={profileFrame}
           customCosmeticUrls={customCosmeticUrls}
           avatarRingColor={surface.customPrimaryColor}
-          avatarSize={72}
+          avatarSize={PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX}
           showStatus
           status="online"
         />
@@ -139,6 +139,8 @@ export function ProfilePreviewCard({
           <ProfileNameplateStrip
             nameplate={nameplate}
             displayName={currentUserName}
+            userId={userId}
+            displayNameStyle={displayNameStyle}
             customCosmeticUrls={customCosmeticUrls}
           />
           {/* Status Cloud & Pronouns / Tag Row */}

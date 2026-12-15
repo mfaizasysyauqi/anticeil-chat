@@ -6,6 +6,7 @@ import { imageAttachments } from '@/shared/utils/atlas/image-attachment.ts';
 import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
+import { ttsByok } from '@/shared/api/voice/tts-byok';
 import { selectRelevantMemories } from '@/shared/utils/atlas/atlas-memory-retrieval.ts';
 import {
   getAiCreditsStatus,
@@ -140,6 +141,37 @@ export function useAtlasSendMessage({
 
     try {
       if (generationMode === 'tts' && !baseMessages) {
+        const byokAudio =
+          selectedVoiceId === ttsByok.VOICE_ID
+            ? await ttsByok.synthesize(textToSend).catch((error) => {
+                toast.error(
+                  error instanceof Error && error.message
+                    ? error.message
+                    : t('Gagal membuat suara dengan API key sendiri.'),
+                );
+                return null;
+              })
+            : null;
+
+        if (byokAudio) {
+          const assistantMessage: AiMessage = {
+            id: `msg_${Date.now()}_a`,
+            role: 'assistant',
+            content: t('Audio TTS berhasil dibuat.'),
+            createdAt: new Date().toISOString(),
+            attachments: [
+              {
+                type: 'audio',
+                name: 'atlas-tts.mp3',
+                mimeType: byokAudio.mimeType,
+                dataUrl: byokAudio.dataUrl,
+              },
+            ],
+          };
+          onUpdateSessionMessages(targetSession.id, [...updatedMessages, assistantMessage]);
+          return;
+        }
+
         const res = await copilotApi.turnApplicant({
           text: textToSend,
           sourceLang: 'id',

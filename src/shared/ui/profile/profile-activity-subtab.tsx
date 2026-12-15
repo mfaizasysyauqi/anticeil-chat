@@ -1,16 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Activity as ActivityIcon, CheckCircle2, ExternalLink, Rocket } from 'lucide-react';
+import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { sanitizeHref } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { UserProfileWidgets } from '@/shared/api/profile/profile-api';
 import {
-  gamesAppsApi,
   type LiveActivityPresence,
   type UserConnectionItem,
 } from '@/shared/api/user-settings/games-apps-api';
+import { useLiveActivity } from '@/shared/hooks/use-live-activity';
+import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 import { ProfileConnectorsSection } from '@/shared/ui/profile/profile-connectors-section.tsx';
-import { PlatformLogo } from '@/shared/ui/platform-logo';
 
 export interface ProfileActivitySubtabProps {
   profileWidgets: UserProfileWidgets;
@@ -26,17 +25,7 @@ export function ProfileActivitySubtab({
   onOpenConnectModal,
 }: ProfileActivitySubtabProps) {
   const { t } = useTranslation();
-  const [liveActivity, setLiveActivity] = useState<LiveActivityPresence | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    gamesAppsApi.getActiveActivity().then((act) => {
-      if (mounted) setLiveActivity(act);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const { activity: liveActivity } = useLiveActivity();
 
   const statusConnection = userConnections.find(
     (c) => c.displayStatus !== false && c.verified,
@@ -83,28 +72,7 @@ export function ProfileActivitySubtab({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="size-10 rounded-xl bg-sidebar-primary/15 border border-sidebar-primary/30 flex items-center justify-center text-xl text-sidebar-primary shrink-0 overflow-hidden">
-                {resolvedActivity.icon &&
-                (resolvedActivity.icon.startsWith('http') ||
-                  resolvedActivity.icon.startsWith('/') ||
-                  resolvedActivity.icon.startsWith('data:')) ? (
-                  <img
-                    src={resolvedActivity.icon}
-                    alt={resolvedActivity.title}
-                    className="size-6 object-contain rounded"
-                  />
-                ) : resolvedActivity.type === 'connection' ||
-                  ['github'].includes(
-                    (resolvedActivity.icon || '').toLowerCase()
-                  ) ? (
-                  <PlatformLogo
-                    platformId={
-                      (resolvedActivity.icon || resolvedActivity.title || '').toLowerCase()
-                    }
-                    className="size-5"
-                  />
-                ) : (
-                  resolvedActivity.icon || <Rocket className="size-4" />
-                )}
+                <LiveActivityIcon activity={resolvedActivity} className="size-5" />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
@@ -136,7 +104,7 @@ export function ProfileActivitySubtab({
       ) : (
         <div className="p-5 rounded-2xl border border-border/70 bg-card text-center space-y-2.5 shadow-xs">
           <div className="size-10 rounded-2xl bg-secondary/80 flex items-center justify-center mx-auto text-sidebar-primary">
-            <ActivityIcon className="size-5" />
+            <LiveActivityIcon activity={null} className="size-5" />
           </div>
           <div className="space-y-1">
             <h3 className="text-xs font-bold text-foreground">

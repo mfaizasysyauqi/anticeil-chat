@@ -1,13 +1,13 @@
 import type { ColonyChannel } from '@/core/types';
 import type { CallParticipant } from '@/shared/contracts/voice/index';
-import type { DiscordAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { FloatingCallDock } from '@/shared/ui/voice/floating-call-dock';
 
 export interface CallStagePipProps {
   channel: ColonyChannel;
   totalInCall: number;
   stageAppId: string | null;
-  stageActiveApp: DiscordAppDefinition | null;
+  stageActiveApp: AntAppDefinition | null;
   isScreenSharing: boolean;
   screenStream: MediaStream | null;
   screenSharePeer?: CallParticipant;

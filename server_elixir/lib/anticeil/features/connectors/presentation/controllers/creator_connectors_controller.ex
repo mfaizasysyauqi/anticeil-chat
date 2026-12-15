@@ -250,7 +250,7 @@ defmodule Anticeil.Features.Connectors.Presentation.Controllers.CreatorConnector
       {:error,
        conn
        |> put_status(404)
-       |> json(%{error: "PROVIDER_NOT_SUPPORTED", message: "Provider konektor tidak didukung."})}
+       |> json(%{error: "PROVIDER_NOT_SUPPORTED", message: "Provider aplikasi tidak didukung."})}
     end
   end
 

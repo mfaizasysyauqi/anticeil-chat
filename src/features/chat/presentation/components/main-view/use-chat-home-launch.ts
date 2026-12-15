@@ -1,4 +1,4 @@
-import { NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
+import { ANT_APPS } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import type { ChatHomeViewsProps } from '@/features/chat/presentation/components/main-view/chat-home-views-props';
 
 export function useChatHomeLaunch({
@@ -56,7 +56,7 @@ export function useChatHomeLaunch({
     setActiveChannelId('');
     setHomeView?.('apps');
 
-    const isVoiceOnlyApp = NATIVE_APPS.some(
+    const isVoiceOnlyApp = ANT_APPS.some(
       (a) => a.id === appId && a.voiceOnly && !a.supportsStandalone,
     );
     if (isVoiceOnlyApp) {

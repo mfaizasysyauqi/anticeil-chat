@@ -1,16 +1,25 @@
 defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
   alias Anticeil.Features.Community.Engine, as: E
+  alias Anticeil.Features.AntApps.Data.Engine.AntApps
 
   def handlers do
     %{
-      create_application: fn ctx ->
-        E.HubAccess.create_application(ctx.user_id, ctx.params["hubId"], ctx.body)
+      create_join_request: fn ctx ->
+        E.HubAccess.create_join_request(ctx.user_id, ctx.params["hubId"], ctx.body)
       end,
-      approve_application: fn ctx ->
-        E.HubAccess.approve_application(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+      approve_join_request: fn ctx ->
+        E.HubAccess.approve_join_request(
+          ctx.user_id,
+          ctx.params["hubId"],
+          ctx.params["requestId"]
+        )
       end,
-      reject_application: fn ctx ->
-        E.HubAccess.reject_application(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+      reject_join_request: fn ctx ->
+        E.HubAccess.reject_join_request(
+          ctx.user_id,
+          ctx.params["hubId"],
+          ctx.params["requestId"]
+        )
       end,
       get_server_invitations: fn ctx -> E.BlocksInvites.get_server_invitations(ctx.user_id) end,
       invite_user_to_hub: fn ctx ->
@@ -22,15 +31,15 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
       reject_server_invitation: fn ctx ->
         E.BlocksInvites.reject_server_invitation(ctx.user_id, ctx.params["id"])
       end,
-      get_colony_apps: fn ctx -> E.AntApps.get_apps(ctx.params["hubId"]) end,
+      get_colony_apps: fn ctx -> AntApps.get_apps(ctx.params["hubId"]) end,
       install_colony_app: fn ctx ->
-        E.AntApps.install_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"], ctx.body)
+        AntApps.install_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"], ctx.body)
       end,
       uninstall_colony_app: fn ctx ->
-        E.AntApps.uninstall_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
+        AntApps.uninstall_app(ctx.user_id, ctx.params["hubId"], ctx.params["appId"])
       end,
       update_colony_app_permissions: fn ctx ->
-        E.AntApps.update_app_permissions(
+        AntApps.update_app_permissions(
           ctx.user_id,
           ctx.params["hubId"],
           ctx.params["appId"],

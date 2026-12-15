@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
 
@@ -38,6 +39,8 @@ export function EditProfileAvatarSection({
   effectiveDecoration,
   t,
 }: EditProfileAvatarSectionProps) {
+  const hasDecoration = Boolean(effectiveDecoration && effectiveDecoration !== 'none');
+
   return (
     <div className="space-y-1.5">
       <span className="text-2xs font-bold label-caps text-muted-foreground">
@@ -64,13 +67,12 @@ export function EditProfileAvatarSection({
           className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
           title={t('Pilih Avatar')}
         >
-          <div className="size-16 sm:size-18 rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center text-xl shadow-inner relative group-hover:scale-105 transition-transform">
+          <div
+            className="relative rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform"
+            style={avatarSizeStyle}
+          >
             {activeAvatar ? (
-              <img
-                src={activeAvatar}
-                alt="Avatar"
-                className="size-full object-cover"
-              />
+              <img src={activeAvatar} alt="Avatar" className="size-full object-cover" />
             ) : (
               <div className="size-full flex items-center justify-center bg-sidebar-primary/20 text-sidebar-primary font-bold text-base select-none">
                 {currentUserName ? currentUserName.slice(0, 2).toUpperCase() : 'U'}
@@ -84,34 +86,28 @@ export function EditProfileAvatarSection({
           onMouseEnter={onHoverDecorationEnter}
           onMouseLeave={onHoverDecorationLeave}
           className="aspect-square rounded-xl border border-border bg-muted/40 hover:border-primary/70 flex items-center justify-center cursor-pointer group relative transition-all"
-          title={hoveredShopDecorationName ? t('Contoh Toko: {{name}}', { name: hoveredShopDecorationName }) : t('Pilih Dekorasi Avatar')}
+          title={
+            hoveredShopDecorationName
+              ? t('Contoh Toko: {{name}}', { name: hoveredShopDecorationName })
+              : t('Pilih Dekorasi Avatar')
+          }
         >
-          <div className="relative size-16 sm:size-18 rounded-full flex items-center justify-center">
-            {effectiveDecoration && effectiveDecoration !== 'none' ? (
-              <>
-                <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
-                  <AnticeilAvatarMannequin
-                    size="md"
-                    statusDot={false}
-                    className="size-full"
-                  />
-                </div>
-                <AvatarDecorationRenderer decorationId={effectiveDecoration} />
-              </>
-            ) : (
-              <div className="relative size-full rounded-full flex items-center justify-center">
-                <div className="size-full rounded-full bg-muted border border-border/50 flex items-center justify-center overflow-hidden">
-                  <AnticeilAvatarMannequin
-                    size="md"
-                    statusDot={false}
-                    className="size-full"
-                  />
-                </div>
+          <div
+            className="relative group-hover:scale-105 transition-transform"
+            style={avatarSizeStyle}
+          >
+            <div className="size-full rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center">
+              <AnticeilAvatarMannequin size="md" statusDot={false} className="size-full" />
+            </div>
 
-                <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
-                  <div className="size-7 rounded-full bg-secondary border border-border text-secondary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                    <Plus className="size-4" />
-                  </div>
+            {effectiveDecoration && effectiveDecoration !== 'none' ? (
+              <AvatarDecorationRenderer decorationId={effectiveDecoration} />
+            ) : null}
+
+            {!hasDecoration && (
+              <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+                <div className="size-7 rounded-full bg-secondary border border-border text-secondary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+                  <Plus className="size-4" />
                 </div>
               </div>
             )}
@@ -129,3 +125,8 @@ export function EditProfileAvatarSection({
     </div>
   );
 }
+
+const avatarSizeStyle = {
+  width: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX,
+  height: PROFILE_CARD_LAYOUT.AVATAR_SIZE_PX,
+};

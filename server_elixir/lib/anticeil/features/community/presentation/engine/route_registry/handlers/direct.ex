@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
   alias Anticeil.Features.Community.Engine, as: E
+  alias Anticeil.Features.Connectors.Data.Engine.{ConnectorCreate, Connectors}
 
   def handlers do
     %{
@@ -50,12 +51,12 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
           ctx.params["listId"]
         )
       end,
-      get_connectors: fn ctx -> E.Connectors.get_connectors(ctx.user_id) end,
-      create_connector: fn ctx -> E.ConnectorCreate.create_connector(ctx.user_id, ctx.body) end,
+      get_connectors: fn ctx -> Connectors.get_connectors(ctx.user_id) end,
+      create_connector: fn ctx -> ConnectorCreate.create_connector(ctx.user_id, ctx.body) end,
       update_connector: fn ctx ->
-        E.Connectors.update_connector(ctx.user_id, ctx.params["id"], ctx.body)
+        Connectors.update_connector(ctx.user_id, ctx.params["id"], ctx.body)
       end,
-      delete_connector: fn ctx -> E.Connectors.delete_connector(ctx.user_id, ctx.params["id"]) end,
+      delete_connector: fn ctx -> Connectors.delete_connector(ctx.user_id, ctx.params["id"]) end,
       ai_sessions_list: fn ctx -> E.AiSessions.get_sessions(ctx.user_id) end,
       ai_sessions_create: fn ctx -> E.AiSessions.create_session(ctx.user_id, ctx.body) end,
       ai_sessions_update: fn ctx ->
@@ -89,10 +90,10 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
         end
       end,
       ant_apps_catalog: fn _ctx ->
-        Anticeil.Features.Community.AntApps.get_catalog()
+        Anticeil.Features.AntApps.Presentation.AntApps.get_catalog()
       end,
       ant_apps_catalog_by_id: fn ctx ->
-        Anticeil.Features.Community.AntApps.get_catalog_by_id(ctx.params["id"])
+        Anticeil.Features.AntApps.Presentation.AntApps.get_catalog_by_id(ctx.params["id"])
       end,
       og_page: fn ctx ->
         proto =
@@ -108,24 +109,24 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
         path_and_query = to_string(ctx.headers["x-original-uri"] || "/")
 
         {:html,
-         Anticeil.Features.Community.AntApps.render_og_page(
+         Anticeil.Features.AntApps.Presentation.AntApps.render_og_page(
            origin,
            path_and_query,
            app_id
          )}
       end,
       ant_apps_create: fn ctx ->
-        Anticeil.Features.Community.AntApps.create_catalog_item(ctx.user_id, ctx.body)
+        Anticeil.Features.AntApps.Presentation.AntApps.create_catalog_item(ctx.user_id, ctx.body)
       end,
       ant_apps_update: fn ctx ->
-        Anticeil.Features.Community.AntApps.update_catalog_item(
+        Anticeil.Features.AntApps.Presentation.AntApps.update_catalog_item(
           ctx.user_id,
           ctx.params["id"],
           ctx.body
         )
       end,
       ant_apps_delete: fn ctx ->
-        Anticeil.Features.Community.AntApps.delete_catalog_item(
+        Anticeil.Features.AntApps.Presentation.AntApps.delete_catalog_item(
           ctx.user_id,
           ctx.params["id"]
         )

@@ -32,9 +32,9 @@ export function ChangeAvatarDecorationPreview({
 }: ChangeAvatarDecorationPreviewProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 w-full">
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex flex-col items-center justify-center gap-4 w-full">
         {/* Big Avatar Preview */}
-        <div className="size-[170px] rounded-xl bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
+        <div className="size-[170px] max-w-full rounded-xl bg-background/80 flex items-center justify-center relative shadow-inner border border-border/60">
           <AnticeilAvatarMannequin
             size="xl"
             avatarUrl={avatarUrl}
@@ -45,9 +45,8 @@ export function ChangeAvatarDecorationPreview({
           />
         </div>
 
-        {/* Vertical Column of 4 small avatars showing real scaling */}
-        <div className="flex flex-col items-center justify-between h-[170px] py-1">
-          {/* 44px */}
+        {/* Row of small avatars showing real scaling */}
+        <div className="flex items-center justify-center gap-3 h-14">
           <AnticeilAvatarMannequin
             size="lg"
             avatarUrl={avatarUrl}
@@ -57,7 +56,6 @@ export function ChangeAvatarDecorationPreview({
             playTrigger={selectedDecoration}
           />
 
-          {/* 32px */}
           <AnticeilAvatarMannequin
             size="md"
             avatarUrl={avatarUrl}
@@ -67,7 +65,6 @@ export function ChangeAvatarDecorationPreview({
             playTrigger={selectedDecoration}
           />
 
-          {/* 24px */}
           <AnticeilAvatarMannequin
             size="xs"
             avatarUrl={avatarUrl}
@@ -77,7 +74,6 @@ export function ChangeAvatarDecorationPreview({
             playTrigger={selectedDecoration}
           />
 
-          {/* 20px */}
           <AnticeilAvatarMannequin
             size="xs"
             className="size-5"
@@ -92,7 +88,7 @@ export function ChangeAvatarDecorationPreview({
 
       {/* Item info badge when locked */}
       {selectedDecData && !isSelectedOwned && selectedDecoration !== 'none' && (
-        <div className="w-full max-w-[260px] p-2.5 rounded-xl bg-card border border-primary/30 flex items-center justify-between gap-2 shadow-xs">
+        <div className="w-full p-2.5 rounded-xl bg-card border border-primary/30 flex items-center justify-between gap-2 shadow-xs">
           <div className="min-w-0">
             <div className="text-xs font-bold text-foreground truncate">{selectedDecData.name}</div>
             <div

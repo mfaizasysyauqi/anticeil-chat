@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
-import { clearChannelWatchCache } from '@/shared/ui/voice-antapps/hooks/use-youtube-player';
+import { useActivityHeartbeat } from '@/shared/hooks/use-activity-heartbeat';
+import { clearChannelWatchCache } from '@/shared/ui/voice-ant-apps/hooks/use-youtube-player';
 import type { UseAntAppLauncherOptions } from '@/features/chat/presentation/hooks/use-antapp-launcher-types';
 import { resolveAntAppApp } from '@/features/chat/presentation/hooks/antapp-launcher-app';
 import { resolveAntAppDestination } from '@/features/chat/presentation/hooks/antapp-launcher-destination';
@@ -30,6 +31,8 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
     setIsAntAppOpen,
     setMessagesMap,
   } = options;
+
+  useActivityHeartbeat(Boolean(activeCallChannelId && selectedAntAppId));
 
   const handleLaunchAntApp = useCallback(
     async (
@@ -109,7 +112,7 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
           appId,
           title: app.title,
           subtitle: voiceDest.name ? t('Di #{{channel}}', { channel: voiceDest.name }) : t('Sedang berjalan'),
-          icon: '🚀',
+          icon: app.id,
           type: 'app',
         });
 

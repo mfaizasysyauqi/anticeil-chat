@@ -41,7 +41,7 @@ export function runAtlasAgentMention({
             name: f.name || f.username || 'Pengguna',
             username: f.username,
           })),
-          apps: (activeColony?.installedApps || []).map((a) => ({ id: a.id, name: a.name, description: a.description })),
+          apps: (activeColony?.installedAntApps || []).map((a) => ({ id: a.id, name: a.name, description: a.description })),
           currentUser: currentUser ? {
             id: currentUser.id,
             name: currentUser.name,
@@ -80,7 +80,7 @@ export function runAtlasAgentMention({
           for (const tc of result.toolCalls) {
             if (tc.function?.name === 'launch_application') {
               const appId = (tc as any).parsedArgs?.appId;
-              if (appId === 'apps-view' || appId === 'apps') {
+              if (appId === 'antapps-view' || appId === 'apps') {
                 window.location.hash = '#apps';
                 window.dispatchEvent(new CustomEvent('anticeil_navigate_view', { detail: 'apps' }));
               } else if (appId) {

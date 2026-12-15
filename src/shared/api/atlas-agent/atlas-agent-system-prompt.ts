@@ -59,7 +59,7 @@ MEMORI PENGGUNA (fakta yang diingat dari percakapan sebelumnya; gunakan bila rel
 ${memoriesList || 'Belum ada memori tersimpan.'}
 
 PEDOMAN:
-- Jika pengguna meminta membuka daftar atau halaman Aplikasi (Applications / Apps), panggil tool launch_application dengan appId "apps-view" dan appName "Aplikasi".
+- Jika pengguna meminta membuka daftar atau halaman Aplikasi (Applications / Apps), panggil tool launch_application dengan appId "antapps-view" dan appName "Aplikasi".
 - Jika pengguna meminta membuka aplikasi tertentu (YouTube, Whiteboard, Chess, Share Screen), panggil tool launch_application dengan appId yang sesuai.
 - Jika pengguna meminta mengirim/membalas DM ke teman, pastikan penerima dan isi pesan sudah jelas. Jika masih ambigu (misalnya penerima belum jelas atau ada beberapa kandidat), tanyakan dulu secara spesifik sebelum memanggil tool send_direct_message.
 - Jika pengguna meminta mengirim pesan ke colony atau saluran, pastikan nama colony, nama channel tujuan (misalnya #general, #forum-diskusi), dan isi pesan sudah disebutkan dengan jelas. Jika pengguna belum menyebutkan channel tujuan secara spesifik (misalnya hanya menyebut nama colony) atau masih ada bagian yang kurang jelas, JANGAN menebak channel dan JANGAN panggil tool dulu — tanyakan secara spesifik kepada pengguna ingin dikirim ke channel mana (tampilkan opsi channel yang tersedia jika ada) atau minta konfirmasi detailnya terlebih dahulu. Baru panggil tool send_colony_channel_message setelah semuanya jelas.

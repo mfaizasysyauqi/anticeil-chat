@@ -1,0 +1,110 @@
+import { ShieldCheck, Edit3, ExternalLink } from 'lucide-react';
+import { Button } from '@/shared/ui/button';
+import { useTranslation } from '@/core/i18n/index';
+import { sanitizeHref } from '@/shared/utils/index';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
+import { AntAppCard } from '@/features/ant-apps/presentation/components/antapp-card';
+import type { AppLinkItem } from '@/features/ant-apps/presentation/hooks/use-antapp-detail';
+
+export interface AntAppDetailOverviewProps {
+  currentApp: AntAppDefinition;
+  relatedApps: AntAppDefinition[];
+  appLinks: AppLinkItem[];
+  onSelectOtherApp: (app: AntAppDefinition) => void;
+  onOpenEditDialog: () => void;
+}
+
+export function AntAppDetailOverview({
+  currentApp,
+  relatedApps,
+  appLinks,
+  onSelectOtherApp,
+  onOpenEditDialog,
+}: AntAppDetailOverviewProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="lg:col-span-2 space-y-6 sm:space-y-8 min-w-0">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold label-caps text-muted-foreground">
+            {t('Overview')}
+          </h3>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onOpenEditDialog}
+            className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
+          >
+            <Edit3 className="size-3 text-primary" />
+            <span>{t('Edit (Database)')}</span>
+          </Button>
+        </div>
+        <div className="space-y-3 text-sm text-foreground/90 leading-relaxed font-normal bg-card/40 border border-border/50 rounded-xl p-4 sm:p-5">
+          <h4 className="font-bold text-base text-foreground">
+            {t('APA ITU')} {currentApp.title.toUpperCase()}?
+          </h4>
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+            {currentApp.overviewLong || currentApp.description}
+          </p>
+
+          <h5 className="font-semibold text-sm pt-2 text-foreground">
+            {t('CARA MENGGUNAKAN')}
+          </h5>
+          <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+            {currentApp.howToPlay || t('Klik tombol "Luncurkan" untuk mulai menggunakan secara mandiri, atau pilih "Buka di Saluran" untuk mengundang teman bermain bersama di channel suara colony Anda.')}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-xs font-bold label-caps text-muted-foreground">
+          {t('Akses Data & Privasi')}
+        </h3>
+        <div className="rounded-xl border border-border/60 bg-card/30 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
+            <ShieldCheck className="size-4 text-success-text" />
+            <span>{t('Izin Akses AntApp Standar')}</span>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t('Semua aplikasi di Anticeil beroperasi di lingkungan terisolasi yang aman (*secure sandbox*). Aplikasi ini terhubung langsung ke database aktif Anticeil untuk sinkronisasi data real-time.')}
+          </p>
+        </div>
+      </div>
+
+      {relatedApps.length > 0 && (
+        <div className="space-y-3 pt-2">
+          <h3 className="text-xs font-bold label-caps text-muted-foreground">
+            {t('AntApps Serupa Lainnya')}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            {relatedApps.map((rel) => (
+              <AntAppCard key={rel.id} app={rel} onOpenDetail={onSelectOtherApp} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {appLinks.length > 0 && (
+        <div className="lg:hidden pt-4 border-t border-border/40 flex items-center justify-center gap-5 text-xs text-muted-foreground flex-wrap">
+          {appLinks.map((item) => {
+            const LinkIcon = item.icon;
+            return (
+              <a
+                key={item.label}
+                href={sanitizeHref(item.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 hover:text-foreground cursor-pointer transition-colors"
+              >
+                <LinkIcon className="size-3.5" />
+                <span>{item.label}</span>
+                <ExternalLink className="size-2.5 opacity-60" />
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

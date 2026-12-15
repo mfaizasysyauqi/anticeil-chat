@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { shopApi, type ShopItem, type ShopCollection, type ShopBalance } from '@/shared/api/shop/shop-api';
-import { appsApi } from '@/shared/api/apps/apps-api';
+import { antAppsApi } from '@/shared/api/ant-apps/ant-apps-api';
 import { APP_SHOPS_ITEMS, mapAppsToShopItems, type AppShopEntry } from '@/shared/contracts/shop/shop-constants';
 
 export interface UseShopDataOptions {
@@ -13,7 +13,7 @@ export function useShopData({ currentUser }: UseShopDataOptions) {
 
   useEffect(() => {
     let mounted = true;
-    appsApi.getApps().then((apps) => {
+    antAppsApi.getApps().then((apps) => {
       if (mounted && Array.isArray(apps) && apps.length > 0) {
         setAppShops(mapAppsToShopItems(apps));
       }

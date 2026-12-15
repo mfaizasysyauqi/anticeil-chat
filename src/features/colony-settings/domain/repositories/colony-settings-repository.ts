@@ -11,7 +11,7 @@ import type {
 import type {
   Colony,
   ColonyAccessSettings,
-  ColonyApplication,
+  ColonyJoinRequest,
   ColonyInsights,
   ColonySafetySettings,
 } from '@/shared/contracts/colonies/colony';
@@ -142,9 +142,9 @@ export interface ColonySettingsRepository {
     colonyId: string,
     accessSettings: ColonyAccessSettings,
   ) => Promise<ColonyAccessSettings>;
-  getColonyApplications: (colonyId: string) => Promise<ColonyApplication[]>;
-  approveColonyApplication: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
-  rejectColonyApplication: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
+  getJoinRequests: (colonyId: string) => Promise<ColonyJoinRequest[]>;
+  approveJoinRequest: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
+  rejectJoinRequest: (colonyId: string, appId: string) => Promise<{ success: boolean }>;
   getColonyTag: (colonyId: string) => Promise<Colony['serverTag']>;
   updateColonyTag: (colonyId: string, tag: Colony['serverTag']) => Promise<Colony['serverTag']>;
   getColonySafety: (colonyId: string) => Promise<ColonySafetySettings>;

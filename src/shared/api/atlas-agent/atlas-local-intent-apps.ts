@@ -19,13 +19,13 @@ export function buildAppsIntent(prompt: string): LocalIntentResult | null {
       function: {
         name: 'launch_application',
         arguments: JSON.stringify({
-          appId: 'apps-view',
+          appId: 'antapps-view',
           appName: 'Aplikasi',
           mode: 'navigation',
         }),
       },
       parsedArgs: {
-        appId: 'apps-view',
+        appId: 'antapps-view',
         appName: 'Aplikasi',
         mode: 'navigation',
       },

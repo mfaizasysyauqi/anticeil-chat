@@ -64,7 +64,7 @@ defmodule Anticeil.Features.Community.Engine.HubUpdate.Sql do
         to_json_param.(body["safetySettings"]),
         to_json_param.(body["serverTag"]),
         to_json_param.(body["accessSettings"]),
-        to_json_param.(body["installedApps"]),
+        to_json_param.(body["installedAntApps"] || body["installedApps"]),
         hub_id,
         platform_id,
         ctx.has_server_banner,

@@ -1,10 +1,10 @@
 import { cn } from '@/shared/utils/index';
 import { AppLogo } from '@/shared/ui/app-logo';
-import type { VoiceAppDefinition } from '@/shared/contracts/voice/voice-antapps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { resolveValidAppIcon } from '@/features/ant-apps/presentation/components/antapp-card';
 
 export interface AntAppDestinationAppHeaderProps {
-  app: VoiceAppDefinition;
+  app: AntAppDefinition;
 }
 
 export function AntAppDestinationAppHeader({ app }: AntAppDestinationAppHeaderProps) {
@@ -13,7 +13,7 @@ export function AntAppDestinationAppHeader({ app }: AntAppDestinationAppHeaderPr
     <div
       className={cn(
         'p-4 sm:p-5 relative flex items-center justify-between bg-gradient-to-r select-none border-b border-border/40',
-        app.bannerGradient || 'from-accent-indigo via-primary to-accent-purple'
+        app.bannerGradient || 'from-primary to-surface-elevated'
       )}
     >
       <div className="flex items-center gap-3 z-10">

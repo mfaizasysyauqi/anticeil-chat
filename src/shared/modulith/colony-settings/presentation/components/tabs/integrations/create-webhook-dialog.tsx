@@ -233,5 +233,3 @@ export function CreateWebhookDialog({
     </Dialog>
   );
 }
-
-// ── 3. Followed Channels Dialog (Live Cross-Posting Control) ────────────────

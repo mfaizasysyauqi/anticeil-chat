@@ -12,7 +12,8 @@ import { FriendsList } from '@/shared/ui/friends/friends-list.tsx';
 import { AddFriendTab } from '@/shared/ui/friends/add-friend-tab.tsx';
 import { AddFriendDialog } from '@/shared/ui/friends/add-friend-dialog';
 import { PendingRequestsTab } from '@/shared/ui/friends/pending-requests-tab.tsx';
-import { ActiveNowSidebar } from '@/shared/ui/friends/active-now-sidebar.tsx';
+import { ActiveNowSection, ActiveNowSidebar } from '@/shared/ui/friends/active-now-sidebar.tsx';
+import { useFriendActivities } from '@/shared/hooks/friends/use-friend-activities.ts';
 import { FriendsGroupDmSection } from '@/shared/ui/friends/friends-group-dm-section.tsx';
 import { FriendsBlockedSection } from '@/shared/ui/friends/friends-blocked-section.tsx';
 import { clearFriendChat } from '@/shared/ui/friends/friends-view-utils.ts';
@@ -63,6 +64,9 @@ export function FriendsView({
   const baseFilteredFriends = !currentUser ? [] : filteredFriends;
   const safeBlockedUsers = !currentUser ? [] : blockedUsers;
   const safeFriendRequests = !currentUser ? [] : friendRequests;
+  const { friendsWithActivity } = useFriendActivities(safeOnlineFriends);
+  const showActiveNowSection =
+    friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm';
 
   const activeTargetList =
     activeListFilter !== 'all' &&
@@ -182,6 +186,9 @@ export function FriendsView({
         {/* Main Friends Column */}
         <ScrollArea className="flex-1 min-h-0">
           <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, verticalPadding)}>
+            {showActiveNowSection && (
+              <ActiveNowSection onlineFriends={friendsWithActivity} onStartDM={onStartDM} />
+            )}
             {friendsTab === 'add' ? (
               <AddFriendTab
                 onAddFriend={onAddFriend}
@@ -249,14 +256,12 @@ export function FriendsView({
         </ScrollArea>
 
         {/* Right Column: Discord Desktop "Sedang Aktif" (Active Now) */}
-        {safeOnlineFriends.length > 0 && (
-          <ActiveNowSidebar
-            onlineFriends={safeOnlineFriends}
-            onStartDM={onStartDM}
-            horizontalPadding={horizontalPadding}
-            verticalPadding={verticalPadding}
-          />
-        )}
+        <ActiveNowSidebar
+          onlineFriends={friendsWithActivity}
+          onStartDM={onStartDM}
+          horizontalPadding={horizontalPadding}
+          verticalPadding={verticalPadding}
+        />
       </div>
 
       {/* Add Friend Modal Dialog */}

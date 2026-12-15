@@ -13,6 +13,7 @@ import {
 } from '@/shared/contracts/profile/profile-constants';
 import { ChangeProfileCosmeticTile } from '@/shared/ui/profile/change-profile-cosmetic-tile.tsx';
 import { ChangeProfileCosmeticPreview } from '@/shared/ui/profile/change-profile-cosmetic-preview.tsx';
+import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import type { ChangeProfileCosmeticDialogProps } from '@/shared/ui/profile/change-profile-cosmetic-dialog-types.ts';
 
 export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogProps> = ({
@@ -27,7 +28,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
   username,
   avatarUrl,
   avatarDecoration,
-  nameplate: _nameplate,
+  nameplate,
   bannerColor,
   bannerUrl,
   themePrimary: _themePrimary,
@@ -142,8 +143,8 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
       open={open}
       onClose={onClose}
       title={isEffect ? t('Change Profile Effect') : t('Change Profile Frame')}
-      size="large"
-      previewWidth="wide"
+      size="3xl"
+      previewWidth={PROFILE_CARD_LAYOUT.PREVIEW_PANE_WIDTH_PX}
       cancelLabel={t('Batal')}
       applyLabel={isSelectedOwned ? t('Apply') : t('Lihat di Shop')}
       onApply={handleApply}
@@ -154,7 +155,6 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           profileEffect={profileEffect}
           profileFrame={profileFrame}
           selectedMediaUrl={selectedMediaUrl}
-          selectedItemData={selectedItemData}
           bannerColor={bannerColor}
           bannerUrl={bannerUrl}
           avatarUrl={avatarUrl}
@@ -163,7 +163,7 @@ export const ChangeProfileCosmeticDialog: React.FC<ChangeProfileCosmeticDialogPr
           userId={userId}
           displayNameStyle={displayNameStyle}
           username={username}
-          t={t}
+          nameplate={nameplate}
         />
       }
     >

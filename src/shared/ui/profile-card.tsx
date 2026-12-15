@@ -4,7 +4,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { cn, formatUsername } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { getProfileFrameClassName, resolveCosmeticMediaUrl, resolveProfileThemeSurface, type ProfileThemeSurface, type UserPresenceStatus } from '@/shared/contracts/profile/profile-constants';
-import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+import { NAMEPLATE_LAYOUT, PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { NAMEPLATES_LIST } from '@/shared/contracts/profile/nameplates';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
@@ -18,8 +18,10 @@ export interface ProfileCardSurfaceProps extends React.HTMLAttributes<HTMLDivEle
   bannerUrl?: string | null;
   bannerColor?: string | null;
   customCosmeticUrls?: Record<string, string> | null;
+  cosmeticPlayTrigger?: number | string | null;
   surface?: ProfileThemeSurface;
   scrollable?: boolean;
+  bodyClassName?: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -35,8 +37,10 @@ export function ProfileCardSurface({
   bannerUrl,
   bannerColor,
   customCosmeticUrls,
+  cosmeticPlayTrigger,
   surface: externalSurface,
   scrollable = false,
+  bodyClassName,
   footer,
   className,
   style,
@@ -63,19 +67,27 @@ export function ProfileCardSurface({
     >
       {/* Full-card Profile Effect Overlay (Preset + Custom GIF/SVG) */}
       {profileEffect && profileEffect !== 'none' && (
-        <ProfileEffectOverlay effectId={profileEffect} imageUrl={effectImgUrl} />
+        <ProfileEffectOverlay
+          effectId={profileEffect}
+          imageUrl={effectImgUrl}
+          playTrigger={cosmeticPlayTrigger}
+        />
       )}
 
       {/* Custom Frame Media Overlay spanning full card */}
-      <ProfileFrameOverlay frameId={profileFrame} imageUrl={frameImgUrl} />
+      <ProfileFrameOverlay
+        frameId={profileFrame}
+        imageUrl={frameImgUrl}
+        playTrigger={cosmeticPlayTrigger}
+      />
 
       <div className="relative z-10 flex-1 flex flex-col min-h-0 overflow-hidden rounded-[inherit]">
         {scrollable ? (
-          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
+          <div className={cn('flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0', bodyClassName)}>
             {children}
           </div>
         ) : (
-          <div className="flex flex-col">{children}</div>
+          <div className={cn('flex flex-col', bodyClassName)}>{children}</div>
         )}
 
         {footer && <div className="shrink-0">{footer}</div>}
@@ -260,6 +272,8 @@ export function ProfileCardBanner({
 export interface ProfileNameplateStripProps {
   nameplate?: string | null;
   displayName: string;
+  userId?: string | null;
+  displayNameStyle?: string | null;
   customCosmeticUrls?: Record<string, string> | null;
   className?: string;
 }
@@ -267,6 +281,8 @@ export interface ProfileNameplateStripProps {
 export function ProfileNameplateStrip({
   nameplate,
   displayName,
+  userId,
+  displayNameStyle,
   customCosmeticUrls,
   className,
 }: ProfileNameplateStripProps) {
@@ -281,23 +297,25 @@ export function ProfileNameplateStrip({
   return (
     <div
       className={cn(
-        'relative h-9 rounded-xl border border-border/70 bg-card/60 overflow-hidden flex items-center px-2.5 gap-2',
+        'relative w-full rounded-xl border border-border/70 bg-card/60 overflow-hidden flex items-center px-2.5 gap-2',
         className,
       )}
+      style={NAMEPLATE_LAYOUT.ASPECT_STYLE}
     >
       <NameplateRenderer
         nameplateId={nameplate}
         imageUrl={nameplateMediaUrl}
         playMode="always-once"
       />
-      <span
+      <DisplayNameText
+        name={displayName}
+        userId={userId}
+        displayNameStyle={displayNameStyle}
         className={cn(
-          'text-2xs font-bold relative z-10 truncate',
+          'text-xs font-bold relative z-10 truncate',
           getNameplateTextClassName(textTone),
         )}
-      >
-        {displayName}
-      </span>
+      />
       <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
         {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
       </span>

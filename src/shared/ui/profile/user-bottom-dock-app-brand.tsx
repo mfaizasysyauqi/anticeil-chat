@@ -1,13 +1,13 @@
 import { Play } from 'lucide-react';
 import { AppLogo } from '@/shared/ui/app-logo';
-import { getNativeApp, NATIVE_APPS } from '@/shared/contracts/ant-apps/native-apps-registry';
+import { getAntApp, ANT_APPS } from '@/shared/contracts/ant-apps/ant-apps-registry';
 
 export function getAppBrand(appId: string | null | undefined) {
   if (!appId) return null;
   const raw = appId.toLowerCase().trim();
   const def =
-    getNativeApp(raw) ||
-    NATIVE_APPS.find(
+    getAntApp(raw) ||
+    ANT_APPS.find(
       (app) => raw.includes(app.id.toLowerCase()) || raw.includes(app.title.toLowerCase()),
     );
 
