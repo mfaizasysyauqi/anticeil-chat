@@ -276,6 +276,7 @@ export interface ProfileNameplateStripProps {
   displayNameStyle?: string | null;
   customCosmeticUrls?: Record<string, string> | null;
   className?: string;
+  showLabel?: boolean;
 }
 
 export function ProfileNameplateStrip({
@@ -285,6 +286,7 @@ export function ProfileNameplateStrip({
   displayNameStyle,
   customCosmeticUrls,
   className,
+  showLabel = true,
 }: ProfileNameplateStripProps) {
   const { t } = useTranslation();
   const hasNameplate = Boolean(nameplate && nameplate !== 'none');
@@ -316,9 +318,11 @@ export function ProfileNameplateStrip({
           getNameplateTextClassName(textTone),
         )}
       />
-      <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
-        {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
-      </span>
+      {showLabel && (
+        <span className="ml-auto text-3xs font-bold label-caps px-1.5 py-0.5 rounded bg-background/70 text-foreground/80 border border-border/60 relative z-10 shrink-0">
+          {NAMEPLATES_LIST.find((n) => n.id === nameplate)?.name || t('Nameplate')}
+        </span>
+      )}
     </div>
   );
 }

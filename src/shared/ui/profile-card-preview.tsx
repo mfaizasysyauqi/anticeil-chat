@@ -24,6 +24,7 @@ export interface ProfileCardPreviewProps {
   profileFrame?: string | null;
   customCosmeticUrls?: Record<string, string> | null;
   playTrigger?: number | string | null;
+  showNameplateLabel?: boolean;
 }
 
 export function ProfileCardPreview({
@@ -40,6 +41,7 @@ export function ProfileCardPreview({
   profileFrame,
   customCosmeticUrls,
   playTrigger,
+  showNameplateLabel = true,
 }: ProfileCardPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState<number>(PROFILE_CARD_LAYOUT.PREVIEW_WIDTH_PX);
@@ -113,6 +115,7 @@ export function ProfileCardPreview({
               userId={userId}
               displayNameStyle={displayNameStyle}
               customCosmeticUrls={customCosmeticUrls}
+              showLabel={showNameplateLabel}
             />
 
             <div className="flex items-center gap-1.5">

@@ -141,6 +141,7 @@ export const ChangeNameplateDialog: React.FC<ChangeNameplateDialogProps> = ({
         selectedPlateImageUrl ? { nameplate: selectedPlateImageUrl } : undefined
       }
       playTrigger={selectedNameplate}
+      showNameplateLabel={false}
     />
   );
 
