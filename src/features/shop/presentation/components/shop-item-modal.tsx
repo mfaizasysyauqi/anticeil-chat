@@ -2,12 +2,10 @@ import { useState, useEffect } from 'react';
 import { Sparkles, ShoppingBag } from 'lucide-react';
 import { MediumDialog } from '@/shared/ui/medium-dialog';
 import { detectShopMediaFormat } from '@/shared/utils/upload';
-import { profileApi, type UserProfileData } from '@/shared/api/profile/profile-api';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { FriendMember } from '@/shared/contracts/friends/index';;
 import { api } from '@/core/network/api';
 import { toast } from 'sonner';
-import { useUserBadges } from '@/shared/hooks/use-user-badges';;
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';
@@ -53,38 +51,12 @@ export function ShopItemModal({
   onOpenDewTopup,
 }: ShopItemModalProps) {
   const { t } = useTranslation();
-  const [profileData, setProfileData] = useState<UserProfileData | null>(null);
-  const [useSkeletonPreview, setUseSkeletonPreview] = useState(false);
   const [replayCount, setReplayCount] = useState(0);
   const [isGiftPanelOpen, setIsGiftPanelOpen] = useState(false);
   const [friendsList, setFriendsList] = useState<FriendMember[]>([]);
   const [giftRecipientId, setGiftRecipientId] = useState('');
   const [giftMessage, setGiftMessage] = useState('');
   const [isSendingGift, setIsSendingGift] = useState(false);
-  const { summary: badgesSummary } = useUserBadges(
-    open ? currentUser?.id : undefined,
-    true,
-  );
-
-  useEffect(() => {
-    if (
-      !open ||
-      !currentUser?.id ||
-      (item?.category !== 'profile_effect' && item?.category !== 'profile_frame')
-    ) {
-      return;
-    }
-    let active = true;
-    profileApi
-      .getProfile(currentUser.id)
-      .then((data) => {
-        if (active && data) setProfileData(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [open, currentUser?.id, item?.category]);
 
   useEffect(() => {
     if (!open) {
@@ -150,10 +122,6 @@ export function ShopItemModal({
         currentUser={currentUser}
         replayCount={replayCount}
         onReplay={() => setReplayCount((c) => c + 1)}
-        useSkeletonPreview={useSkeletonPreview}
-        onToggleSkeletonPreview={() => setUseSkeletonPreview((prev) => !prev)}
-        profileData={profileData}
-        badges={badgesSummary?.badges || []}
       />
 
       <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">

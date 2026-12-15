@@ -1,4 +1,3 @@
-import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
@@ -7,9 +6,7 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import type { UserProfileData } from '@/shared/api/profile/profile-api';
 import { BadgeArtwork } from '@/shared/ui/badges/badge-artwork';
-import { UserBadgeStrip } from '@/shared/ui/badges/user-badge-strip';;
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
@@ -27,10 +24,6 @@ export interface ShopItemPreviewProps {
   currentUser?: any;
   replayCount: number;
   onReplay: () => void;
-  useSkeletonPreview: boolean;
-  onToggleSkeletonPreview: () => void;
-  profileData: UserProfileData | null;
-  badges: React.ComponentProps<typeof UserBadgeStrip>['badges'];
 }
 
 export function ShopItemPreview({
@@ -38,10 +31,6 @@ export function ShopItemPreview({
   currentUser,
   replayCount,
   onReplay,
-  useSkeletonPreview,
-  onToggleSkeletonPreview,
-  profileData,
-  badges,
 }: ShopItemPreviewProps) {
   const { t } = useTranslation();
   const primaryMedia = item.animatedUrl || item.gifUrl || item.previewIcon;
@@ -164,11 +153,6 @@ export function ShopItemPreview({
       ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (
         <ShopItemProfilePreview
           item={item}
-          currentUser={currentUser}
-          profileData={profileData}
-          badges={badges}
-          useSkeletonPreview={useSkeletonPreview}
-          onToggleSkeletonPreview={onToggleSkeletonPreview}
           playTriggerKey={playTriggerKey}
           primaryMedia={primaryMedia}
           webpMedia={webpMedia}
