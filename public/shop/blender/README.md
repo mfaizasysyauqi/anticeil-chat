@@ -6,11 +6,11 @@ Dokumen ini adalah standar wajib untuk seluruh aset kosmetik 3D Blender di `publ
 
 | Kategori | Durasi Siklus | `loop` APNG/WebP | Pola Pemutaran Runtime |
 | --- | --- | --- | --- |
-| **Avatar Decoration** (`avatar_decoration`) | **2 – 5 detik** (default `140ms/frame`) | `0` (loop terus) | Looping terus-menerus saat profil dibuka atau saat avatar di-hover di daftar anggota/chat (`loop` / `on-active`). |
-| **Profile Effect** (`profile_effect`) | **± 3 – 6 detik** (default `165ms/frame`) | `1` (sekali putar) | Sekali putar saat profil dibuka (`always-once`), fade in & fade out, lalu berhenti bersih tanpa jejak. |
-| **Nameplate** (`nameplate`) | **2 – 4 detik** (default `140ms/frame`) | `0` (loop terus) | Looping halus saat kursor diarahkan (*hover*) ke nama pengguna di daftar anggota, DM, atau kartu toko (`on-active`). |
-| **Profile Frame** (`profile_frame`) | **3 – 6 detik** (default `190ms/frame`) | `0` (loop terus) | Looping ambien di sekeliling kartu profil selama kartu profil/preview terbuka (`loop`), dan `on-active` di grid toko. |
-| **Bundle** (`bundle`) | **2 – 5 detik** (default `140ms/frame`) | `0` (loop terus) | Preview bundle wajib memakai komponen reusable (`ShopBundlePreviewCard` / `SHOP_BUNDLE_CHILDREN`), bukan layout hardcode baru. |
+| **Avatar Decoration** (`avatar_decoration`) | **2 – 5 detik** (`52f @ 50ms` = `2,60s`, `20 fps`) | `0` (loop terus) | Looping terus-menerus saat profil dibuka atau saat avatar di-hover di daftar anggota/chat (`loop` / `on-active`). |
+| **Profile Effect** (`profile_effect`) | **± 3 – 6 detik** (`64f @ 50ms` = `3,20s`, `20 fps`) | `1` (sekali putar) | Sekali putar saat profil dibuka (`always-once`), fade in & fade out, lalu berhenti bersih tanpa jejak. |
+| **Nameplate** (`nameplate`) | **2 – 4 detik** (`52f @ 50ms` = `2,60s`, `20 fps`) | `0` (loop terus) | Looping halus saat kursor diarahkan (*hover*) ke nama pengguna di daftar anggota, DM, atau kartu toko (`on-active`). |
+| **Profile Frame** (`profile_frame`) | **3 – 6 detik** (`64f @ 50ms` = `3,20s`, `20 fps`) | `0` (loop terus) | Looping ambien di sekeliling kartu profil selama kartu profil/preview terbuka (`loop`), dan `on-active` di grid toko. |
+| **Bundle** (`bundle`) | **2 – 5 detik** (`52f @ 50ms` = `2,60s`, `20 fps`) | `0` (loop terus) | Preview bundle wajib memakai komponen reusable (`ShopBundlePreviewCard` / `SHOP_BUNDLE_CHILDREN`), bukan layout hardcode baru. |
 
 ## 2. Aturan Desain & Kualitas 3D per Kategori
 
