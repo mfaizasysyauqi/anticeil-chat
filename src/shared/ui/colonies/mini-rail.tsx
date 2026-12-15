@@ -8,6 +8,7 @@ import { MiniRailTopButtons } from '@/shared/ui/colonies/mini-rail-top-buttons';
 import { MiniRailSwitcher } from '@/shared/ui/colonies/mini-rail-switcher';
 import { RailServerItem } from '@/shared/ui/colonies/rail-server-item';
 import { MiniRailFolderItem } from '@/shared/ui/colonies/mini-rail-folder-item';
+import { RailDivider } from '@/shared/ui/separator';
 import { useMiniRail } from '@/shared/hooks/colonies/use-mini-rail';
 
 export type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders';
@@ -222,9 +223,7 @@ export function MiniRail({
           handleCreate={handleCreate}
         />
 
-        {railEntries.length > 0 && (
-          <div className="w-8 h-[2px] bg-border rounded-full my-0.5 shrink-0" />
-        )}
+        {railEntries.length > 0 && <RailDivider className="my-0.5 w-8" />}
 
         {railEntries.map((entry) => {
           if (entry.type === 'item') {

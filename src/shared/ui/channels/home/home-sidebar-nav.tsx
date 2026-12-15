@@ -1,5 +1,6 @@
 import { Users, Globe, Mail, Calendar, Backpack, Store, Rocket, Map as MapIcon } from 'lucide-react';
 import { CountBadge } from '@/shared/ui/badge';
+import { RailDivider } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
 
 type HomeView =
@@ -138,7 +139,7 @@ export function HomeSidebarNav({
         <span className="flex-1 font-medium">{t('Tugas Saya')}</span>
       </button>
 
-      <div className="my-2 mx-1 border-t border-sidebar-border/60" />
+      <RailDivider className="mx-1 my-2" />
 
       <button
         onClick={() => {

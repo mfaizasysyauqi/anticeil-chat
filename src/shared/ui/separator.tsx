@@ -37,7 +37,13 @@ function HorizontalSeparatorWithText({
   );
 }
 
-export { Separator, HorizontalSeparatorWithText };
+function RailDivider({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div data-slot="rail-divider" className={cn('h-[2px] shrink-0 rounded-full bg-border', className)} {...props} />
+  );
+}
+
+export { Separator, HorizontalSeparatorWithText, RailDivider };
 
 type HorizontalSeparatorWithTextProps = {
   className?: string;
