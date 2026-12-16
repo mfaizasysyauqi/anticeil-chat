@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r20"
+  @cosmetic_asset_version "20261216_r21"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
