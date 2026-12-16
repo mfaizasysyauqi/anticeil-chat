@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r18"
+  @cosmetic_asset_version "20261216_r19"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -50,7 +50,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"autumn_wood_frame", "Amberwood Frame", "profile_frame", true, true, 0, 260},
     {"autumn_maple_plate", "Crimson Maple Plate", "nameplate", true, false, 0, 170},
     {"autumn_gust_fx", "Maple Gust", "profile_effect", true, false, 0, 180},
-    {"autumn_harvest_bundle", "4pc Autumn Harvest Bundle", "bundle", true, true, 0, 640}
+    {"autumn_harvest_bundle", "4pc Autumn Harvest Bundle", "bundle", true, true, 0, 640},
+    {"summer_hibiscus_deco", "Sunlit Hibiscus", "avatar_decoration", true, false, 0, 220},
+    {"summer_coast_frame", "Coral Wave Frame", "profile_frame", true, true, 0, 260},
+    {"summer_sunset_plate", "Tropical Sunset Plate", "nameplate", true, false, 0, 170},
+    {"summer_sunburst_fx", "Sunburst Splash", "profile_effect", true, false, 0, 180},
+    {"summer_sunlit_bundle", "4pc Summer Sunlit Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -77,6 +82,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "autumn_wood_frame",
       "autumn_maple_plate",
       "autumn_gust_fx"
+    ],
+    "summer_sunlit_bundle" => [
+      "summer_hibiscus_deco",
+      "summer_coast_frame",
+      "summer_sunset_plate",
+      "summer_sunburst_fx"
     ]
   }
 

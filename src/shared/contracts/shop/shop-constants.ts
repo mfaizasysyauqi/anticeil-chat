@@ -29,6 +29,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'autumn_maple_plate',
     'autumn_gust_fx',
   ],
+  summer_sunlit_bundle: [
+    'summer_hibiscus_deco',
+    'summer_coast_frame',
+    'summer_sunset_plate',
+    'summer_sunburst_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

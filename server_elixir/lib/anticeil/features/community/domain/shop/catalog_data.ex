@@ -294,6 +294,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Autumn: Maple Crown, Amberwood Frame, Crimson Maple Plate, & Maple Gust."
+    },
+    %{
+      id: "summer_hibiscus_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota bunga kembang sepatu coral, daun palem tropis, & kilau matahari musim panas di puncak avatar."
+    },
+    %{
+      id: "summer_coast_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai ombak turquoise beraksen emas matahari dengan bunga kembang sepatu & bintang laut di sudut kartu."
+    },
+    %{
+      id: "summer_sunset_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat pantai tropis tanpa border berhiaskan matahari senja, pohon palem, ombak turquoise, & bunga kembang sepatu."
+    },
+    %{
+      id: "summer_sunburst_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Cipratan ombak turquoise & kelopak bunga kembang sepatu melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "summer_sunlit_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Summer: Sunlit Hibiscus, Coral Wave Frame, Tropical Sunset Plate, & Sunburst Splash."
     }
   ]
 

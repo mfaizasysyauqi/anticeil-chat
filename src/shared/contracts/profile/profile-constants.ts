@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261216_r18';
+const COSMETIC_ASSET_VERSION = '20261216_r19';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -164,6 +164,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   autumn_maple_plate: blenderMediaSet('autumn_maple_plate'),
   autumn_gust_fx: blenderMediaSet('autumn_gust_fx'),
   autumn_harvest_bundle: blenderMediaSet('autumn_harvest_bundle'),
+  summer_hibiscus_deco: blenderMediaSet('summer_hibiscus_deco'),
+  summer_coast_frame: blenderMediaSet('summer_coast_frame'),
+  summer_sunset_plate: blenderMediaSet('summer_sunset_plate'),
+  summer_sunburst_fx: blenderMediaSet('summer_sunburst_fx'),
+  summer_sunlit_bundle: blenderMediaSet('summer_sunlit_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -182,6 +187,7 @@ export const FRAME_OPTIONS = [
   { id: 'black_cat_prowl_frame', label: 'Midnight Cat Frame' },
   { id: 'knight_bastion_frame', label: 'Bastion Shield Frame' },
   { id: 'autumn_wood_frame', label: 'Amberwood Frame' },
+  { id: 'summer_coast_frame', label: 'Coral Wave Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -195,6 +201,7 @@ export const EFFECT_OPTIONS = [
   { id: 'black_cat_paws_fx', label: 'Phantom Paws' },
   { id: 'knight_slash_fx', label: 'Valor Slash' },
   { id: 'autumn_gust_fx', label: 'Maple Gust' },
+  { id: 'summer_sunburst_fx', label: 'Sunburst Splash' },
 ];
 
 export const THEME_OPTIONS = [
@@ -221,6 +228,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'black_cat_ears_deco', label: 'Velvet Cat Ears', icon: 'cat' },
   { id: 'knight_helm_deco', label: 'Paladin Crest Helm', icon: 'sparkles' },
   { id: 'autumn_leaf_crown_deco', label: 'Maple Crown', icon: 'leaf' },
+  { id: 'summer_hibiscus_deco', label: 'Sunlit Hibiscus', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -241,6 +249,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   black_cat_prowl_frame: 'ring-2 ring-amber-400/80 ring-offset-2 ring-offset-card',
   knight_bastion_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
   autumn_wood_frame: 'ring-2 ring-orange-400/80 ring-offset-2 ring-offset-card',
+  summer_coast_frame: 'ring-2 ring-cyan-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -253,6 +262,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   black_cat_prowl_frame: 'border border-amber-400/65 shadow-[0_0_20px_rgba(251,191,36,0.24)]',
   knight_bastion_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
   autumn_wood_frame: 'border border-orange-400/65 shadow-[0_0_20px_rgba(251,146,60,0.24)]',
+  summer_coast_frame: 'border border-cyan-400/65 shadow-[0_0_20px_rgba(34,211,238,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -265,6 +275,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   black_cat_paws_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-zinc-950/20',
   knight_slash_fx: 'bg-gradient-to-b from-sky-500/12 via-transparent to-amber-500/12',
   autumn_gust_fx: 'bg-gradient-to-b from-orange-500/12 via-transparent to-amber-900/18',
+  summer_sunburst_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-amber-500/14',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {
