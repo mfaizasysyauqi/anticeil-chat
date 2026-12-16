@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter-utils';
 
 export function useWindowControls() {
   const [showReactControls, setShowReactControls] = useState(false);
   const [isDesktopTauri, setIsDesktopTauri] = useState(false);
 
   const handleWinAction = async (action: 'minimize' | 'toggle_maximize' | 'close') => {
+    if (!isTauriRuntime()) return;
     try {
       const { getCurrentWindow } = await import('@tauri-apps/api/window');
       const win = getCurrentWindow();
