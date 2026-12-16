@@ -422,6 +422,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Spring: Sakura Meadow Crown, Verdant Vine Frame, Spring Meadow Plate, & Petal Breeze."
+    },
+    %{
+      id: "king_crown_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota kekaisaran emas berbeludru merah marun dengan permata ruby & safir di puncak avatar."
+    },
+    %{
+      id: "king_throne_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai emas beraksen beludru merah kerajaan dengan mahkota agung, permata ruby, & bintang safir di sudut kartu."
+    },
+    %{
+      id: "king_royal_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat beludru merah marun tanpa border berhiaskan pita emas, tongkat kerajaan bersafir, & mahkota agung."
+    },
+    %{
+      id: "king_scepter_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota mini, permata ruby & safir, serta kilau bintang emas melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "king_sovereign_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema King: Sovereign Imperial Crown, Sovereign Gilded Frame, Imperial Velvet Plate, & Royal Decree."
     }
   ]
 

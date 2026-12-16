@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r32"
+  @cosmetic_asset_version "20261216_r33"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -70,7 +70,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"spring_vine_frame", "Verdant Vine Frame", "profile_frame", true, true, 0, 260},
     {"spring_meadow_plate", "Spring Meadow Plate", "nameplate", true, false, 0, 170},
     {"spring_petal_fx", "Petal Breeze", "profile_effect", true, false, 0, 180},
-    {"spring_bloom_bundle", "4pc Spring Blossom Bundle", "bundle", true, true, 0, 640}
+    {"spring_bloom_bundle", "4pc Spring Blossom Bundle", "bundle", true, true, 0, 640},
+    {"king_crown_deco", "Sovereign Imperial Crown", "avatar_decoration", true, false, 0, 230},
+    {"king_throne_frame", "Sovereign Gilded Frame", "profile_frame", true, true, 0, 270},
+    {"king_royal_plate", "Imperial Velvet Plate", "nameplate", true, false, 0, 170},
+    {"king_scepter_fx", "Royal Decree", "profile_effect", true, false, 0, 180},
+    {"king_sovereign_bundle", "4pc Royal Sovereign Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -121,6 +126,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "spring_vine_frame",
       "spring_meadow_plate",
       "spring_petal_fx"
+    ],
+    "king_sovereign_bundle" => [
+      "king_crown_deco",
+      "king_throne_frame",
+      "king_royal_plate",
+      "king_scepter_fx"
     ]
   }
 

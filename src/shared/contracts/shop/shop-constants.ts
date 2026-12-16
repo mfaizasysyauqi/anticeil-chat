@@ -53,6 +53,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'spring_meadow_plate',
     'spring_petal_fx',
   ],
+  king_sovereign_bundle: [
+    'king_crown_deco',
+    'king_throne_frame',
+    'king_royal_plate',
+    'king_scepter_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

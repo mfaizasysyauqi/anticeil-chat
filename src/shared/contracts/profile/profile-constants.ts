@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261216_r32';
+const COSMETIC_ASSET_VERSION = '20261216_r33';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -184,6 +184,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   spring_meadow_plate: blenderMediaSet('spring_meadow_plate'),
   spring_petal_fx: blenderMediaSet('spring_petal_fx'),
   spring_bloom_bundle: blenderMediaSet('spring_bloom_bundle'),
+  king_crown_deco: blenderMediaSet('king_crown_deco'),
+  king_throne_frame: blenderMediaSet('king_throne_frame'),
+  king_royal_plate: blenderMediaSet('king_royal_plate'),
+  king_scepter_fx: blenderMediaSet('king_scepter_fx'),
+  king_sovereign_bundle: blenderMediaSet('king_sovereign_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -206,6 +211,7 @@ export const FRAME_OPTIONS = [
   { id: 'ghost_haunt_frame', label: 'Ectoplasm Frame' },
   { id: 'winter_glacier_frame', label: 'Glacial Crystal Frame' },
   { id: 'spring_vine_frame', label: 'Verdant Vine Frame' },
+  { id: 'king_throne_frame', label: 'Sovereign Gilded Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -223,6 +229,7 @@ export const EFFECT_OPTIONS = [
   { id: 'ghost_haunt_fx', label: 'Phantom Boo!' },
   { id: 'winter_blizzard_fx', label: 'Snowfall Flurry' },
   { id: 'spring_petal_fx', label: 'Petal Breeze' },
+  { id: 'king_scepter_fx', label: 'Royal Decree' },
 ];
 
 export const THEME_OPTIONS = [
@@ -253,6 +260,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'ghost_boo_deco', label: 'Floating Boo', icon: 'sparkles' },
   { id: 'winter_snowflake_deco', label: 'Frostfall Crown', icon: 'sparkles' },
   { id: 'spring_blossom_deco', label: 'Sakura Meadow Crown', icon: 'flower' },
+  { id: 'king_crown_deco', label: 'Sovereign Imperial Crown', icon: 'crown' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -277,6 +285,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   ghost_haunt_frame: 'ring-2 ring-teal-400/80 ring-offset-2 ring-offset-card',
   winter_glacier_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
   spring_vine_frame: 'ring-2 ring-emerald-400/80 ring-offset-2 ring-offset-card',
+  king_throne_frame: 'ring-2 ring-amber-400/85 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -293,6 +302,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   ghost_haunt_frame: 'border border-teal-400/65 shadow-[0_0_20px_rgba(45,212,191,0.24)]',
   winter_glacier_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
   spring_vine_frame: 'border border-emerald-400/65 shadow-[0_0_20px_rgba(52,211,153,0.24)]',
+  king_throne_frame: 'border border-amber-400/70 shadow-[0_0_22px_rgba(251,191,36,0.28)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -309,6 +319,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   ghost_haunt_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-purple-900/18',
   winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/12 via-transparent to-cyan-900/18',
   spring_petal_fx: 'bg-gradient-to-b from-pink-400/12 via-transparent to-emerald-900/18',
+  king_scepter_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-rose-950/20',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {
