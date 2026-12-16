@@ -42,13 +42,7 @@ export function AppRoutes() {
 
 function OAuthRedirectRoute() {
   const { search } = useLocation();
-  const hasCode = Boolean(new URLSearchParams(search).get('code'));
-
-  if (!hasCode) {
-    return <Navigate to="/antapps" replace />;
-  }
-
-  return <div className="min-h-screen bg-background" />;
+  return <Navigate to={`/antapps${search}`} replace />;
 }
 
 function LegacyAiRedirect() {
