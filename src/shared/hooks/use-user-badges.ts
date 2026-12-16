@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { eventBus } from '@/core/events/eventBus';
+import { hasSessionHint } from '@/core/network/api';
 import { badgesApi } from '@/shared/api/badges/badges-api';
 import type { UserBadgesSummary } from '@/shared/contracts/badges/index';
 
 export function useUserBadges(userId?: string | null, isSelf = true) {
-  const tokenPresent = typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));
+  const tokenPresent = typeof window !== 'undefined' && hasSessionHint();
   const canLoad = isSelf ? Boolean(userId || tokenPresent) : Boolean(userId);
   const targetKey = isSelf ? userId || 'me' : userId || '';
 

@@ -54,7 +54,7 @@ defmodule Anticeil.Core.Jwt do
     exp > System.system_time(:second)
   end
 
-  defp valid_expiry?(_), do: true
+  defp valid_expiry?(_), do: false
 
   defp hmac(data) do
     :crypto.mac(:hmac, :sha256, Anticeil.Config.Env.jwt_secret(), data)

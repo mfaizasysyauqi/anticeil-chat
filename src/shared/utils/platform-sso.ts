@@ -1,4 +1,4 @@
-import { api } from '@/core/network/api';
+import { api, getAuthToken } from '@/core/network/api';
 
 /**
  * Utility to generate SSO Token Handoff URL for Anticeil Platform.
@@ -9,7 +9,7 @@ export function getPlatformSsoUrl(path: string = '/', token?: string): string {
   const handoffToken =
     token ??
     (typeof window !== 'undefined'
-      ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+      ? getAuthToken() || ''
       : '');
 
   try {

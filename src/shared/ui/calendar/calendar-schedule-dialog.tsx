@@ -1,23 +1,10 @@
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
-import { Calendar as CalendarIcon } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/shared/ui/dialog';
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/ui/select';
+import { Calendar as CalendarIcon, Volume2 } from 'lucide-react';
+import { MediumDialog } from '@/shared/ui/medium-dialog';
+import { FormField, FormInput } from '@/shared/ui/form-dialog';
+import { FormDropdown } from '@/shared/ui/form-dropdown';
+import { SettingsTextarea } from '@/shared/ui/settings-form';
 import { useTranslation } from '@/core/i18n/index';
 import type { Colony, ColonyChannel } from '@/core/types';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
@@ -42,7 +29,7 @@ export function CalendarScheduleDialog({
   const { t } = useTranslation();
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
-  const [newType, setNewType] = useState<'meeting' | 'task' | 'activity'>('meeting');
+  const [newType, setNewType] = useState<CalendarEvent['type']>('meeting');
   const [newDate, setNewDate] = useState(defaultDate || dayjs().format('YYYY-MM-DD'));
   const [newTime, setNewTime] = useState('14:00');
   const [selectedColonyId, setSelectedColonyId] = useState(colonies[0]?.id || 'anticeil');
@@ -51,6 +38,17 @@ export function CalendarScheduleDialog({
   const voiceChannels = channels.filter(
     (c) => (c.colonyId || 'anticeil') === selectedColonyId && c.type === 'voice'
   );
+
+  const handleTypeChange = (value: string) => {
+    if (value === 'meeting' || value === 'task' || value === 'activity') {
+      setNewType(value);
+    }
+  };
+
+  const handleColonyChange = (value: string) => {
+    setSelectedColonyId(value);
+    setSelectedChannelId('');
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,163 +77,94 @@ export function CalendarScheduleDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent size="md" className="p-0 flex flex-col overflow-hidden max-h-[85vh]">
-        <DialogHeader className="px-5 sm:px-6 pt-5 pb-3 border-b border-border/50 shrink-0 text-left">
-          <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <CalendarIcon className="size-5 text-primary" />
-            <span>{t('Jadwalkan Acara / Meeting')}</span>
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-            {t('Rencanakan panggilan suara atau pertemuan komunitas dengan rekan tim')}
-          </DialogDescription>
-        </DialogHeader>
+    <MediumDialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      icon={<CalendarIcon className="size-4 text-primary" />}
+      title={t('Jadwalkan Acara / Meeting')}
+      description={t('Rencanakan panggilan suara atau pertemuan komunitas dengan rekan tim')}
+      onSubmit={handleSubmit}
+      cancelLabel={t('Batal')}
+      confirmLabel={t('Simpan Jadwal')}
+    >
+      <FormField label={t('Judul Acara / Meeting *')} htmlFor="calendar-schedule-title">
+        <FormInput
+          id="calendar-schedule-title"
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          placeholder={t('Contoh: Sprint Planning Minggu 4')}
+          required
+        />
+      </FormField>
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-5 sm:px-6 py-4 space-y-4">
-            <div>
-              <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                {t('Judul Acara / Meeting *')}
-              </label>
-              <Input
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder={t('Contoh: Sprint Planning Minggu 4')}
-                className="h-9 text-xs"
-                required
-              />
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <FormDropdown
+          label={t('Jenis Jadwal')}
+          value={newType}
+          onChange={handleTypeChange}
+          size="sm"
+          options={[
+            { value: 'meeting', label: t('Meeting') },
+            { value: 'task', label: t('Tugas') },
+            { value: 'activity', label: t('Aktivitas') },
+          ]}
+        />
+        <FormField label={t('Tanggal')} htmlFor="calendar-schedule-date">
+          <FormInput
+            id="calendar-schedule-date"
+            type="date"
+            value={newDate}
+            onChange={(e) => setNewDate(e.target.value)}
+            required
+          />
+        </FormField>
+        <FormField label={t('Waktu (WIB)')} htmlFor="calendar-schedule-time">
+          <FormInput
+            id="calendar-schedule-time"
+            type="time"
+            value={newTime}
+            onChange={(e) => setNewTime(e.target.value)}
+            required
+          />
+        </FormField>
+      </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                  {t('Jenis Jadwal')}
-                </label>
-                <Select
-                  value={newType}
-                  onValueChange={(val) => setNewType(val as 'meeting' | 'task' | 'activity')}
-                >
-                  <SelectTrigger className="w-full h-9 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="meeting">{t('Meeting')}</SelectItem>
-                    <SelectItem value="task">{t('Tugas')}</SelectItem>
-                    <SelectItem value="activity">{t('Aktivitas')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                  {t('Tanggal')}
-                </label>
-                <Input
-                  type="date"
-                  value={newDate}
-                  onChange={(e) => setNewDate(e.target.value)}
-                  className="h-9 text-xs"
-                  required
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                  {t('Waktu (WIB)')}
-                </label>
-                <Input
-                  type="time"
-                  value={newTime}
-                  onChange={(e) => setNewTime(e.target.value)}
-                  className="h-9 text-xs"
-                  required
-                />
-              </div>
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <FormDropdown
+          label={t('Pilih Colony / Komunitas')}
+          value={selectedColonyId}
+          onChange={handleColonyChange}
+          placeholder={t('Pilih Colony...')}
+          size="sm"
+          options={colonies.map((colony) => ({ value: colony.id, label: colony.name }))}
+        />
+        <FormDropdown
+          label={t('Saluran Suara (Voice)')}
+          value={selectedChannelId}
+          onChange={setSelectedChannelId}
+          placeholder={t('Pilih Saluran...')}
+          size="sm"
+          options={
+            voiceChannels.length === 0
+              ? [{ value: '_empty', label: t('Tidak ada saluran suara'), disabled: true }]
+              : voiceChannels.map((channel) => ({
+                  value: channel.id,
+                  label: channel.name,
+                  icon: <Volume2 className="size-3.5" />,
+                }))
+          }
+        />
+      </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                  {t('Pilih Colony / Komunitas')}
-                </label>
-                <Select
-                  value={selectedColonyId}
-                  onValueChange={(val) => {
-                    setSelectedColonyId(val);
-                    setSelectedChannelId('');
-                  }}
-                >
-                  <SelectTrigger className="w-full h-9 text-xs">
-                    <SelectValue placeholder={t('Pilih Colony...')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {colonies.map((h) => (
-                      <SelectItem key={h.id} value={h.id}>
-                        {h.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                  {t('Saluran Suara (Voice)')}
-                </label>
-                <Select
-                  value={selectedChannelId}
-                  onValueChange={(val) => setSelectedChannelId(val)}
-                >
-                  <SelectTrigger className="w-full h-9 text-xs">
-                    <SelectValue placeholder={t('Pilih Saluran...')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {voiceChannels.length === 0 ? (
-                      <SelectItem value="_empty" disabled>
-                        {t('Tidak ada saluran suara')}
-                      </SelectItem>
-                    ) : (
-                      voiceChannels.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          🔊 {c.name}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-muted-foreground label-caps block mb-1.5">
-                {t('Deskripsi / Agenda Pembahasan')}
-              </label>
-              <textarea
-                value={newDescription}
-                onChange={(e) => setNewDescription(e.target.value)}
-                placeholder={t('Tuliskan topik agenda meeting yang akan dibahas...')}
-                className="w-full rounded-md border border-input-border bg-background p-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none min-h-[80px]"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="px-5 sm:px-6 py-3 border-t border-border/60 shrink-0 flex items-center justify-end gap-2 bg-card mt-0">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              className="h-8 text-xs cursor-pointer"
-            >
-              {t('Batal')}
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              className="h-8 text-xs font-semibold cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              {t('Simpan Jadwal')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <FormField label={t('Deskripsi / Agenda Pembahasan')} htmlFor="calendar-schedule-description">
+        <SettingsTextarea
+          id="calendar-schedule-description"
+          value={newDescription}
+          onChange={(e) => setNewDescription(e.target.value)}
+          placeholder={t('Tuliskan topik agenda meeting yang akan dibahas...')}
+          rows={4}
+        />
+      </FormField>
+    </MediumDialog>
   );
 }

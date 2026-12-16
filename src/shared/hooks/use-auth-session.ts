@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { eventBus } from '@/core/events/eventBus';
-import { isLocalOnlySessionToken } from '@/core/network/api';
+import { api, getAuthToken, isLocalOnlySessionToken, setMemoryToken } from '@/core/network/api';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 import {
@@ -68,7 +68,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
 
   useEffect(() => {
     return eventBus.on('auth:unauthorized', () => {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+      const token = getAuthToken();
       if (isLocalOnlySessionToken(token)) return;
       setAuthFeatureInfo({
         title: t('Sesi berakhir'),
@@ -79,6 +79,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
   }, [t]);
 
   const handleLogout = () => {
+    api.post('/v1/authn/sign-out');
     clearAuthSessionStorage();
     setCurrentUser(null);
     onResetAppState?.();
@@ -101,6 +102,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     const mockToken = `dev_jwt_${selected.id}_${Date.now()}`;
     localStorage.setItem('token', mockToken);
     localStorage.setItem('ap_token', mockToken);
+    setMemoryToken(mockToken);
     localStorage.setItem('anticeil_current_user', JSON.stringify(selected));
     setCurrentUser(selected);
     setIsAuthRequiredOpen(false);

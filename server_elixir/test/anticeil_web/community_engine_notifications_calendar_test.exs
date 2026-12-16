@@ -200,7 +200,7 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
     )
 
     assert {:ok, %{success: true, id: "req_ignore"}} =
-             MessageRequests.ignore_message_request("req_ignore")
+             MessageRequests.ignore_message_request("receiver_1", "req_ignore")
 
     [[remaining]] =
       Repo.query!("SELECT COUNT(*) FROM anticeil_message_requests WHERE id = $1", [
@@ -209,7 +209,8 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
 
     assert remaining == 0
 
-    assert {:ok, %{success: true}} = MessageRequests.spam_message_request("req_spam")
+    assert {:ok, %{success: true}} =
+             MessageRequests.spam_message_request("receiver_1", "req_spam")
 
     [[is_spam]] =
       Repo.query!("SELECT is_spam FROM anticeil_message_requests WHERE id = $1", [

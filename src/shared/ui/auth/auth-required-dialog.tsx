@@ -1,3 +1,5 @@
+import { api } from '@/core/network/api';
+import { persistAuthToken } from '@/core/network/auth-token';
 import { useState } from 'react';
 import {
   Dialog,
@@ -95,8 +97,8 @@ export function AuthRequiredDialog({
     if (onQrLoginSuccess) {
       onQrLoginSuccess(user, token);
     } else {
-      localStorage.setItem('token', token);
-      localStorage.setItem('ap_token', token);
+      api.post('/v1/authn/session/exchange', { token });
+      persistAuthToken(token);
       localStorage.setItem('anticeil_current_user', JSON.stringify(user));
       window.dispatchEvent(new Event('storage'));
     }

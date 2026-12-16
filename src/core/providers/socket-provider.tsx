@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { eventBus } from '@/core/events/eventBus';
+import { getAuthToken, hasSessionHint } from '@/core/network/api';
 import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
 
 export const ORACLE_VM_REALTIME_URL =
@@ -16,6 +17,7 @@ const socket: Socket = io(ORACLE_VM_REALTIME_URL, {
   reconnectionDelay: 1000,
   reconnectionDelayMax: 5000,
   timeout: 20000,
+  withCredentials: true,
 });
 
 export type SocketContextType = {
@@ -52,12 +54,12 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     const syncConnection = () => {
       if (isOverlayWindowMode()) return;
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+      const token = getAuthToken();
       const projectId = localStorage.getItem('projectId') || 'default';
 
-      if (token) {
+      if (hasSessionHint()) {
         socket.auth = {
-          token,
+          ...(token ? { token } : {}),
           projectId,
         };
         if (!socket.connected) {

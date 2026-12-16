@@ -1,4 +1,4 @@
-import { api } from '@/core/network/api';
+import { api, getAuthToken } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils/index';
 import { clearFriendCache } from '@/shared/storage/friends-storage';
 import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
@@ -15,7 +15,7 @@ function resolveCurrentUserId(userId?: string): string | undefined {
       JSON.parse(localStorage.getItem('user') || '{}')?.id ||
       JSON.parse(localStorage.getItem('currentUser') || '{}')?.id;
     if (uid && uid !== 'me') return uid;
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     const payload = token ? parseJwt(token) : null;
     const tokenUid = payload?.id || payload?.sub;
     return tokenUid && tokenUid !== 'me' ? String(tokenUid) : undefined;
@@ -29,7 +29,7 @@ export const friendsApi = {
     try {
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          ? getAuthToken()
           : null;
       if (!token) return [];
 
@@ -87,7 +87,7 @@ export const friendsApi = {
     try {
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          ? getAuthToken()
           : null;
       if (!token) return [];
 
@@ -253,7 +253,7 @@ export const friendsApi = {
     try {
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          ? getAuthToken()
           : null;
       if (token) {
         const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';

@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import { extractInviteCode } from '@/shared/contracts/colonies/extract-invite-code';
 
 const API_BASE_URL =
@@ -19,11 +20,12 @@ export class ApiRequestError extends Error {
 export async function inviteRequest<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const token =
     typeof window !== 'undefined'
-      ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+      ? getAuthToken() || ''
       : '';
   const hasBody = init.body !== undefined;
   const res = await fetch(`${API_BASE_URL}/api${path}`, {
     cache: 'no-store',
+    credentials: 'include',
     ...init,
     headers: {
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),

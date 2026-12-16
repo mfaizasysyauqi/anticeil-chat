@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import { notifyVaultKey, objectUrlCache, remoteGoneKeys } from './media-vault-core';
 import {
   getCanonicalMediaKey,
@@ -71,14 +72,14 @@ export async function downloadAndCacheMedia(
       if (isCommunityMediaRef(att)) {
         const token =
           typeof localStorage !== 'undefined'
-            ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+            ? getAuthToken() || ''
             : '';
         if (token) {
           headers.Authorization = `Bearer ${token}`;
         }
       }
 
-      const res = await fetch(remoteUrl, { headers });
+      const res = await fetch(remoteUrl, { headers, credentials: 'include' });
       if (res.status === 404 || res.status === 410) {
         remoteGoneKeys.add(key);
         notifyVaultKey(key);

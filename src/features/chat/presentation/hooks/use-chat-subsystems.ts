@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import { useState, useEffect, useMemo } from 'react';
 import { useCalendarEvents } from '@/shared/hooks/calendar/use-calendar-events';
 import { useAssignments } from '@/shared/hooks/assignments/use-assignments';;
@@ -97,7 +98,7 @@ export function useChatSubsystems({
     const handleOpenSettingsEvent = (e: any) => {
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          ? getAuthToken()
           : null;
       if (!token) {
         window.dispatchEvent(new CustomEvent('anticeil_open_auth_dialog'));

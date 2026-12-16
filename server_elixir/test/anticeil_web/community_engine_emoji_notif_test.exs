@@ -115,6 +115,8 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
   end
 
   test "gift attachments can be claimed" do
+    claimer = sign_up("gift-claimer@example.com")
+
     Repo.query!(
       "INSERT INTO anticeil_community_messages (id, channel_id, sender_id, sender_name, content, attachments) VALUES ($1, $2, $3, $4, $5, $6::jsonb)",
       [
@@ -127,9 +129,10 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
       ]
     )
 
-    result = GiftClaim.claim_gift("msg_gift", "Alice")
+    result = GiftClaim.claim_gift(claimer["id"], "msg_gift")
     assert result.success == true
-    assert result.claimedBy == "Alice"
+    assert is_binary(result.claimedBy)
+    assert result.claimedBy != ""
 
     [[attachments]] =
       Repo.query!("SELECT attachments FROM anticeil_community_messages WHERE id = $1", [
@@ -139,7 +142,7 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
     attachments = if is_binary(attachments), do: Jason.decode!(attachments), else: attachments
     gift = hd(attachments)
     assert gift["giftData"]["claimed"] == true
-    assert gift["giftData"]["claimedBy"] == "Alice"
+    assert gift["giftData"]["claimedBy"] == result.claimedBy
   end
 
   test "channel and colony notification preferences persist" do

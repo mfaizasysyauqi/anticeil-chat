@@ -9,7 +9,7 @@ import {
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n';
 import { Laptop, ShieldCheck } from 'lucide-react';
-import { api } from '@/core/network/api';
+import { api, getAuthToken } from '@/core/network/api';
 import { toast } from 'sonner';
 
 export function QrAuthApprovalDialog() {
@@ -58,7 +58,7 @@ export function QrAuthApprovalDialog() {
 
   const handleApprove = async () => {
     if (!ticketId) return;
-    const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const storedToken = getAuthToken();
     if (!storedToken) {
       toast.error(t('Anda harus login di perangkat ini terlebih dahulu sebelum menyetujui login QR.'));
       return;

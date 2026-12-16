@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
@@ -75,7 +76,7 @@ export function useAtlasAgent() {
     let isMounted = true;
     const token =
       typeof window !== 'undefined'
-        ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+        ? getAuthToken()
         : null;
 
     if (!token) {

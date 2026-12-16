@@ -1,5 +1,8 @@
 import { ApiError } from '@/core/errors';
 import { eventBus } from '@/core/events/eventBus';
+import { getAuthToken } from '@/core/network/auth-token';
+
+export { clearMemoryToken, getAuthToken, persistAuthToken, setMemoryToken } from '@/core/network/auth-token';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||
@@ -38,6 +41,24 @@ function buildUrl(url: string, config?: any): string {
   return fullUrl;
 }
 
+function readCookie(name: string): string {
+  if (typeof document === 'undefined') return '';
+  const prefix = `${name}=`;
+  const row = document.cookie.split('; ').find((entry) => entry.startsWith(prefix));
+  return row ? decodeURIComponent(row.slice(prefix.length)) : '';
+}
+
+function csrfHeaders(): Record<string, string> {
+  const csrf = readCookie('anticeil_csrf');
+  return csrf ? { 'X-CSRF-Token': csrf } : {};
+}
+
+export function hasSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  const token = getAuthToken();
+  return Boolean(token) || readCookie('anticeil_csrf') !== '';
+}
+
 export const api = {
   request: async <T = any>(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
@@ -45,14 +66,16 @@ export const api = {
     data?: any,
     config?: any,
   ): Promise<T> => {
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+    const token = getAuthToken() || '';
     const hasBody = method !== 'GET' && method !== 'DELETE';
     const res = await fetch(buildUrl(url, config), {
       method,
       cache: 'no-store',
+      credentials: 'include',
       headers: {
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...csrfHeaders(),
       },
       ...(hasBody ? { body: JSON.stringify(data !== undefined ? data : {}) } : {}),
     });
@@ -68,12 +91,14 @@ export const api = {
   },
   get: async <T = any>(url: string, config?: any): Promise<T> => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+      const token = getAuthToken() || '';
       const res = await fetch(buildUrl(url, config), {
         cache: 'no-store',
+      credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...csrfHeaders(),
         },
       });
       notifyUnauthorized(res.status, url, token);
@@ -85,14 +110,16 @@ export const api = {
   },
   post: async <T = any>(url: string, data?: any, _config?: any): Promise<T> => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+      const token = getAuthToken() || '';
       // Ensure a JSON body is sent when Content-Type is application/json to avoid Fastify FST_ERR_CTP_EMPTY_JSON_BODY
       const payload = data !== undefined ? data : {};
       const res = await fetch(`${API_BASE_URL}/api${url}`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...csrfHeaders(),
         },
         body: JSON.stringify(payload),
       });
@@ -105,13 +132,15 @@ export const api = {
   },
   put: async <T = any>(url: string, data?: any, _config?: any): Promise<T> => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+      const token = getAuthToken() || '';
       const payload = data !== undefined ? data : {};
       const res = await fetch(`${API_BASE_URL}/api${url}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...csrfHeaders(),
         },
         body: JSON.stringify(payload),
       });
@@ -124,13 +153,15 @@ export const api = {
   },
   patch: async <T = any>(url: string, data?: any, _config?: any): Promise<T> => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+      const token = getAuthToken() || '';
       const payload = data !== undefined ? data : {};
       const res = await fetch(`${API_BASE_URL}/api${url}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...csrfHeaders(),
         },
         body: JSON.stringify(payload),
       });
@@ -143,11 +174,13 @@ export const api = {
   },
   delete: async <T = any>(url: string, config?: any): Promise<T> => {
     try {
-      const token = localStorage.getItem('token') || localStorage.getItem('ap_token') || '';
+      const token = getAuthToken() || '';
       const res = await fetch(buildUrl(url, config), {
         method: 'DELETE',
+        credentials: 'include',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...csrfHeaders(),
         },
       });
       notifyUnauthorized(res.status, url, token);

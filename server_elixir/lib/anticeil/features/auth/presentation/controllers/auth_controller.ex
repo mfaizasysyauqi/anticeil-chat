@@ -2,8 +2,9 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
   use AnticeilWeb, :controller
 
   alias Anticeil.Config.Env
-  alias Anticeil.Core.{Db, Hash, Ids, Kv, Users}
+  alias Anticeil.Core.{AuthCookies, Db, Hash, Ids, Kv, Users}
   alias Anticeil.Features.Auth.Service
+  alias Anticeil.Features.Auth.OAuthState
   alias Anticeil.Features.Auth.Domain.UseCases.MintFlowSsoToken
 
   def federated_login(conn, params) do
@@ -15,7 +16,13 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
         conn |> put_status(400) |> json(%{message: "Invalid redirectUri origin"})
 
       checked ->
-        resolved_redirect = if checked == "", do: Env.google_redirect_uri(), else: checked
+        resolved_redirect =
+          cond do
+            checked != "" -> checked
+            true -> request_origin_redirect(conn) || Env.google_redirect_uri()
+          end
+
+        {state, state_nonce} = OAuthState.sign(provider_name)
 
         if provider_name == "github" do
           client_id = Env.github_client_id()
@@ -28,10 +35,11 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
                 URI.encode_query(%{
                   "client_id" => client_id,
                   "redirect_uri" => resolved_redirect,
-                  "scope" => "read:user user:email"
+                  "scope" => "read:user user:email",
+                  "state" => state
                 })
 
-            json(conn, %{loginUrl: login_url})
+            conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
           end
         else
           login_url =
@@ -40,16 +48,16 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
                 "client_id" => Env.google_client_id(),
                 "redirect_uri" => resolved_redirect,
                 "scope" => "email profile",
-                "response_type" => "code"
+                "response_type" => "code",
+                "state" => state
               })
 
-          json(conn, %{loginUrl: login_url})
+          conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
         end
     end
   end
 
   def federated_claim(conn, params) do
-    provider_name = params["providerName"] || "google"
     code = params["code"]
     redirect_uri = params["redirectUri"]
 
@@ -58,35 +66,55 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
         conn |> put_status(400) |> json(%{message: "Authorization code is required"})
 
       true ->
-        case validate_oauth_redirect_uri(redirect_uri) do
+        with {:ok, state_data} <- OAuthState.verify(params["state"]),
+             true <-
+               OAuthState.matches_cookie?(
+                 conn.cookies["anticeil_oauth_state"],
+                 state_data.nonce
+               ),
+             provider_name = state_data.provider,
+             checked when is_binary(checked) <- validate_oauth_redirect_uri(redirect_uri) do
+          try do
+            profile =
+              if provider_name == "github" do
+                Service.exchange_github_code(code)
+              else
+                exchange_redirect =
+                  if checked == "", do: request_origin_redirect(conn), else: checked
+
+                Service.exchange_google_code(code, exchange_redirect)
+              end
+
+            session =
+              Service.provision_and_issue_session(%{
+                email: profile.email,
+                firstName: profile.firstName,
+                lastName: profile.lastName,
+                imageUrl: profile.imageUrl,
+                provider: if(provider_name == "github", do: "GITHUB", else: "GOOGLE")
+              })
+
+            conn
+            |> delete_resp_cookie("anticeil_oauth_state")
+            |> AuthCookies.put_session(session["token"])
+            |> json(session)
+          rescue
+            error ->
+              conn
+              |> put_status(401)
+              |> json(%{message: Exception.message(error)})
+          end
+        else
+          :error ->
+            conn |> put_status(400) |> json(%{message: "Invalid or expired OAuth state"})
+
+          false ->
+            conn
+            |> put_status(400)
+            |> json(%{message: "OAuth state does not match this browser session"})
+
           nil ->
             conn |> put_status(400) |> json(%{message: "Invalid redirectUri origin"})
-
-          checked ->
-            try do
-              profile =
-                if provider_name == "github" do
-                  Service.exchange_github_code(code)
-                else
-                  Service.exchange_google_code(code, if(checked == "", do: nil, else: checked))
-                end
-
-              session =
-                Service.provision_and_issue_session(%{
-                  email: profile.email,
-                  firstName: profile.firstName,
-                  lastName: profile.lastName,
-                  imageUrl: profile.imageUrl,
-                  provider: if(provider_name == "github", do: "GITHUB", else: "GOOGLE")
-                })
-
-              json(conn, session)
-            rescue
-              error ->
-                conn
-                |> put_status(401)
-                |> json(%{message: Exception.message(error)})
-            end
         end
     end
   end
@@ -125,7 +153,7 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
                 provider: identity["provider"] || "EMAIL"
               })
 
-            json(conn, session)
+            conn |> AuthCookies.put_session(session["token"]) |> json(session)
           else
             conn |> put_status(401) |> json(%{message: "Email atau password salah"})
           end
@@ -176,6 +204,47 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
       end
     end
   end
+
+  def sign_out(conn, _params) do
+    conn |> AuthCookies.clear() |> json(%{success: true})
+  end
+
+  def session_exchange(conn, params) do
+    token =
+      params["token"] ||
+        case get_req_header(conn, "authorization") do
+          ["Bearer " <> raw] -> String.trim(raw)
+          _ -> nil
+        end
+
+    origin = get_req_header(conn, "origin") |> List.first()
+
+    cond do
+      not trusted_origin?(origin) ->
+        conn |> put_status(403) |> json(%{message: "Origin tidak diizinkan."})
+
+      token in [nil, ""] ->
+        conn |> put_status(400) |> json(%{message: "Token wajib diisi."})
+
+      true ->
+        case Anticeil.Core.Principal.verify_jwt_token(token) do
+          nil ->
+            conn |> put_status(401) |> json(%{message: "Token tidak valid."})
+
+          decoded ->
+            case Anticeil.Core.Principal.verify_principal_active(decoded) do
+              nil ->
+                conn |> put_status(401) |> json(%{message: "Token tidak valid."})
+
+              _active ->
+                conn |> AuthCookies.put_session(token) |> json(%{success: true})
+            end
+        end
+    end
+  end
+
+  defp trusted_origin?(nil), do: false
+  defp trusted_origin?(origin), do: Env.is_allowed_origin(origin)
 
   def qr_ticket(conn, _params) do
     ticket_id = "atc_qr_" <> Ids.generate_ap_id(18)
@@ -391,6 +460,29 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
       {:error, conn}
     else
       {:ok, user_id, conn}
+    end
+  end
+
+  defp put_oauth_state_cookie(conn, nonce) do
+    put_resp_cookie(conn, "anticeil_oauth_state", nonce,
+      http_only: true,
+      same_site: "Lax",
+      max_age: 600,
+      secure: conn.scheme == :https
+    )
+  end
+
+  defp request_origin_redirect(conn) do
+    case get_req_header(conn, "origin") do
+      [origin | _] ->
+        origin = String.trim(origin)
+
+        if Env.is_allowed_origin(origin) do
+          String.trim_trailing(origin, "/") <> "/redirect"
+        end
+
+      _ ->
+        nil
     end
   end
 

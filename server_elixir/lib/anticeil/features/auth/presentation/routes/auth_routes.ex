@@ -7,6 +7,8 @@ defmodule Anticeil.Features.Auth.Presentation.Routes.AuthRoutes do
       post("/federated/claim", AuthController, :federated_claim)
       post("/sign-in", AuthController, :sign_in)
       post("/sign-up", AuthController, :sign_up)
+      post("/sign-out", AuthController, :sign_out)
+      post("/session/exchange", AuthController, :session_exchange)
       post("/qr/ticket", AuthController, :qr_ticket)
       get("/qr/ticket/:ticketId", AuthController, :qr_ticket_status)
       post("/qr/authorize", AuthController, :qr_authorize)

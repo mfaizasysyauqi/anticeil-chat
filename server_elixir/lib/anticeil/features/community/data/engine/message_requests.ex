@@ -129,6 +129,12 @@ defmodule Anticeil.Features.Community.Engine.MessageRequests do
   end
 
   def accept_message_request(caller_id, request_id) do
+    with :ok <- authorize_request_owner(caller_id, request_id) do
+      do_accept_message_request(caller_id, request_id)
+    end
+  end
+
+  defp do_accept_message_request(caller_id, request_id) do
     Bootstrap.ensure_tables()
 
     case Db.query("SELECT * FROM anticeil_message_requests WHERE id = $1", [request_id]) do
@@ -172,34 +178,75 @@ defmodule Anticeil.Features.Community.Engine.MessageRequests do
     end
   end
 
-  def ignore_message_request(request_id) do
-    Bootstrap.ensure_tables()
-    Db.query("DELETE FROM anticeil_message_requests WHERE id = $1", [request_id])
+  def ignore_message_request(caller_id, request_id) do
+    with :ok <- authorize_request_owner(caller_id, request_id) do
+      Bootstrap.ensure_tables()
+      Db.query("DELETE FROM anticeil_message_requests WHERE id = $1", [request_id])
 
-    kv_reqs = FriendsKv.kv_get_message_requests()
+      kv_reqs = FriendsKv.kv_get_message_requests()
 
-    if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
-      FriendsKv.kv_save_message_requests(Enum.reject(kv_reqs, &(&1["id"] == request_id)))
+      if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
+        FriendsKv.kv_save_message_requests(Enum.reject(kv_reqs, &(&1["id"] == request_id)))
+      end
+
+      {:ok, %{success: true, id: request_id}}
     end
-
-    {:ok, %{success: true, id: request_id}}
   end
 
-  def spam_message_request(request_id) do
-    Bootstrap.ensure_tables()
-    Db.query("UPDATE anticeil_message_requests SET is_spam = TRUE WHERE id = $1", [request_id])
+  def spam_message_request(caller_id, request_id) do
+    with :ok <- authorize_request_owner(caller_id, request_id) do
+      Bootstrap.ensure_tables()
+      Db.query("UPDATE anticeil_message_requests SET is_spam = TRUE WHERE id = $1", [request_id])
 
-    kv_reqs = FriendsKv.kv_get_message_requests()
+      kv_reqs = FriendsKv.kv_get_message_requests()
 
-    if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
-      FriendsKv.kv_save_message_requests(
-        Enum.map(kv_reqs, fn r ->
-          if r["id"] == request_id, do: Map.put(r, "isSpam", true), else: r
-        end)
-      )
+      if Enum.any?(kv_reqs, &(is_map(&1) and &1["id"] == request_id)) do
+        FriendsKv.kv_save_message_requests(
+          Enum.map(kv_reqs, fn r ->
+            if r["id"] == request_id, do: Map.put(r, "isSpam", true), else: r
+          end)
+        )
+      end
+
+      {:ok, %{success: true, id: request_id}}
     end
+  end
 
-    {:ok, %{success: true, id: request_id}}
+  defp authorize_request_owner(caller_id, request_id) do
+    caller = normalize_caller(caller_id)
+
+    if caller == "" do
+      {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
+    else
+      owner =
+        case Db.query(
+               "SELECT receiver_id FROM anticeil_message_requests WHERE id = $1 LIMIT 1",
+               [request_id]
+             ) do
+          {:ok, [row | _]} ->
+            to_string(row["receiver_id"])
+
+          _ ->
+            case Enum.find(
+                   FriendsKv.kv_get_message_requests(),
+                   &(is_map(&1) and &1["id"] == request_id)
+                 ) do
+              nil -> :unknown
+              request -> to_string(request["receiverId"] || "")
+            end
+        end
+
+      cond do
+        owner == :unknown -> :ok
+        owner == caller -> :ok
+        true -> {:error, 403, %{error: "FORBIDDEN", message: "Permintaan pesan ini bukan milik Anda."}}
+      end
+    end
+  end
+
+  defp normalize_caller(caller_id) do
+    caller = to_string(caller_id || "") |> String.trim()
+    if caller in ["default-user", "me"], do: "", else: caller
   end
 
   defp accept_from_kv(_caller_id, request_id) do

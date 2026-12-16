@@ -1,6 +1,6 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
-import { api } from '@/core/network/api';
+import { api, clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils';
 import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled } from '@/shared/hooks/auth-session-config';
@@ -74,23 +74,26 @@ export function useAuthSessionBootstrap({
 
     const tokenFromUrl = params.get('token');
     if (tokenFromUrl) {
-      localStorage.setItem('token', tokenFromUrl);
-      localStorage.setItem('ap_token', tokenFromUrl);
-      window.dispatchEvent(new Event('storage'));
+      if (isTrustedTokenSource()) {
+        persistAuthToken(tokenFromUrl);
+        api.post('/v1/authn/session/exchange', { token: tokenFromUrl });
+        window.dispatchEvent(new Event('storage'));
+        toast.success(t('Berhasil masuk!'));
+      }
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('token');
       window.history.replaceState({}, document.title, cleanUrl.toString());
-      toast.success(t('Berhasil masuk!'));
     }
 
-    const storedToken = localStorage.getItem('token') || localStorage.getItem('ap_token');
-    if (!storedToken && familyCodeParam && !inviteParam) {
+    const storedToken = getAuthToken();
+    const hasStoredSession = Boolean(storedToken) || hasSessionHint();
+    if (!hasStoredSession && familyCodeParam && !inviteParam) {
       setAuthFeatureInfo({
         title: t('Hubungkan Family Center Anticeil'),
         desc: t('Masuk ke akun Anticeil Anda untuk melanjutkan proses pairing Family Center.'),
       });
       setIsAuthRequiredOpen(true);
-    } else if (!storedToken && activityParam && !inviteParam) {
+    } else if (!hasStoredSession && activityParam && !inviteParam) {
       setAuthFeatureInfo({
         title: t('Gabung Aktivitas & Panggilan Anticeil'),
         desc: t('Masuk dengan akun Google, Microsoft, atau Okta untuk langsung bergabung ke aktivitas bersama kawan.'),
@@ -99,8 +102,9 @@ export function useAuthSessionBootstrap({
     }
 
     const fetchLiveUser = async (customToken?: string) => {
-      const token = customToken || localStorage.getItem('token') || localStorage.getItem('ap_token');
-      if (!token) {
+      const token =
+        customToken || getAuthToken() || '';
+      if (!token && !hasSessionHint()) {
         setCurrentUser(null);
         return;
       }
@@ -108,6 +112,7 @@ export function useAuthSessionBootstrap({
         localStorage.removeItem('token');
         localStorage.removeItem('ap_token');
         localStorage.removeItem('anticeil_current_user');
+        clearMemoryToken();
         setCurrentUser(null);
         setIsAuthRequiredOpen(true);
         return;
@@ -166,9 +171,11 @@ export function useAuthSessionBootstrap({
         }
       } catch (err: any) {
         if (err?.status === 401 && !token.startsWith('dev_jwt_')) {
+          api.post('/v1/authn/sign-out');
           localStorage.removeItem('token');
           localStorage.removeItem('ap_token');
           localStorage.removeItem('anticeil_current_user');
+          clearMemoryToken();
           window.dispatchEvent(new Event('storage'));
           setCurrentUser(null);
           setIsAuthRequiredOpen(true);
@@ -182,7 +189,7 @@ export function useAuthSessionBootstrap({
         try {
           toast.loading(t('Memverifikasi autentikasi...'), { id: 'oauth-claim' });
           let providerName = 'google';
-          const stateParam = params.get('state');
+          const stateParam = params.get('state') || undefined;
           if (stateParam) {
             try {
               const parsed = JSON.parse(stateParam);
@@ -194,10 +201,10 @@ export function useAuthSessionBootstrap({
           const claimRes: any = await api.post('/v1/authn/federated/claim', {
             providerName,
             code: codeFromUrl,
+            state: stateParam,
           });
           if (claimRes && claimRes.token) {
-            localStorage.setItem('token', claimRes.token);
-            localStorage.setItem('ap_token', claimRes.token);
+            persistAuthToken(claimRes.token);
             if (claimRes.projectId) {
               localStorage.setItem('projectId', claimRes.projectId);
             }
@@ -256,5 +263,20 @@ export function useAuthSessionBootstrap({
       fetchLiveUser();
     }
   }, []);
+}
+
+const TRUSTED_TOKEN_HOSTS = ['anticeil.com', 'localhost', '127.0.0.1'];
+
+function isTrustedTokenSource(): boolean {
+  if (isDevLoginEnabled) return true;
+  if (typeof document === 'undefined' || !document.referrer) return false;
+  try {
+    const referrerHost = new URL(document.referrer).hostname;
+    return TRUSTED_TOKEN_HOSTS.some(
+      (host) => referrerHost === host || referrerHost.endsWith(`.${host}`)
+    );
+  } catch {
+    return false;
+  }
 }
 

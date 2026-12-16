@@ -23,7 +23,14 @@ defmodule AnticeilWeb.CopilotWebsocketController do
            %{} = active <- Principal.verify_principal_active(decoded) do
         to_string(active["id"] || active["sub"] || "")
       else
-        _ -> ""
+        _ ->
+          case conn.assigns[:principal] do
+            principal when is_map(principal) ->
+              to_string(principal["id"] || principal["sub"] || "")
+
+            _ ->
+              ""
+          end
       end
 
     if user_id == "" do

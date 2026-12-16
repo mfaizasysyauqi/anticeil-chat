@@ -3,31 +3,92 @@ defmodule Anticeil.Core.Plugs.Auth do
 
   alias Anticeil.Core.Principal
 
+  @token_cookie "anticeil_token"
+  @csrf_cookie "anticeil_csrf"
+  @safe_methods ["GET", "HEAD", "OPTIONS"]
+  @csrf_exempt_prefixes ["/api/socket.io", "/socket.io"]
+
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
+    conn = fetch_cookies(conn)
+
+    case token_from_request(conn) do
+      {token, source} ->
         case Principal.verify_jwt_token(token) do
           nil ->
-            conn
-            |> assign(:principal, nil)
-            |> assign(:auth_rejected, true)
+            reject(conn)
 
           verified ->
             case Principal.verify_principal_active(verified) do
               nil ->
-                conn
-                |> assign(:principal, nil)
-                |> assign(:auth_rejected, true)
+                reject(conn)
 
               active ->
-                assign(conn, :principal, active)
+                conn
+                |> assign(:principal, active)
+                |> assign(:auth_source, source)
+                |> enforce_csrf(source)
             end
         end
 
-      _ ->
+      nil ->
         assign(conn, :principal, nil)
     end
+  end
+
+  defp token_from_request(conn) do
+    case get_req_header(conn, "authorization") do
+      ["Bearer " <> raw] ->
+        token = String.trim(raw)
+        if token == "", do: cookie_token(conn), else: {token, :header}
+
+      _ ->
+        cookie_token(conn)
+    end
+  end
+
+  defp cookie_token(conn) do
+    case conn.cookies[@token_cookie] do
+      token when is_binary(token) and token != "" -> {token, :cookie}
+      _ -> nil
+    end
+  end
+
+  defp reject(conn) do
+    conn
+    |> assign(:principal, nil)
+    |> assign(:auth_rejected, true)
+  end
+
+  defp enforce_csrf(conn, :header), do: conn
+
+  defp enforce_csrf(conn, :cookie) do
+    if conn.method in @safe_methods or csrf_exempt?(conn.request_path) do
+      conn
+    else
+      header = get_req_header(conn, "x-csrf-token") |> List.first()
+      cookie = conn.cookies[@csrf_cookie]
+
+      if valid_csrf?(header, cookie) do
+        conn
+      else
+        conn
+        |> put_resp_content_type("application/json")
+        |> send_resp(403, Jason.encode!(%{message: "CSRF token tidak valid."}))
+        |> halt()
+      end
+    end
+  end
+
+  defp valid_csrf?(nil, _cookie), do: false
+  defp valid_csrf?(_header, nil), do: false
+
+  defp valid_csrf?(header, cookie) do
+    byte_size(header) == byte_size(cookie) and :crypto.hash_equals(header, cookie)
+  end
+
+  defp csrf_exempt?(path) do
+    Enum.any?(@csrf_exempt_prefixes, &String.starts_with?(path, &1))
   end
 end

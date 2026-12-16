@@ -74,6 +74,13 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
   end
 
   def update_onboarding(caller_id, hub_id, onboarding) do
+    case Permissions.assert_colony_manager(hub_id, caller_id) do
+      :ok -> do_update_onboarding(caller_id, hub_id, onboarding)
+      {:error, _status, _body} = error -> error
+    end
+  end
+
+  defp do_update_onboarding(caller_id, hub_id, onboarding) do
     Bootstrap.ensure_tables()
     onboarding = if is_map(onboarding), do: onboarding, else: %{}
 
@@ -127,8 +134,9 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
 
   def complete_onboarding(caller_id, hub_id, body) do
     Bootstrap.ensure_tables()
-    user_id = caller_id || body["userId"] || "guest"
-    user_name = body["userName"] || "Member"
+    caller = to_string(caller_id || "") |> String.trim()
+    user_id = if caller == "", do: body["userId"] || "guest", else: caller
+    user_name = onboarding_user_name(user_id, body["userName"])
     answers = body["answers"]
     agreed_rules = body["agreedRules"]
 
@@ -160,6 +168,20 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
     })
 
     {:ok, %{success: true, message: "Onboarding completed successfully"}}
+  end
+
+  defp onboarding_user_name(user_id, fallback_name) do
+    profile = Anticeil.Core.Users.get_db_user_profile(user_id)
+
+    name =
+      if is_map(profile) do
+        profile[:name] || profile["name"] || profile[:displayName] || profile["displayName"]
+      end
+
+    case to_string(name || "") |> String.trim() do
+      "" -> fallback_name || "Member"
+      trimmed -> trimmed
+    end
   end
 
   def get_safety(hub_id) do
@@ -322,6 +344,13 @@ defmodule Anticeil.Features.Community.Engine.HubSettings do
   end
 
   def update_tag(caller_id, hub_id, tag_payload) do
+    case Permissions.assert_colony_manager(hub_id, caller_id) do
+      :ok -> do_update_tag(caller_id, hub_id, tag_payload)
+      {:error, _status, _body} = error -> error
+    end
+  end
+
+  defp do_update_tag(caller_id, hub_id, tag_payload) do
     Bootstrap.ensure_tables()
     tag_payload = if is_map(tag_payload), do: tag_payload, else: %{}
 

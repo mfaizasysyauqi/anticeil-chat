@@ -1,4 +1,4 @@
-import { api } from '@/core/network/api';
+import { api, persistAuthToken } from '@/core/network/api';
 import QRCode from 'qrcode';
 import { familyApiMethods } from '@/shared/api/user-settings/security-family-api';
 import type {
@@ -218,8 +218,7 @@ export const securityApi = {
     const res = await api.request<{ success: boolean; token?: string }>('POST', '/v1/users/me/password', params);
     if (res?.token) {
       try {
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('ap_token', res.token);
+        persistAuthToken(res.token);
       } catch {}
     }
     return { success: Boolean(res?.success) };
@@ -238,8 +237,7 @@ export const securityApi = {
     });
     try {
       if (res?.token) {
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('ap_token', res.token);
+        persistAuthToken(res.token);
       }
       const stored = localStorage.getItem('anticeil_current_user');
       if (stored) {

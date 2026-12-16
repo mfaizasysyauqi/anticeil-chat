@@ -30,14 +30,7 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     }
 
     toast.success(t('Membuka Google Sign-In...'), { id: 'google-oauth' });
-    const state = {
-      providerName: 'google',
-      from: window.location.href,
-      activepiecesLogin: 'true',
-      login: 'true',
-    };
     const finalUrl = new URL(loginUrlStr);
-    finalUrl.searchParams.set('state', JSON.stringify(state));
     finalUrl.searchParams.set('prompt', 'select_account');
 
     window.location.href = finalUrl.toString();
@@ -76,14 +69,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
     }
 
     toast.success(t('Membuka Microsoft Sign-In...'), { id: 'ms-oauth' });
-    const state = {
-      providerName: 'microsoft',
-      from: window.location.href,
-      activepiecesLogin: 'true',
-      login: 'true',
-    };
     const finalUrl = new URL(loginUrlStr);
-    finalUrl.searchParams.set('state', JSON.stringify(state));
     finalUrl.searchParams.set('prompt', 'select_account');
     window.location.href = finalUrl.toString();
     return;
@@ -121,15 +107,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
     }
 
     toast.success(t('Membuka Okta Sign-In...'), { id: 'okta-oauth' });
-    const state = {
-      providerName: 'okta',
-      from: window.location.href,
-      activepiecesLogin: 'true',
-      login: 'true',
-    };
-    const finalUrl = new URL(loginUrlStr);
-    finalUrl.searchParams.set('state', JSON.stringify(state));
-    window.location.href = finalUrl.toString();
+    window.location.href = loginUrlStr;
     return;
   } catch (err: any) {
     console.error('Okta OAuth initiation failed:', err);

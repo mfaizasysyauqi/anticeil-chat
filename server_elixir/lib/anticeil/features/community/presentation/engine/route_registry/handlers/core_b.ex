@@ -250,9 +250,11 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreB do
         E.MessageRequests.accept_message_request(ctx.user_id, ctx.params["id"])
       end,
       ignore_message_request: fn ctx ->
-        E.MessageRequests.ignore_message_request(ctx.params["id"])
+        E.MessageRequests.ignore_message_request(ctx.user_id, ctx.params["id"])
       end,
-      spam_message_request: fn ctx -> E.MessageRequests.spam_message_request(ctx.params["id"]) end,
+      spam_message_request: fn ctx ->
+        E.MessageRequests.spam_message_request(ctx.user_id, ctx.params["id"])
+      end,
       get_hubs: fn ctx -> E.Hubs.get_hubs(ctx.user_id, nil) end,
       create_hub: fn ctx -> E.HubCreate.create_hub(ctx.user_id, ctx.body) end,
       update_hub: fn ctx -> E.HubUpdate.update_hub(ctx.user_id, ctx.params["id"], ctx.body) end,

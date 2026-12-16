@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import type { AiEngineConfig, AiSession } from '@/shared/contracts/atlas-agent/index';
 import { translate as t } from '@/core/i18n';
 import {
@@ -16,7 +17,7 @@ const STORAGE_KEY_AI_MODEL = 'anticeil_groq_model';
 export function getStoredSessions(): AiSession[] {
   if (typeof window === 'undefined') return [];
   try {
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     if (!token) return [];
     const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
     if (!raw) return [];
@@ -44,7 +45,7 @@ export function getStoredSessions(): AiSession[] {
 
 export function saveStoredSessions(sessions: AiSession[]): void {
   if (typeof window === 'undefined') return;
-  const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+  const token = getAuthToken();
   if (!token) return;
   try {
     const safeSessions = (sessions || [])
@@ -65,7 +66,7 @@ export function saveStoredSessions(sessions: AiSession[]): void {
 
 export function getActiveSessionId(): string | null {
   if (typeof window === 'undefined') return null;
-  const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+  const token = getAuthToken();
   if (!token) return null;
   return localStorage.getItem(STORAGE_KEY_ACTIVE_SESSION);
 }

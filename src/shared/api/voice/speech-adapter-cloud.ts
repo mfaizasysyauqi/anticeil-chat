@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import type { CopilotWsCallbacks } from './speech-adapter-types';
 import { TauriDesktopAdapter } from './speech-adapter-tauri';
 
@@ -24,9 +25,10 @@ export class CloudLiveAdapter extends TauriDesktopAdapter {
     const wsBase = apiBase.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:').replace(/\/+$/, '');
     const token =
       typeof window !== 'undefined'
-        ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+        ? getAuthToken() || ''
         : '';
-    return `${wsBase}/api/ws/copilot?token=${encodeURIComponent(token)}`;
+    const query = token ? `?token=${encodeURIComponent(token)}` : '';
+    return `${wsBase}/api/ws/copilot${query}`;
   }
 
   private openSocket(): void {

@@ -18,7 +18,7 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
     let mounted = true;
     const token = authenticationSession.getToken();
     const uid = currentUser?.id || authenticationSession.getUser()?.id || '';
-    if (!token) {
+    if (!authenticationSession.hasSession()) {
       if (lastHydratedAuthRef.current !== 'anon') {
         lastHydratedAuthRef.current = 'anon';
         setChannels([]);
@@ -30,7 +30,7 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
       return;
     }
 
-    const authKey = `${uid || 'token'}:${token.slice(-16)}`;
+    const authKey = `${uid || 'session'}:${token ? token.slice(-16) : 'cookie'}`;
     if (lastHydratedAuthRef.current === authKey) return;
 
     const loadData = async () => {

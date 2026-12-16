@@ -40,6 +40,20 @@ defmodule Anticeil.Features.Community.Moderation.Permissions do
 
   def role_default_perms, do: @role_default_perms
 
+  def assert_colony_manager(hub_id, caller_id) do
+    case assert_colony_moderation_permission(hub_id, caller_id, "manage_colony") do
+      {:ok, _} ->
+        :ok
+
+      {:error, error} ->
+        {:error, error[:status] || error["status"] || 403,
+         %{
+           error: error[:error] || error["error"] || "FORBIDDEN",
+           message: error[:message] || error["message"] || "Akses ditolak."
+         }}
+    end
+  end
+
   def assert_colony_moderation_permission(hub_id, caller_id, required_perm, opts \\ []) do
     caller_id = to_string(caller_id || "") |> String.trim()
     require_2fa = Keyword.get(opts, :require_2fa_check, false)

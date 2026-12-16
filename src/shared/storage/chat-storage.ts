@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import type { ColonyChannel, ColonyMember, ColonyMessage } from '@/core/types';
 
 const STORAGE_KEY_MESSAGES = 'anticeil_colony_messages_v3';
@@ -170,7 +171,7 @@ function normalizeStoredDmChannels(
 export function loadStoredDmChannels(): ColonyChannel[] {
   try {
     if (typeof window === 'undefined') return [];
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     if (!token) return [];
     const raw = localStorage.getItem(STORAGE_KEY_DM_CHANNELS);
     if (!raw) return [];
@@ -188,7 +189,7 @@ export function loadStoredDmChannels(): ColonyChannel[] {
 export function saveStoredDmChannels(channels: ColonyChannel[]): void {
   try {
     if (typeof window === 'undefined') return;
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     if (!token) {
       localStorage.removeItem(STORAGE_KEY_DM_CHANNELS);
       return;

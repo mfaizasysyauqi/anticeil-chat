@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import type { Colony } from './colony-model-types';
 
 export const DEFAULT_COLONIES: Colony[] = [
@@ -23,7 +24,7 @@ export function getStorageKeyColonies(): string {
     const user = rawUser ? JSON.parse(rawUser) : null;
     let userId = user?.id;
     if (!userId && typeof window !== 'undefined') {
-      const auth = localStorage.getItem('token') || localStorage.getItem('ap_token');
+      const auth = getAuthToken();
       if (auth) {
         const tokenStr = auth.startsWith('Bearer ') ? auth.slice(7) : auth;
         const parts = tokenStr.split('.');
@@ -48,7 +49,7 @@ export function cleanLegacyStorage(): void {
     if (localStorage.getItem('anticeil_current_colony') === 'colony_cyberpunk') {
       localStorage.setItem('anticeil_current_colony', 'anticeil');
     }
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     if (!token) {
       localStorage.removeItem('anticeil_colony_dm_channels_v3');
       localStorage.removeItem('anticeil_colony_channels_v3');
@@ -87,7 +88,7 @@ export const DUMMY_COLONY_IDS = new Set([
 export function loadStoredColonies(): Colony[] {
   try {
     cleanLegacyStorage();
-    const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || localStorage.getItem('ap_token')) : null;
+    const token = typeof window !== 'undefined' ? (getAuthToken()) : null;
     if (!token) return DEFAULT_COLONIES;
     const userKey = getStorageKeyColonies();
     if (userKey === STORAGE_KEY_COLONIES) return DEFAULT_COLONIES;

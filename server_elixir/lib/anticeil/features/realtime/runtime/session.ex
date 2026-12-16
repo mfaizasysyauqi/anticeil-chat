@@ -20,6 +20,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   def ws_closed(pid), do: GenServer.cast(pid, :ws_closed)
   def user(pid), do: GenServer.call(pid, :user)
   def send_packet(pid, packet), do: GenServer.call(pid, {:send_packet, packet})
+  def set_http_principal(pid, principal), do: GenServer.cast(pid, {:http_principal, principal})
 
   @impl true
   def init(sid) do
@@ -40,7 +41,8 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
            transport: :polling,
            connected: false,
            handshaked: false,
-           pong_pending: false
+           pong_pending: false,
+           http_principal: nil
          }}
 
       {:error, _} ->
@@ -109,6 +111,14 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   end
 
   @impl true
+  def handle_cast({:http_principal, principal}, state) do
+    if state.connected do
+      {:noreply, state}
+    else
+      {:noreply, %{state | http_principal: principal}}
+    end
+  end
+
   def handle_cast(:ws_closed, state) do
     if state.transport == :websocket do
       {:stop, :normal, state}
@@ -169,7 +179,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
         _ -> %{}
       end
 
-    {user, rooms} = authenticate(auth)
+    {user, rooms} = authenticate(auth, state.http_principal)
 
     state =
       rooms
@@ -186,32 +196,42 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
     deliver(state, "40" <> Jason.encode!(%{"sid" => state.sio_sid}))
   end
 
-  defp authenticate(auth) do
+  defp authenticate(auth, http_principal) do
     token = auth["token"]
 
     case Jwt.verify(token) do
       nil ->
-        {nil, []}
+        authenticate_http_principal(http_principal)
 
       decoded ->
         case Principal.verify_principal_active(decoded) do
           nil ->
-            {nil, []}
+            authenticate_http_principal(http_principal)
 
           active ->
-            platform_id = get_in(active, ["platform", "id"]) || active["platformId"]
-
-            rooms =
-              [
-                if(active["projectId"], do: "project:#{active["projectId"]}"),
-                if(platform_id, do: "platform:#{platform_id}"),
-                if(active["id"], do: "user:#{active["id"]}")
-              ]
-              |> Enum.reject(&is_nil/1)
-
-            {active, rooms}
+            {active, rooms_for(active)}
         end
     end
+  end
+
+  defp authenticate_http_principal(principal) when is_map(principal) do
+    case principal["id"] || principal["sub"] do
+      id when is_binary(id) and id != "" -> {principal, rooms_for(principal)}
+      _ -> {nil, []}
+    end
+  end
+
+  defp authenticate_http_principal(_), do: {nil, []}
+
+  defp rooms_for(active) do
+    platform_id = get_in(active, ["platform", "id"]) || active["platformId"]
+
+    [
+      if(active["projectId"], do: "project:#{active["projectId"]}"),
+      if(platform_id, do: "platform:#{platform_id}"),
+      if(active["id"], do: "user:#{active["id"]}")
+    ]
+    |> Enum.reject(&is_nil/1)
   end
 
   defp disconnect_socket(state) do

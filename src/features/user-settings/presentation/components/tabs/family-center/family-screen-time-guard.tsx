@@ -12,8 +12,7 @@ export function FamilyScreenTimeGuard() {
   const [restrictions, setRestrictions] = useState<ActiveTeenRestrictions | null>(null);
 
   const syncRestrictions = async () => {
-    const token = authenticationSession.getToken();
-    if (!token) {
+    if (!authenticationSession.hasSession()) {
       setRestrictions(null);
       return;
     }
@@ -33,7 +32,7 @@ export function FamilyScreenTimeGuard() {
     }
 
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible' && authenticationSession.getToken()) {
+      if (document.visibilityState === 'visible' && authenticationSession.hasSession()) {
         securityApi
           .pingScreenTime(1)
           .then((res) => {

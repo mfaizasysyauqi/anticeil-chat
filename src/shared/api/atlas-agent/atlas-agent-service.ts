@@ -1,3 +1,4 @@
+import { getAuthToken } from '@/core/network/auth-token';
 import { parseIntentLocally } from './atlas-local-intent';
 import type {
   AiMessage,
@@ -353,7 +354,7 @@ export async function executeAtlasAgentCommand({
           : '';
     const authToken =
       typeof window !== 'undefined'
-        ? localStorage.getItem('token') || localStorage.getItem('ap_token') || ''
+        ? getAuthToken() || ''
         : '';
 
     const headers: Record<string, string> = {

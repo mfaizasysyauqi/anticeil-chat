@@ -29,6 +29,8 @@ defmodule AnticeilWeb.SocketIOController do
         unknown_session(conn)
 
       pid ->
+        Session.set_http_principal(pid, conn.assigns[:principal])
+
         conn
         |> put_resp_content_type("text/plain")
         |> send_resp(200, wait_for_packets(pid, @poll_attempts))
@@ -50,6 +52,7 @@ defmodule AnticeilWeb.SocketIOController do
         unknown_session(conn)
 
       pid ->
+        Session.set_http_principal(pid, conn.assigns[:principal])
         {:ok, body, conn} = read_body(conn)
         Session.receive_packets(pid, body)
         conn |> put_resp_content_type("text/plain") |> send_resp(200, "ok")
@@ -67,7 +70,8 @@ defmodule AnticeilWeb.SocketIOController do
 
       true ->
         sid = if sid in [nil, ""], do: Sessions.generate_sid(), else: sid
-        Sessions.get_or_start(sid)
+        pid = Sessions.get_or_start(sid)
+        Session.set_http_principal(pid, conn.assigns[:principal])
 
         conn
         |> WebSockAdapter.upgrade(

@@ -25,7 +25,7 @@ export function useChatInitInvites({
     if (inviteParam) {
       if (onOpenInvitePreview) {
         onOpenInvitePreview(inviteParam);
-      } else if (authenticationSession.getToken()) {
+      } else if (authenticationSession.hasSession()) {
         handleJoinColony(inviteParam);
       }
     }

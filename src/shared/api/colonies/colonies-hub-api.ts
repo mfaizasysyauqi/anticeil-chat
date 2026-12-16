@@ -1,5 +1,5 @@
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
-import { api } from '@/core/network/api';
+import { api, getAuthToken } from '@/core/network/api';
 import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { Colony } from '@/core/types';
 import { inviteRequest, getCurrentAuthUser } from './colonies-api-helpers';
@@ -11,7 +11,7 @@ export const coloniesHubApi = {
     try {
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('ap_token')
+          ? getAuthToken()
           : null;
       if (!token) {
         return loadStoredColonies();

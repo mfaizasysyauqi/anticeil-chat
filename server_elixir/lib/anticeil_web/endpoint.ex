@@ -13,6 +13,8 @@ defmodule AnticeilWeb.Endpoint do
     length: 150_000_000
   )
 
+  plug(Anticeil.Core.Plugs.AuthRateLimit)
+
   plug(Anticeil.Core.Plugs.Auth)
 
   plug(AnticeilWeb.Router)

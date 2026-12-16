@@ -1,3 +1,5 @@
+import { clearMemoryToken, getAuthToken, persistAuthToken } from '@/core/network/auth-token';
+import { hasSessionHint } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils';
 import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
 
@@ -7,19 +9,18 @@ export function getInitialAuthRequiredOpen(): boolean {
   const urlToken = params.get('token');
   const urlCode = params.get('code');
   const urlInvite = extractInviteCode(window.location.href);
-  const existingToken = urlToken || localStorage.getItem('token') || localStorage.getItem('ap_token');
+  const existingToken = urlToken || getAuthToken();
   const existingUser = localStorage.getItem('anticeil_current_user');
-  return !existingToken && !existingUser && !urlCode && !urlInvite;
+  return !existingToken && !existingUser && !urlCode && !urlInvite && !hasSessionHint();
 }
 
 export function getInitialCurrentUser(): any {
   try {
     const urlToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('token') : null;
     if (urlToken) {
-      localStorage.setItem('token', urlToken);
-      localStorage.setItem('ap_token', urlToken);
+      persistAuthToken(urlToken);
     }
-    const token = urlToken || localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = urlToken || getAuthToken();
     if (!token) return null;
     const stored = localStorage.getItem('anticeil_current_user');
     if (stored) {
@@ -43,6 +44,7 @@ export function getInitialCurrentUser(): any {
 }
 
 export function clearAuthSessionStorage(): void {
+  clearMemoryToken();
   const preserved: Record<string, string> = {};
   const PRESERVED_KEYS = [
     'theme',

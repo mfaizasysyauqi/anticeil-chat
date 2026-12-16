@@ -1,4 +1,4 @@
-import { api } from '@/core/network/api';
+import { api, getAuthToken } from '@/core/network/api';
 
 export interface GitHubConnectorStatus {
   configured: boolean;
@@ -19,7 +19,7 @@ export function getActiveUserId(explicitUserId?: string): string {
       const parsed = JSON.parse(rawUser);
       if (parsed?.id) return String(parsed.id);
     }
-    const token = localStorage.getItem('token') || localStorage.getItem('ap_token');
+    const token = getAuthToken();
     if (token) {
       const parts = token.split('.');
       if (parts.length === 3) {

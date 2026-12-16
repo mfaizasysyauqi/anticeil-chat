@@ -1,5 +1,6 @@
 defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
   alias Anticeil.Features.Community.Engine, as: E
+  alias Anticeil.Features.Community.Moderation.Permissions
 
   def handlers do
     %{
@@ -119,7 +120,7 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
         E.ReactionsPins.toggle_pin(ctx.user_id, target, channel, ctx.body["userName"])
       end,
       claim_gift: fn ctx ->
-        E.GiftClaim.claim_gift(ctx.params["id"], ctx.body["userName"] || "You")
+        E.GiftClaim.claim_gift(ctx.user_id, ctx.params["id"])
       end,
       get_members: fn ctx -> E.Members.get_members(nil, ctx.query["projectId"]) end,
       search_users: fn ctx -> E.Social.search_users(ctx.query["q"] || ctx.query["query"]) end,
@@ -188,40 +189,50 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
         E.DiscoverTemplates.get_discover_colonies(ctx.query, ctx.user_id)
       end,
       get_colony_webhooks: fn ctx ->
-        Anticeil.Features.Community.Webhooks.list_colony_webhooks(ctx.params["hubId"])
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          Anticeil.Features.Community.Webhooks.list_colony_webhooks(ctx.params["hubId"])
+        end
       end,
       create_colony_webhook: fn ctx ->
-        Anticeil.Features.Community.Webhooks.create_colony_webhook(%{
-          colonyId: ctx.params["hubId"],
-          channelId: ctx.body["channelId"],
-          name: ctx.body["name"],
-          avatarUrl: ctx.body["avatarUrl"],
-          userId: ctx.user_id
-        })
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          Anticeil.Features.Community.Webhooks.create_colony_webhook(%{
+            colonyId: ctx.params["hubId"],
+            channelId: ctx.body["channelId"],
+            name: ctx.body["name"],
+            avatarUrl: ctx.body["avatarUrl"],
+            userId: ctx.user_id
+          })
+        end
       end,
       update_colony_webhook: fn ctx ->
-        Anticeil.Features.Community.Webhooks.update_colony_webhook(%{
-          colonyId: ctx.params["hubId"],
-          webhookId: ctx.params["webhookId"],
-          updates: %{
-            name: ctx.body["name"],
-            channelId: ctx.body["channelId"],
-            avatarUrl: ctx.body["avatarUrl"],
-            enabled: ctx.body["enabled"]
-          }
-        })
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          Anticeil.Features.Community.Webhooks.update_colony_webhook(%{
+            colonyId: ctx.params["hubId"],
+            webhookId: ctx.params["webhookId"],
+            updates: %{
+              name: ctx.body["name"],
+              channelId: ctx.body["channelId"],
+              avatarUrl: ctx.body["avatarUrl"],
+              enabled: ctx.body["enabled"]
+            }
+          })
+        end
       end,
       regenerate_webhook_token: fn ctx ->
-        Anticeil.Features.Community.Webhooks.regenerate_webhook_token(%{
-          colonyId: ctx.params["hubId"],
-          webhookId: ctx.params["webhookId"]
-        })
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          Anticeil.Features.Community.Webhooks.regenerate_webhook_token(%{
+            colonyId: ctx.params["hubId"],
+            webhookId: ctx.params["webhookId"]
+          })
+        end
       end,
       delete_colony_webhook: fn ctx ->
-        Anticeil.Features.Community.Webhooks.delete_colony_webhook(%{
-          colonyId: ctx.params["hubId"],
-          webhookId: ctx.params["webhookId"]
-        })
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          Anticeil.Features.Community.Webhooks.delete_colony_webhook(%{
+            colonyId: ctx.params["hubId"],
+            webhookId: ctx.params["webhookId"]
+          })
+        end
       end,
       get_onboarding: fn ctx -> E.HubSettings.get_onboarding(ctx.params["hubId"]) end,
       update_onboarding: fn ctx ->
@@ -253,7 +264,11 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.CoreA do
         E.HubSettings.update_tag(ctx.user_id, ctx.params["hubId"], ctx.body)
       end,
       get_access: fn ctx -> E.HubAccess.get_access(ctx.params["hubId"]) end,
-      update_access: fn ctx -> E.HubAccess.update_access(ctx.params["hubId"], ctx.body) end,
+      update_access: fn ctx ->
+        with :ok <- Permissions.assert_colony_manager(ctx.params["hubId"], ctx.user_id) do
+          E.HubAccess.update_access(ctx.params["hubId"], ctx.body)
+        end
+      end,
       get_join_requests: fn ctx ->
         E.HubAccess.get_join_requests(ctx.user_id, ctx.params["hubId"])
       end
