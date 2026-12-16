@@ -1,4 +1,4 @@
-import { getAuthToken } from '@/core/network/auth-token';
+import { hasSessionHint } from '@/core/network/auth-token';
 import { useState, useEffect, useMemo } from 'react';
 import { Colony, ColonyChannel, ColonyId, ColonyMember } from '@/core/types';
 import { loadStoredColonies, loadStoredDmChannels, DEFAULT_CHANNELS } from '@/features/chat/data/chat-defaults';
@@ -32,15 +32,13 @@ export function useColonyData(options?: UseColonyDataOptions) {
   });
 
   const [channels, setChannels] = useState<ColonyChannel[]>(() => {
-    const token = typeof window !== 'undefined' ? (getAuthToken()) : null;
-    if (!token) return DEFAULT_CHANNELS;
+    if (!hasSessionHint()) return DEFAULT_CHANNELS;
     const storedDms = loadStoredDmChannels();
     return [...storedDms, ...DEFAULT_CHANNELS];
   });
 
   const [activeChannelId, setActiveChannelId] = useState<string>(() => {
-    const token = typeof window !== 'undefined' ? (getAuthToken()) : null;
-    if (!token) return '';
+    if (!hasSessionHint()) return '';
     if (typeof window !== 'undefined') {
       const fromQuery = new URLSearchParams(window.location.search).get('channel');
       if (fromQuery) return fromQuery;

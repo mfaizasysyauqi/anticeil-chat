@@ -21,7 +21,7 @@ export function getInitialCurrentUser(): any {
       persistAuthToken(urlToken);
     }
     const token = urlToken || getAuthToken();
-    if (!token) return null;
+    if (!token && !hasSessionHint()) return null;
     const stored = localStorage.getItem('anticeil_current_user');
     if (stored) {
       const parsed = JSON.parse(stored);
@@ -29,7 +29,7 @@ export function getInitialCurrentUser(): any {
         return parsed;
       }
     }
-    const jwt = parseJwt(token);
+    const jwt = token ? parseJwt(token) : null;
     if (jwt && (jwt.id || jwt.sub || jwt.email)) {
       return {
         ...jwt,

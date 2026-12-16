@@ -1,4 +1,4 @@
-import { getAuthToken } from '@/core/network/auth-token';
+import { hasSessionHint } from '@/core/network/auth-token';
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
@@ -74,12 +74,7 @@ export function useAtlasAgent() {
   // Load sessions from API / persistent backend on mount
   useEffect(() => {
     let isMounted = true;
-    const token =
-      typeof window !== 'undefined'
-        ? getAuthToken()
-        : null;
-
-    if (!token) {
+    if (!hasSessionHint()) {
       setSessions([]);
       setActiveSessionId(null);
       return;

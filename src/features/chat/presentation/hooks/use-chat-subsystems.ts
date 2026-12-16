@@ -1,4 +1,4 @@
-import { getAuthToken } from '@/core/network/auth-token';
+import { hasSessionHint } from '@/core/network/auth-token';
 import { useState, useEffect, useMemo } from 'react';
 import { useCalendarEvents } from '@/shared/hooks/calendar/use-calendar-events';
 import { useAssignments } from '@/shared/hooks/assignments/use-assignments';;
@@ -96,11 +96,7 @@ export function useChatSubsystems({
 
   useEffect(() => {
     const handleOpenSettingsEvent = (e: any) => {
-      const token =
-        typeof window !== 'undefined'
-          ? getAuthToken()
-          : null;
-      if (!token) {
+      if (!hasSessionHint()) {
         window.dispatchEvent(new CustomEvent('anticeil_open_auth_dialog'));
         return;
       }

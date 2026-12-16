@@ -1,4 +1,4 @@
-import { api, getAuthToken } from '@/core/network/api';
+import { api, getAuthToken, hasSessionHint } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils/index';
 import { clearFriendCache } from '@/shared/storage/friends-storage';
 import type { FriendMember, FriendRequest } from '@/shared/contracts/friends/index';
@@ -27,11 +27,7 @@ function resolveCurrentUserId(userId?: string): string | undefined {
 export const friendsApi = {
   getFriends: async (userId?: string): Promise<FriendMember[]> => {
     try {
-      const token =
-        typeof window !== 'undefined'
-          ? getAuthToken()
-          : null;
-      if (!token) return [];
+      if (!hasSessionHint()) return [];
 
       const currentUserId = resolveCurrentUserId(userId);
       const qs = currentUserId ? `?userId=${encodeURIComponent(currentUserId)}` : '';
@@ -85,11 +81,7 @@ export const friendsApi = {
 
   getFriendRequests: async (userId?: string): Promise<FriendRequest[]> => {
     try {
-      const token =
-        typeof window !== 'undefined'
-          ? getAuthToken()
-          : null;
-      if (!token) return [];
+      if (!hasSessionHint()) return [];
 
       const currentUserId = resolveCurrentUserId(userId);
       const qs = currentUserId ? `?userId=${encodeURIComponent(currentUserId)}` : '';
@@ -251,11 +243,7 @@ export const friendsApi = {
     const uid = resolveCurrentUserId(userId);
     const storageKey = uid ? `anticeil_pinned_friends_${uid}` : null;
     try {
-      const token =
-        typeof window !== 'undefined'
-          ? getAuthToken()
-          : null;
-      if (token) {
+      if (hasSessionHint()) {
         const qs = uid ? `?userId=${encodeURIComponent(uid)}` : '';
         const res = await api.get<string[]>(`/v1/community/friends/pinned${qs}`);
         if (Array.isArray(res)) {

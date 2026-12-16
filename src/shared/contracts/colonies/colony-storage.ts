@@ -1,4 +1,4 @@
-import { getAuthToken } from '@/core/network/auth-token';
+import { getAuthToken, hasSessionHint } from '@/core/network/auth-token';
 import type { Colony } from './colony-model-types';
 
 export const DEFAULT_COLONIES: Colony[] = [
@@ -50,7 +50,7 @@ export function cleanLegacyStorage(): void {
       localStorage.setItem('anticeil_current_colony', 'anticeil');
     }
     const token = getAuthToken();
-    if (!token) {
+    if (!token && !hasSessionHint()) {
       localStorage.removeItem('anticeil_colony_dm_channels_v3');
       localStorage.removeItem('anticeil_colony_channels_v3');
       localStorage.removeItem(STORAGE_KEY_COLONIES);
@@ -89,7 +89,7 @@ export function loadStoredColonies(): Colony[] {
   try {
     cleanLegacyStorage();
     const token = typeof window !== 'undefined' ? (getAuthToken()) : null;
-    if (!token) return DEFAULT_COLONIES;
+    if (!token && !hasSessionHint()) return DEFAULT_COLONIES;
     const userKey = getStorageKeyColonies();
     if (userKey === STORAGE_KEY_COLONIES) return DEFAULT_COLONIES;
     const raw = localStorage.getItem(userKey);

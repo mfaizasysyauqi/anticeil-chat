@@ -14,6 +14,12 @@ export function getAuthToken(): string | null {
   return localStorage.getItem('token') || localStorage.getItem('ap_token');
 }
 
+export function hasSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (getAuthToken()) return true;
+  return document.cookie.split('; ').some((entry) => entry.startsWith('anticeil_csrf='));
+}
+
 export function persistAuthToken(token: string): void {
   if (!token) return;
   setMemoryToken(token);

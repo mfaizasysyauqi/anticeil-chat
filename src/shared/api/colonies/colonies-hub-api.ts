@@ -1,5 +1,5 @@
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
-import { api, getAuthToken } from '@/core/network/api';
+import { api, hasSessionHint } from '@/core/network/api';
 import { loadStoredColonies, saveStoredColonies } from '@/shared/contracts/colonies/colony';
 import type { Colony } from '@/core/types';
 import { inviteRequest, getCurrentAuthUser } from './colonies-api-helpers';
@@ -9,11 +9,7 @@ export const coloniesHubApi = {
   // ── Hubs (Servers) & Invites ──────────────────────────────────────────
   async getColonies(userId?: string): Promise<Colony[]> {
     try {
-      const token =
-        typeof window !== 'undefined'
-          ? getAuthToken()
-          : null;
-      if (!token) {
+      if (!hasSessionHint()) {
         return loadStoredColonies();
       }
       const user = getCurrentAuthUser();

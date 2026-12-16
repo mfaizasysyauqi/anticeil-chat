@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { hasSessionHint } from '@/core/network/auth-token';
 import { badgesApi } from '@/shared/api/badges/badges-api';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 
@@ -28,8 +29,7 @@ export function useBadgeTelemetryHeartbeat({
   useEffect(() => {
     if (!active) return;
 
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-    if (!token) return;
+    if (!hasSessionHint()) return;
     if (!isImprovementTelemetryAllowed()) return;
 
     let lastFlushedAt = Date.now();
