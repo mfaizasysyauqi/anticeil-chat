@@ -46,15 +46,17 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   );
 
   const builtin = getBuiltinBlenderMedia(nameplateId);
-  const effectiveImageUrl = imageUrl || (isUrl ? nameplateId : null) || builtin?.apng || null;
+  const preferBuiltin = (url?: string | null, fallback?: string) =>
+    url && !(builtin && url.startsWith('/shop/blender/')) ? url : fallback || url;
+  const effectiveImageUrl = preferBuiltin(imageUrl, builtin?.apng) || (isUrl ? nameplateId : null) || null;
 
   return (
     <div className={cn('absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]', className)}>
       {effectiveImageUrl && (
         <CosmeticMedia
           src={effectiveImageUrl}
-          webpSrc={webpUrl || builtin?.webp}
-          staticSrc={staticUrl || builtin?.png}
+          webpSrc={preferBuiltin(webpUrl, builtin?.webp)}
+          staticSrc={preferBuiltin(staticUrl, builtin?.png)}
           preferWebp={preferWebp}
           playMode={playMode}
           active={active}
