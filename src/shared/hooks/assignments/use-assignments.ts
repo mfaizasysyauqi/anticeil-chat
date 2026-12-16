@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { eventBus } from '@/core/events/eventBus';
 import { useTranslation } from '@/core/i18n';
 import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 import { assignmentsApi } from '@/shared/api/assignments/repositories/assignments-repository.ts';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 
 export function useAssignments(initialData: AssignmentItem[] = []) {
   const { t } = useTranslation();
@@ -24,7 +26,13 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
   }, []);
 
   useEffect(() => {
-    fetchAssignments();
+    const load = () => {
+      if (authenticationSession.hasSession()) {
+        fetchAssignments();
+      }
+    };
+    load();
+    return eventBus.on('auth:session-changed', load);
   }, [fetchAssignments]);
 
   // Listen for channel/colony deletions to automatically cascade-remove assignments

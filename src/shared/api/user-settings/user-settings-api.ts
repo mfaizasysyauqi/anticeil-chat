@@ -1,4 +1,4 @@
-import { api } from '@/core/network/api';
+import { api, hasSessionHint } from '@/core/network/api';
 import { hasDraftChanges } from '@/shared/contracts/user-settings/has-draft-changes';
 import { mergePartialSettingsPatch, mergeUserSettings } from '@/shared/api/user-settings/user-settings-merge';
 import {
@@ -24,6 +24,9 @@ let pendingDraftUpdates: Partial<UserSettings> = {};
 let inFlightSettingsFetch: Promise<UserSettings | null> | null = null;
 
 function fetchRemoteSettingsOnce(): Promise<UserSettings | null> {
+  if (!hasSessionHint()) {
+    return Promise.resolve(null);
+  }
   if (!inFlightSettingsFetch) {
     inFlightSettingsFetch = api
       .get<UserSettings>('/v1/users/me/settings')

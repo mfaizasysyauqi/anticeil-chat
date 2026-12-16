@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { eventBus } from '@/core/events/eventBus';
 import { useTranslation } from '@/core/i18n/index';
 import type { CalendarEvent } from '@/shared/contracts/calendar/index';
 import { calendarApi } from '@/shared/api/calendar/calendar-api';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 
 export function useCalendarEvents(initialData: CalendarEvent[] = []) {
   const { t } = useTranslation();
@@ -24,7 +26,13 @@ export function useCalendarEvents(initialData: CalendarEvent[] = []) {
   }, []);
 
   useEffect(() => {
-    fetchEvents();
+    const load = () => {
+      if (authenticationSession.hasSession()) {
+        fetchEvents();
+      }
+    };
+    load();
+    const unsubscribeAuth = eventBus.on('auth:session-changed', load);
 
     // Listen to real-time channel & colony deletion to keep calendar events clean
     const handleChannelDeleted = (e: any) => {
@@ -50,6 +58,7 @@ export function useCalendarEvents(initialData: CalendarEvent[] = []) {
     window.addEventListener('anticeil_channel_deleted', handleChannelDeleted);
     window.addEventListener('anticeil_colony_deleted', handleColonyDeleted);
     return () => {
+      unsubscribeAuth();
       window.removeEventListener('anticeil_channel_deleted', handleChannelDeleted);
       window.removeEventListener('anticeil_colony_deleted', handleColonyDeleted);
     };

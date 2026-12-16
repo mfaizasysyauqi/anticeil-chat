@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { eventBus } from '@/core/events/eventBus';
 import { useTranslation } from '@/core/i18n/index';
 import type { CallLogItem } from '@/shared/contracts/calls/index';
 import { callsApi } from '@/shared/api/calls/calls-api';
+import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 
 export function useCallLogs(initialData: CallLogItem[] = []) {
   const { t } = useTranslation();
@@ -24,7 +26,13 @@ export function useCallLogs(initialData: CallLogItem[] = []) {
   }, []);
 
   useEffect(() => {
-    fetchCalls();
+    const load = () => {
+      if (authenticationSession.hasSession()) {
+        fetchCalls();
+      }
+    };
+    load();
+    return eventBus.on('auth:session-changed', load);
   }, [fetchCalls]);
 
   const handleCreateCallLog = async (logData: Partial<CallLogItem>) => {
