@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r37"
+  @cosmetic_asset_version "20261216_r38"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -95,7 +95,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"idn_batik_frame", "Nusantara Pusaka Frame", "profile_frame", true, true, 0, 270},
     {"idn_nusantara_plate", "Garuda Batik Plate", "nameplate", true, false, 0, 170},
     {"idn_pusaka_fx", "Nusantara Pusaka", "profile_effect", true, false, 0, 180},
-    {"idn_nusantara_bundle", "4pc Nusantara Heritage Bundle", "bundle", true, true, 0, 660}
+    {"idn_nusantara_bundle", "4pc Nusantara Heritage Bundle", "bundle", true, true, 0, 660},
+    {"jpn_kabuto_deco", "Shogun Kabuto Crest", "avatar_decoration", true, false, 0, 230},
+    {"jpn_torii_frame", "Crimson Torii Frame", "profile_frame", true, true, 0, 270},
+    {"jpn_origami_plate", "Hinomaru Torii Plate", "nameplate", true, false, 0, 170},
+    {"jpn_lantern_fx", "Origami & Lanterns", "profile_effect", true, false, 0, 180},
+    {"jpn_shogun_bundle", "4pc Shogun Sakura Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -176,6 +181,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "idn_batik_frame",
       "idn_nusantara_plate",
       "idn_pusaka_fx"
+    ],
+    "jpn_shogun_bundle" => [
+      "jpn_kabuto_deco",
+      "jpn_torii_frame",
+      "jpn_origami_plate",
+      "jpn_lantern_fx"
     ]
   }
 

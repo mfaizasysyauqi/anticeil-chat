@@ -582,6 +582,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Indonesia: Nusantara Siger Crown, Nusantara Pusaka Frame, Garuda Batik Plate, & Nusantara Pusaka."
+    },
+    %{
+      id: "jpn_kabuto_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Helm Shogun Kabuto besi gelap bertanduk Kuwagata emas dengan lencana Hinomaru merah & bangau origami di puncak avatar."
+    },
+    %{
+      id: "jpn_torii_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai merah vermilion beraksen emas dengan gerbang Torii di puncak, lentera Chochin di sudut atas, & bangau origami di bawah."
+    },
+    %{
+      id: "jpn_origami_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat tinta sumi tanpa border berhiaskan matahari Hinomaru, gerbang Torii, lentera Chochin, & bangau origami."
+    },
+    %{
+      id: "jpn_lantern_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Bangau origami, lentera Chochin bercahaya, & bintang emas melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "jpn_shogun_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Jepang: Shogun Kabuto Crest, Crimson Torii Frame, Hinomaru Torii Plate, & Origami & Lanterns."
     }
   ]
 

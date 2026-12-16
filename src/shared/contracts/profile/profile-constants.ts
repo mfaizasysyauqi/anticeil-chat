@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261216_r37';
+const COSMETIC_ASSET_VERSION = '20261216_r38';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -209,6 +209,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   idn_nusantara_plate: blenderMediaSet('idn_nusantara_plate'),
   idn_pusaka_fx: blenderMediaSet('idn_pusaka_fx'),
   idn_nusantara_bundle: blenderMediaSet('idn_nusantara_bundle'),
+  jpn_kabuto_deco: blenderMediaSet('jpn_kabuto_deco'),
+  jpn_torii_frame: blenderMediaSet('jpn_torii_frame'),
+  jpn_origami_plate: blenderMediaSet('jpn_origami_plate'),
+  jpn_lantern_fx: blenderMediaSet('jpn_lantern_fx'),
+  jpn_shogun_bundle: blenderMediaSet('jpn_shogun_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -236,6 +241,7 @@ export const FRAME_OPTIONS = [
   { id: 'chess_board_frame', label: 'Grandmaster Gambit Frame' },
   { id: 'farmer_barn_frame', label: 'Homestead Barn Frame' },
   { id: 'idn_batik_frame', label: 'Nusantara Pusaka Frame' },
+  { id: 'jpn_torii_frame', label: 'Crimson Torii Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -258,6 +264,7 @@ export const EFFECT_OPTIONS = [
   { id: 'chess_gambit_fx', label: 'Checkmate Gambit' },
   { id: 'farmer_harvest_fx', label: 'Harvest Bounty' },
   { id: 'idn_pusaka_fx', label: 'Nusantara Pusaka' },
+  { id: 'jpn_lantern_fx', label: 'Origami & Lanterns' },
 ];
 
 export const THEME_OPTIONS = [
@@ -293,6 +300,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'chess_knight_deco', label: 'Grandmaster Knight Crest', icon: 'sparkles' },
   { id: 'farmer_hat_deco', label: 'Straw Sunhat & Wheat', icon: 'leaf' },
   { id: 'idn_garuda_deco', label: 'Nusantara Siger Crown', icon: 'crown' },
+  { id: 'jpn_kabuto_deco', label: 'Shogun Kabuto Crest', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -322,6 +330,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   chess_board_frame: 'ring-2 ring-amber-400/85 ring-offset-2 ring-offset-card',
   farmer_barn_frame: 'ring-2 ring-amber-500/80 ring-offset-2 ring-offset-card',
   idn_batik_frame: 'ring-2 ring-red-500/80 ring-offset-2 ring-offset-card',
+  jpn_torii_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -343,6 +352,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   chess_board_frame: 'border border-amber-400/70 shadow-[0_0_22px_rgba(251,191,36,0.28)]',
   farmer_barn_frame: 'border border-amber-500/70 shadow-[0_0_22px_rgba(245,158,11,0.26)]',
   idn_batik_frame: 'border border-red-500/70 shadow-[0_0_22px_rgba(239,68,68,0.26)]',
+  jpn_torii_frame: 'border border-rose-500/70 shadow-[0_0_22px_rgba(244,63,94,0.26)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -364,6 +374,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   chess_gambit_fx: 'bg-gradient-to-b from-amber-400/10 via-transparent to-slate-950/22',
   farmer_harvest_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-lime-950/20',
   idn_pusaka_fx: 'bg-gradient-to-b from-red-500/12 via-transparent to-amber-950/20',
+  jpn_lantern_fx: 'bg-gradient-to-b from-rose-500/12 via-transparent to-orange-950/20',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

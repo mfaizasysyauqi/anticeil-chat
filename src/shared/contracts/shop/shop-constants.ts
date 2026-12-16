@@ -83,6 +83,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'idn_nusantara_plate',
     'idn_pusaka_fx',
   ],
+  jpn_shogun_bundle: [
+    'jpn_kabuto_deco',
+    'jpn_torii_frame',
+    'jpn_origami_plate',
+    'jpn_lantern_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [
