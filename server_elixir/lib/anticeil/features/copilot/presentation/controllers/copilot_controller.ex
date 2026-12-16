@@ -4,7 +4,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
 
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.Copilot.{Ai, CvParser, Db, Entitlement, Types}
-  alias Anticeil.Features.Copilot.Presentation.Actions.{Topup, VoiceClone}
+  alias Anticeil.Features.Copilot.Presentation.Actions.Topup
 
   def state(conn, params) do
     with_user(conn, fn user_id, conn ->
@@ -295,12 +295,6 @@ defmodule Anticeil.Features.Copilot.Presentation.Controllers.CopilotController d
       end
     end)
   end
-
-  def clone_voice(conn, body), do: VoiceClone.clone_voice(conn, body)
-
-  def share_voice(conn, params), do: VoiceClone.share_voice(conn, params)
-
-  def delete_voice(conn, id), do: VoiceClone.delete_voice(conn, id)
 
   def topup_checkout(conn, body), do: Topup.topup_checkout(conn, body)
   def topup_verify(conn, body), do: Topup.topup_verify(conn, body)

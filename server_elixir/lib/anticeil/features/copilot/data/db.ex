@@ -304,41 +304,6 @@ defmodule Anticeil.Features.Copilot.Db do
     end
   end
 
-  def fetch_voice_profile_sample(embedding_ref) do
-    ref = embedding_ref |> to_string() |> String.trim()
-
-    if ref == "" do
-      nil
-    else
-      ensure_copilot_tables()
-
-      case Db.query(
-             """
-             SELECT sample_audio, sample_content_type
-             FROM voice_profiles
-             WHERE embedding_ref = $1
-             LIMIT 1
-             """,
-             [ref]
-           ) do
-        {:ok, [row | _]} ->
-          audio = row["sample_audio"]
-
-          if is_binary(audio) and audio != "" do
-            %{
-              audioBase64: audio,
-              contentType: row["sample_content_type"] || "audio/webm"
-            }
-          else
-            nil
-          end
-
-        _ ->
-          nil
-      end
-    end
-  end
-
   defp normalize_wallet(nil, _user_id), do: nil
 
   defp normalize_wallet(map, user_id) when is_map(map) do

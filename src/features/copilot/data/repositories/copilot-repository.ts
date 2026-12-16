@@ -11,8 +11,6 @@ export const copilotRepository: CopilotRepository = {
   warmupTurn: (payload) => copilotApi.warmupTurn(payload),
   turnInterviewer: (payload) => copilotApi.turnInterviewer(payload),
   turnApplicant: (payload) => copilotApi.turnApplicant(payload),
-  cloneVoice: (payload) => copilotApi.cloneVoice(payload),
-  deleteClonedVoice: (voiceId) => copilotApi.deleteClonedVoice(voiceId),
   topupCheckout: (payload) => copilotApi.topupCheckout(payload),
   topupVerify: (payload) => copilotApi.topupVerify(payload),
 };

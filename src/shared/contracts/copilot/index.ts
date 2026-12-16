@@ -22,7 +22,7 @@ export interface ParsedCvSummary {
 export interface VoiceProfileDto {
   id: string;
   name: string;
-  provider: 'kokoro_preset' | 'custom_clone' | 'byok_tts';
+  provider: 'kokoro_preset' | 'byok_tts';
   requiredTier: CopilotPlanTier;
   embeddingRef: string;
   ownerUserId: string | null;
@@ -70,9 +70,6 @@ export interface CopilotEntitlementStateDto {
   freeTrialLimitSeconds: number;
   freeTrialRemainingSeconds: number;
   ssoEnabled: boolean;
-  customCloneMaxSlots: number;
-  customCloneUsedSlots: number;
-  customCloneDonatedCount?: number;
   paygDiscountPct: number;
   voices: VoiceProfileDto[];
   circuitBreaker: { tripped: boolean; spentUsdToday: number; capUsd: number };

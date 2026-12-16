@@ -6,8 +6,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
   alias Anticeil.Features.Copilot.Ai.Support
   alias Anticeil.Config.Env
   alias Anticeil.Core.Multipart
-  alias Anticeil.Features.Copilot.Db
-  alias Anticeil.Features.Copilot.{Entitlement, Types, Utils}
+  alias Anticeil.Features.Copilot.{Entitlement, Utils}
 
   def resolve_voice_playback_params(embedding_ref) do
     raw =
@@ -16,21 +15,8 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
         value -> value
       end
 
-    if not String.starts_with?(raw, "clone:") do
-      %{kind: :preset, cloneRef: "", voiceRef: raw, speed: 1.0}
-    else
-      parts = String.split(raw, ":")
-      base_voice = Enum.at(parts, 1)
-      style = Enum.at(parts, 2)
-
-      voice_ref =
-        if base_voice && Map.has_key?(Types.kokoro_to_openai_voice_map(), base_voice),
-          do: base_voice,
-          else: "bm_daniel"
-
-      speed = if style == "warm", do: 0.94, else: if(style == "crisp", do: 1.06, else: 1.0)
-      %{kind: :clone, cloneRef: raw, voiceRef: voice_ref, speed: speed}
-    end
+    voice_ref = if String.starts_with?(raw, "clone:"), do: "af_heart", else: raw
+    %{kind: :preset, cloneRef: "", voiceRef: voice_ref, speed: 1.0}
   end
 
   def transcribe_copilot_audio(params) do
@@ -140,22 +126,8 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
     if clean_text == "" do
       %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
     else
-      %{kind: kind, cloneRef: clone_ref, voiceRef: voice_ref, speed: speed} =
-        resolve_voice_playback_params(params[:embeddingRef])
-
-      clone_result =
-        if kind == :clone do
-          synthesize_cloned_speech(%{
-            text: clean_text,
-            cloneRef: clone_ref,
-            language: params[:language] || "id"
-          })
-        end
-
-      case clone_result do
-        %{audioBase64: _} = cloned -> cloned
-        _ -> synthesize_kokoro_preset(clean_text, voice_ref, speed, params[:userId])
-      end
+      %{voiceRef: voice_ref, speed: speed} = resolve_voice_playback_params(params[:embeddingRef])
+      synthesize_kokoro_preset(clean_text, voice_ref, speed, params[:userId])
     end
   end
 
@@ -227,49 +199,6 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
             %{ttsProvider: "browser_fallback", fallbackToBrowser: true}
         end
     end
-  end
-
-  defp synthesize_cloned_speech(%{text: text, cloneRef: clone_ref, language: language}) do
-    url = Env.clone_tts_url()
-
-    sample =
-      if url == "" do
-        nil
-      else
-        Db.fetch_voice_profile_sample(clone_ref)
-      end
-
-    if url == "" or sample == nil do
-      nil
-    else
-      body = %{
-        model: Env.clone_tts_model(),
-        input: text,
-        language: language,
-        referenceAudio: sample.audioBase64,
-        referenceMimeType: sample.contentType
-      }
-
-      case Req.post("#{url}/v1/audio/speech",
-             json: body,
-             receive_timeout: Env.clone_tts_timeout_ms(),
-             retry: false
-           ) do
-        {:ok, %{status: status, body: audio, headers: headers}}
-        when status < 400 and is_binary(audio) and byte_size(audio) > 100 ->
-          %{
-            audioBase64: Base.encode64(audio),
-            audioMimeType: Support.header_value(headers, "content-type") || "audio/wav",
-            ttsProvider: "clone_open_source",
-            fallbackToBrowser: false
-          }
-
-        _ ->
-          nil
-      end
-    end
-  rescue
-    _ -> nil
   end
 
   defp do_tts_request(endpoint, body) do

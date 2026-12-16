@@ -319,21 +319,6 @@ defmodule Anticeil.Config.Env do
     )
   end
 
-  def clone_tts_url do
-    strip_trailing_slashes(
-      System.get_env("CLONE_TTS_URL") || System.get_env("AP_CLONE_TTS_URL") || ""
-    )
-  end
-
-  def clone_tts_model do
-    (System.get_env("CLONE_TTS_MODEL") || "voxcpm2") |> String.trim()
-  end
-
-  def clone_tts_timeout_ms do
-    with_value(System.get_env("CLONE_TTS_TIMEOUT_MS"), 120_000, &(&1 >= 1_000), 120_000)
-    |> round()
-  end
-
   def huggingface_token do
     String.trim(System.get_env("HF_TOKEN") || System.get_env("HUGGINGFACE_TOKEN") || "")
   end

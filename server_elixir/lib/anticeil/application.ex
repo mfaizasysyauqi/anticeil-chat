@@ -13,7 +13,6 @@ defmodule Anticeil.Application do
       Anticeil.Features.Community.Runtime.CallRooms,
       Anticeil.Features.Community.Runtime.State,
       Anticeil.Features.Community.Runtime.Scheduler,
-      Anticeil.Features.Copilot.Runtime.VoiceRetention,
       {Registry, keys: :unique, name: Anticeil.Realtime.Registry},
       {DynamicSupervisor,
        strategy: :one_for_one, name: Anticeil.Features.Realtime.Runtime.SessionSupervisor},

@@ -55,12 +55,9 @@ defmodule Anticeil.Features.Copilot.Entitlement do
   def build_copilot_entitlement_state(user_id, device_hash_raw \\ nil) do
     wallet = Wallet.get_or_sync_user_copilot_wallet(user_id, device_hash_raw)
     dew_bal = Dew.load_user_dew_balance(user_id)
-    voices_raw = Db.list_voice_profiles_for_user(user_id)
-
-    custom_voices =
-      Enum.filter(voices_raw, &(&1.provider == "custom_clone" and &1.ownerUserId == user_id))
-
-    private_voices = Enum.filter(custom_voices, &(&1[:shareToCommunity] != true))
+    voices_raw =
+      Db.list_voice_profiles_for_user(user_id)
+      |> Enum.reject(&(&1.provider == "custom_clone"))
 
     free_warmup_limit = Env.copilot_free_warmup_daily_seconds()
     warmup_daily_limit = if wallet.planTier == "free", do: free_warmup_limit, else: nil
@@ -123,14 +120,6 @@ defmodule Anticeil.Features.Copilot.Entitlement do
       freeTrialLimitSeconds: free_trial_limit,
       freeTrialRemainingSeconds: free_trial_remaining,
       ssoEnabled: wallet.planTier == "royal",
-      customCloneMaxSlots:
-        case wallet.planTier do
-          "royal" -> 2
-          "nectar" -> 1
-          _ -> 0
-        end,
-      customCloneUsedSlots: length(private_voices),
-      customCloneDonatedCount: length(custom_voices) - length(private_voices),
       paygDiscountPct: payg_discount,
       voices: voices,
       circuitBreaker: circuit_breaker,
