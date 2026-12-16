@@ -91,6 +91,8 @@ jobs:
               -p 3007:3007 \
               -v anticeil_chat_media:/app/server/cache/media \
               --restart unless-stopped \
+              --memory 768m \
+              --memory-swap 768m \
               --env-file .env.chat-api \
               anticeil-chat-api:latest
             docker image prune -af --filter "until=168h" || true
