@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isVideoMediaUrl } from '@/shared/utils/upload';
 import { cn } from '@/shared/utils';
 import {
@@ -59,14 +59,16 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
   active = false,
   playTrigger,
   durationMs = DEFAULT_COSMETIC_DURATION_MS,
-  alt = '',
+  alt: _alt = '',
   className,
   loading = 'lazy',
   preferAnimatedStill = false,
 }) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const isReducedMotion = useReducedMotionPreference();
   const [capturedFrame, setCapturedFrame] = useState<{ key: string; frame0: string } | null>(null);
   const [playingRunUrl, setPlayingRunUrl] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   const animatedImgSrc = preferWebp
     ? webpSrc || src || staticSrc || null
@@ -178,6 +180,20 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     };
   }, [shouldPlay, shouldPlayOnce, animatedImgSrc, playTrigger, durationMs]);
 
+  const animatedFrameZero = cachedStill || capturedStill;
+  const restingSrc = preferAnimatedStill
+    ? animatedFrameZero || stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null)
+    : stillCandidate || animatedFrameZero || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
+
+  const finalImgSrc = shouldPlay && playingRunUrl ? playingRunUrl : restingSrc;
+
+  useLayoutEffect(() => {
+    const el = imgRef.current;
+    if (finalImgSrc && el && el.complete && el.naturalWidth > 0) {
+      setLoadedSrc(finalImgSrc);
+    }
+  }, [finalImgSrc]);
+
   if (shouldRenderVideo && explicitVideo) {
     const posterImg = stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null) || undefined;
     return (
@@ -194,14 +210,22 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     );
   }
 
-  const animatedFrameZero = cachedStill || capturedStill;
-  const restingSrc = preferAnimatedStill
-    ? animatedFrameZero || stillCandidate || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null)
-    : stillCandidate || animatedFrameZero || (!isVideoMediaUrl(animatedImgSrc) ? animatedImgSrc : null);
-
-  const finalImgSrc = shouldPlay && playingRunUrl ? playingRunUrl : restingSrc;
-
   if (!finalImgSrc) return null;
 
-  return <img src={finalImgSrc} alt={alt} loading={loading} className={cn('max-w-none max-h-none', className)} />;
+  const isImgReady = loadedSrc === finalImgSrc;
+
+  return (
+    <img
+      ref={imgRef}
+      src={finalImgSrc}
+      alt=""
+      aria-hidden="true"
+      loading={loading}
+      onLoad={() => setLoadedSrc(finalImgSrc)}
+      onError={() => {
+        if (loadedSrc === finalImgSrc) setLoadedSrc(null);
+      }}
+      className={cn('max-w-none max-h-none transition-opacity duration-150', !isImgReady && 'opacity-0', className)}
+    />
+  );
 };
