@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r35"
+  @cosmetic_asset_version "20261216_r36"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -85,7 +85,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"chess_board_frame", "Grandmaster Gambit Frame", "profile_frame", true, true, 0, 270},
     {"chess_checkmate_plate", "Checkmate Gambit Plate", "nameplate", true, false, 0, 170},
     {"chess_gambit_fx", "Checkmate Gambit", "profile_effect", true, false, 0, 180},
-    {"chess_grandmaster_bundle", "4pc Grandmaster Chess Bundle", "bundle", true, true, 0, 660}
+    {"chess_grandmaster_bundle", "4pc Grandmaster Chess Bundle", "bundle", true, true, 0, 660},
+    {"farmer_hat_deco", "Straw Sunhat & Wheat", "avatar_decoration", true, false, 0, 220},
+    {"farmer_barn_frame", "Homestead Barn Frame", "profile_frame", true, true, 0, 260},
+    {"farmer_meadow_plate", "Sunlit Homestead Plate", "nameplate", true, false, 0, 170},
+    {"farmer_harvest_fx", "Harvest Bounty", "profile_effect", true, false, 0, 180},
+    {"farmer_harvest_bundle", "4pc Homestead Harvest Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -154,6 +159,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "chess_board_frame",
       "chess_checkmate_plate",
       "chess_gambit_fx"
+    ],
+    "farmer_harvest_bundle" => [
+      "farmer_hat_deco",
+      "farmer_barn_frame",
+      "farmer_meadow_plate",
+      "farmer_harvest_fx"
     ]
   }
 

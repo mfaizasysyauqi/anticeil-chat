@@ -518,6 +518,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Chess: Grandmaster Knight Crest, Grandmaster Gambit Frame, Checkmate Gambit Plate, & Checkmate Gambit."
+    },
+    %{
+      id: "farmer_hat_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Topi jerami petani berpita merah dengan tangkai gandum keemasan & bunga matahari cerah di puncak avatar."
+    },
+    %{
+      id: "farmer_barn_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai kayu ek beraksen merah lumbung dengan lumbung mini di puncak serta bunga matahari, gandum, labu, & wortel di sudut kartu."
+    },
+    %{
+      id: "farmer_meadow_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat padang hijau tanpa border berhiaskan pita ladang gandum, lumbung merah mini, bunga matahari, & labu panen."
+    },
+    %{
+      id: "farmer_harvest_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Bunga matahari, tangkai gandum, & wortel panen melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "farmer_harvest_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Farmer: Straw Sunhat & Wheat, Homestead Barn Frame, Sunlit Homestead Plate, & Harvest Bounty."
     }
   ]
 

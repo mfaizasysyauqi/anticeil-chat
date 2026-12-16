@@ -71,6 +71,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'chess_checkmate_plate',
     'chess_gambit_fx',
   ],
+  farmer_harvest_bundle: [
+    'farmer_hat_deco',
+    'farmer_barn_frame',
+    'farmer_meadow_plate',
+    'farmer_harvest_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [
