@@ -65,6 +65,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'queen_velvet_plate',
     'queen_radiance_fx',
   ],
+  chess_grandmaster_bundle: [
+    'chess_knight_deco',
+    'chess_board_frame',
+    'chess_checkmate_plate',
+    'chess_gambit_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

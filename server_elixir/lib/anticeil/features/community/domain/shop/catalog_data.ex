@@ -486,6 +486,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Queen: Empress Diadem Tiara, Empress Filigree Frame, Empress Amethyst Plate, & Empress Radiance."
+    },
+    %{
+      id: "chess_knight_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Bidak kuda catur marmer gading & dua benteng obsidian di atas papan catur mini di puncak avatar."
+    },
+    %{
+      id: "chess_board_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai obsidian beraksen emas grandmaster dengan bidak Raja di puncak serta Benteng & Kuda di sudut kartu."
+    },
+    %{
+      id: "chess_checkmate_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat obsidian tanpa border berhiaskan papan catur marmer gading, bidak Kuda, & Benteng grandmaster."
+    },
+    %{
+      id: "chess_gambit_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Bidak Kuda, Benteng, Raja, & ubin catur melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "chess_grandmaster_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Chess: Grandmaster Knight Crest, Grandmaster Gambit Frame, Checkmate Gambit Plate, & Checkmate Gambit."
     }
   ]
 

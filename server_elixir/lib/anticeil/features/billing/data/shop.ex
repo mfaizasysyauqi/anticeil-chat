@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r34"
+  @cosmetic_asset_version "20261216_r35"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -80,7 +80,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"queen_regalia_frame", "Empress Filigree Frame", "profile_frame", true, true, 0, 270},
     {"queen_velvet_plate", "Empress Amethyst Plate", "nameplate", true, false, 0, 170},
     {"queen_radiance_fx", "Empress Radiance", "profile_effect", true, false, 0, 180},
-    {"queen_empress_bundle", "4pc Royal Empress Bundle", "bundle", true, true, 0, 660}
+    {"queen_empress_bundle", "4pc Royal Empress Bundle", "bundle", true, true, 0, 660},
+    {"chess_knight_deco", "Grandmaster Knight Crest", "avatar_decoration", true, false, 0, 230},
+    {"chess_board_frame", "Grandmaster Gambit Frame", "profile_frame", true, true, 0, 270},
+    {"chess_checkmate_plate", "Checkmate Gambit Plate", "nameplate", true, false, 0, 170},
+    {"chess_gambit_fx", "Checkmate Gambit", "profile_effect", true, false, 0, 180},
+    {"chess_grandmaster_bundle", "4pc Grandmaster Chess Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -143,6 +148,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "queen_regalia_frame",
       "queen_velvet_plate",
       "queen_radiance_fx"
+    ],
+    "chess_grandmaster_bundle" => [
+      "chess_knight_deco",
+      "chess_board_frame",
+      "chess_checkmate_plate",
+      "chess_gambit_fx"
     ]
   }
 
