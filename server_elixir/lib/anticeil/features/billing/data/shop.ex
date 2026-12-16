@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r19"
+  @cosmetic_asset_version "20261216_r20"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -55,7 +55,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"summer_coast_frame", "Coral Wave Frame", "profile_frame", true, true, 0, 260},
     {"summer_sunset_plate", "Tropical Sunset Plate", "nameplate", true, false, 0, 170},
     {"summer_sunburst_fx", "Sunburst Splash", "profile_effect", true, false, 0, 180},
-    {"summer_sunlit_bundle", "4pc Summer Sunlit Bundle", "bundle", true, true, 0, 640}
+    {"summer_sunlit_bundle", "4pc Summer Sunlit Bundle", "bundle", true, true, 0, 640},
+    {"ghost_boo_deco", "Floating Boo", "avatar_decoration", true, false, 0, 220},
+    {"ghost_haunt_frame", "Ectoplasm Frame", "profile_frame", true, true, 0, 260},
+    {"ghost_boo_plate", "Haunted Manor Plate", "nameplate", true, false, 0, 170},
+    {"ghost_haunt_fx", "Phantom Boo!", "profile_effect", true, false, 0, 180},
+    {"ghost_phantom_bundle", "4pc Phantom Boo Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -88,6 +93,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "summer_coast_frame",
       "summer_sunset_plate",
       "summer_sunburst_fx"
+    ],
+    "ghost_phantom_bundle" => [
+      "ghost_boo_deco",
+      "ghost_haunt_frame",
+      "ghost_boo_plate",
+      "ghost_haunt_fx"
     ]
   }
 

@@ -326,6 +326,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Summer: Sunlit Hibiscus, Coral Wave Frame, Tropical Sunset Plate, & Sunburst Splash."
+    },
+    %{
+      id: "ghost_boo_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Hantu kain mungil bertopi ungu dengan lentera ektoplasma & kilau bintang di puncak avatar."
+    },
+    %{
+      id: "ghost_haunt_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai besi tempa beraksen ektoplasma mint dengan hantu Boo & lentera spektral di sudut kartu."
+    },
+    %{
+      id: "ghost_boo_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat malam berhantu tanpa border berhiaskan bulan ungu, hantu Boo melayang, & lentera ektoplasma."
+    },
+    %{
+      id: "ghost_haunt_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Kawanan hantu spektral & portal ektoplasma melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "ghost_phantom_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Ghost: Floating Boo, Ectoplasm Frame, Haunted Manor Plate, & Phantom Boo!."
     }
   ]
 

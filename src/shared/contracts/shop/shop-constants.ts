@@ -35,6 +35,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'summer_sunset_plate',
     'summer_sunburst_fx',
   ],
+  ghost_phantom_bundle: [
+    'ghost_boo_deco',
+    'ghost_haunt_frame',
+    'ghost_boo_plate',
+    'ghost_haunt_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [
