@@ -83,6 +83,8 @@ jobs:
             upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
             upsert_env_file ".env.chat-api" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
             upsert_env_file ".env.chat-api" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
+            upsert_env_file ".env.chat-api" "AP_FRONTEND_URL" "https://app.anticeil.com"
+            upsert_env_file ".env.chat-api" "GOOGLE_REDIRECT_URI" "https://app.anticeil.com/redirect"
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -163,6 +165,8 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
+            upsert_env_file ".env.chat-api.dev" "AP_FRONTEND_URL" "https://dev-app.anticeil.com"
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_REDIRECT_URI" "https://dev-app.anticeil.com/redirect"
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
             docker run -d \
