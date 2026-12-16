@@ -331,7 +331,7 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       id: "ghost_boo_deco",
       collection: "Anticeil Originals",
       featured: true,
-      description: "Hantu kain mungil bertopi ungu dengan lentera ektoplasma & kilau bintang di puncak avatar."
+      description: "Hantu kain mungil bercahaya dengan lentera ektoplasma & kilau bintang di puncak avatar."
     },
     %{
       id: "ghost_haunt_frame",
