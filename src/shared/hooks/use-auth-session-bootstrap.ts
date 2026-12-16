@@ -188,18 +188,8 @@ export function useAuthSessionBootstrap({
       const claimCode = async () => {
         try {
           toast.loading(t('Memverifikasi autentikasi...'), { id: 'oauth-claim' });
-          let providerName = 'google';
           const stateParam = params.get('state') || undefined;
-          if (stateParam) {
-            try {
-              const parsed = JSON.parse(stateParam);
-              if (parsed.providerName) {
-                providerName = parsed.providerName;
-              }
-            } catch {}
-          }
-          const claimRes: any = await api.post('/v1/authn/federated/claim', {
-            providerName,
+          const claimRes: any = await api.request('POST', '/v1/authn/federated/claim', {
             code: codeFromUrl,
             state: stateParam,
           });
@@ -253,9 +243,14 @@ export function useAuthSessionBootstrap({
             cleanUrl.searchParams.delete('state');
             window.history.replaceState({}, document.title, cleanUrl.toString());
           }
-        } catch (err) {
+        } catch (err: any) {
           console.error('Failed to claim auth code:', err);
-          toast.error(t('Gagal memverifikasi sesi login.'), { id: 'oauth-claim' });
+          toast.error(
+            err?.message
+              ? t('Gagal memverifikasi sesi login: {{reason}}', { reason: err.message })
+              : t('Gagal memverifikasi sesi login.'),
+            { id: 'oauth-claim' }
+          );
         }
       };
       claimCode();
