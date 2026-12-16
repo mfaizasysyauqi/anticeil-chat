@@ -93,6 +93,7 @@ jobs:
               --restart unless-stopped \
               --memory 768m \
               --memory-swap 768m \
+              --oom-score-adj -500 \
               --env-file .env.chat-api \
               anticeil-chat-api:latest
             docker image prune -af --filter "until=168h" || true
