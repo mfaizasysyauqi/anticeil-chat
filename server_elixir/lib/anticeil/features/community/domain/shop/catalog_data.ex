@@ -454,6 +454,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema King: Sovereign Imperial Crown, Sovereign Gilded Frame, Imperial Velvet Plate, & Royal Decree."
+    },
+    %{
+      id: "queen_tiara_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Tiara diadem rose-gold berukir filigri dengan permata amethyst, berlian mawar, & mutiara di puncak avatar."
+    },
+    %{
+      id: "queen_regalia_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai rose-gold beraksen plum kerajaan dengan tiara diadem, permata amethyst, & bintang mawar di sudut kartu."
+    },
+    %{
+      id: "queen_velvet_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat beludru ungu plum tanpa border berhiaskan pita filigri rose-gold, tongkat scepter, & tiara ratu."
+    },
+    %{
+      id: "queen_radiance_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Tiara mini, permata amethyst & berlian mawar, serta kilau bintang melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "queen_empress_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Queen: Empress Diadem Tiara, Empress Filigree Frame, Empress Amethyst Plate, & Empress Radiance."
     }
   ]
 

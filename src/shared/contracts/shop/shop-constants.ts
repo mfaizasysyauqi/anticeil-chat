@@ -59,6 +59,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'king_royal_plate',
     'king_scepter_fx',
   ],
+  queen_empress_bundle: [
+    'queen_tiara_deco',
+    'queen_regalia_frame',
+    'queen_velvet_plate',
+    'queen_radiance_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

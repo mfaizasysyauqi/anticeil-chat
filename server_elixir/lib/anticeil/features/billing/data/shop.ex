@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r33"
+  @cosmetic_asset_version "20261216_r34"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -75,7 +75,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"king_throne_frame", "Sovereign Gilded Frame", "profile_frame", true, true, 0, 270},
     {"king_royal_plate", "Imperial Velvet Plate", "nameplate", true, false, 0, 170},
     {"king_scepter_fx", "Royal Decree", "profile_effect", true, false, 0, 180},
-    {"king_sovereign_bundle", "4pc Royal Sovereign Bundle", "bundle", true, true, 0, 660}
+    {"king_sovereign_bundle", "4pc Royal Sovereign Bundle", "bundle", true, true, 0, 660},
+    {"queen_tiara_deco", "Empress Diadem Tiara", "avatar_decoration", true, false, 0, 230},
+    {"queen_regalia_frame", "Empress Filigree Frame", "profile_frame", true, true, 0, 270},
+    {"queen_velvet_plate", "Empress Amethyst Plate", "nameplate", true, false, 0, 170},
+    {"queen_radiance_fx", "Empress Radiance", "profile_effect", true, false, 0, 180},
+    {"queen_empress_bundle", "4pc Royal Empress Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -132,6 +137,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "king_throne_frame",
       "king_royal_plate",
       "king_scepter_fx"
+    ],
+    "queen_empress_bundle" => [
+      "queen_tiara_deco",
+      "queen_regalia_frame",
+      "queen_velvet_plate",
+      "queen_radiance_fx"
     ]
   }
 
