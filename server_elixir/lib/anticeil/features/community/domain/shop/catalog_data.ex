@@ -390,6 +390,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Winter: Frostfall Crown, Glacial Crystal Frame, Aurora Snow Plate, & Snowfall Flurry."
+    },
+    %{
+      id: "spring_blossom_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota bunga sakura, peach & lavender dengan dedaunan segar serta kupu-kupu musim semi di puncak avatar."
+    },
+    %{
+      id: "spring_vine_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai sulur hijau zamrud beraksen emas hangat dengan bunga sakura & kupu-kupu mengepak di sudut kartu."
+    },
+    %{
+      id: "spring_meadow_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat padang rumput tanpa border berhiaskan pita sakura, bunga bermekaran, & kupu-kupu musim semi."
+    },
+    %{
+      id: "spring_petal_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Hembusan kelopak sakura & kupu-kupu pastel melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "spring_bloom_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Spring: Sakura Meadow Crown, Verdant Vine Frame, Spring Meadow Plate, & Petal Breeze."
     }
   ]
 

@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r27"
+  @cosmetic_asset_version "20261216_r28"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -65,7 +65,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"winter_glacier_frame", "Glacial Crystal Frame", "profile_frame", true, true, 0, 260},
     {"winter_aurora_plate", "Aurora Snow Plate", "nameplate", true, false, 0, 170},
     {"winter_blizzard_fx", "Snowfall Flurry", "profile_effect", true, false, 0, 180},
-    {"winter_frost_bundle", "4pc Frostfall Winter Bundle", "bundle", true, true, 0, 640}
+    {"winter_frost_bundle", "4pc Frostfall Winter Bundle", "bundle", true, true, 0, 640},
+    {"spring_blossom_deco", "Sakura Meadow Crown", "avatar_decoration", true, false, 0, 220},
+    {"spring_vine_frame", "Verdant Vine Frame", "profile_frame", true, true, 0, 260},
+    {"spring_meadow_plate", "Spring Meadow Plate", "nameplate", true, false, 0, 170},
+    {"spring_petal_fx", "Petal Breeze", "profile_effect", true, false, 0, 180},
+    {"spring_bloom_bundle", "4pc Spring Blossom Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -110,6 +115,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "winter_glacier_frame",
       "winter_aurora_plate",
       "winter_blizzard_fx"
+    ],
+    "spring_bloom_bundle" => [
+      "spring_blossom_deco",
+      "spring_vine_frame",
+      "spring_meadow_plate",
+      "spring_petal_fx"
     ]
   }
 

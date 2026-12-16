@@ -47,6 +47,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'winter_aurora_plate',
     'winter_blizzard_fx',
   ],
+  spring_bloom_bundle: [
+    'spring_blossom_deco',
+    'spring_vine_frame',
+    'spring_meadow_plate',
+    'spring_petal_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [
