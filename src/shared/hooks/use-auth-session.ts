@@ -79,7 +79,16 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
   }, [t]);
 
   const handleLogout = () => {
-    api.post('/v1/authn/sign-out');
+    const finishLogout = () => {
+      window.location.href = `${window.location.origin}/ai`;
+    };
+
+    const fallbackTimer = setTimeout(finishLogout, 5000);
+    api.post('/v1/authn/sign-out').then(() => {
+      clearTimeout(fallbackTimer);
+      finishLogout();
+    });
+
     clearAuthSessionStorage();
     setCurrentUser(null);
     onResetAppState?.();
@@ -90,10 +99,6 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     } catch {}
 
     toast.success(t('Berhasil keluar dari akun.'));
-
-    setTimeout(() => {
-      window.location.href = `${window.location.origin}/ai`;
-    }, 150);
   };
 
   const handleDevMockLogin = (userIndex = 0) => {
