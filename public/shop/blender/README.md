@@ -27,7 +27,13 @@ Dokumen ini adalah standar wajib untuk seluruh aset kosmetik 3D Blender di `publ
    - Frame pertama (`frame 0`) dan frame terakhir (`frame -1`) **wajib 100% transparan** (`(0, 0, 0, 0)`).
    - Terapkan fade-in & fade-out alpha halus (mis. `sin(pi * t)^0.75`) dan hindari bentuk besar statis yang menetap di area tombol/teks profil.
 
-## 3. Registrasi & Cache-Busting (Wajib Lengkap)
+## 3. Aturan Export APNG / WebP (Wajib Anti-Korup / Anti-Hilang Bagian Statis)
+
+- **DILARANG keras memakai `disposal=2` saat export APNG dengan Pillow!** `disposal=2` membuat Pillow melakukan *delta-crop* pada frame animasi dan menghapus background/bagian statis (misalnya pelat nameplate atau bingkai), sehingga hanya bagian yang bergerak yang tampil.
+- **WAJIB gunakan `disposal=0, blend=0`** saat menyimpan APNG (`save_all=True, disposal=0, blend=0`) agar setiap frame selalu utuh 100% kanvas dan tidak meninggalkan jejak transparan.
+- **Wajib cek integritas bbox** setelah export: pastikan `frame[mid].getbbox()` pada aset non-effect tidak menyusut menjadi potongan kecil dibanding `frame[0].getbbox()`.
+
+## 4. Registrasi & Cache-Busting (Wajib Lengkap)
 
 Setiap produk/bundle baru atau perubahan aset wajib memperbarui:
 1. File `.png`, `.apng`, `.webp` di `public/shop/blender/`.

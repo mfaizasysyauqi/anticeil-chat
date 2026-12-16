@@ -107,7 +107,6 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
       { icon: 'gem', text: '2 Free Colony Boosts & Free Reward Choice (3 pilihan bonus)' },
       { icon: 'user', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
-      { icon: 'mic', text: '1 slot Custom Voice Cloning untuk suara kustom pribadi' },
       { icon: 'star', text: 'Tema warna & ikon aplikasi tier Pollen + Nectar' },
       { icon: 'orbit', text: 'Memori Atlas 500 item (150K token), 50 jadwal & pesan 4.000 karakter' },
       { icon: 'zap', text: '500 Kredit AI Atlas / hari', emphasis: 'nectar' },
@@ -137,9 +136,9 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     yearlyMonthlyEquivalentIdr: 415833,
     dewMonthlyPrice: 2000,
     aiCreditsTag: '1.000 Kredit AI / hari',
-    summaryShort: '1.000 Kredit AI, Auto-Translate DM + 10 Boost, Custom Voice Clone, SSO & +1.000 Honey Dew',
+    summaryShort: '1.000 Kredit AI, Auto-Translate DM + 10 Boost, SSO & +1.000 Honey Dew',
     summaryDescription:
-      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, 1.000 Kredit AI Atlas/hari + Dew, Voice Cloning (2 slot) & +1.000 Honey Dew.',
+      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, 1.000 Kredit AI Atlas/hari + Dew & +1.000 Honey Dew.',
     perks: [
       { icon: 'star', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
       { icon: 'upload', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
@@ -152,7 +151,7 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
       { icon: 'gem', text: 'Free Reward Choice bulanan (3 pilihan bonus) & aktivasi Royal Colony Tier' },
       { icon: 'zap', text: '1.000 Kredit AI Atlas / hari + saldo Dew', emphasis: 'royal' },
       { icon: 'zap', text: 'BYOK: pakai API key provider sendiri (disimpan lokal)', emphasis: 'royal' },
-      { icon: 'mic', text: 'Copilot: Warm-up Unlimited, Custom Voice Cloning (2 slot) & diskon 15% Honey Dew' },
+      { icon: 'mic', text: 'Copilot: Warm-up Unlimited & diskon 15% Honey Dew' },
       { icon: 'droplet', text: '+1.000 Honey Dew per pembelian (hingga 2.000 mnt Live Dub / Interview)', emphasis: 'dew' },
     ],
   },
