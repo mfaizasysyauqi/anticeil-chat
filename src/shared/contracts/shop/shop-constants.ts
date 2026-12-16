@@ -77,6 +77,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'farmer_meadow_plate',
     'farmer_harvest_fx',
   ],
+  idn_nusantara_bundle: [
+    'idn_garuda_deco',
+    'idn_batik_frame',
+    'idn_nusantara_plate',
+    'idn_pusaka_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

@@ -550,6 +550,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Farmer: Straw Sunhat & Wheat, Homestead Barn Frame, Sunlit Homestead Plate, & Harvest Bounty."
+    },
+    %{
+      id: "idn_garuda_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota Siger emas Nusantara berhiaskan lencana Merah Putih & bunga melati putih di puncak avatar."
+    },
+    %{
+      id: "idn_batik_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai emas beraksen merah Nusantara dengan mahkota Siger di puncak, keris pusaka berluk, & bunga melati di sudut kartu."
+    },
+    %{
+      id: "idn_nusantara_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat marun sogan tanpa border berhiaskan pita emas, keris pusaka berluk, & mahkota Siger Merah Putih."
+    },
+    %{
+      id: "idn_pusaka_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota Siger, keris pusaka, & bunga melati Nusantara melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "idn_nusantara_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Indonesia: Nusantara Siger Crown, Nusantara Pusaka Frame, Garuda Batik Plate, & Nusantara Pusaka."
     }
   ]
 

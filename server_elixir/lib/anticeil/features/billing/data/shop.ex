@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r36"
+  @cosmetic_asset_version "20261216_r37"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -90,7 +90,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"farmer_barn_frame", "Homestead Barn Frame", "profile_frame", true, true, 0, 260},
     {"farmer_meadow_plate", "Sunlit Homestead Plate", "nameplate", true, false, 0, 170},
     {"farmer_harvest_fx", "Harvest Bounty", "profile_effect", true, false, 0, 180},
-    {"farmer_harvest_bundle", "4pc Homestead Harvest Bundle", "bundle", true, true, 0, 640}
+    {"farmer_harvest_bundle", "4pc Homestead Harvest Bundle", "bundle", true, true, 0, 640},
+    {"idn_garuda_deco", "Nusantara Siger Crown", "avatar_decoration", true, false, 0, 230},
+    {"idn_batik_frame", "Nusantara Pusaka Frame", "profile_frame", true, true, 0, 270},
+    {"idn_nusantara_plate", "Garuda Batik Plate", "nameplate", true, false, 0, 170},
+    {"idn_pusaka_fx", "Nusantara Pusaka", "profile_effect", true, false, 0, 180},
+    {"idn_nusantara_bundle", "4pc Nusantara Heritage Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -165,6 +170,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "farmer_barn_frame",
       "farmer_meadow_plate",
       "farmer_harvest_fx"
+    ],
+    "idn_nusantara_bundle" => [
+      "idn_garuda_deco",
+      "idn_batik_frame",
+      "idn_nusantara_plate",
+      "idn_pusaka_fx"
     ]
   }
 
