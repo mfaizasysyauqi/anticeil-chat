@@ -358,6 +358,38 @@ defmodule Anticeil.Features.Community.Shop.CatalogData do
       badge: "Nectar",
       featured: true,
       description: "Paket lengkap 4 item tema Ghost: Floating Boo, Ectoplasm Frame, Haunted Manor Plate, & Phantom Boo!."
+    },
+    %{
+      id: "winter_snowflake_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Mahkota kristal salju biru es dengan ranting holly berry & kilau bintang musim dingin di puncak avatar."
+    },
+    %{
+      id: "winter_glacier_frame",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Bingkai perak gletser beraksen aurora cyan dengan kristal es & kepingan salju di sudut kartu."
+    },
+    %{
+      id: "winter_aurora_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description: "Pelat malam arktik tanpa border berhiaskan pita aurora cyan, pohon pinus bersalju, & kepingan salju."
+    },
+    %{
+      id: "winter_blizzard_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description: "Hujan kepingan salju & bintang embun es melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "winter_frost_bundle",
+      collection: "Nectar Exclusive",
+      badge: "Nectar",
+      featured: true,
+      description: "Paket lengkap 4 item tema Winter: Frostfall Crown, Glacial Crystal Frame, Aurora Snow Plate, & Snowfall Flurry."
     }
   ]
 

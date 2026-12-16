@@ -41,6 +41,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'ghost_boo_plate',
     'ghost_haunt_fx',
   ],
+  winter_frost_bundle: [
+    'winter_snowflake_deco',
+    'winter_glacier_frame',
+    'winter_aurora_plate',
+    'winter_blizzard_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

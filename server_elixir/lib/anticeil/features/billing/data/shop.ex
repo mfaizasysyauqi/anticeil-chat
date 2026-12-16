@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261216_r26"
+  @cosmetic_asset_version "20261216_r27"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -60,7 +60,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"ghost_haunt_frame", "Ectoplasm Frame", "profile_frame", true, true, 0, 260},
     {"ghost_boo_plate", "Haunted Manor Plate", "nameplate", true, false, 0, 170},
     {"ghost_haunt_fx", "Phantom Boo!", "profile_effect", true, false, 0, 180},
-    {"ghost_phantom_bundle", "4pc Phantom Boo Bundle", "bundle", true, true, 0, 640}
+    {"ghost_phantom_bundle", "4pc Phantom Boo Bundle", "bundle", true, true, 0, 640},
+    {"winter_snowflake_deco", "Frostfall Crown", "avatar_decoration", true, false, 0, 220},
+    {"winter_glacier_frame", "Glacial Crystal Frame", "profile_frame", true, true, 0, 260},
+    {"winter_aurora_plate", "Aurora Snow Plate", "nameplate", true, false, 0, 170},
+    {"winter_blizzard_fx", "Snowfall Flurry", "profile_effect", true, false, 0, 180},
+    {"winter_frost_bundle", "4pc Frostfall Winter Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -99,6 +104,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "ghost_haunt_frame",
       "ghost_boo_plate",
       "ghost_haunt_fx"
+    ],
+    "winter_frost_bundle" => [
+      "winter_snowflake_deco",
+      "winter_glacier_frame",
+      "winter_aurora_plate",
+      "winter_blizzard_fx"
     ]
   }
 

@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261216_r26';
+const COSMETIC_ASSET_VERSION = '20261216_r27';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -174,6 +174,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   ghost_boo_plate: blenderMediaSet('ghost_boo_plate'),
   ghost_haunt_fx: blenderMediaSet('ghost_haunt_fx'),
   ghost_phantom_bundle: blenderMediaSet('ghost_phantom_bundle'),
+  winter_snowflake_deco: blenderMediaSet('winter_snowflake_deco'),
+  winter_glacier_frame: blenderMediaSet('winter_glacier_frame'),
+  winter_aurora_plate: blenderMediaSet('winter_aurora_plate'),
+  winter_blizzard_fx: blenderMediaSet('winter_blizzard_fx'),
+  winter_frost_bundle: blenderMediaSet('winter_frost_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -194,6 +199,7 @@ export const FRAME_OPTIONS = [
   { id: 'autumn_wood_frame', label: 'Amberwood Frame' },
   { id: 'summer_coast_frame', label: 'Coral Wave Frame' },
   { id: 'ghost_haunt_frame', label: 'Ectoplasm Frame' },
+  { id: 'winter_glacier_frame', label: 'Glacial Crystal Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -209,6 +215,7 @@ export const EFFECT_OPTIONS = [
   { id: 'autumn_gust_fx', label: 'Maple Gust' },
   { id: 'summer_sunburst_fx', label: 'Sunburst Splash' },
   { id: 'ghost_haunt_fx', label: 'Phantom Boo!' },
+  { id: 'winter_blizzard_fx', label: 'Snowfall Flurry' },
 ];
 
 export const THEME_OPTIONS = [
@@ -237,6 +244,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'autumn_leaf_crown_deco', label: 'Maple Crown', icon: 'leaf' },
   { id: 'summer_hibiscus_deco', label: 'Sunlit Hibiscus', icon: 'sparkles' },
   { id: 'ghost_boo_deco', label: 'Floating Boo', icon: 'sparkles' },
+  { id: 'winter_snowflake_deco', label: 'Frostfall Crown', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -259,6 +267,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   autumn_wood_frame: 'ring-2 ring-orange-400/80 ring-offset-2 ring-offset-card',
   summer_coast_frame: 'ring-2 ring-cyan-400/80 ring-offset-2 ring-offset-card',
   ghost_haunt_frame: 'ring-2 ring-teal-400/80 ring-offset-2 ring-offset-card',
+  winter_glacier_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -273,6 +282,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   autumn_wood_frame: 'border border-orange-400/65 shadow-[0_0_20px_rgba(251,146,60,0.24)]',
   summer_coast_frame: 'border border-cyan-400/65 shadow-[0_0_20px_rgba(34,211,238,0.24)]',
   ghost_haunt_frame: 'border border-teal-400/65 shadow-[0_0_20px_rgba(45,212,191,0.24)]',
+  winter_glacier_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -287,6 +297,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   autumn_gust_fx: 'bg-gradient-to-b from-orange-500/12 via-transparent to-amber-900/18',
   summer_sunburst_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-amber-500/14',
   ghost_haunt_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-purple-900/18',
+  winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/12 via-transparent to-cyan-900/18',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {
