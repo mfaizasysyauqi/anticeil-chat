@@ -48,7 +48,7 @@ function readCookie(name: string): string {
   return row ? decodeURIComponent(row.slice(prefix.length)) : '';
 }
 
-function csrfHeaders(): Record<string, string> {
+export function csrfHeaders(): Record<string, string> {
   const csrf = readCookie('anticeil_csrf');
   return csrf ? { 'X-CSRF-Token': csrf } : {};
 }

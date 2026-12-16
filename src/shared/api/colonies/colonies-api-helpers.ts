@@ -1,4 +1,5 @@
 import { getAuthToken } from '@/core/network/auth-token';
+import { csrfHeaders } from '@/core/network/api';
 import { extractInviteCode } from '@/shared/contracts/colonies/extract-invite-code';
 
 const API_BASE_URL =
@@ -30,6 +31,7 @@ export async function inviteRequest<T = any>(path: string, init: RequestInit = {
     headers: {
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...csrfHeaders(),
       ...(init.headers || {}),
     },
   });
