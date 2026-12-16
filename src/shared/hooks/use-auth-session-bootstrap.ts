@@ -242,6 +242,7 @@ export function useAuthSessionBootstrap({
             cleanUrl.searchParams.delete('code');
             cleanUrl.searchParams.delete('state');
             window.history.replaceState({}, document.title, cleanUrl.toString());
+            window.location.replace('/antapps');
           }
         } catch (err: any) {
           console.error('Failed to claim auth code:', err);

@@ -34,9 +34,21 @@ export function AppRoutes() {
       <Route path="/family-pair" element={<CommunityPage />} />
       <Route path="/channels/@me/:channelId?" element={<CommunityPage />} />
       <Route path="/channels/:colonyId?/:channelId?" element={<CommunityPage />} />
+      <Route path="/redirect" element={<OAuthRedirectRoute />} />
       <Route path="*" element={<Navigate to="/antapps" replace />} />
     </Routes>
   );
+}
+
+function OAuthRedirectRoute() {
+  const { search } = useLocation();
+  const hasCode = Boolean(new URLSearchParams(search).get('code'));
+
+  if (!hasCode) {
+    return <Navigate to="/antapps" replace />;
+  }
+
+  return <div className="min-h-screen bg-background" />;
 }
 
 function LegacyAiRedirect() {
