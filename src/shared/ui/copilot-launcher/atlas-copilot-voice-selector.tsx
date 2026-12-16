@@ -1,11 +1,9 @@
 import { ChevronDown, Volume2 } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { useTranslation } from '@/core/i18n';
-import type { CopilotEntitlementStateDto, VoiceProfileDto } from '@/shared/api/copilot/copilot-api';
+import type { VoiceProfileDto } from '@/shared/api/copilot/copilot-api';
 
 interface AtlasCopilotVoiceSelectorProps {
-  state: CopilotEntitlementStateDto | null;
-  planTier: string;
   selectedVoice: VoiceProfileDto;
   selectedVoiceMeta: { gender: 'female' | 'male'; accent: string };
   isVoiceDialogOpen: boolean;
@@ -13,17 +11,12 @@ interface AtlasCopilotVoiceSelectorProps {
 }
 
 export function AtlasCopilotVoiceSelector({
-  state,
-  planTier,
   selectedVoice,
   selectedVoiceMeta,
   isVoiceDialogOpen,
   onOpenVoiceDialog,
 }: AtlasCopilotVoiceSelectorProps) {
   const { t } = useTranslation();
-
-  const cloneSlotLimit =
-    state?.customCloneMaxSlots ?? (planTier === 'royal' ? 2 : planTier === 'nectar' ? 1 : 0);
 
   return (
     <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
@@ -32,14 +25,7 @@ export function AtlasCopilotVoiceSelector({
           <Volume2 className="size-3.5 text-accent-cyan-text" />
           {t('Suara Output Kokoro-82M TTS')}
         </span>
-        <span className="text-xss text-muted-foreground">
-          {cloneSlotLimit > 0
-            ? t('{{used}}/{{max}} Custom Clone aktif', {
-                used: state?.customCloneUsedSlots || 0,
-                max: cloneSlotLimit,
-              })
-            : t('Semua suara Kokoro')}
-        </span>
+        <span className="text-xss text-muted-foreground">{t('Semua suara Kokoro')}</span>
       </div>
 
       <button
@@ -59,9 +45,7 @@ export function AtlasCopilotVoiceSelector({
                 {selectedVoice.name}
               </span>
               <Badge variant="outline" className="text-3xs label-caps shrink-0">
-                {selectedVoice.provider === 'custom_clone'
-                  ? 'Clone'
-                  : selectedVoice.requiredTier}
+                {selectedVoice.requiredTier}
               </Badge>
             </div>
             <p className="text-2xs text-muted-foreground truncate mt-0.5">

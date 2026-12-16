@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, Lock, Mic, Search, Square, Trash2, Volume2 } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import React, { useState } from 'react';
+import { CheckCircle2, Lock, Search, Volume2 } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import {
   Dialog,
@@ -13,11 +12,7 @@ import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
-import {
-  copilotApi,
-  type CopilotEntitlementStateDto,
-  type VoiceProfileDto,
-} from '@/shared/api/copilot/copilot-api';
+import { type VoiceProfileDto } from '@/shared/api/copilot/copilot-api';
 import { resolveVoiceMeta } from '@/shared/contracts/copilot/resolve-voice-meta';
 
 interface AtlasCopilotVoiceDialogProps {
@@ -25,10 +20,7 @@ interface AtlasCopilotVoiceDialogProps {
   onOpenChange: (open: boolean) => void;
   voices: VoiceProfileDto[];
   selectedVoiceId: string;
-  planTier: string;
-  state: CopilotEntitlementStateDto | null;
   onSelectVoiceId: (voiceId: string) => void;
-  onStateUpdated: (next: CopilotEntitlementStateDto) => void;
 }
 
 export function AtlasCopilotVoiceDialog({
@@ -36,28 +28,11 @@ export function AtlasCopilotVoiceDialog({
   onOpenChange,
   voices,
   selectedVoiceId,
-  planTier,
-  state,
   onSelectVoiceId,
-  onStateUpdated,
 }: AtlasCopilotVoiceDialogProps) {
   const { t } = useTranslation();
   const [voiceFilter, setVoiceFilter] = useState<'all' | 'free' | 'female' | 'male'>('all');
   const [voiceSearch, setVoiceSearch] = useState('');
-  const [cloneName, setCloneName] = useState('');
-  const [isCloningVoice, setIsCloningVoice] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordedAudio, setRecordedAudio] = useState('');
-  const [shareToCommunity, setShareToCommunity] = useState(false);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-
-  const consentText = t(
-    'Saya menyetujui suara saya direkam dan digunakan di Anticeil, dan saya memahami bila saya membagikannya, suara ini dapat dipakai seluruh pengguna Atlas Copilot.',
-  );
-
-  const cloneSlotLimit =
-    state?.customCloneMaxSlots ?? (planTier === 'royal' ? 2 : planTier === 'nectar' ? 1 : 0);
 
   const filteredDialogVoices = React.useMemo(() => {
     const q = voiceSearch.trim().toLowerCase();
@@ -75,88 +50,6 @@ export function AtlasCopilotVoiceDialog({
     });
   }, [voices, voiceFilter, voiceSearch]);
 
-  useEffect(() => {
-    return () => {
-      recorderRef.current?.stop();
-      recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
-    };
-  }, []);
-
-  const startRecording = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      toast.error(t('Browser ini tidak mendukung rekaman mikrofon.'));
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const supported = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
-      const mimeType = supported.find((type) => MediaRecorder.isTypeSupported(type)) || '';
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunksRef.current.push(event.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          if (typeof reader.result === 'string') setRecordedAudio(reader.result);
-        };
-        reader.readAsDataURL(blob);
-        stream.getTracks().forEach((track) => track.stop());
-      };
-      recorderRef.current = recorder;
-      recorder.start();
-      setIsRecording(true);
-    } catch {
-      toast.error(t('Akses mikrofon ditolak.'));
-    }
-  };
-
-  const stopRecording = () => {
-    recorderRef.current?.stop();
-    setIsRecording(false);
-  };
-
-  const handleAddCloneVoice = async () => {
-    if (!cloneName.trim() || !recordedAudio) return;
-    setIsCloningVoice(true);
-    try {
-      const res = await copilotApi.cloneVoice({
-        name: cloneName.trim(),
-        language: 'id',
-        sampleText: consentText,
-        recordedAudioBase64: recordedAudio,
-        shareToCommunity,
-      });
-      onStateUpdated(res.state);
-      onSelectVoiceId(res.id);
-      setCloneName('');
-      setRecordedAudio('');
-      setShareToCommunity(false);
-      toast.success(
-        res.shared
-          ? t('Suara Anda kini tersedia untuk komunitas Atlas Copilot.')
-          : t('Profil suara kustom berhasil dibuat.'),
-      );
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal membuat profil suara kustom.'));
-    } finally {
-      setIsCloningVoice(false);
-    }
-  };
-
-  const handleDeleteCloneVoice = async (voiceId: string) => {
-    try {
-      const res = await copilotApi.deleteClonedVoice(voiceId);
-      onStateUpdated(res.state);
-      if (selectedVoiceId === voiceId) onSelectVoiceId('kokoro_af_heart');
-      toast.success(t('Profil suara dihapus.'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menghapus profil suara.'));
-    }
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -170,7 +63,9 @@ export function AtlasCopilotVoiceDialog({
             <span>{t('Pilih Template Suara Kokoro-82M')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Pilih karakter suara untuk Atlas Live Dub & Full Assist. Semua suara Kokoro gratis; biaya hanya dari durasi Dew, dan kloning suara kustom tersedia di tier Nectar & Royal.')}
+            {t(
+              'Pilih karakter suara untuk Atlas Live Dub & Full Assist. Semua suara Kokoro gratis; biaya hanya dari durasi Dew.',
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -271,23 +166,9 @@ export function AtlasCopilotVoiceDialog({
                               'border-accent-teal/40 text-accent-teal-text bg-accent-teal/10',
                           )}
                         >
-                          {v.provider === 'custom_clone' ? 'Clone' : v.requiredTier}
+                          {v.requiredTier}
                         </Badge>
                         {active && <CheckCircle2 className="size-3.5 text-accent-cyan-text" />}
-                        {v.provider === 'custom_clone' &&
-                          v.ownerUserId === state?.wallet?.userId && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                void handleDeleteCloneVoice(v.id);
-                              }}
-                              className="p-0.5 text-muted-foreground hover:text-destructive cursor-pointer"
-                              title={t('Hapus clone')}
-                            >
-                              <Trash2 className="size-3" />
-                            </button>
-                          )}
                       </div>
                     </div>
 
@@ -301,64 +182,6 @@ export function AtlasCopilotVoiceDialog({
               })
             )}
           </div>
-
-          {cloneSlotLimit > 0 && (state?.customCloneUsedSlots || 0) < cloneSlotLimit && (
-            <div className="pt-2 border-t border-border/60 space-y-1.5">
-              <div className="flex items-center justify-between text-2xs text-muted-foreground">
-                <span className="font-medium text-foreground">
-                  {t('Buat Custom Voice Clone (Nectar & Royal)')}
-                </span>
-                <span>
-                  {t('{{used}}/{{max}} Custom Clone aktif', {
-                    used: state?.customCloneUsedSlots || 0,
-                    max: cloneSlotLimit,
-                  })}
-                </span>
-              </div>
-              <p className="text-2xs text-muted-foreground leading-relaxed">{consentText}</p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Input
-                  value={cloneName}
-                  onChange={(e) => setCloneName(e.target.value)}
-                  placeholder={t('Nama suara custom clone...')}
-                  className="h-8 text-xs bg-background/70 flex-1 min-w-[140px]"
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={isRecording ? 'destructive' : 'outline'}
-                  onClick={isRecording ? stopRecording : startRecording}
-                  className="h-8 text-xs shrink-0 cursor-pointer"
-                >
-                  {isRecording ? <Square className="size-3" /> : <Mic className="size-3" />}
-                  {isRecording ? t('Stop') : t('Rekam')}
-                </Button>
-                {recordedAudio && (
-                  <audio controls src={recordedAudio} className="h-8 max-w-[200px]" />
-                )}
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleAddCloneVoice}
-                  disabled={isCloningVoice || !cloneName.trim() || !recordedAudio}
-                  className="h-8 text-xs bg-accent-teal text-accent-teal-foreground hover:bg-accent-teal/90 shrink-0 cursor-pointer"
-                >
-                  {isCloningVoice ? <Loader2 className="size-3 animate-spin" /> : t('+ Clone')}
-                </Button>
-              </div>
-              <label className="flex items-start gap-2 text-2xs text-muted-foreground cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={shareToCommunity}
-                  onChange={(e) => setShareToCommunity(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  {t('Bagikan suara ini ke komunitas: semua pengguna Atlas Copilot dapat memakainya dan suara disimpan permanen. Bila tidak aktif, suara dihapus 90 hari setelah paket Nectar/Royal berakhir.')}
-                </span>
-              </label>
-            </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>

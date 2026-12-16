@@ -154,45 +154,6 @@ export const copilotApi = {
     return assertObj(res);
   },
 
-  async cloneVoice(payload: {
-    name: string;
-    language?: string;
-    sampleText: string;
-    recordedAudioBase64: string;
-    shareToCommunity?: boolean;
-  }): Promise<{
-    ok: boolean;
-    id: string;
-    shared?: boolean;
-    rewardDew?: number;
-    state: CopilotEntitlementStateDto;
-  }> {
-    const res = await api.request<any>('POST', '/v1/copilot/voices/clone', payload);
-    return assertObj(res);
-  },
-
-  async setVoiceSharing(payload: {
-    voiceId: string;
-    shareToCommunity: boolean;
-    consent?: boolean;
-  }): Promise<{
-    ok: boolean;
-    shared: boolean;
-    rewardDew?: number;
-    state: CopilotEntitlementStateDto;
-  }> {
-    const res = await api.request<any>('POST', `/v1/copilot/voices/${payload.voiceId}/share`, {
-      shareToCommunity: payload.shareToCommunity,
-      consent: payload.consent === true,
-    });
-    return assertObj(res);
-  },
-
-  async deleteClonedVoice(voiceId: string): Promise<{ ok: boolean; state: CopilotEntitlementStateDto }> {
-    const res = await api.request<any>('DELETE', `/v1/copilot/voices/${voiceId}`);
-    return assertObj(res);
-  },
-
   async topupCheckout(payload: {
     packId: string;
     gateway?: 'midtrans';

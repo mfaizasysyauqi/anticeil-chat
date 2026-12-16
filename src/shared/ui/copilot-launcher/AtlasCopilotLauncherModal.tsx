@@ -66,10 +66,9 @@ export function AtlasCopilotLauncherModal({
 
   const sortedVoices = React.useMemo(() => {
     const tierOrder = { free: 0, pollen: 1, nectar: 2, royal: 3 } as const;
-    return [...availableVoices].sort((a, b) => {
-      if (a.provider !== b.provider) return a.provider === 'custom_clone' ? 1 : -1;
-      return tierOrder[a.requiredTier] - tierOrder[b.requiredTier];
-    });
+    return [...availableVoices].sort(
+      (a, b) => tierOrder[a.requiredTier] - tierOrder[b.requiredTier],
+    );
   }, [availableVoices]);
 
   const selectedVoice =
@@ -101,8 +100,6 @@ export function AtlasCopilotLauncherModal({
           />
 
           <AtlasCopilotVoiceSelector
-            state={state}
-            planTier={planTier}
             selectedVoice={selectedVoice}
             selectedVoiceMeta={selectedVoiceMeta}
             isVoiceDialogOpen={isVoiceDialogOpen}
@@ -116,10 +113,7 @@ export function AtlasCopilotLauncherModal({
         onOpenChange={setIsVoiceDialogOpen}
         voices={sortedVoices}
         selectedVoiceId={selectedVoiceId}
-        planTier={planTier}
-        state={state}
         onSelectVoiceId={onSelectVoiceId}
-        onStateUpdated={onStateUpdated}
       />
 
       <AtlasCopilotLauncherFooter

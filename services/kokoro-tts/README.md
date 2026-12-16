@@ -55,5 +55,5 @@ KOKORO_TTS_URL=http://anticeil-kokoro-tts:8880
 
 - Kokoro-82M terutama mendukung English; voice lain memakai G2P sesuai prefix
   voice (`f` French, `j` Japanese, dst). Bahasa Indonesia belum didukung resmi
-  oleh Kokoro - gunakan VoxCPM2 (`services/clone-tts`) untuk kualitas Indonesia.
-- ONNX CPU: jauh lebih cepat daripada VoxCPM2 dan cocok untuk realtime.
+  oleh Kokoro.
+- ONNX CPU: cepat dan cocok untuk realtime.

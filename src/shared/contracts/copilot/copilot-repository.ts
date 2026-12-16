@@ -104,14 +104,6 @@ export interface ApplicantTurnResult {
   latencyMs: number;
 }
 
-export interface CloneVoiceInput {
-  name: string;
-  language?: string;
-  sampleText: string;
-  recordedAudioBase64: string;
-  shareToCommunity?: boolean;
-}
-
 export interface TopupCheckoutInput {
   packId: string;
   gateway?: 'midtrans';
@@ -155,12 +147,6 @@ export interface CopilotRepository {
   warmupTurn: (payload: WarmupTurnInput) => Promise<WarmupTurnResult>;
   turnInterviewer: (payload: InterviewerTurnInput) => Promise<InterviewerTurnResult>;
   turnApplicant: (payload: ApplicantTurnInput) => Promise<ApplicantTurnResult>;
-  cloneVoice: (
-    payload: CloneVoiceInput,
-  ) => Promise<{ ok: boolean; id: string; state: CopilotEntitlementStateDto }>;
-  deleteClonedVoice: (
-    voiceId: string,
-  ) => Promise<{ ok: boolean; state: CopilotEntitlementStateDto }>;
   topupCheckout: (payload: TopupCheckoutInput) => Promise<TopupCheckoutResult>;
   topupVerify: (payload: TopupVerifyInput) => Promise<TopupVerifyResult>;
 }
