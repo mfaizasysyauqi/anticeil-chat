@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { ttsByok } from '@/shared/api/voice/tts-byok';
@@ -11,8 +12,14 @@ function sampleTextFor(lang: string): string {
     : 'Halo, ini adalah pratinjau suara Atlas.';
 }
 
-async function requestKokoroPreview(voiceId: string, lang: string): Promise<string | null> {
-  const res = await copilotApi.turnApplicant({
+async function requestKokoroPreview(
+  voiceId: string,
+  lang: string,
+  turnApplicant: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) => Promise<
+    Awaited<ReturnType<typeof copilotApi.turnApplicant>>
+  >,
+): Promise<string | null> {
+  const res = await turnApplicant({
     text: sampleTextFor(lang),
     sourceLang: lang,
     targetLang: lang,
@@ -35,7 +42,13 @@ async function requestByokPreview(lang: string): Promise<string | null> {
   return result.dataUrl;
 }
 
-function ensureVoicePreview(voiceId: string, lang: string): Promise<string | null> {
+function ensureVoicePreview(
+  voiceId: string,
+  lang: string,
+  turnApplicant: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) => Promise<
+    Awaited<ReturnType<typeof copilotApi.turnApplicant>>
+  >,
+): Promise<string | null> {
   const isByok = voiceId === ttsByok.VOICE_ID;
   if (isByok && !ttsByok.isConfigured()) return Promise.resolve(null);
 
@@ -46,7 +59,10 @@ function ensureVoicePreview(voiceId: string, lang: string): Promise<string | nul
 
   const task = voicePreviewCache
     .read(cacheId, lang)
-    .then((cached) => cached ?? (isByok ? requestByokPreview(lang) : requestKokoroPreview(voiceId, lang)))
+    .then(
+      (cached) =>
+        cached ?? (isByok ? requestByokPreview(lang) : requestKokoroPreview(voiceId, lang, turnApplicant)),
+    )
     .finally(() => inFlight.delete(key));
 
   inFlight.set(key, task);
@@ -56,6 +72,18 @@ function ensureVoicePreview(voiceId: string, lang: string): Promise<string | nul
 export function useAtlasVoicePreview() {
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
+  const { mutateAsync: turnApplicantAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+      copilotApi.turnApplicant(payload),
+  });
+
+  const turnApplicantRef = useRef(turnApplicantAsync);
+  turnApplicantRef.current = turnApplicantAsync;
+
+  const ensureVoicePreviewCb = useCallback((voiceId: string, lang: string) => {
+    return ensureVoicePreview(voiceId, lang, (payload) => turnApplicantRef.current(payload));
+  }, []);
+
   const prefetchVoicePreviews = useCallback(
     (voices: Array<{ id: string; language?: string; unlocked?: boolean; provider?: string }>) => {
       voices.forEach((voice) => {
@@ -63,12 +91,12 @@ export function useAtlasVoicePreview() {
         if (voice.provider && voice.provider !== 'kokoro_preset') return;
         const lang = voice.language || 'id';
         queueRef.current = queueRef.current
-          .then(() => ensureVoicePreview(voice.id, lang))
+          .then(() => ensureVoicePreviewCb(voice.id, lang))
           .catch(() => null);
       });
     },
-    [],
+    [ensureVoicePreviewCb],
   );
 
-  return { ensureVoicePreview, prefetchVoicePreviews };
+  return { ensureVoicePreview: ensureVoicePreviewCb, prefetchVoicePreviews };
 }
