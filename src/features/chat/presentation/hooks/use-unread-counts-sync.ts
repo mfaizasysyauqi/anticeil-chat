@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/core/network/api';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
@@ -33,29 +34,45 @@ export function useUnreadCountsSync({
   const currentUserId = String(currentUser?.id || '');
   const cleanedClosedDmIdsRef = useRef<Set<string>>(new Set());
 
-  const refreshUnreadCounts = useCallback(async () => {
-    if (!currentUserId) return;
-    try {
+  const unreadQuery = useQuery({
+    queryKey: ['unread-counts', currentUserId],
+    queryFn: async (): Promise<UnreadCounts | null> => {
       const res = await api.get<{ unreadCounts?: UnreadCounts }>(
         `/v1/colony/unread-counts?userId=${encodeURIComponent(currentUserId)}`,
       );
-      if (res?.unreadCounts) {
-        setUnreadCounts(res.unreadCounts);
-      }
-    } catch {}
-  }, [currentUserId, setUnreadCounts]);
+      return res?.unreadCounts ?? null;
+    },
+    enabled: currentUserId !== '',
+  });
+
+  const { refetch: refetchUnread } = unreadQuery;
+
+  useEffect(() => {
+    if (unreadQuery.data) {
+      setUnreadCounts(unreadQuery.data);
+    }
+  }, [unreadQuery.data, setUnreadCounts]);
+
+  const refreshUnreadCounts = useCallback(async () => {
+    if (!currentUserId) return;
+    await refetchUnread();
+  }, [currentUserId, refetchUnread]);
+
+  const markReadMutation = useMutation({
+    mutationFn: (channelId: string) => channelApi.markChannelRead(channelId, currentUserId),
+  });
 
   const markChannelRead = useCallback(
     (channelId: string) => {
-      channelApi
-        .markChannelRead(channelId, currentUserId)
+      markReadMutation
+        .mutateAsync(channelId)
         .then(() => {
           window.dispatchEvent(new CustomEvent('anticeil_notification_updated'));
           return refreshUnreadCounts();
         })
         .catch(() => undefined);
     },
-    [currentUserId, refreshUnreadCounts],
+    [markReadMutation, refreshUnreadCounts],
   );
 
   useEffect(() => {
@@ -75,11 +92,9 @@ export function useUnreadCountsSync({
   }, [currentUserId, markChannelRead, unreadCounts]);
 
   useEffect(() => {
-    refreshUnreadCounts();
-  }, [refreshUnreadCounts]);
-
-  useEffect(() => {
-    const handleDirty = () => refreshUnreadCounts();
+    const handleDirty = () => {
+      void refreshUnreadCounts();
+    };
     window.addEventListener('anticeil_unread_counts_dirty', handleDirty);
     return () => window.removeEventListener('anticeil_unread_counts_dirty', handleDirty);
   }, [refreshUnreadCounts]);
@@ -115,7 +130,7 @@ export function useUnreadCountsSync({
 
     const handleChannelRead = (payload?: { userId?: string }) => {
       if (String(payload?.userId || '') !== currentUserId) return;
-      refreshUnreadCounts();
+      void refreshUnreadCounts();
     };
 
     socket.on('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
@@ -124,7 +139,15 @@ export function useUnreadCountsSync({
       socket.off('COMMUNITY_CHAT_MESSAGE', handleIncomingMessage);
       socket.off('COMMUNITY_CHANNEL_READ', handleChannelRead);
     };
-  }, [socket, activeChannel?.id, channels, currentUserId, markChannelRead, refreshUnreadCounts, setUnreadCounts]);
+  }, [
+    socket,
+    activeChannel?.id,
+    channels,
+    currentUserId,
+    markChannelRead,
+    refreshUnreadCounts,
+    setUnreadCounts,
+  ]);
 
   return { refreshUnreadCounts };
 }

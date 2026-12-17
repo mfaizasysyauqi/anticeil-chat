@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { eventBus } from '@/core/events/eventBus';
 import { hasSessionHint } from '@/core/network/api';
 import { badgesApi } from '@/shared/api/badges/badges-api';
@@ -9,49 +10,30 @@ export function useUserBadges(userId?: string | null, isSelf = true) {
   const canLoad = isSelf ? Boolean(userId || tokenPresent) : Boolean(userId);
   const targetKey = isSelf ? userId || 'me' : userId || '';
 
-  const [summary, setSummary] = useState<UserBadgesSummary | null>(() =>
-    canLoad ? badgesApi.getCached(targetKey) : null,
-  );
-  const [isLoading, setIsLoading] = useState(false);
-
-  const refresh = useCallback(async () => {
-    if (!canLoad) return null;
-    setIsLoading(true);
-    try {
+  const query = useQuery({
+    queryKey: ['user-badges', targetKey],
+    queryFn: async (): Promise<UserBadgesSummary | null> => {
       const data = isSelf
         ? await badgesApi.getMyBadges()
-        : await badgesApi.getUserBadges(userId!);
-      if (data) setSummary(data);
-      return data;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [canLoad, userId, isSelf]);
+        : await badgesApi.getUserBadges(userId as string);
+      return data ?? null;
+    },
+    enabled: canLoad,
+    initialData: canLoad ? badgesApi.getCached(targetKey) ?? undefined : undefined,
+  });
+
+  const { refetch } = query;
 
   useEffect(() => {
     if (!canLoad) return;
 
-    let active = true;
-    const loader = isSelf ? badgesApi.getMyBadges() : badgesApi.getUserBadges(userId!);
-    void loader
-      .then((data) => {
-        if (active && data) setSummary(data);
-      })
-      .catch(() => {});
-
     const handleUpdated = ({ userId: updatedUserId }: { userId?: string }) => {
-      if (!active) return;
       if (updatedUserId && userId && updatedUserId !== userId && !isSelf) return;
-      void (isSelf ? badgesApi.getMyBadges() : badgesApi.getUserBadges(userId!)).then((data) => {
-        if (active && data) setSummary(data);
-      });
+      void refetch();
     };
 
     const handleRelatedChange = () => {
-      if (!active) return;
-      void (isSelf ? badgesApi.getMyBadges() : badgesApi.getUserBadges(userId!)).then((data) => {
-        if (active && data) setSummary(data);
-      });
+      void refetch();
     };
 
     const unsubscribeBadges = eventBus.on('badges:updated', handleUpdated);
@@ -60,17 +42,22 @@ export function useUserBadges(userId?: string | null, isSelf = true) {
     window.addEventListener('anticeil_profile_updated', handleRelatedChange);
 
     return () => {
-      active = false;
       unsubscribeBadges();
       window.removeEventListener('anticeil_subscription_changed', handleRelatedChange);
       window.removeEventListener('anticeil_balance_changed', handleRelatedChange);
       window.removeEventListener('anticeil_profile_updated', handleRelatedChange);
     };
-  }, [canLoad, userId, isSelf]);
+  }, [canLoad, userId, isSelf, refetch]);
+
+  const refresh = async () => {
+    if (!canLoad) return null;
+    const result = await refetch();
+    return result.data ?? null;
+  };
 
   return {
-    summary: canLoad ? summary : null,
-    isLoading,
+    summary: canLoad ? query.data ?? null : null,
+    isLoading: query.isLoading,
     refresh,
   };
 }
