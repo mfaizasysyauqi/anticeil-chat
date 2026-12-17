@@ -78,47 +78,79 @@ defmodule Anticeil.Features.Community.Engine.Notifications do
     Bootstrap.ensure_tables()
     actor = Users.get_profile(caller_id)
 
-    targets =
+    raw_targets =
       cond do
         is_list(body["targetUserIds"]) and body["targetUserIds"] != [] -> body["targetUserIds"]
         body["userId"] not in [nil, "", "all"] -> [body["userId"]]
         true -> []
       end
+      |> Enum.map(&to_string/1)
+      |> Enum.reject(&(&1 in ["", "all"]))
+      |> Enum.uniq()
 
-    if targets == [] do
-      {:error, 400,
-       %{error: "RECIPIENTS_REQUIRED", message: "Daftar penerima notifikasi wajib diisi."}}
-    else
-      type = body["type"] || "mention"
+    targets = Enum.filter(raw_targets, &can_notify?(caller_id, &1, body["channelId"]))
 
-      created =
-        Dispatch.dispatch_user_notifications(%{
-          recipientIds: targets,
-          actorId: body["actorId"] || caller_id,
-          actorName: body["actorName"] || actor["name"],
-          actorUsername: body["actorUsername"],
-          actorAvatar: body["actorAvatar"] || actor["avatar"],
-          type: type,
-          title: body["title"] || "Notifikasi Baru",
-          summary: body["summary"] || "",
-          channelId: body["channelId"],
-          channelName: body["channelName"] || "general",
-          colonyId: body["colonyId"] || body["hubId"],
-          hubName: body["hubName"],
-          messageId: body["messageId"],
-          isMention: type == "mention" or body["isMention"] == true,
-          isEveryone: body["isEveryone"] == true,
-          isRoleMention: body["isRoleMention"] == true,
-          messageOwnerId: body["messageOwnerId"]
-        })
+    cond do
+      caller_id in [nil, "", "default-user"] ->
+        {:error, 401, %{error: "UNAUTHORIZED", message: "Autentikasi diperlukan."}}
 
-      {:ok,
-       %{
-         success: true,
-         id: created |> List.first() |> then(&(&1 && &1["id"])) || nil,
-         createdCount: length(created),
-         items: created
-       }}
+      raw_targets == [] ->
+        {:error, 400,
+         %{error: "RECIPIENTS_REQUIRED", message: "Daftar penerima notifikasi wajib diisi."}}
+
+      targets == [] ->
+        {:error, 403,
+         %{
+           error: "RECIPIENTS_NOT_ALLOWED",
+           message: "Anda hanya dapat mengirim notifikasi ke pengguna di colony atau percakapan yang sama."
+         }}
+
+      true ->
+        type = body["type"] || "mention"
+
+        created =
+          Dispatch.dispatch_user_notifications(%{
+            recipientIds: targets,
+            actorId: caller_id,
+            actorName: actor["name"],
+            actorUsername: actor["username"],
+            actorAvatar: actor["avatar"],
+            type: type,
+            title: body["title"] || "Notifikasi Baru",
+            summary: body["summary"] || "",
+            channelId: body["channelId"],
+            channelName: body["channelName"] || "general",
+            colonyId: body["colonyId"] || body["hubId"],
+            hubName: body["hubName"],
+            messageId: body["messageId"],
+            isMention: type == "mention" or body["isMention"] == true,
+            isEveryone: body["isEveryone"] == true,
+            isRoleMention: body["isRoleMention"] == true,
+            messageOwnerId: body["messageOwnerId"]
+          })
+
+        {:ok,
+         %{
+           success: true,
+           id: created |> List.first() |> then(&(&1 && &1["id"])) || nil,
+           createdCount: length(created),
+           items: created
+         }}
+    end
+  end
+
+  defp can_notify?(caller_id, target_id, channel_id) do
+    caller = to_string(caller_id || "")
+    target = to_string(target_id || "")
+    channel = to_string(channel_id || "")
+
+    cond do
+      caller == "" or target == "" -> false
+      caller == target -> false
+      channel == "" -> false
+      true ->
+        Anticeil.Features.Community.Moderation.Messages.verify_channel_access(caller, channel).ok and
+          Anticeil.Features.Community.Moderation.Messages.verify_channel_access(target, channel).ok
     end
   end
 
