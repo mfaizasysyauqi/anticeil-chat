@@ -24,3 +24,4 @@ serde_json = "1"
 flate2 = "1"
 regex = "1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+image-webp = "0.2"
