@@ -1,6 +1,6 @@
 import { hasSessionHint } from '@/core/network/auth-token';
 import { useState, useEffect, useCallback } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import type { AiSession, AiMessage, AtlasProject } from '@/shared/contracts/atlas-agent/index';
@@ -12,10 +12,31 @@ import {
 import { atlasAgentApi } from '@/shared/api/atlas-agent/datasources/atlas-agent-api.ts';
 
 export function useAtlasAgent() {
-  const [sessions, setSessions] = useState<AiSession[]>(() => {
-    // Read cleanly from local storage without any dummy session injection
-    return getStoredSessions();
+  const queryClient = useQueryClient();
+
+  const sessionsQuery = useQuery({
+    queryKey: ['atlas-sessions'],
+    queryFn: async (): Promise<AiSession[]> => {
+      const fetched = await atlasAgentApi.getSessions();
+      return Array.isArray(fetched) ? fetched : [];
+    },
+    enabled: hasSessionHint(),
+    staleTime: 0,
+    initialData: hasSessionHint() ? getStoredSessions() : undefined,
   });
+
+  const sessions = sessionsQuery.data ?? [];
+
+  // Cache TanStack adalah satu-satunya sumber kebenaran sesi; setter ini
+  // mempertahankan API lama untuk konsumen.
+  const setSessions = (
+    updater: AiSession[] | ((prev: AiSession[]) => AiSession[]),
+  ): void => {
+    queryClient.setQueryData<AiSession[]>(['atlas-sessions'], (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(() => {
     const storedId = getActiveSessionId();
@@ -72,20 +93,9 @@ export function useAtlasAgent() {
     });
   }, []);
 
-  const sessionsQuery = useQuery({
-    queryKey: ['atlas-sessions'],
-    queryFn: async (): Promise<AiSession[]> => {
-      const fetched = await atlasAgentApi.getSessions();
-      return Array.isArray(fetched) ? fetched : [];
-    },
-    enabled: hasSessionHint(),
-    staleTime: 0,
-  });
-
   // Load sessions from API / persistent backend on mount
   useEffect(() => {
     if (!hasSessionHint()) {
-      setSessions([]);
       setActiveSessionId(null);
       return;
     }
@@ -93,7 +103,6 @@ export function useAtlasAgent() {
     const fetched = sessionsQuery.data;
     if (!fetched) return;
 
-    setSessions(fetched);
     if (fetched.length > 0) {
       const currentActive = getActiveSessionId();
       if (!currentActive || !fetched.some((s) => s.id === currentActive)) {
