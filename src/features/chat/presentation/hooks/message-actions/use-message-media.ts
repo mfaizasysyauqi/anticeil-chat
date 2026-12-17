@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import confetti from 'canvas-confetti';
 import { checkTextRateLimit, recordTextMessage } from '@/shared/utils/text-limit';;
@@ -12,6 +13,20 @@ import type { UseMessageActionsOptions } from '@/features/chat/presentation/hook
 
 export function useMessageMedia(options: UseMessageActionsOptions) {
   const { currentUser, activeChannel, activeColony, members, setInputText, setMessagesMap, setIsMediaPickerOpen, setIsGiftModalOpen, t } = options;
+
+  const sendMessageMutation = useMutation({
+    mutationFn: (params: Parameters<typeof messageApi.sendMessage>) =>
+      messageApi.sendMessage(...params),
+  });
+  const sendMessage = (...args: Parameters<typeof messageApi.sendMessage>) =>
+    sendMessageMutation.mutateAsync(args);
+
+  const checkoutMutation = useMutation({
+    mutationFn: (params: Parameters<typeof subscriptionsApi.runGatewayCheckout>) =>
+      subscriptionsApi.runGatewayCheckout(...params),
+  });
+  const runGatewayCheckout = (...args: Parameters<typeof subscriptionsApi.runGatewayCheckout>) =>
+    checkoutMutation.mutateAsync(args);
 
   // Fullstack Discord Sticker sender (direct message attachment)
   const handleSendSticker = async (sticker: DiscordSticker) => {
@@ -52,7 +67,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
     };
 
     try {
-      const saved = await messageApi.sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;
@@ -102,7 +117,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
     };
 
     try {
-      const saved = await messageApi.sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;
@@ -163,7 +178,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
         ],
       };
 
-      const saved = await messageApi.sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, payload);
       setMessagesMap((prev) => {
         const list = prev[activeChannel.id] || [];
         if (list.some((m) => m.id === saved.id)) return prev;
@@ -174,7 +189,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
     };
 
     try {
-      await subscriptionsApi.runGatewayCheckout({
+      await runGatewayCheckout({
         checkoutPayload: { isGift: true, giftType: tier },
         createMidtransToken: () => giftsApi.createGiftToken(tier as any),
         verifyMidtransPayment: (orderId) => giftsApi.verifyGiftPayment(orderId),
@@ -182,7 +197,7 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
         verifyLoadingMessage: t('Memverifikasi pembayaran...'),
         pendingMessage: t('Menunggu pembayaran diselesaikan...'),
         errorMessage: t('Pembayaran gagal atau dibatalkan.'),
-        onVerified: async (verifyRes) => {
+        onVerified: async (verifyRes: any) => {
           await proceedPostMessage(verifyRes?.code, 'Midtrans');
         },
       });
