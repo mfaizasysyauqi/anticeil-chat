@@ -10,7 +10,7 @@ defmodule AnticeilWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     json_decoder: Jason,
     pass: ["text/plain"],
-    length: 150_000_000
+    length: 32_000_000
   )
 
   plug(Anticeil.Core.Plugs.AuthRateLimit)
