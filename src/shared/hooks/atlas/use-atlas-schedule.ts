@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   AtlasSchedule,
   AtlasScheduleRun,
@@ -36,6 +37,19 @@ const EMPTY_DATA: ScheduleData = {
   maxPromptChars: 4000,
 };
 
+const SCHEDULE_KEY = ['atlas-schedule'] as const;
+
+function normalizeScheduleData(response: AtlasScheduleListResponse): ScheduleData {
+  return {
+    schedules: Array.isArray(response.schedules) ? response.schedules : [],
+    runs: Array.isArray(response.runs) ? response.runs : [],
+    usage: response.usage || EMPTY_USAGE,
+    planId: response.planId || 'free',
+    planName: response.planName || 'Anticeil Free Tier',
+    maxPromptChars: response.maxPromptChars || 4000,
+  };
+}
+
 export interface AtlasScheduleState extends ScheduleData {
   canCreate: boolean;
   isLoading: boolean;
@@ -52,49 +66,40 @@ export interface AtlasScheduleState extends ScheduleData {
 }
 
 export function useAtlasSchedule(): AtlasScheduleState {
-  const [data, setData] = useState<ScheduleData>(EMPTY_DATA);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  const apply = useCallback((response: AtlasScheduleListResponse) => {
-    setData({
-      schedules: Array.isArray(response.schedules) ? response.schedules : [],
-      runs: Array.isArray(response.runs) ? response.runs : [],
-      usage: response.usage || EMPTY_USAGE,
-      planId: response.planId || 'free',
-      planName: response.planName || 'Anticeil Free Tier',
-      maxPromptChars: response.maxPromptChars || 4000,
-    });
-  }, []);
+  const query = useQuery({
+    queryKey: SCHEDULE_KEY,
+    queryFn: async () => normalizeScheduleData(await atlasScheduleApi.list()),
+  });
+
+  const mutation = useMutation({
+    mutationFn: (action: () => Promise<AtlasScheduleListResponse>) => action(),
+    onSuccess: (response) => {
+      queryClient.setQueryData(SCHEDULE_KEY, normalizeScheduleData(response));
+      setSaveError(null);
+    },
+    onError: () => setSaveError('Gagal menyimpan jadwal'),
+  });
+
+  const data = query.data ?? EMPTY_DATA;
 
   const refresh = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      apply(await atlasScheduleApi.list());
-      setError(null);
-    } catch {
-      setError('Gagal memuat jadwal');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [apply]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+    setSaveError(null);
+    await query.refetch();
+  }, [query]);
 
   const run = useCallback(
     async (action: () => Promise<AtlasScheduleListResponse>) => {
       try {
-        apply(await action());
-        setError(null);
+        await mutation.mutateAsync(action);
         return true;
       } catch {
-        setError('Gagal menyimpan jadwal');
         return false;
       }
     },
-    [apply],
+    [mutation],
   );
 
   const createSchedule = useCallback(
@@ -126,8 +131,8 @@ export function useAtlasSchedule(): AtlasScheduleState {
   return {
     ...data,
     canCreate: data.usage.activeCount < data.usage.maxItems,
-    isLoading,
-    error,
+    isLoading: query.isLoading || mutation.isPending,
+    error: saveError ?? (query.isError ? 'Gagal memuat jadwal' : null),
     createSchedule,
     updateSchedule,
     deleteSchedule,
