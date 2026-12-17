@@ -117,6 +117,7 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
             {/* MAIN CONTENT & MEMBERS CONTAINER */}
             <ChatContentContainer
               {...contentProps}
+              membersSidebarWidth={56 + sidebarWidth}
               renderFriendsMainPage={renderFriendsMainPage}
               renderMembersSidebarContent={renderMembersSidebarContent}
             />
