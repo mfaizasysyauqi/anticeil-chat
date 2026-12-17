@@ -2,56 +2,84 @@ defmodule Anticeil.Features.Community.Engine.Members do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Community.Engine.KvParity
 
+  @members_sql """
+  SELECT
+      u.id,
+      u."platformRole",
+      ui."firstName",
+      ui."lastName",
+      ui.email,
+      ui."imageUrl",
+      p.widgets AS profile_widgets,
+      pm_info."projectRoleName"
+  FROM "user" u
+  LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+  LEFT JOIN LATERAL (
+      SELECT widgets
+      FROM anticeil_user_profiles
+      WHERE user_id = u.id OR user_id = ui.id
+      LIMIT 1
+  ) p ON true
+  LEFT JOIN LATERAL (
+      SELECT pr.name as "projectRoleName"
+      FROM "project_member" pm
+      LEFT JOIN "project_role" pr ON pm."projectRoleId" = pr.id
+      WHERE pm."userId" = u.id AND (pm."projectId" = $2 OR $2 IS NULL)
+      ORDER BY
+          CASE
+              WHEN pr.name = 'Admin' THEN 1
+              WHEN pr.name = 'Editor' THEN 2
+              WHEN pr.name = 'Viewer' THEN 3
+              ELSE 4
+          END ASC
+      LIMIT 1
+  ) pm_info ON true
+  WHERE u."platformId" = $1 OR $1 IS NULL
+  ORDER BY
+      CASE
+          WHEN u."platformRole" = 'ADMIN' THEN 1
+          WHEN u."platformRole" = 'OPERATOR' THEN 2
+          WHEN pm_info."projectRoleName" = 'Admin' THEN 3
+          WHEN pm_info."projectRoleName" = 'Editor' THEN 4
+          WHEN pm_info."projectRoleName" = 'Viewer' THEN 5
+          ELSE 6
+      END ASC,
+      ui."firstName" ASC
+  LIMIT 200
+  """
+
+  @members_sql_without_project_roles """
+  SELECT
+      u.id,
+      u."platformRole",
+      ui."firstName",
+      ui."lastName",
+      ui.email,
+      ui."imageUrl",
+      p.widgets AS profile_widgets,
+      NULL AS "projectRoleName"
+  FROM "user" u
+  LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+  LEFT JOIN LATERAL (
+      SELECT widgets
+      FROM anticeil_user_profiles
+      WHERE user_id = u.id OR user_id = ui.id
+      LIMIT 1
+  ) p ON true
+  WHERE u."platformId" = $1 OR $1 IS NULL
+  ORDER BY
+      CASE
+          WHEN u."platformRole" = 'ADMIN' THEN 1
+          WHEN u."platformRole" = 'OPERATOR' THEN 2
+          ELSE 6
+      END ASC,
+      ui."firstName" ASC
+  LIMIT 200
+  """
+
   def get_members(platform_id, project_id \\ nil) do
     users =
-      case Db.query(
-             """
-             SELECT
-                 u.id,
-                 u."platformRole",
-                 ui."firstName",
-                 ui."lastName",
-                 ui.email,
-                 ui."imageUrl",
-                 p.widgets AS profile_widgets,
-                 pm_info."projectRoleName"
-             FROM "user" u
-             LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
-             LEFT JOIN LATERAL (
-                 SELECT widgets
-                 FROM anticeil_user_profiles
-                 WHERE user_id = u.id OR user_id = ui.id
-                 LIMIT 1
-             ) p ON true
-             LEFT JOIN LATERAL (
-                 SELECT pr.name as "projectRoleName"
-                 FROM "project_member" pm
-                 LEFT JOIN "project_role" pr ON pm."projectRoleId" = pr.id
-                 WHERE pm."userId" = u.id AND (pm."projectId" = $2 OR $2 IS NULL)
-                 ORDER BY
-                     CASE
-                         WHEN pr.name = 'Admin' THEN 1
-                         WHEN pr.name = 'Editor' THEN 2
-                         WHEN pr.name = 'Viewer' THEN 3
-                         ELSE 4
-                     END ASC
-                 LIMIT 1
-             ) pm_info ON true
-             WHERE u."platformId" = $1 OR $1 IS NULL
-             ORDER BY
-                 CASE
-                     WHEN u."platformRole" = 'ADMIN' THEN 1
-                     WHEN u."platformRole" = 'OPERATOR' THEN 2
-                     WHEN pm_info."projectRoleName" = 'Admin' THEN 3
-                     WHEN pm_info."projectRoleName" = 'Editor' THEN 4
-                     WHEN pm_info."projectRoleName" = 'Viewer' THEN 5
-                     ELSE 6
-                 END ASC,
-                 ui."firstName" ASC
-             LIMIT 200
-             """,
-             [platform_id, project_id]
-           ) do
+      case query_member_rows(platform_id, project_id) do
         {:ok, rows} -> rows
         _ -> nil
       end
@@ -113,6 +141,13 @@ defmodule Anticeil.Features.Community.Engine.Members do
             "status" => "online"
           }
         end)
+    end
+  end
+
+  defp query_member_rows(platform_id, project_id) do
+    case Db.query(@members_sql, [platform_id, project_id]) do
+      {:ok, rows} -> {:ok, rows}
+      _ -> Db.query(@members_sql_without_project_roles, [platform_id])
     end
   end
 
