@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
@@ -33,6 +34,33 @@ export function useColonyCreateJoin({
   setMembers,
   t,
 }: UseColonyCreateJoinOptions) {
+  const { mutateAsync: createColonyAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof colonyApi.createColony>[0]) =>
+      colonyApi.createColony(payload),
+  });
+  const createColony = (payload: Parameters<typeof colonyApi.createColony>[0]) =>
+    createColonyAsync(payload);
+
+  const { mutateAsync: getChannelsAsync } = useMutation({
+    mutationFn: (hubId: string) => channelApi.getChannels(hubId),
+  });
+  const getChannels = (hubId: string) => getChannelsAsync(hubId);
+
+  const { mutateAsync: useTemplateAsync } = useMutation({
+    mutationFn: (params: { code: string; body: Parameters<typeof colonyApi.useTemplate>[1] }) =>
+      colonyApi.useTemplate(params.code, params.body),
+  });
+  const useTemplate = (code: string, body: Parameters<typeof colonyApi.useTemplate>[1]) =>
+    useTemplateAsync({ code, body });
+
+  const { mutateAsync: joinHubAsync } = useMutation({
+    mutationFn: (params: {
+      code: string;
+      captchaProof?: Parameters<typeof colonyApi.joinHub>[2];
+    }) => colonyApi.joinHub(params.code, undefined, params.captchaProof),
+  });
+  const joinHub = (code: string, captchaProof?: Parameters<typeof colonyApi.joinHub>[2]) =>
+    joinHubAsync({ code, captchaProof });
   // Create / Join Server Modal
   const [isCreateHubOpen, setIsCreateHubOpen] = useState(false);
   const [newHubName, setNewHubName] = useState('');
@@ -49,7 +77,7 @@ export function useColonyCreateJoin({
     if (!newHubName.trim()) return;
 
     try {
-      const createdHub = await colonyApi.createColony({
+      const createdHub = await createColony({
         name: newHubName.trim(),
         description: newHubDesc.trim() || undefined,
         iconUrl: newHubIconUrl || undefined,
@@ -63,7 +91,7 @@ export function useColonyCreateJoin({
       if (setMembers) setMembers([]);
       setActiveColonyId(createdHub.id);
 
-      let colonyChannels = await channelApi.getChannels(createdHub.id);
+      let colonyChannels = await getChannels(createdHub.id);
       if (!colonyChannels || colonyChannels.length === 0) {
         const [defaultCh, defaultVoice] = await Promise.all([
           channelApi.createChannel({
@@ -119,7 +147,7 @@ export function useColonyCreateJoin({
 
       // Template Blueprint Instantiation
       if (code.startsWith('tpl-')) {
-        const instantiatedHub = await colonyApi.useTemplate(code, {
+        const instantiatedHub = await useTemplate(code, {
           name: newHubName.trim() || undefined,
         });
         const updatedHubs = [...colonies.filter((h) => h.id !== instantiatedHub.id), instantiatedHub];
@@ -127,7 +155,7 @@ export function useColonyCreateJoin({
         saveStoredColonies(updatedHubs);
         setActiveColonyId(instantiatedHub.id);
 
-        const colonyChannels = await channelApi.getChannels(instantiatedHub.id);
+        const colonyChannels = await getChannels(instantiatedHub.id);
         if (colonyChannels && colonyChannels.length > 0) {
           setChannels((prev) => [...prev.filter((c) => c.colonyId !== instantiatedHub.id), ...colonyChannels]);
           setActiveChannelId(colonyChannels[0].id);
@@ -139,7 +167,7 @@ export function useColonyCreateJoin({
         return;
       }
 
-      const joinedHub = await colonyApi.joinHub(code, undefined, captchaProof);
+      const joinedHub = await joinHub(code, captchaProof);
       setColonies((prev) => {
         const next = [...prev.filter((h) => h.id !== joinedHub.id), joinedHub];
         saveStoredColonies(next);
@@ -148,7 +176,7 @@ export function useColonyCreateJoin({
       setActiveColonyId(joinedHub.id);
 
       let targetChannelId: string | null = null;
-      const colonyChannels = await channelApi.getChannels(joinedHub.id);
+      const colonyChannels = await getChannels(joinedHub.id);
       if (colonyChannels && colonyChannels.length > 0) {
         setChannels((prev) => [...prev.filter((c) => c.colonyId !== joinedHub.id), ...colonyChannels]);
         const pathParts = window.location.pathname.split('/').filter(Boolean);
