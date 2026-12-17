@@ -1,16 +1,15 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { Users, Plus, Gem, Crown, Droplet, Flower2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
-import { Colony, ColonyMember, CommunityCustomRole } from '@/core/types';
-import { colonyApi } from '@/shared/api/colonies/colonies-api';
+import { Colony, ColonyMember } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateStage } from '@/shared/ui/nameplate-renderer';
 import {
-  getDeclaredNameplateTextTone,
   getNameplateTextClassName,
+  useNameplateTextTone,
 } from '@/shared/ui/nameplate-text-tone';
 import {
   resolveCosmeticMediaUrl,
@@ -27,65 +26,128 @@ export interface ColonyMembersSidebarProps {
   t: (key: string, params?: Record<string, any>) => string;
 }
 
+interface MemberRowProps {
+  member: ColonyMember;
+  isHovered: boolean;
+  onHoverChange: (memberId: string | null) => void;
+  t: (key: string, params?: Record<string, any>) => string;
+}
+
+function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
+  const memberNameplate = member.nameplate;
+  const memberCustomUrls = member.customCosmeticUrls;
+  const hasNameplate = Boolean(memberNameplate && memberNameplate !== 'none');
+
+  const nameplateMediaUrl = hasNameplate
+    ? resolveCosmeticMediaUrl('nameplate', memberNameplate, memberCustomUrls)
+    : null;
+
+  const nameplateTextTone = useNameplateTextTone({
+    nameplateId: memberNameplate,
+    imageUrl: nameplateMediaUrl,
+  });
+
+  return (
+    <button
+      onMouseEnter={() => onHoverChange(member.id)}
+      onMouseLeave={() => onHoverChange(null)}
+      onClick={() =>
+        openUserProfilePopup({
+          userId: member.id,
+          member,
+          anchor: 'top-right',
+          source: 'member-list',
+        })
+      }
+      className={cn(
+        'w-full relative flex items-center justify-start gap-2.5 px-2.5 text-left transition-colors group cursor-pointer',
+        hasNameplate
+          ? 'aspect-[5/1] py-0'
+          : 'py-1.5 rounded-md overflow-hidden hover:bg-sidebar-accent',
+      )}
+    >
+      {hasNameplate && (
+        <NameplateStage
+          nameplateId={memberNameplate}
+          imageUrl={nameplateMediaUrl}
+          playMode="on-active"
+          active={isHovered}
+          className="absolute inset-0 z-0 pointer-events-none"
+        />
+      )}
+      <CommunityAvatar
+        name={member.name}
+        imageUrl={member.avatar}
+        avatarDecoration={member.avatarDecoration}
+        avatarDecorationUrl={resolveCosmeticMediaUrl(
+          'avatarDecoration',
+          member.avatarDecoration,
+          memberCustomUrls,
+        )}
+        size={NAMEPLATE_LAYOUT.SIZES.compact.avatarPx}
+        status={member.status}
+        showStatus
+        className="z-10"
+      />
+      <div className="flex flex-col min-w-0 flex-1 relative z-10">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <DisplayNameText
+            name={member.name}
+            userId={member.id}
+            displayNameStyle={member.displayNameStyle}
+            className={cn(
+              'truncate',
+              hasNameplate
+                ? cn(
+                    NAMEPLATE_LAYOUT.SIZES.compact.nameClass,
+                    getNameplateTextClassName(nameplateTextTone),
+                  )
+                : cn(
+                    'text-xs font-medium',
+                    member.status === 'offline' ? 'text-muted-foreground' : 'text-foreground',
+                  ),
+            )}
+          />
+          <RoleBadge role={member.role} roleLabel={member.roleLabel} />
+          {member.isBooster && (
+            <span title={t('Colony Booster')} className="text-accent-pink-text shrink-0">
+              <Gem className="size-3" />
+            </span>
+          )}
+          {member.subscriptionPlan === 'royal_enterprise' && (
+            <span title={t('Royal')} className="text-tier-royal-text shrink-0">
+              <Crown className="size-3" />
+            </span>
+          )}
+          {member.subscriptionPlan === 'nectar_boost' && (
+            <span title={t('Nectar')} className="text-tier-nectar-text shrink-0">
+              <Droplet className="size-3" />
+            </span>
+          )}
+          {member.subscriptionPlan === 'nectar_basic' && (
+            <span title={t('Pollen Tier')} className="text-tier-pollen-text shrink-0">
+              <Flower2 className="size-3" />
+            </span>
+          )}
+        </div>
+        {member.customStatus && (
+          <span className="text-xss text-muted-foreground/70 truncate">{member.customStatus}</span>
+        )}
+      </div>
+    </button>
+  );
+}
+
 export function ColonyMembersSidebar({
-  colonyId,
+  colonyId: _colonyId,
   activeColony: _activeColony,
   displayMembers,
   onInviteClick,
   onStartDM: _onStartDM,
   t,
 }: ColonyMembersSidebarProps) {
-  const [roles, setRoles] = useState<CommunityCustomRole[]>([]);
   const [hoveredMemberId, setHoveredMemberId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!colonyId || colonyId === 'anticeil') {
-      setRoles([]);
-      return;
-    }
-    let mounted = true;
-    colonyApi.getRoles(colonyId).then((fetched) => {
-      if (mounted && Array.isArray(fetched)) setRoles(fetched);
-    }).catch(() => {});
-
-    const onUpdated = (e: Event) => {
-      const detail = (e as CustomEvent<{ colonyId: string; roles: CommunityCustomRole[] }>).detail;
-      if (detail?.colonyId === colonyId && Array.isArray(detail.roles)) {
-        setRoles(detail.roles);
-      }
-    };
-    const onRolesChanged = (e: Event) => {
-      const detail = (e as CustomEvent<{ colonyId?: string }>).detail;
-      if (detail?.colonyId && detail.colonyId !== colonyId) return;
-      colonyApi
-        .getRoles(colonyId)
-        .then((fetched) => {
-          if (mounted && Array.isArray(fetched)) setRoles(fetched);
-        })
-        .catch(() => {});
-    };
-    window.addEventListener('anticeil_colony_roles_updated', onUpdated);
-    window.addEventListener('anticeil_colony_roles_changed', onRolesChanged);
-    return () => {
-      mounted = false;
-      window.removeEventListener('anticeil_colony_roles_updated', onUpdated);
-      window.removeEventListener('anticeil_colony_roles_changed', onRolesChanged);
-    };
-  }, [colonyId]);
-
-  const getMemberRoleColor = (member: ColonyMember): string | undefined => {
-    if (roles.length === 0) return undefined;
-    const roleKey = (member.role || 'member').toLowerCase();
-    const matched = roles.find(
-      (r) =>
-        r.name?.toLowerCase() === roleKey ||
-        r.id?.toLowerCase().includes(roleKey),
-    );
-    const everyone = roles.find((r) => r.id === 'everyone');
-    const col = matched?.color || everyone?.color;
-    if (!col || col.toLowerCase() === '#94a3b8') return undefined;
-    return col;
-  };
   const roleGroups = useMemo(
     () => [
       {
@@ -156,117 +218,15 @@ export function ColonyMembersSidebar({
                   <span>{matchedMembers.length}</span>
                 </div>
                 <div className="space-y-0.5">
-                  {matchedMembers.map((member) => {
-                    const anyMember = member as any;
-                    const memberNameplate = anyMember.nameplate;
-                    const memberCustomUrls = anyMember.customCosmeticUrls;
-                    const hasNameplate = Boolean(memberNameplate && memberNameplate !== 'none');
-                    return (
-                    <button
+                  {matchedMembers.map((member) => (
+                    <MemberRow
                       key={member.id}
-                      onMouseEnter={() => setHoveredMemberId(member.id)}
-                      onMouseLeave={() => setHoveredMemberId((prev) => (prev === member.id ? null : prev))}
-                      onClick={() =>
-                        openUserProfilePopup({
-                          userId: member.id,
-                          member,
-                          anchor: 'top-right',
-                          source: 'member-list',
-                        })
-                      }
-                      className={cn(
-                        'w-full relative flex items-center justify-start gap-2.5 px-2.5 text-left transition-colors group cursor-pointer',
-                        hasNameplate
-                          ? 'aspect-[5/1] py-0'
-                          : 'py-1.5 rounded-md overflow-hidden hover:bg-sidebar-accent',
-                      )}
-                    >
-                      {hasNameplate && (
-                        <NameplateStage
-                          nameplateId={memberNameplate}
-                          imageUrl={resolveCosmeticMediaUrl(
-                            'nameplate',
-                            memberNameplate,
-                            memberCustomUrls,
-                          )}
-                          playMode="on-active"
-                          active={hoveredMemberId === member.id}
-                          className="absolute inset-0 z-0 pointer-events-none"
-                        />
-                      )}
-                      <CommunityAvatar
-                        name={member.name}
-                        imageUrl={member.avatar}
-                        avatarDecoration={anyMember.avatarDecoration}
-                        avatarDecorationUrl={resolveCosmeticMediaUrl(
-                          'avatarDecoration',
-                          anyMember.avatarDecoration,
-                          memberCustomUrls,
-                        )}
-                        size={NAMEPLATE_LAYOUT.SIZES.compact.avatarPx}
-                        status={member.status}
-                        showStatus
-                        className="z-10"
-                      />
-                      <div className="flex flex-col min-w-0 flex-1 relative z-10">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <DisplayNameText
-                            name={member.name}
-                            userId={member.id}
-                            displayNameStyle={(member as any).displayNameStyle}
-                            style={
-                              getMemberRoleColor(member)
-                                ? { color: getMemberRoleColor(member) }
-                                : undefined
-                            }
-                            className={cn(
-                              'truncate',
-                              hasNameplate
-                                ? cn(
-                                    NAMEPLATE_LAYOUT.SIZES.compact.nameClass,
-                                    getNameplateTextClassName(
-                                      getDeclaredNameplateTextTone(memberNameplate),
-                                    ),
-                                  )
-                                : cn(
-                                    'text-xs font-medium',
-                                    member.status === 'offline'
-                                      ? 'text-muted-foreground/60'
-                                      : 'text-foreground group-hover:text-primary',
-                                  ),
-                            )}
-                          />
-                          <RoleBadge role={member.role} roleLabel={member.roleLabel} />
-                          {member.isBooster && (
-                            <span title={t('Colony Booster')} className="text-accent-pink-text shrink-0">
-                              <Gem className="size-3" />
-                            </span>
-                          )}
-                          {member.subscriptionPlan === 'royal_enterprise' && (
-                            <span title={t('Royal')} className="text-tier-royal-text shrink-0">
-                              <Crown className="size-3" />
-                            </span>
-                          )}
-                          {member.subscriptionPlan === 'nectar_boost' && (
-                            <span title={t('Nectar')} className="text-tier-nectar-text shrink-0">
-                              <Droplet className="size-3" />
-                            </span>
-                          )}
-                          {member.subscriptionPlan === 'nectar_basic' && (
-                            <span title={t('Pollen Tier')} className="text-tier-pollen-text shrink-0">
-                              <Flower2 className="size-3" />
-                            </span>
-                          )}
-                        </div>
-                        {member.customStatus && (
-                          <span className="text-xss text-muted-foreground/70 truncate">
-                            {member.customStatus}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                    );
-                  })}
+                      member={member}
+                      isHovered={hoveredMemberId === member.id}
+                      onHoverChange={setHoveredMemberId}
+                      t={t}
+                    />
+                  ))}
                 </div>
               </div>
             );
