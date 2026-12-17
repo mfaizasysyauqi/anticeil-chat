@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import type { AiArtifact, AiEngineConfig, AiMessage, AiMessageAttachment, AiSession, AiSystemContext } from '@/shared/contracts/atlas-agent/index';
@@ -57,6 +58,13 @@ export function useAtlasSendMessage({
   selectedVoiceId?: string;
   t: (key: string, params?: Record<string, any>) => string;
 }) {
+  const { mutateAsync: turnApplicantAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+      copilotApi.turnApplicant(payload),
+  });
+  const turnApplicant = (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+    turnApplicantAsync(payload);
+
   const handleSendMessage = async (promptToSend?: string, baseMessages?: AiMessage[]) => {
     if (!currentUser && requireAuth) {
       requireAuth(
@@ -172,7 +180,7 @@ export function useAtlasSendMessage({
           return;
         }
 
-        const res = await copilotApi.turnApplicant({
+        const res = await turnApplicant({
           text: textToSend,
           sourceLang: 'id',
           targetLang: 'id',

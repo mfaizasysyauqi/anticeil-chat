@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import { useActivityHeartbeat } from '@/shared/hooks/use-activity-heartbeat';
@@ -33,6 +34,14 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
   } = options;
 
   useActivityHeartbeat(Boolean(activeCallChannelId && selectedAntAppId));
+
+  const { mutateAsync: setActiveActivityAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof gamesAppsApi.setActiveActivity>[0]) =>
+      gamesAppsApi.setActiveActivity(payload),
+  });
+  const setActiveActivity = (payload: Parameters<typeof gamesAppsApi.setActiveActivity>[0]) => {
+    setActiveActivityAsync(payload).catch(() => {});
+  };
 
   const handleLaunchAntApp = useCallback(
     async (
@@ -108,7 +117,7 @@ export function useAntAppLauncher(options: UseAntAppLauncherOptions) {
           payload: { appId },
         });
 
-        void gamesAppsApi.setActiveActivity({
+        setActiveActivity({
           appId,
           title: app.title,
           subtitle: voiceDest.name ? t('Di #{{channel}}', { channel: voiceDest.name }) : t('Sedang berjalan'),
