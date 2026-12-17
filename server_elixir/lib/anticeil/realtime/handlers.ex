@@ -122,12 +122,10 @@ defmodule Anticeil.Realtime.Handlers do
 
   def handle_event("COMMUNITY_PRESENCE_UPDATE", data, state) do
     data = if is_map(data), do: data, else: %{}
+    user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
 
-    target_uid =
-      (is_map(state.user) && (state.user["id"] || state.user["sub"])) || data["userId"]
-
-    if target_uid not in [nil, "", "default-user"] do
-      State.set_user_presence_status(target_uid, data["status"], data["customText"])
+    if user_id not in [nil, "", "default-user"] do
+      State.set_user_presence_status(user_id, data["status"], data["customText"])
     end
 
     {state, []}
@@ -141,10 +139,18 @@ defmodule Anticeil.Realtime.Handlers do
     if channel_id == "" or user_id in [nil, ""] do
       {state, []}
     else
-      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_TYPING", %{
-        "channelId" => channel_id,
-        "userId" => user_id
-      })
+      access =
+        Anticeil.Features.Community.Moderation.Messages.verify_channel_access(
+          user_id,
+          channel_id
+        )
+
+      if access.ok do
+        Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_TYPING", %{
+          "channelId" => channel_id,
+          "userId" => user_id
+        })
+      end
 
       {state, []}
     end
@@ -174,32 +180,32 @@ defmodule Anticeil.Realtime.Handlers do
     if channel_id == "" or sender_id in [nil, ""] or action not in allowed do
       {state, []}
     else
+      access =
+        Anticeil.Features.Community.Moderation.Messages.verify_channel_access(
+          sender_id,
+          channel_id
+        )
+
       can_moderate =
-        if action == "STAGE_HAND_RAISE" do
-          true
-        else
-          meta =
-            Anticeil.Features.Community.Engine.Channels.resolve_channel_meta(channel_id)
+        cond do
+          not access.ok ->
+            false
 
-          hub_id = meta && meta.hubId
+          action == "STAGE_HAND_RAISE" ->
+            true
 
-          cond do
-            hub_id in [nil, "", "anticeil"] ->
-              true
+          true ->
+            meta =
+              Anticeil.Features.Community.Engine.Channels.resolve_channel_meta(channel_id)
 
-            true ->
-              role =
-                case Anticeil.Core.Db.query(
-                       "SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1",
-                       [hub_id, sender_id]
-                     ) do
-                  {:ok, [row | _]} -> row["role"]
-                  _ -> nil
-                end
+            hub_id = meta && meta.hubId
+            is_privileged = stage_moderator?(hub_id, sender_id)
 
-              role in ["owner", "admin", "moderator"] or
-                Anticeil.Core.Users.is_official_platform_admin?(sender_id)
-          end
+            if action in ["STAGE_SPEAKER_PROMOTE", "STAGE_SPEAKER_DEMOTE"] do
+              is_privileged
+            else
+              hub_id in [nil, "", "anticeil"] or is_privileged
+            end
         end
 
       if can_moderate do
@@ -252,6 +258,29 @@ defmodule Anticeil.Realtime.Handlers do
 
       _ ->
         {state, []}
+    end
+  end
+
+  defp stage_moderator?(hub_id, user_id) do
+    if Anticeil.Core.Users.is_official_platform_admin?(user_id) do
+      true
+    else
+      case to_string(hub_id || "") do
+        "" ->
+          false
+
+        id ->
+          case Anticeil.Core.Db.query(
+                 "SELECT role FROM anticeil_community_members WHERE hub_id = $1 AND user_id = $2 LIMIT 1",
+                 [id, user_id]
+               ) do
+            {:ok, [row | _]} ->
+              to_string(row["role"] || "") in ["owner", "admin", "moderator"]
+
+            _ ->
+              false
+          end
+      end
     end
   end
 
