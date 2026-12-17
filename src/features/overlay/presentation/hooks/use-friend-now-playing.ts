@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 import type { OverlayNotificationPayload } from '@/shared/contracts/overlay/overlay';
@@ -21,24 +22,19 @@ export function useFriendNowPlaying({
   const activeMatchesRef = useRef<Set<string>>(new Set());
   const initializedRef = useRef(false);
 
-  useEffect(() => {
-    if (!enabled) {
-      activeMatchesRef.current.clear();
-      initializedRef.current = false;
-      return;
-    }
-    let active = true;
-
-    const poll = async () => {
+  const query = useQuery({
+    queryKey: ['friend-now-playing'],
+    queryFn: async () => {
       const [myActivity, friends] = await Promise.all([
         gamesAppsApi.getActiveActivity(),
         friendsApi.getFriends(),
       ]);
-      if (!active || !myActivity?.appId) return;
+      if (!myActivity?.appId) return { matches: [] };
 
       const targets = friends
         .filter((friend) => friend.status !== 'offline')
         .slice(0, MAX_FRIENDS_PER_POLL);
+
       const activities = await Promise.all(
         targets.map(async (friend) => ({
           friendId: friend.id,
@@ -46,45 +42,51 @@ export function useFriendNowPlaying({
           activity: await gamesAppsApi.getActiveActivity(friend.id),
         })),
       );
-      if (!active) return;
 
-      const matches = findNowPlayingMatches({
-        myAppId: myActivity.appId,
-        myAppTitle: myActivity.title,
-        friends: activities.map(({ friendId, friendName, activity }) => ({
-          friendId,
-          friendName,
-          appId: activity?.appId,
-          appTitle: activity?.title,
-        })),
-      });
+      return {
+        matches: findNowPlayingMatches({
+          myAppId: myActivity.appId,
+          myAppTitle: myActivity.title,
+          friends: activities.map(({ friendId, friendName, activity }) => ({
+            friendId,
+            friendName,
+            appId: activity?.appId,
+            appTitle: activity?.title,
+          })),
+        }),
+      };
+    },
+    enabled,
+    refetchInterval: enabled ? POLL_INTERVAL_MS : false,
+    refetchIntervalInBackground: false,
+  });
 
-      if (initializedRef.current) {
-        for (const match of matches) {
-          if (activeMatchesRef.current.has(match.key)) continue;
-          pushNotification({
-            category: 'now-playing',
-            title: translate('Sedang Diputar'),
-            body: translate('{{name}} sedang memainkan {{activity}}.', {
-              name: match.friendName || translate('Teman Anda'),
-              activity: match.appTitle,
-            }),
-          });
-        }
+  const matches = query.data?.matches;
+
+  useEffect(() => {
+    if (!enabled) {
+      activeMatchesRef.current.clear();
+      initializedRef.current = false;
+      return;
+    }
+
+    if (!matches) return;
+
+    if (initializedRef.current) {
+      for (const match of matches) {
+        if (activeMatchesRef.current.has(match.key)) continue;
+        pushNotification({
+          category: 'now-playing',
+          title: translate('Sedang Diputar'),
+          body: translate('{{name}} sedang memainkan {{activity}}.', {
+            name: match.friendName || translate('Teman Anda'),
+            activity: match.appTitle,
+          }),
+        });
       }
+    }
 
-      activeMatchesRef.current = new Set(matches.map((match) => match.key));
-      initializedRef.current = true;
-    };
-
-    poll().catch(() => {});
-    const interval = window.setInterval(() => {
-      poll().catch(() => {});
-    }, POLL_INTERVAL_MS);
-
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-    };
-  }, [enabled, pushNotification, translate]);
+    activeMatchesRef.current = new Set(matches.map((match) => match.key));
+    initializedRef.current = true;
+  }, [enabled, matches, pushNotification, translate]);
 }
