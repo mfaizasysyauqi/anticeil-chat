@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { useTranslation } from '@/core/i18n/index';
@@ -156,10 +157,22 @@ export function useUserProfileDialog({
     };
   }, [targetUserId, isSelfMode, currentUser?.id, actualColonies]);
 
+  const { mutateAsync: updateProfileAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof profileApi.updateProfile>[0]) =>
+      profileApi.updateProfile(payload),
+  });
+  const updateProfile = (payload: Parameters<typeof profileApi.updateProfile>[0]) =>
+    updateProfileAsync(payload);
+
+  const { mutateAsync: saveNoteAsync } = useMutation({
+    mutationFn: (params: { userId: string; note: string }) =>
+      api.put(`/v1/users/${encodeURIComponent(params.userId)}/note`, { note: params.note }),
+  });
+
   const handleSaveThought = async () => {
     setIsSavingThought(true);
     try {
-      const updated = await profileApi.updateProfile({
+      const updated = await updateProfile({
         statusThought: statusThoughtInput.trim(),
       });
       setProfileData(updated);
@@ -179,7 +192,7 @@ export function useUserProfileDialog({
     } catch {}
     if (noteSaveTimerRef.current) clearTimeout(noteSaveTimerRef.current);
     noteSaveTimerRef.current = setTimeout(() => {
-      api.put(`/v1/users/${encodeURIComponent(targetUserId)}/note`, { note: val }).catch(() => {});
+      void saveNoteAsync({ userId: targetUserId, note: val }).catch(() => {});
     }, 350);
   };
 

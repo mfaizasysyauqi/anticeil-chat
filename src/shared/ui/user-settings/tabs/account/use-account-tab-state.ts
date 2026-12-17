@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import { securityApi, type AccountStandingResponse, type FamilyConnection } from '@/shared/api/user-settings/security-api';
@@ -150,10 +151,18 @@ export function useAccountTabState({
 
   const effectiveIdentity = identityStatus || currentUser || {};
 
+  const disableAccountMutation = useMutation({
+    mutationFn: () => securityApi.disableAccount(),
+  });
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: (password?: string) => securityApi.deleteAccount(password),
+  });
+
   const handleDisableAccount = async () => {
     setIsDisablingAccount(true);
     try {
-      await securityApi.disableAccount();
+      await disableAccountMutation.mutateAsync();
       toast.success(t('Akun Anda telah dinonaktifkan sementara.'));
       setShowDisableDialog(false);
       onLogout?.();
@@ -167,7 +176,7 @@ export function useAccountTabState({
   const handleDeleteAccount = async () => {
     setIsDeletingAccount(true);
     try {
-      await securityApi.deleteAccount(deletePasswordInput || undefined);
+      await deleteAccountMutation.mutateAsync(deletePasswordInput || undefined);
       toast.success(t('Akun Anticeil Anda berhasil dihapus secara permanen.'));
       setShowDeleteDialog(false);
       onLogout?.();
