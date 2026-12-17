@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 
@@ -23,6 +24,32 @@ export function useUserProfileFriendship({
   currentUser,
   t,
 }: UseUserProfileFriendshipParams) {
+  const friendshipMutations = {
+    deleteFriend: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.deleteFriend>) =>
+        friendsApi.deleteFriend(...args),
+    }),
+    sendFriendRequest: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.sendFriendRequest>) =>
+        friendsApi.sendFriendRequest(...args),
+    }),
+    unblockUser: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.unblockUser>) =>
+        friendsApi.unblockUser(...args),
+    }),
+    blockUser: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.blockUser>) => friendsApi.blockUser(...args),
+    }),
+  };
+
+  const deleteFriend = (...args: Parameters<typeof friendsApi.deleteFriend>) =>
+    friendshipMutations.deleteFriend.mutateAsync(args);
+  const sendFriendRequest = (...args: Parameters<typeof friendsApi.sendFriendRequest>) =>
+    friendshipMutations.sendFriendRequest.mutateAsync(args);
+  const unblockUser = (...args: Parameters<typeof friendsApi.unblockUser>) =>
+    friendshipMutations.unblockUser.mutateAsync(args);
+  const blockUser = (...args: Parameters<typeof friendsApi.blockUser>) =>
+    friendshipMutations.blockUser.mutateAsync(args);
   const [localRemoved, setLocalRemoved] = useState(false);
   const [localBlocked, setLocalBlocked] = useState<boolean | null>(null);
   const [localPendingSent, setLocalPendingSent] = useState(false);
@@ -42,7 +69,7 @@ export function useUserProfileFriendship({
         if (!Array.isArray(friends) && friends?.onDeleteFriend) {
           await friends.onDeleteFriend(targetUserId);
         } else {
-          await friendsApi.deleteFriend(targetUserId, currentUser?.id);
+          await deleteFriend(targetUserId, currentUser?.id);
           toast.success(t('Teman dihapus'));
         }
       } catch {
@@ -55,7 +82,7 @@ export function useUserProfileFriendship({
         if (!Array.isArray(friends) && friends?.onAddFriend) {
           await friends.onAddFriend(username || resolvedDisplayName, targetUserId);
         } else {
-          await friendsApi.sendFriendRequest(username || resolvedDisplayName, targetUserId);
+          await sendFriendRequest(username || resolvedDisplayName, targetUserId);
           toast.success(t('Permintaan pertemanan terkirim!'));
         }
       } catch {
@@ -76,7 +103,7 @@ export function useUserProfileFriendship({
     if (!Array.isArray(friends) && friends?.onAddFriend) {
       await friends.onAddFriend(targetUsername, userId);
     } else {
-      await friendsApi.sendFriendRequest(targetUsername, userId);
+      await sendFriendRequest(targetUsername, userId);
       toast.success(t('Permintaan pertemanan terkirim ke') + ` ${targetUsername}!`);
     }
   };
@@ -89,7 +116,7 @@ export function useUserProfileFriendship({
         if (!Array.isArray(friends) && friends?.onUnblockUser) {
           await friends.onUnblockUser(targetUserId);
         } else {
-          await friendsApi.unblockUser(targetUserId, currentUser?.id);
+          await unblockUser(targetUserId, currentUser?.id);
           toast.success(t('Pengguna telah dibuka blokirnya'));
         }
       } catch {
@@ -108,7 +135,7 @@ export function useUserProfileFriendship({
             avatar: avatarUrl,
           });
         } else {
-          await friendsApi.blockUser(targetUserId, currentUser?.id);
+          await blockUser(targetUserId, currentUser?.id);
           toast.success(t('Pengguna berhasil diblokir'));
         }
       } catch {
