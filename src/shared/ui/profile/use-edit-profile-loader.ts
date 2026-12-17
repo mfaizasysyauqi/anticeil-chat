@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState, useEffect, useCallback, type Dispatch, type SetStateAction } from 'react';
 import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { hasNectarThemeAccess } from '@/shared/contracts/billing/plan-entitlements';
@@ -29,6 +30,11 @@ export function useEditProfileLoader({
   setProfileWidgets,
   setUserColoniesList,
 }: UseEditProfileLoaderParams) {
+  const getShopItemsMutation = useMutation({
+    mutationFn: (args: Parameters<typeof shopApi.getItems>) => shopApi.getItems(...args),
+  });
+  const getShopItems = (...args: Parameters<typeof shopApi.getItems>) =>
+    getShopItemsMutation.mutateAsync(args);
   const [profileBannerColor, setProfileBannerColor] = useState(() =>
     resolveCssVarHex('--profile-default-banner', '#5c4d44'),
   );
@@ -239,7 +245,7 @@ export function useEditProfileLoader({
       }
       if (!list || list.length === 0) {
         try {
-          const items = await shopApi.getItems('avatar_decoration');
+          const items = await getShopItems('avatar_decoration');
           if (Array.isArray(items) && items.length > 0) {
             list = items;
             setShopAvatarDecorations(items);
@@ -271,7 +277,7 @@ export function useEditProfileLoader({
         }
         if (!list || list.length === 0) {
           try {
-            const items = await shopApi.getItems(category);
+            const items = await getShopItems(category);
             if (Array.isArray(items) && items.length > 0) {
               list = items;
             }
