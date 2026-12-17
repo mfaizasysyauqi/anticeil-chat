@@ -218,6 +218,40 @@ defmodule AnticeilWeb.Router do
     )
   end
 
+  scope "/api/v1/connectors/mcp" do
+    pipe_through(:api)
+
+    get(
+      "/servers",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :index
+    )
+
+    post(
+      "/servers",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :create
+    )
+
+    post(
+      "/servers/:id/test",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :test
+    )
+
+    delete(
+      "/servers/:id",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :delete
+    )
+
+    post(
+      "/servers/:id/call",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :call_tool
+    )
+  end
+
   scope "/api/v1/connectors/creator" do
     pipe_through(:api)
 
