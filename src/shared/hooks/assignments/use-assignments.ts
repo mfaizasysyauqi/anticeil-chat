@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { eventBus } from '@/core/events/eventBus';
 import { useTranslation } from '@/core/i18n';
@@ -6,52 +7,75 @@ import type { AssignmentItem } from '@/shared/contracts/assignments/assignment';
 import { assignmentsApi } from '@/shared/api/assignments/repositories/assignments-repository.ts';
 import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 
+const ASSIGNMENTS_KEY = ['assignments'] as const;
+
 export function useAssignments(initialData: AssignmentItem[] = []) {
   const { t } = useTranslation();
-  const [assignments, setAssignments] = useState<AssignmentItem[]>(initialData);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  const fetchAssignments = useCallback(async () => {
-    setIsLoading(true);
-    try {
+  const query = useQuery({
+    queryKey: ASSIGNMENTS_KEY,
+    queryFn: async () => {
       const data = await assignmentsApi.getAssignments();
-      if (Array.isArray(data)) {
-        setAssignments(data);
-      }
-    } catch {
-      // Keep optimistic
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: authenticationSession.hasSession(),
+    initialData: initialData.length > 0 ? initialData : undefined,
+  });
+
+  const { refetch } = query;
 
   useEffect(() => {
     const load = () => {
-      if (authenticationSession.hasSession()) {
-        fetchAssignments();
-      }
+      if (authenticationSession.hasSession()) void refetch();
     };
-    load();
     return eventBus.on('auth:session-changed', load);
-  }, [fetchAssignments]);
+  }, [refetch]);
+
+  const setAssignments = (
+    updater: AssignmentItem[] | ((prev: AssignmentItem[]) => AssignmentItem[]),
+  ): void => {
+    queryClient.setQueryData<AssignmentItem[]>(ASSIGNMENTS_KEY, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: (data: Partial<AssignmentItem>) => assignmentsApi.createAssignment(data),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ cardId, updates }: { cardId: string; updates: Record<string, unknown> }) =>
+      assignmentsApi.updateAssignment(cardId, updates as any),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (cardId: string) => assignmentsApi.deleteAssignment(cardId),
+  });
 
   // Listen for channel/colony deletions to automatically cascade-remove assignments
   useEffect(() => {
+    const removeAssignments = (predicate: (item: AssignmentItem) => boolean) => {
+      queryClient.setQueryData<AssignmentItem[]>(ASSIGNMENTS_KEY, (prev) =>
+        (prev ?? []).filter((item) => !predicate(item)),
+      );
+    };
+
     const handleChannelDeleted = (e: any) => {
       const deletedChannelId = e?.detail?.channelId;
       if (deletedChannelId) {
-        setAssignments((prev) => prev.filter((a) => a.channelId !== deletedChannelId));
+        removeAssignments((a) => a.channelId === deletedChannelId);
       }
     };
+
     const handleColonyDeleted = (e: any) => {
       const deletedColonyId = e?.detail?.colonyId;
       if (deletedColonyId) {
-        setAssignments((prev) =>
-          prev.filter(
-            (a) =>
-              (a as any).colonyId !== deletedColonyId &&
-              (a as any).hubId !== deletedColonyId
-          )
+        removeAssignments(
+          (a) =>
+            (a as any).colonyId === deletedColonyId ||
+            (a as any).hubId === deletedColonyId
         );
       }
     };
@@ -62,10 +86,11 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
       window.removeEventListener('anticeil_channel_deleted', handleChannelDeleted);
       window.removeEventListener('anticeil_colony_deleted', handleColonyDeleted);
     };
-  }, []);
+  }, [queryClient]);
 
   const handleToggleComplete = async (cardId: string) => {
-    const target = assignments.find((c) => c.id === cardId);
+    const current = queryClient.getQueryData<AssignmentItem[]>(ASSIGNMENTS_KEY) ?? [];
+    const target = current.find((c) => c.id === cardId);
     if (!target) return;
 
     const isDone = target.columnId === 'done';
@@ -80,14 +105,14 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
               columnId: nextCol,
               completedAt: nextCompletedAt,
             }
-          : c,
-      ),
+          : c
+      )
     );
 
     try {
-      await assignmentsApi.updateAssignment(cardId, {
-        columnId: nextCol,
-        completedAt: nextCompletedAt || null,
+      await updateMutation.mutateAsync({
+        cardId,
+        updates: { columnId: nextCol, completedAt: nextCompletedAt || null },
       });
       toast.success(isDone ? t('Tugas dipindahkan ke To Do.') : t('Tugas selesai!'));
     } catch {
@@ -97,7 +122,7 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
 
   const handleCreateAssignment = async (data: Partial<AssignmentItem>) => {
     try {
-      const created = await assignmentsApi.createAssignment(data);
+      const created = await createMutation.mutateAsync(data);
       if (created && created.id) {
         setAssignments((prev) => [created, ...prev]);
         toast.success(t('Tugas "{{title}}" berhasil dibuat!', { title: created.title }));
@@ -114,7 +139,7 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
       prev.map((c) => (c.id === cardId ? { ...c, ...updates } : c))
     );
     try {
-      await assignmentsApi.updateAssignment(cardId, updates as any);
+      await updateMutation.mutateAsync({ cardId, updates });
       toast.success(t('Tugas berhasil diperbarui.'));
     } catch {
       toast.error(t('Gagal memperbarui tugas.'));
@@ -124,7 +149,7 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
   const handleDeleteAssignment = async (cardId: string) => {
     setAssignments((prev) => prev.filter((c) => c.id !== cardId));
     try {
-      await assignmentsApi.deleteAssignment(cardId);
+      await deleteMutation.mutateAsync(cardId);
       toast.success(t('Tugas dihapus.'));
     } catch {
       // Ignored
@@ -132,13 +157,13 @@ export function useAssignments(initialData: AssignmentItem[] = []) {
   };
 
   return {
-    assignments,
+    assignments: query.data ?? [],
     setAssignments,
-    isLoading,
+    isLoading: query.isLoading,
     handleToggleComplete,
     handleCreateAssignment,
     handleUpdateAssignment,
     handleDeleteAssignment,
-    refetch: fetchAssignments,
+    refetch: query.refetch,
   };
 }
