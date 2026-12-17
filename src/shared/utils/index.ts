@@ -1,4 +1,5 @@
 export { cn } from './cn';
+export { resolveAntAppsDirectoryUrl } from './app-environment';
 export { sanitizeHref } from './href';
 export { OFFICIAL_DEVELOPER_EMAILS, formatUsername, isOfficialDeveloperUser } from './identity';
 export { parseJwt } from './jwt';
