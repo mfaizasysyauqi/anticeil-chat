@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { ColonyMember, ColonyChannel } from '@/core/types';
 import type { FriendMember, FriendRequest, FriendsTab } from '@/shared/contracts/friends/index';
@@ -21,6 +22,50 @@ export function useFriendsManager({
   dmChannels: _dmChannels,
   t,
 }: UseFriendsManagerOptions) {
+  const friendMutations = {
+    sendFriendRequest: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.sendFriendRequest>) =>
+        friendsApi.sendFriendRequest(...args),
+    }),
+    acceptFriendRequest: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.acceptFriendRequest>) =>
+        friendsApi.acceptFriendRequest(...args),
+    }),
+    ignoreFriendRequest: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.ignoreFriendRequest>) =>
+        friendsApi.ignoreFriendRequest(...args),
+    }),
+    deleteFriend: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.deleteFriend>) =>
+        friendsApi.deleteFriend(...args),
+    }),
+    blockUser: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.blockUser>) => friendsApi.blockUser(...args),
+    }),
+    unblockUser: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.unblockUser>) =>
+        friendsApi.unblockUser(...args),
+    }),
+    togglePinFriend: useMutation({
+      mutationFn: (args: Parameters<typeof friendsApi.togglePinFriend>) =>
+        friendsApi.togglePinFriend(...args),
+    }),
+  };
+
+  const sendFriendRequest = (...args: Parameters<typeof friendsApi.sendFriendRequest>) =>
+    friendMutations.sendFriendRequest.mutateAsync(args);
+  const acceptFriendRequest = (...args: Parameters<typeof friendsApi.acceptFriendRequest>) =>
+    friendMutations.acceptFriendRequest.mutateAsync(args);
+  const ignoreFriendRequest = (...args: Parameters<typeof friendsApi.ignoreFriendRequest>) =>
+    friendMutations.ignoreFriendRequest.mutateAsync(args);
+  const deleteFriend = (...args: Parameters<typeof friendsApi.deleteFriend>) =>
+    friendMutations.deleteFriend.mutateAsync(args);
+  const blockUser = (...args: Parameters<typeof friendsApi.blockUser>) =>
+    friendMutations.blockUser.mutateAsync(args);
+  const unblockUser = (...args: Parameters<typeof friendsApi.unblockUser>) =>
+    friendMutations.unblockUser.mutateAsync(args);
+  const togglePinFriend = (...args: Parameters<typeof friendsApi.togglePinFriend>) =>
+    friendMutations.togglePinFriend.mutateAsync(args);
   const [friendsTab, setFriendsTab] = useState<FriendsTab>('all');
   const [friendsSearchQuery, setFriendsSearchQuery] = useState('');
   const [addFriendInput, setAddFriendInput] = useState('');
@@ -145,7 +190,7 @@ export function useFriendsManager({
       }
 
       const trimmedNote = typeof note === 'string' && note.trim() ? note.trim().slice(0, 300) : undefined;
-      await friendsApi.sendFriendRequest(cleanInput, resolvedUserId, {
+      await sendFriendRequest(cleanInput, resolvedUserId, {
         senderName: currentUser?.name,
         senderUsername: currentUser?.username || currentUser?.email?.split('@')[0],
         senderAvatar: currentUser?.imageUrl || currentUser?.avatar || null,
@@ -178,7 +223,7 @@ export function useFriendsManager({
   const handleAcceptRequest = async (req: FriendRequest) => {
     setFriendRequests((prev) => prev.filter((r) => r.id !== req.id));
     try {
-      await friendsApi.acceptFriendRequest(req.id);
+      await acceptFriendRequest(req.id);
       toast.success(t('Permintaan pertemanan dari') + ` ${req.name} ` + t('diterima!'));
       fetchFriendRequests();
     } catch {
@@ -189,7 +234,7 @@ export function useFriendsManager({
   const handleRejectRequest = async (req: FriendRequest) => {
     setFriendRequests((prev) => prev.filter((r) => r.id !== req.id));
     try {
-      await friendsApi.ignoreFriendRequest(req.id);
+      await ignoreFriendRequest(req.id);
       toast(t('Permintaan pertemanan ditolak.'));
     } catch {
       // Ignored
@@ -199,7 +244,7 @@ export function useFriendsManager({
   const handleCancelRequest = async (req: FriendRequest) => {
     setFriendRequests((prev) => prev.filter((r) => r.id !== req.id));
     try {
-      await friendsApi.ignoreFriendRequest(req.id);
+      await ignoreFriendRequest(req.id);
       toast(t('Permintaan pertemanan dibatalkan.'));
     } catch {
       // Ignored
@@ -213,7 +258,7 @@ export function useFriendsManager({
       window.dispatchEvent(new CustomEvent('anticeil_friend_removed', { detail: { friendId } }));
     }
     try {
-      await friendsApi.deleteFriend(friendId, currentUser?.id);
+      await deleteFriend(friendId, currentUser?.id);
       toast.success(t('Teman dihapus.'));
     } catch {
       toast.error(t('Gagal menghapus teman.'));
@@ -233,7 +278,7 @@ export function useFriendsManager({
     setPersistedFriends((prev) => prev.filter((f) => f.id !== targetId));
     setFriendRequests((prev) => prev.filter((r) => r.id !== targetId));
     try {
-      await friendsApi.blockUser(targetId);
+      await blockUser(targetId);
       toast.success(t('Pengguna berhasil diblokir'));
     } catch {
       toast.error(t('Gagal memblokir pengguna'));
@@ -244,7 +289,7 @@ export function useFriendsManager({
   const handleUnblockUser = async (targetUserId: string) => {
     setBlockedUsers((prev) => prev.filter((b) => b.id !== targetUserId));
     try {
-      await friendsApi.unblockUser(targetUserId);
+      await unblockUser(targetUserId);
       toast.success(t('Pengguna telah dibuka blokirnya'));
     } catch {
       toast.error(t('Gagal membuka blokir pengguna'));
@@ -271,7 +316,7 @@ export function useFriendsManager({
         window.dispatchEvent(new CustomEvent('anticeil_pinned_friends_updated', { detail: nextPinned }));
       }
       try {
-        const res = await friendsApi.togglePinFriend(friendId, currentUser.id);
+        const res = await togglePinFriend(friendId, currentUser.id);
         if (Array.isArray(res?.pinnedIds)) {
           setPinnedFriendIds(res.pinnedIds);
         }
