@@ -1,4 +1,5 @@
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import confetti from 'canvas-confetti';
 import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
 import { toast } from 'sonner';
@@ -81,34 +82,16 @@ export function useBoostTab({
     e.target.value = '';
   };
 
-  const handleBoost = async () => {
-    setIsBoostingServer(true);
-    try {
+  const boostMutation = useMutation({
+    mutationFn: async () => {
       const res = await colonyApi.boostHub(activeColony.id);
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-      setBoostsCount(res.boostsCount);
-      setBoostTier(res.boostTier);
-      colonyApi
-        .getBoostStatus(activeColony.id)
-        .then((status) => setBoostStatus(status as ColonyBoostStatus))
-        .catch(() => {});
-      await onUpdateColony(activeColony.id, {
-        boostsCount: res.boostsCount,
-        boostTier: res.boostTier,
-      });
-      toast.success(
-        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}}', { tier: res.boostTier }),
-      );
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal melakukan boost colony.'));
-    } finally {
-      setIsBoostingServer(false);
-    }
-  };
+      const status = await colonyApi.getBoostStatus(activeColony.id).catch(() => null);
+      return { res, status };
+    },
+  });
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
+  const saveMutation = useMutation({
+    mutationFn: async () => {
       let finalServerBannerUrl = serverBannerUrl;
       if (pendingServerBannerFile) {
         const uploaded = await uploadMediaToR2(pendingServerBannerFile, undefined, {
@@ -139,6 +122,35 @@ export function useBoostTab({
       }
 
       await onUpdateColony(activeColony.id, updates);
+    },
+  });
+
+  const handleBoost = async () => {
+    setIsBoostingServer(true);
+    try {
+      const { res, status } = await boostMutation.mutateAsync();
+      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      setBoostsCount(res.boostsCount);
+      setBoostTier(res.boostTier);
+      if (status) setBoostStatus(status as ColonyBoostStatus);
+      await onUpdateColony(activeColony.id, {
+        boostsCount: res.boostsCount,
+        boostTier: res.boostTier,
+      });
+      toast.success(
+        t('Colony berhasil di-boost! Sekarang di Tingkat {{tier}}', { tier: res.boostTier }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal melakukan boost colony.'));
+    } finally {
+      setIsBoostingServer(false);
+    }
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await saveMutation.mutateAsync();
       setPendingServerBannerFile(null);
       setPendingInviteBgFile(null);
       toast.success(t('Pengaturan Boost Perks berhasil disimpan!'));
