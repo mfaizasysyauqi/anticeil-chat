@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { toast } from 'sonner';
 import {
@@ -73,13 +74,33 @@ export function useAtlasCopilotStageHandlers({
   runWarmupTurnText,
   handleDubbedAudioOutput,
 }: UseAtlasCopilotStageHandlersParams) {
+  const startSessionMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.startSession>[0]) =>
+      copilotApi.startSession(payload),
+  });
+  const startSession = (payload: Parameters<typeof copilotApi.startSession>[0]) =>
+    startSessionMutation.mutateAsync(payload);
+
+  const turnApplicantMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+      copilotApi.turnApplicant(payload),
+  });
+  const turnApplicant = (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+    turnApplicantMutation.mutateAsync(payload);
+
+  const turnInterviewerMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnInterviewer>[0]) =>
+      copilotApi.turnInterviewer(payload),
+  });
+  const turnInterviewer = (payload: Parameters<typeof copilotApi.turnInterviewer>[0]) =>
+    turnInterviewerMutation.mutateAsync(payload);
   const handleLaunchMode = async (mode: CopilotMode) => {
     setIsStarting(true);
     try {
       setSelectedPreset(mode);
       setActiveTab(mode);
 
-      const started = await copilotApi.startSession({
+      const started = await startSession({
         mode,
         targetApp,
         deviceHash,
@@ -136,7 +157,7 @@ export function useAtlasCopilotStageHandlers({
       }
 
       if (role === 'applicant') {
-        const res = await copilotApi.turnApplicant({
+        const res = await turnApplicant({
           text,
           sourceLang: 'id',
           targetLang: 'en',
@@ -151,7 +172,7 @@ export function useAtlasCopilotStageHandlers({
           fallbackToBrowser: Boolean(res.fallbackToBrowser),
         });
       } else {
-        const res = await copilotApi.turnInterviewer({
+        const res = await turnInterviewer({
           text,
           mode: effectiveMode,
           answerLanguage,
