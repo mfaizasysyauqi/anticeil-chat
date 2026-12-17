@@ -3,8 +3,13 @@ import { Users, UserPlus, LogOut, X, Shield, MessageSquare } from 'lucide-react'
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { openUserProfilePopup } from '@/shared/contracts/profile/profile-constants';
+import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
+import {
+  openUserProfilePopup,
+  resolveCosmeticMediaUrl,
+} from '@/shared/contracts/profile/profile-constants';
 import { formatUsername } from '@/shared/utils/index';
+import { presenceColor } from '@/shared/utils/presence-color';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 import { GroupDmAddMemberDialog } from '@/shared/ui/channels/group-dm-add-member-dialog.tsx';
 import { GroupDmLeaveDialog } from '@/shared/ui/channels/group-dm-leave-dialog.tsx';
@@ -34,6 +39,7 @@ export function GroupDmMembersSidebar({
   const [addSearchQuery, setAddSearchQuery] = useState('');
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [hoveredMemberId, setHoveredMemberId] = useState<string | null>(null);
 
   // Group members list
   const memberIds = channel.dmUserIds || [];
@@ -121,11 +127,16 @@ export function GroupDmMembersSidebar({
         {groupMembers.map((member) => {
           const isMe = currentUser?.id && member.id === currentUser.id;
           const owner = isOwner(member.id);
+          const hasNameplate = Boolean(member.nameplate && member.nameplate !== 'none');
 
           return (
             <div
               key={member.id}
-              className="flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-accent/40 transition-colors group"
+              onMouseEnter={() => setHoveredMemberId(member.id)}
+              onMouseLeave={() =>
+                setHoveredMemberId((prev) => (prev === member.id ? null : prev))
+              }
+              className="flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-md hover:bg-accent/40 transition-colors group"
             >
               <div
                 role="button"
@@ -149,38 +160,69 @@ export function GroupDmMembersSidebar({
                     });
                   }
                 }}
-                className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
+                className={
+                  hasNameplate
+                    ? 'min-w-0 flex-1 cursor-pointer'
+                    : 'flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer'
+                }
               >
-                <CommunityAvatar
-                  name={member.name}
-                  imageUrl={member.avatar}
-                  size={28}
-                  status={member.status}
-                  showStatus
-                />
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <DisplayNameText
+                {hasNameplate ? (
+                  <NameplateRowPreview
+                    nameplateId={member.nameplate}
+                    imageUrl={resolveCosmeticMediaUrl(
+                      'nameplate',
+                      member.nameplate,
+                      member.customCosmeticUrls,
+                    )}
+                    displayName={member.name}
+                    userId={member.id}
+                    displayNameStyle={member.displayNameStyle}
+                    avatarUrl={member.avatar}
+                    avatarDecoration={member.avatarDecoration}
+                    avatarDecorationUrl={resolveCosmeticMediaUrl(
+                      'avatarDecoration',
+                      member.avatarDecoration,
+                      member.customCosmeticUrls,
+                    )}
+                    statusColor={presenceColor(member.status)}
+                    active={hoveredMemberId === member.id}
+                    playMode="on-active"
+                  />
+                ) : (
+                  <>
+                    <CommunityAvatar
                       name={member.name}
-                      userId={member.id}
-                      className="text-xs font-semibold text-foreground truncate"
+                      imageUrl={member.avatar}
+                      size={28}
+                      status={member.status}
+                      showStatus
                     />
-                    {isMe && (
-                      <span className="text-xss text-muted-foreground font-normal">
-                        ({t('Anda')})
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <DisplayNameText
+                          name={member.name}
+                          userId={member.id}
+                          className="text-xs font-semibold text-foreground truncate"
+                        />
+                        {isMe && (
+                          <span className="text-xss text-muted-foreground font-normal">
+                            ({t('Anda')})
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xss text-muted-foreground truncate flex items-center gap-1">
+                        {owner ? (
+                          <span className="inline-flex items-center gap-0.5 text-warning-text font-medium">
+                            <Shield className="size-2.5 fill-warning/20" /> {t('Owner')}
+                          </span>
+                        ) : (
+                          member.customStatus ||
+                          (member.username ? formatUsername(member.username) : t('Anggota'))
+                        )}
                       </span>
-                    )}
-                  </div>
-                  <span className="text-xss text-muted-foreground truncate flex items-center gap-1">
-                    {owner ? (
-                      <span className="inline-flex items-center gap-0.5 text-warning-text font-medium">
-                        <Shield className="size-2.5 fill-warning/20" /> {t('Owner')}
-                      </span>
-                    ) : (
-                      member.customStatus || (member.username ? formatUsername(member.username) : t('Anggota'))
-                    )}
-                  </span>
-                </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {!isMe && onStartDM && (

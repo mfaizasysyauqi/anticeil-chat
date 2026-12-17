@@ -359,7 +359,12 @@ export const NameplateStage: React.FC<NameplateStageProps> = ({
 export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, 'className'> {
   displayName?: string;
   userId?: string | null;
+  displayNameStyle?: string | null;
   avatarUrl?: string | null;
+  avatarDecoration?: string | null;
+  avatarDecorationUrl?: string | null;
+  statusColor?: string;
+  showStatus?: boolean;
   textClassName?: string;
   revealOnHover?: boolean;
   skeletonClassName?: string;
@@ -370,7 +375,12 @@ export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, '
 export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   displayName,
   userId,
+  displayNameStyle,
   avatarUrl,
+  avatarDecoration,
+  avatarDecorationUrl,
+  statusColor,
+  showStatus = true,
   textClassName,
   revealOnHover = false,
   skeletonClassName,
@@ -387,6 +397,7 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
     <DisplayNameText
       name={displayName}
       userId={userId}
+      displayNameStyle={displayNameStyle}
       className={cn(
         'min-w-0 truncate leading-none',
         NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
@@ -421,8 +432,11 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
           size={NAMEPLATE_LAYOUT.SIZES.preview.avatarMannequinSize}
           avatarUrl={avatarUrl}
           avatarVisible={revealOnHover ? active : undefined}
-          statusDot
-          statusColor="hsl(var(--status-online))"
+          statusDot={showStatus}
+          statusColor={statusColor || 'hsl(var(--status-online))'}
+          decorationId={avatarDecoration}
+          decorationImageUrl={avatarDecorationUrl}
+          active={active}
         />
         {revealOnHover ? (
           <div className="min-w-0 grid grid-cols-1 items-center">

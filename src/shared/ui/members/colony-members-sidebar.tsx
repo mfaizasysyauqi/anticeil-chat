@@ -6,7 +6,7 @@ import { Colony, ColonyMember } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { NameplateStage } from '@/shared/ui/nameplate-renderer';
+import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import {
   getNameplateTextClassName,
   useNameplateTextTone,
@@ -16,6 +16,7 @@ import {
   openUserProfilePopup,
 } from '@/shared/contracts/profile/profile-constants';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
+import { presenceColor } from '@/shared/utils/presence-color';
 
 export interface ColonyMembersSidebarProps {
   colonyId?: string;
@@ -26,11 +27,41 @@ export interface ColonyMembersSidebarProps {
   t: (key: string, params?: Record<string, any>) => string;
 }
 
+type Translate = (key: string, params?: Record<string, any>) => string;
+
+function MemberBadges({ member, t }: { member: ColonyMember; t: Translate }) {
+  return (
+    <>
+      <RoleBadge role={member.role} roleLabel={member.roleLabel} />
+      {member.isBooster && (
+        <span title={t('Colony Booster')} className="text-accent-pink-text shrink-0">
+          <Gem className="size-3" />
+        </span>
+      )}
+      {member.subscriptionPlan === 'royal_enterprise' && (
+        <span title={t('Royal')} className="text-tier-royal-text shrink-0">
+          <Crown className="size-3" />
+        </span>
+      )}
+      {member.subscriptionPlan === 'nectar_boost' && (
+        <span title={t('Nectar')} className="text-tier-nectar-text shrink-0">
+          <Droplet className="size-3" />
+        </span>
+      )}
+      {member.subscriptionPlan === 'nectar_basic' && (
+        <span title={t('Pollen Tier')} className="text-tier-pollen-text shrink-0">
+          <Flower2 className="size-3" />
+        </span>
+      )}
+    </>
+  );
+}
+
 interface MemberRowProps {
   member: ColonyMember;
   isHovered: boolean;
   onHoverChange: (memberId: string | null) => void;
-  t: (key: string, params?: Record<string, any>) => string;
+  t: Translate;
 }
 
 function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
@@ -47,34 +78,54 @@ function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
     imageUrl: nameplateMediaUrl,
   });
 
+  const openProfile = () =>
+    openUserProfilePopup({
+      userId: member.id,
+      member,
+      anchor: 'top-right',
+      source: 'member-list',
+    });
+
+  if (hasNameplate) {
+    return (
+      <button
+        onMouseEnter={() => onHoverChange(member.id)}
+        onMouseLeave={() => onHoverChange(null)}
+        onClick={openProfile}
+        className="w-full relative block text-left group cursor-pointer"
+      >
+        <NameplateRowPreview
+          nameplateId={memberNameplate}
+          imageUrl={nameplateMediaUrl}
+          displayName={member.name}
+          userId={member.id}
+          displayNameStyle={member.displayNameStyle}
+          avatarUrl={member.avatar}
+          avatarDecoration={member.avatarDecoration}
+          avatarDecorationUrl={resolveCosmeticMediaUrl(
+            'avatarDecoration',
+            member.avatarDecoration,
+            memberCustomUrls,
+          )}
+          statusColor={presenceColor(member.status)}
+          active={isHovered}
+          playMode="on-active"
+          textClassName={getNameplateTextClassName(nameplateTextTone)}
+        />
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex items-center gap-1 pointer-events-none">
+          <MemberBadges member={member} t={t} />
+        </div>
+      </button>
+    );
+  }
+
   return (
     <button
       onMouseEnter={() => onHoverChange(member.id)}
       onMouseLeave={() => onHoverChange(null)}
-      onClick={() =>
-        openUserProfilePopup({
-          userId: member.id,
-          member,
-          anchor: 'top-right',
-          source: 'member-list',
-        })
-      }
-      className={cn(
-        'w-full relative flex items-center justify-start gap-2.5 px-2.5 text-left transition-colors group cursor-pointer',
-        hasNameplate
-          ? 'aspect-[5/1] py-0'
-          : 'py-1.5 rounded-md overflow-hidden hover:bg-sidebar-accent',
-      )}
+      onClick={openProfile}
+      className="w-full relative flex items-center justify-start gap-2.5 px-2.5 py-1.5 rounded-md overflow-hidden text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
     >
-      {hasNameplate && (
-        <NameplateStage
-          nameplateId={memberNameplate}
-          imageUrl={nameplateMediaUrl}
-          playMode="on-active"
-          active={isHovered}
-          className="absolute inset-0 z-0 pointer-events-none"
-        />
-      )}
       <CommunityAvatar
         name={member.name}
         imageUrl={member.avatar}
@@ -96,39 +147,11 @@ function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
             userId={member.id}
             displayNameStyle={member.displayNameStyle}
             className={cn(
-              'truncate',
-              hasNameplate
-                ? cn(
-                    NAMEPLATE_LAYOUT.SIZES.compact.nameClass,
-                    getNameplateTextClassName(nameplateTextTone),
-                  )
-                : cn(
-                    'text-xs font-medium',
-                    member.status === 'offline' ? 'text-muted-foreground' : 'text-foreground',
-                  ),
+              'truncate text-xs font-medium',
+              member.status === 'offline' ? 'text-muted-foreground' : 'text-foreground',
             )}
           />
-          <RoleBadge role={member.role} roleLabel={member.roleLabel} />
-          {member.isBooster && (
-            <span title={t('Colony Booster')} className="text-accent-pink-text shrink-0">
-              <Gem className="size-3" />
-            </span>
-          )}
-          {member.subscriptionPlan === 'royal_enterprise' && (
-            <span title={t('Royal')} className="text-tier-royal-text shrink-0">
-              <Crown className="size-3" />
-            </span>
-          )}
-          {member.subscriptionPlan === 'nectar_boost' && (
-            <span title={t('Nectar')} className="text-tier-nectar-text shrink-0">
-              <Droplet className="size-3" />
-            </span>
-          )}
-          {member.subscriptionPlan === 'nectar_basic' && (
-            <span title={t('Pollen Tier')} className="text-tier-pollen-text shrink-0">
-              <Flower2 className="size-3" />
-            </span>
-          )}
+          <MemberBadges member={member} t={t} />
         </div>
         {member.customStatus && (
           <span className="text-xss text-muted-foreground/70 truncate">{member.customStatus}</span>

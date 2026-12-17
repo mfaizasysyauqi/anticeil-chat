@@ -159,11 +159,18 @@ defmodule Anticeil.Features.Community.Engine.Social do
                    ) as real_name,
                    ui.email as real_email,
                    COALESCE(ui."imageUrl", CASE WHEN f.user_id = ANY($1) THEN f.friend_avatar ELSE NULL END) as real_avatar,
+                   p.widgets as profile_widgets,
                    f.status,
                    f.created_at
                FROM anticeil_friends f
                LEFT JOIN "user" u ON (CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = u.id
                LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+               LEFT JOIN LATERAL (
+                   SELECT widgets
+                   FROM anticeil_user_profiles
+                   WHERE user_id = u.id OR user_id = ui.id
+                   LIMIT 1
+               ) p ON true
                WHERE (f.user_id = ANY($1) OR f.friend_id = ANY($1))
                  AND NOT ((CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END) = ANY($1))
                ORDER BY COALESCE(NULLIF(LOWER(ui.email), ''), CASE WHEN f.user_id = ANY($1) THEN f.friend_id ELSE f.user_id END), f.created_at DESC
@@ -172,6 +179,8 @@ defmodule Anticeil.Features.Community.Engine.Social do
              ) do
           {:ok, rows} ->
             Enum.map(rows, fn r ->
+              widgets = Anticeil.Core.Json.decode_map(r["profile_widgets"], %{})
+
               %{
                 "id" => r["other_user_id"],
                 "name" => r["real_name"] || "Pengguna Anticeil",
@@ -188,6 +197,12 @@ defmodule Anticeil.Features.Community.Engine.Social do
                 "avatar" => r["real_avatar"] || nil,
                 "email" => r["real_email"] || "",
                 "status" => State.resolve_public_presence_status(r["other_user_id"], user_id),
+                "nameplate" => widgets["nameplate"] || "none",
+                "avatarDecoration" => widgets["avatarDecoration"] || "none",
+                "profileEffect" => widgets["profileEffect"] || "none",
+                "profileFrame" => widgets["profileFrame"] || "none",
+                "displayNameStyle" => widgets["displayNameStyle"] || "default",
+                "customCosmeticUrls" => widgets["customCosmeticUrls"] || nil,
                 "createdAt" => Time.to_js_iso(r["created_at"])
               }
             end)
