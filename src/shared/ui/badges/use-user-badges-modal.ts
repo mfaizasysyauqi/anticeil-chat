@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { useUserBadges } from '@/shared/hooks/use-user-badges';
@@ -29,7 +30,10 @@ export function useUserBadgesModal({
   const [mode, setMode] = useState<'browse' | 'customize'>(initialMode);
   const [draftHiddenState, setDraftHiddenState] = useState<string[] | null>(null);
   const [draftOrderState, setDraftOrderState] = useState<string[] | null>(null);
-  const [isSavingPrefs, setIsSavingPrefs] = useState(false);
+  const savePreferencesMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof badgesApi.updatePreferences>[0]) =>
+      badgesApi.updatePreferences(payload),
+  });
 
   const badges = useMemo(() => summary?.badges || [], [summary?.badges]);
   const unlockedBadges = useMemo(() => badges.filter((b) => b.unlocked), [badges]);
@@ -120,9 +124,8 @@ export function useUserBadgesModal({
   };
 
   const handleSaveCustomization = async () => {
-    setIsSavingPrefs(true);
     try {
-      await badgesApi.updatePreferences({
+      await savePreferencesMutation.mutateAsync({
         hiddenBadges: draftHidden,
         badgeOrder: draftOrder,
       });
@@ -132,8 +135,6 @@ export function useUserBadgesModal({
       setMode('browse');
     } catch {
       toast.error(t('Gagal menyimpan preferensi lencana'));
-    } finally {
-      setIsSavingPrefs(false);
     }
   };
 
@@ -154,7 +155,7 @@ export function useUserBadgesModal({
     draftHidden,
     orderedCustomizeBadges,
     previewCustomizedBadges,
-    isSavingPrefs,
+    isSavingPrefs: savePreferencesMutation.isPending,
     handleSelectBadge,
     handleToggleVisible,
     handleMoveOrder,
