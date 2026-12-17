@@ -5,6 +5,7 @@ import { parseJwt } from '@/shared/utils';
 import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { isDevLoginEnabled } from '@/shared/hooks/auth-session-config';
+import { pendingTopup } from '@/shared/utils/pending-topup';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -89,24 +90,35 @@ export function useAuthSessionBootstrap({
     const storedToken = getAuthToken();
     const hasStoredSession = Boolean(storedToken) || hasSessionHint();
 
-    const topupOrderParam = params.get('topup_order');
-    if (topupOrderParam && hasStoredSession) {
+    const settleTopup = (orderId: string) => {
       void copilotApi
-        .topupVerify({ orderId: topupOrderParam })
+        .topupVerify({ orderId })
         .then((res) => {
           if (res.ok && res.status === 'settlement') {
+            pendingTopup.clear();
             toast.success(t('Saldo Dew berhasil ditambahkan!'));
             window.dispatchEvent(new CustomEvent('anticeil_balance_changed'));
-          } else {
+          } else if (res.status !== 'pending') {
+            pendingTopup.clear();
             toast.info(res.message || t('Pembayaran masih menunggu penyelesaian.'));
           }
         })
-        .catch(() => {})
-        .finally(() => {
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete('topup_order');
-          window.history.replaceState({}, document.title, cleanUrl.toString());
+        .catch((err: any) => {
+          if (err?.status === 404) pendingTopup.clear();
         });
+    };
+
+    const topupOrderParam = params.get('topup_order');
+    if (hasStoredSession) {
+      if (topupOrderParam) {
+        settleTopup(topupOrderParam);
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('topup_order');
+        window.history.replaceState({}, document.title, cleanUrl.toString());
+      } else {
+        const pendingTopupOrder = pendingTopup.read();
+        if (pendingTopupOrder) settleTopup(pendingTopupOrder.orderId);
+      }
     }
 
     if (!hasStoredSession && familyCodeParam && !inviteParam) {

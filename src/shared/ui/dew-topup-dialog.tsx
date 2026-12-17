@@ -18,6 +18,7 @@ import {
 import { getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
 import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { shopApi } from '@/shared/api/shop/shop-api';
+import { pendingTopup } from '@/shared/utils/pending-topup';
 import type { ShopBalance } from '@/shared/contracts/shop/shop';
 
 const DAILY_CLAIM_STORAGE_KEY = 'anticeil_daily_dew_claim_date';
@@ -188,6 +189,7 @@ export function DewTopupPanel({
           );
         }
         toast.success(t('Saldo Dew berhasil ditambahkan!'));
+        pendingTopup.clear();
         setPendingOrder(null);
       } else {
         toast.info(res.message || t('Pembayaran masih menunggu penyelesaian.'));
@@ -220,6 +222,7 @@ export function DewTopupPanel({
         return;
       }
       setPendingOrder({ orderId: res.orderId, redirectUrl: res.redirectUrl });
+      pendingTopup.save({ orderId: res.orderId, redirectUrl: res.redirectUrl });
 
       await loadMidtransSnap(res.clientKey, res.isProduction);
       const snap = getSnap();
