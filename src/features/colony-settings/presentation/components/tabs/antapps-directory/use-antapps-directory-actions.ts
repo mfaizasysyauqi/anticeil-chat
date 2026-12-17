@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
@@ -47,6 +48,34 @@ export function useAppDirectoryActions({
   setIsLoadingDiscover,
   setDiscoverColonies,
 }: UseAppDirectoryActionsParams) {
+  const appMutations = {
+    installAntApp: useMutation({
+      mutationFn: (args: Parameters<typeof coloniesApi.installAntApp>) =>
+        coloniesApi.installAntApp(...args),
+    }),
+    uninstallAntApp: useMutation({
+      mutationFn: (args: Parameters<typeof coloniesApi.uninstallAntApp>) =>
+        coloniesApi.uninstallAntApp(...args),
+    }),
+    updateColonyAppPermissions: useMutation({
+      mutationFn: (args: Parameters<typeof coloniesApi.updateColonyAppPermissions>) =>
+        coloniesApi.updateColonyAppPermissions(...args),
+    }),
+    joinColony: useMutation({
+      mutationFn: (args: Parameters<typeof coloniesApi.joinColony>) =>
+        coloniesApi.joinColony(...args),
+    }),
+  };
+
+  const installAntApp = (...args: Parameters<typeof coloniesApi.installAntApp>) =>
+    appMutations.installAntApp.mutateAsync(args);
+  const uninstallAntApp = (...args: Parameters<typeof coloniesApi.uninstallAntApp>) =>
+    appMutations.uninstallAntApp.mutateAsync(args);
+  const updateColonyAppPermissions = (
+    ...args: Parameters<typeof coloniesApi.updateColonyAppPermissions>
+  ) => appMutations.updateColonyAppPermissions.mutateAsync(args);
+  const joinColony = (...args: Parameters<typeof coloniesApi.joinColony>) =>
+    appMutations.joinColony.mutateAsync(args);
   const handleOpenManageModal = (appItem: AntApp | DirectoryAppItem) => {
     const existing = getInstalledApp(appItem.id);
     const dirApp = 'commands' in appItem ? appItem : null;
@@ -100,7 +129,7 @@ export function useAppDirectoryActions({
 
       const updated = [newApp, ...installedAntApps.filter((a) => a.id !== newApp.id)];
       setInstalledApps(updated);
-      await coloniesApi.installAntApp(activeColony.id, app.id, newApp);
+      await installAntApp(activeColony.id, app.id, newApp);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedAntApps: updated });
 
       toast.success(t('{{name}} berhasil ditambahkan ke server!', { name: app.name }));
@@ -117,7 +146,7 @@ export function useAppDirectoryActions({
     try {
       const updated = installedAntApps.filter((a) => a.id !== appId);
       setInstalledApps(updated);
-      await coloniesApi.uninstallAntApp(activeColony.id, appId);
+      await uninstallAntApp(activeColony.id, appId);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedAntApps: updated });
 
       toast.success(t('Bot {{name}} berhasil dicabut dari server.', { name: appName }));
@@ -138,7 +167,7 @@ export function useAppDirectoryActions({
       const updatedList = installedAntApps.map((a) => (a.id === appId ? { ...a, ...updates } : a));
       setInstalledApps(updatedList);
 
-      await coloniesApi.updateColonyAppPermissions(activeColony.id, appId, updates);
+      await updateColonyAppPermissions(activeColony.id, appId, updates);
       if (onUpdateColony) await onUpdateColony(activeColony.id, { installedAntApps: updatedList });
 
       toast.success(t('Pengaturan izin bot {{name}} berhasil disimpan!', { name: managingApp?.name || appId }));
@@ -153,7 +182,7 @@ export function useAppDirectoryActions({
   const handleJoinDiscoverColony = async (colony: Colony) => {
     setJoiningColonyId(colony.id);
     try {
-      await coloniesApi.joinColony(colony);
+      await joinColony(colony);
       toast.success(t('Berhasil bergabung ke Colony {{colony}}!', { colony: colony.name }));
     } catch (e: any) {
       toast.error(e?.message || t('Gagal bergabung ke Colony.'));
