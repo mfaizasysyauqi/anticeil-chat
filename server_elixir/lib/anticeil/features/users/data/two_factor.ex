@@ -283,7 +283,7 @@ defmodule Anticeil.Features.Users.TwoFactor do
     end
   end
 
-  def regenerate_backup_codes(user_id) do
+  def regenerate_backup_codes(user_id, credential \\ %{}) do
     if user_id in [nil, "", "default-user", "me"] do
       {:error, 401, %{message: "Unauthorized"}}
     else
@@ -297,19 +297,43 @@ defmodule Anticeil.Features.Users.TwoFactor do
            message: "Aktifkan 2FA terlebih dahulu sebelum membuat kode cadangan."
          }}
       else
-        backup_codes = generate_secure_backup_codes(8)
+        credential = if is_map(credential), do: credential, else: %{}
+        code = credential["code"] |> to_string() |> String.replace(~r/\s+/, "")
+        password = to_string(credential["password"] || "")
 
-        next =
-          existing
-          |> Map.put("hasBackupCodes", true)
-          |> Map.put("backupCodesRemaining", length(backup_codes))
-          |> Map.put("backupCodesUpdatedAt", Time.now_iso())
-          |> Map.put("backupCodes", backup_codes)
+        cond do
+          code == "" and password == "" ->
+            {:error, 400,
+             %{
+               error: "REAUTH_REQUIRED",
+               message: "Masukkan kode 2FA atau password untuk membuat ulang kode cadangan."
+             }}
 
-        Kv.set("user_2fa_status_#{user_id}", next)
+          code != "" and not valid_second_factor?(existing, code) ->
+            {:error, 401, %{error: "INVALID_CREDENTIALS", message: "Kode 2FA tidak valid."}}
 
-        {:ok,
-         %{success: true, backupCodes: backup_codes, backupCodesRemaining: length(backup_codes)}}
+          code == "" and not verify_account_password(user_id, password) ->
+            {:error, 401, %{error: "INVALID_CREDENTIALS", message: "Password tidak valid."}}
+
+          true ->
+            backup_codes = generate_secure_backup_codes(8)
+
+            next =
+              existing
+              |> Map.put("hasBackupCodes", true)
+              |> Map.put("backupCodesRemaining", length(backup_codes))
+              |> Map.put("backupCodesUpdatedAt", Time.now_iso())
+              |> Map.put("backupCodes", backup_codes)
+
+            Kv.set("user_2fa_status_#{user_id}", next)
+
+            {:ok,
+             %{
+               success: true,
+               backupCodes: backup_codes,
+               backupCodesRemaining: length(backup_codes)
+             }}
+        end
       end
     end
   end

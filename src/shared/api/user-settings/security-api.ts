@@ -202,11 +202,11 @@ export const securityApi = {
     return Array.isArray(res?.backupCodes) ? res.backupCodes : [];
   },
 
-  regenerateBackupCodes: async (): Promise<string[]> => {
+  regenerateBackupCodes: async (code?: string): Promise<string[]> => {
     const res = await api.request<{ success?: boolean; backupCodes?: string[] }>(
       'POST',
       '/v1/users/me/2fa/backup-codes/regenerate',
-      {},
+      code ? { code } : {},
     );
     return Array.isArray(res?.backupCodes) ? res.backupCodes : [];
   },

@@ -172,13 +172,20 @@ export function AccountTwoFactorModal({
       return;
     }
 
+    const code = window.prompt(
+      t('Masukkan kode 6 digit dari aplikasi authenticator untuk membuat ulang kode cadangan:'),
+    );
+    if (!code || !code.trim()) {
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const newCodes = await securityApi.regenerateBackupCodes();
+      const newCodes = await securityApi.regenerateBackupCodes(code.trim());
       setBackupCodes(newCodes);
       toast.success(t('Kode cadangan baru berhasil dibuat.'));
-    } catch {
-      toast.error(t('Gagal membuat ulang kode cadangan'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal membuat ulang kode cadangan'));
     } finally {
       setIsLoading(false);
     }

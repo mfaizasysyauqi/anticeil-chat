@@ -227,7 +227,7 @@ export function ShopItemModal({
             webpUrl={target.webpUrl}
             staticUrl={target.staticFrameSrc || target.staticImageUrl}
             preferWebp={false}
-            playMode={target.category === 'profile_frame' ? 'loop' : 'always-once'}
+            playMode="always-once"
             playTrigger={playTriggerKey}
             displayName={currentUser?.name}
             userId={currentUser?.id}
