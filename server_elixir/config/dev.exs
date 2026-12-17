@@ -8,3 +8,5 @@ config :anticeil_chat_api, AnticeilWeb.Endpoint,
   code_reloader: false
 
 config :logger, level: :debug
+
+config :anticeil_chat_api, mcp_allow_private_hosts: true

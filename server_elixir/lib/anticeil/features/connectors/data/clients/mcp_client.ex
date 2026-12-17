@@ -48,14 +48,28 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
       scheme not in ["http", "https"] ->
         {:error, "URL server MCP harus HTTPS."}
 
-      scheme == "http" and not local_host?(host) ->
-        {:error, "Gunakan HTTPS untuk server MCP."}
-
-      not allow_private_hosts?() and private_host?(host) and not local_host?(host) ->
-        {:error, "URL menuju alamat privat tidak diizinkan."}
-
       true ->
-        {:ok, URI.to_string(uri)}
+        case host_addresses(host) do
+          {:error, message} ->
+            {:error, message}
+
+          {:ok, addresses} ->
+            private = local_host?(host) or Enum.any?(addresses, &private_ip?/1)
+
+            cond do
+              private and allow_private_hosts?() ->
+                {:ok, URI.to_string(uri)}
+
+              private ->
+                {:error, "URL menuju alamat privat atau lokal tidak diizinkan."}
+
+              scheme == "http" ->
+                {:error, "Gunakan HTTPS untuk server MCP."}
+
+              true ->
+                {:ok, URI.to_string(uri)}
+            end
+        end
     end
   end
 
@@ -229,12 +243,24 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
   defp local_host?(host),
     do: String.downcase(to_string(host)) in ["localhost", "127.0.0.1", "::1"]
 
-  defp private_host?(host) do
-    host = to_string(host)
+  defp host_addresses(host) do
+    charlist = to_charlist(host)
 
-    case :inet.getaddr(String.to_charlist(host), :inet) do
-      {:ok, ip} -> private_ip?(ip)
-      {:error, _} -> false
+    v4 =
+      case :inet.getaddrs(charlist, :inet) do
+        {:ok, addresses} -> addresses
+        {:error, _} -> []
+      end
+
+    v6 =
+      case :inet.getaddrs(charlist, :inet6) do
+        {:ok, addresses} -> addresses
+        {:error, _} -> []
+      end
+
+    case v4 ++ v6 do
+      [] -> {:error, "Host server MCP tidak dapat di-resolve."}
+      addresses -> {:ok, addresses}
     end
   end
 
@@ -243,7 +269,15 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
   defp private_ip?({172, second, _, _}) when second in 16..31, do: true
   defp private_ip?({192, 168, _, _}), do: true
   defp private_ip?({169, 254, _, _}), do: true
+  defp private_ip?({100, second, _, _}) when second in 64..127, do: true
   defp private_ip?({0, _, _, _}), do: true
+  defp private_ip?({0, 0, 0, 0, 0, 0, 0, 0}), do: true
+  defp private_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
+  defp private_ip?({0, 0, 0, 0, 0, 0xffff, a, b}) do
+    private_ip?({Bitwise.bsr(a, 8), Bitwise.band(a, 255), Bitwise.bsr(b, 8), Bitwise.band(b, 255)})
+  end
+  defp private_ip?({first, _, _, _, _, _, _, _}) when first in 0xFC..0xFD, do: true
+  defp private_ip?({0xFE, second, _, _, _, _, _, _}) when Bitwise.band(second, 0xC0) == 0x80, do: true
   defp private_ip?(_), do: false
 
   defp allow_private_hosts? do
