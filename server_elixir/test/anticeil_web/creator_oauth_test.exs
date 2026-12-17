@@ -174,6 +174,11 @@ defmodule AnticeilWeb.CreatorOAuthTest do
     seed_twitch_connector(user["id"])
     hub_id = "hub_route_#{System.unique_integer([:positive])}"
 
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_hubs (id, owner_id, name) VALUES ($1, $2, $3)|,
+      [hub_id, user["id"], "Route Hub"]
+    )
+
     saved =
       request(
         :put,

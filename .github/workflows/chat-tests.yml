@@ -1,0 +1,71 @@
+name: Chat Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+concurrency:
+  group: chat-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-tests:
+    name: Server tests (Elixir + Rust)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: anticeil_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      MIX_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/anticeil_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '29.2'
+          elixir-version: '1.20.5'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            server_elixir/deps
+            ~/.cargo/registry
+            ~/.cargo/git
+            server_rust/target
+          key: ${{ runner.os }}-chat-server-${{ hashFiles('server_elixir/mix.lock', 'server_rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-chat-server-
+
+      - name: Install Elixir dependencies
+        working-directory: server_elixir
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+
+      - name: Build compute worker
+        working-directory: server_rust
+        run: cargo build --bin anticeil-compute
+
+      - name: Compile
+        working-directory: server_elixir
+        run: mix compile --warnings-as-errors
+
+      - name: Run tests
+        working-directory: server_elixir
+        run: mix test

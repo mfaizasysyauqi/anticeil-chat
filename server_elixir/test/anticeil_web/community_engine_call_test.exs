@@ -14,6 +14,11 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     sid_c = connect(user_c["token"])
     channel = "call_ch_#{System.unique_integer([:positive])}"
 
+    Anticeil.Core.Db.query(
+      "INSERT INTO anticeil_community_channels (id, name, hub_id, is_direct_message) VALUES ($1, 'Call', 'anticeil', false) ON CONFLICT (id) DO NOTHING",
+      [channel]
+    )
+
     ack_a = join_call(sid_a, 1, channel, user_a)
     assert ack_a["success"] == true
 

@@ -21,18 +21,45 @@ defmodule Anticeil.Core.Kv do
   end
 
   def get(key, default \\ nil) do
-    now = System.monotonic_time(:millisecond)
+    ttl = cache_ttl_ms()
 
-    case :ets.lookup(@cache_table, key) do
-      [{^key, value, expires_at}] when expires_at > now ->
-        value
+    if ttl <= 0 do
+      load_uncached(key, default)
+    else
+      now = System.monotonic_time(:millisecond)
 
-      _ ->
-        load_through(key, default, now)
+      case :ets.lookup(@cache_table, key) do
+        [{^key, value, expires_at}] when expires_at > now ->
+          value
+
+        _ ->
+          load_through(key, default, now, ttl)
+      end
     end
   end
 
-  defp load_through(key, default, now) do
+  defp cache_ttl_ms do
+    Application.get_env(:anticeil_chat_api, :kv_cache_ttl_ms, @cache_ttl_ms)
+  end
+
+  defp load_uncached(key, default) do
+    case :ets.lookup(@pending_table, key) do
+      [{^key, %{value: value}}] ->
+        value
+
+      [] ->
+        case Db.query("SELECT value FROM anticeil_key_value WHERE key = $1 LIMIT 1", [key]) do
+          {:ok, [%{"value" => value}]} when not is_nil(value) -> decode_value(value)
+          _ ->
+            case :ets.lookup(@memory_table, key) do
+              [{^key, value}] -> value
+              [] -> default
+            end
+        end
+    end
+  end
+
+  defp load_through(key, default, now, ttl) do
     case :ets.lookup(@pending_table, key) do
       [{^key, %{value: value}}] ->
         value
@@ -41,13 +68,13 @@ defmodule Anticeil.Core.Kv do
         case Db.query("SELECT value FROM anticeil_key_value WHERE key = $1 LIMIT 1", [key]) do
           {:ok, [%{"value" => value}]} when not is_nil(value) ->
             decoded = decode_value(value)
-            :ets.insert(@cache_table, {key, decoded, now + @cache_ttl_ms})
+            :ets.insert(@cache_table, {key, decoded, now + ttl})
             decoded
 
           _ ->
             case :ets.lookup(@memory_table, key) do
               [{^key, value}] ->
-                :ets.insert(@cache_table, {key, value, now + @cache_ttl_ms})
+                :ets.insert(@cache_table, {key, value, now + ttl})
                 value
 
               [] ->

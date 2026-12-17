@@ -162,12 +162,20 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
     actor = sign_up("notif-actor@example.com")
     target = sign_up("notif-target@example.com")
 
+    channel = "notif_ch_#{System.unique_integer([:positive])}"
+
+    Repo.query!(
+      "INSERT INTO anticeil_community_channels (id, name, hub_id, is_direct_message) VALUES ($1, 'general', 'anticeil', false)",
+      [channel]
+    )
+
     assert {:error, 400, _} =
              Notifications.create_notification(actor["id"], %{"title" => "Tanpa penerima"})
 
     assert {:ok, created} =
              Notifications.create_notification(actor["id"], %{
                "targetUserIds" => [target["id"]],
+               "channelId" => channel,
                "title" => "Halo",
                "summary" => "Pesan untukmu",
                "type" => "mention"

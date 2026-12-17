@@ -133,7 +133,7 @@ defmodule Anticeil.Features.Scheduling.Data.Schedules do
                """
                INSERT INTO anticeil_atlas_schedules
                  (id, user_id, title, prompt, model_id, interval_minutes, next_run_at)
-               VALUES ($1, $2, $3, $4, $5, $6, NOW() + ($6 * INTERVAL '1 minute'))
+               VALUES ($1, $2, $3, $4, $5, $6, NOW() + ($6::int * INTERVAL '1 minute'))
                RETURNING #{@select_fields}
                """,
                [id, user_id, title, prompt, model_id, interval]

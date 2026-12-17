@@ -117,11 +117,13 @@ defmodule AnticeilWeb.TwoFactorSessionsTest do
     assert {:ok, %{backupCodes: codes}} = TwoFactor.get_backup_codes(user["id"])
     assert length(codes) == 8
 
-    assert {:ok, %{backupCodes: regenerated}} = TwoFactor.regenerate_backup_codes(user["id"])
+    assert {:ok, %{backupCodes: regenerated}} =
+             TwoFactor.regenerate_backup_codes(user["id"], %{"password" => "secret123"})
     assert length(regenerated) == 8
     assert regenerated != codes
 
-    assert {:ok, %{isEnabled: false}} = TwoFactor.disable(user["id"])
+    assert {:ok, %{isEnabled: false}} =
+             TwoFactor.disable(user["id"], %{"password" => "secret123"})
     assert TwoFactor.get_status(user["id"]).isEnabled == false
     assert {:error, 400, _} = TwoFactor.get_backup_codes(user["id"])
   end

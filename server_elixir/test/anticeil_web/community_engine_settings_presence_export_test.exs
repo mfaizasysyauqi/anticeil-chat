@@ -70,15 +70,15 @@ defmodule AnticeilWeb.CommunityEngineSettingsPresenceExportTest do
   end
 
   test "sensitive export keys are stripped" do
-    sanitized =
-      DataExport.sanitize_export_record(%{
-        "accessToken" => "rahasia",
-        "password" => "rahasia",
-        "api_key" => "rahasia",
-        "user_id" => "u1",
-        "keybind" => "Space",
-        "name" => "Anticeil"
-      })
+    assert {:ok, sanitized} =
+             DataExport.redact_export(%{
+               "accessToken" => "rahasia",
+               "password" => "rahasia",
+               "api_key" => "rahasia",
+               "user_id" => "u1",
+               "keybind" => "Space",
+               "name" => "Anticeil"
+             })
 
     refute Map.has_key?(sanitized, "accessToken")
     refute Map.has_key?(sanitized, "password")
