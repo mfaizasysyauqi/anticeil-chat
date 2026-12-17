@@ -6,6 +6,8 @@ defmodule Anticeil.Core.Kv do
 
   @memory_table :anticeil_kv_memory
   @pending_table :anticeil_kv_pending
+  @cache_table :anticeil_kv_cache
+  @cache_ttl_ms 10_000
   @flush_interval 5_000
 
   @upsert_sql """
@@ -19,6 +21,18 @@ defmodule Anticeil.Core.Kv do
   end
 
   def get(key, default \\ nil) do
+    now = System.monotonic_time(:millisecond)
+
+    case :ets.lookup(@cache_table, key) do
+      [{^key, value, expires_at}] when expires_at > now ->
+        value
+
+      _ ->
+        load_through(key, default, now)
+    end
+  end
+
+  defp load_through(key, default, now) do
     case :ets.lookup(@pending_table, key) do
       [{^key, %{value: value}}] ->
         value
@@ -26,12 +40,18 @@ defmodule Anticeil.Core.Kv do
       [] ->
         case Db.query("SELECT value FROM anticeil_key_value WHERE key = $1 LIMIT 1", [key]) do
           {:ok, [%{"value" => value}]} when not is_nil(value) ->
-            decode_value(value)
+            decoded = decode_value(value)
+            :ets.insert(@cache_table, {key, decoded, now + @cache_ttl_ms})
+            decoded
 
           _ ->
             case :ets.lookup(@memory_table, key) do
-              [{^key, value}] -> value
-              [] -> default
+              [{^key, value}] ->
+                :ets.insert(@cache_table, {key, value, now + @cache_ttl_ms})
+                value
+
+              [] ->
+                default
             end
         end
     end
@@ -39,6 +59,7 @@ defmodule Anticeil.Core.Kv do
 
   def set(key, value) do
     :ets.insert(@memory_table, {key, value})
+    :ets.delete(@cache_table, key)
     version = System.unique_integer([:monotonic])
 
     case Db.query(@upsert_sql, [key, Jason.encode!(SecretStore.encode_for_storage(key, value))]) do
@@ -61,6 +82,15 @@ defmodule Anticeil.Core.Kv do
   def init(_opts) do
     :ets.new(@memory_table, [:named_table, :public, :set, read_concurrency: true])
     :ets.new(@pending_table, [:named_table, :public, :set, read_concurrency: true])
+
+    :ets.new(@cache_table, [
+      :named_table,
+      :public,
+      :set,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
     {:ok, %{timer: nil}}
   end
 
@@ -84,15 +114,28 @@ defmodule Anticeil.Core.Kv do
     entries = :ets.tab2list(@pending_table)
 
     Enum.each(entries, fn {key, %{value: value, version: version}} ->
-      case Db.query(@upsert_sql, [key, Jason.encode!(SecretStore.encode_for_storage(key, value))]) do
-        {:ok, _} ->
-          case :ets.lookup(@pending_table, key) do
-            [{^key, %{version: ^version}}] -> :ets.delete(@pending_table, key)
-            _ -> :ok
-          end
+      newest_in_memory =
+        case :ets.lookup(@memory_table, key) do
+          [{^key, current}] -> current
+          [] -> value
+        end
 
-        {:error, _} ->
-          GenServer.cast(__MODULE__, :schedule_flush)
+      if newest_in_memory != value do
+        case :ets.lookup(@pending_table, key) do
+          [{^key, %{version: ^version}}] -> :ets.delete(@pending_table, key)
+          _ -> :ok
+        end
+      else
+        case Db.query(@upsert_sql, [key, Jason.encode!(SecretStore.encode_for_storage(key, value))]) do
+          {:ok, _} ->
+            case :ets.lookup(@pending_table, key) do
+              [{^key, %{version: ^version}}] -> :ets.delete(@pending_table, key)
+              _ -> :ok
+            end
+
+          {:error, _} ->
+            GenServer.cast(__MODULE__, :schedule_flush)
+        end
       end
     end)
   end

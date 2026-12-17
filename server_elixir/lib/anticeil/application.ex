@@ -7,6 +7,7 @@ defmodule Anticeil.Application do
       Anticeil.Repo,
       Anticeil.Core.PrincipalCache,
       Anticeil.Core.Kv,
+      Anticeil.Core.TtlCache,
       Anticeil.Features.Chat.Runtime.MemoryCache,
       Anticeil.Features.Community.Runtime.AutomodState,
       Anticeil.Features.AntApps.Runtime.CallAntApps,
