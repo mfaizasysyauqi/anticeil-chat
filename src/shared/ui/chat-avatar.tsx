@@ -149,6 +149,8 @@ export function ChatAvatar({
             src={withMediaThumbnail(imageUrl!, Math.ceil(size * 2))}
             alt={name}
             onError={() => setImageError(true)}
+            loading="lazy"
+            decoding="async"
             style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px`, minHeight: `${size}px` }}
             className={cn('w-full h-full object-cover aspect-square', roundedClass)}
           />

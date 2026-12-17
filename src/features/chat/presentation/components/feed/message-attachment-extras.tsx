@@ -54,6 +54,8 @@ export function StickerAttachment({ att }: { att: ColonyAttachment }) {
       <img
         src={withMediaThumbnail(att.url || '', 288)}
         alt={att.name}
+        loading="lazy"
+        decoding="async"
         className="size-36 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200 cursor-pointer"
       />
     </div>
