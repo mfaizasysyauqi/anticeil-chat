@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
@@ -17,6 +18,10 @@ export function useChatInitColonySync({
   setSelectedAntAppId,
   setIsAntAppOpen,
 }: UseChatInitLoaderProps) {
+  const { mutateAsync: getThreadsAsync } = useMutation({
+    mutationFn: (channelId: string) => threadApi.getThreads(channelId),
+  });
+  const getThreads = (channelId: string) => getThreadsAsync(channelId);
   const initialTargetChannelRef = useRef<string | null>(null);
   if (initialTargetChannelRef.current === null && typeof window !== 'undefined') {
     const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -56,7 +61,7 @@ export function useChatInitColonySync({
 
     forumChannels.forEach(async (fc) => {
       try {
-        const ths = await threadApi.getThreads(fc.id);
+        const ths = await getThreads(fc.id);
         if (ths) {
           setThreadsMap((prev) => ({ ...prev, [fc.id]: ths }));
         }

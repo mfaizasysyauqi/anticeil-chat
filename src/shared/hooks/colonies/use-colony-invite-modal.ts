@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { Colony } from '@/core/types';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -9,6 +10,12 @@ interface UseColonyInviteModalOptions {
 }
 
 export function useColonyInviteModal({ activeColony, t }: UseColonyInviteModalOptions) {
+  const { mutateAsync: inviteUserAsync } = useMutation({
+    mutationFn: (args: Parameters<typeof colonyApi.inviteUserToServer>) =>
+      colonyApi.inviteUserToServer(...args),
+  });
+  const inviteUserToServer = (...args: Parameters<typeof colonyApi.inviteUserToServer>) =>
+    inviteUserAsync(args);
   // Server Invite Modal
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteUsername, setInviteUsername] = useState('');
@@ -38,7 +45,7 @@ export function useColonyInviteModal({ activeColony, t }: UseColonyInviteModalOp
     try {
       setIsInvitingUsername(true);
       setUserNotFound(null);
-      const res = await colonyApi.inviteUserToServer(currentHubId, targetUserId, rawUser);
+      const res = await inviteUserToServer(currentHubId, targetUserId, rawUser);
       if (res.alreadyMember) {
         toast.info(res.message || t(`Pengguna sudah menjadi anggota server ini.`));
         return true;
