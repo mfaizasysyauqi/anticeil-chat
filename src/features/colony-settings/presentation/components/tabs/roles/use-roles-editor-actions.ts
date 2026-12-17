@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { COLONY_LIMITS } from '@/core/types/index';
 import { toast } from 'sonner';
 import { resolveCssVarHex } from '@/shared/utils/color';
@@ -68,6 +69,33 @@ export function useRolesEditorActions({
   setIsSaving,
   setAssignedMemberIds,
 }: UseRolesEditorActionsParams) {
+  const { mutateAsync: createRoleAsync } = useMutation({
+    mutationFn: (params: {
+      colonyId: string;
+      payload: Parameters<typeof colonyApi.createRole>[1];
+    }) => colonyApi.createRole(params.colonyId, params.payload),
+  });
+  const createRole = (colonyId: string, payload: Parameters<typeof colonyApi.createRole>[1]) =>
+    createRoleAsync({ colonyId, payload });
+
+  const { mutateAsync: updateRoleAsync } = useMutation({
+    mutationFn: (params: {
+      colonyId: string;
+      roleId: string;
+      payload: Parameters<typeof colonyApi.updateRole>[2];
+    }) => colonyApi.updateRole(params.colonyId, params.roleId, params.payload),
+  });
+  const updateRole = (
+    colonyId: string,
+    roleId: string,
+    payload: Parameters<typeof colonyApi.updateRole>[2],
+  ) => updateRoleAsync({ colonyId, roleId, payload });
+
+  const { mutateAsync: deleteRoleAsync } = useMutation({
+    mutationFn: (params: { colonyId: string; roleId: string }) =>
+      colonyApi.deleteRole(params.colonyId, params.roleId),
+  });
+  const deleteRole = (colonyId: string, roleId: string) => deleteRoleAsync({ colonyId, roleId });
   const handleSelectRole = (r: CommunityCustomRole) => {
     setActiveRoleId(r.id);
     setRoleName(r.name);
@@ -121,7 +149,7 @@ export function useRolesEditorActions({
       return;
     }
     try {
-      const created = await colonyApi.createRole(activeColony.id, {
+      const created = await createRole(activeColony.id, {
         name: 'new role',
         color: resolveCssVarHex('--muted-foreground'),
         permissions: ['view_channels', 'send_messages', 'attach_files', 'add_reactions'],
@@ -146,7 +174,7 @@ export function useRolesEditorActions({
     const activePerms = Object.keys(permissions).filter((k) => permissions[k]);
     const nextName = activeRole.id === 'everyone' ? '@everyone' : roleName;
     try {
-      const res = await colonyApi.updateRole(activeColony.id, activeRole.id, {
+      const res = await updateRole(activeColony.id, activeRole.id, {
         name: nextName,
         color: roleColor,
         permissions: activePerms,
@@ -187,7 +215,7 @@ export function useRolesEditorActions({
 
   const handleDeleteRole = async (id: string) => {
     try {
-      await colonyApi.deleteRole(activeColony.id, id);
+      await deleteRole(activeColony.id, id);
     } catch {}
     const updated = serverRoles.filter((r) => r.id !== id);
     setServerRoles(updated);
