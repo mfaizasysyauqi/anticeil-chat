@@ -1,4 +1,5 @@
 import React from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
@@ -47,23 +48,22 @@ export function useDmPeer({
   );
 
   const [localBlockedIds, setLocalBlockedIds] = React.useState<string[]>([]);
+
+  const blockedQuery = useQuery({
+    queryKey: ['blocked-users', currentUser?.id ?? ''],
+    queryFn: async () => {
+      const list = await friendsApi.getBlockedUsers(currentUser?.id);
+      return Array.isArray(list) ? list.map((b) => b.id) : [];
+    },
+    enabled: Boolean(currentUser?.id) && !Array.isArray(friends?.blockedUsers),
+  });
+
   const blockedUsers = React.useMemo(() => {
     if (Array.isArray(friends?.blockedUsers)) {
       return friends.blockedUsers.map((b: any) => b.id);
     }
-    return localBlockedIds;
-  }, [friends?.blockedUsers, localBlockedIds]);
-
-  React.useEffect(() => {
-    if (Array.isArray(friends?.blockedUsers) || !currentUser?.id) return;
-    let active = true;
-    friendsApi.getBlockedUsers(currentUser.id).then((list) => {
-      if (active) setLocalBlockedIds(list.map((b) => b.id));
-    });
-    return () => {
-      active = false;
-    };
-  }, [currentUser?.id, friends?.blockedUsers]);
+    return blockedQuery.data ?? localBlockedIds;
+  }, [friends?.blockedUsers, blockedQuery.data, localBlockedIds]);
 
   const [removedFriendIds, setRemovedFriendIds] = React.useState<Set<string>>(new Set());
 
@@ -262,6 +262,23 @@ export function useDmPeer({
         : false)
   );
 
+  const deleteFriendMutation = useMutation({
+    mutationFn: (friendId: string) => friendsApi.deleteFriend(friendId),
+  });
+
+  const sendFriendRequestMutation = useMutation({
+    mutationFn: (params: { username: string; userId: string }) =>
+      friendsApi.sendFriendRequest(params.username, params.userId),
+  });
+
+  const unblockUserMutation = useMutation({
+    mutationFn: (userId: string) => friendsApi.unblockUser(userId),
+  });
+
+  const blockUserMutation = useMutation({
+    mutationFn: (userId: string) => friendsApi.blockUser(userId),
+  });
+
   const handleRemoveFriend = async () => {
     if (!dmFriend?.id) return;
     setRemovedFriendIds((prev) => new Set([...prev, dmFriend.id]));
@@ -269,7 +286,7 @@ export function useDmPeer({
       if (friends?.onDeleteFriend) {
         await friends.onDeleteFriend(dmFriend.id);
       } else {
-        await friendsApi.deleteFriend(dmFriend.id);
+        await deleteFriendMutation.mutateAsync(dmFriend.id);
       }
       toast.success(t('Teman dihapus'));
     } catch {
@@ -288,7 +305,10 @@ export function useDmPeer({
       if (friends?.onAddFriend) {
         await friends.onAddFriend(dmFriend.username || dmFriend.name, dmFriend.id);
       } else {
-        await friendsApi.sendFriendRequest(dmFriend.username || dmFriend.name, dmFriend.id);
+        await sendFriendRequestMutation.mutateAsync({
+          username: dmFriend.username || dmFriend.name,
+          userId: dmFriend.id,
+        });
       }
       toast.success(t('Permintaan pertemanan terkirim!'));
     } catch {
@@ -304,7 +324,7 @@ export function useDmPeer({
       } else {
         setLocalBlockedIds((prev) => prev.filter((id) => id !== dmFriend.id));
         try {
-          await friendsApi.unblockUser(dmFriend.id);
+          await unblockUserMutation.mutateAsync(dmFriend.id);
           toast.success(t('Pengguna telah dibuka blokirnya'));
         } catch {
           toast.error(t('Gagal membuka blokir pengguna'));
@@ -317,7 +337,7 @@ export function useDmPeer({
       } else {
         setLocalBlockedIds((prev) => (prev.includes(dmFriend.id) ? prev : [...prev, dmFriend.id]));
         try {
-          await friendsApi.blockUser(dmFriend.id);
+          await blockUserMutation.mutateAsync(dmFriend.id);
           toast.success(t('Pengguna berhasil diblokir'));
         } catch {
           toast.error(t('Gagal memblokir pengguna'));
