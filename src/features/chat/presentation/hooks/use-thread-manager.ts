@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { threadsApi as threadApi } from '@/shared/api/threads/threads-repository';;
@@ -30,9 +31,31 @@ export function useThreadManager({
   const [newThreadInitialMsg, setNewThreadInitialMsg] = useState('');
   const [isSubmittingThread, setIsSubmittingThread] = useState(false);
   const [activeThread, setActiveThread] = useState<ColonyThread | null>(null);
-  const [threadMessages, setThreadMessages] = useState<ColonyMessage[]>([]);
   const [threadInputText, setThreadInputText] = useState('');
   const [isThreadDrawerOpen, setIsThreadDrawerOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const threadMessagesKey = ['thread-messages', activeThread?.id ?? ''] as const;
+
+  const threadMessagesQuery = useQuery({
+    queryKey: threadMessagesKey,
+    queryFn: async (): Promise<ColonyMessage[]> => {
+      const msgs = await threadApi.getThreadMessages(activeThread?.id as string);
+      return Array.isArray(msgs) ? msgs : [];
+    },
+    enabled: Boolean(activeThread?.id),
+    staleTime: 0,
+  });
+
+  const threadMessages = threadMessagesQuery.data ?? [];
+
+  const setThreadMessages = (
+    updater: ColonyMessage[] | ((prev: ColonyMessage[]) => ColonyMessage[]),
+  ): void => {
+    queryClient.setQueryData<ColonyMessage[]>(threadMessagesKey, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   // Forum Channel states
   const [forumSearchQuery, setForumSearchQuery] = useState('');
@@ -42,26 +65,6 @@ export function useThreadManager({
   const [forumNewMessage, setForumNewMessage] = useState('');
   const [isSubmittingForumPost, setIsSubmittingForumPost] = useState(false);
   const [threadsMap, setThreadsMap] = useState<Record<string, ColonyThread[]>>({});
-
-  // Load thread messages when an active thread is selected
-  useEffect(() => {
-    if (!activeThread) return;
-    let mounted = true;
-    const loadThreadMsgs = async () => {
-      try {
-        const msgs = await threadApi.getThreadMessages(activeThread.id);
-        if (mounted && msgs) {
-          setThreadMessages(msgs);
-        }
-      } catch (err) {
-        console.warn('Failed to load thread messages', activeThread.id, err);
-      }
-    };
-    loadThreadMsgs();
-    return () => {
-      mounted = false;
-    };
-  }, [activeThread?.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
