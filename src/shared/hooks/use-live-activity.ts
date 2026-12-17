@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   gamesAppsApi,
   type LiveActivityPresence,
@@ -17,39 +18,36 @@ export function useLiveActivity({
   enabled = true,
   pollMs = DEFAULT_POLL_MS,
 }: UseLiveActivityParams = {}) {
-  const [activity, setActivity] = useState<LiveActivityPresence | null>(null);
+  const query = useQuery({
+    queryKey: ['live-activity', userId ?? 'me'],
+    queryFn: () => gamesAppsApi.getActiveActivity(userId),
+    enabled,
+    refetchInterval: pollMs,
+    refetchIntervalInBackground: false,
+  });
+
+  const { refetch } = query;
 
   useEffect(() => {
-    if (!enabled) {
-      setActivity(null);
-      return;
-    }
+    if (!enabled) return;
 
-    let mounted = true;
-    const load = () => {
-      gamesAppsApi.getActiveActivity(userId).then((next) => {
-        if (mounted) setActivity(next);
-      });
-    };
-    const handleChanged = () => load();
+    const handleChanged = () => void refetch();
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') load();
+      if (document.visibilityState === 'visible') void refetch();
     };
 
-    load();
-    const interval = window.setInterval(load, pollMs);
     window.addEventListener('anticeil_activity_changed', handleChanged);
     window.addEventListener('focus', handleChanged);
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      mounted = false;
-      window.clearInterval(interval);
       window.removeEventListener('anticeil_activity_changed', handleChanged);
       window.removeEventListener('focus', handleChanged);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [userId, enabled, pollMs]);
+  }, [enabled, refetch]);
+
+  const activity: LiveActivityPresence | null = enabled ? query.data ?? null : null;
 
   return { activity };
 }
