@@ -35,7 +35,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
       "signal" => %{"sdp" => "offer"}
     })
 
-    signal = Enum.find(poll_events(sid_a), &(&1["event"] == "COMMUNITY_CALL_SIGNAL"))
+    signal = poll_until(sid_a, &(&1["event"] == "COMMUNITY_CALL_SIGNAL"))
     assert signal["data"]["signal"]["sdp"] == "offer"
     assert signal["data"]["fromSocketId"] == sid_b
 
@@ -45,7 +45,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
       "hasAudio" => false
     })
 
-    media = Enum.find(poll_events(sid_b), &(&1["event"] == "COMMUNITY_CALL_PEER_MEDIA_UPDATED"))
+    media = poll_until(sid_b, &(&1["event"] == "COMMUNITY_CALL_PEER_MEDIA_UPDATED"))
     assert media["data"]["hasVideo"] == true
     assert media["data"]["hasAudio"] == false
 
@@ -59,7 +59,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
 
     send_event(sid_a, "COMMUNITY_CALL_LEAVE", %{})
 
-    left = Enum.find(poll_events(sid_b), &(&1["event"] == "COMMUNITY_CALL_USER_LEFT"))
+    left = poll_until(sid_b, &(&1["event"] == "COMMUNITY_CALL_USER_LEFT"))
     assert left["data"]["socketId"] == sid_a
   end
 
@@ -69,9 +69,21 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
       "user" => %{"id" => user["id"], "name" => user["firstName"] || "User"}
     })
 
-    poll_events(sid)
-    |> Enum.find(&(&1["ack"] == to_string(ack_id)))
+    poll_until(sid, &(&1["ack"] == to_string(ack_id)))
     |> then(& &1["data"])
+  end
+
+  defp poll_until(sid, predicate, attempts \\ 30) do
+    Enum.reduce_while(1..attempts, nil, fn _, _ ->
+      case Enum.find(poll_events(sid), predicate) do
+        nil ->
+          Process.sleep(50)
+          {:cont, nil}
+
+        found ->
+          {:halt, found}
+      end
+    end)
   end
 
   defp connect(token) do
