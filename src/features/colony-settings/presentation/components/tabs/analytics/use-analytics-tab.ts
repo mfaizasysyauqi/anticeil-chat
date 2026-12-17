@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import type { Colony, ColonyChannel } from '@/core/types';
@@ -72,8 +73,23 @@ export function useAnalyticsTab({
   const [widgetEnabled, setWidgetEnabled] = useState(
     Boolean(initialSettings.widgetEnabled),
   );
-  const [isSaving, setIsSaving] = useState(false);
   const [isTestingMsg, setIsTestingMsg] = useState<string | null>(null);
+
+  const saveMutation = useMutation({
+    mutationFn: async (updates: Partial<Colony>) => {
+      if (!onUpdateColony) return;
+      await onUpdateColony(activeColony.id, updates);
+    },
+  });
+
+  const testMessageMutation = useMutation({
+    mutationFn: (payload: { kind: 'welcome' | 'boost' | 'tips'; systemChannelId?: string }) =>
+      colonyApi.sendTestSystemMessage(activeColony.id, {
+        kind: payload.kind,
+        systemChannelId: payload.systemChannelId,
+        force: true,
+      }),
+  });
 
   useEffect(() => {
     const s = activeColony.engagementSettings || {};
@@ -102,9 +118,8 @@ export function useAnalyticsTab({
 
   const handleSave = async () => {
     if (!onUpdateColony) return;
-    setIsSaving(true);
     try {
-      await onUpdateColony(activeColony.id, {
+      await saveMutation.mutateAsync({
         engagementSettings: {
           sendWelcomeMessage,
           replyWelcomeSticker,
@@ -122,18 +137,15 @@ export function useAnalyticsTab({
       onClose?.();
     } catch (err: any) {
       toast.error(err?.message || t('Gagal menyimpan pengaturan Keterlibatan'));
-    } finally {
-      setIsSaving(false);
     }
   };
 
   const handleSendTestSystemMessage = async (kind: 'welcome' | 'boost' | 'tips') => {
     setIsTestingMsg(kind);
     try {
-      await colonyApi.sendTestSystemMessage(activeColony.id, {
+      await testMessageMutation.mutateAsync({
         kind,
         systemChannelId: systemChannelId || textChannels[0]?.id,
-        force: true,
       });
       toast.success(t('Pesan sistem berhasil dikirim ke saluran tujuan!'));
     } catch (err: any) {
@@ -167,7 +179,7 @@ export function useAnalyticsTab({
     setAfkTimeout,
     widgetEnabled,
     setWidgetEnabled,
-    isSaving,
+    isSaving: saveMutation.isPending,
     isTestingMsg,
     widgetIframeSnippet,
     widgetApiUrl,
