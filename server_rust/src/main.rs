@@ -15,6 +15,14 @@ use anticeil_compute::features;
 
 
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+
+    if args.first().map(String::as_str) == Some("optimize-assets") {
+        std::process::exit(anticeil_compute::features::media::presentation::asset_cli::run(
+            &args[1..],
+        ));
+    }
+
     let bus = EventBus::new(256);
     let mut router = bus.subscribe();
     let mut results = bus.subscribe();
