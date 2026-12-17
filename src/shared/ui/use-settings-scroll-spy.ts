@@ -4,7 +4,7 @@ import type { SettingsNavItem } from './two-pane-settings-types';
 export interface UseSettingsScrollSpyParams {
   activeItem: SettingsNavItem | null;
   activeSection: string;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
+  scrollRef: React.RefObject<HTMLDivElement>;
   setActiveSubIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 

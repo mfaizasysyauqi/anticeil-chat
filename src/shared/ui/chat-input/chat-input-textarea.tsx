@@ -5,7 +5,7 @@ import type { ColonyChannel } from '@/core/types';
 import { cn } from '@/shared/utils/index';
 
 interface ChatInputTextareaProps {
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   inputText: string;
   setInputText: (text: string) => void;
   maxMessageChars: number;

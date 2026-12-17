@@ -10,7 +10,7 @@ export interface UseOverlayKeybindsParams {
   overlay: ReturnType<typeof useOverlaySettings>['overlay'];
   isUnlocked: boolean;
   setIsUnlocked: React.Dispatch<React.SetStateAction<boolean>>;
-  chatInputRef: React.RefObject<HTMLInputElement | null>;
+  chatInputRef: React.RefObject<HTMLInputElement>;
   activeChannel: AppOverlayControllerProps['activeChannel'];
   pushOverlayNotification: (item: Omit<OverlayNotificationItem, 'id' | 'createdAt'>) => void;
   t: (key: string, params?: Record<string, any>) => string;

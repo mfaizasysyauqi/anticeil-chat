@@ -62,8 +62,8 @@ export function AddFriendQrShowPanel({
 
 interface AddFriendQrScanPanelProps {
   scanError: string | null;
-  videoRef: RefObject<HTMLVideoElement | null>;
-  fileInputRef: RefObject<HTMLInputElement | null>;
+  videoRef: RefObject<HTMLVideoElement>;
+  fileInputRef: RefObject<HTMLInputElement>;
   handleScanImageFile: (e: ChangeEvent<HTMLInputElement>) => Promise<void>;
   manualQrInput: string;
   setManualQrInput: (value: string) => void;

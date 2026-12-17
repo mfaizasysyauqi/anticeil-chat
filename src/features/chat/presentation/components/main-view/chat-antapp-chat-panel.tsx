@@ -12,7 +12,7 @@ export interface ChatAntAppChatPanelProps {
   isAntAppChatSplitOpen: boolean;
   setIsAntAppChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
   antappSplitHeight: number;
-  splitContainerRef: React.RefObject<HTMLDivElement | null>;
+  splitContainerRef: React.RefObject<HTMLDivElement>;
   handleSplitPointerDown: (e: React.PointerEvent) => void;
   feedProps: Omit<ChatChannelFeedProps, 'isSplit' | 'isStage'>;
   onEndCall: () => void;

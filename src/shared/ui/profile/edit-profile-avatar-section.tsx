@@ -5,7 +5,7 @@ import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 
 interface EditProfileAvatarSectionProps {
-  avatarInputRef: RefObject<HTMLInputElement | null>;
+  avatarInputRef: RefObject<HTMLInputElement>;
   compressAndLoadImage: (
     file: File,
     maxWidth: number,

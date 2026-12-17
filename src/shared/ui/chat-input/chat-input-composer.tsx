@@ -14,8 +14,8 @@ export interface ChatInputComposerProps extends ChatInputBarProps {
   attachmentState: ReturnType<typeof useChatInputAttachments>;
   isRecordingVoice: boolean;
   setIsRecordingVoice: React.Dispatch<React.SetStateAction<boolean>>;
-  fileInputRef: React.RefObject<HTMLInputElement | null>;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  fileInputRef: React.RefObject<HTMLInputElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   isPlusMenuOpen: boolean;
   setIsPlusMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isSlashOpen: boolean;

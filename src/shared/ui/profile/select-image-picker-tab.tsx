@@ -9,7 +9,7 @@ interface SelectImagePickerTabProps {
   canUploadGif: boolean;
   recentUploads: string[];
   currentImageUrl?: string | null;
-  fileInputRef: RefObject<HTMLInputElement | null>;
+  fileInputRef: RefObject<HTMLInputElement>;
   handleSelectRecent: (url: string) => void;
   onOpenGifTab: () => void;
 }

@@ -30,7 +30,7 @@ export interface ChessSidebarPanelProps {
   botDifficulty: 'easy' | 'medium' | 'hard';
   setBotDifficulty: (d: 'easy' | 'medium' | 'hard') => void;
   moveHistory: string[] | readonly string[];
-  moveHistoryEndRef: React.RefObject<HTMLDivElement | null>;
+  moveHistoryEndRef: React.RefObject<HTMLDivElement>;
   resetGame: () => void;
   setOrientation: React.Dispatch<React.SetStateAction<'white' | 'black'>>;
   undoMove: () => void;

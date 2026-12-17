@@ -28,7 +28,7 @@ export interface TwoPaneSettingsDialogProps {
   className?: string;
   initialMobileView?: 'menu' | 'detail';
   /** Ref to the scrollable content div so scroll-spy can attach */
-  contentScrollRef?: React.RefObject<HTMLDivElement | null>;
+  contentScrollRef?: React.RefObject<HTMLDivElement>;
 }
 
 export function TwoPaneSettingsDialog({

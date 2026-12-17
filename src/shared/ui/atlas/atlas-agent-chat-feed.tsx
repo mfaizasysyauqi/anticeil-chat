@@ -28,7 +28,7 @@ export function AtlasAgentChatFeed({
 }: {
   messages: AiMessage[];
   isLoading: boolean;
-  messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  messagesEndRef: React.RefObject<HTMLDivElement>;
   currentUser: any;
   handleExecuteTool: (messageId: string, toolCall: AiToolCall) => void;
   updateToolCallStatus: (messageId: string, toolCallId: string, status: 'executed' | 'cancelled') => void;

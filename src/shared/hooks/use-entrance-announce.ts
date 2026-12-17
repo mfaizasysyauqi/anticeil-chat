@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { MutableRefObject } from 'react';
 import { api } from '@/core/network/api';
 import { loadVoiceSettings } from '@/shared/hooks/use-voice-settings';
 import { playPreviewSound, playVoiceCue } from '@/shared/utils/sound-preview';
@@ -7,7 +7,7 @@ export interface UseEntranceAnnounceOptions {
   channelId: string;
   colonyId: string;
   isStandaloneChannel: boolean;
-  entrancePlayedRef: RefObject<string | null>;
+  entrancePlayedRef: MutableRefObject<string | null>;
 }
 
 export function useEntranceAnnounce({ channelId, colonyId, isStandaloneChannel, entrancePlayedRef }: UseEntranceAnnounceOptions) {

@@ -12,8 +12,8 @@ export interface EditProfileFormColumnProps {
   onHoverNameplateEnter: () => void;
   onHoverNameplateLeave: () => void;
   hoveredShopNameplate: ShopItem | null;
-  avatarInputRef: RefObject<HTMLInputElement | null>;
-  bannerInputRef: RefObject<HTMLInputElement | null>;
+  avatarInputRef: RefObject<HTMLInputElement>;
+  bannerInputRef: RefObject<HTMLInputElement>;
   compressAndLoadImage: (
     file: File,
     maxWidth: number,

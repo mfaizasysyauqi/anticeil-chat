@@ -5,7 +5,7 @@ const LEGACY_STORAGE_KEY = 'anticeil_ai_artifact_width';
 const MIN_ARTIFACT_WIDTH = 320;
 const MAX_ARTIFACT_WIDTH = 1600;
 
-export function useArtifactPanelResize(workspaceRef: React.RefObject<HTMLDivElement | null>) {
+export function useArtifactPanelResize(workspaceRef: React.RefObject<HTMLDivElement>) {
   const [artifactWidth, setArtifactWidth] = useState<number | null>(() => {
     try {
       localStorage.removeItem(LEGACY_STORAGE_KEY);

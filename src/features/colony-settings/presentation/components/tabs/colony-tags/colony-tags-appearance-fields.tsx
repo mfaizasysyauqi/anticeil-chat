@@ -16,7 +16,7 @@ interface ColonyTagsAppearanceFieldsProps {
   showAllBadges: boolean;
   setShowAllBadges: Dispatch<SetStateAction<boolean>>;
   colorOptions: TagColorOption[];
-  colorPickerInputRef: RefObject<HTMLInputElement | null>;
+  colorPickerInputRef: RefObject<HTMLInputElement>;
   t: (key: string, params?: Record<string, any>) => string;
 }
 

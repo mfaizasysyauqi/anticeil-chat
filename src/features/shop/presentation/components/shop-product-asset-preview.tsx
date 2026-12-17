@@ -14,7 +14,7 @@ export interface ShopProductAssetPreviewProps {
   productImagePreview: string | null;
   productImageFile: File | null;
   extraMediaPreviews: Record<ShopExtraMediaSlot, string>;
-  productFileInputRef: React.RefObject<HTMLInputElement | null>;
+  productFileInputRef: React.RefObject<HTMLInputElement>;
   onProductFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveProductImage: () => void;
   primaryFormatBadge: string | null;

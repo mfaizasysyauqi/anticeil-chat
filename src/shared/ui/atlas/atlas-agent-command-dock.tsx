@@ -96,8 +96,8 @@ export function AtlasAgentCommandDock({
   onSubmit: () => void;
   onFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveFile: (index: number) => void;
-  fileInputRef: React.RefObject<HTMLInputElement | null>;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  fileInputRef: React.RefObject<HTMLInputElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   onOpenManageModal?: (section: AtlasAddonsSection) => void;
   onOpenCreditsDialog: () => void;
   onCreateProject: () => void;

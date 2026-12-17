@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom';
+import { QueryProvider } from '@/core/providers/query-provider';
 import { SocketProvider } from '@/core/providers/socket-provider';
 import { ThemeProvider } from '@/core/theme';
 import { I18nProvider } from '@/core/i18n';
@@ -11,18 +12,20 @@ export default function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <SocketProvider>
-          <EventBridge />
-          <BrowserRouter>
-            <div className="w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">
-              <div className="flex-1 min-w-0 h-full overflow-hidden flex flex-col">
-                <AppRoutes />
+        <QueryProvider>
+          <SocketProvider>
+            <EventBridge />
+            <BrowserRouter>
+              <div className="w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">
+                <div className="flex-1 min-w-0 h-full overflow-hidden flex flex-col">
+                  <AppRoutes />
+                </div>
+                <AppearancePreviewPanel />
+                <FamilyScreenTimeGuard />
               </div>
-              <AppearancePreviewPanel />
-              <FamilyScreenTimeGuard />
-            </div>
-          </BrowserRouter>
-        </SocketProvider>
+            </BrowserRouter>
+          </SocketProvider>
+        </QueryProvider>
       </I18nProvider>
     </ThemeProvider>
   );

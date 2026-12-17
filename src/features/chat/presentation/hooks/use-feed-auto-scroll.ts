@@ -4,7 +4,7 @@ import type { ColonyMessage } from '@/core/types';
 export interface UseFeedAutoScrollOptions {
   activeChannelId?: string;
   messages: ColonyMessage[];
-  endRef: React.RefObject<HTMLDivElement | null>;
+  endRef: React.RefObject<HTMLDivElement>;
 }
 
 export function useFeedAutoScroll({ activeChannelId, messages, endRef }: UseFeedAutoScrollOptions) {

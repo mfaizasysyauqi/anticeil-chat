@@ -7,8 +7,8 @@ export function useMultilineTextareaLayout({
   text,
   fixTextareaHeight,
 }: {
-  textareaRef: RefObject<HTMLTextAreaElement | null>;
-  actionsRef: RefObject<HTMLDivElement | null>;
+  textareaRef: RefObject<HTMLTextAreaElement>;
+  actionsRef: RefObject<HTMLDivElement>;
   text: string;
   fixTextareaHeight: () => void;
 }) {

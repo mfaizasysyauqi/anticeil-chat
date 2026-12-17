@@ -28,7 +28,7 @@ interface ChatInputPlusMenuProps {
   onOpenChange: (open: boolean) => void;
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
-  fileInputRef: RefObject<HTMLInputElement | null>;
+  fileInputRef: RefObject<HTMLInputElement>;
   activeChannel: ColonyChannel | null;
   onStartVoiceNote: () => void;
   onOpenCreateThreadModal?: () => void;
