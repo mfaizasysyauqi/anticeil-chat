@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, type ElementType, type Dispatch, type SetStateAction } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileText, ShieldCheck, HelpCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { isOfficialDeveloperUser } from '@/shared/utils/index';
@@ -94,20 +95,32 @@ export function useAntAppDetail({ app, allApps, colonies = [], currentUser, onAp
     ).length;
   }, [colonies, currentApp.id]);
 
+  const appDetailQuery = useQuery({
+    queryKey: ['antapp-detail', app.id],
+    queryFn: async () => {
+      const freshApp = await antAppsApi.getAppById(app.id);
+      return freshApp ?? null;
+    },
+  });
+
+  const updateAppMutation = useMutation({
+    mutationFn: (params: {
+      appId: string;
+      updates: Parameters<typeof antAppsApi.updateApp>[1];
+    }) => antAppsApi.updateApp(params.appId, params.updates),
+  });
+
   useEffect(() => {
     setCurrentApp(app);
     setEditForm(buildEditFormState(app));
-
-    let isMounted = true;
-    antAppsApi.getAppById(app.id).then((freshApp) => {
-      if (isMounted && freshApp) {
-        setCurrentApp((prev) => ({ ...prev, ...freshApp }));
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
   }, [app, localInstalledCount]);
+
+  useEffect(() => {
+    const freshApp = appDetailQuery.data;
+    if (freshApp) {
+      setCurrentApp((prev) => ({ ...prev, ...freshApp }));
+    }
+  }, [appDetailQuery.data]);
 
   const displayColonyCount =
     typeof currentApp.colonyCount === 'number' ? currentApp.colonyCount : localInstalledCount;
@@ -193,7 +206,7 @@ export function useAntAppDetail({ app, allApps, colonies = [], currentUser, onAp
         supportUrl: editForm.supportUrl.trim() || undefined,
       };
 
-      const res = await antAppsApi.updateApp(currentApp.id, updates);
+      const res = await updateAppMutation.mutateAsync({ appId: currentApp.id, updates });
       if (res.success) {
         const updated: AntAppDefinition = {
           ...currentApp,

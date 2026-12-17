@@ -1,4 +1,5 @@
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n/index';
 import { shopApi, type ShopItem } from '@/shared/api/shop/shop-api';
@@ -23,6 +24,29 @@ export function useProfileWishlist({
   newCustomWishlistInput,
   setNewCustomWishlistInput,
 }: UseProfileWishlistOptions) {
+  const { mutateAsync: toggleWishlistAsync } = useMutation({
+    mutationFn: (params: { itemId: string; item?: ShopItem }) =>
+      shopApi.toggleWishlist(params.itemId, params.item),
+  });
+  const toggleWishlist = (itemId: string, item?: ShopItem) =>
+    toggleWishlistAsync({ itemId, item });
+
+  const { mutateAsync: getWishlistAsync } = useMutation({
+    mutationFn: () => shopApi.getWishlist(),
+  });
+  const getWishlist = () => getWishlistAsync();
+
+  const { mutateAsync: createItemAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof shopApi.createItem>[0]) => shopApi.createItem(payload),
+  });
+  const createItem = (payload: Parameters<typeof shopApi.createItem>[0]) =>
+    createItemAsync(payload);
+
+  const { mutateAsync: getItemsAsync } = useMutation({
+    mutationFn: () => shopApi.getItems(),
+  });
+  const getItems = () => getItemsAsync();
+
   const handleToggleWishlist = async (itemId: string, itemTitle?: string) => {
     const matchedItem =
       catalogItems.find((c) => c.id === itemId) ||
@@ -37,9 +61,9 @@ export function useProfileWishlist({
     setWishlistItems(optimisticList);
 
     try {
-      const res = await shopApi.toggleWishlist(itemId, matchedItem);
+      const res = await toggleWishlist(itemId, matchedItem);
       if (res.success) {
-        const nextList = res.wishlist || (await shopApi.getWishlist());
+        const nextList = res.wishlist || (await getWishlist());
         setWishlistItems(nextList);
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
         window.dispatchEvent(new CustomEvent('anticeil_wishlist_updated', { detail: nextList }));
@@ -60,9 +84,9 @@ export function useProfileWishlist({
 
   const handleRemoveFromWishlist = async (itemId: string) => {
     try {
-      const res = await shopApi.toggleWishlist(itemId);
+      const res = await toggleWishlist(itemId);
       if (res.success) {
-        const nextList = res.wishlist || (await shopApi.getWishlist());
+        const nextList = res.wishlist || (await getWishlist());
         setWishlistItems(nextList);
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
         toast.info(t('Item dihapus dari Wishlist'));
@@ -77,7 +101,7 @@ export function useProfileWishlist({
     if (!newCustomWishlistInput.trim()) return;
     const name = newCustomWishlistInput.trim();
     try {
-      const res = await shopApi.createItem({
+      const res = await createItem({
         name,
         category: 'avatar_decoration',
         collection: 'Kustom Anticeil',
@@ -88,11 +112,11 @@ export function useProfileWishlist({
         previewIcon: '✨',
       });
       if (res && res.item) {
-        const toggleRes = await shopApi.toggleWishlist(res.item.id);
-        const nextList = toggleRes.wishlist || (await shopApi.getWishlist());
+        const toggleRes = await toggleWishlist(res.item.id);
+        const nextList = toggleRes.wishlist || (await getWishlist());
         setWishlistItems(nextList);
         setProfileWidgets((prev) => ({ ...prev, wishlist: nextList as any }));
-        const freshCatalog = await shopApi.getItems();
+        const freshCatalog = await getItems();
         setCatalogItems(freshCatalog);
         setNewCustomWishlistInput('');
         toast.success(t('Item "{{name}}" berhasil ditambahkan ke Wishlist!', { name }));
