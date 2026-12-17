@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { eventBus } from '@/core/events/eventBus';
-import { api, getAuthToken, isLocalOnlySessionToken, setMemoryToken } from '@/core/network/api';
+import { api, getAuthToken, isLocalOnlySessionToken, persistAuthToken } from '@/core/network/api';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/auth-session-config';
 import {
@@ -105,9 +105,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
     if (!isDevLoginEnabled) return;
     const selected = MOCK_DEV_USERS[userIndex] || MOCK_DEV_USERS[0];
     const mockToken = `dev_jwt_${selected.id}_${Date.now()}`;
-    localStorage.setItem('token', mockToken);
-    localStorage.setItem('ap_token', mockToken);
-    setMemoryToken(mockToken);
+    persistAuthToken(mockToken);
     localStorage.setItem('anticeil_current_user', JSON.stringify(selected));
     setCurrentUser(selected);
     setIsAuthRequiredOpen(false);

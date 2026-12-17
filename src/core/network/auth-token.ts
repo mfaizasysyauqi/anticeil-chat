@@ -35,6 +35,15 @@ export function persistAuthToken(token: string): void {
   } catch {}
 }
 
+export function cleanupLegacyTokenStorage(): void {
+  if (typeof localStorage === 'undefined' || isDesktopRuntime()) return;
+
+  try {
+    localStorage.removeItem('token');
+    localStorage.removeItem('ap_token');
+  } catch {}
+}
+
 function isDesktopRuntime(): boolean {
   if (typeof window === 'undefined') return false;
   const w = window as typeof window & { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown };

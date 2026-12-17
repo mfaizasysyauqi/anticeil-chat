@@ -2,7 +2,7 @@ import { ApiError } from '@/core/errors';
 import { eventBus } from '@/core/events/eventBus';
 import { getAuthToken } from '@/core/network/auth-token';
 
-export { clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken, setMemoryToken } from '@/core/network/auth-token';
+export { clearMemoryToken, cleanupLegacyTokenStorage, getAuthToken, hasSessionHint, persistAuthToken, setMemoryToken } from '@/core/network/auth-token';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ||

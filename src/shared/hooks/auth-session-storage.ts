@@ -1,4 +1,9 @@
-import { clearMemoryToken, getAuthToken, persistAuthToken } from '@/core/network/auth-token';
+import {
+  cleanupLegacyTokenStorage,
+  clearMemoryToken,
+  getAuthToken,
+  persistAuthToken,
+} from '@/core/network/auth-token';
 import { hasSessionHint } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils';
 import { extractInviteCode } from '@/shared/api/colonies/colonies-api';
@@ -15,6 +20,7 @@ export function getInitialAuthRequiredOpen(): boolean {
 }
 
 export function getInitialCurrentUser(): any {
+  cleanupLegacyTokenStorage();
   try {
     const urlToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('token') : null;
     if (urlToken) {
