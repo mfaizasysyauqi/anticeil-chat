@@ -22,6 +22,7 @@ let draftUserEdited = false;
 let draftBaseline: SettingsDraftSnapshot | null = null;
 let pendingDraftUpdates: Partial<UserSettings> = {};
 let inFlightSettingsFetch: Promise<UserSettings | null> | null = null;
+let bootstrapSettings: UserSettings | null = null;
 
 function fetchRemoteSettingsOnce(): Promise<UserSettings | null> {
   if (!hasSessionHint()) {
@@ -114,12 +115,26 @@ export const userSettingsApi = {
     return snap;
   },
 
+  applyBootstrap: (settings: UserSettings | null): void => {
+    if (settings && typeof settings === 'object') {
+      bootstrapSettings = settings;
+    }
+  },
+
   getSettings: async (): Promise<UserSettings> => {
     const cached = readCachedUserSettings();
 
     // While user has unsaved edits in the modal, keep their draft intact
     if (draftSessionActive && draftUserEdited) {
       return cached;
+    }
+
+    if (bootstrapSettings) {
+      const primed = bootstrapSettings;
+      bootstrapSettings = null;
+      const merged = mergeUserSettings(cached, primed);
+      safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+      return merged;
     }
 
     // Fetch fresh from backend (concurrent callers share one request)

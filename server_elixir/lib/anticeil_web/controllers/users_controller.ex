@@ -6,6 +6,7 @@ defmodule AnticeilWeb.UsersController do
   alias Anticeil.Features.Users.Presentation.Controllers.UsersController, as: Impl
 
   def me(conn, params), do: Impl.me(conn, params)
+  def bootstrap(conn, params), do: Impl.bootstrap(conn, params)
   def index(conn, params), do: Impl.index(conn, params)
   def username_availability(conn, params), do: Impl.username_availability(conn, params)
   def update_username(conn, params), do: Impl.update_username(conn, params)
