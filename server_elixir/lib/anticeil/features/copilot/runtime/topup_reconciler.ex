@@ -37,9 +37,40 @@ defmodule Anticeil.Features.Copilot.Runtime.TopupReconciler do
       pending_order_ids()
       |> Enum.take(@max_checks_per_sweep)
       |> Enum.each(&reconcile_order/1)
+
+      reconcile_pending_billing_orders()
     end
 
     :ok
+  end
+
+  defp reconcile_pending_billing_orders do
+    pending_billing_order_ids()
+    |> Enum.take(@max_checks_per_sweep)
+    |> Enum.each(&reconcile_billing_order/1)
+  end
+
+  defp pending_billing_order_ids do
+    sql = """
+    SELECT id
+    FROM anticeil_billing_transactions
+    WHERE status = 'pending'
+      AND snap_token IS NOT NULL
+      AND created_at > NOW() - INTERVAL '#{@max_age_hours} hours'
+    ORDER BY created_at DESC
+    LIMIT 50
+    """
+
+    case Db.query(sql) do
+      {:ok, rows} -> Enum.map(rows, & &1["id"])
+      _ -> []
+    end
+  end
+
+  defp reconcile_billing_order(order_id) do
+    Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions.settle_order(order_id)
+  rescue
+    _ -> :ok
   end
 
   defp pending_order_ids do
