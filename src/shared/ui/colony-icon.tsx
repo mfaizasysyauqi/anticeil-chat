@@ -43,6 +43,8 @@ export function ColonyIcon({ hub, className, isActive }: ColonyIconProps) {
       <img
         src={withMediaThumbnail(hub.iconUrl, 128)}
         alt={hub.name}
+        loading="lazy"
+        decoding="async"
         className={cn('w-full h-full object-cover rounded-panel', className)}
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = 'none';
