@@ -42,9 +42,18 @@ defmodule Anticeil.Features.Badges.Preferences do
     Summary.get_user_badges_summary(user_id)
   end
 
+  @max_telemetry_seconds_per_day 43_200
+
   def record_badge_telemetry(user_id, payload) do
     stored = Utils.load_stored_stats(user_id)
-    delta = payload["deltaSeconds"] |> Utils.to_number() |> round() |> max(0) |> min(300)
+    today = Date.utc_today() |> Date.to_iso8601()
+    day_seconds =
+      if stored["telemetryDay"] == today,
+        do: stored["telemetryDaySeconds"] |> Utils.to_number() |> round() |> max(0),
+        else: 0
+
+    requested = payload["deltaSeconds"] |> Utils.to_number() |> round() |> max(0) |> min(300)
+    delta = min(requested, max(0, @max_telemetry_seconds_per_day - day_seconds))
 
     games =
       stored["gamesPlayed"]
@@ -77,6 +86,8 @@ defmodule Anticeil.Features.Badges.Preferences do
 
     Utils.save_stored_stats(
       stored
+      |> Map.put("telemetryDay", today)
+      |> Map.put("telemetryDaySeconds", day_seconds + delta)
       |> Map.put("playtimeSeconds", playtime)
       |> Map.put("streamSeconds", stream)
       |> Map.put("gamesPlayed", games)
