@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import {
@@ -10,6 +11,48 @@ import {
 import type { FamilyCenterState } from '@/shared/ui/user-settings/tabs/family-center/use-family-center-state.ts';
 
 export function useFamilyCenterActions(state: FamilyCenterState) {
+  const familyMutations = {
+    updateFamilySettings: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.updateFamilySettings>) =>
+        securityApi.updateFamilySettings(...args),
+    }),
+    connectFamilyMember: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.connectFamilyMember>) =>
+        securityApi.connectFamilyMember(...args),
+    }),
+    respondFamilyRequest: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.respondFamilyRequest>) =>
+        securityApi.respondFamilyRequest(...args),
+    }),
+    disconnectFamilyMember: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.disconnectFamilyMember>) =>
+        securityApi.disconnectFamilyMember(...args),
+    }),
+    updateTeenControls: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.updateTeenControls>) =>
+        securityApi.updateTeenControls(...args),
+    }),
+    createSharedSafetyReport: useMutation({
+      mutationFn: (args: Parameters<typeof securityApi.createSharedSafetyReport>) =>
+        securityApi.createSharedSafetyReport(...args),
+    }),
+  };
+
+  const updateFamilySettings = (...args: Parameters<typeof securityApi.updateFamilySettings>) =>
+    familyMutations.updateFamilySettings.mutateAsync(args);
+  const connectFamilyMember = (...args: Parameters<typeof securityApi.connectFamilyMember>) =>
+    familyMutations.connectFamilyMember.mutateAsync(args);
+  const respondFamilyRequest = (...args: Parameters<typeof securityApi.respondFamilyRequest>) =>
+    familyMutations.respondFamilyRequest.mutateAsync(args);
+  const disconnectFamilyMember = (
+    ...args: Parameters<typeof securityApi.disconnectFamilyMember>
+  ) => familyMutations.disconnectFamilyMember.mutateAsync(args);
+  const updateTeenControls = (...args: Parameters<typeof securityApi.updateTeenControls>) =>
+    familyMutations.updateTeenControls.mutateAsync(args);
+  const createSharedSafetyReport = (
+    ...args: Parameters<typeof securityApi.createSharedSafetyReport>
+  ) => familyMutations.createSharedSafetyReport.mutateAsync(args);
+
   const { t } = useTranslation();
   const {
     connectInput,
@@ -41,7 +84,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
   const handleToggleFamilyTab = async (val: boolean) => {
     setEnableFamilyTab(val);
     try {
-      await securityApi.updateFamilySettings({ familyTabEnabled: val });
+      await updateFamilySettings({ familyTabEnabled: val });
       toast.success(val ? t('Family Center diaktifkan') : t('Family Center dinonaktifkan'));
     } catch {
       toast.error(t('Gagal memperbarui pengaturan Family Center.'));
@@ -51,7 +94,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
   const handleToggleEmails = async (val: boolean) => {
     setReceiveSummaryEmails(val);
     try {
-      await securityApi.updateFamilySettings({ familyEmailsEnabled: val });
+      await updateFamilySettings({ familyEmailsEnabled: val });
       toast.success(
         val ? t('Email ringkasan aktivitas diaktifkan') : t('Email ringkasan aktivitas dinonaktifkan'),
       );
@@ -67,7 +110,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
     setIsConnecting(true);
     try {
       const isCode = /^ATC-/i.test(clean);
-      const res = await securityApi.connectFamilyMember({
+      const res = await connectFamilyMember({
         ...(isCode ? { inviteCode: clean.toUpperCase() } : { username: clean }),
         role: connectRole,
       });
@@ -88,7 +131,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
 
   const handleRespondRequest = async (linkId: string, action: 'accept' | 'decline' | 'cancel') => {
     try {
-      const res = await securityApi.respondFamilyRequest(linkId, action);
+      const res = await respondFamilyRequest(linkId, action);
       applyFamilyResponse(res);
       toast.success(
         action === 'accept'
@@ -105,7 +148,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
   const handleConfirmDisconnect = async () => {
     if (!confirmDisconnectTarget) return;
     try {
-      const res = await securityApi.disconnectFamilyMember(confirmDisconnectTarget.id);
+      const res = await disconnectFamilyMember(confirmDisconnectTarget.id);
       applyFamilyResponse(res);
       setConfirmDisconnectTarget(null);
       toast.success(t('Koneksi keluarga berhasil diputuskan'));
@@ -123,7 +166,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
     },
   ) => {
     try {
-      const res = await securityApi.updateTeenControls(teenId, payload);
+      const res = await updateTeenControls(teenId, payload);
       applyFamilyResponse(res);
       void loadActivity(selectedActivityMemberId, activityDays);
       toast.success(t('Kontrol & pengamanan Wali berhasil disimpan!'));
@@ -137,7 +180,7 @@ export function useFamilyCenterActions(state: FamilyCenterState) {
     if (!reportTarget.trim() || !reportReason.trim()) return;
     setIsSubmittingReport(true);
     try {
-      await securityApi.createSharedSafetyReport({
+      await createSharedSafetyReport({
         category: reportCategory,
         targetSummary: reportTarget.trim(),
         reason: reportReason.trim(),

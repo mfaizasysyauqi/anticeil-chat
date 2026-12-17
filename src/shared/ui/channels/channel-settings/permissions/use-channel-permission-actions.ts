@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { useMutation } from '@tanstack/react-query';
 import { channelsApi } from '@/shared/api/channels/channels-api';
 import type { ColonyChannel, ChannelPermissionOverwrite } from '@/core/types';
 
@@ -41,6 +42,21 @@ export function useChannelPermissionActions({
   setIsAddTargetOpen,
   setIsSaving,
 }: UseChannelPermissionActionsOptions) {
+  const updatePermissionMutation = useMutation({
+    mutationFn: (params: Parameters<typeof channelsApi.updateChannelPermission>) =>
+      channelsApi.updateChannelPermission(...params),
+  });
+  const updateChannelPermission = (
+    ...args: Parameters<typeof channelsApi.updateChannelPermission>
+  ) => updatePermissionMutation.mutateAsync(args);
+
+  const deletePermissionMutation = useMutation({
+    mutationFn: (params: Parameters<typeof channelsApi.deleteChannelPermission>) =>
+      channelsApi.deleteChannelPermission(...params),
+  });
+  const deleteChannelPermission = (
+    ...args: Parameters<typeof channelsApi.deleteChannelPermission>
+  ) => deletePermissionMutation.mutateAsync(args);
   const handleSetPermission = (permKey: string, nextState: 'allow' | 'deny' | 'inherit') => {
     const nextAllow = activeOverwrite.allow.filter((k) => k !== permKey);
     const nextDeny = activeOverwrite.deny.filter((k) => k !== permKey);
@@ -111,7 +127,7 @@ export function useChannelPermissionActions({
     setIsSaving(true);
     try {
       for (const ow of overwrites) {
-        await channelsApi.updateChannelPermission(channel.id, ow);
+        await updateChannelPermission(channel.id, ow);
       }
 
       await onUpdateChannel?.(channel.id, {
@@ -184,7 +200,7 @@ export function useChannelPermissionActions({
     setSelectedTargetId('@everyone');
 
     try {
-      await channelsApi.deleteChannelPermission(channel.id, targetId);
+      await deleteChannelPermission(channel.id, targetId);
     } catch {}
   };
 
