@@ -191,14 +191,14 @@ export const subscriptionsApi = {
     await loadMidtransSnap(token.clientKey, token.isProduction);
     const snap = getSnap();
 
-    if (!snap || !token.snapToken) {
+    if (!snap || !token.snapToken || !token.clientKey) {
       opts.onDone?.();
       if (token.redirectUrl) {
-        window.open(token.redirectUrl, '_blank', 'noopener,noreferrer');
         toast.info(
           opts.redirectMessage ||
             t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
         );
+        window.location.assign(token.redirectUrl);
         return;
       }
       throw new Error(t('Gagal membuka pembayaran Midtrans.'));

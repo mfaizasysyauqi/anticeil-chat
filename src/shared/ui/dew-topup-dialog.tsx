@@ -203,7 +203,7 @@ export function DewTopupPanel({
 
   const openRedirect = (redirectUrl?: string) => {
     if (redirectUrl) {
-      window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+      window.location.assign(redirectUrl);
     } else {
       toast.error(t('Gagal membuka pembayaran Midtrans.'));
     }
@@ -227,7 +227,7 @@ export function DewTopupPanel({
       await loadMidtransSnap(res.clientKey, res.isProduction);
       const snap = getSnap();
 
-      if (snap && res.snapToken) {
+      if (snap && res.snapToken && res.clientKey) {
         try {
           snap.pay(res.snapToken, {
             onSuccess: () => void verifyTopup(res.orderId),
