@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { emitBadgesUpdated } from '@/shared/api/badges/badges-api';
 import { useTranslation } from '@/core/i18n/index';
@@ -11,49 +12,94 @@ export interface UseQuestsDataOptions {
   onLaunchAntApp?: (appId: string) => void;
 }
 
+interface QuestsData {
+  quests: QuestItem[];
+  claimedQuests: QuestItem[];
+  balance: ShopBalance;
+}
+
+const EMPTY_BALANCE: ShopBalance = { dew: 0, currencyCode: 'IDR' };
+
+const EMPTY_DATA: QuestsData = {
+  quests: [],
+  claimedQuests: [],
+  balance: EMPTY_BALANCE,
+};
+
+function updateQuestsCache<K extends keyof QuestsData>(
+  queryClient: QueryClient,
+  queryKey: readonly unknown[],
+  field: K,
+  updater: QuestsData[K] | ((prev: QuestsData[K]) => QuestsData[K]),
+): void {
+  queryClient.setQueryData<QuestsData>(queryKey, (prev) => {
+    const current = prev ?? EMPTY_DATA;
+    const value =
+      typeof updater === 'function'
+        ? (updater as (prev: QuestsData[K]) => QuestsData[K])(current[field])
+        : updater;
+
+    return { ...current, [field]: value };
+  });
+}
+
 export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQuestsDataOptions) {
   const { t } = useTranslation();
-  const [quests, setQuests] = useState<QuestItem[]>([]);
-  const [claimedQuests, setClaimedQuests] = useState<QuestItem[]>([]);
-  const [balance, setBalance] = useState<ShopBalance>({ dew: 0, currencyCode: 'IDR' });
-  const [, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const userId = currentUser?.id ?? null;
+  const questsKey = ['quests', userId ?? 'anon'] as const;
 
-  const fetchQuestsData = async () => {
-    setIsLoading(true);
-    try {
+  const query = useQuery({
+    queryKey: questsKey,
+    queryFn: async (): Promise<QuestsData> => {
       const [questsRes, claimedRes, balRes] = await Promise.all([
         questsApi.getQuests(),
         questsApi.getClaimedQuests(),
         shopApi.getBalance(),
       ]);
-      if (Array.isArray(questsRes)) {
-        setQuests(questsRes);
-      }
-      if (Array.isArray(claimedRes)) {
-        setClaimedQuests(claimedRes);
-      }
-      if (balRes) {
-        setBalance(balRes);
-      }
-    } catch (err) {
-      console.warn('Failed to fetch quests from API', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+
+      return {
+        quests: Array.isArray(questsRes) ? questsRes : [],
+        claimedQuests: Array.isArray(claimedRes) ? claimedRes : [],
+        balance: (balRes as ShopBalance) ?? EMPTY_BALANCE,
+      };
+    },
+  });
 
   useEffect(() => {
-    fetchQuestsData();
     const handleBalanceChanged = (e: any) => {
       if (e.detail) {
-        setBalance(e.detail);
+        updateQuestsCache(queryClient, ['quests', userId ?? 'anon'], 'balance', e.detail);
       } else {
-        shopApi.getBalance().then((b) => b && setBalance(b));
+        shopApi.getBalance().then((b) => {
+          if (b) updateQuestsCache(queryClient, ['quests', userId ?? 'anon'], 'balance', b);
+        });
       }
     };
+
     window.addEventListener('anticeil_balance_changed', handleBalanceChanged);
     return () => window.removeEventListener('anticeil_balance_changed', handleBalanceChanged);
-  }, []);
+  }, [queryClient, userId]);
+
+  const data = query.data ?? EMPTY_DATA;
+
+  const setQuests = (updater: QuestItem[] | ((prev: QuestItem[]) => QuestItem[])) =>
+    updateQuestsCache(queryClient, questsKey, 'quests', updater);
+
+  const setBalance = (updater: ShopBalance | ((prev: ShopBalance) => ShopBalance)) =>
+    updateQuestsCache(queryClient, questsKey, 'balance', updater);
+
+  const acceptMutation = useMutation({
+    mutationFn: (questId: string) => questsApi.acceptQuest(questId),
+  });
+
+  const progressMutation = useMutation({
+    mutationFn: (questId: string) => questsApi.updateProgress(questId, 1),
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: (questId: string) => questsApi.claimQuest(questId),
+  });
 
   const handleAcceptQuest = async (quest: QuestItem) => {
     if (!currentUser && requireAuth) {
@@ -64,8 +110,9 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQ
       );
       return;
     }
+
     try {
-      const res = await questsApi.acceptQuest(quest.id);
+      const res = await acceptMutation.mutateAsync(quest.id);
       if (res.success && res.quest) {
         setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
         toast.success(res.message);
@@ -79,7 +126,7 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQ
 
   const handleProgressQuest = async (quest: QuestItem) => {
     try {
-      const res = await questsApi.updateProgress(quest.id, 1);
+      const res = await progressMutation.mutateAsync(quest.id);
       if (res.success && res.quest) {
         setQuests((prev) => prev.map((q) => (q.id === quest.id ? res.quest! : q)));
         toast.success(res.message);
@@ -104,14 +151,20 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQ
       );
       return;
     }
+
     try {
-      const res = await questsApi.claimQuest(quest.id);
+      const res = await claimMutation.mutateAsync(quest.id);
       if (res.success) {
         emitBadgesUpdated();
-        toast.success(res.message || t('Berhasil mengklaim +{{amount}} Dew!', { amount: quest.rewardDew }));
+        toast.success(
+          res.message || t('Berhasil mengklaim +{{amount}} Dew!', { amount: quest.rewardDew }),
+        );
+
         if (res.newBalance) {
           setBalance(res.newBalance);
-          window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
+          window.dispatchEvent(
+            new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }),
+          );
         } else {
           setBalance((prev) => {
             const next = {
@@ -123,23 +176,25 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQ
             return next;
           });
         }
+
         setQuests((prev) =>
           prev.map((q) =>
-            q.id === quest.id ? { ...q, status: 'claimed', progress: q.target } : q
-          )
+            q.id === quest.id ? { ...q, status: 'claimed', progress: q.target } : q,
+          ),
         );
+
         try {
           const freshClaimed = await questsApi.getClaimedQuests();
           if (Array.isArray(freshClaimed) && freshClaimed.length > 0) {
-            setClaimedQuests(freshClaimed);
+            updateQuestsCache(queryClient, questsKey, 'claimedQuests', freshClaimed);
           } else {
-            setClaimedQuests((prev) => [
+            updateQuestsCache(queryClient, questsKey, 'claimedQuests', (prev) => [
               { ...quest, status: 'claimed', claimedAt: new Date().toISOString() },
               ...prev.filter((c) => c.id !== quest.id),
             ]);
           }
         } catch {
-          setClaimedQuests((prev) => [
+          updateQuestsCache(queryClient, questsKey, 'claimedQuests', (prev) => [
             { ...quest, status: 'claimed', claimedAt: new Date().toISOString() },
             ...prev.filter((c) => c.id !== quest.id),
           ]);
@@ -153,10 +208,10 @@ export function useQuestsData({ currentUser, requireAuth, onLaunchAntApp }: UseQ
   };
 
   return {
-    quests,
+    quests: data.quests,
     setQuests,
-    claimedQuests,
-    balance,
+    claimedQuests: data.claimedQuests,
+    balance: data.balance,
     handleAcceptQuest,
     handleProgressQuest,
     handleClaimReward,
