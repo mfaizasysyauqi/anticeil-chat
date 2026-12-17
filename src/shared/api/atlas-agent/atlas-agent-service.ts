@@ -1,4 +1,5 @@
 import { getAuthToken } from '@/core/network/auth-token';
+import { csrfHeaders } from '@/core/network/api';
 import { parseIntentLocally } from './atlas-local-intent';
 import type {
   AiMessage,
@@ -359,6 +360,7 @@ export async function executeAtlasAgentCommand({
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
+      ...csrfHeaders(),
     };
     if (useServerProxy) {
       if (authToken) headers.Authorization = `Bearer ${authToken}`;
