@@ -136,11 +136,7 @@ export function NectarPlanGrid({
             subscribing === plan.id
               ? t('Mengaktifkan...')
               : isCurrentPlan
-                ? isRoyal
-                  ? t('Perpanjang Royal')
-                  : isNectar
-                    ? t('Perpanjang Nectar')
-                    : t('Perpanjang Pollen')
+                ? t('Plan saat ini')
                 : isRoyal
                   ? t('Dapatkan Royal')
                   : isNectar
@@ -193,7 +189,7 @@ export function NectarPlanGrid({
               }
               primaryLabel={subscribeLabel}
               onPrimaryClick={() => onSubscribe(plan.id)}
-              primaryDisabled={subscribing !== null}
+              primaryDisabled={subscribing !== null || isCurrentPlan}
               isCurrentPlan={isCurrentPlan}
               isWishlisted={isWishlisted}
               wishlistDisabled={togglingPlanId === plan.id}

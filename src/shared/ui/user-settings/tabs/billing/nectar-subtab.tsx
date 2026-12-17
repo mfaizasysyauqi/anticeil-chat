@@ -248,6 +248,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
         isNectarWishlisted={isNectarWishlisted}
         isTogglingWishlist={isTogglingWishlist}
         subscribing={subscribing}
+        isCurrentPlan={activePlanId === 'nectar_boost'}
         onToggleWishlist={handleToggleNectarWishlist}
         onSubscribe={() => handleSubscribe('nectar_boost')}
         onOpenGift={() => setIsGiftDialogOpen(true)}

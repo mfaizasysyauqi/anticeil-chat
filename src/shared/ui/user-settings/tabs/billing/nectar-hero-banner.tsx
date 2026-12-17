@@ -8,6 +8,7 @@ interface NectarHeroBannerProps {
   isNectarWishlisted: boolean;
   isTogglingWishlist: boolean;
   subscribing: string | null;
+  isCurrentPlan?: boolean;
   onToggleWishlist: () => void;
   onSubscribe: () => void;
   onOpenGift: () => void;
@@ -17,6 +18,7 @@ export function NectarHeroBanner({
   isNectarWishlisted,
   isTogglingWishlist,
   subscribing,
+  isCurrentPlan = false,
   onToggleWishlist,
   onSubscribe,
   onOpenGift,
@@ -81,11 +83,17 @@ export function NectarHeroBanner({
           <Button
             size="default"
             onClick={onSubscribe}
-            disabled={subscribing !== null}
+            disabled={subscribing !== null || isCurrentPlan}
             className="bg-tier-nectar-foreground hover:bg-tier-nectar-foreground/90 text-tier-nectar font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
           >
             <Zap className="size-4 fill-current text-tier-nectar-end" />
-            <span>{subscribing === 'nectar_boost' ? t('Mengaktifkan...') : t('Subscribe')}</span>
+            <span>
+              {subscribing === 'nectar_boost'
+                ? t('Mengaktifkan...')
+                : isCurrentPlan
+                  ? t('Plan saat ini')
+                  : t('Subscribe')}
+            </span>
           </Button>
 
           <Button
