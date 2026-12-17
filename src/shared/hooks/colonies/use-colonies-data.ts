@@ -41,7 +41,7 @@ export function useColoniesData({
   const [isJoiningByCode, setIsJoiningByCode] = useState(false);
 
   const invitesKey = ['server-invitations', currentUser?.id ?? ''] as const;
-  const discoverKey = ['discover-colonies'] as const;
+  const discoverKey = ['discover-colonies', currentUser?.id ?? ''] as const;
 
   const invitationsQuery = useQuery({
     queryKey: invitesKey,
@@ -55,6 +55,35 @@ export function useColoniesData({
     queryKey: discoverKey,
     queryFn: async (): Promise<Colony[]> => {
       const all = await colonyApi.getDiscoverColonies();
+
+      colonyApi
+        .getColonies(currentUser?.id)
+        .then((serverColonies) => {
+          if (Array.isArray(serverColonies) && serverColonies.length > 0) {
+            const stored = loadStoredColonies();
+            let changed = false;
+            const merged = stored.map((s) => {
+              const match = serverColonies.find((c) => c.id === s.id);
+              if (
+                match &&
+                (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)
+              ) {
+                changed = true;
+                return {
+                  ...s,
+                  membersCount: match.membersCount,
+                  onlineCount: match.onlineCount,
+                };
+              }
+              return s;
+            });
+            if (changed) {
+              saveStoredColonies(merged);
+            }
+          }
+        })
+        .catch(() => {});
+
       if (!Array.isArray(all)) return [];
       return all.filter(
         (h) =>
@@ -161,36 +190,6 @@ export function useColoniesData({
   useEffect(() => {
     void refetchDiscover();
   }, [activeTab]);
-
-  useEffect(() => {
-    colonyApi
-      .getColonies(currentUser?.id)
-      .then((serverColonies) => {
-        if (Array.isArray(serverColonies) && serverColonies.length > 0) {
-          const stored = loadStoredColonies();
-          let changed = false;
-          const merged = stored.map((s) => {
-            const match = serverColonies.find((c) => c.id === s.id);
-            if (
-              match &&
-              (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)
-            ) {
-              changed = true;
-              return {
-                ...s,
-                membersCount: match.membersCount,
-                onlineCount: match.onlineCount,
-              };
-            }
-            return s;
-          });
-          if (changed) {
-            saveStoredColonies(merged);
-          }
-        }
-      })
-      .catch(() => {});
-  }, [activeTab, currentUser?.id]);
 
   return {
     t,
