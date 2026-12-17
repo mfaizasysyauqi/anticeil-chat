@@ -18,10 +18,25 @@ defmodule Anticeil.Realtime.Handlers do
   def handle_event("COMMUNITY_CALL_JOIN", data, state) do
     data = if is_map(data), do: data, else: %{}
     channel_id = data["channelId"]
+
+    session_user_id =
+      if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
+
     user = if is_map(data["user"]), do: data["user"], else: %{}
+    user = if session_user_id in [nil, ""], do: user, else: Map.put(user, "id", session_user_id)
     media = if is_map(data["mediaState"]), do: data["mediaState"], else: data
 
-    if channel_id in [nil, ""] or user["id"] in [nil, ""] do
+    access =
+      if channel_id in [nil, ""] or session_user_id in [nil, ""] do
+        nil
+      else
+        Anticeil.Features.Community.Moderation.Messages.verify_channel_access(
+          session_user_id,
+          channel_id
+        )
+      end
+
+    if channel_id in [nil, ""] or user["id"] in [nil, ""] or access == nil or not access.ok do
       {state, [{:ack, %{success: false, message: "Invalid payload"}}]}
     else
       case CallRooms.join(channel_id, state.sid, user, media, data["plan"]) do
