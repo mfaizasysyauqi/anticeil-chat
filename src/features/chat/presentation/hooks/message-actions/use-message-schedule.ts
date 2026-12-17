@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
@@ -6,6 +7,11 @@ import type { UseMessageActionsOptions } from '@/features/chat/presentation/hook
 
 export function useMessageSchedule(options: UseMessageActionsOptions) {
   const { currentUser, activeChannel, activeColony, inputText, setInputText, setMessagesMap, setAuthFeatureInfo, setIsAuthRequiredOpen, createCalendarEvent, t } = options;
+
+  const sendPollMutation = useMutation({
+    mutationFn: (params: { channelId: string; message: Partial<ColonyMessage> }) =>
+      messageApi.sendMessage(params.channelId, params.message),
+  });
 
   // Schedule Message connected directly to PostgreSQL Calendar Database
   const handleScheduleMessage = async (scheduledDate: Date, customText?: string) => {
@@ -102,7 +108,10 @@ export function useMessageSchedule(options: UseMessageActionsOptions) {
     };
 
     try {
-      const sent = await messageApi.sendMessage(activeChannel.id, newMsg);
+      const sent = await sendPollMutation.mutateAsync({
+        channelId: activeChannel.id,
+        message: newMsg,
+      });
       if (sent) {
         setMessagesMap((prev) => {
           const list = prev[activeChannel.id] || [];
