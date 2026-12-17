@@ -120,7 +120,7 @@ fn collect_images(dir: &Path, out: &mut Vec<PathBuf>) {
         if path.is_dir() {
             collect_images(&path, out);
         } else if let Some(ext) = path.extension().and_then(|value| value.to_str()) {
-            if matches!(ext.to_lowercase().as_str(), "png" | "jpg" | "jpeg") {
+            if matches!(ext.to_lowercase().as_str(), "png" | "jpg" | "jpeg" | "webp" | "apng") {
                 out.push(path);
             }
         }
