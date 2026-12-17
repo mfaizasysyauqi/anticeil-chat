@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
@@ -56,6 +57,20 @@ export function useAtlasCopilotRecorder({
   setHistoryTurns,
   setIsProcessing,
 }: UseAtlasCopilotRecorderOptions) {
+  const turnApplicantMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+      copilotApi.turnApplicant(payload),
+  });
+  const turnApplicant = (payload: Parameters<typeof copilotApi.turnApplicant>[0]) =>
+    turnApplicantMutation.mutateAsync(payload);
+
+  const turnInterviewerMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.turnInterviewer>[0]) =>
+      copilotApi.turnInterviewer(payload),
+  });
+  const turnInterviewer = (payload: Parameters<typeof copilotApi.turnInterviewer>[0]) =>
+    turnInterviewerMutation.mutateAsync(payload);
+
   const { t } = useTranslation();
 
   return useAudioCaptureRecorder({
@@ -100,7 +115,7 @@ export function useAtlasCopilotRecorder({
           }
         } else {
           if (isApplicantAudio) {
-            const res = await copilotApi.turnApplicant({
+            const res = await turnApplicant({
               audioBase64,
               mimeType: blob.type,
               sourceLang: 'id',
@@ -125,7 +140,7 @@ export function useAtlasCopilotRecorder({
               }
             }
           } else {
-            const res = await copilotApi.turnInterviewer({
+            const res = await turnInterviewer({
               audioBase64,
               mimeType: blob.type,
               mode,
