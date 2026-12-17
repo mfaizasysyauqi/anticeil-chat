@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import type { ColonyMember } from '@/core/types';
 import type { FriendMember } from '@/shared/contracts/friends/index';
@@ -17,67 +18,80 @@ export function useColonyInviteDialog({
   onInviteUsername,
   t,
 }: UseColonyInviteDialogOptions) {
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState('');
-  const [candidateUsers, setCandidateUsers] = useState<FriendMember[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [sentMap, setSentMap] = useState<Record<string, boolean>>({});
   const [invitingId, setInvitingId] = useState<string | null>(null);
   const [userNotFound, setUserNotFound] = useState<string | null>(null);
 
-  // Load available users when dialog opens
+  const membersKey = useMemo(
+    () =>
+      members
+        .map((m) => m.id)
+        .sort()
+        .join(','),
+    [members],
+  );
+
+  const candidatesKey = ['invite-candidates', membersKey] as const;
+
+  const usersQuery = useQuery({
+    queryKey: candidatesKey,
+    queryFn: async () => {
+      const [friends, searched] = await Promise.all([
+        friendsApi.getFriends().catch(() => []),
+        friendsApi.searchUsers('a').catch(() => []),
+      ]);
+
+      const map = new Map<string, FriendMember>();
+
+      members.forEach((m) => {
+        if (m && m.id) {
+          map.set(m.id, {
+            id: m.id,
+            name: m.name,
+            username: m.username || null,
+            avatar: m.avatar || null,
+            email: m.email || '',
+            status: m.status || 'online',
+          });
+        }
+      });
+
+      friends.forEach((f) => {
+        if (f && f.id) map.set(f.id, f);
+      });
+
+      searched.forEach((s) => {
+        if (s && s.id) map.set(s.id, s);
+      });
+
+      return Array.from(map.values());
+    },
+    enabled: open,
+  });
+
+  const candidateUsers = usersQuery.data ?? [];
+
+  const searchMutation = useMutation({
+    mutationFn: (term: string) => friendsApi.searchUsers(term),
+  });
+
+  const inviteMutation = useMutation({
+    mutationFn: (user: FriendMember) => onInviteUsername(user.username || user.name, user.id),
+  });
+
+  const directInviteMutation = useMutation({
+    mutationFn: (rawUser: string) => onInviteUsername(rawUser),
+  });
+
+  // Reset transient state when dialog closes
   useEffect(() => {
     if (!open) {
       setSearchQuery('');
       setUserNotFound(null);
-      return;
     }
-
-    let isMounted = true;
-    const loadUsers = async () => {
-      setIsLoadingUsers(true);
-      try {
-        // Fetch candidates from friends / users API
-        const [friends, searched] = await Promise.all([
-          friendsApi.getFriends().catch(() => []),
-          friendsApi.searchUsers('a').catch(() => []),
-        ]);
-
-        if (isMounted) {
-          const map = new Map<string, FriendMember>();
-          // Include workspace members if passed
-          members.forEach((m) => {
-            if (m && m.id) {
-              map.set(m.id, {
-                id: m.id,
-                name: m.name,
-                username: m.username || null,
-                avatar: m.avatar || null,
-                email: m.email || '',
-                status: m.status || 'online',
-              });
-            }
-          });
-          friends.forEach((f) => {
-            if (f && f.id) map.set(f.id, f);
-          });
-          searched.forEach((s) => {
-            if (s && s.id) map.set(s.id, s);
-          });
-
-          setCandidateUsers(Array.from(map.values()));
-        }
-      } catch (err) {
-        console.warn('Failed to load candidate users for invite dialog', err);
-      } finally {
-        if (isMounted) setIsLoadingUsers(false);
-      }
-    };
-
-    loadUsers();
-    return () => {
-      isMounted = false;
-    };
-  }, [open, members]);
+  }, [open]);
 
   // Dynamically filter users based on search query
   const filteredUsers = useMemo(() => {
@@ -97,14 +111,13 @@ export function useColonyInviteDialog({
     const clean = searchQuery.trim().replace(/^@/, '');
     if (!clean) return;
 
-    setIsLoadingUsers(true);
     setUserNotFound(null);
     try {
-      const results = await friendsApi.searchUsers(clean);
+      const results = await searchMutation.mutateAsync(clean);
       if (results.length > 0) {
-        setCandidateUsers((prev) => {
+        queryClient.setQueryData<FriendMember[]>(candidatesKey, (prev) => {
           const map = new Map<string, FriendMember>();
-          prev.forEach((u) => map.set(u.id, u));
+          (prev ?? []).forEach((u) => map.set(u.id, u));
           results.forEach((r) => map.set(r.id, r));
           return Array.from(map.values());
         });
@@ -113,8 +126,6 @@ export function useColonyInviteDialog({
       }
     } catch {
       setUserNotFound(clean);
-    } finally {
-      setIsLoadingUsers(false);
     }
   };
 
@@ -122,8 +133,7 @@ export function useColonyInviteDialog({
     setInvitingId(user.id);
     setUserNotFound(null);
     try {
-      const usernameOrName = user.username || user.name;
-      const success = await onInviteUsername(usernameOrName, user.id);
+      const success = await inviteMutation.mutateAsync(user);
       if (success !== false) {
         setSentMap((prev) => ({ ...prev, [user.id]: true }));
       }
@@ -142,7 +152,11 @@ export function useColonyInviteDialog({
 
     // If top match exists in filtered users, invite that user directly
     const topMatch = filteredUsers[0];
-    if (topMatch && (topMatch.username?.toLowerCase() === rawUser.toLowerCase() || topMatch.name.toLowerCase() === rawUser.toLowerCase())) {
+    if (
+      topMatch &&
+      (topMatch.username?.toLowerCase() === rawUser.toLowerCase() ||
+        topMatch.name.toLowerCase() === rawUser.toLowerCase())
+    ) {
       await handleInviteUser(topMatch);
       return;
     }
@@ -150,7 +164,7 @@ export function useColonyInviteDialog({
     setInvitingId('manual');
     setUserNotFound(null);
     try {
-      const success = await onInviteUsername(rawUser);
+      const success = await directInviteMutation.mutateAsync(rawUser);
       if (success === false) {
         setUserNotFound(rawUser);
       } else {
@@ -166,7 +180,7 @@ export function useColonyInviteDialog({
   return {
     searchQuery,
     setSearchQuery,
-    isLoadingUsers,
+    isLoadingUsers: usersQuery.isFetching || searchMutation.isPending,
     sentMap,
     invitingId,
     userNotFound,
