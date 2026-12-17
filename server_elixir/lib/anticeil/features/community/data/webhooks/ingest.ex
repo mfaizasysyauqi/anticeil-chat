@@ -5,6 +5,14 @@ defmodule Anticeil.Features.Community.Webhooks.Ingest do
   alias Anticeil.Core.Kv
   alias Anticeil.Core.Time
 
+  defp token_matches?(expected, provided) do
+    expected = to_string(expected || "")
+    provided = to_string(provided || "")
+
+    expected != "" and byte_size(expected) == byte_size(provided) and
+      :crypto.hash_equals(expected, provided)
+  end
+
   def prepare_public_webhook_ingest(webhook_id, token, body) do
     webhook =
       case Db.query("SELECT * FROM anticeil_colony_webhooks WHERE id = $1 LIMIT 1", [webhook_id]) do
@@ -20,7 +28,7 @@ defmodule Anticeil.Features.Community.Webhooks.Ingest do
         end
 
     cond do
-      is_nil(webhook) or webhook.token != token ->
+      is_nil(webhook) or not token_matches?(webhook.token, token) ->
         {:error, 404, %{error: "Webhook tidak ditemukan atau token tidak valid."}}
 
       webhook.enabled == false ->
