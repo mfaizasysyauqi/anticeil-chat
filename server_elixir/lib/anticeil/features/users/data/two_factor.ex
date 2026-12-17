@@ -1,5 +1,5 @@
 defmodule Anticeil.Features.Users.TwoFactor do
-  alias Anticeil.Core.{Kv, Time}
+  alias Anticeil.Core.{Db, Kv, Time}
 
   @alphabet ~c"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 
@@ -180,27 +180,87 @@ defmodule Anticeil.Features.Users.TwoFactor do
     end
   end
 
-  def disable(user_id) do
+  def disable(user_id, credential \\ %{}) do
     if user_id in [nil, "", "default-user", "me"] do
       {:error, 401, %{message: "Unauthorized"}}
     else
-      Kv.set("user_2fa_status_#{user_id}", %{
-        "isEnabled" => false,
-        "enabledAt" => nil,
-        "hasBackupCodes" => false,
-        "backupCodesRemaining" => 0,
-        "backupCodes" => []
-      })
+      existing = Kv.get("user_2fa_status_#{user_id}", nil)
+      existing = if is_map(existing), do: existing, else: %{}
+      credential = if is_map(credential), do: credential, else: %{}
 
-      {:ok,
-       %{
-         success: true,
-         isEnabled: false,
-         enabledAt: nil,
-         hasBackupCodes: false,
-         backupCodesRemaining: 0
-       }}
+      code = credential["code"] |> to_string() |> String.replace(~r/\s+/, "")
+      password = to_string(credential["password"] || "")
+
+      cond do
+        existing["isEnabled"] != true ->
+          do_disable(user_id)
+
+        code == "" and password == "" ->
+          {:error, 400,
+           %{
+             error: "REAUTH_REQUIRED",
+             message: "Masukkan kode 2FA atau password untuk menonaktifkan 2FA."
+           }}
+
+        code != "" ->
+          if valid_second_factor?(existing, code) do
+            do_disable(user_id)
+          else
+            {:error, 401, %{error: "INVALID_CREDENTIALS", message: "Kode 2FA tidak valid."}}
+          end
+
+        true ->
+          if verify_account_password(user_id, password) do
+            do_disable(user_id)
+          else
+            {:error, 401, %{error: "INVALID_CREDENTIALS", message: "Password tidak valid."}}
+          end
+      end
     end
+  end
+
+  defp valid_second_factor?(existing, code) do
+    secret = existing["secret"] |> to_string() |> String.trim() |> String.upcase()
+    backup_codes = if is_list(existing["backupCodes"]), do: existing["backupCodes"], else: []
+
+    (secret != "" and verify_totp_code(secret, code, 1)) or code in backup_codes
+  end
+
+  defp verify_account_password(_user_id, ""), do: false
+
+  defp verify_account_password(user_id, password) do
+    case Db.query(
+           ~s|SELECT ui.password FROM "user" u JOIN "user_identity" ui ON u."identityId" = ui.id WHERE u.id = $1 LIMIT 1|,
+           [user_id]
+         ) do
+      {:ok, [row | _]} ->
+        hash = row["password"]
+
+        is_binary(hash) and String.starts_with?(hash, "$2") and
+          Bcrypt.verify_pass(password, hash)
+
+      _ ->
+        false
+    end
+  end
+
+  defp do_disable(user_id) do
+    Kv.set("user_2fa_status_#{user_id}", %{
+      "isEnabled" => false,
+      "enabledAt" => nil,
+      "hasBackupCodes" => false,
+      "backupCodesRemaining" => 0,
+      "backupCodes" => []
+    })
+
+    {:ok,
+     %{
+       success: true,
+       isEnabled: false,
+       enabledAt: nil,
+       hasBackupCodes: false,
+       backupCodesRemaining: 0
+     }}
   end
 
   def get_backup_codes(user_id) do

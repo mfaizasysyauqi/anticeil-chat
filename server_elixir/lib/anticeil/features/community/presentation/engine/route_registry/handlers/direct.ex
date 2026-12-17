@@ -141,7 +141,7 @@ defmodule Anticeil.Features.Community.Engine.RouteRegistry.Handlers.Direct do
       twofa_enable: fn ctx ->
         Anticeil.Features.Users.TwoFactor.enable(ctx.user_id, ctx.body["code"])
       end,
-      twofa_disable: fn ctx -> Anticeil.Features.Users.TwoFactor.disable(ctx.user_id) end,
+      twofa_disable: fn ctx -> Anticeil.Features.Users.TwoFactor.disable(ctx.user_id, ctx.body) end,
       twofa_backup_codes: fn ctx ->
         Anticeil.Features.Users.TwoFactor.get_backup_codes(ctx.user_id)
       end,

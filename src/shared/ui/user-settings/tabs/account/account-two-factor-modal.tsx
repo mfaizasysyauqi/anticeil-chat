@@ -122,9 +122,18 @@ export function AccountTwoFactorModal({
       return;
     }
 
+    const code = window.prompt(
+      t(
+        'Masukkan kode 6 digit dari aplikasi authenticator (atau kode cadangan) untuk menonaktifkan 2FA:',
+      ),
+    );
+    if (!code || !code.trim()) {
+      return;
+    }
+
     setIsLoading(true);
     try {
-      await securityApi.disableTwoFactor();
+      await securityApi.disableTwoFactor(code.trim());
       setStatus({
         isEnabled: false,
         enabledAt: null,
@@ -134,8 +143,8 @@ export function AccountTwoFactorModal({
       onStatusChange?.(false);
       setStep('initial');
       toast.success(t('2FA berhasil dinonaktifkan.'));
-    } catch {
-      toast.error(t('Gagal menonaktifkan 2FA'));
+    } catch (err: any) {
+      toast.error(err?.message || t('Gagal menonaktifkan 2FA'));
     } finally {
       setIsLoading(false);
     }

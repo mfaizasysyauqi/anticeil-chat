@@ -188,8 +188,9 @@ export const securityApi = {
     };
   },
 
-  disableTwoFactor: async (_codeOrPassword?: string): Promise<boolean> => {
-    await api.request('POST', '/v1/users/me/2fa/disable', {});
+  disableTwoFactor: async (codeOrPassword?: string): Promise<boolean> => {
+    const credential = codeOrPassword ? { code: codeOrPassword } : {};
+    await api.request('POST', '/v1/users/me/2fa/disable', credential);
     try {
       localStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
     } catch {}
