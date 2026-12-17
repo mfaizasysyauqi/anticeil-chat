@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import { api } from '@/core/network/api';
@@ -28,6 +29,15 @@ export function useShopPurchase({
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isEquipping, setIsEquipping] = useState(false);
 
+  const wishlistMutation = useMutation({
+    mutationFn: (item: ShopItem) => shopApi.toggleWishlist(item.id, item),
+  });
+
+  const equipMutation = useMutation({
+    mutationFn: (params: { itemId: string; slot: string }) =>
+      shopApi.equipItem(params.itemId, params.slot),
+  });
+
   const handleToggleWishlist = async (e: React.MouseEvent, item: ShopItem) => {
     e.stopPropagation();
     if (!currentUser) {
@@ -43,7 +53,7 @@ export function useShopPurchase({
       return;
     }
     try {
-      const res = await shopApi.toggleWishlist(item.id, item);
+      const res = await wishlistMutation.mutateAsync(item);
       if (res.success) {
         if (Array.isArray(res.wishlist)) {
           setWishlist(res.wishlist);
@@ -180,7 +190,7 @@ export function useShopPurchase({
     setIsEquipping(true);
     try {
       const slot = SHOP_ITEM_SLOT_BY_CATEGORY[item.category] || 'profileTheme';
-      const res = await shopApi.equipItem(item.id, slot);
+      const res = await equipMutation.mutateAsync({ itemId: item.id, slot });
       if (res.success) {
         if (res.profile && typeof window !== 'undefined') {
           try {
