@@ -188,13 +188,28 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
 
       list = catalog()
       list = if is_list(list), do: list, else: []
-      updated = [new_app | Enum.reject(list, &(is_map(&1) and &1["id"] == new_app["id"]))]
-      Kv.set("community_ant_apps_catalog", updated)
+      existing = Enum.find(list, &(is_map(&1) and &1["id"] == new_app["id"]))
+      is_admin = Anticeil.Core.Users.is_official_platform_admin?(caller_id)
 
-      count =
-        Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(new_app["id"])
+      is_creator =
+        existing != nil and existing["creatorId"] not in [nil, ""] and
+          to_string(existing["creatorId"]) == caller_id
 
-      {:ok, new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
+      if existing != nil and not is_admin and not is_creator do
+        {:error, 409,
+         %{
+           error: "APP_ID_TAKEN",
+           message: "ID aplikasi sudah dipakai aplikasi lain."
+         }}
+      else
+        updated = [new_app | Enum.reject(list, &(is_map(&1) and &1["id"] == new_app["id"]))]
+        Kv.set("community_ant_apps_catalog", updated)
+
+        count =
+          Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(new_app["id"])
+
+        {:ok, new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
+      end
     end
   end
 
