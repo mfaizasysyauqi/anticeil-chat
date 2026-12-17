@@ -1,20 +1,10 @@
 import { useRef, useState } from 'react';
 import type React from 'react';
 import {
-  AudioLines,
-  Check,
-  ChevronDown,
-  Folder,
-  KeyRound,
   Loader2,
   Mic,
-  Paperclip,
   Send,
-  SlidersHorizontal,
-  Sparkles,
   Square,
-  Volume2,
-  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AtlasByokDialog } from '@/shared/ui/atlas/atlas-byok-dialog.tsx';
@@ -28,23 +18,15 @@ import { useAudioCaptureRecorder } from '@/shared/hooks/use-audio-capture-record
 import { useMultilineTextareaLayout } from '@/shared/hooks/chat-input/use-multiline-textarea-layout.ts';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
 import { Button } from '@/shared/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
-import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
-import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
+import { CommandDockAttachmentChips } from '@/shared/ui/atlas/command-dock/command-dock-attachment-chips';
+import { CommandDockModelSelector } from '@/shared/ui/atlas/command-dock/command-dock-model-selector';
 
-type Translator = (key: string, params?: Record<string, any>) => string;
+import type { Translator } from './command-dock/types';
 
 export function AtlasAgentCommandDock({
   inputPrompt,
@@ -260,63 +242,16 @@ export function AtlasAgentCommandDock({
             onChange={onFileSelect}
           />
 
-          {(attachedFiles.length > 0 || activeProjectId || activeSkills.length > 0) && (
-            <div className="flex flex-wrap gap-1.5 px-1.5 pb-2">
-              {activeProjectId && (() => {
-                const proj = projects.find((p) => p.id === activeProjectId);
-                if (!proj) return null;
-                return (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/30 rounded-lg text-xs text-primary">
-                    <Folder className="size-3.5 shrink-0" />
-                    <span className="max-w-[140px] truncate font-medium">{proj.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveProjectId(null)}
-                      className="hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                      title={t('Lepas proyek')}
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                );
-              })()}
-              {activeSkills.map((skillId) => (
-                <div
-                  key={skillId}
-                  className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground"
-                >
-                  <SlidersHorizontal className="size-3 text-primary shrink-0" />
-                  <span className="font-medium label-caps">{skillId}</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSkills((prev) => prev.filter((id) => id !== skillId))}
-                    className="text-muted-foreground hover:text-foreground ml-0.5 p-0.5 rounded-full cursor-pointer"
-                    title={t('Hapus keterampilan')}
-                  >
-                    <X className="size-3" />
-                  </button>
-                </div>
-              ))}
-              {attachedFiles.map((file, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-1.5 px-2.5 py-1 bg-muted/80 border border-border/80 rounded-lg text-xs text-foreground animate-in fade-in duration-150"
-                >
-                  <Paperclip className="size-3.5 text-primary shrink-0" />
-                  <span className="max-w-[140px] truncate font-medium">{file.name}</span>
-                  <span className="text-xss text-muted-foreground">({formatFileSize(file.size)})</span>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveFile(idx)}
-                    className="text-muted-foreground hover:text-foreground ml-1 p-0.5 rounded-full hover:bg-background cursor-pointer"
-                    title={t('Hapus file')}
-                  >
-                    <X className="size-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <CommandDockAttachmentChips
+            attachedFiles={attachedFiles}
+            activeProjectId={activeProjectId}
+            projects={projects}
+            activeSkills={activeSkills}
+            setActiveProjectId={setActiveProjectId}
+            setActiveSkills={setActiveSkills}
+            onRemoveFile={onRemoveFile}
+            t={t}
+          />
 
           <div className={cn('flex items-end gap-1.5 w-full', isMultiline && 'flex-wrap')}>
             <AtlasPromptPlusMenu
@@ -372,184 +307,24 @@ export function AtlasAgentCommandDock({
                 isMultiline && 'ml-auto',
               )}
             >
-              <DropdownMenu
-                onOpenChange={(open) => {
-                  if (open && generationMode === 'tts') prefetchVoicePreviews(voices);
-                }}
-              >
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 px-2 sm:px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 rounded-full border border-border/60 transition-colors cursor-pointer select-none"
-                    title={generationMode === 'tts' ? t('Pilih Suara TTS') : t('Ganti Model AI')}
-                  >
-                    {generationMode === 'tts' && (
-                      <AudioLines className="size-3.5 text-primary shrink-0" />
-                    )}
-                    <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
-                      {generationMode === 'tts'
-                        ? activeVoice?.name || t('Suara TTS')
-                        : getModelDisplayName(selectedModel)}
-                    </span>
-                    <ChevronDown className="size-3.5 opacity-70 shrink-0" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 p-1.5 max-h-80 overflow-y-auto">
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-muted/60 mb-1.5">
-                    {(['llm', 'tts'] as const).map((mode) => {
-                      const active = generationMode === mode;
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onChangeGenerationMode?.(mode);
-                          }}
-                          className={cn(
-                            'px-2 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer uppercase',
-                            active
-                              ? 'bg-background text-foreground shadow-2xs'
-                              : 'text-muted-foreground hover:text-foreground',
-                          )}
-                        >
-                          {mode}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {generationMode === 'tts' ? (
-                    <>
-                      <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
-                        {t('Suara TTS')} ({voices.length})
-                      </DropdownMenuLabel>
-                      {voices.map((voice) => {
-                        const isSelected = voice.id === (activeVoice?.id ?? selectedVoiceId);
-                        const isPreviewing = previewingVoiceId === voice.id;
-                        return (
-                          <DropdownMenuItem
-                            key={voice.id}
-                            disabled={!voice.unlocked}
-                            onClick={() => onSelectVoice?.(voice.id)}
-                            className="group flex items-center gap-2 p-2 rounded-lg cursor-pointer"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <span
-                                className={cn(
-                                  'text-xs font-semibold truncate block',
-                                  isSelected
-                                    ? 'text-primary group-data-[highlighted]:text-accent-foreground'
-                                    : 'text-foreground group-data-[highlighted]:text-accent-foreground',
-                                )}
-                              >
-                                {voice.name}
-                              </span>
-                              <p className="text-xss text-muted-foreground group-data-[highlighted]:text-accent-foreground/85 truncate">
-                                {(voice.language || 'id').toUpperCase()} · {voice.description || t('Suara Atlas')}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                handlePreviewVoice(e, voice.id, voice.language).catch(() => undefined);
-                              }}
-                              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground group-data-[highlighted]:text-accent-foreground hover:bg-background/20 cursor-pointer shrink-0"
-                              title={t('Pratinjau Suara')}
-                              aria-label={t('Pratinjau Suara')}
-                            >
-                              {isPreviewing ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                              ) : (
-                                <Volume2 className="size-3.5" />
-                              )}
-                            </button>
-                            {isSelected && (
-                              <Check className="size-4 text-primary group-data-[highlighted]:text-accent-foreground shrink-0" />
-                            )}
-                          </DropdownMenuItem>
-                        );
-                      })}
-                      {onOpenManageModal && (
-                        <>
-                          <DropdownMenuSeparator className="my-1" />
-                          <DropdownMenuItem
-                            onClick={() => onOpenManageModal('voice')}
-                            className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
-                          >
-                            <AudioLines className="size-3.5 shrink-0" />
-                            <span>{t('Kelola Suara Atlas')}</span>
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                  <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
-                    {t('Model')} ({availableModels.length})
-                  </DropdownMenuLabel>
-                  {availableModels.length === 0 ? (
-                    <div className="px-2 py-3 text-xs text-muted-foreground">
-                      {t('Belum ada model yang tersedia untuk paket Anda.')}
-                    </div>
-                  ) : (
-                    availableModels.map((model) => {
-                      const isSelected = model.id === selectedModel;
-                      return (
-                        <DropdownMenuItem
-                          key={model.id}
-                          onClick={() => onSelectModel(model.id)}
-                          className="group flex items-start gap-2 p-2 rounded-lg cursor-pointer"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className={cn(
-                                  'text-xs font-semibold truncate',
-                                  isSelected
-                                    ? 'text-primary group-data-[highlighted]:text-accent-foreground'
-                                    : 'text-foreground group-data-[highlighted]:text-accent-foreground',
-                                )}
-                              >
-                                {model.name}
-                              </span>
-                            </div>
-                            <p className="text-xss text-muted-foreground group-data-[highlighted]:text-accent-foreground/85 line-clamp-1 mt-0.5">
-                              {model.desc}
-                            </p>
-                          </div>
-                          {isSelected && (
-                            <Check className="size-4 text-primary group-data-[highlighted]:text-accent-foreground shrink-0 mt-0.5" />
-                          )}
-                        </DropdownMenuItem>
-                      );
-                    })
-                  )}
-                  <DropdownMenuSeparator className="my-1" />
-                  <DropdownMenuItem
-                    onClick={onOpenCreditsDialog}
-                    className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <Sparkles className="size-3.5 shrink-0" />
-                    <span>{t('Lihat Kredit AI')}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => {
-                      if (onOpenManageModal) {
-                        onOpenManageModal('byok');
-                      } else {
-                        setByokOpen(true);
-                      }
-                    }}
-                    className="flex items-center gap-2 p-2 rounded-lg cursor-pointer text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <KeyRound className="size-3.5 shrink-0" />
-                    <span>{t('API Key Sendiri (BYOK)')}</span>
-                  </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <CommandDockModelSelector
+                generationMode={generationMode}
+                onChangeGenerationMode={onChangeGenerationMode}
+                voices={voices}
+                activeVoice={activeVoice}
+                selectedVoiceId={selectedVoiceId}
+                onSelectVoice={onSelectVoice}
+                previewingVoiceId={previewingVoiceId}
+                onPreviewVoice={handlePreviewVoice}
+                prefetchVoicePreviews={prefetchVoicePreviews}
+                availableModels={availableModels}
+                selectedModel={selectedModel}
+                onSelectModel={onSelectModel}
+                onOpenCreditsDialog={onOpenCreditsDialog}
+                onOpenManageModal={onOpenManageModal}
+                onRequestByok={() => setByokOpen(true)}
+                t={t}
+              />
 
               <Button
                 type="button"
