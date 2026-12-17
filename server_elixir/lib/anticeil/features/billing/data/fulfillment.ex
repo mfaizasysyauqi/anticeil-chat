@@ -246,41 +246,64 @@ defmodule Anticeil.Features.Billing.Fulfillment do
 
     {boost_slots, db_ok} =
       case Db.query(
-             "SELECT boost_slots, plan_id FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1",
+             "SELECT boost_slots, plan_id, status, renews_at FROM anticeil_user_subscriptions WHERE user_id = $1 LIMIT 1",
              [
                opts.targetUserId
              ]
            ) do
         {:ok, rows} ->
+          existing = List.first(rows)
+
           prev_slots =
-            rows |> List.first() |> then(&(&1 && to_int(&1["boost_slots"], 0))) |> Kernel.||(0)
+            existing |> then(&(&1 && to_int(&1["boost_slots"], 0))) |> Kernel.||(0)
 
           boost_slots = max(prev_slots, resolved_meta.boostSlots)
 
-          case Db.query(
-                 """
-                 INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, cancel_at_period_end, canceled_at, renews_at, updated_at)
-                 VALUES ($1, $2, $3, 'active', $4, $5, FALSE, NULL, $6, NOW())
-                 ON CONFLICT (user_id) DO UPDATE SET
-                   plan_id = $2,
-                   plan_name = $3,
-                   status = 'active',
-                   boost_slots = $4,
-                   billing_cycle = $5,
-                   cancel_at_period_end = FALSE,
-                   canceled_at = NULL,
-                   renews_at = $6,
-                   updated_at = NOW()
-                 """,
-                 [
-                   opts.targetUserId,
-                   resolved_plan_id,
-                   resolved_meta.planName,
-                   boost_slots,
-                   cycle,
-                   renew_dt
-                 ]
-               ) do
+          keep_existing =
+            is_map(existing) and
+              existing["status"] in ["active", "canceled"] and
+              plan_tier_rank(existing["plan_id"]) > plan_tier_rank(resolved_plan_id)
+
+          result =
+            if keep_existing do
+              Db.query(
+                """
+                UPDATE anticeil_user_subscriptions
+                SET boost_slots = $2,
+                    renews_at = GREATEST(COALESCE(renews_at, NOW()), $3),
+                    updated_at = NOW()
+                WHERE user_id = $1
+                """,
+                [opts.targetUserId, boost_slots, renew_dt]
+              )
+            else
+              Db.query(
+                """
+                INSERT INTO anticeil_user_subscriptions (user_id, plan_id, plan_name, status, boost_slots, billing_cycle, cancel_at_period_end, canceled_at, renews_at, updated_at)
+                VALUES ($1, $2, $3, 'active', $4, $5, FALSE, NULL, $6, NOW())
+                ON CONFLICT (user_id) DO UPDATE SET
+                  plan_id = $2,
+                  plan_name = $3,
+                  status = 'active',
+                  boost_slots = $4,
+                  billing_cycle = $5,
+                  cancel_at_period_end = FALSE,
+                  canceled_at = NULL,
+                  renews_at = $6,
+                  updated_at = NOW()
+                """,
+                [
+                  opts.targetUserId,
+                  resolved_plan_id,
+                  resolved_meta.planName,
+                  boost_slots,
+                  cycle,
+                  renew_dt
+                ]
+              )
+            end
+
+          case result do
             {:ok, _} ->
               Attachments.sync_media_pause_states(%{userId: opts.targetUserId})
               {boost_slots, true}
@@ -345,6 +368,16 @@ defmodule Anticeil.Features.Billing.Fulfillment do
   end
 
   defp to_int(_, default), do: default
+
+  defp plan_tier_rank(plan_id) do
+    case to_string(plan_id || "") do
+      "royal_enterprise" -> 3
+      "nectar_boost" -> 2
+      "nectar_1y" -> 2
+      "nectar_basic" -> 1
+      _ -> 0
+    end
+  end
 
   defp stringify(map) when is_map(map) do
     Map.new(map, fn {key, value} -> {to_string(key), value} end)
