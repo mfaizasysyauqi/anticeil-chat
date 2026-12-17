@@ -45,45 +45,65 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
   end
 
   def upload(conn, body) do
-    body =
-      Anticeil.Features.Media.Presentation.Validators.MediaUploadValidator.validate_upload(body)
-
     case require_auth_user_id(conn) do
       {:error, conn} ->
         conn
 
       {:ok, auth_user_id, conn} ->
-        filename = body["filename"]
-        base64 = body["base64"]
+        case extract_upload(body) do
+          {:error, message} ->
+            conn |> put_status(400) |> json(%{error: message})
 
-        if filename in [nil, ""] or base64 in [nil, ""] do
-          conn |> put_status(400) |> json(%{error: "filename dan base64 wajib diisi"})
-        else
-          handle_upload(conn, auth_user_id, filename, base64, body)
+          {:ok, filename, buffer, meta} ->
+            store_uploaded_buffer(conn, auth_user_id, filename, buffer, meta)
         end
     end
   end
 
-  defp handle_upload(conn, auth_user_id, filename, base64, body) do
-    pure_base64 =
-      if String.contains?(base64, ","),
-        do: base64 |> String.split(",") |> List.last(),
-        else: base64
-
-    case decode_base64(pure_base64) do
-      {:error, _} ->
-        conn |> put_status(400) |> json(%{error: "base64 tidak valid"})
-
+  defp extract_upload(%{"file" => %Plug.Upload{} = upload} = body) do
+    case File.read(upload.path) do
       {:ok, buffer} ->
-        case UploadType.inspect_upload(buffer, body["mimeType"], filename) do
-          {:error, rejection} ->
-            conn
-            |> put_status(rejection.status)
-            |> json(%{error: rejection.error, message: rejection.message})
+        {:ok, upload.filename, buffer,
+         body
+         |> Map.put("filename", upload.filename)
+         |> Map.put("mimeType", body["mimeType"] || upload.content_type)}
 
-          {:ok, type_info} ->
-            store_upload(conn, auth_user_id, filename, buffer, body, type_info)
-        end
+      {:error, _} ->
+        {:error, "Gagal membaca file upload"}
+    end
+  end
+
+  defp extract_upload(body) do
+    body =
+      Anticeil.Features.Media.Presentation.Validators.MediaUploadValidator.validate_upload(body)
+
+    filename = body["filename"]
+    base64 = body["base64"]
+
+    if filename in [nil, ""] or base64 in [nil, ""] do
+      {:error, "filename dan base64 wajib diisi"}
+    else
+      pure_base64 =
+        if String.contains?(base64, ","),
+          do: base64 |> String.split(",") |> List.last(),
+          else: base64
+
+      case decode_base64(pure_base64) do
+        {:ok, buffer} -> {:ok, filename, buffer, body}
+        {:error, _} -> {:error, "base64 tidak valid"}
+      end
+    end
+  end
+
+  defp store_uploaded_buffer(conn, auth_user_id, filename, buffer, body) do
+    case UploadType.inspect_upload(buffer, body["mimeType"], filename) do
+      {:error, rejection} ->
+        conn
+        |> put_status(rejection.status)
+        |> json(%{error: rejection.error, message: rejection.message})
+
+      {:ok, type_info} ->
+        store_upload(conn, auth_user_id, filename, buffer, body, type_info)
     end
   end
 
