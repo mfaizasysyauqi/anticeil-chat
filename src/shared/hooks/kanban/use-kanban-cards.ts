@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
@@ -24,78 +25,99 @@ export function useKanbanCards({
   priorityFilter,
 }: UseKanbanCardsParams) {
   const { t } = useTranslation();
-  const [cards, setCards] = useState<KanbanCard[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
+  const kanbanKey = ['kanban-cards', activeChannel.id, activeColony?.id ?? ''] as const;
 
   const onCardsUpdateRef = useRef(onCardsUpdate);
   useEffect(() => {
     onCardsUpdateRef.current = onCardsUpdate;
   }, [onCardsUpdate]);
 
-  const fetchCards = useCallback(async () => {
-    setIsLoading(true);
-    try {
+  const cardsQuery = useQuery({
+    queryKey: kanbanKey,
+    queryFn: async (): Promise<KanbanCard[]> => {
       const data = await assignmentsApi.getAssignments(activeChannel.id, activeColony?.id);
       let rawList: any[] = Array.isArray(data) ? data : [];
+
       if (rawList.length === 0) {
         try {
           const { api } = await import('@/core/network/api');
-          const kvRes = await api.get<{ cards?: any[] }>(`/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`);
+          const kvRes = await api.get<{ cards?: any[] }>(
+            `/v1/colony/channels/${encodeURIComponent(activeChannel.id)}/kanban`,
+          );
           if (Array.isArray(kvRes?.cards)) rawList = kvRes.cards;
         } catch {}
       }
-      if (rawList.length > 0) {
-        const mapped: KanbanCard[] = rawList.map((d: any) => ({
-          id: d.id,
-          title: d.title,
-          description: d.description || '',
-          columnId: d.columnId || 'todo',
-          channelId: d.channelId || activeChannel.id,
-          channelName: d.channelName || activeChannel.name,
-          colonyId: d.colonyId || activeColony?.id || 'anticeil',
-          hubName: d.hubName || activeColony?.name || 'Anticeil',
-          assigneeId: d.assigneeId || d.userId,
-          assigneeName: d.assigneeName || 'Member',
-          assigneeAvatar: d.assigneeAvatar || null,
-          priority: (d.priority || 'medium') as KanbanPriority,
-          dueDate: d.dueDate || undefined,
-          tags: Array.isArray(d.tags) ? d.tags : [],
-          createdAt: d.createdAt || new Date().toISOString(),
-          completedAt: d.completedAt || undefined,
-        }));
-        setCards(mapped);
-        onCardsUpdateRef.current?.(mapped);
-      } else {
-        setCards([]);
-      }
-    } catch (err) {
-      console.error('Failed to load kanban cards from backend', err);
-      setCards([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeChannel.id, activeColony?.id, activeChannel.name, activeColony?.name]);
+
+      return rawList.map((d: any) => ({
+        id: d.id,
+        title: d.title,
+        description: d.description || '',
+        columnId: d.columnId || 'todo',
+        channelId: d.channelId || activeChannel.id,
+        channelName: d.channelName || activeChannel.name,
+        colonyId: d.colonyId || activeColony?.id || 'anticeil',
+        hubName: d.hubName || activeColony?.name || 'Anticeil',
+        assigneeId: d.assigneeId || d.userId,
+        assigneeName: d.assigneeName || 'Member',
+        assigneeAvatar: d.assigneeAvatar || null,
+        priority: (d.priority || 'medium') as KanbanPriority,
+        dueDate: d.dueDate || undefined,
+        tags: Array.isArray(d.tags) ? d.tags : [],
+        createdAt: d.createdAt || new Date().toISOString(),
+        completedAt: d.completedAt || undefined,
+      }));
+    },
+  });
+
+  const cards = cardsQuery.data ?? [];
+  const { refetch } = cardsQuery;
+
+  const setCards = (updater: KanbanCard[] | ((prev: KanbanCard[]) => KanbanCard[])): void => {
+    queryClient.setQueryData<KanbanCard[]>(kanbanKey, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   useEffect(() => {
-    fetchCards();
-  }, [fetchCards]);
+    const data = cardsQuery.data;
+    if (data && data.length > 0) {
+      onCardsUpdateRef.current?.(data);
+    }
+  }, [cardsQuery.data]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onUpdated = (e: Event) => {
       const detail = (e as CustomEvent<{ channelId?: string }>).detail;
       if (detail?.channelId && detail.channelId !== activeChannel.id) return;
-      fetchCards();
+      void refetch();
     };
     window.addEventListener('anticeil_kanban_updated', onUpdated);
     return () => window.removeEventListener('anticeil_kanban_updated', onUpdated);
-  }, [fetchCards, activeChannel.id]);
+  }, [refetch, activeChannel.id]);
+
+  const updateMutation = useMutation({
+    mutationFn: (params: {
+      cardId: string;
+      updates: { columnId: string; completedAt: string | null };
+    }) => assignmentsApi.updateAssignment(params.cardId, params.updates),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (cardId: string) => assignmentsApi.deleteAssignment(cardId),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (payload: Record<string, unknown>) => assignmentsApi.createAssignment(payload),
+  });
 
   const filteredCards = filterKanbanCards({ cards, searchQuery, priorityFilter });
 
   const handleMoveCard = async (cardId: string, direction: 'left' | 'right') => {
-    const targetCard = cards.find((c) => c.id === cardId);
+    const current = queryClient.getQueryData<KanbanCard[]>(kanbanKey) ?? [];
+    const targetCard = current.find((c) => c.id === cardId);
     if (!targetCard) return;
 
     const move = resolveKanbanColumnMove({ card: targetCard, direction });
@@ -103,31 +125,31 @@ export function useKanbanCards({
     const newCol = move.columnId;
     const completedAt = move.isDone ? dayjs().toISOString() : undefined;
 
-    const updated = cards.map((c) =>
+    const updated = current.map((c) =>
       c.id === cardId ? { ...c, columnId: newCol, completedAt } : c
     );
     setCards(updated);
     onCardsUpdate?.(updated);
 
     try {
-      await assignmentsApi.updateAssignment(cardId, {
-        columnId: newCol,
-        completedAt: completedAt || null,
+      await updateMutation.mutateAsync({
+        cardId,
+        updates: { columnId: newCol, completedAt: completedAt || null },
       });
     } catch {
       toast.error(t('Gagal memperbarui status kartu di database.'));
-      fetchCards();
+      void refetch();
     }
   };
 
   const handleDeleteCard = async (cardId: string) => {
-    const previous = [...cards];
-    const updated = cards.filter((c) => c.id !== cardId);
+    const previous = [...(queryClient.getQueryData<KanbanCard[]>(kanbanKey) ?? [])];
+    const updated = previous.filter((c) => c.id !== cardId);
     setCards(updated);
     onCardsUpdate?.(updated);
 
     try {
-      await assignmentsApi.deleteAssignment(cardId);
+      await deleteMutation.mutateAsync(cardId);
       toast.success(t('Kartu tugas berhasil dihapus dari database'));
     } catch {
       toast.error(t('Gagal menghapus kartu dari database.'));
@@ -147,7 +169,7 @@ export function useKanbanCards({
     dueDate?: string;
     tags?: string[];
   }) => {
-    if (!cardData.title.trim() || isSubmitting) return;
+    if (!cardData.title.trim() || createMutation.isPending) return;
 
     const payload = {
       title: cardData.title.trim(),
@@ -165,30 +187,26 @@ export function useKanbanCards({
       tags: cardData.tags || [],
     };
 
-    setIsSubmitting(true);
     try {
-      const created = await assignmentsApi.createAssignment(payload);
+      const created = await createMutation.mutateAsync(payload);
       const newCard: KanbanCard = {
         ...payload,
         id: created.id || `card-${Date.now()}`,
         createdAt: dayjs().toISOString(),
         completedAt: cardData.columnId === 'done' ? dayjs().toISOString() : undefined,
       };
-      const updated = [newCard, ...cards];
-      setCards(updated);
-      onCardsUpdate?.(updated);
+      setCards((prev) => [newCard, ...prev]);
+      onCardsUpdate?.([newCard, ...cards]);
       toast.success(t('Kartu tugas berhasil disimpan ke database!'));
-    } catch (err) {
+    } catch {
       toast.error(t('Gagal menyimpan kartu ke database.'));
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return {
     cards,
-    isLoading,
-    isSubmitting,
+    isLoading: cardsQuery.isLoading,
+    isSubmitting: createMutation.isPending,
     filteredCards,
     handleMoveCard,
     handleDeleteCard,
