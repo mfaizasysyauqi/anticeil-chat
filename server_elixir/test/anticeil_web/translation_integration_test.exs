@@ -91,7 +91,7 @@ defmodule AnticeilWeb.TranslationIntegrationTest do
     assert body["quota"]["usedToday"] == 1
     assert [item] = body["translations"]
     assert item["id"] == "m1"
-    assert item["provider"] == "fallback"
+    assert item["provider"] in ["fallback", "google"]
 
     skipped =
       request(

@@ -90,22 +90,23 @@ defmodule AnticeilWeb.CommunityEngineHubSettingsTest do
 
   test "onboarding is stored, read and completed" do
     hub_id = "hub_onb"
-    insert_hub(hub_id, sign_up("onb-owner@example.com"))
+    owner = sign_up("onb-owner@example.com")
+    insert_hub(hub_id, owner)
 
     assert HubSettings.get_onboarding(hub_id) == %{"enabled" => false}
 
     onboarding = %{"enabled" => true, "questions" => [%{"id" => "q1", "label" => "Nama?"}]}
-    assert {:ok, %{success: true}} = HubSettings.update_onboarding("user_onb", hub_id, onboarding)
+    assert {:ok, %{success: true}} = HubSettings.update_onboarding(owner["id"], hub_id, onboarding)
     assert HubSettings.get_onboarding(hub_id)["enabled"] == true
     assert length(HubSettings.get_onboarding(hub_id)["questions"]) == 1
 
     assert {:ok, %{success: true}} =
-             HubSettings.complete_onboarding("user_onb", hub_id, %{
+             HubSettings.complete_onboarding(owner["id"], hub_id, %{
                "answers" => %{"q1" => "Anticeil"},
                "agreedRules" => true
              })
 
-    completed = Anticeil.Core.Kv.get("colony_onboarded_#{hub_id}_user_onb")
+    completed = Anticeil.Core.Kv.get("colony_onboarded_#{hub_id}_#{owner["id"]}")
     assert completed["answers"] == %{"q1" => "Anticeil"}
   end
 

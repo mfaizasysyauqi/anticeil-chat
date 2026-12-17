@@ -4,11 +4,12 @@ defmodule Anticeil.Features.Community.Moderation.Messages do
 
   def verify_channel_access(caller_id, channel_id, opts \\ []) do
     clean_caller = caller_id |> to_string() |> String.trim()
+    ttl = Application.get_env(:anticeil_chat_api, :access_cache_ttl_ms, 2_000)
 
-    if opts == [] and clean_caller not in ["", "default-user", "me"] do
+    if opts == [] and ttl > 0 and clean_caller not in ["", "default-user", "me"] do
       Anticeil.Core.TtlCache.fetch(
         {:channel_access, clean_caller, to_string(channel_id)},
-        2_000,
+        ttl,
         fn -> do_verify_channel_access(caller_id, channel_id, opts) end
       )
     else

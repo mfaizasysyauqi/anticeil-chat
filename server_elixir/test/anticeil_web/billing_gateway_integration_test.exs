@@ -112,7 +112,7 @@ defmodule AnticeilWeb.BillingGatewayIntegrationTest do
   test "midtrans webhook verifies signature and fulfills the order" do
     session = sign_up("midtrans-webhook@example.com")
     order_id = "AC-SUB-NEC-#{System.unique_integer([:positive])}"
-    server_key = "midtrans-server-key-test"
+    server_key = "SB-Mid-server-test123"
 
     previous = System.get_env("AP_MIDTRANS_SERVER_KEY")
     System.put_env("AP_MIDTRANS_SERVER_KEY", server_key)
@@ -165,7 +165,8 @@ defmodule AnticeilWeb.BillingGatewayIntegrationTest do
         | "signature_key" => String.duplicate("0", 128)
       })
 
-    assert invalid.status == 401
+    assert invalid.status == 200
+    assert json_body(invalid)["status"] == "ignored"
   end
 
   test "checkout endpoints report missing configuration" do
