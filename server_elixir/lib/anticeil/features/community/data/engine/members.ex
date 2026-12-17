@@ -13,9 +13,16 @@ defmodule Anticeil.Features.Community.Engine.Members do
                  ui."lastName",
                  ui.email,
                  ui."imageUrl",
+                 p.widgets AS profile_widgets,
                  pm_info."projectRoleName"
              FROM "user" u
              LEFT JOIN "user_identity" ui ON u."identityId" = ui.id
+             LEFT JOIN LATERAL (
+                 SELECT widgets
+                 FROM anticeil_user_profiles
+                 WHERE user_id = u.id OR user_id = ui.id
+                 LIMIT 1
+             ) p ON true
              LEFT JOIN LATERAL (
                  SELECT pr.name as "projectRoleName"
                  FROM "project_member" pm
@@ -81,6 +88,8 @@ defmodule Anticeil.Features.Community.Engine.Members do
               true -> {"member", "Anggota Platform"}
             end
 
+          widgets = parse_json(u["profile_widgets"], %{})
+
           %{
             "id" => u["id"],
             "name" =>
@@ -95,9 +104,17 @@ defmodule Anticeil.Features.Community.Engine.Members do
             "projectRole" => u["projectRoleName"] || nil,
             "isBooster" => MapSet.member?(boosters, u["id"]),
             "subscriptionPlan" => Map.get(subscriptions, u["id"], "free"),
+            "nameplate" => widgets["nameplate"] || "none",
+            "avatarDecoration" => widgets["avatarDecoration"] || "none",
+            "profileEffect" => widgets["profileEffect"] || "none",
+            "profileFrame" => widgets["profileFrame"] || "none",
+            "displayNameStyle" => widgets["displayNameStyle"] || "default",
+            "customCosmeticUrls" => widgets["customCosmeticUrls"] || nil,
             "status" => "online"
           }
         end)
     end
   end
+
+  defp parse_json(value, fallback), do: Anticeil.Core.Json.decode_map(value, fallback)
 end

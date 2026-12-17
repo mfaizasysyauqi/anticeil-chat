@@ -22,10 +22,7 @@ defmodule Anticeil.Features.Community.Shop.Fields do
   def to_number(_), do: 0
 
   def parse_json_value(value, fallback) when is_binary(value) do
-    case Jason.decode(value) do
-      {:ok, decoded} -> decoded
-      _ -> fallback
-    end
+    Anticeil.Core.Json.decode_map(value, fallback)
   end
 
   def parse_json_value(value, fallback), do: value || fallback

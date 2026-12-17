@@ -7,4 +7,17 @@ defmodule Anticeil.Core.Json do
   def normalize(%{} = value), do: Map.new(value, fn {key, val} -> {key, normalize(val)} end)
   def normalize(value) when is_list(value), do: Enum.map(value, &normalize/1)
   def normalize(value), do: value
+
+  def decode_map(value, fallback \\ %{})
+
+  def decode_map(value, fallback) when is_binary(value) do
+    case Jason.decode(value) do
+      {:ok, decoded} when is_map(decoded) -> decoded
+      {:ok, decoded} when is_binary(decoded) -> decode_map(decoded, fallback)
+      _ -> fallback
+    end
+  end
+
+  def decode_map(value, _fallback) when is_map(value), do: value
+  def decode_map(_, fallback), do: fallback
 end

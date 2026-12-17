@@ -42,7 +42,11 @@ export function useChatInitColonySync({
         .catch(() => {});
     };
     window.addEventListener('anticeil_colony_members_changed', onMembersChanged);
-    return () => window.removeEventListener('anticeil_colony_members_changed', onMembersChanged);
+    window.addEventListener('anticeil_profile_updated', onMembersChanged);
+    return () => {
+      window.removeEventListener('anticeil_colony_members_changed', onMembersChanged);
+      window.removeEventListener('anticeil_profile_updated', onMembersChanged);
+    };
   }, [activeColonyId, setMembers]);
 
   useEffect(() => {

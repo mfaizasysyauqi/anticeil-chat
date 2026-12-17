@@ -21,6 +21,12 @@ export type ColonyMember = {
   accountCreatedAt?: string;
   joinMethod?: string;
   nickname?: string;
+  nameplate?: string;
+  avatarDecoration?: string;
+  profileEffect?: string;
+  profileFrame?: string;
+  displayNameStyle?: string;
+  customCosmeticUrls?: Record<string, string> | null;
 };
 
 export type ColonyAuditEntry = {
