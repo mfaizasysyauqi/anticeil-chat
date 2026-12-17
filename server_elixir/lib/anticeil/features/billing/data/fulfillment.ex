@@ -6,6 +6,12 @@ defmodule Anticeil.Features.Billing.Fulfillment do
   alias Anticeil.Features.Media.Retention.Attachments
 
   def fulfill_billing_order(opts) do
+    :global.trans({{:billing_order, opts.orderId}, self()}, fn ->
+      do_fulfill_billing_order(opts)
+    end)
+  end
+
+  defp do_fulfill_billing_order(opts) do
     Tables.ensure_billing_tables()
 
     Transactions.update_billing_transaction_status(%{
