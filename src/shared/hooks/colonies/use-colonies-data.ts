@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from '@/core/i18n';
 import type { Colony } from '@/core/types';
 import {
@@ -33,16 +34,64 @@ export function useColoniesData({
   const rawSelectColony = onSelectColony ?? onSelectServer ?? (() => {});
   const handleOpenCreateColony = onOpenCreateColony ?? onOpenCreateServer ?? (() => {});
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'joined' | 'pending' | 'explore'>('joined');
   const [searchQuery, setSearchQuery] = useState('');
-  const [colonyInvitations, setColonyInvitations] = useState<ColonyInvitation[]>(() =>
-    loadStoredColonyInvitations()
-  );
-
-  const [publicColonies, setPublicColonies] = useState<Colony[]>([]);
-  const [isLoadingPublic, setIsLoadingPublic] = useState(false);
   const [inviteCodeInput, setInviteCodeInput] = useState('');
   const [isJoiningByCode, setIsJoiningByCode] = useState(false);
+
+  const invitesKey = ['server-invitations', currentUser?.id ?? ''] as const;
+  const discoverKey = ['discover-colonies'] as const;
+
+  const invitationsQuery = useQuery({
+    queryKey: invitesKey,
+    queryFn: async (): Promise<ColonyInvitation[]> => {
+      const live = await colonyApi.getServerInvitations();
+      return Array.isArray(live) ? live : loadStoredColonyInvitations();
+    },
+  });
+
+  const discoverQuery = useQuery({
+    queryKey: discoverKey,
+    queryFn: async (): Promise<Colony[]> => {
+      const all = await colonyApi.getDiscoverColonies();
+      if (!Array.isArray(all)) return [];
+      return all.filter(
+        (h) =>
+          h.id !== 'anticeil' &&
+          h.id !== 'direct-messages' &&
+          h.isPublic !== false &&
+          h.visibility !== 'private'
+      );
+    },
+  });
+
+  const { refetch: refetchInvitations } = invitationsQuery;
+  const { refetch: refetchDiscover } = discoverQuery;
+
+  const colonyInvitations = invitationsQuery.data ?? [];
+  const publicColonies = discoverQuery.data ?? [];
+  const isLoadingPublic = discoverQuery.isFetching && publicColonies.length === 0;
+
+  const setColonyInvitations = (
+    updater:
+      | ColonyInvitation[]
+      | ((prev: ColonyInvitation[]) => ColonyInvitation[]),
+  ): void => {
+    queryClient.setQueryData<ColonyInvitation[]>(invitesKey, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
+
+  const setPublicColonies = (
+    updater: Colony[] | ((prev: Colony[]) => Colony[]),
+  ): void => {
+    queryClient.setQueryData<Colony[]>(discoverKey, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   const recentColonyStorageKey = useMemo(() => {
     const uid =
@@ -76,17 +125,6 @@ export function useColoniesData({
     saveFolderName: handleSaveFolderName,
   } = useRailFolders(currentUser?.id);
 
-  const fetchColonyInvitations = useCallback(async () => {
-    try {
-      const live = await colonyApi.getServerInvitations();
-      if (Array.isArray(live)) {
-        setColonyInvitations(live);
-      }
-    } catch {
-      setColonyInvitations(loadStoredColonyInvitations());
-    }
-  }, []);
-
   const handleSelectColony = useCallback(
     (colonyId: string) => {
       const stored = loadStoredColonies();
@@ -105,66 +143,53 @@ export function useColoniesData({
   );
 
   useEffect(() => {
-    fetchColonyInvitations();
-    const handleUpdate = () => fetchColonyInvitations();
+    const handleUpdate = () => {
+      void refetchInvitations();
+    };
     window.addEventListener('anticeil_server_invites_changed', handleUpdate);
     return () => window.removeEventListener('anticeil_server_invites_changed', handleUpdate);
-  }, [fetchColonyInvitations, currentUser?.id]);
+  }, [refetchInvitations, currentUser?.id]);
 
   useEffect(() => {
-    colonyApi.getColonies(currentUser?.id).then((serverColonies) => {
-      if (Array.isArray(serverColonies) && serverColonies.length > 0) {
-        const stored = loadStoredColonies();
-        let changed = false;
-        const merged = stored.map((s) => {
-          const match = serverColonies.find((c) => c.id === s.id);
-          if (match && (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)) {
-            changed = true;
-            return {
-              ...s,
-              membersCount: match.membersCount,
-              onlineCount: match.onlineCount,
-            };
-          }
-          return s;
-        });
-        if (changed) {
-          saveStoredColonies(merged);
-        }
-      }
-    }).catch(() => {});
-
-    let mounted = true;
-    const fetchPublicColonies = async () => {
-      if (publicColonies.length === 0) {
-        setIsLoadingPublic(true);
-      }
-      try {
-        const all = await colonyApi.getDiscoverColonies();
-        if (mounted && Array.isArray(all)) {
-          const available = all.filter(
-            (h) =>
-              h.id !== 'anticeil' &&
-              h.id !== 'direct-messages' &&
-              h.isPublic !== false &&
-              h.visibility !== 'private'
-          );
-          setPublicColonies(available);
-        }
-      } catch (err) {
-        console.warn('Failed to load public hubs from API', err);
-      } finally {
-        if (mounted) setIsLoadingPublic(false);
-      }
+    const handleColoniesChange = () => {
+      void refetchDiscover();
     };
-
-    fetchPublicColonies();
-    const handleColoniesChange = () => fetchPublicColonies();
     window.addEventListener('anticeil_colonies_changed', handleColoniesChange);
-    return () => {
-      mounted = false;
-      window.removeEventListener('anticeil_colonies_changed', handleColoniesChange);
-    };
+    return () => window.removeEventListener('anticeil_colonies_changed', handleColoniesChange);
+  }, [refetchDiscover]);
+
+  useEffect(() => {
+    void refetchDiscover();
+  }, [activeTab]);
+
+  useEffect(() => {
+    colonyApi
+      .getColonies(currentUser?.id)
+      .then((serverColonies) => {
+        if (Array.isArray(serverColonies) && serverColonies.length > 0) {
+          const stored = loadStoredColonies();
+          let changed = false;
+          const merged = stored.map((s) => {
+            const match = serverColonies.find((c) => c.id === s.id);
+            if (
+              match &&
+              (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)
+            ) {
+              changed = true;
+              return {
+                ...s,
+                membersCount: match.membersCount,
+                onlineCount: match.onlineCount,
+              };
+            }
+            return s;
+          });
+          if (changed) {
+            saveStoredColonies(merged);
+          }
+        }
+      })
+      .catch(() => {});
   }, [activeTab, currentUser?.id]);
 
   return {
