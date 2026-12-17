@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
 import { notificationsApi, loadColonyNotifCache } from '@/shared/api/notifications/notifications-api';
@@ -57,6 +58,7 @@ export function useMiniRail({
   messageRequestsCount = 0,
 }: UseMiniRailParams) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
 
   const [internalMode, setInternalMode] = useState<'colonies' | 'servers' | 'friends'>(() => {
     try {
@@ -103,20 +105,30 @@ export function useMiniRail({
     };
   }, []);
 
-  const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
+  const pinnedFriendsQuery = useQuery({
+    queryKey: ['pinned-friends', currentUser?.id ?? ''],
+    queryFn: async () => {
+      const pinned = await friendsApi.getPinnedFriends(currentUser?.id);
+      return Array.isArray(pinned) ? pinned : [];
+    },
+    enabled: Boolean(currentUser?.id),
+  });
+
+  const pinnedFriendIds = pinnedFriendsQuery.data ?? [];
+  const { refetch: refetchPinnedFriends } = pinnedFriendsQuery;
+
   useEffect(() => {
-    const uid = currentUser?.id;
-    friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
     const onPinsUpdated = (e: any) => {
       if (Array.isArray(e?.detail)) {
-        setPinnedFriendIds(e.detail);
+        queryClient.setQueryData(['pinned-friends', currentUser?.id ?? ''], e.detail);
       } else {
-        friendsApi.getPinnedFriends(uid).then(setPinnedFriendIds).catch(() => {});
+        void refetchPinnedFriends();
       }
     };
+
     window.addEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
     return () => window.removeEventListener('anticeil_pinned_friends_updated', onPinsUpdated);
-  }, [currentUser?.id]);
+  }, [currentUser?.id, queryClient, refetchPinnedFriends]);
 
   const handleToggleMode = () => {
     if (onToggleRailMode) {
@@ -169,12 +181,19 @@ export function useMiniRail({
     };
   }, []);
 
+  const colonyNotifMutation = useMutation({
+    mutationFn: async (colony: Colony) => {
+      const latest = await notificationsApi.getColonyNotifications(colony.id);
+      return latest;
+    },
+  });
+
   const openColonyNotifModal = async (colony: Colony) => {
     setNotifDialogColony(colony);
     setColonyNotifForm(
       loadColonyNotifCache(colony.id, colony.engagementSettings?.defaultNotifications),
     );
-    const latest = await notificationsApi.getColonyNotifications(colony.id);
+    const latest = await colonyNotifMutation.mutateAsync(colony);
     setColonyNotifForm(latest);
   };
 
