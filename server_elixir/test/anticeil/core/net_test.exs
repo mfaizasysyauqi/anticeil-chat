@@ -34,4 +34,17 @@ defmodule Anticeil.Core.NetTest do
     url = Net.resolve_allowed_redirect_url("/dashboard")
     assert String.ends_with?(url, "/dashboard")
   end
+
+  test "appends query params without dropping the existing query" do
+    url = Net.append_query_param("https://dev-app.anticeil.com/shop?tab=dew", "topup_order", "COPDEW-1")
+
+    assert URI.parse(url).path == "/shop"
+    assert URI.decode_query(URI.parse(url).query) == %{"tab" => "dew", "topup_order" => "COPDEW-1"}
+  end
+
+  test "replaces an existing query param instead of duplicating it" do
+    url = Net.append_query_param("https://dev-app.anticeil.com/shop?topup_order=OLD", "topup_order", "NEW")
+
+    assert URI.decode_query(URI.parse(url).query) == %{"topup_order" => "NEW"}
+  end
 end

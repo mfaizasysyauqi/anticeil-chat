@@ -208,6 +208,10 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
 
     flags = Anticeil.Features.Billing.Gateway.infer_order_flags(order_id, db_plan_id)
 
+    if is_paid do
+      Anticeil.Features.Copilot.Data.TopupSettlement.settle(order_id, paid_amount)
+    end
+
     cond do
       target_user_id in ["", "me"] ->
         :ok

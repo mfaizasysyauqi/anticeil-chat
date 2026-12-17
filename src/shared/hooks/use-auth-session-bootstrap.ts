@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { api, clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken } from '@/core/network/api';
 import { parseJwt } from '@/shared/utils';
 import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api';
+import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { isDevLoginEnabled } from '@/shared/hooks/auth-session-config';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
@@ -87,6 +88,27 @@ export function useAuthSessionBootstrap({
 
     const storedToken = getAuthToken();
     const hasStoredSession = Boolean(storedToken) || hasSessionHint();
+
+    const topupOrderParam = params.get('topup_order');
+    if (topupOrderParam && hasStoredSession) {
+      void copilotApi
+        .topupVerify({ orderId: topupOrderParam })
+        .then((res) => {
+          if (res.ok && res.status === 'settlement') {
+            toast.success(t('Saldo Dew berhasil ditambahkan!'));
+            window.dispatchEvent(new CustomEvent('anticeil_balance_changed'));
+          } else {
+            toast.info(res.message || t('Pembayaran masih menunggu penyelesaian.'));
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('topup_order');
+          window.history.replaceState({}, document.title, cleanUrl.toString());
+        });
+    }
+
     if (!hasStoredSession && familyCodeParam && !inviteParam) {
       setAuthFeatureInfo({
         title: t('Hubungkan Family Center Anticeil'),

@@ -102,6 +102,18 @@ defmodule Anticeil.Core.Net do
     end
   end
 
+  def append_query_param(raw_url, key, value) do
+    uri = URI.parse(to_string(raw_url))
+
+    query =
+      uri.query
+      |> to_string()
+      |> URI.decode_query()
+      |> Map.put(to_string(key), to_string(value))
+
+    URI.to_string(%{uri | query: URI.encode_query(query)})
+  end
+
   defp fallback(env, base, fallback_path) do
     cond do
       String.starts_with?(fallback_path, "http://") or

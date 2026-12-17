@@ -144,6 +144,7 @@ defmodule Anticeil.Features.Billing.Gateway do
               tx_status == "settlement" or (tx_status == "capture" and fraud_status == "accept"),
             isFailed: tx_status in ["expire", "cancel", "deny", "failure"],
             paymentType: (is_map(data) && data["payment_type"]) || "midtrans",
+            grossAmount: (is_map(data) && data["gross_amount"]) || nil,
             statusMessage: is_map(data) && data["status_message"]
           }
 
@@ -154,6 +155,7 @@ defmodule Anticeil.Features.Billing.Gateway do
             isPaid: false,
             isFailed: false,
             paymentType: "midtrans",
+            grossAmount: nil,
             statusMessage: nil
           }
       end

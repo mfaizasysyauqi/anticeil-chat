@@ -5,7 +5,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
 
   alias Anticeil.Core.{Kv, Time, Users}
   alias Anticeil.Features.Billing.Midtrans
-  alias Anticeil.Features.Copilot.{Entitlement, Types, Wallet}
+  alias Anticeil.Features.Copilot.{Entitlement, Types}
+  alias Anticeil.Features.Copilot.Data.TopupSettlement
 
   def topup_checkout(conn, body) do
     with_user(conn, fn user_id, conn ->
@@ -46,7 +47,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
                  planId: "copilot_dew_#{pack.id}",
                  userName: user_name,
                  userEmail: user_email,
-                 finishUrl: body["redirectUrl"]
+                 finishUrl: topup_return_url(body["redirectUrl"], order_id)
                }) do
             {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key, isProduction: is_production}} ->
               Kv.set("copilot_topup_order_#{order_id}", %{
@@ -92,54 +93,78 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
   def topup_verify(conn, body) do
     with_user(conn, fn user_id, conn ->
       order_id = body["orderId"] |> to_string() |> String.trim()
+      order_rec = if order_id == "", do: nil, else: Kv.get("copilot_topup_order_#{order_id}", nil)
 
-      if order_id == "" do
-        conn |> put_status(400) |> json(%{ok: false, message: "orderId wajib disertakan"})
-      else
-        order_rec = Kv.get("copilot_topup_order_#{order_id}", nil)
+      cond do
+        order_id == "" ->
+          conn |> put_status(400) |> json(%{ok: false, message: "orderId wajib disertakan"})
 
-        if not is_map(order_rec) or order_rec["userId"] != user_id do
+        not is_map(order_rec) or order_rec["userId"] != user_id ->
           conn
           |> put_status(404)
           |> json(%{ok: false, message: "Transaksi top-up tidak ditemukan."})
-        else
-          credited = Kv.get("copilot_topup_credited_#{order_id}", nil)
 
-          if is_map(credited) do
-            state = Entitlement.build_copilot_entitlement_state(user_id)
+        true ->
+          case TopupSettlement.credited(order_id) do
+            nil ->
+              verify_topup_payment(conn, user_id, order_id)
 
-            json(conn, %{
-              ok: true,
-              status: "settlement",
-              dewGranted: credited["dewAmount"],
-              state: state
-            })
-          else
-            payment = Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
-            is_paid = payment.configured and payment.isPaid
-
-            if not is_paid do
-              json(conn, %{ok: false, status: "pending", message: "Pembayaran belum selesai."})
-            else
-              Wallet.credit_copilot_dew_seconds(user_id, to_number(order_rec["dewAmount"], 0))
-
-              Kv.set("copilot_topup_credited_#{order_id}", %{
-                "dewAmount" => to_number(order_rec["dewAmount"], 0),
-                "creditedAt" => Time.now_iso()
-              })
-
-              state = Entitlement.build_copilot_entitlement_state(user_id)
-
-              json(conn, %{
-                ok: true,
-                status: "settlement",
-                dewGranted: to_number(order_rec["dewAmount"], 0),
-                state: state
-              })
-            end
+            credited ->
+              json(conn, settlement_response(user_id, credited["dewAmount"]))
           end
-        end
       end
     end)
+  end
+
+  defp verify_topup_payment(conn, user_id, order_id) do
+    payment = Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
+
+    if not (payment.configured and payment.isPaid) do
+      json(conn, %{ok: false, status: "pending", message: "Pembayaran belum selesai."})
+    else
+      case TopupSettlement.settle(order_id, Map.get(payment, :grossAmount)) do
+        result when result in [:credited, :already_settled] ->
+          granted = (TopupSettlement.credited(order_id) || %{})["dewAmount"]
+          json(conn, settlement_response(user_id, granted))
+
+        :amount_mismatch ->
+          conn
+          |> put_status(400)
+          |> json(%{
+            ok: false,
+            status: "amount_mismatch",
+            message: "Nominal pembayaran tidak sesuai dengan order."
+          })
+
+        :db_unavailable ->
+          conn
+          |> put_status(503)
+          |> json(%{
+            ok: false,
+            status: "unavailable",
+            message: "Layanan saldo sedang tidak tersedia. Coba lagi."
+          })
+
+        _ ->
+          conn
+          |> put_status(404)
+          |> json(%{ok: false, message: "Transaksi top-up tidak ditemukan."})
+      end
+    end
+  end
+
+  defp settlement_response(user_id, dew_granted) do
+    %{
+      ok: true,
+      status: "settlement",
+      dewGranted: dew_granted,
+      state: Entitlement.build_copilot_entitlement_state(user_id)
+    }
+  end
+
+  defp topup_return_url(raw_url, order_id) do
+    raw_url
+    |> Anticeil.Core.Net.resolve_allowed_redirect_url("/shop")
+    |> Anticeil.Core.Net.append_query_param("topup_order", order_id)
   end
 end
