@@ -159,7 +159,7 @@ export const enPart008: Record<string, string> = {
   "Legacy overlay enabled": "Legacy overlay enabled",
   "Lencana": "Badges",
   "Lencana Hadiah": "The Gifting Badge",
-  "Lepas": "Lepas",
+  "Lepas": "Unequip",
   "Lepas di sini untuk pindahkan ke Tanpa Kategori": "Drop here to move to Uncategorized",
   "Lepas Pin": "Lepas Pin",
   "Lepas Sematan": "Lepas Sematan",

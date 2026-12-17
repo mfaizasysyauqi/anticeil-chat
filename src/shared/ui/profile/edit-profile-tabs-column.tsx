@@ -28,6 +28,8 @@ export interface EditProfileTabsColumnProps {
   wishlistItems: WishlistProps['wishlistItems'];
   catalogItems: WishlistProps['catalogItems'];
   ownedItems: CollectionProps['ownedItems'];
+  currentUser?: CollectionProps['currentUser'];
+  onProfilePatched?: CollectionProps['onProfilePatched'];
   newCustomWishlistInput: WishlistProps['newCustomWishlistInput'];
   setNewCustomWishlistInput: WishlistProps['setNewCustomWishlistInput'];
   onPreviewShopItem: WishlistProps['onPreviewShopItem'];
@@ -50,6 +52,8 @@ export function EditProfileTabsColumn({
   wishlistItems,
   catalogItems,
   ownedItems,
+  currentUser,
+  onProfilePatched,
   newCustomWishlistInput,
   setNewCustomWishlistInput,
   onPreviewShopItem,
@@ -185,7 +189,10 @@ export function EditProfileTabsColumn({
       {profileSubTab === 'collection' && (
         <ProfileCollectionSubtab
           ownedItems={ownedItems}
+          equippedCosmetics={profileWidgets}
+          currentUser={currentUser}
           onPreviewShopItem={onPreviewShopItem}
+          onProfilePatched={onProfilePatched}
           onOpenShop={onOpenShop}
         />
       )}

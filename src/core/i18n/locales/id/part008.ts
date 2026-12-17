@@ -159,7 +159,7 @@ export const idPart008: Record<string, string> = {
   "Legacy overlay enabled": "Legacy overlay diaktifkan",
   "Lencana": "Lencana",
   "Lencana Hadiah": "Lencana Hadiah",
-  "Lepas": "Unequip",
+  "Lepas": "Lepas",
   "Lepas di sini untuk pindahkan ke Tanpa Kategori": "Lepas di sini untuk pindahkan ke Tanpa Kategori",
   "Lepas Pin": "Lepas Pin",
   "Lepas Sematan": "Lepas Sematan",
