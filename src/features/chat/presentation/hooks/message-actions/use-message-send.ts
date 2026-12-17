@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { useMutation } from '@tanstack/react-query';
 import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/shared/utils/text-limit';;
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/shared/hooks/permissions-evaluator';
 
@@ -30,6 +31,13 @@ export function useMessageSend(options: UseMessageActionsOptions) {
     setReplyingToMessage,
     t,
   } = options;
+
+  const { mutateAsync: sendMessageAsync } = useMutation({
+    mutationFn: (params: { channelId: string; payload: any }) =>
+      messageApi.sendMessage(params.channelId, params.payload),
+  });
+  const sendMessage = (channelId: string, payload: any) =>
+    sendMessageAsync({ channelId, payload });
 
   const handleSendMessage = async (customContent?: string, customAttachment?: any) => {
     if (!currentUser) {
@@ -119,7 +127,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
     setReplyingToMessage?.(null);
 
     try {
-      const saved = await messageApi.sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, payload);
       if ((saved as any)?.queuedAsMessageRequest) {
         toast.info(
           (saved as any).message ||

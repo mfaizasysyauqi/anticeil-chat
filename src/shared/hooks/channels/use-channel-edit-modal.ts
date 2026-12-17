@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 interface UseChannelEditModalOptions {
@@ -19,6 +20,22 @@ export function useChannelEditModal({
   setActiveChannelId,
   t,
 }: UseChannelEditModalOptions) {
+
+  const { mutateAsync: updateChannelAsync } = useMutation({
+    mutationFn: (params: {
+      channelId: string;
+      updates: Parameters<typeof channelApi.updateChannel>[1];
+    }) => channelApi.updateChannel(params.channelId, params.updates),
+  });
+  const updateChannel = (
+    channelId: string,
+    updates: Parameters<typeof channelApi.updateChannel>[1],
+  ) => updateChannelAsync({ channelId, updates });
+
+  const { mutateAsync: deleteChannelAsync } = useMutation({
+    mutationFn: (id: string) => channelApi.deleteChannel(id),
+  });
+  const deleteChannel = (id: string) => deleteChannelAsync(id);
   // Edit Channel Modal
   const [channelToEdit, setChannelToEdit] = useState<ColonyChannel | null>(null);
   const [editChannelName, setEditChannelName] = useState('');
@@ -43,7 +60,7 @@ export function useChannelEditModal({
   // Update Channel Settings (from Settings dialog)
   const handleUpdateChannelSettings = async (channelId: string, updates: Partial<ColonyChannel>) => {
     try {
-      const updated = await channelApi.updateChannel(channelId, {
+      const updated = await updateChannel(channelId, {
         name: updates.name,
         description: updates.description,
         type: updates.type,
@@ -91,7 +108,7 @@ export function useChannelEditModal({
             : c,
         ),
       );
-      await channelApi.updateChannel(channelId, {
+      await updateChannel(channelId, {
         categoryId: categoryId || undefined,
         categoryName: categoryName || undefined,
       });
@@ -121,7 +138,7 @@ export function useChannelEditModal({
     if (!channelToEdit || !editChannelName.trim()) return;
 
     try {
-      const updated = await channelApi.updateChannel(channelToEdit.id, {
+      const updated = await updateChannel(channelToEdit.id, {
         name: editChannelName.trim(),
         description: editChannelDesc.trim(),
         type: editChannelType,
@@ -148,7 +165,7 @@ export function useChannelEditModal({
     if (!channelToDelete) return;
     const id = channelToDelete.id;
     try {
-      await channelApi.deleteChannel(id);
+      await deleteChannel(id);
     } catch (err) {
       console.error('Failed to delete channel', err);
       toast.error(t('Gagal menghapus channel'));

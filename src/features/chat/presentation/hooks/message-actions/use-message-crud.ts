@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { useMutation } from '@tanstack/react-query';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import { hasSuperReactionAccess } from '@/shared/contracts/billing/plan-entitlements';
@@ -6,6 +7,34 @@ import type { UseMessageActionsOptions } from '@/features/chat/presentation/hook
 
 export function useMessageCrud(options: UseMessageActionsOptions) {
   const { currentUser, activeChannel, messagesMap, setMessagesMap, setPinnedMessages, setIsPinnedPopoverOpen, setAuthFeatureInfo, setIsAuthRequiredOpen, t } = options;
+
+  const { mutateAsync: editMessageAsync } = useMutation({
+    mutationFn: (params: { msgId: string; content: string; channelId: string }) =>
+      messageApi.editMessage(params.msgId, params.content, params.channelId),
+  });
+  const editMessage = (msgId: string, content: string, channelId: string) =>
+    editMessageAsync({ msgId, content, channelId });
+
+  const { mutateAsync: deleteMessageAsync } = useMutation({
+    mutationFn: (params: { msgId: string; scope: 'me' | 'everyone' }) =>
+      messageApi.deleteMessage(params.msgId, params.scope),
+  });
+  const deleteMessage = (msgId: string, scope: 'me' | 'everyone') =>
+    deleteMessageAsync({ msgId, scope });
+
+  const { mutateAsync: toggleReactionAsync } = useMutation({
+    mutationFn: (params: { msgId: string; emoji: string; userId: any; isSuper: boolean }) =>
+      messageApi.toggleReaction(params.msgId, params.emoji, params.userId, params.isSuper),
+  });
+  const toggleReaction = (msgId: string, emoji: string, userId: any, isSuper: boolean) =>
+    toggleReactionAsync({ msgId, emoji, userId, isSuper });
+
+  const { mutateAsync: togglePinAsync } = useMutation({
+    mutationFn: (params: { msgId: string; channelId: string; userName: string }) =>
+      messageApi.togglePinMessage(params.msgId, params.channelId, params.userName),
+  });
+  const togglePinMessage = (msgId: string, channelId: string, userName: string) =>
+    togglePinAsync({ msgId, channelId, userName });
 
   // Edit message (Message CRUD)
   const handleEditMessage = async (msgId: string, newContent: string) => {
@@ -24,7 +53,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
       };
     });
     try {
-      await messageApi.editMessage(msgId, trimmed, activeChannel.id);
+      await editMessage(msgId, trimmed, activeChannel.id);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -46,7 +75,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
       };
     });
     try {
-      await messageApi.deleteMessage(msgId, scope);
+      await deleteMessage(msgId, scope);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -112,7 +141,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
     });
 
     try {
-      await messageApi.toggleReaction(msgId, emoji, currentUserId, isSuper);
+      await toggleReaction(msgId, emoji, currentUserId, isSuper);
     } catch (err: any) {
       setMessagesMap((prev) => ({
         ...prev,
@@ -126,7 +155,7 @@ export function useMessageCrud(options: UseMessageActionsOptions) {
   const handleTogglePin = async (msgId: string) => {
     if (!activeChannel) return;
     try {
-      const updated = await messageApi.togglePinMessage(
+      const updated = await togglePinMessage(
         msgId,
         activeChannel.id,
         currentUser?.firstName || currentUser?.email || 'You',

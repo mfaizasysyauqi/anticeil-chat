@@ -3,6 +3,7 @@ import type { ColonyChannel, ColonyChannelType } from '@/core/types';
 import { COLONY_LIMITS } from '@/core/types/index';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
+import { useMutation } from '@tanstack/react-query';
 import { categoriesApi, type ColonyCategory } from '@/shared/api/channels/categories-api.ts';
 import { toast } from 'sonner';
 
@@ -21,6 +22,13 @@ export function useChannelCreateModal({
   setActiveChannelId,
   t,
 }: UseChannelCreateModalOptions) {
+
+  const { mutateAsync: createChannelAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof channelApi.createChannel>[0]) =>
+      channelApi.createChannel(payload),
+  });
+  const createChannel = (payload: Parameters<typeof channelApi.createChannel>[0]) =>
+    createChannelAsync(payload);
   // Create Channel Modal
   const [isCreateChannelOpen, setIsCreateChannelOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState('');
@@ -73,7 +81,7 @@ export function useChannelCreateModal({
         : undefined;
 
     try {
-      const created = await channelApi.createChannel({
+      const created = await createChannel({
         name: formattedName,
         description: newChannelDesc.trim(),
         category: newChannelCategory,
