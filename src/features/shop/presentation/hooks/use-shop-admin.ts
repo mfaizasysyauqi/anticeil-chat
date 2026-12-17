@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import {
@@ -46,6 +47,19 @@ export function useShopAdmin({
   const productFileInputRef = useRef<HTMLInputElement>(null);
 
   const [newProductForm, setNewProductForm] = useState(DEFAULT_PRODUCT_FORM);
+
+  const updateItemMutation = useMutation({
+    mutationFn: (params: { id: string; payload: Parameters<typeof shopApi.updateItem>[1] }) =>
+      shopApi.updateItem(params.id, params.payload),
+  });
+
+  const createItemMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof shopApi.createItem>[0]) => shopApi.createItem(payload),
+  });
+
+  const deleteItemMutation = useMutation({
+    mutationFn: (itemId: string) => shopApi.deleteItem(itemId),
+  });
 
   const handleOpenCreateProduct = () => {
     if (!currentUser && requireAuth) {
@@ -217,7 +231,7 @@ export function useShopAdmin({
       };
 
       if (editingProduct) {
-        const res = await shopApi.updateItem(editingProduct.id, payload);
+        const res = await updateItemMutation.mutateAsync({ id: editingProduct.id, payload });
         if (res.success && res.item) {
           setItems((prev) => prev.map((i) => (i.id === editingProduct.id ? res.item! : i)));
           toast.success(res.message || t('Produk berhasil diperbarui!'));
@@ -234,7 +248,7 @@ export function useShopAdmin({
           toast.error(res.message || t('Gagal memperbarui produk'));
         }
       } else {
-        const res = await shopApi.createItem(payload);
+        const res = await createItemMutation.mutateAsync(payload);
         if (res.success && res.item) {
           setItems((prev) => [res.item!, ...prev]);
           toast.success(res.message || t('Produk baru berhasil ditambahkan!'));
@@ -271,7 +285,7 @@ export function useShopAdmin({
       return;
     }
     try {
-      const res = await shopApi.deleteItem(itemId);
+      const res = await deleteItemMutation.mutateAsync(itemId);
       if (res.success) {
         setItems((prev) => prev.filter((i) => i.id !== itemId));
         toast.info(res.message || t('Item berhasil dihapus dari database Shop'));
