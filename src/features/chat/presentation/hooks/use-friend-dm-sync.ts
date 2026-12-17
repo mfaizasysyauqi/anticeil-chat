@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { translate as t } from '@/core/i18n/index';
 import { friendsApi } from '@/shared/api/friends/friends-api';
 import { getDmChannelId, saveStoredDmChannels, getClosedDmIds } from '@/features/chat/data/chat-defaults';
@@ -7,61 +8,76 @@ import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/
 
 export function useFriendDmSync(props: UseChatInitLoaderProps) {
   const { currentUser, setChannels, setActiveChannelId } = props;
+  const queryClient = useQueryClient();
+  const effectiveUserId = (currentUser || authenticationSession.getUser())?.id ?? '';
+  const friendsKey = ['friends-for-dm-sync', effectiveUserId] as const;
+
+  const friendsQuery = useQuery({
+    queryKey: friendsKey,
+    queryFn: async () => {
+      const friends = await friendsApi.getFriends();
+      return Array.isArray(friends) ? friends : [];
+    },
+    enabled: Boolean(effectiveUserId),
+  });
 
   // 4. Dynamically synchronize accepted friends into direct message channels
   useEffect(() => {
-    const syncFriendsToDm = (friendsList?: any[]) => {
-      const effectiveUser = currentUser || authenticationSession.getUser();
-      if (!effectiveUser?.id) return;
+    const friends = friendsQuery.data;
+    const effectiveUser = currentUser || authenticationSession.getUser();
+    if (!effectiveUser?.id) return;
+    if (!Array.isArray(friends) || friends.length === 0) return;
 
-      const processFriends = (friends: any[]) => {
-        if (!Array.isArray(friends) || friends.length === 0) return;
-        const closedDmIds = getClosedDmIds();
-        setChannels((prev) => {
-          let hasChange = false;
-          const updated = [...prev];
-          friends.forEach((f) => {
-            if (!f || !f.id || f.id === effectiveUser.id) return;
-            const canonicalDmId = getDmChannelId(effectiveUser.id, f.id);
-            if (closedDmIds.has(canonicalDmId)) return;
-            const exists = updated.some(
-              (c) => c.id === canonicalDmId || c.dmUserId === f.id || c.id === `dm-${f.id}`,
-            );
-            if (!exists) {
-              const dmName = f.name || f.username || 'Direct Message';
-              updated.unshift({
-                id: canonicalDmId,
-                name: dmName,
-                description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
-                category: 'DIRECT MESSAGES',
-                colonyId: 'anticeil',
-                isDirectMessage: true,
-                dmUserId: f.id,
-                type: 'text',
-              });
-              hasChange = true;
-            }
+    const closedDmIds = getClosedDmIds();
+
+    setChannels((prev) => {
+      let hasChange = false;
+      const updated = [...prev];
+
+      friends.forEach((f: any) => {
+        if (!f || !f.id || f.id === effectiveUser.id) return;
+        const canonicalDmId = getDmChannelId(effectiveUser.id, f.id);
+        if (closedDmIds.has(canonicalDmId)) return;
+        const exists = updated.some(
+          (c) => c.id === canonicalDmId || c.dmUserId === f.id || c.id === `dm-${f.id}`,
+        );
+        if (!exists) {
+          const dmName = f.name || f.username || 'Direct Message';
+          updated.unshift({
+            id: canonicalDmId,
+            name: dmName,
+            description: t('Percakapan langsung dengan {{name}}', { name: dmName }),
+            category: 'DIRECT MESSAGES',
+            colonyId: 'anticeil',
+            isDirectMessage: true,
+            dmUserId: f.id,
+            type: 'text',
           });
-          if (hasChange) {
-            saveStoredDmChannels(updated.filter((c) => c.category === 'DIRECT MESSAGES'));
-            return updated;
-          }
-          return prev;
-        });
-      };
+          hasChange = true;
+        }
+      });
 
-      if (friendsList) {
-        processFriends(friendsList);
+      if (hasChange) {
+        saveStoredDmChannels(updated.filter((c) => c.category === 'DIRECT MESSAGES'));
+        return updated;
+      }
+
+      return prev;
+    });
+  }, [friendsQuery.data, currentUser?.id, setChannels]);
+
+  useEffect(() => {
+    const handleFriendsUpdated = (e: any) => {
+      const detail = e?.detail;
+      const uid = (currentUser || authenticationSession.getUser())?.id ?? '';
+
+      if (Array.isArray(detail)) {
+        queryClient.setQueryData(['friends-for-dm-sync', uid], detail);
       } else {
-        friendsApi.getFriends().then(processFriends).catch(() => {});
+        void queryClient.invalidateQueries({ queryKey: ['friends-for-dm-sync'] });
       }
     };
 
-    syncFriendsToDm();
-
-    const handleFriendsUpdated = (e: any) => {
-      syncFriendsToDm(e?.detail);
-    };
     const handleFriendRemoved = (e: any) => {
       const removedId = e?.detail?.friendId;
       if (!removedId) return;
@@ -84,11 +100,12 @@ export function useFriendDmSync(props: UseChatInitLoaderProps) {
         curr && (curr === `dm-${removedId}` || curr.includes(removedId)) ? '' : curr,
       );
     };
+
     window.addEventListener('anticeil_friends_updated', handleFriendsUpdated);
     window.addEventListener('anticeil_friend_removed', handleFriendRemoved);
     return () => {
       window.removeEventListener('anticeil_friends_updated', handleFriendsUpdated);
       window.removeEventListener('anticeil_friend_removed', handleFriendRemoved);
     };
-  }, [currentUser?.id, setChannels]);
+  }, [currentUser?.id, queryClient, setChannels, setActiveChannelId]);
 }
