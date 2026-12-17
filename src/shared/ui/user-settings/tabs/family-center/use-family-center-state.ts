@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSocket } from '@/core/providers/socket-provider';
 import QRCode from 'qrcode';
 import {
@@ -84,15 +85,30 @@ export function useFamilyCenterState() {
     });
   }, []);
 
+  const familyQuery = useQuery({
+    queryKey: ['family-center-state'],
+    queryFn: () => securityApi.getFamilyState(),
+  });
+
+  useEffect(() => {
+    if (familyQuery.data) applyFamilyResponse(familyQuery.data);
+  }, [familyQuery.data, applyFamilyResponse]);
+
+  const { refetch: refetchFamily } = familyQuery;
+
   const refreshFamilyState = useCallback(async () => {
-    const res = await securityApi.getFamilyState();
-    applyFamilyResponse(res);
-  }, [applyFamilyResponse]);
+    await refetchFamily();
+  }, [refetchFamily]);
+
+  const activityMutation = useMutation({
+    mutationFn: (params: { memberId: string; days: number }) =>
+      securityApi.getFamilyMemberActivity(params.memberId, params.days),
+  });
 
   const loadActivity = useCallback(async (memberId: string, days: number) => {
     setIsLoadingActivity(true);
     try {
-      const data = await securityApi.getFamilyMemberActivity(memberId, days);
+      const data = await activityMutation.mutateAsync({ memberId, days });
       setActivityData(data);
     } catch {
       setActivityData(null);
