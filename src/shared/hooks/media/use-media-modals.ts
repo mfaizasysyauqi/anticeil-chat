@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import type { Colony } from '@/core/types';
 import type { DiscordEmoji, DiscordSticker } from '@/shared/contracts/media/anticeil-media-data';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -13,6 +14,19 @@ interface UseMediaModalsOptions {
 }
 
 export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
+  const addEmojiMutation = useMutation({
+    mutationFn: (args: Parameters<typeof colonyApi.addServerEmoji>) =>
+      colonyApi.addServerEmoji(...args),
+  });
+  const addEmoji = (...args: Parameters<typeof colonyApi.addServerEmoji>) =>
+    addEmojiMutation.mutateAsync(args);
+
+  const addStickerMutation = useMutation({
+    mutationFn: (args: Parameters<typeof colonyApi.addServerSticker>) =>
+      colonyApi.addServerSticker(...args),
+  });
+  const addSticker = (...args: Parameters<typeof colonyApi.addServerSticker>) =>
+    addStickerMutation.mutateAsync(args);
   // Media Picker state
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [activeMediaTab, setActiveMediaTab] = useState<'gifs' | 'stickers' | 'emojis'>('emojis');
@@ -81,7 +95,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
     try {
       setIsSubmittingServerMedia(true);
       const code = resolveEmojiCode({ explicitCode: quickEmojiCode, name: quickEmojiName });
-      const created = await colonyApi.addServerEmoji(activeColony.id, {
+      const created = await addEmoji(activeColony.id, {
         name: quickEmojiName.trim(),
         code,
         url: quickEmojiUrl.trim(),
@@ -105,7 +119,7 @@ export function useMediaModals({ activeColony }: UseMediaModalsOptions) {
     if (!activeColony?.id || !quickStickerName.trim() || !quickStickerUrl.trim()) return;
     try {
       setIsSubmittingServerMedia(true);
-      const created = await colonyApi.addServerSticker(activeColony.id, {
+      const created = await addSticker(activeColony.id, {
         name: quickStickerName.trim(),
         url: quickStickerUrl.trim(),
       });
