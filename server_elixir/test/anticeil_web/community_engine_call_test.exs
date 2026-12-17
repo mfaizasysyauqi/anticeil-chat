@@ -12,7 +12,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     sid_a = connect(user_a["token"])
     sid_b = connect(user_b["token"])
     sid_c = connect(user_c["token"])
-    channel = "call_ch_#{System.unique_integer([:positive])}"
+    channel = "call_ch_#{System.system_time(:microsecond)}_#{System.unique_integer([:positive])}"
 
     Anticeil.Core.Db.query(
       "INSERT INTO anticeil_community_channels (id, name, hub_id, is_direct_message) VALUES ($1, 'Call', 'anticeil', false) ON CONFLICT (id) DO NOTHING",
@@ -20,7 +20,7 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
     )
 
     ack_a = join_call(sid_a, 1, channel, user_a)
-    assert ack_a["success"] == true
+    assert ack_a["success"] == true, "ack_a: #{inspect(ack_a)}"
 
     ack_b = join_call(sid_b, 2, channel, user_b)
     assert ack_b["success"] == true

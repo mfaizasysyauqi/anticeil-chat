@@ -83,6 +83,26 @@ export const api = {
     }
     return parsed as T;
   },
+  upload: async <T = any>(url: string, formData: FormData): Promise<T> => {
+    const token = getAuthToken() || '';
+    const res = await fetch(`${API_BASE_URL}/api${url}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...csrfHeaders(),
+      },
+      body: formData,
+    });
+    const parsed = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok) {
+      throw new ApiError({
+        message: parsed?.message || parsed?.error || res.statusText || 'Upload gagal',
+        status: res.status,
+      });
+    }
+    return parsed as T;
+  },
   get: async <T = any>(url: string, config?: any): Promise<T> => {
     try {
       const token = getAuthToken() || '';
