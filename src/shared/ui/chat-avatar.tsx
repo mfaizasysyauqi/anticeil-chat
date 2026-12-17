@@ -3,6 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { withMediaThumbnail } from '@/shared/media/media-vault-keys';
 import {
   Tooltip,
   TooltipContent,
@@ -145,7 +146,7 @@ export function ChatAvatar({
       >
         {hasImage ? (
           <img
-            src={imageUrl!}
+            src={withMediaThumbnail(imageUrl!, Math.ceil(size * 2))}
             alt={name}
             onError={() => setImageError(true)}
             style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px`, minHeight: `${size}px` }}

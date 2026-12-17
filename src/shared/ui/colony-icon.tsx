@@ -1,6 +1,7 @@
 import React from 'react';
 import { getColonyInitials } from '@/shared/utils/colony-initials';
 import { cn } from '@/shared/utils';
+import { withMediaThumbnail } from '@/shared/media/media-vault-keys';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import type { Colony } from '@/core/types';
 
@@ -40,7 +41,7 @@ export function ColonyIcon({ hub, className, isActive }: ColonyIconProps) {
   if (hub.iconUrl) {
     return (
       <img
-        src={hub.iconUrl}
+        src={withMediaThumbnail(hub.iconUrl, 128)}
         alt={hub.name}
         className={cn('w-full h-full object-cover rounded-panel', className)}
         onError={(e) => {

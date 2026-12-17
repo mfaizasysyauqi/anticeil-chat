@@ -67,6 +67,13 @@ export function resolveRemoteMediaUrl(att?: MediaAttachmentLike | null): string 
   return '';
 }
 
+export function withMediaThumbnail(url: string, size: number): string {
+  if (!url || !url.includes('/community/media/')) return url;
+  if (/[?&]thumb=/.test(url)) return url;
+  const dimension = Math.max(16, Math.min(1024, Math.round(size)));
+  return `${url}${url.includes('?') ? '&' : '?'}thumb=${dimension}`;
+}
+
 export function parseAttachmentBytes(sizeText?: string): number | null {
   if (!sizeText || typeof sizeText !== 'string') return null;
   const match = sizeText.trim().match(/^([\d.,]+)\s*(b|kb|mb|gb)?$/i);
