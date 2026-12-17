@@ -1,6 +1,7 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { api, clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken } from '@/core/network/api';
+import { useMutation } from '@tanstack/react-query';
 import { applyBootstrapFamilyState } from '@/shared/api/user-settings/security-family-api';
 import { applyBootstrapTwoFactorStatus } from '@/shared/api/user-settings/security-api';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
@@ -25,6 +26,13 @@ export function useAuthSessionBootstrap({
   setAuthFeatureInfo,
   handleDevMockLogin,
 }: UseAuthSessionBootstrapParams) {
+  const ssoJoinMutation = useMutation({
+    mutationFn: (params: Parameters<typeof colonyApi.checkAndAutoJoinSSO>) =>
+      colonyApi.checkAndAutoJoinSSO(...params),
+  });
+  const checkAndAutoJoinSSO = (
+    ...args: Parameters<typeof colonyApi.checkAndAutoJoinSSO>
+  ): ReturnType<typeof colonyApi.checkAndAutoJoinSSO> => ssoJoinMutation.mutateAsync(args);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
 
@@ -241,7 +249,7 @@ export function useAuthSessionBootstrap({
             const finalEmail = formatted.email || claimRes.email;
             if (finalEmail && finalEmail.includes('@')) {
               try {
-                const joined = await colonyApi.checkAndAutoJoinSSO(finalEmail, formatted);
+                const joined = await checkAndAutoJoinSSO(finalEmail, formatted);
                 if (joined.length > 0) {
                   toast.success(
                     t('Domain Auto-Capture: Anda otomatis tergabung ke Colony: {{colonies}}', {
