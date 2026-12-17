@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import type { Colony, ColonyChannel } from '@/core/types';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/shared/contracts/colonies/colony';
@@ -31,6 +32,19 @@ export function useColonyEditModals({
   // Delete Server Modal
   const [colonyToDelete, setColonyToDelete] = useState<Colony | null>(null);
 
+  const updateMutation = useMutation({
+    mutationFn: (params: { id: string; updates: { name: string; description?: string } }) =>
+      colonyApi.updateColony(params.id, params.updates),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (colonyId: string) => colonyApi.deleteColony(colonyId),
+  });
+
+  const leaveMutation = useMutation({
+    mutationFn: (colonyId: string) => colonyApi.leaveColony(colonyId),
+  });
+
   // Open Edit Hub
   const handleOpenEditColony = (hub: Colony) => {
     setColonyToEdit(hub);
@@ -45,9 +59,12 @@ export function useColonyEditModals({
 
     const newName = editHubName.trim();
     try {
-      const updated = await colonyApi.updateColony(colonyToEdit.id, {
-        name: newName,
-        description: editHubDesc.trim() || undefined,
+      const updated = await updateMutation.mutateAsync({
+        id: colonyToEdit.id,
+        updates: {
+          name: newName,
+          description: editHubDesc.trim() || undefined,
+        },
       });
       const updatedHubs = colonies.map((h) => (h.id === updated.id ? { ...h, ...updated } : h));
       setColonies(updatedHubs);
@@ -70,7 +87,7 @@ export function useColonyEditModals({
     }
 
     try {
-      await colonyApi.deleteColony(colonyToDelete.id);
+      await deleteMutation.mutateAsync(colonyToDelete.id);
     } catch (err) {
       console.warn('API deleteColony error', err);
       toast.error(t('Gagal menghapus colony. Coba lagi.'));
@@ -108,7 +125,7 @@ export function useColonyEditModals({
     }
 
     try {
-      await colonyApi.leaveColony(colonyToLeave.id);
+      await leaveMutation.mutateAsync(colonyToLeave.id);
     } catch (err) {
       console.warn('API leaveColony error', err);
       toast.error(t('Gagal keluar dari colony. Coba lagi.'));

@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Colony } from '@/core/types';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -34,9 +35,29 @@ export function useColoniesActions({
   setInviteCodeInput,
   setIsJoiningByCode,
 }: UseColoniesActionsParams) {
+  const leaveMutation = useMutation({
+    mutationFn: (colonyId: string) => colonyApi.leaveColony(colonyId),
+  });
+
+  const joinPublicMutation = useMutation({
+    mutationFn: (community: Colony) => colonyApi.joinColony(community),
+  });
+
+  const joinByCodeMutation = useMutation({
+    mutationFn: (code: string) => colonyApi.joinHub(code),
+  });
+
+  const acceptInviteMutation = useMutation({
+    mutationFn: (inviteId: string) => colonyApi.acceptServerInvitation(inviteId),
+  });
+
+  const rejectInviteMutation = useMutation({
+    mutationFn: (inviteId: string) => colonyApi.rejectServerInvitation(inviteId),
+  });
+
   const handleLeaveColony = async (colony: Colony) => {
     try {
-      await colonyApi.leaveColony(colony.id);
+      await leaveMutation.mutateAsync(colony.id);
       window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
       toast.success(t('Berhasil keluar dari {{colony}}.', { colony: colony.name }));
     } catch {
@@ -54,7 +75,7 @@ export function useColoniesActions({
       return;
     }
     try {
-      const joined = await colonyApi.joinColony(community);
+      const joined = await joinPublicMutation.mutateAsync(community);
       toast.success(t('Berhasil bergabung dengan {{name}}!', { name: community.name }));
       handleSelectColony(joined.id || community.id);
     } catch {
@@ -77,7 +98,7 @@ export function useColoniesActions({
     if (!code) return;
     setIsJoiningByCode(true);
     try {
-      const joined = await colonyApi.joinHub(code);
+      const joined = await joinByCodeMutation.mutateAsync(code);
       toast.success(t('Berhasil bergabung dengan {{name}}!', { name: joined.name }));
       setInviteCodeInput('');
       handleSelectColony(joined.id);
@@ -98,7 +119,7 @@ export function useColoniesActions({
       return;
     }
     try {
-      const res = await colonyApi.acceptServerInvitation(invite.id);
+      const res = await acceptInviteMutation.mutateAsync(invite.id);
       const joinedHub: Colony = res?.hub || {
         id: invite.colonyId || invite.serverId || invite.id,
         name: (invite.colonyName || invite.serverName || "Colony"),
@@ -132,7 +153,7 @@ export function useColoniesActions({
     setColonyInvitations(updated);
     saveStoredColonyInvitations(updated);
     try {
-      await colonyApi.rejectServerInvitation(invite.id);
+      await rejectInviteMutation.mutateAsync(invite.id);
       toast.info(
         t('Undangan colony {{name}} telah ditolak.', {
           name: invite.colonyName || invite.serverName || t('Colony'),
