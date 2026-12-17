@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { channelsApi } from '@/shared/api/channels/channels-api';
@@ -72,6 +73,17 @@ export function useAtlasToolExecution({
   onUpdateSessionMessages,
   t,
 }: UseAtlasToolExecutionOptions) {
+  const callMcpToolMutation = useMutation({
+    mutationFn: (args: Parameters<typeof mcpServersApi.callTool>) =>
+      mcpServersApi.callTool(...args),
+  });
+  const callMcpTool = (...args: Parameters<typeof mcpServersApi.callTool>) =>
+    callMcpToolMutation.mutateAsync(args);
+
+  const getChannelsMutation = useMutation({
+    mutationFn: (hubId: string) => channelsApi.getChannels(hubId),
+  });
+  const getChannels = (hubId: string) => getChannelsMutation.mutateAsync(hubId);
   const updateToolCallStatus = (
     messageId: string,
     toolCallId: string,
@@ -101,7 +113,7 @@ export function useAtlasToolExecution({
       const args = isRecord(toolCall.parsedArgs) ? toolCall.parsedArgs : {};
 
       try {
-        const result = await mcpServersApi.callTool(mcpTarget.serverId, mcpTarget.toolName, args);
+        const result = await callMcpTool(mcpTarget.serverId, mcpTarget.toolName, args);
         toast.success(
           t('MCP {{server}}: {{tool}} selesai!', {
             server: mcpTarget.serverName,
@@ -189,7 +201,7 @@ export function useAtlasToolExecution({
       let colonyChannels = channels.filter((ch) => ch.colonyId === targetColony.id);
       if (colonyChannels.length === 0) {
         try {
-          colonyChannels = await channelsApi.getChannels(targetColony.id);
+          colonyChannels = await getChannels(targetColony.id);
         } catch {
           colonyChannels = [];
         }
