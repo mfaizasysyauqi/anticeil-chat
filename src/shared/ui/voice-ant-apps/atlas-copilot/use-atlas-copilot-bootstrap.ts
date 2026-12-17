@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   copilotApi,
   type CopilotEntitlementStateDto,
@@ -36,6 +37,38 @@ export function useAtlasCopilotBootstrap({
   setCvProfile,
   setTargetRole,
 }: UseAtlasCopilotBootstrapOptions) {
+  const [hardwareHash, setHardwareHash] = React.useState('');
+
+  const stateQuery = useQuery({
+    queryKey: ['copilot-state', hardwareHash],
+    queryFn: () => copilotApi.getState(hardwareHash),
+    enabled: hardwareHash !== '',
+  });
+
+  const endSessionMutation = useMutation({
+    mutationFn: (sessionId: string) => copilotApi.endSession(sessionId),
+  });
+
+  const endSessionRef = React.useRef(endSessionMutation.mutate);
+  endSessionRef.current = endSessionMutation.mutate;
+
+  useEffect(() => {
+    const st = stateQuery.data;
+    if (!st) return;
+
+    setEntitlementState(st);
+    setDewMinutes(st.dewMinutesRemaining);
+    setWarmupRemainingSec(st.warmupSecondsRemaining);
+    setTrialRemainingSec(st.freeTrialRemainingSeconds);
+
+    if (st.cvProfile) {
+      setCvProfile(st.cvProfile);
+      if (!targetRoleRef.current && st.cvProfile.headline) {
+        setTargetRole(st.cvProfile.headline);
+      }
+    }
+  }, [stateQuery.data]);
+
   useEffect(() => {
     let active = true;
     const adapter = adapterRef.current!;
@@ -44,24 +77,12 @@ export function useAtlasCopilotBootstrap({
       const hash = await adapter.getDeviceHardwareHash();
       if (!active) return;
       setDeviceHash(hash);
+      setHardwareHash(hash);
 
       if (isTauriRuntime()) {
         const devs = await adapter.listAudioDevices();
         if (active) {
           setHasVirtualMic(devs.some((d) => d.isVirtual));
-        }
-      }
-
-      const st = await copilotApi.getState(hash);
-      if (!active || !st) return;
-      setEntitlementState(st);
-      setDewMinutes(st.dewMinutesRemaining);
-      setWarmupRemainingSec(st.warmupSecondsRemaining);
-      setTrialRemainingSec(st.freeTrialRemainingSeconds);
-      if (st.cvProfile) {
-        setCvProfile(st.cvProfile);
-        if (!targetRoleRef.current && st.cvProfile.headline) {
-          setTargetRole(st.cvProfile.headline);
         }
       }
     })();
@@ -72,7 +93,7 @@ export function useAtlasCopilotBootstrap({
       adapter.stopSpeaking();
       adapter.disconnect();
       if (sessionIdRef.current) {
-        void copilotApi.endSession(sessionIdRef.current);
+        endSessionRef.current(sessionIdRef.current);
       }
       if (isTauriRuntime()) {
         void adapter.setStealthMode(false);
