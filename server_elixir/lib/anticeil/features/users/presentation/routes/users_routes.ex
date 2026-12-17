@@ -4,6 +4,7 @@ defmodule Anticeil.Features.Users.Presentation.Routes.UsersRoutes do
   defmacro routes do
     quote do
       get("/me", UsersController, :me)
+      get("/me/bootstrap", UsersController, :bootstrap)
       get("/", UsersController, :index)
       get("/username-availability", UsersController, :username_availability)
       patch("/me/username", UsersController, :update_username)

@@ -11,6 +11,12 @@ import type {
 const SESSIONS_STORAGE_KEY = 'anticeil_user_sessions';
 const TWO_FACTOR_STORAGE_KEY = 'anticeil_user_2fa';
 
+let bootstrapTwoFactorStatus: TwoFactorStatus | null = null;
+
+export function applyBootstrapTwoFactorStatus(status: TwoFactorStatus | null): void {
+  if (status && typeof status === 'object') bootstrapTwoFactorStatus = status;
+}
+
 export function detectCurrentDevice(): Omit<SessionDevice, 'id' | 'createdAt'> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   let os = 'Windows 11';
@@ -113,6 +119,15 @@ export const securityApi = {
 
   // ── 2FA Authenticator (Multi-Factor Authentication) ───────────────────
   getTwoFactorStatus: async (): Promise<TwoFactorStatus> => {
+    if (bootstrapTwoFactorStatus) {
+      const primed = bootstrapTwoFactorStatus;
+      bootstrapTwoFactorStatus = null;
+      try {
+        localStorage.setItem(TWO_FACTOR_STORAGE_KEY, JSON.stringify(primed));
+      } catch {}
+      return primed;
+    }
+
     try {
       const remote = await api.request<TwoFactorStatus>('GET', '/v1/users/me/2fa/status');
       if (remote && typeof remote === 'object') {

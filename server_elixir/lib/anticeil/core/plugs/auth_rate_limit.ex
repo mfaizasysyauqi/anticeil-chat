@@ -17,14 +17,14 @@ defmodule Anticeil.Core.Plugs.AuthRateLimit do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    if protected?(conn) do
+    if protected?(conn) and rate_limit_max() > 0 do
       ensure_table()
       key = client_ip(conn)
       now = System.monotonic_time(:millisecond)
 
       case :ets.lookup(@table, key) do
         [{^key, count, window_start}] when now - window_start < @window_ms ->
-          if count >= @max_requests do
+          if count >= rate_limit_max() do
             conn
             |> put_resp_content_type("application/json")
             |> send_resp(
@@ -47,6 +47,10 @@ defmodule Anticeil.Core.Plugs.AuthRateLimit do
     else
       conn
     end
+  end
+
+  defp rate_limit_max do
+    Application.get_env(:anticeil_chat_api, :auth_rate_limit_max, @max_requests)
   end
 
   defp protected?(conn) do

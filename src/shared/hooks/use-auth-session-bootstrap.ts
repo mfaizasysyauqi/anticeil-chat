@@ -1,6 +1,9 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { api, clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken } from '@/core/network/api';
+import { applyBootstrapFamilyState } from '@/shared/api/user-settings/security-family-api';
+import { applyBootstrapTwoFactorStatus } from '@/shared/api/user-settings/security-api';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import { parseJwt } from '@/shared/utils';
 import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
@@ -156,10 +159,24 @@ export function useAuthSessionBootstrap({
         return;
       }
       try {
-        const [user, profile]: any = await Promise.all([
-          api.request('GET', '/v1/users/me'),
-          api.get('/v1/users/me/profile').catch(() => null),
-        ]);
+        let user: any = null;
+        let profile: any = null;
+
+        try {
+          const boot: any = await api.request('GET', '/v1/users/me/bootstrap');
+          user = boot?.user;
+          profile = boot?.profile;
+
+          userSettingsApi.applyBootstrap(boot?.settings || null);
+          applyBootstrapFamilyState(boot?.family || null);
+          applyBootstrapTwoFactorStatus(boot?.twoFactor || null);
+        } catch {
+          [user, profile] = await Promise.all([
+            api.request('GET', '/v1/users/me'),
+            api.get('/v1/users/me/profile').catch(() => null),
+          ]);
+        }
+
         if (user && (user.id || user.email)) {
           const rawImg = profile?.avatarUrl || profile?.avatar || user.imageUrl || user.avatar || payload.imageUrl;
           const validImg =

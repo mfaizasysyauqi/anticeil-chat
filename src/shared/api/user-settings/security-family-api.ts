@@ -9,23 +9,45 @@ import type {
   FamilyWeeklyDigestResponse,
 } from '@/shared/api/user-settings/security-api-types';
 
+let bootstrapFamilyState: FamilyStateResponse | null = null;
+
+export function applyBootstrapFamilyState(state: FamilyStateResponse | null): void {
+  if (state && typeof state === 'object') bootstrapFamilyState = state;
+}
+
+function normalizeFamilyState(res: FamilyStateResponse): FamilyStateResponse {
+  const connections = Array.isArray(res.connections) ? res.connections : [];
+
+  try {
+    localStorage.setItem('anticeil_family_connections', JSON.stringify(connections));
+    localStorage.setItem('anticeil_family_tab_enabled', String(res.familyTabEnabled));
+    localStorage.setItem('anticeil_family_emails_enabled', String(res.familyEmailsEnabled));
+  } catch {}
+
+  return {
+    ...res,
+    connections,
+    teens: Array.isArray(res.teens) ? res.teens : connections.filter((c) => c.role === 'teen'),
+    guardians: Array.isArray(res.guardians)
+      ? res.guardians
+      : connections.filter((c) => c.role === 'guardian'),
+    pendingIncoming: Array.isArray(res.pendingIncoming) ? res.pendingIncoming : [],
+    pendingOutgoing: Array.isArray(res.pendingOutgoing) ? res.pendingOutgoing : [],
+  };
+}
+
 export const familyApiMethods = {
   getFamilyState: async (): Promise<FamilyStateResponse> => {
+    if (bootstrapFamilyState) {
+      const primed = bootstrapFamilyState;
+      bootstrapFamilyState = null;
+      return normalizeFamilyState(primed);
+    }
+
     try {
       const res = await api.request<FamilyStateResponse>('GET', '/v1/users/me/family');
       if (res && Array.isArray(res.connections)) {
-        try {
-          localStorage.setItem('anticeil_family_connections', JSON.stringify(res.connections));
-          localStorage.setItem('anticeil_family_tab_enabled', String(res.familyTabEnabled));
-          localStorage.setItem('anticeil_family_emails_enabled', String(res.familyEmailsEnabled));
-        } catch {}
-        return {
-          ...res,
-          teens: Array.isArray(res.teens) ? res.teens : res.connections.filter((c) => c.role === 'teen'),
-          guardians: Array.isArray(res.guardians) ? res.guardians : res.connections.filter((c) => c.role === 'guardian'),
-          pendingIncoming: Array.isArray(res.pendingIncoming) ? res.pendingIncoming : [],
-          pendingOutgoing: Array.isArray(res.pendingOutgoing) ? res.pendingOutgoing : [],
-        };
+        return normalizeFamilyState(res);
       }
     } catch {}
     return {

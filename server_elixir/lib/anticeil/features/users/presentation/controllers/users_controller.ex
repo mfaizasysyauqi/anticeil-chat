@@ -7,11 +7,56 @@ defmodule Anticeil.Features.Users.Presentation.Controllers.UsersController do
   alias Anticeil.Features.Users.Profile.Data
 
   def me(conn, _params) do
+    case build_me_payload(conn) do
+      {:error, conn} -> conn
+      {:ok, _user_id, payload, conn} -> json(conn, payload)
+    end
+  end
+
+  def bootstrap(conn, _params) do
+    case build_me_payload(conn) do
+      {:error, conn} ->
+        conn
+
+      {:ok, user_id, user_payload, conn} ->
+        headers = Map.new(conn.req_headers)
+
+        profile =
+          case Anticeil.Features.Users.ProfilePayload.get_user_profile(user_id, "me") do
+            {:ok, value} -> value
+            value -> value
+          end
+
+        settings =
+          case Anticeil.Features.Users.SettingsPayload.get_user_settings(user_id, "me") do
+            {:ok, value} -> value
+            value -> value
+          end
+
+        sessions =
+          case Anticeil.Features.Community.Engine.Sessions.get_user_sessions(user_id, headers) do
+            {:ok, value} -> value
+            value -> value
+          end
+
+        json(conn, %{
+          user: user_payload,
+          profile: profile,
+          settings: settings,
+          family: Anticeil.Features.Family.State.format_family_state_for_user(user_id),
+          twoFactor: Anticeil.Features.Users.TwoFactor.get_status(user_id),
+          sessions: sessions,
+          standing: Anticeil.Features.Community.Data.AccountStanding.for_user(user_id)
+        })
+    end
+  end
+
+  defp build_me_payload(conn) do
     principal = conn.assigns[:principal]
     user_id = principal_user_id(principal)
 
     if user_id == "" or user_id == "default-user" do
-      conn |> put_status(401) |> json(%{message: "Unauthorized"})
+      {:error, conn |> put_status(401) |> json(%{message: "Unauthorized"})}
     else
       try do
         Service.ensure_core_auth_tables()
@@ -27,17 +72,17 @@ defmodule Anticeil.Features.Users.Presentation.Controllers.UsersController do
 
         if is_nil(user) do
           if principal_id(principal) do
-            json(
-              conn,
+            payload =
               %{
                 id: user_id,
                 email: principal["email"] || nil,
                 name: identity_status.displayName
               }
               |> Map.merge(status_to_json(identity_status))
-            )
+
+            {:ok, user_id, payload, conn}
           else
-            conn |> put_status(404) |> json(%{message: "User not found"})
+            {:error, conn |> put_status(404) |> json(%{message: "User not found"})}
           end
         else
           project_id =
@@ -53,13 +98,14 @@ defmodule Anticeil.Features.Users.Presentation.Controllers.UsersController do
               principal["projectId"] || project_id
             )
 
-          json(conn, Anticeil.Core.Json.normalize(response))
+          {:ok, user_id, Anticeil.Core.Json.normalize(response), conn}
         end
       rescue
         error ->
-          conn
-          |> put_status(500)
-          |> json(%{message: "Failed to load current user", error: inspect(error)})
+          {:error,
+           conn
+           |> put_status(500)
+           |> json(%{message: "Failed to load current user", error: inspect(error)})}
       end
     end
   end
