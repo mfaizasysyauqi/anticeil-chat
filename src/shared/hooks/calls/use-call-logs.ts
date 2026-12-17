@@ -1,45 +1,50 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { eventBus } from '@/core/events/eventBus';
 import { useTranslation } from '@/core/i18n/index';
 import type { CallLogItem } from '@/shared/contracts/calls/index';
 import { callsApi } from '@/shared/api/calls/calls-api';
 import { authenticationSession } from '@/shared/hooks/chat-init.shared';
 
+const CALL_LOGS_KEY = ['call-logs'] as const;
+
 export function useCallLogs(initialData: CallLogItem[] = []) {
   const { t } = useTranslation();
-  const [calls, setCalls] = useState<CallLogItem[]>(initialData);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  const fetchCalls = useCallback(async () => {
-    setIsLoading(true);
-    try {
+  const query = useQuery({
+    queryKey: CALL_LOGS_KEY,
+    queryFn: async () => {
       const data = await callsApi.getCallLogs();
-      if (Array.isArray(data)) {
-        setCalls(data);
-      }
-    } catch {
-      // Keep optimistic
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: authenticationSession.hasSession(),
+    initialData: initialData.length > 0 ? initialData : undefined,
+  });
 
-  useEffect(() => {
-    const load = () => {
-      if (authenticationSession.hasSession()) {
-        fetchCalls();
-      }
-    };
-    load();
-    return eventBus.on('auth:session-changed', load);
-  }, [fetchCalls]);
+  const createMutation = useMutation({
+    mutationFn: (logData: Partial<CallLogItem>) => callsApi.createCallLog(logData),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CALL_LOGS_KEY }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => callsApi.deleteCallLog(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CALL_LOGS_KEY }),
+  });
+
+  const setCalls = (
+    updater: CallLogItem[] | ((prev: CallLogItem[]) => CallLogItem[]),
+  ): void => {
+    queryClient.setQueryData<CallLogItem[]>(CALL_LOGS_KEY, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
 
   const handleCreateCallLog = async (logData: Partial<CallLogItem>) => {
     try {
-      const res = await callsApi.createCallLog(logData);
+      const res = await createMutation.mutateAsync(logData);
       if (res && res.id) {
-        const item: CallLogItem = {
+        return {
           id: res.id,
           peerId: logData.peerId || 'unknown',
           peerName: logData.peerName || 'User',
@@ -52,9 +57,7 @@ export function useCallLogs(initialData: CallLogItem[] = []) {
           hubName: logData.hubName,
           hubIcon: logData.hubIcon,
           isDm: logData.isDm,
-        };
-        setCalls((prev) => [item, ...prev]);
-        return item;
+        } as CallLogItem;
       }
     } catch {
       // Ignored
@@ -65,7 +68,7 @@ export function useCallLogs(initialData: CallLogItem[] = []) {
   const handleDeleteCallLog = async (id: string) => {
     setCalls((prev) => prev.filter((c) => c.id !== id));
     try {
-      await callsApi.deleteCallLog(id);
+      await deleteMutation.mutateAsync(id);
       toast.success(t('Riwayat panggilan dihapus.'));
     } catch {
       // Ignored
@@ -73,11 +76,11 @@ export function useCallLogs(initialData: CallLogItem[] = []) {
   };
 
   return {
-    calls,
+    calls: query.data ?? [],
     setCalls,
-    isLoading,
+    isLoading: query.isLoading || createMutation.isPending || deleteMutation.isPending,
     handleCreateCallLog,
     handleDeleteCallLog,
-    refetch: fetchCalls,
+    refetch: query.refetch,
   };
 }

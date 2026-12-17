@@ -29,7 +29,7 @@ export interface QuestEditorDialogProps {
   setQuestForm: React.Dispatch<React.SetStateAction<QuestFormValues>>;
   questCoverPreview: string | null;
   questCoverFile: File | null;
-  questFileInputRef: React.RefObject<HTMLInputElement | null>;
+  questFileInputRef: React.RefObject<HTMLInputElement>;
   handleQuestFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleRemoveQuestCover: () => void;
   handleSaveQuest: (e: React.FormEvent) => void | Promise<void>;

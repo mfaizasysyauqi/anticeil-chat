@@ -53,7 +53,7 @@ export interface MessagesFeedProps {
   onJumpToMessage?: (messageId: string) => void;
   activeAntAppId?: string | null;
   activeCallChannelId?: string | null;
-  messagesEndRef?: React.RefObject<HTMLDivElement | null>;
+  messagesEndRef?: React.RefObject<HTMLDivElement>;
   colonies?: Colony[];
   onAddMemberToGroup?: (memberId: string) => void;
   friends?: {

@@ -33,7 +33,7 @@ interface ChatInputActionsProps {
   onOpenQuickAddEmoji: () => void;
   onOpenQuickAddSticker: () => void;
   hideGifsAndStickers: boolean;
-  actionsRef: RefObject<HTMLDivElement | null>;
+  actionsRef: RefObject<HTMLDivElement>;
   isMultiline: boolean;
   isTemplatePopoverOpen: boolean;
   setIsTemplatePopoverOpen: (open: boolean) => void;

@@ -11,7 +11,7 @@ export interface ChatStageChatPanelProps {
   activeColony: Colony | null;
   isAntAppChatSplitOpen: boolean;
   setIsAntAppChatSplitOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  stageContainerRef: React.RefObject<HTMLDivElement | null>;
+  stageContainerRef: React.RefObject<HTMLDivElement>;
   stageChatWidth: number;
   isResizingStageChat: boolean;
   handleStageChatResizeStart: (e: React.PointerEvent) => void;

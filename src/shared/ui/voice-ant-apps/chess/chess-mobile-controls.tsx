@@ -26,7 +26,7 @@ interface ChessMobileControlsProps {
   resetGame: () => void;
   isHistoryExpanded: boolean;
   setIsHistoryExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-  moveHistoryEndRef: React.RefObject<HTMLDivElement | null>;
+  moveHistoryEndRef: React.RefObject<HTMLDivElement>;
 }
 
 export function ChessMobileControls({

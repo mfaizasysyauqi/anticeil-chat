@@ -29,7 +29,7 @@ import type { ColonySettingsSection } from '@/shared/contracts/colony-settings/t
 interface SidebarColonyHeaderMenuProps {
   activeColony: Colony | null;
   isOwner?: boolean;
-  serverIconQuickInputRef: React.RefObject<HTMLInputElement | null>;
+  serverIconQuickInputRef: React.RefObject<HTMLInputElement>;
   onOpenServerSettings: (section?: ColonySettingsSection) => void;
   onOpenCreateChannel: (category: string, type?: any) => void;
   onOpenCreateCategory?: () => void;

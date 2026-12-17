@@ -12,7 +12,7 @@ interface SelectImageGifTabProps {
   setSearchQuery: (value: string) => void;
   isAvatar: boolean;
   handleSelectRecent: (url: string) => void;
-  fileInputRef: RefObject<HTMLInputElement | null>;
+  fileInputRef: RefObject<HTMLInputElement>;
   onOpenShop?: (category?: string) => void;
   onOpenChange: (open: boolean) => void;
 }

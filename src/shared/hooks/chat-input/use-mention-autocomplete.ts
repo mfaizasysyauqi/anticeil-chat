@@ -11,7 +11,7 @@ interface MentionTrigger {
 interface UseMentionAutocompleteParams {
   inputText: string;
   setInputText: (text: string) => void;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   members: ColonyMember[];
   roles: ColonyCustomRole[];
   t: (key: string, params?: Record<string, any>) => string;

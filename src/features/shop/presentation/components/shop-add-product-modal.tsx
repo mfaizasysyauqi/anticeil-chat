@@ -29,7 +29,7 @@ export interface ShopAddProductModalProps {
   onRemoveProductImage: () => void;
   onExtraMediaFileChange: (slot: ShopExtraMediaSlot, e: React.ChangeEvent<HTMLInputElement>) => void;
   onRemoveExtraMedia: (slot: ShopExtraMediaSlot) => void;
-  productFileInputRef: React.RefObject<HTMLInputElement | null>;
+  productFileInputRef: React.RefObject<HTMLInputElement>;
 }
 
 export function ShopAddProductModal({

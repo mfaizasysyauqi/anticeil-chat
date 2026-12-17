@@ -9,7 +9,7 @@ export function useAutoResizeTextarea({
   textareaRef,
   value,
 }: {
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   value: string;
 }) {
   useEffect(() => {

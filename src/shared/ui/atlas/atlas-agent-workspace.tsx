@@ -9,7 +9,7 @@ import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
 import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
 
 interface AtlasAgentWorkspaceProps {
-  workspaceRef: React.RefObject<HTMLDivElement | null>;
+  workspaceRef: React.RefObject<HTMLDivElement>;
   isResizingArtifact: boolean;
   activeArtifact: AiArtifact | null;
   artifactWidth: number | null;
@@ -17,7 +17,7 @@ interface AtlasAgentWorkspaceProps {
   setActiveArtifact: Dispatch<SetStateAction<AiArtifact | null>>;
   messages: AiMessage[];
   isLoading: boolean;
-  messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  messagesEndRef: React.RefObject<HTMLDivElement>;
   currentUser: any;
   handleExecuteTool: (messageId: string, toolCall: AiToolCall) => void;
   updateToolCallStatus: (
@@ -46,8 +46,8 @@ interface AtlasAgentWorkspaceProps {
   onChangeGenerationMode: (mode: 'llm' | 'tts') => void;
   selectedVoiceId: string;
   onSelectVoice: (voiceId: string) => void;
-  fileInputRef: React.RefObject<HTMLInputElement | null>;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  fileInputRef: React.RefObject<HTMLInputElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
   onOpenAddons?: (section: AtlasAddonsSection) => void;
   onOpenCredits: () => void;
   setIsCreateProjectOpen: Dispatch<SetStateAction<boolean>>;

@@ -9,7 +9,7 @@ export interface ShopProductProfilePreviewProps {
   category: string;
   productImagePreview: string | null;
   extraMediaPreviews: Record<ShopExtraMediaSlot, string>;
-  productFileInputRef: React.RefObject<HTMLInputElement | null>;
+  productFileInputRef: React.RefObject<HTMLInputElement>;
   onRemoveProductImage: () => void;
 }
 
