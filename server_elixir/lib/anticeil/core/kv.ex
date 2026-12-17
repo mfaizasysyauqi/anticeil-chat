@@ -2,6 +2,7 @@ defmodule Anticeil.Core.Kv do
   use GenServer
 
   alias Anticeil.Core.Db
+  alias Anticeil.Core.SecretStore
 
   @memory_table :anticeil_kv_memory
   @pending_table :anticeil_kv_pending
@@ -40,7 +41,7 @@ defmodule Anticeil.Core.Kv do
     :ets.insert(@memory_table, {key, value})
     version = System.unique_integer([:monotonic])
 
-    case Db.query(@upsert_sql, [key, Jason.encode!(value)]) do
+    case Db.query(@upsert_sql, [key, Jason.encode!(SecretStore.encode_for_storage(key, value))]) do
       {:ok, _} ->
         :ets.delete_object(@pending_table, {key, :pending})
         value
@@ -83,7 +84,7 @@ defmodule Anticeil.Core.Kv do
     entries = :ets.tab2list(@pending_table)
 
     Enum.each(entries, fn {key, %{value: value, version: version}} ->
-      case Db.query(@upsert_sql, [key, Jason.encode!(value)]) do
+      case Db.query(@upsert_sql, [key, Jason.encode!(SecretStore.encode_for_storage(key, value))]) do
         {:ok, _} ->
           case :ets.lookup(@pending_table, key) do
             [{^key, %{version: ^version}}] -> :ets.delete(@pending_table, key)
@@ -98,7 +99,7 @@ defmodule Anticeil.Core.Kv do
 
   defp decode_value(value) when is_binary(value) do
     case Jason.decode(value) do
-      {:ok, decoded} -> decoded
+      {:ok, decoded} -> SecretStore.decode_from_storage(decoded)
       _ -> value
     end
   end
