@@ -81,6 +81,12 @@ export function useFriendsManager({
           avatar: match?.avatar || f.avatar || null,
           email: match?.email || f.email || '',
           status: (f.status || match?.status || 'online') as any,
+          nameplate: match?.nameplate ?? f.nameplate,
+          avatarDecoration: match?.avatarDecoration ?? f.avatarDecoration,
+          profileEffect: match?.profileEffect ?? f.profileEffect,
+          profileFrame: match?.profileFrame ?? f.profileFrame,
+          displayNameStyle: match?.displayNameStyle ?? f.displayNameStyle,
+          customCosmeticUrls: match?.customCosmeticUrls ?? f.customCosmeticUrls,
         };
 
         const key = friendItem.id || friendItem.email || friendItem.name;
