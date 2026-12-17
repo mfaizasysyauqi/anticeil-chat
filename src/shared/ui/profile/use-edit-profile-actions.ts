@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
@@ -38,6 +39,13 @@ export function useEditProfileActions({
   onOpenUserSettings,
   onNavigateSection,
 }: UseEditProfileActionsParams) {
+  const { mutateAsync: updateProfileAsync } = useMutation({
+    mutationFn: (payload: Parameters<typeof profileApi.updateProfile>[0]) =>
+      profileApi.updateProfile(payload),
+  });
+  const updateProfile = (payload: Parameters<typeof profileApi.updateProfile>[0]) =>
+    updateProfileAsync(payload);
+
   const { t } = useTranslation();
   const {
     profileBannerColor,
@@ -115,7 +123,7 @@ export function useEditProfileActions({
         if (up.url) finalAvatarUrl = up.url;
       }
 
-      await profileApi.updateProfile({
+      await updateProfile({
         bannerColor: profileBannerColor,
         bannerUrl: finalBannerUrl,
         avatarUrl: finalAvatarUrl,
