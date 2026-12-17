@@ -220,7 +220,8 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
       case Anticeil.Core.Db.query(
              """
              SELECT id, gateway, payment_type FROM anticeil_billing_transactions
-             WHERE user_id = $1 AND status = 'settlement' AND (plan_id = $2 OR ($3 <> '' AND id = $3))
+             WHERE user_id = $1 AND status = 'settlement' AND plan_id = $2
+               AND ($3 = '' OR id = $3)
              LIMIT 1
              """,
              [user_id, expected_plan_id, String.trim(to_string(order_id || ""))]
@@ -234,8 +235,8 @@ defmodule Anticeil.Features.Community.Shop.Purchase do
         list when is_list(list) ->
           Enum.find(list, fn t ->
             is_map(t) and t["status"] == "settlement" and
-              (t["planId"] == expected_plan_id or
-                 (order_id not in [nil, ""] and t["id"] == order_id))
+              t["planId"] == expected_plan_id and
+              (order_id in [nil, ""] or t["id"] == order_id)
           end)
 
         _ ->
