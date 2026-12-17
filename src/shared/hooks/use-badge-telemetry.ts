@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { hasSessionHint } from '@/core/network/auth-token';
 import { badgesApi } from '@/shared/api/badges/badges-api';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
@@ -26,6 +27,13 @@ export function useBadgeTelemetryHeartbeat({
   gameName,
   appId,
 }: UseBadgeTelemetryOptions): void {
+  const telemetryMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof badgesApi.sendTelemetry>[0]) =>
+      badgesApi.sendTelemetry(payload),
+  });
+
+  const { mutate } = telemetryMutation;
+
   useEffect(() => {
     if (!active) return;
 
@@ -35,7 +43,7 @@ export function useBadgeTelemetryHeartbeat({
     let lastFlushedAt = Date.now();
 
     if (kind === 'game' && (gameName || appId)) {
-      void badgesApi.sendTelemetry({
+      mutate({
         kind: 'game',
         deltaSeconds: 0,
         gameName: gameName || undefined,
@@ -49,7 +57,7 @@ export function useBadgeTelemetryHeartbeat({
       const deltaSeconds = Math.floor((now - lastFlushedAt) / 1000);
       if (deltaSeconds < minSeconds) return;
       lastFlushedAt = now;
-      void badgesApi.sendTelemetry({
+      mutate({
         kind,
         deltaSeconds: Math.min(300, deltaSeconds),
         gameName: gameName || undefined,
@@ -63,5 +71,5 @@ export function useBadgeTelemetryHeartbeat({
       window.clearInterval(timer);
       flush(2);
     };
-  }, [active, kind, gameName, appId]);
+  }, [active, kind, gameName, appId, mutate]);
 }
