@@ -45,7 +45,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
                  itemName: pack.name,
                  planId: "copilot_dew_#{pack.id}",
                  userName: user_name,
-                 userEmail: user_email
+                 userEmail: user_email,
+                 finishUrl: body["redirectUrl"]
                }) do
             {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key, isProduction: is_production}} ->
               Kv.set("copilot_topup_order_#{order_id}", %{

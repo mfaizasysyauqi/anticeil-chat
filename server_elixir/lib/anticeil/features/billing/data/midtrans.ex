@@ -19,7 +19,7 @@ defmodule Anticeil.Features.Billing.Midtrans do
         planId: plan_id,
         userName: user_name,
         userEmail: user_email
-      }) do
+      } = attrs) do
     %{
       serverKey: server_key,
       clientKey: client_key,
@@ -48,7 +48,8 @@ defmodule Anticeil.Features.Billing.Midtrans do
               customer_details: %{first_name: user_name, email: user_email},
               item_details: [
                 %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
-              ]
+              ],
+              callbacks: %{finish: finish_url(attrs[:finishUrl])}
             },
             headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
             retry: false,
@@ -86,6 +87,10 @@ defmodule Anticeil.Features.Billing.Midtrans do
 
       byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
     end
+  end
+
+  defp finish_url(raw_url) do
+    Anticeil.Core.Net.resolve_allowed_redirect_url(raw_url, "/antapps")
   end
 
   defp snap_result(data, order_id, client_key, is_production) do
