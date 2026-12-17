@@ -27,17 +27,26 @@ defmodule Anticeil.Features.Copilot.Data.TopupSettlement do
         :amount_mismatch
 
       true ->
-        case claim(order_id, order) do
-          :claimed ->
-            Wallet.credit_copilot_dew_seconds(order["userId"], to_amount(order["dewAmount"]))
-            :credited
+        settle_in_transaction(order_id, order)
+    end
+  end
 
-          :already_claimed ->
-            :already_settled
+  defp settle_in_transaction(order_id, order) do
+    case Anticeil.Repo.transaction(fn ->
+           case claim(order_id, order) do
+             :claimed ->
+               Wallet.credit_copilot_dew_seconds(order["userId"], to_amount(order["dewAmount"]))
+               :credited
 
-          :unavailable ->
-            :db_unavailable
-        end
+             :already_claimed ->
+               :already_settled
+
+             :unavailable ->
+               Anticeil.Repo.rollback(:db_unavailable)
+           end
+         end) do
+      {:ok, result} -> result
+      {:error, reason} -> reason
     end
   end
 
