@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from '@/shared/ui/copilot-hud/CopilotFloatingHud';
@@ -33,11 +34,18 @@ export function useAtlasCopilotWarmup({
   answerLangRef,
   targetRoleRef,
 }: UseAtlasCopilotWarmupParams) {
+  const warmupMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof copilotApi.warmupTurn>[0]) =>
+      copilotApi.warmupTurn(payload),
+  });
+  const warmupTurn = (payload: Parameters<typeof copilotApi.warmupTurn>[0]) =>
+    warmupMutation.mutateAsync(payload);
+
   const runWarmupTurnText = useCallback(
     async (candidateResponse?: string) => {
       setIsProcessing(true);
       try {
-        const res = await copilotApi.warmupTurn({
+        const res = await warmupTurn({
           candidateResponse,
           targetRole: targetRoleRef.current || cvProfileHeadline,
           language: answerLangRef.current,
