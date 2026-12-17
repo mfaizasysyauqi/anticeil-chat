@@ -23,11 +23,22 @@ defmodule Anticeil.Features.Community.Engine.Migrations do
     ~s|CREATE UNIQUE INDEX IF NOT EXISTS idx_community_invites_code_uniq ON anticeil_community_invites (LOWER(code))|
   ]
 
+  @performance_indexes [
+    ~s|CREATE INDEX IF NOT EXISTS idx_community_messages_channel_created ON anticeil_community_messages (channel_id, created_at)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_community_messages_sender ON anticeil_community_messages (sender_id)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_community_channels_hub ON anticeil_community_channels (hub_id)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_community_members_hub_user ON anticeil_community_members (hub_id, user_id)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_community_thread_messages_thread_created ON anticeil_community_thread_messages (thread_id, created_at)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_media_objects_message ON anticeil_media_objects (message_id)|,
+    ~s|CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON anticeil_notifications (user_id, created_at DESC)|
+  ]
+
   def ensure_tables_migrations do
     safe(fn -> seed_anticeil_hub() end)
     safe(fn -> run_alter_statements() end)
     safe(fn -> regenerate_invite_codes() end)
     safe(fn -> create_unique_indexes() end)
+    safe(fn -> create_performance_indexes() end)
     safe(fn -> seed_missing_channels() end)
     safe(fn -> backfill_platform_ids() end)
     safe(fn -> Ledger.ensure_schema() end)
@@ -130,6 +141,10 @@ defmodule Anticeil.Features.Community.Engine.Migrations do
 
   defp create_unique_indexes do
     Enum.each(@unique_indexes, fn statement -> Db.query(statement) end)
+  end
+
+  defp create_performance_indexes do
+    Enum.each(@performance_indexes, fn statement -> Db.query(statement) end)
   end
 
   defp seed_missing_channels do
