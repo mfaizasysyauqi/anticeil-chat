@@ -159,6 +159,13 @@ defmodule Anticeil.Features.Media.Storage do
         File.rm(local_path)
       end
 
+      if local_path != nil do
+        for ext <- ["jpg", "png"] do
+          thumb_path = "#{local_path}.thumb.#{ext}"
+          if File.exists?(thumb_path), do: File.rm(thumb_path)
+        end
+      end
+
       :ok
     end
   end

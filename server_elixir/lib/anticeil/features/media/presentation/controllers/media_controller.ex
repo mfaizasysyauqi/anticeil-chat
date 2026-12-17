@@ -9,6 +9,10 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
   alias Anticeil.Features.Media.{Constants, Storage, UploadType}
   alias Anticeil.Features.Media.Retention.{Attachments, State}
 
+  @thumb_source_exts ["png", "jpg", "jpeg", "webp"]
+  @default_thumb_dimension 256
+  @max_thumb_dimension 1024
+
   @mime_map %{
     "jpg" => "image/jpeg",
     "jpeg" => "image/jpeg",
@@ -254,33 +258,125 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
         expiredAt: retention_info.expiredAt || retention_info.deletedAt
       })
     else
-      buffer =
-        fetch_s3_object(decoded_key) || fetch_local_object(decoded_key)
-
-      if buffer do
-        ext = decoded_key |> String.split(".") |> List.last() |> String.downcase()
-        content_type = Map.get(@mime_map, ext, "application/octet-stream")
-        must_download = ext in ["svg", "html", "htm", "xml"]
-
-        conn =
+      case serve_thumbnail(conn, decoded_key) do
+        {:served, conn} ->
           conn
-          |> put_resp_header("content-type", content_type)
-          |> put_resp_header("x-content-type-options", "nosniff")
-          |> put_resp_header("content-security-policy", "default-src 'none'; sandbox")
-          |> put_resp_header("cache-control", "public, max-age=31536000, immutable")
 
-        conn =
-          if must_download do
-            put_resp_header(conn, "content-disposition", ~s(attachment; filename="media.#{ext}"))
+        :skip ->
+          buffer =
+            fetch_s3_object(decoded_key) || fetch_local_object(decoded_key)
+
+          if buffer do
+            ext = decoded_key |> String.split(".") |> List.last() |> String.downcase()
+            content_type = Map.get(@mime_map, ext, "application/octet-stream")
+            must_download = ext in ["svg", "html", "htm", "xml"]
+
+            conn =
+              conn
+              |> put_resp_header("content-type", content_type)
+              |> put_resp_header("x-content-type-options", "nosniff")
+              |> put_resp_header("content-security-policy", "default-src 'none'; sandbox")
+              |> put_resp_header("cache-control", "public, max-age=31536000, immutable")
+
+            conn =
+              if must_download do
+                put_resp_header(conn, "content-disposition", ~s(attachment; filename="media.#{ext}"))
+              else
+                conn
+              end
+
+            send_resp(conn, 200, buffer)
           else
-            conn
+            conn |> put_status(404) |> json(%{error: "File not found in storage"})
           end
-
-        send_resp(conn, 200, buffer)
-      else
-        conn |> put_status(404) |> json(%{error: "File not found in storage"})
       end
     end
+  end
+
+  defp serve_thumbnail(conn, decoded_key) do
+    dimension = requested_thumb_dimension(conn)
+    ext = decoded_key |> String.split(".") |> List.last() |> String.downcase()
+
+    if dimension == nil or ext not in @thumb_source_exts do
+      :skip
+    else
+      case read_cached_thumbnail(decoded_key) do
+        {buffer, mime} -> {:served, send_thumbnail(conn, buffer, mime)}
+        nil -> generate_and_serve_thumbnail(conn, decoded_key, dimension)
+      end
+    end
+  end
+
+  defp generate_and_serve_thumbnail(conn, decoded_key, dimension) do
+    with buffer when is_binary(buffer) <-
+           fetch_s3_object(decoded_key) || fetch_local_object(decoded_key),
+         {:ok, result} <-
+           Anticeil.Shared.Compute.RustBridge.compute(
+             "media.make_thumbnail",
+             %{"bytes" => buffer, "maxDimension" => dimension},
+             timeout: 20_000
+           ),
+         bytes when is_list(bytes) <- result["thumbnailBytes"],
+         mime when is_binary(mime) <- result["mime"] do
+      thumb = :erlang.list_to_binary(bytes)
+      write_cached_thumbnail(decoded_key, thumb, mime)
+      {:served, send_thumbnail(conn, thumb, mime)}
+    else
+      _ -> :skip
+    end
+  end
+
+  defp send_thumbnail(conn, buffer, mime) do
+    conn
+    |> put_resp_header("content-type", mime)
+    |> put_resp_header("x-content-type-options", "nosniff")
+    |> put_resp_header("cache-control", "public, max-age=31536000, immutable")
+    |> send_resp(200, buffer)
+  end
+
+  defp requested_thumb_dimension(conn) do
+    raw = to_string(conn.query_params["thumb"] || "")
+
+    cond do
+      raw in ["", "0", "false"] -> nil
+      raw in ["1", "true"] -> @default_thumb_dimension
+      true ->
+        case Integer.parse(raw) do
+          {value, _} when value > 0 -> min(value, @max_thumb_dimension)
+          _ -> nil
+        end
+    end
+  end
+
+  defp thumbnail_cache_path(decoded_key, ext),
+    do: Storage.get_media_cache_path("#{decoded_key}.thumb.#{ext}")
+
+  defp read_cached_thumbnail(decoded_key) do
+    Enum.find_value([{"jpg", "image/jpeg"}, {"png", "image/png"}], fn {ext, mime} ->
+      path = thumbnail_cache_path(decoded_key, ext)
+
+      if path && File.exists?(path) do
+        case File.read(path) do
+          {:ok, buffer} -> {buffer, mime}
+          _ -> nil
+        end
+      end
+    end)
+  end
+
+  defp write_cached_thumbnail(decoded_key, buffer, mime) do
+    ext = if mime == "image/png", do: "png", else: "jpg"
+
+    case thumbnail_cache_path(decoded_key, ext) do
+      nil ->
+        :ok
+
+      path ->
+        File.mkdir_p!(Path.dirname(path))
+        File.write!(path, buffer)
+    end
+  rescue
+    _ -> :ok
   end
 
   defp fetch_s3_object(key) do
