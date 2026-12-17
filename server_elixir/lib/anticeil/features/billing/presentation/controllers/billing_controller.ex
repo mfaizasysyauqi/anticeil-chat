@@ -15,6 +15,7 @@ defmodule Anticeil.Features.Billing.Presentation.Controllers.BillingController d
   def cancel_subscription(conn, body), do: Subscription.cancel_subscription(conn, body)
   def resume_subscription(conn, body), do: Subscription.resume_subscription(conn, body)
   def reward_choice(conn, body), do: Subscription.reward_choice(conn, body)
+  def debug_set_plan(conn, body), do: Subscription.debug_set_plan(conn, body)
 
   def credits(conn, params), do: Credit.credits(conn, params)
   def apply_credit(conn, params), do: Credit.apply_credit(conn, params)

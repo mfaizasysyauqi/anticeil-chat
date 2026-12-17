@@ -19,4 +19,6 @@ defmodule AnticeilWeb.BillingController do
   def transactions(conn, params), do: Impl.transactions(conn, params)
   def claim_daily_dew(conn, params), do: Impl.claim_daily_dew(conn, params)
   def spend_dew(conn, params), do: Impl.spend_dew(conn, params)
+  def dew_balance(conn, params), do: Impl.dew_balance(conn, params)
+  def debug_set_plan(conn, params), do: Impl.debug_set_plan(conn, params)
 end

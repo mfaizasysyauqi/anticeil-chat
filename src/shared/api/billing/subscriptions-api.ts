@@ -83,6 +83,16 @@ export const subscriptionsApi = {
     return sub;
   },
 
+  debugSetPlan: async (
+    planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+  ): Promise<UserSubscription> => {
+    const sub = await api.request<UserSubscription>('POST', '/v1/billing/debug/set-plan', {
+      planId,
+    });
+    syncSubscriptionCache(sub);
+    return sub;
+  },
+
   cancelSubscription: async (immediate = false): Promise<UserSubscription> => {
     const sub = await api.request<UserSubscription>('POST', '/v1/billing/subscriptions/cancel', { immediate });
     syncSubscriptionCache(sub);

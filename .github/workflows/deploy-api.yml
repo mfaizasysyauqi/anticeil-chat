@@ -170,6 +170,7 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
             upsert_env_file ".env.chat-api.dev" "AP_FRONTEND_URL" "https://dev-app.anticeil.com"
             upsert_env_file ".env.chat-api.dev" "GOOGLE_REDIRECT_URI" "https://dev-app.anticeil.com/redirect"
+            upsert_env_file ".env.chat-api.dev" "AP_DEBUG_TOOLS" "true"
             if [ -n '${{ secrets.AP_ENCRYPTION_KEY }}' ]; then
               upsert_env_file ".env.chat-api.dev" "AP_ENCRYPTION_KEY" '${{ secrets.AP_ENCRYPTION_KEY }}'
             fi

@@ -130,6 +130,10 @@ defmodule Anticeil.Config.Env do
     String.trim(System.get_env("DATABASE_URL") || System.get_env("AP_POSTGRES_URL") || "")
   end
 
+  def debug_tools? do
+    String.downcase(String.trim(System.get_env("AP_DEBUG_TOOLS") || "")) in ["true", "1"]
+  end
+
   def google_client_id do
     String.trim(System.get_env("GOOGLE_CLIENT_ID") || System.get_env("AP_GOOGLE_CLIENT_ID") || "")
   end

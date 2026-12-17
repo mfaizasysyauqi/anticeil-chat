@@ -10,6 +10,49 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.Subscription do
     end)
   end
 
+  def debug_set_plan(conn, body) do
+    if not Anticeil.Config.Env.debug_tools?() do
+      conn |> put_status(404) |> json(%{success: false, message: "Not found"})
+    else
+      Support.with_authed(conn, fn user_id, conn ->
+        plan_id = to_string(body["planId"] || "free")
+        plans = Anticeil.Features.Billing.Plans.subscription_plans()
+
+        case Map.get(plans, plan_id) do
+          nil ->
+            conn
+            |> put_status(400)
+            |> json(%{success: false, message: "Plan tidak dikenal."})
+
+          plan ->
+            renews_at =
+              if plan_id == "free" do
+                nil
+              else
+                Anticeil.Features.Community.Boost.Schedule.add_calendar_months_utc(
+                  DateTime.utc_now(),
+                  1
+                )
+                |> Anticeil.Core.Time.to_js_iso()
+              end
+
+            Anticeil.Features.Billing.State.persist_user_subscription_state(user_id, %{
+              planId: plan.planId,
+              planName: plan.planName,
+              status: if(plan_id == "free", do: "none", else: "active"),
+              boostSlots: plan.boostSlots,
+              billingCycle: "month",
+              cancelAtPeriodEnd: false,
+              canceledAt: nil,
+              renewsAt: renews_at
+            })
+
+            json(conn, Anticeil.Features.Billing.State.load_user_subscription(user_id))
+        end
+      end)
+    end
+  end
+
   def create_subscription(conn, body) do
     Support.with_authed(conn, fn user_id, conn ->
       requested_plan = to_string(body["planId"] || "free")
