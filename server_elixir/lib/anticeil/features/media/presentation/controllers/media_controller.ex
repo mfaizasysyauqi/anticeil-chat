@@ -313,7 +313,7 @@ defmodule Anticeil.Features.Media.Presentation.Controllers.MediaController do
          {:ok, result} <-
            Anticeil.Shared.Compute.RustBridge.compute(
              "media.make_thumbnail",
-             %{"bytes" => buffer, "maxDimension" => dimension},
+             %{"bytes" => Base.encode64(buffer), "maxDimension" => dimension},
              timeout: 20_000
            ),
          bytes when is_list(bytes) <- result["thumbnailBytes"],
