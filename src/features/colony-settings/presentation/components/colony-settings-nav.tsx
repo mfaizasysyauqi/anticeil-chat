@@ -1,5 +1,6 @@
 import { Globe, Tag, BarChart3, Zap, Smile, Sticker, Volume2, Users, KeyRound, UserPlus, Webhook, ScrollText, Ban, ShieldCheck, ShieldAlert, Compass, LineChart, Layers, Sparkles, Building2, Crown } from 'lucide-react';
 import type { SettingsNavGroup } from '@/shared/ui/two-pane-settings-dialog';
+import { resolveAntAppsDirectoryUrl } from '@/shared/utils/index';
 
 interface BuildColonyNavGroupsOptions {
   activeColonyName?: string;
@@ -71,6 +72,9 @@ export function buildColonyNavGroups({
       id: 'antapps-directory',
       label: t('AntApps Directory'),
       icon: <Compass className="size-4 shrink-0" />,
+      onClick: () => {
+        window.open(resolveAntAppsDirectoryUrl(), '_blank', 'noopener,noreferrer');
+      },
     },
   ];
 
