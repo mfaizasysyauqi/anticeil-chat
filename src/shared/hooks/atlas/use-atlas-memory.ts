@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AtlasMemory, AtlasMemoryUsage } from '@/shared/contracts/atlas-agent/index';
 import {
   atlasMemoryApi,
@@ -6,6 +7,7 @@ import {
 } from '@/shared/api/atlas-agent/atlas-memory-api';
 
 const CACHE_KEY = 'anticeil_atlas_memories_cache_v1';
+const MEMORY_KEY = ['atlas-memory'] as const;
 
 const EMPTY_USAGE: AtlasMemoryUsage = { count: 0, tokens: 0, maxItems: 25, maxTokens: 8000 };
 
@@ -36,6 +38,16 @@ export interface AtlasMemoryState extends CachedMemoryState {
   refresh: () => Promise<void>;
 }
 
+function normalizeMemoryResponse(response: AtlasMemoryListResponse): CachedMemoryState {
+  return {
+    memories: Array.isArray(response.memories) ? response.memories : [],
+    usage: response.usage || EMPTY_USAGE,
+    planId: response.planId || 'free',
+    planName: response.planName || 'Anticeil Free Tier',
+    maxContentChars: response.maxContentChars || 600,
+  };
+}
+
 function readCache(): CachedMemoryState | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -57,54 +69,59 @@ function writeCache(state: CachedMemoryState): void {
 }
 
 export function useAtlasMemory(): AtlasMemoryState {
-  const cached = useMemo(readCache, []);
-  const [state, setState] = useState<CachedMemoryState>(cached ?? EMPTY_STATE);
-  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const cached = useMemo(readCache, []);
 
-  const apply = useCallback((response: AtlasMemoryListResponse) => {
-    const next: CachedMemoryState = {
-      memories: Array.isArray(response.memories) ? response.memories : [],
-      usage: response.usage || EMPTY_USAGE,
-      planId: response.planId || 'free',
-      planName: response.planName || 'Anticeil Free Tier',
-      maxContentChars: response.maxContentChars || 600,
-    };
-    setState(next);
-    writeCache(next);
-  }, []);
+  const query = useQuery({
+    queryKey: MEMORY_KEY,
+    queryFn: async () => {
+      const next = normalizeMemoryResponse(await atlasMemoryApi.list());
+      writeCache(next);
+      return next;
+    },
+    initialData: cached ?? undefined,
+    staleTime: 0,
+  });
+
+  const mutation = useMutation({
+    mutationFn: (action: () => Promise<AtlasMemoryListResponse>) => action(),
+    onSuccess: (response) => {
+      const next = normalizeMemoryResponse(response);
+      writeCache(next);
+      queryClient.setQueryData(MEMORY_KEY, next);
+      setError(null);
+    },
+    onError: () => setError('Gagal menyimpan memori'),
+  });
 
   const refresh = useCallback(async () => {
-    setIsLoading(true);
+    setError(null);
     try {
-      apply(await atlasMemoryApi.list());
-      setError(null);
+      await query.refetch();
     } catch {
       setError('Gagal memuat memori');
-    } finally {
-      setIsLoading(false);
     }
-  }, [apply]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  }, [query]);
 
   const run = useCallback(
     async (action: () => Promise<AtlasMemoryListResponse>) => {
       try {
-        apply(await action());
-        setError(null);
+        await mutation.mutateAsync(action);
         return true;
       } catch {
-        setError('Gagal menyimpan memori');
         return false;
       }
     },
-    [apply],
+    [mutation],
   );
 
-  const createMemory = useCallback((content: string) => run(() => atlasMemoryApi.create(content)), [run]);
+  const state = query.data ?? EMPTY_STATE;
+
+  const createMemory = useCallback(
+    (content: string) => run(() => atlasMemoryApi.create(content)),
+    [run],
+  );
 
   const updateMemory = useCallback(
     (id: string, patch: { content?: string; pinned?: boolean }) =>
@@ -112,7 +129,10 @@ export function useAtlasMemory(): AtlasMemoryState {
     [run],
   );
 
-  const deleteMemory = useCallback((id: string) => run(() => atlasMemoryApi.remove(id)), [run]);
+  const deleteMemory = useCallback(
+    (id: string) => run(() => atlasMemoryApi.remove(id)),
+    [run],
+  );
 
   const togglePin = useCallback(
     (id: string) => {
@@ -128,8 +148,8 @@ export function useAtlasMemory(): AtlasMemoryState {
   return {
     ...state,
     canCreate,
-    isLoading,
-    error,
+    isLoading: query.isLoading || mutation.isPending,
+    error: error ?? (query.isError ? 'Gagal memuat memori' : null),
     createMemory,
     updateMemory,
     deleteMemory,
