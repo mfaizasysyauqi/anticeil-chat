@@ -303,6 +303,59 @@ export const NameplateShowcase: React.FC<NameplateShowcaseProps> = ({
   </div>
 );
 
+export interface NameplateStageProps extends Omit<NameplateRendererProps, 'className'> {
+  className?: string;
+  mediaClassName?: string;
+  radiusPx?: number;
+  children?: React.ReactNode;
+}
+
+export const NameplateStage: React.FC<NameplateStageProps> = ({
+  className,
+  mediaClassName,
+  radiusPx = 12,
+  children,
+  ...rendererProps
+}) => {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageWidth, setStageWidth] = useState<number>(NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const nextWidth = entries[0]?.contentRect.width;
+      if (nextWidth) setStageWidth(nextWidth);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const stageScale = stageWidth / NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX;
+  const stageHeight = NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX / NAMEPLATE_LAYOUT.ASPECT_WIDTH;
+
+  return (
+    <div
+      ref={stageRef}
+      className={cn('relative w-full overflow-hidden', className)}
+      style={{ height: stageHeight * stageScale, borderRadius: radiusPx * stageScale }}
+    >
+      <div
+        className="absolute left-0 top-0"
+        style={{
+          width: NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX,
+          height: stageHeight,
+          transform: `scale(${stageScale})`,
+          transformOrigin: 'top left',
+        }}
+      >
+        <NameplateRenderer {...rendererProps} className={mediaClassName} />
+        {children}
+      </div>
+    </div>
+  );
+};
+
 export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, 'className'> {
   displayName?: string;
   userId?: string | null;
@@ -327,29 +380,6 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   nameplateId,
   ...rendererProps
 }) => {
-  // The strip is authored at the fixed preview design width and scaled as a
-  // whole (like resizing an image), so art, avatar, and text always keep the
-  // same proportions at any rendered width.
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [stageWidth, setStageWidth] = useState<number>(NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX);
-
-  useEffect(() => {
-    const node = stageRef.current;
-    if (!node || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver((entries) => {
-      const nextWidth = entries[0]?.contentRect.width;
-      if (nextWidth) setStageWidth(nextWidth);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  const stageScale = stageWidth / NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX;
-  const stageHeight = NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX / NAMEPLATE_LAYOUT.ASPECT_WIDTH;
-  // Corner radius must scale with the stage (rounded-xl = 12px at design
-  // width) or mini strips render as full pills instead of gentle corners.
-  const stageRadiusPx = 12 * stageScale;
-
   const resolvedTextClass =
     textClassName ?? getNameplateTextClassName(getDeclaredNameplateTextTone(nameplateId));
 
@@ -373,30 +403,13 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   );
 
   return (
-    <div
-      ref={stageRef}
-      className={cn(
-        'relative overflow-hidden',
-        NAMEPLATE_LAYOUT.SIZES.catalog.containerClass,
-        className,
-      )}
-      style={{ height: stageHeight * stageScale, borderRadius: stageRadiusPx }}
+    <NameplateStage
+      nameplateId={nameplateId}
+      active={active}
+      mediaClassName={mediaClassName}
+      className={cn(NAMEPLATE_LAYOUT.SIZES.catalog.containerClass, className)}
+      {...rendererProps}
     >
-      <div
-        className="absolute left-0 top-0"
-        style={{
-          width: NAMEPLATE_LAYOUT.PREVIEW_WIDTH_PX,
-          height: stageHeight,
-          transform: `scale(${stageScale})`,
-          transformOrigin: 'top left',
-        }}
-      >
-        <NameplateRenderer
-          nameplateId={nameplateId}
-          active={active}
-          className={mediaClassName}
-          {...rendererProps}
-        />
       <div
         className={cn(
           'absolute inset-0 z-10 flex items-center justify-start',
@@ -441,7 +454,6 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
           displayNameText
         )}
       </div>
-      </div>
-    </div>
+    </NameplateStage>
   );
 };

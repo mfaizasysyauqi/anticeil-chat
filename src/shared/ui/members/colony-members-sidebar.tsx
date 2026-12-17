@@ -7,7 +7,7 @@ import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import { cn } from '@/shared/utils/index';
 import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
+import { NameplateStage } from '@/shared/ui/nameplate-renderer';
 import {
   getDeclaredNameplateTextTone,
   getNameplateTextClassName,
@@ -174,14 +174,24 @@ export function ColonyMembersSidebar({
                           source: 'member-list',
                         })
                       }
-                      className="w-full relative overflow-hidden flex items-center justify-start gap-2.5 px-2 py-1.5 rounded-md text-left transition-colors hover:bg-sidebar-accent group cursor-pointer"
+                      className={cn(
+                        'w-full relative flex items-center justify-start gap-2.5 px-2.5 text-left transition-colors group cursor-pointer',
+                        hasNameplate
+                          ? 'aspect-[5/1] py-0'
+                          : 'py-1.5 rounded-md overflow-hidden hover:bg-sidebar-accent',
+                      )}
                     >
                       {hasNameplate && (
-                        <NameplateRenderer
+                        <NameplateStage
                           nameplateId={memberNameplate}
-                          imageUrl={resolveCosmeticMediaUrl('nameplate', memberNameplate, memberCustomUrls)}
+                          imageUrl={resolveCosmeticMediaUrl(
+                            'nameplate',
+                            memberNameplate,
+                            memberCustomUrls,
+                          )}
                           playMode="on-active"
                           active={hoveredMemberId === member.id}
+                          className="absolute inset-0 z-0 pointer-events-none"
                         />
                       )}
                       <CommunityAvatar
