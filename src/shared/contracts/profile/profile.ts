@@ -69,11 +69,22 @@ export interface UserProfileWidgets {
   profileFrame?: string;
   profileEffect?: string;
   profileTheme?: string;
+  theme?: string;
   avatarDecoration?: string;
   displayNameStyle?: string;
   customCosmeticUrls?: Record<string, string>;
   equippedBannerId?: string;
   equippedAvatarId?: string;
+}
+
+export interface UserProfileEquipPatch {
+  widgets?: UserProfileWidgets;
+  avatarDecoration?: string | null;
+  nameplate?: string | null;
+  profileEffect?: string | null;
+  profileFrame?: string | null;
+  bannerUrl?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface UserProfileConnectionItem {

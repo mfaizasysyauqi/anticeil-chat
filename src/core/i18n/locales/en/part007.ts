@@ -127,6 +127,7 @@ export const enPart007: Record<string, string> = {
   "Item": "Item",
   "Item applied to your profile successfully! ✨": "Item applied to your profile successfully! ✨",
   "Item berhasil dihapus dari database Shop": "Item removed from Shop database",
+  "Item berhasil dilepas dari profil Anda!": "Item removed from your profile.",
   "Item berhasil dipasang ke profil Anda!": "Item applied to your profile successfully! ✨",
   "Item Deskripsi": "Item Deskripsi",
   "Item Dew Shop": "Item Dew Shop",

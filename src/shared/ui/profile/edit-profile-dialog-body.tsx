@@ -237,6 +237,8 @@ export function EditProfileDialogBody({
             wishlistItems={wishlistItems}
             catalogItems={catalogItems}
             ownedItems={profile.ownedItems}
+            currentUser={currentUser}
+            onProfilePatched={actions.handleCollectionProfilePatched}
             newCustomWishlistInput={newCustomWishlistInput}
             setNewCustomWishlistInput={setNewCustomWishlistInput}
             onPreviewShopItem={handlePreviewShopItem}

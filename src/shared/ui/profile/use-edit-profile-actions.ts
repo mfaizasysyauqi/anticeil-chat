@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { shopNavigation } from '@/shared/utils/shop-navigation';
 import { profileApi, type UserProfileWidgets } from '@/shared/api/profile/profile-api';
+import type { UserProfileEquipPatch } from '@/shared/contracts/profile/profile';
 import { useProfileWishlist } from '@/shared/hooks/profile/use-profile-wishlist.ts';
 import {
   serializeDisplayNameStyle,
@@ -250,6 +251,34 @@ export function useEditProfileActions({
     onOpenUserSettings?.('connected_apps');
   };
 
+  const handleCollectionProfilePatched = (patched: UserProfileEquipPatch) => {
+    if (patched.widgets) {
+      setProfileWidgets((prev) => ({ ...prev, ...patched.widgets }));
+    }
+    if (patched.avatarDecoration !== undefined) {
+      setProfileAvatarDecoration(patched.avatarDecoration || 'none');
+    }
+    if (patched.nameplate !== undefined) {
+      setProfileNameplate(patched.nameplate || 'none');
+    }
+    if (patched.profileEffect !== undefined) {
+      setProfileEffect(patched.profileEffect || 'none');
+    }
+    if (patched.profileFrame !== undefined) {
+      setProfileFrame(patched.profileFrame || 'none');
+    }
+    const nextTheme = patched.widgets?.profileTheme || patched.widgets?.theme;
+    if (nextTheme) {
+      setProfileTheme(nextTheme);
+    }
+    if (patched.bannerUrl !== undefined) {
+      setProfileBannerUrl(patched.bannerUrl);
+    }
+    if (patched.avatarUrl !== undefined) {
+      setProfileAvatarUrl(patched.avatarUrl);
+    }
+  };
+
   const applyCosmeticWithUrl = (
     slot: 'avatarDecoration' | 'nameplate' | 'profileEffect' | 'profileFrame',
     newId: string,
@@ -281,6 +310,7 @@ export function useEditProfileActions({
     handlePreviewShopItem,
     handleOpenShop,
     handleOpenConnectApps,
+    handleCollectionProfilePatched,
     applyCosmeticWithUrl,
   };
 }

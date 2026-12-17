@@ -127,6 +127,7 @@ export const idPart007: Record<string, string> = {
   "Item": "Item",
   "Item applied to your profile successfully! ✨": "Item berhasil dipasang ke profil Anda!",
   "Item berhasil dihapus dari database Shop": "Item berhasil dihapus dari database Toko",
+  "Item berhasil dilepas dari profil Anda!": "Item berhasil dilepas dari profil Anda!",
   "Item berhasil dipasang ke profil Anda!": "Item berhasil dipasang ke profil Anda!",
   "Item Deskripsi": "Item Deskripsi",
   "Item Dew Shop": "Item Toko Dew",
