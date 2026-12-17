@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { translate as t } from '@/core/i18n';
 import { eventBus } from '@/core/events/eventBus';
@@ -6,55 +7,93 @@ import type { NotificationItem, NotificationsTab } from '@/shared/contracts/noti
 import { belongsToUser, countUnread } from '@/shared/contracts/notifications/usecases/notification-visibility.ts';
 import { notificationsApi } from '@/shared/api/notifications/notifications-repository';
 
+function resolveStoredUserId(): string | undefined {
+  try {
+    const stored = localStorage.getItem('anticeil_current_user');
+    if (stored) return JSON.parse(stored)?.id;
+  } catch {}
+  return undefined;
+}
+
 export function useNotifications(initialData: NotificationItem[] = [], userId?: string) {
-  const resolvedUserId = userId || (() => {
-    try {
-      const stored = localStorage.getItem('anticeil_current_user');
-      if (stored) return JSON.parse(stored)?.id;
-    } catch {}
-    return undefined;
-  })();
+  const queryClient = useQueryClient();
+  const resolvedUserId = userId || resolveStoredUserId();
+  const queryKey = ['notifications', resolvedUserId ?? ''] as const;
 
-  const [notifications, setNotifications] = useState<NotificationItem[]>(initialData);
   const [activeTab, setActiveTab] = useState<NotificationsTab>('all');
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadError, setLoadError] = useState(false);
 
-  const fetchNotifications = useCallback(async () => {
-    if (!resolvedUserId) {
-      setNotifications([]);
-      setLoadError(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const data = await notificationsApi.getNotifications(resolvedUserId);
-      if (Array.isArray(data)) {
-        setNotifications(data.filter((n) => belongsToUser({ notification: n, resolvedUserId })));
-        setLoadError(false);
-      }
-    } catch {
-      setLoadError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [resolvedUserId]);
+  const query = useQuery({
+    queryKey,
+    queryFn: async (): Promise<NotificationItem[]> => {
+      const data = await notificationsApi.getNotifications(resolvedUserId as string);
+      return Array.isArray(data)
+        ? data.filter((n) => belongsToUser({ notification: n, resolvedUserId }))
+        : [];
+    },
+    enabled: Boolean(resolvedUserId),
+    initialData: initialData.length > 0 && resolvedUserId ? initialData : undefined,
+  });
+
+  const { refetch } = query;
+
+  const setNotifications = (
+    updater: NotificationItem[] | ((prev: NotificationItem[]) => NotificationItem[]),
+  ): void => {
+    queryClient.setQueryData<NotificationItem[]>(queryKey, (prev) => {
+      const current = prev ?? [];
+      return typeof updater === 'function' ? updater(current) : updater;
+    });
+  };
+
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => notificationsApi.markAsRead(id),
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => notificationsApi.markAllAsRead(),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => notificationsApi.deleteNotification(id),
+  });
+
+  const clearAllMutation = useMutation({
+    mutationFn: () => notificationsApi.clearAllNotifications(),
+  });
 
   useEffect(() => {
-    fetchNotifications();
-    const handleUpdate = () => fetchNotifications();
-    const unsubscribeNew = eventBus.on('notifications:new', () => fetchNotifications());
+    const key = ['notifications', resolvedUserId ?? ''];
+    const updateCache = (
+      updater: (prev: NotificationItem[]) => NotificationItem[],
+    ) => {
+      queryClient.setQueryData<NotificationItem[]>(key, (prev) => updater(prev ?? []));
+    };
+
+    const handleUpdate = () => {
+      void refetch();
+    };
+
+    const unsubscribeNew = eventBus.on('notifications:new', () => {
+      void refetch();
+    });
+
     const unsubscribeRead = eventBus.on('notifications:read', ({ id, all }) => {
-      if (all) setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      else if (id) setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      if (all) {
+        updateCache((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      } else if (id) {
+        updateCache((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      }
     });
+
     const unsubscribeDeleted = eventBus.on('notifications:deleted', ({ id, all }) => {
-      if (all) setNotifications([]);
-      else if (id) setNotifications((prev) => prev.filter((n) => n.id !== id));
+      if (all) updateCache(() => []);
+      else if (id) updateCache((prev) => prev.filter((n) => n.id !== id));
     });
-    const handleLogout = () => setNotifications([]);
+
+    const handleLogout = () => updateCache(() => []);
     window.addEventListener('anticeil_notification_updated', handleUpdate);
     window.addEventListener('anticeil_logout', handleLogout);
+
     return () => {
       unsubscribeNew();
       unsubscribeRead();
@@ -62,14 +101,12 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
       window.removeEventListener('anticeil_notification_updated', handleUpdate);
       window.removeEventListener('anticeil_logout', handleLogout);
     };
-  }, [fetchNotifications]);
+  }, [refetch, queryClient, resolvedUserId]);
 
   const handleMarkAsRead = async (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
-    );
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
     try {
-      await notificationsApi.markAsRead(id);
+      await markReadMutation.mutateAsync(id);
       eventBus.emit('notifications:read', { id });
       window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
     } catch {
@@ -80,7 +117,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   const handleMarkAllAsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
-      await notificationsApi.markAllAsRead();
+      await markAllReadMutation.mutateAsync();
       eventBus.emit('notifications:read', { all: true });
       window.dispatchEvent(new CustomEvent('anticeil_unread_counts_dirty'));
       toast.success(t('Semua notifikasi telah ditandai dibaca.'));
@@ -92,7 +129,7 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   const handleDeleteNotification = async (id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
     try {
-      await notificationsApi.deleteNotification(id);
+      await deleteMutation.mutateAsync(id);
     } catch {
       // Ignored
     }
@@ -101,13 +138,14 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
   const handleClearAllNotifications = async () => {
     setNotifications([]);
     try {
-      await notificationsApi.clearAllNotifications();
+      await clearAllMutation.mutateAsync();
       toast.success(t('Semua notifikasi berhasil dihapus.'));
     } catch {
       // Ignored
     }
   };
 
+  const notifications = query.data ?? [];
   const unreadCount = useMemo(() => countUnread(notifications), [notifications]);
 
   return {
@@ -115,13 +153,13 @@ export function useNotifications(initialData: NotificationItem[] = [], userId?: 
     setNotifications,
     activeTab,
     setActiveTab,
-    isLoading,
-    loadError,
+    isLoading: query.isLoading,
+    loadError: query.isError,
     unreadCount,
     handleMarkAsRead,
     handleMarkAllAsRead,
     handleDeleteNotification,
     handleClearAllNotifications,
-    refetch: fetchNotifications,
+    refetch,
   };
 }
