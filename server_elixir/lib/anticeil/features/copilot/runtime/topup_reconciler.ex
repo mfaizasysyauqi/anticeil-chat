@@ -68,7 +68,7 @@ defmodule Anticeil.Features.Copilot.Runtime.TopupReconciler do
   end
 
   defp reconcile_order(order_id) do
-    payment = Gateway.check_midtrans_order_status(order_id)
+    payment = TopupSettlement.check_payment(order_id)
 
     if payment.configured and payment.isPaid do
       TopupSettlement.settle(order_id, payment[:grossAmount])

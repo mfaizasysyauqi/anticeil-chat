@@ -57,6 +57,17 @@ defmodule Anticeil.Features.Copilot.Data.TopupSettlement do
     end
   end
 
+  def check_payment(order_id) do
+    order = Kv.get(@order_prefix <> to_string(order_id || ""), nil)
+    snap_token = if is_map(order), do: order["snapToken"], else: nil
+
+    if is_binary(snap_token) and String.trim(snap_token) != "" do
+      Anticeil.Features.Billing.Midtrans.check_snap_transaction_status(snap_token)
+    else
+      Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
+    end
+  end
+
   defp claim(order_id, order) do
     key = @credit_prefix <> order_id
 

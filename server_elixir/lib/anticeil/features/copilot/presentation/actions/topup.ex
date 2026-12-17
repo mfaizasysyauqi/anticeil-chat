@@ -57,6 +57,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
                 "dewAmount" => pack.dewAmount,
                 "amountIdr" => amount_idr,
                 "gateway" => "midtrans",
+                "snapToken" => token,
                 "status" => "pending",
                 "createdAt" => Time.now_iso()
               })
@@ -117,7 +118,7 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
   end
 
   defp verify_topup_payment(conn, user_id, order_id) do
-    payment = Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
+    payment = TopupSettlement.check_payment(order_id)
 
     if not (payment.configured and payment.isPaid) do
       json(conn, %{ok: false, status: "pending", message: "Pembayaran belum selesai."})
