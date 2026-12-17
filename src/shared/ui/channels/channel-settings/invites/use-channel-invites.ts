@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { buildInviteUrl } from '@/shared/api/colonies/colonies-api';
@@ -29,6 +30,33 @@ export function useChannelInvites({
   members,
   t,
 }: UseChannelInvitesParams) {
+  const inviteMutations = {
+    createInvite: useMutation({
+      mutationFn: (args: Parameters<typeof colonyApi.createInvite>) =>
+        colonyApi.createInvite(...args),
+    }),
+    revokeInvite: useMutation({
+      mutationFn: (args: Parameters<typeof colonyApi.revokeInvite>) =>
+        colonyApi.revokeInvite(...args),
+    }),
+    setPauseInvites: useMutation({
+      mutationFn: (args: Parameters<typeof colonyApi.setPauseInvites>) =>
+        colonyApi.setPauseInvites(...args),
+    }),
+    inviteUserToServer: useMutation({
+      mutationFn: (args: Parameters<typeof colonyApi.inviteUserToServer>) =>
+        colonyApi.inviteUserToServer(...args),
+    }),
+  };
+
+  const createInvite = (...args: Parameters<typeof colonyApi.createInvite>) =>
+    inviteMutations.createInvite.mutateAsync(args);
+  const revokeInvite = (...args: Parameters<typeof colonyApi.revokeInvite>) =>
+    inviteMutations.revokeInvite.mutateAsync(args);
+  const setPauseInvites = (...args: Parameters<typeof colonyApi.setPauseInvites>) =>
+    inviteMutations.setPauseInvites.mutateAsync(args);
+  const inviteUserToServer = (...args: Parameters<typeof colonyApi.inviteUserToServer>) =>
+    inviteMutations.inviteUserToServer.mutateAsync(args);
   const colonyId = activeColony?.id || channel.colonyId || 'anticeil';
 
   const [invites, setInvites] = useState<ColonyInvite[]>([]);
@@ -90,7 +118,7 @@ export function useChannelInvites({
     let codeToCopy = primaryCode;
     if (!codeToCopy) {
       try {
-        const created = await colonyApi.createInvite(colonyId, {
+        const created = await createInvite(colonyId, {
           maxUses: customMaxUses,
           expiresAt: getExpiryIso(customExpiry),
           channelId: channel.id,
@@ -110,7 +138,7 @@ export function useChannelInvites({
 
   const handleRevoke = async (inviteId: string) => {
     try {
-      await colonyApi.revokeInvite(colonyId, inviteId);
+      await revokeInvite(colonyId, inviteId);
       setInvites((prev) => prev.filter((i) => i.id !== inviteId));
       toast.success(t('Undangan berhasil dibatalkan.'));
     } catch (err: any) {
@@ -120,7 +148,7 @@ export function useChannelInvites({
 
   const handleSaveSecurityActions = async () => {
     try {
-      const updated = await colonyApi.setPauseInvites(colonyId, {
+      const updated = await setPauseInvites(colonyId, {
         isPaused: securityPauseInvites,
         pauseDuration,
         pauseDMs: securityPauseDMs,
@@ -139,7 +167,7 @@ export function useChannelInvites({
 
   const handleInviteFriend = async (memberId: string, memberName: string) => {
     try {
-      const res = await colonyApi.inviteUserToServer(colonyId, memberId);
+      const res = await inviteUserToServer(colonyId, memberId);
       if (res.success || res.alreadyMember || res.alreadyInvited) {
         setInvitedUserIds((prev) => new Set([...prev, memberId]));
         toast.success(res.message || t('Undangan berhasil dikirim ke {{name}}!', { name: memberName }));
@@ -155,7 +183,7 @@ export function useChannelInvites({
     const expiresAt = getExpiryIso(customExpiry);
 
     try {
-      const created = await colonyApi.createInvite(colonyId, {
+      const created = await createInvite(colonyId, {
         maxUses: customMaxUses,
         expiresAt,
         channelId: channel.id,

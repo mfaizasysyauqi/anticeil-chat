@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getSocket } from '@/core/providers/socket-provider';
 import type { ColonyChannel } from '@/core/types';
@@ -23,6 +24,45 @@ export function useChannelWebhooks({
   locale,
   t,
 }: UseChannelWebhooksParams) {
+  const webhookMutations = {
+    createColonyWebhook: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.createColonyWebhook>) =>
+        webhooksApi.createColonyWebhook(...args),
+    }),
+    regenerateWebhookToken: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.regenerateWebhookToken>) =>
+        webhooksApi.regenerateWebhookToken(...args),
+    }),
+    sendWebhookPayload: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.sendWebhookPayload>) =>
+        webhooksApi.sendWebhookPayload(...args),
+    }),
+    getColonyWebhooks: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.getColonyWebhooks>) =>
+        webhooksApi.getColonyWebhooks(...args),
+    }),
+    deleteColonyWebhook: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.deleteColonyWebhook>) =>
+        webhooksApi.deleteColonyWebhook(...args),
+    }),
+    updateColonyWebhook: useMutation({
+      mutationFn: (args: Parameters<typeof webhooksApi.updateColonyWebhook>) =>
+        webhooksApi.updateColonyWebhook(...args),
+    }),
+  };
+
+  const createColonyWebhook = (...args: Parameters<typeof webhooksApi.createColonyWebhook>) =>
+    webhookMutations.createColonyWebhook.mutateAsync(args);
+  const regenerateWebhookToken = (...args: Parameters<typeof webhooksApi.regenerateWebhookToken>) =>
+    webhookMutations.regenerateWebhookToken.mutateAsync(args);
+  const sendWebhookPayload = (...args: Parameters<typeof webhooksApi.sendWebhookPayload>) =>
+    webhookMutations.sendWebhookPayload.mutateAsync(args);
+  const getColonyWebhooks = (...args: Parameters<typeof webhooksApi.getColonyWebhooks>) =>
+    webhookMutations.getColonyWebhooks.mutateAsync(args);
+  const deleteColonyWebhook = (...args: Parameters<typeof webhooksApi.deleteColonyWebhook>) =>
+    webhookMutations.deleteColonyWebhook.mutateAsync(args);
+  const updateColonyWebhook = (...args: Parameters<typeof webhooksApi.updateColonyWebhook>) =>
+    webhookMutations.updateColonyWebhook.mutateAsync(args);
   const [subView, setSubView] = useState<'root' | 'webhooks'>('root');
 
   const [webhooks, setWebhooks] = useState<ColonyWebhook[]>([]);
@@ -116,7 +156,7 @@ export function useChannelWebhooks({
       webhooks.length < botNames.length
         ? botNames[webhooks.length]
         : `AntBot ${webhooks.length + 1}`;
-    const created = await webhooksApi.createColonyWebhook(colonyId, {
+    const created = await createColonyWebhook(colonyId, {
       name: defaultName,
       channelId: channel.id,
     });
@@ -145,7 +185,7 @@ export function useChannelWebhooks({
   };
 
   const handleRegenerateToken = async (hookId: string) => {
-    const updated = await webhooksApi.regenerateWebhookToken(colonyId, hookId);
+    const updated = await regenerateWebhookToken(colonyId, hookId);
     if (!updated) {
       toast.error(t('Gagal memperbarui token webhook.'));
       return;
@@ -155,14 +195,14 @@ export function useChannelWebhooks({
   };
 
   const handleTestWebhook = async (hook: ColonyWebhook) => {
-    const res = await webhooksApi.sendWebhookPayload(hook.url, {
+    const res = await sendWebhookPayload(hook.url, {
       content: `Uji pengiriman webhook **${hook.name}** ke saluran #${channel.name}.`,
       username: hook.name,
       avatar_url: hook.avatarUrl || undefined,
     });
     if (res.ok) {
       toast.success(t('Pesan tes webhook berhasil dikirim!'));
-      const fresh = await webhooksApi.getColonyWebhooks(colonyId);
+      const fresh = await getColonyWebhooks(colonyId);
       if (Array.isArray(fresh)) saveLocalWebhooks(fresh);
     } else {
       toast.error(res.error || t('Gagal mengirim tes webhook.'));
@@ -170,7 +210,7 @@ export function useChannelWebhooks({
   };
 
   const handleDeleteWebhook = async (hookId: string) => {
-    const ok = await webhooksApi.deleteColonyWebhook(colonyId, hookId);
+    const ok = await deleteColonyWebhook(colonyId, hookId);
     if (!ok) {
       toast.error(t('Gagal menghapus webhook di server.'));
       return;
@@ -204,7 +244,7 @@ export function useChannelWebhooks({
 
     setIsSaving(true);
     try {
-      const saved = await webhooksApi.updateColonyWebhook(colonyId, hookId, edits);
+      const saved = await updateColonyWebhook(colonyId, hookId, edits);
       if (!saved) {
         toast.error(t('Gagal menyimpan pengaturan webhook!'));
         return;
