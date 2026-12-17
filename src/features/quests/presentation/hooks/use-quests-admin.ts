@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import { useTranslation } from '@/core/i18n/index';
@@ -33,6 +34,20 @@ export function useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests }:
     actionLabel: t('Mulai'),
     appId: '',
   }));
+
+  const updateQuestMutation = useMutation({
+    mutationFn: (params: { id: string; payload: Parameters<typeof questsApi.updateQuest>[1] }) =>
+      questsApi.updateQuest(params.id, params.payload),
+  });
+
+  const createQuestMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof questsApi.createQuest>[0]) =>
+      questsApi.createQuest(payload),
+  });
+
+  const deleteQuestMutation = useMutation({
+    mutationFn: (questId: string) => questsApi.deleteQuest(questId),
+  });
 
   const handleOpenCreateQuest = () => {
     if (!currentUser && requireAuth) {
@@ -147,7 +162,7 @@ export function useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests }:
       };
 
       if (editingQuest) {
-        const res = await questsApi.updateQuest(editingQuest.id, payload);
+        const res = await updateQuestMutation.mutateAsync({ id: editingQuest.id, payload });
         if (res.success && res.quest) {
           setQuests((prev) => prev.map((q) => (q.id === editingQuest.id ? res.quest! : q)));
           toast.success(res.message || t('Quest berhasil diperbarui'));
@@ -159,7 +174,7 @@ export function useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests }:
           toast.error(res.message || t('Gagal memperbarui quest'));
         }
       } else {
-        const res = await questsApi.createQuest(payload);
+        const res = await createQuestMutation.mutateAsync(payload);
         if (res.success && res.quest) {
           setQuests((prev) => [res.quest!, ...prev]);
           toast.success(res.message || t('Quest baru berhasil ditambahkan'));
@@ -194,7 +209,7 @@ export function useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests }:
     }
     if (!window.confirm(t('Hapus quest ini dari database?'))) return;
     try {
-      const res = await questsApi.deleteQuest(questId);
+      const res = await deleteQuestMutation.mutateAsync(questId);
       if (res.success) {
         setQuests((prev) => prev.filter((q) => q.id !== questId));
         toast.success(res.message || t('Quest berhasil dihapus'));
