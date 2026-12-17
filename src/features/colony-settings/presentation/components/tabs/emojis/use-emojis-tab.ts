@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Colony, CommunityCustomEmoji } from '@/core/types';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -24,6 +25,21 @@ export function useEmojisTab({
   editingEmojiName,
   setEditingEmojiId,
 }: UseEmojisTabParams) {
+  const addEmojiMutation = useMutation({
+    mutationFn: (params: { colonyId: string; payload: { name: string; code: string; url: string } }) =>
+      colonyApi.addServerEmoji(params.colonyId, params.payload),
+  });
+
+  const renameEmojiMutation = useMutation({
+    mutationFn: (params: { colonyId: string; emojiId: string; name: string }) =>
+      colonyApi.updateServerEmoji(params.colonyId, params.emojiId, { name: params.name }),
+  });
+
+  const deleteEmojiMutation = useMutation({
+    mutationFn: (params: { colonyId: string; emojiId: string }) =>
+      colonyApi.deleteServerEmoji(params.colonyId, params.emojiId),
+  });
+
   const handleFileUpload = (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
@@ -54,10 +70,13 @@ export function useEmojisTab({
             .slice(0, 32);
 
           try {
-            const created = await colonyApi.addServerEmoji(activeColony.id, {
-              name: cleanName || 'emoji',
-              code: `:${cleanName || 'emoji'}:`,
-              url,
+            const created = await addEmojiMutation.mutateAsync({
+              colonyId: activeColony.id,
+              payload: {
+                name: cleanName || 'emoji',
+                code: `:${cleanName || 'emoji'}:`,
+                url,
+              },
             });
 
             const emItem: CommunityCustomEmoji = {
@@ -88,10 +107,13 @@ export function useEmojisTab({
       return;
     }
     try {
-      const created = await colonyApi.addServerEmoji(activeColony.id, {
-        name,
-        code: `:${name}:`,
-        url: '',
+      const created = await addEmojiMutation.mutateAsync({
+        colonyId: activeColony.id,
+        payload: {
+          name,
+          code: `:${name}:`,
+          url: '',
+        },
       });
       const newEm: CommunityCustomEmoji = {
         id: created?.id || `emoji_${Date.now()}`,
@@ -116,7 +138,11 @@ export function useEmojisTab({
       return;
     }
     try {
-      await colonyApi.updateServerEmoji(activeColony.id, em.id, { name: clean });
+      await renameEmojiMutation.mutateAsync({
+        colonyId: activeColony.id,
+        emojiId: em.id,
+        name: clean,
+      });
       const next = serverEmojis.map((e) => (e.id === em.id ? { ...e, name: clean } : e));
       setServerEmojis(next);
       await onUpdateColony(activeColony.id, { emojis: next });
@@ -129,7 +155,10 @@ export function useEmojisTab({
 
   const handleDeleteEmoji = async (em: CommunityCustomEmoji) => {
     try {
-      await colonyApi.deleteServerEmoji(activeColony.id, em.id);
+      await deleteEmojiMutation.mutateAsync({
+        colonyId: activeColony.id,
+        emojiId: em.id,
+      });
       const next = serverEmojis.filter((e) => e.id !== em.id);
       setServerEmojis(next);
       await onUpdateColony(activeColony.id, { emojis: next });
