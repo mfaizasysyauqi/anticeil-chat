@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { channelsApi } from '@/shared/api/channels/channels-api';
 import { colonyApi } from '@/shared/api/colonies/colonies-api';
 import type {
@@ -77,35 +78,32 @@ export function useChannelPermissions({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      try {
-        const perms = await channelsApi.getChannelPermissions(channel.id);
-        if (isMounted) {
-          const list = Array.isArray(perms) && perms.length > 0
-            ? perms
-            : (channel.permissionOverwrites || []);
-          const normalized = withAnnouncementDefaults(list);
-          setOverwrites(normalized);
-          setSavedOverwrites(normalized);
-        }
+  const permissionsQuery = useQuery({
+    queryKey: ['channel-permissions', channel.id, channel.colonyId ?? ''],
+    queryFn: async () => {
+      const perms = await channelsApi.getChannelPermissions(channel.id);
+      const roles = channel.colonyId ? await colonyApi.getRoles(channel.colonyId) : null;
+      return { perms, roles };
+    },
+    staleTime: 0,
+  });
 
-        if (channel.colonyId && colonyRoles.length === 0) {
-          const fetchedRoles = await colonyApi.getRoles(channel.colonyId);
-          if (isMounted && Array.isArray(fetchedRoles)) {
-            setColonyRoles(fetchedRoles);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load channel permissions:', err);
-      }
-    };
-    loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, [channel.id, channel.colonyId, channel.permissionOverwrites, isAnnouncement]);
+  useEffect(() => {
+    const data = permissionsQuery.data;
+    if (!data) return;
+
+    const list =
+      Array.isArray(data.perms) && data.perms.length > 0
+        ? data.perms
+        : channel.permissionOverwrites || [];
+    const normalized = withAnnouncementDefaults(list);
+    setOverwrites(normalized);
+    setSavedOverwrites(normalized);
+
+    if (Array.isArray(data.roles) && colonyRoles.length === 0) {
+      setColonyRoles(data.roles);
+    }
+  }, [permissionsQuery.data]);
 
   useEffect(() => {
     setIsPrivate(Boolean(channel.isPrivate));
