@@ -9,6 +9,7 @@ import { Card } from '@/shared/ui/card';
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyAttachment } from '@/core/types';
 import { cn } from '@/shared/utils/index';
+import { withMediaThumbnail } from '@/shared/media/media-vault-keys';
 import { formatPlanIdr, getPaidPlanById } from '@/shared/contracts/billing/plan-entitlements';
 
 type Translate = (key: string, params?: Record<string, any>) => string;
@@ -51,7 +52,7 @@ export function StickerAttachment({ att }: { att: ColonyAttachment }) {
   return (
     <div className="my-1 inline-block select-none group/sticker" title={att.name}>
       <img
-        src={att.url}
+        src={withMediaThumbnail(att.url || '', 288)}
         alt={att.name}
         className="size-36 object-contain drop-shadow-md hover:scale-105 transition-transform duration-200 cursor-pointer"
       />
