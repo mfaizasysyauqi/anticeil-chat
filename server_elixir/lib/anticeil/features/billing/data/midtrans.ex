@@ -70,22 +70,21 @@ defmodule Anticeil.Features.Billing.Midtrans do
   end
 
   def verify_notification_signature(body) do
-    %{serverKey: server_key} = Gateway.get_midtrans_config()
-
     order_id = to_string(body["order_id"] || "")
     incoming = body["signature_key"] |> to_string() |> String.trim() |> String.downcase()
 
-    if server_key == "" or order_id == "" or incoming == "" do
+    if order_id == "" or incoming == "" do
       false
     else
-      expected =
-        :crypto.hash(
-          :sha512,
-          "#{order_id}#{body["status_code"] || ""}#{body["gross_amount"] || ""}#{server_key}"
-        )
-        |> Base.encode16(case: :lower)
+      payload = "#{order_id}#{body["status_code"] || ""}#{body["gross_amount"] || ""}"
 
-      byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
+      Enum.any?(Gateway.midtrans_server_key_candidates(), fn server_key ->
+        expected =
+          :crypto.hash(:sha512, payload <> server_key)
+          |> Base.encode16(case: :lower)
+
+        byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
+      end)
     end
   end
 

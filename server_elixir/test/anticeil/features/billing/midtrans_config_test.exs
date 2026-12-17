@@ -103,4 +103,40 @@ defmodule Anticeil.Features.Billing.MidtransConfigTest do
                userEmail: "user@example.com"
              })
   end
+
+  test "notifikasi Midtrans diterima dengan signature dari server key aktif" do
+    System.put_env("AP_MIDTRANS_SERVER_KEY", "SB-Mid-server-sandbox")
+
+    body = %{"order_id" => "ORDER-1", "status_code" => "200", "gross_amount" => "19000.00"}
+
+    signature =
+      :crypto.hash(:sha512, "ORDER-120019000.00SB-Mid-server-sandbox")
+      |> Base.encode16(case: :lower)
+
+    assert Midtrans.verify_notification_signature(Map.put(body, "signature_key", signature))
+  end
+
+  test "notifikasi dengan signature dari key cadangan di env lain tetap diterima" do
+    System.put_env("AP_MIDTRANS_SERVER_KEY", "SB-Mid-server-sandbox")
+    System.put_env("AP_MIDTRANS_CLIENT_KEY", "Mid-server-legacy")
+
+    body = %{"order_id" => "ORDER-2", "status_code" => "200", "gross_amount" => "1000.00"}
+
+    signature =
+      :crypto.hash(:sha512, "ORDER-22001000.00Mid-server-legacy")
+      |> Base.encode16(case: :lower)
+
+    assert Midtrans.verify_notification_signature(Map.put(body, "signature_key", signature))
+  end
+
+  test "notifikasi dengan signature yang tidak dikenal ditolak" do
+    System.put_env("AP_MIDTRANS_SERVER_KEY", "SB-Mid-server-sandbox")
+
+    refute Midtrans.verify_notification_signature(%{
+             "order_id" => "ORDER-3",
+             "status_code" => "200",
+             "gross_amount" => "1000.00",
+             "signature_key" => String.duplicate("a", 128)
+           })
+  end
 end
