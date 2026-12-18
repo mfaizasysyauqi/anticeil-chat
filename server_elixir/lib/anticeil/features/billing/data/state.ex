@@ -316,7 +316,7 @@ defmodule Anticeil.Features.Billing.State do
 
       if existing_id do
         Db.query(
-          "UPDATE anticeil_payment_methods SET masked_card = $3, last4 = $4, token_expired_at = $5, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+          "UPDATE anticeil_payment_methods SET masked_card = $3, last4 = $4, token_expired_at = $5::timestamptz, updated_at = NOW() WHERE id = $1 AND user_id = $2",
           [existing_id, user_id, masked_card, last4, expires_at]
         )
       else
@@ -326,7 +326,7 @@ defmodule Anticeil.Features.Billing.State do
         Db.query(
           """
           INSERT INTO anticeil_payment_methods (id, user_id, name, type, provider, details, last4, is_default, midtrans_token_id, masked_card, token_expired_at)
-          VALUES ($1, $2, 'Kartu Kredit/Debit', 'card', 'Midtrans', $3, $4, $5, $6, $3, $7)
+          VALUES ($1, $2, 'Kartu Kredit/Debit', 'card', 'Midtrans', $3, $4, $5, $6, $3, $7::timestamptz)
           """,
           [id, user_id, details, last4, is_default, token_id, expires_at]
         )

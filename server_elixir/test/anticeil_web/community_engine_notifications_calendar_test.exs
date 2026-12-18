@@ -149,9 +149,14 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
       "ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_direct_message BOOLEAN DEFAULT FALSE"
     )
 
+    Repo.query!("DROP TABLE IF EXISTS anticeil_community_hubs CASCADE")
+
     Repo.query!("""
-    CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
-      id VARCHAR(128) PRIMARY KEY
+    CREATE TABLE anticeil_community_hubs (
+      id VARCHAR(128) PRIMARY KEY,
+      owner_id VARCHAR(128),
+      name VARCHAR,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
     """)
 
