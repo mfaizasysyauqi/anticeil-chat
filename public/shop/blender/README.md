@@ -17,7 +17,8 @@ Dokumen ini adalah standar wajib untuk seluruh aset kosmetik 3D Blender di `publ
 1. **Tebal & Kontras di Light/Dark Mode**
    - Gunakan mesh 3D tebal dengan `DarkRim` outline (`SOLIDIFY`, offset `1.0`, flipped normals) dan aksen `emission` secukupnya agar terbaca jelas di tema terang maupun gelap (kecuali pelat datar nameplate yang memang tanpa border).
 2. **Avatar Decoration (`320x320`, ortho `5.6`)**
-   - Posisikan elemen di puncak/sisi lingkaran avatar agar tidak menutup wajah avatar; komponen yang berpasangan (telinga, kumis, tanduk, pedang) wajib simetris dan mengarah alami (mis. kumis melebar keluar dari pipi).
+   - Posisi bebas: atas, samping, bawah, maupun di dalam lingkaran avatar. Menutupi sebagian avatar **diperbolehkan** (mis. masker, kacamata, topi, selendang) selama masih wajar dan avatar tetap dikenali; jangan sampai menutup seluruh wajah atau berlebihan. Variasikan penempatan agar tidak semua dekorasi menumpuk di puncak.
+   - Komponen yang berpasangan (telinga, kumis, tanduk, pedang) wajib simetris dan mengarah alami (mis. kumis melebar keluar dari pipi).
 3. **Profile Frame (`300x420`, ortho `8.4`)**
    - Dianjurkan memiliki ornamen menonjol (*protruding*) di luar tepi bingkai tanpa ter-crop; pastikan ornamen atas tidak turun menutupi display name di dalam kartu, dan perhatikan kedalaman sumbu `Y` (*layering*) agar pedang/aksen berada di depan rail bingkai namun di belakang emblem utama.
    - **Wajib tidak mengganggu visibilitas konten**: area di dalam rail bingkai harus transparan. Dilarang menaruh isian, pita, air, kabut, atau ornamen statis di atas banner, display name, badge, tombol, dan body kartu; ornamen hanya boleh di rail dan tepi luar kartu.
