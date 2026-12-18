@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261218_r41"
+  @cosmetic_asset_version "20261218_r42"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -100,12 +100,7 @@ defmodule Anticeil.Features.Billing.Shop do
     {"jpn_torii_frame", "Crimson Torii Frame", "profile_frame", true, true, 0, 270},
     {"jpn_origami_plate", "Hinomaru Torii Plate", "nameplate", true, false, 0, 170},
     {"jpn_lantern_fx", "Origami & Lanterns", "profile_effect", true, false, 0, 180},
-    {"jpn_shogun_bundle", "4pc Shogun Sakura Bundle", "bundle", true, true, 0, 660},
-    {"capybara_ear_deco", "Capybara Ears", "avatar_decoration", true, false, 0, 220},
-    {"capybara_pool_frame", "Capybara Onsen Frame", "profile_frame", true, false, 0, 260},
-    {"capybara_river_plate", "Capybara River Plate", "nameplate", true, false, 0, 170},
-    {"capybara_splash_fx", "Capybara Splash FX", "profile_effect", true, false, 0, 180},
-    {"capybara_bundle", "4pc Capybara Onsen Bundle", "bundle", true, true, 0, 640}
+    {"jpn_shogun_bundle", "4pc Shogun Sakura Bundle", "bundle", true, true, 0, 660}
   ]
 
   @bundle_children %{
@@ -192,12 +187,6 @@ defmodule Anticeil.Features.Billing.Shop do
       "jpn_torii_frame",
       "jpn_origami_plate",
       "jpn_lantern_fx"
-    ],
-    "capybara_bundle" => [
-      "capybara_ear_deco",
-      "capybara_pool_frame",
-      "capybara_river_plate",
-      "capybara_splash_fx"
     ]
   }
 
