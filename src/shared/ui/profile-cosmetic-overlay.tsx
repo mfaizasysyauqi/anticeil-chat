@@ -163,7 +163,7 @@ export const ProfileFrameOverlay: React.FC<ProfileFrameOverlayProps> = ({
   const restOnAnimatedFrameZero = hasCustomCosmeticMedia(builtin, { imageUrl, webpUrl, staticUrl });
 
   return (
-    <div className={cn('absolute pointer-events-none select-none z-0', insetClass, className)}>
+    <div className={cn('absolute pointer-events-none select-none z-40', insetClass, className)}>
       <CosmeticMedia
         src={mediaSrc}
         webpSrc={resolvedWebp}
