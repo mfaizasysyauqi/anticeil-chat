@@ -16,11 +16,10 @@ OUTPUT_DIR = Path(__file__).resolve().parents[2] / "public" / "shop" / "blender"
 FUR = (166, 112, 74, 255)
 FUR_SHADE = (124, 79, 50, 255)
 FUR_LIGHT = (198, 152, 112, 255)
-MUZZLE = (224, 188, 152, 255)
+MUZZLE = (201, 158, 122, 255)
 EAR_INNER = (206, 142, 108, 255)
 EYE = (44, 27, 18, 255)
 NOSE = (86, 54, 38, 255)
-BLUSH = (234, 150, 130, 120)
 ORANGE = (245, 158, 11, 255)
 ORANGE_DEEP = (217, 119, 6, 255)
 ORANGE_LIGHT = (251, 191, 36, 255)
@@ -236,45 +235,58 @@ def draw_bubble(c, cx, cy, radius, alpha=200):
 
 
 def draw_capybara(c, cx, cy, radius, wiggle=0.0, squash=1.0):
-    head_width = radius * 2.0
-    head_height = radius * 1.55 * squash
-    ear_radius = radius * 0.24
-    ear_y = cy - head_height * 0.36
+    r = radius
+    bob = wiggle * r * 0.05
+    head_w = 2.45 * r
+    head_h = 1.15 * r * squash
     for side in (-1, 1):
-        ex = cx + side * radius * 0.64 + wiggle * side * radius * 0.12
-        ey = ear_y - wiggle * radius * 0.10
-        c.ellipse((ex - ear_radius, ey - ear_radius, ex + ear_radius, ey + ear_radius), fill=FUR_SHADE)
+        ex = cx + side * 1.00 * r + wiggle * side * r * 0.05
+        ey = cy - 0.55 * r * squash + bob
+        ear_r = 0.09 * r
+        c.ellipse((ex - ear_r, ey - ear_r, ex + ear_r, ey + ear_r), fill=FUR_SHADE)
         c.ellipse(
-            (ex - ear_radius * 0.55, ey - ear_radius * 0.55, ex + ear_radius * 0.55, ey + ear_radius * 0.55),
+            (ex - ear_r * 0.5, ey - ear_r * 0.5, ex + ear_r * 0.5, ey + ear_r * 0.5),
             fill=EAR_INNER,
         )
-    c.ellipse(
-        (cx - head_width / 2, cy - head_height / 2, cx + head_width / 2, cy + head_height / 2),
+    c.rounded_rectangle(
+        (cx - head_w / 2, cy - head_h / 2 + bob, cx + head_w / 2, cy + head_h / 2 + bob),
+        radius=0.5 * r,
         fill=FUR,
     )
     c.ellipse(
-        (cx - head_width * 0.40, cy - head_height * 0.30, cx - head_width * 0.16, cy + head_height * 0.04),
-        fill=with_alpha(FUR_LIGHT, 70),
-    )
-    muzzle_w = head_width * 0.33
-    c.ellipse(
-        (cx - muzzle_w, cy + head_height * 0.16, cx + muzzle_w, cy + head_height * 0.52),
+        (cx - 1.05 * r, cy + 0.05 * r + bob, cx + 1.05 * r, cy + 0.68 * r + bob),
         fill=MUZZLE,
     )
     for side in (-1, 1):
-        ex = cx + side * radius * 0.36
-        ey = cy - radius * 0.05
-        c.ellipse((ex - radius * 0.085, ey - radius * 0.11, ex + radius * 0.085, ey + radius * 0.11), fill=EYE)
+        ex = cx + side * 0.55 * r
+        ey = cy - 0.12 * r + bob
+        c.ellipse((ex - 0.075 * r, ey - 0.09 * r, ex + 0.075 * r, ey + 0.09 * r), fill=EYE)
         c.ellipse(
-            (ex - radius * 0.02, ey - radius * 0.07, ex + radius * 0.035, ey - radius * 0.015),
+            (ex - 0.02 * r, ey - 0.065 * r, ex + 0.02 * r, ey - 0.02 * r),
             fill=(255, 255, 255, 230),
         )
-    c.ellipse((cx - radius * 0.10, cy + radius * 0.22, cx + radius * 0.10, cy + radius * 0.36), fill=NOSE)
-    c.arc((cx - radius * 0.15, cy + radius * 0.28, cx + radius * 0.15, cy + radius * 0.46), 20, 160, fill=NOSE, width=radius * 0.05)
+    c.ellipse(
+        (cx - 0.22 * r, cy + 0.20 * r + bob, cx + 0.22 * r, cy + 0.36 * r + bob),
+        fill=NOSE,
+    )
     for side in (-1, 1):
-        bx = cx + side * radius * 0.54
-        by = cy + radius * 0.24
-        c.ellipse((bx - radius * 0.14, by - radius * 0.07, bx + radius * 0.14, by + radius * 0.07), fill=BLUSH)
+        nx = cx + side * 0.08 * r
+        c.ellipse(
+            (nx - 0.03 * r, cy + 0.25 * r + bob, nx + 0.03 * r, cy + 0.31 * r + bob),
+            fill=(30, 18, 12, 255),
+        )
+    c.line(
+        ((cx, cy + 0.36 * r + bob), (cx, cy + 0.45 * r + bob)),
+        fill=NOSE,
+        width=0.04 * r,
+    )
+    c.arc(
+        (cx - 0.12 * r, cy + 0.38 * r + bob, cx + 0.12 * r, cy + 0.52 * r + bob),
+        20,
+        160,
+        fill=NOSE,
+        width=0.035 * r,
+    )
 
 
 def build_ear_deco(t):
@@ -310,16 +322,11 @@ def build_pool_frame(t):
         x = 22 if side < 0 else 278
         draw_paw(c, x, y, 9, color=with_alpha(PAW, 120))
     bob = math.sin(2.0 * math.pi * t) * 4.0
+    draw_capybara(c, 150, 30 + bob * 0.5, 13, wiggle=math.sin(2.0 * math.pi * t))
     draw_orange(c, 22, 34 + bob, 15, rotation=t * 2.0 * math.pi)
     draw_orange(c, 278, 386 - bob, 13, rotation=-t * 2.0 * math.pi)
     draw_lily(c, 278, 30 - bob * 0.5, 17, rotation=t * 2.0 * math.pi)
     draw_lily(c, 22, 388 + bob * 0.5, 15, rotation=-t * 2.0 * math.pi)
-    peek = 40 + math.sin(2.0 * math.pi * t + 0.4) * 2.0
-    capy = Canvas((300, 420))
-    draw_capybara(capy, 150, peek, 22, wiggle=math.sin(2.0 * math.pi * t))
-    peek_layer = Image.new("RGBA", (300, 420), (0, 0, 0, 0))
-    peek_layer.paste(capy.finish().crop((0, 0, 300, 46)), (0, 0))
-    c.composite(peek_layer)
     c.composite(steam_wisps((300, 420), t, ((86, 60, 26), (214, 60, 24)), alpha=0.22))
     c.composite(sparkle_field((300, 420), t, ((70, 120, 8, 0.9), (232, 170, 10, 1.1), (150, 320, 7, 0.7))))
     return c.finish()
@@ -370,7 +377,7 @@ def build_splash_effect(t):
         ox = 50 + ((index * 71) % 200) + math.sin(u * 2.0 * math.pi + index) * 16
         oy = 330 - u * 230
         draw_orange(c, ox, oy, 9 + (index % 3) * 3, rotation=u * 2.0 * math.pi, alpha=round(255 * envelope * (1.0 - u * 0.5)))
-    draw_capybara(c, 150, 414 - 6 * envelope, 30, wiggle=math.sin(2.0 * math.pi * t))
+    draw_capybara(c, 150, 414 - 6 * envelope, 32, wiggle=math.sin(2.0 * math.pi * t))
     c.composite(steam_wisps((300, 420), t, ((110, 210, 30), (190, 250, 34)), alpha=0.22), strength=envelope)
     c.composite(sparkle_field((300, 420), t, ((60, 260, 9, 1.2), (238, 300, 10, 0.9), (150, 120, 8, 1.4), (210, 220, 7, 0.7))), strength=envelope)
     result = c.finish()
@@ -393,7 +400,7 @@ def build_bundle_icon(t):
     bob = math.sin(2.0 * math.pi * t) * 4.0
     draw_lily(c, 52, 268 + bob * 0.4, 22, rotation=t * 2.0 * math.pi)
     draw_lily(c, 268, 286 - bob * 0.4, 16, rotation=-t * 2.0 * math.pi)
-    draw_capybara(c, 160, 150 + bob, 62, wiggle=math.sin(2.0 * math.pi * t) * 0.8)
+    draw_capybara(c, 150, 138 + bob, 58, wiggle=math.sin(2.0 * math.pi * t))
     draw_orange(c, 160, 58 + bob * 1.2, 22, rotation=t * 2.0 * math.pi)
     c.composite(steam_wisps(size, t, ((120, 70, 26), (200, 64, 24)), alpha=0.24))
     c.composite(sparkle_field(size, t, ((64, 84, 10, 1.1), (256, 96, 11, 0.8), (232, 232, 8, 1.3), (84, 240, 9, 0.9))))
