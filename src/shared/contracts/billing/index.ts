@@ -8,6 +8,8 @@ export interface PaymentMethodItem {
   details: string;
   last4?: string | null;
   isDefault: boolean;
+  savedCard?: boolean;
+  maskedCard?: string | null;
   createdAt: string;
 }
 

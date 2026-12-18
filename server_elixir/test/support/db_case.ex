@@ -23,7 +23,15 @@ defmodule Anticeil.DbCase do
     )
 
     Anticeil.Repo.query!(
-      ~s|TRUNCATE "user_identity", "user", "platform", "project", anticeil_key_value, anticeil_username_holds CASCADE|
+      ~s|CREATE TABLE IF NOT EXISTS anticeil_user_profiles (user_id VARCHAR(128) PRIMARY KEY, widgets JSONB)|
+    )
+
+    Anticeil.Repo.query!(
+      ~s|ALTER TABLE anticeil_user_profiles ADD COLUMN IF NOT EXISTS widgets JSONB|
+    )
+
+    Anticeil.Repo.query!(
+      ~s|TRUNCATE "user_identity", "user", "platform", "project", anticeil_key_value, anticeil_username_holds, anticeil_user_profiles CASCADE|
     )
 
     if :ets.whereis(:anticeil_kv_memory) != :undefined,

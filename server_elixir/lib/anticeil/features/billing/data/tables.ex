@@ -47,6 +47,9 @@ defmodule Anticeil.Features.Billing.Tables do
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
   );
+  ALTER TABLE anticeil_payment_methods ADD COLUMN IF NOT EXISTS midtrans_token_id VARCHAR(255);
+  ALTER TABLE anticeil_payment_methods ADD COLUMN IF NOT EXISTS masked_card VARCHAR(32);
+  ALTER TABLE anticeil_payment_methods ADD COLUMN IF NOT EXISTS token_expired_at TIMESTAMP WITH TIME ZONE;
   CREATE TABLE IF NOT EXISTS anticeil_billing_transactions (
     id VARCHAR(128) PRIMARY KEY,
     user_id VARCHAR(128) NOT NULL,

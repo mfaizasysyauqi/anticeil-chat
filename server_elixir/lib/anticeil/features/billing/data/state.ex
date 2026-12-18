@@ -266,6 +266,8 @@ defmodule Anticeil.Features.Billing.State do
             details: r["details"],
             last4: r["last4"] || nil,
             isDefault: r["is_default"] == true,
+            savedCard: r["midtrans_token_id"] not in [nil, ""],
+            maskedCard: r["masked_card"] || nil,
             createdAt: Time.to_js_iso(r["created_at"]) || Time.now_iso()
           }
         end)
@@ -285,6 +287,56 @@ defmodule Anticeil.Features.Billing.State do
         end
     end
   end
+
+  def default_payment_method(user_id) do
+    methods = load_user_payment_methods(user_id)
+    Enum.find(methods, & &1.isDefault) || List.first(methods)
+  end
+
+  def save_midtrans_card_token(user_id, %{tokenId: token_id} = attrs)
+      when is_binary(token_id) and token_id != "" do
+    if user_id in [nil, "", "me", "default-user", "anonymous"] do
+      :ok
+    else
+      Tables.ensure_billing_tables()
+
+      masked_card = to_string(attrs[:maskedCard] || "")
+      last4 = if String.length(masked_card) >= 4, do: String.slice(masked_card, -4, 4), else: nil
+      details = if masked_card == "", do: "Kartu tersimpan Midtrans", else: masked_card
+      expires_at = attrs[:expiresAt]
+
+      existing_id =
+        case Db.query(
+               "SELECT id FROM anticeil_payment_methods WHERE user_id = $1 AND midtrans_token_id = $2 LIMIT 1",
+               [user_id, token_id]
+             ) do
+          {:ok, [row | _]} -> row["id"]
+          _ -> nil
+        end
+
+      if existing_id do
+        Db.query(
+          "UPDATE anticeil_payment_methods SET masked_card = $3, last4 = $4, token_expired_at = $5, updated_at = NOW() WHERE id = $1 AND user_id = $2",
+          [existing_id, user_id, masked_card, last4, expires_at]
+        )
+      else
+        is_default = load_user_payment_methods(user_id) == []
+        id = "pm_card_#{System.system_time(:millisecond)}_#{:rand.uniform(9999)}"
+
+        Db.query(
+          """
+          INSERT INTO anticeil_payment_methods (id, user_id, name, type, provider, details, last4, is_default, midtrans_token_id, masked_card, token_expired_at)
+          VALUES ($1, $2, 'Kartu Kredit/Debit', 'card', 'Midtrans', $3, $4, $5, $6, $3, $7)
+          """,
+          [id, user_id, details, last4, is_default, token_id, expires_at]
+        )
+      end
+
+      :ok
+    end
+  end
+
+  def save_midtrans_card_token(_user_id, _attrs), do: :ok
 
   def load_user_transactions(user_id) do
     Tables.ensure_billing_tables()
@@ -405,6 +457,8 @@ defmodule Anticeil.Features.Billing.State do
       details: map["details"],
       last4: map["last4"] || nil,
       isDefault: map["isDefault"] == true,
+      savedCard: map["savedCard"] == true,
+      maskedCard: map["maskedCard"] || nil,
       createdAt: map["createdAt"] || Time.now_iso()
     }
   end

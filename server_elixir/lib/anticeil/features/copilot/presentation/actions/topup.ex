@@ -40,6 +40,11 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
             message: "Midtrans gateway belum dikonfigurasi."
           })
         else
+          snap_options =
+            Anticeil.Features.Billing.Gateway.snap_payment_options(
+              Anticeil.Features.Billing.State.default_payment_method(user_id)
+            )
+
           case Midtrans.create_snap_transaction(%{
                  orderId: order_id,
                  grossAmount: amount_idr,
@@ -47,6 +52,8 @@ defmodule Anticeil.Features.Copilot.Presentation.Actions.Topup do
                  planId: "copilot_dew_#{pack.id}",
                  userName: user_name,
                  userEmail: user_email,
+                 userId: user_id,
+                 enabledPayments: snap_options.enabledPayments,
                  finishUrl: topup_return_url(body["redirectUrl"], order_id)
                }) do
             {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key, isProduction: is_production}} ->

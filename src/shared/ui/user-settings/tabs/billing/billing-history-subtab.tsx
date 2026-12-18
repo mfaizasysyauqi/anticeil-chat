@@ -78,6 +78,7 @@ export function BillingHistorySubtab() {
 
   const handleSavePaymentMethod = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (methodType === 'card') return;
     if (!methodAccount.trim()) {
       toast.error(t('Masukkan nomor akun, VA, atau 4 digit terakhir kartu.'));
       return;

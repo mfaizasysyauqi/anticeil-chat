@@ -30,13 +30,20 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
   end
 
   defp do_midtrans_token(conn, meta) do
+    snap_options =
+      Anticeil.Features.Billing.Gateway.snap_payment_options(
+        Anticeil.Features.Billing.State.default_payment_method(meta.currentUserId)
+      )
+
     case Anticeil.Features.Billing.Midtrans.create_snap_transaction(%{
            orderId: meta.orderId,
            grossAmount: meta.grossAmount,
            itemName: meta.itemName,
            planId: meta.planId,
            userName: meta.userName,
-           userEmail: meta.userEmail
+           userEmail: meta.userEmail,
+           userId: meta.currentUserId,
+           enabledPayments: snap_options.enabledPayments
          }) do
       {:ok, %{snapToken: token, redirectUrl: redirect_url, clientKey: client_key, isProduction: is_production}} ->
         Anticeil.Features.Billing.Transactions.record_billing_transaction(%{
@@ -125,6 +132,8 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
 
       cond do
         payment.isPaid ->
+          persist_saved_card(target_user_id, payment)
+
           result =
             Anticeil.Features.Billing.Fulfillment.fulfill_billing_order(%{
               orderId: order_id,
@@ -245,6 +254,8 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
         :ok
 
       is_paid ->
+        persist_saved_card(target_user_id, body)
+
         Anticeil.Features.Billing.Fulfillment.fulfill_billing_order(%{
           orderId: order_id,
           planId: flags.planId,
@@ -277,4 +288,18 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
         :ok
     end
   end
+
+  defp persist_saved_card(user_id, data) do
+    Anticeil.Features.Billing.State.save_midtrans_card_token(user_id, %{
+      tokenId: pick(data, "saved_token_id", :savedTokenId),
+      maskedCard: pick(data, "masked_card", :maskedCard),
+      expiresAt: pick(data, "saved_token_id_expired_at", :savedTokenExpiresAt)
+    })
+  end
+
+  defp pick(map, string_key, atom_key) when is_map(map) do
+    map[string_key] || map[atom_key]
+  end
+
+  defp pick(_map, _string_key, _atom_key), do: nil
 end

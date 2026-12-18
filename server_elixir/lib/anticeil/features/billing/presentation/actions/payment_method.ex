@@ -30,6 +30,15 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.PaymentMethod do
       custom_name = body["name"] |> to_string() |> String.trim()
 
       cond do
+        type == "card" ->
+          conn
+          |> put_status(400)
+          |> json(%{
+            success: false,
+            message:
+              "Kartu disimpan aman melalui Midtrans saat pembayaran. Kartu muncul otomatis di sini setelah transaksi kartu pertama berhasil."
+          })
+
         provider == "" and custom_name == "" ->
           conn
           |> put_status(400)
@@ -63,6 +72,8 @@ defmodule Anticeil.Features.Billing.Presentation.Actions.PaymentMethod do
             details: details,
             last4: last4,
             isDefault: is_default,
+            savedCard: false,
+            maskedCard: nil,
             createdAt: Anticeil.Core.Time.now_iso()
           }
 

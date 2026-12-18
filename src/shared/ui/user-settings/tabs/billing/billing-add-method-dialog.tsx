@@ -42,6 +42,7 @@ export function BillingAddMethodDialog({
 }: BillingAddMethodDialogProps) {
   const { t } = useTranslation();
   const { PROVIDERS_BY_TYPE } = billingHistoryUtils;
+  const isCard = methodType === 'card';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -83,73 +84,82 @@ export function BillingAddMethodDialog({
           </div>
 
           {/* Provider selection */}
-          <div className="space-y-1.5">
-            <div className="text-2xs font-semibold text-muted-foreground">{t('Penyedia Layanan')}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {PROVIDERS_BY_TYPE[methodType].map((prov) => (
-                <button
-                  key={prov}
-                  type="button"
-                  onClick={() => setMethodProvider(prov)}
-                  className={cn(
-                    'px-2.5 py-1 rounded-lg border text-2xs font-semibold cursor-pointer transition-colors',
-                    methodProvider === prov
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-muted/25 text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {prov}
-                </button>
-              ))}
+          {isCard ? (
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 text-2xs leading-relaxed text-muted-foreground">
+              {t('Kartu disimpan aman oleh Midtrans, bukan di server Anticeil. Setelah pembayaran kartu pertama berhasil, kartu otomatis muncul di daftar metode pembayaran.')}
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="space-y-1.5">
+                <div className="text-2xs font-semibold text-muted-foreground">{t('Penyedia Layanan')}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {PROVIDERS_BY_TYPE[methodType].map((prov) => (
+                    <button
+                      key={prov}
+                      type="button"
+                      onClick={() => setMethodProvider(prov)}
+                      className={cn(
+                        'px-2.5 py-1 rounded-lg border text-2xs font-semibold cursor-pointer transition-colors',
+                        methodProvider === prov
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-muted/25 text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {prov}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Account identifier */}
-          <div className="space-y-1.5">
-            <label className="text-2xs font-semibold text-muted-foreground block">
-              {methodType === 'card'
-                ? t('4 Digit Terakhir / Nomor Kartu (akan dimasking)')
-                : methodType === 'bank_transfer'
-                ? t('Nomor Rekening / Virtual Account')
-                : t('Nomor HP / ID Akun E-Wallet')}
+              {/* Account identifier */}
+              <div className="space-y-1.5">
+                <label className="text-2xs font-semibold text-muted-foreground block">
+                  {methodType === 'bank_transfer'
+                    ? t('Nomor Rekening / Virtual Account')
+                    : t('Nomor HP / ID Akun E-Wallet')}
+                </label>
+                <Input
+                  value={methodAccount}
+                  onChange={(e) => setMethodAccount(e.target.value)}
+                  placeholder={
+                    methodType === 'bank_transfer'
+                      ? t('Misal: 8801081234567890')
+                      : t('Misal: 081234567890')
+                  }
+                  className="h-9 text-xs bg-muted/30 rounded-xl font-mono"
+                  required
+                />
+              </div>
+
+              {/* Custom Label */}
+              <div className="space-y-1.5">
+                <label className="text-2xs font-semibold text-muted-foreground block">
+                  {t('Nama Label (Opsional)')}
+                </label>
+                <Input
+                  value={methodLabel}
+                  onChange={(e) => setMethodLabel(e.target.value)}
+                  placeholder={methodProvider}
+                  className="h-9 text-xs bg-muted/30 rounded-xl"
+                />
+              </div>
+            </>
+          )}
+
+          <div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={methodSetDefault}
+                onChange={(e) => setMethodSetDefault(e.target.checked)}
+                className="rounded border-border accent-primary"
+              />
+              <span>{t('Jadikan metode pembayaran utama')}</span>
             </label>
-            <Input
-              value={methodAccount}
-              onChange={(e) => setMethodAccount(e.target.value)}
-              placeholder={
-                methodType === 'card'
-                  ? t('Misal: 4242')
-                  : methodType === 'bank_transfer'
-                  ? t('Misal: 8801081234567890')
-                  : t('Misal: 081234567890')
-              }
-              className="h-9 text-xs bg-muted/30 rounded-xl font-mono"
-              required
-            />
+            <p className="text-3xs text-muted-foreground mt-1">
+              {t('Metode utama dipilih otomatis di checkout Midtrans.')}
+            </p>
           </div>
-
-          {/* Custom Label */}
-          <div className="space-y-1.5">
-            <label className="text-2xs font-semibold text-muted-foreground block">
-              {t('Nama Label (Opsional)')}
-            </label>
-            <Input
-              value={methodLabel}
-              onChange={(e) => setMethodLabel(e.target.value)}
-              placeholder={methodProvider}
-              className="h-9 text-xs bg-muted/30 rounded-xl"
-            />
-          </div>
-
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={methodSetDefault}
-              onChange={(e) => setMethodSetDefault(e.target.checked)}
-              className="rounded border-border accent-primary"
-            />
-            <span>{t('Jadikan metode pembayaran utama')}</span>
-          </label>
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button
@@ -164,7 +174,7 @@ export function BillingAddMethodDialog({
             <Button
               type="submit"
               size="sm"
-              disabled={isAdding}
+              disabled={isAdding || isCard}
               className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs h-8 px-4 rounded-xl cursor-pointer"
             >
               {isAdding ? t('Menyimpan...') : t('Simpan Metode')}

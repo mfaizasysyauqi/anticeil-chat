@@ -129,6 +129,48 @@ defmodule Anticeil.Features.Billing.Gateway do
     end
   end
 
+  def midtrans_payment_codes(type, provider) do
+    provider = provider |> to_string() |> String.downcase()
+
+    case to_string(type) do
+      "card" ->
+        ["credit_card"]
+
+      "bank_transfer" ->
+        cond do
+          String.contains?(provider, "bca") -> ["bca_va"]
+          String.contains?(provider, "bni") -> ["bni_va"]
+          String.contains?(provider, "bri") -> ["bri_va"]
+          String.contains?(provider, "mandiri") -> ["echannel"]
+          String.contains?(provider, "permata") -> ["permata_va"]
+          String.contains?(provider, "cimb") -> ["cimb_va"]
+          true -> []
+        end
+
+      _ ->
+        cond do
+          String.contains?(provider, "qris") -> ["other_qris"]
+          String.contains?(provider, "gopay") -> ["gopay"]
+          String.contains?(provider, "ovo") -> ["ovo"]
+          String.contains?(provider, "dana") -> ["dana"]
+          String.contains?(provider, "shopee") -> ["shopeepay"]
+          true -> []
+        end
+    end
+  end
+
+  def snap_payment_options(method) when is_map(method) do
+    %{
+      enabledPayments:
+        midtrans_payment_codes(
+          method[:type] || method["type"],
+          method[:provider] || method["provider"]
+        )
+    }
+  end
+
+  def snap_payment_options(_), do: %{enabledPayments: []}
+
   def check_midtrans_order_status(order_id) do
     %{serverKey: server_key, isProduction: is_production} = get_midtrans_config()
 
@@ -160,7 +202,10 @@ defmodule Anticeil.Features.Billing.Gateway do
             isFailed: tx_status in ["expire", "cancel", "deny", "failure"],
             paymentType: (is_map(data) && data["payment_type"]) || "midtrans",
             grossAmount: (is_map(data) && data["gross_amount"]) || nil,
-            statusMessage: is_map(data) && data["status_message"]
+            statusMessage: is_map(data) && data["status_message"],
+            savedTokenId: is_map(data) && data["saved_token_id"],
+            savedTokenExpiresAt: is_map(data) && data["saved_token_id_expired_at"],
+            maskedCard: is_map(data) && data["masked_card"]
           }
 
         _ ->
@@ -171,7 +216,10 @@ defmodule Anticeil.Features.Billing.Gateway do
             isFailed: false,
             paymentType: "midtrans",
             grossAmount: nil,
-            statusMessage: nil
+            statusMessage: nil,
+            savedTokenId: nil,
+            savedTokenExpiresAt: nil,
+            maskedCard: nil
           }
       end
     end

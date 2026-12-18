@@ -65,6 +65,11 @@ export function BillingPaymentMethodsSection({
                           {t('Utama')}
                         </span>
                       )}
+                      {pm.savedCard && (
+                        <span className="text-3xs font-bold px-1.5 py-0.2 rounded-full bg-success/15 text-success-text border border-success/30">
+                          {t('Tersimpan di Midtrans')}
+                        </span>
+                      )}
                     </div>
                     <div className="text-xss text-muted-foreground font-mono truncate">{pm.details}</div>
                   </div>

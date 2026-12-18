@@ -41,20 +41,33 @@ defmodule Anticeil.Features.Billing.Midtrans do
             do: "https://app.midtrans.com/snap/v1/transactions",
             else: "https://app.sandbox.midtrans.com/snap/v1/transactions"
 
+        payload =
+          %{
+            transaction_details: %{order_id: order_id, gross_amount: gross_amount},
+            customer_details: %{first_name: user_name, email: user_email},
+            item_details: [
+              %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
+            ],
+            callbacks: %{finish: finish_url(attrs[:finishUrl])},
+            credit_card: %{secure: true, save_card: true}
+          }
+          |> put_user_id(attrs[:userId])
+          |> put_enabled_payments(attrs[:enabledPayments])
+
+        response = post_snap(endpoint, auth, payload)
+
         response =
-          Req.post(endpoint,
-            json: %{
-              transaction_details: %{order_id: order_id, gross_amount: gross_amount},
-              customer_details: %{first_name: user_name, email: user_email},
-              item_details: [
-                %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
-              ],
-              callbacks: %{finish: finish_url(attrs[:finishUrl])}
-            },
-            headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
-            retry: false,
-            receive_timeout: @receive_timeout
-          )
+          case response do
+            {:ok, %{status: status, body: data}} when status >= 400 ->
+              retry_payload = drop_rejected_options(payload, data)
+
+              if retry_payload == payload,
+                do: response,
+                else: post_snap(endpoint, auth, retry_payload)
+
+            _ ->
+              response
+          end
 
         case response do
           {:ok, %{status: status, body: data}} when status < 400 and is_map(data) ->
@@ -69,6 +82,51 @@ defmodule Anticeil.Features.Billing.Midtrans do
     end
   end
 
+  defp post_snap(endpoint, auth, payload) do
+    Req.post(
+      endpoint,
+      [
+        json: payload,
+        headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
+        retry: false,
+        receive_timeout: @receive_timeout
+      ] ++ http_options()
+    )
+  end
+
+  defp put_user_id(payload, user_id) do
+    case to_string(user_id || "") |> String.trim() do
+      "" -> payload
+      id -> Map.put(payload, :user_id, String.slice(id, 0, 50))
+    end
+  end
+
+  defp put_enabled_payments(payload, codes) when is_list(codes) and codes != [] do
+    Map.put(payload, :enabled_payments, codes)
+  end
+
+  defp put_enabled_payments(payload, _codes), do: payload
+
+  defp drop_rejected_options(payload, data) do
+    message =
+      [first_error_message(data), is_map(data) && data["status_message"]]
+      |> Enum.filter(&is_binary/1)
+      |> Enum.join(" ")
+      |> String.downcase()
+
+    cond do
+      Map.has_key?(payload, :enabled_payments) and String.contains?(message, "enabled_payments") ->
+        Map.delete(payload, :enabled_payments)
+
+      get_in(payload, [:credit_card, :save_card]) == true and
+          String.contains?(message, "save_card") ->
+        Map.put(payload, :credit_card, %{secure: true})
+
+      true ->
+        payload
+    end
+  end
+
   def check_snap_transaction_status(token) do
     %{serverKey: server_key, isProduction: is_production} = Gateway.get_midtrans_config()
     auth = Base.encode64("#{server_key}:")
@@ -79,9 +137,11 @@ defmodule Anticeil.Features.Billing.Midtrans do
         else: "https://app.sandbox.midtrans.com/snap/v1/transactions/#{URI.encode_www_form(token)}/status"
 
     case Req.get(endpoint,
-           headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
-           retry: false,
-           receive_timeout: @receive_timeout
+           [
+             headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
+             retry: false,
+             receive_timeout: @receive_timeout
+           ] ++ http_options()
          ) do
       {:ok, %{body: data}} when is_map(data) ->
         tx_status =
@@ -97,7 +157,10 @@ defmodule Anticeil.Features.Billing.Midtrans do
           isFailed: tx_status in ["expire", "cancel", "deny", "failure"],
           paymentType: data["payment_type"] || "midtrans",
           grossAmount: data["gross_amount"] || nil,
-          statusMessage: data["status_message"]
+          statusMessage: data["status_message"],
+          savedTokenId: data["saved_token_id"],
+          savedTokenExpiresAt: data["saved_token_id_expired_at"],
+          maskedCard: data["masked_card"]
         }
 
       _ ->
@@ -108,7 +171,10 @@ defmodule Anticeil.Features.Billing.Midtrans do
           isFailed: false,
           paymentType: "midtrans",
           grossAmount: nil,
-          statusMessage: nil
+          statusMessage: nil,
+          savedTokenId: nil,
+          savedTokenExpiresAt: nil,
+          maskedCard: nil
         }
     end
   end
@@ -134,6 +200,10 @@ defmodule Anticeil.Features.Billing.Midtrans do
 
   defp finish_url(raw_url) do
     Anticeil.Core.Net.resolve_allowed_redirect_url(raw_url, "/antapps")
+  end
+
+  defp http_options do
+    Application.get_env(:anticeil_chat_api, :midtrans_http_options, [])
   end
 
   defp snap_result(data, order_id, client_key, is_production) do
