@@ -30,6 +30,7 @@ if (-not (Test-Path (Join-Path $elixirDir 'deps'))) {
 
 $apiCommand = @(
   "`$env:AP_POSTGRES_HOST='localhost'",
+  "`$env:AP_POSTGRES_PORT='5433'",
   "`$env:AP_POSTGRES_USERNAME='postgres'",
   "`$env:AP_POSTGRES_PASSWORD='postgres'",
   "`$env:AP_POSTGRES_DATABASE='activepieces'",
@@ -44,4 +45,4 @@ Start-Process powershell -ArgumentList @('-NoExit', '-Command', "Set-Location '$
 Write-Host ''
 Write-Host 'API : http://localhost:3000' -ForegroundColor Green
 Write-Host 'Web : http://localhost:5173' -ForegroundColor Green
-Write-Host 'Postgres : localhost:5432 (postgres/postgres, db activepieces)' -ForegroundColor Green
+Write-Host 'Postgres : localhost:5433 (postgres/postgres, db activepieces)' -ForegroundColor Green
