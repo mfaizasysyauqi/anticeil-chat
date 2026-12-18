@@ -132,6 +132,8 @@ defmodule AnticeilWeb.CommunityEngineSocialRoutesTest do
       "TRUNCATE anticeil_friends, anticeil_friend_requests, anticeil_blocked_users, anticeil_message_requests, anticeil_community_channels, anticeil_community_messages, anticeil_community_hubs, anticeil_community_members CASCADE"
     )
 
+    Anticeil.Features.Community.Engine.Schema.ensure_schema()
+
     State.put(:db_ready, true)
     :ok
   end
