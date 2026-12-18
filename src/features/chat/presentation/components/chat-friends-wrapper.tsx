@@ -7,6 +7,7 @@ export interface FriendsMainPageWrapperProps {
   currentUser: any;
   members: any[];
   dmChannels?: any[];
+  unreadCounts?: Record<string, number | string>;
   onSelectDmChannel?: (channelId: string) => void;
   onOpenCreateGroupDm?: () => void;
   requireAuth: (action: () => void, title?: string, desc?: string) => void;
@@ -24,6 +25,7 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
   currentUser,
   members,
   dmChannels,
+  unreadCounts,
   onSelectDmChannel,
   onOpenCreateGroupDm,
   requireAuth,
@@ -42,6 +44,7 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
       requireAuth={requireAuth}
       members={members}
       dmChannels={dmChannels}
+      unreadCounts={unreadCounts}
       onSelectDmChannel={onSelectDmChannel}
       onOpenCreateGroupDm={onOpenCreateGroupDm}
       onTabChange={(tab) => {

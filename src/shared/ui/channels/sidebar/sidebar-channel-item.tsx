@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
+import { CountBadge } from '@/shared/ui/badge';
+import { formatSidebarBadge } from '@/shared/ui/channels/home/home-sidebar-badge.ts';
 import { SidebarChannelItemActions, SidebarChannelActivityBadge } from '@/shared/ui/channels/sidebar/sidebar-channel-item-actions.tsx';
 import { SidebarChannelVoiceItem } from '@/shared/ui/channels/sidebar/sidebar-channel-voice-item.tsx';
 import { SidebarChannelForumItem } from '@/shared/ui/channels/sidebar/sidebar-channel-forum-item.tsx';
@@ -20,6 +22,7 @@ export interface SidebarChannelItemProps {
   setActiveCallChannelId: (id: string | null) => void;
   setIsCallPiP: (pip: boolean) => void;
   activeCallCounts?: Record<string, number>;
+  unreadCounts?: Record<string, number | string>;
   selectedAntAppId?: string | null;
   threadsMap: Record<string, any[]>;
   channelThreads: any[];
@@ -41,6 +44,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
   setActiveCallChannelId,
   setIsCallPiP,
   activeCallCounts = {},
+  unreadCounts,
   selectedAntAppId,
   threadsMap,
   channelThreads,
@@ -54,6 +58,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
   t,
 }) => {
   const isActiveCh = activeChannelId === ch.id;
+  const channelUnread = formatSidebarBadge(unreadCounts?.[ch.id]);
 
   if (ch.type === 'voice') {
     return (
@@ -117,6 +122,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
             )}
           />
           <span className="truncate flex-1">{ch.name}</span>
+          <CountBadge count={channelUnread} size="sm" />
           {ch.isPrivate && (
             <span title={t('Private Channel')}>
               <Lock className="size-3 text-muted-foreground/60 shrink-0" />
@@ -173,6 +179,7 @@ export const SidebarChannelItem: React.FC<SidebarChannelItemProps> = ({
             )}
           </div>
         </div>
+        <CountBadge count={channelUnread} size="sm" />
         {ch.isPrivate && (
           <span title={t('Private Channel')}>
             <Lock className="size-3 text-muted-foreground/60 shrink-0" />

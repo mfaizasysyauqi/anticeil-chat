@@ -4,6 +4,7 @@ import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-fi
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
 import { cn, formatUsername } from '@/shared/utils/index';
+import { resolveDmUnreadCount } from '@/shared/utils/rail-utils';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { useTranslation } from '@/core/i18n/index';
@@ -36,6 +37,7 @@ export function FriendsView({
   currentUser,
   members,
   dmChannels = [],
+  unreadCounts,
   onSelectDmChannel,
   onOpenCreateGroupDm,
   onAcceptRequest,
@@ -74,6 +76,16 @@ export function FriendsView({
       ? prefs.lists.find((list) => list.id === activeListFilter)
       : undefined;
 
+  const isFriendUnread = (f: FriendMember) =>
+    prefs.unreadIds.includes(f.id) ||
+    Number(
+      resolveDmUnreadCount(unreadCounts, [f.id, `dm-${f.id}`], (f as any).unreadCount),
+    ) > 0;
+
+  const isGroupDmUnread = (dm: any) =>
+    prefs.unreadIds.includes(String(dm?.id)) ||
+    Number(resolveDmUnreadCount(unreadCounts, [String(dm?.id)], dm?.unreadCount)) > 0;
+
   const groupDmChannels = useMemo(() => {
     if (!currentUser) return [];
     const q = friendsSearchQuery.trim().toLowerCase();
@@ -81,14 +93,15 @@ export function FriendsView({
       const isGroup = Boolean(dm?.isGroupDm || String(dm?.id || '').startsWith('gdm-'));
       if (!isGroup) return false;
       if (activeTargetList && !activeTargetList.itemIds.includes(String(dm?.id))) return false;
+      if (activeListFilter === 'unread' && !isGroupDmUnread(dm)) return false;
       if (!q) return true;
       return String(dm?.name || '').toLowerCase().includes(q);
     });
-  }, [currentUser, dmChannels, friendsSearchQuery, activeTargetList]);
+  }, [currentUser, dmChannels, friendsSearchQuery, activeTargetList, activeListFilter, prefs.unreadIds, unreadCounts]);
 
   const safeFilteredFriends = useMemo(() => {
     if (activeListFilter === 'unread') {
-      return baseFilteredFriends.filter((f) => prefs.unreadIds.includes(f.id));
+      return baseFilteredFriends.filter(isFriendUnread);
     }
     if (activeListFilter === 'favourites') {
       return baseFilteredFriends.filter((f) => prefs.favouriteIds.includes(f.id));
@@ -103,10 +116,7 @@ export function FriendsView({
       }
     }
     return baseFilteredFriends.filter((f) => !prefs.archivedIds.includes(f.id));
-  }, [baseFilteredFriends, activeListFilter, prefs]);
-
-  const isFriendUnread = (f: FriendMember) =>
-    prefs.unreadIds.includes(f.id) || Boolean((f as any).unreadCount > 0);
+  }, [baseFilteredFriends, activeListFilter, prefs, unreadCounts]);
 
   const friendCountsByList = useMemo(() => {
     const map: Record<string, number> = {};
@@ -115,14 +125,12 @@ export function FriendsView({
         (f) => l.itemIds.includes(f.id) && isFriendUnread(f),
       ).length;
       const groupDmCount = groupDmChannels.filter(
-        (dm) =>
-          l.itemIds.includes(String(dm.id)) &&
-          (prefs.unreadIds.includes(String(dm.id)) || Number(dm.unreadCount || 0) > 0),
+        (dm) => l.itemIds.includes(String(dm.id)) && isGroupDmUnread(dm),
       ).length;
       map[l.id] = friendCount + groupDmCount;
     }
     return map;
-  }, [prefs.lists, prefs.unreadIds, safeAllFriends, groupDmChannels]);
+  }, [prefs.lists, prefs.unreadIds, safeAllFriends, groupDmChannels, unreadCounts]);
 
   return (
     <div className="flex flex-col flex-1 h-full min-h-0 min-w-0 bg-background overflow-hidden">
@@ -165,7 +173,14 @@ export function FriendsView({
           <ChatListFilterBar
             activeFilter={activeListFilter}
             onSelectFilter={setActiveListFilter}
-            unreadCount={safeAllFriends.filter((f) => prefs.unreadIds.includes(f.id)).length}
+            unreadCount={
+              safeAllFriends.filter(isFriendUnread).length +
+              (dmChannels || []).filter(
+                (dm) =>
+                  (dm?.isGroupDm || String(dm?.id || '').startsWith('gdm-')) &&
+                  isGroupDmUnread(dm),
+              ).length
+            }
             favouritesCount={safeAllFriends.filter((f) => prefs.favouriteIds.includes(f.id)).length}
             archivedCount={safeAllFriends.filter((f) => prefs.archivedIds.includes(f.id)).length}
             showBlockedFilter

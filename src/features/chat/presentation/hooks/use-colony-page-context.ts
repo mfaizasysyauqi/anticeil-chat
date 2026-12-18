@@ -8,6 +8,7 @@ import { useThreadManager } from '@/features/chat/presentation/hooks/use-thread-
 import { useChatNavigation } from '@/features/chat/presentation/hooks/use-chat-navigation';
 import { useChatViewModes } from '@/features/chat/presentation/hooks/use-chat-view-modes';
 import { useUnreadCountsSync } from '@/features/chat/presentation/hooks/use-unread-counts-sync';
+import { useAutoOpenUnreadChat } from '@/features/chat/presentation/hooks/use-auto-open-unread-chat';
 import { useUrlSync } from '@/features/chat/presentation/hooks/use-url-sync';
 import type { Colony, ColonyChannel, ColonyMember, ColonyMessage } from '@/core/types';
 
@@ -128,7 +129,7 @@ export function useColonyPageContext({
   });
   const { homeView, setHomeView, unreadCounts, setUnreadCounts } = viewModes;
 
-  useUnreadCountsSync({
+  const { activeUnreadCount } = useUnreadCountsSync({
     socket,
     currentUser,
     activeChannel,
@@ -165,6 +166,17 @@ export function useColonyPageContext({
     setHomeView,
     setActiveColonyId,
     setActiveChannelId,
+  });
+
+  useAutoOpenUnreadChat({
+    activeChannelId,
+    channels,
+    dmChannels,
+    unreadCounts,
+    currentUser,
+    setActiveColonyId,
+    setActiveChannelId,
+    setHomeView,
   });
 
   useEffect(() => {
@@ -214,6 +226,7 @@ export function useColonyPageContext({
     messagesEndRef,
     chatSubsystems,
     ...viewModes,
+    activeUnreadCount,
     activeDmUsername,
     isPinnedPopoverOpen,
     setIsPinnedPopoverOpen,

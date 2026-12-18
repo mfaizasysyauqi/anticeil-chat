@@ -85,6 +85,7 @@ export function useColonyPageState(): ChatPageContentProps {
     activeChannelId: shell.activeChannelId,
     messages: currentMessages,
     endRef: shell.messagesEndRef,
+    unreadCount: shell.activeUnreadCount,
   });
 
   const messageActions = useMessageActions({

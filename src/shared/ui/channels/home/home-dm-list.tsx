@@ -302,19 +302,18 @@ export function HomeDmList({
               </span>
             ) : null}
             {(() => {
-              const dmUnread = formatSidebarBadge(
-                resolveDmUnreadCount(
-                  unreadCounts,
-                  [
+              const unreadKeys = isGroup
+                ? [dm.id]
+                : [
                     dm.id,
                     otherUserId ? `dm-${otherUserId}` : null,
                     member?.id ? `dm-${member.id}` : null,
                     dm.dmUserId ? `dm-${dm.dmUserId}` : null,
                     otherUserId,
                     member?.id,
-                  ],
-                  (dm as any).unreadCount,
-                ),
+                  ];
+              const dmUnread = formatSidebarBadge(
+                resolveDmUnreadCount(unreadCounts, unreadKeys, (dm as any).unreadCount),
               );
               return <CountBadge count={dmUnread} />;
             })()}

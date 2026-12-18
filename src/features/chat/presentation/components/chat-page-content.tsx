@@ -85,6 +85,7 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
             isHome={channelsSidebarProps.isHome}
             isFriendsView={(contentProps as any).isFriendsView}
             isAiCommandCenterView={(contentProps as any).isAiCommandCenterView}
+            onJumpToNotification={contentProps.handleJumpToNotification}
           />
 
           <div className="flex flex-1 min-h-0 w-full overflow-hidden relative">
