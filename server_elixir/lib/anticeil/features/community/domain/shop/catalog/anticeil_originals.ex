@@ -312,6 +312,41 @@ defmodule Anticeil.Features.Community.Shop.Catalog.AnticeilOriginals do
       featured: true,
       description:
         "Paket lengkap 4 item tema Plague Doctor: Plague Mask, Ward Frame, Miasma Plate, & Miasma Bloom."
+    },
+    %{
+      id: "medic_mask_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Masker medis putih berpleat dengan tali telinga teal & lencana palang merah kecil di sisi avatar."
+    },
+    %{
+      id: "medic_cross_frame",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Bingkai teal-putih berbalut palang merah, plester, pil, & hati dengan garis detak jantung di tepi kartu."
+    },
+    %{
+      id: "medic_pulse_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Pelat klinik tanpa border berhiaskan garis EKG merah, palang merah, pil, hati, & plester di sisi kanan."
+    },
+    %{
+      id: "medic_heal_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Denyut penyembuhan: cincin detak, palang plus melayang, & kapsul obat melintas singkat lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "medic_rescue_bundle",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Paket lengkap 4 item tema Medic: Medic Mask, Cross Frame, Pulse Plate, & Healing Pulse."
     }
   ]
 

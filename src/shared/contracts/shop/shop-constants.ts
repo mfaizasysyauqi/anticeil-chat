@@ -65,6 +65,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'plague_miasma_plate',
     'plague_miasma_fx',
   ],
+  medic_rescue_bundle: [
+    'medic_mask_deco',
+    'medic_cross_frame',
+    'medic_pulse_plate',
+    'medic_heal_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

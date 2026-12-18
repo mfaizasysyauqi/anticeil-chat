@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261218_r51"
+  @cosmetic_asset_version "20261218_r52"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -79,7 +79,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"plague_ward_frame", "Plague Ward Frame", "profile_frame", true, true, 0, 260},
     {"plague_miasma_plate", "Miasma Ward Plate", "nameplate", true, false, 0, 170},
     {"plague_miasma_fx", "Miasma Bloom", "profile_effect", true, false, 0, 180},
-    {"plague_doctor_bundle", "4pc Plague Doctor Bundle", "bundle", true, true, 0, 640}
+    {"plague_doctor_bundle", "4pc Plague Doctor Bundle", "bundle", true, true, 0, 640},
+    {"medic_mask_deco", "Medic Mask", "avatar_decoration", true, false, 0, 220},
+    {"medic_cross_frame", "Medic Cross Frame", "profile_frame", true, true, 0, 260},
+    {"medic_pulse_plate", "Pulse Line Plate", "nameplate", true, false, 0, 170},
+    {"medic_heal_fx", "Healing Pulse", "profile_effect", true, false, 0, 180},
+    {"medic_rescue_bundle", "4pc Medic Rescue Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -142,6 +147,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "plague_ward_frame",
       "plague_miasma_plate",
       "plague_miasma_fx"
+    ],
+    "medic_rescue_bundle" => [
+      "medic_mask_deco",
+      "medic_cross_frame",
+      "medic_pulse_plate",
+      "medic_heal_fx"
     ]
   }
 

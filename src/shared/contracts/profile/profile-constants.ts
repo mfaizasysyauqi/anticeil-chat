@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261218_r51';
+const COSMETIC_ASSET_VERSION = '20261218_r52';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -193,6 +193,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   plague_miasma_plate: blenderMediaSet('plague_miasma_plate'),
   plague_miasma_fx: blenderMediaSet('plague_miasma_fx'),
   plague_doctor_bundle: blenderMediaSet('plague_doctor_bundle'),
+  medic_mask_deco: blenderMediaSet('medic_mask_deco'),
+  medic_cross_frame: blenderMediaSet('medic_cross_frame'),
+  medic_pulse_plate: blenderMediaSet('medic_pulse_plate'),
+  medic_heal_fx: blenderMediaSet('medic_heal_fx'),
+  medic_rescue_bundle: blenderMediaSet('medic_rescue_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -217,6 +222,7 @@ export const FRAME_OPTIONS = [
   { id: 'spring_vine_frame', label: 'Verdant Vine Frame' },
   { id: 'capybara_pool_frame', label: 'Capybara Onsen Frame' },
   { id: 'plague_ward_frame', label: 'Plague Ward Frame' },
+  { id: 'medic_cross_frame', label: 'Medic Cross Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -236,6 +242,7 @@ export const EFFECT_OPTIONS = [
   { id: 'spring_petal_fx', label: 'Petal Breeze' },
   { id: 'capybara_splash_fx', label: 'Capybara Splash' },
   { id: 'plague_miasma_fx', label: 'Miasma Bloom' },
+  { id: 'medic_heal_fx', label: 'Healing Pulse' },
 ];
 
 export const THEME_OPTIONS = [
@@ -268,6 +275,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'spring_blossom_deco', label: 'Sakura Meadow Crown', icon: 'flower' },
   { id: 'capybara_ear_deco', label: 'Capybara Ears', icon: 'sparkles' },
   { id: 'plague_mask_deco', label: 'Plague Doctor Mask', icon: 'sparkles' },
+  { id: 'medic_mask_deco', label: 'Medic Mask', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -294,6 +302,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   spring_vine_frame: 'ring-2 ring-emerald-400/80 ring-offset-2 ring-offset-card',
   capybara_pool_frame: 'ring-2 ring-orange-400/80 ring-offset-2 ring-offset-card',
   plague_ward_frame: 'ring-2 ring-lime-500/80 ring-offset-2 ring-offset-card',
+  medic_cross_frame: 'ring-2 ring-teal-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -312,6 +321,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   spring_vine_frame: 'border border-emerald-400/65 shadow-[0_0_20px_rgba(52,211,153,0.24)]',
   capybara_pool_frame: 'border border-orange-400/65 shadow-[0_0_20px_rgba(251,146,60,0.26)]',
   plague_ward_frame: 'border border-lime-500/65 shadow-[0_0_20px_rgba(132,204,22,0.24)]',
+  medic_cross_frame: 'border border-teal-400/65 shadow-[0_0_20px_rgba(45,212,191,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -330,6 +340,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   spring_petal_fx: 'bg-gradient-to-b from-pink-400/12 via-transparent to-emerald-900/18',
   capybara_splash_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-orange-500/12',
   plague_miasma_fx: 'bg-gradient-to-b from-lime-500/12 via-transparent to-purple-950/20',
+  medic_heal_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-red-500/10',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

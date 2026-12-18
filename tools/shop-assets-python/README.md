@@ -38,6 +38,16 @@ The effect's static PNG is intentionally empty; its first and last APNG frames a
 | `plague_miasma_fx` | Profile Effect | 300×420 | 48 once, zero-trace |
 | `plague_doctor_bundle` | Bundle | 320×320 | 32 loop |
 
+## Medic outputs (`public/shop/blender/`)
+
+| Asset | Category | Canvas | Frames |
+| --- | --- | --- | --- |
+| `medic_mask_deco` | Avatar Decoration | 320×320 | 64 loop |
+| `medic_cross_frame` | Profile Frame | 300×420 | 64 loop |
+| `medic_pulse_plate` | Nameplate | 480×96 | 24 loop |
+| `medic_heal_fx` | Profile Effect | 300×420 | 48 once, zero-trace |
+| `medic_rescue_bundle` | Bundle | 320×320 | 32 loop |
+
 ## Register a new asset
 
 Follow `public/shop/blender/README.md` section 4: media and option maps in
