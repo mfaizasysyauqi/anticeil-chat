@@ -85,6 +85,8 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
     )
     """)
 
+    Anticeil.Features.Community.Engine.Schema.ensure_schema()
+
     Repo.query!(
       "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_community_server_sounds, anticeil_channel_notifications CASCADE"
     )
