@@ -42,17 +42,23 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
             conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
           end
         else
-          login_url =
-            "https://accounts.google.com/o/oauth2/v2/auth?" <>
-              URI.encode_query(%{
-                "client_id" => Env.google_client_id(),
-                "redirect_uri" => resolved_redirect,
-                "scope" => "email profile",
-                "response_type" => "code",
-                "state" => state
-              })
+          client_id = Env.google_client_id()
 
-          conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
+          if client_id == "" do
+            conn |> put_status(400) |> json(%{message: "Google OAuth not configured"})
+          else
+            login_url =
+              "https://accounts.google.com/o/oauth2/v2/auth?" <>
+                URI.encode_query(%{
+                  "client_id" => client_id,
+                  "redirect_uri" => resolved_redirect,
+                  "scope" => "email profile",
+                  "response_type" => "code",
+                  "state" => state
+                })
+
+            conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
+          end
         end
     end
   end

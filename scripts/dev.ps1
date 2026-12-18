@@ -7,6 +7,19 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+$envFile = Join-Path $root '.env.local'
+if (Test-Path $envFile) {
+  Write-Host 'Memuat .env.local...' -ForegroundColor Cyan
+  Get-Content $envFile | ForEach-Object {
+    $line = $_.Trim()
+    if ($line -eq '' -or $line.StartsWith('#')) { return }
+    $pair = $line -split '=', 2
+    if ($pair.Count -eq 2) {
+      [Environment]::SetEnvironmentVariable($pair[0].Trim(), $pair[1].Trim(), 'Process')
+    }
+  }
+}
+
 if (-not $SkipPostgres) {
   Write-Host 'Menyalakan Postgres (docker compose)...' -ForegroundColor Cyan
   docker compose -f docker-compose.dev.yml up -d postgres | Out-Null
