@@ -89,6 +89,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'jpn_origami_plate',
     'jpn_lantern_fx',
   ],
+  capybara_bundle: [
+    'capybara_ear_deco',
+    'capybara_pool_frame',
+    'capybara_river_plate',
+    'capybara_splash_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

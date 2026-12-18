@@ -1,0 +1,90 @@
+{
+  "fps": 30,
+  "collection": "Anticeil Originals",
+  "concurrency": 4,
+  "webpQuality": 80,
+  "videoCrf": 32,
+  "encodings": {
+    "apng": { "scale": 0.5, "fps": 20 },
+    "webp": { "scale": 1, "fps": 30 },
+    "video": { "scale": 1, "fps": 30 }
+  },
+  "items": [
+    {
+      "compositionId": "capybara-ear-deco",
+      "slug": "capybara-ear-deco",
+      "productId": "capybara_ear_deco",
+      "name": "Capybara Ears",
+      "description": "Telinga capybara yang bergoyang lembut, lengkap dengan jeruk mandarin dan paw kecil.",
+      "category": "avatar_decoration",
+      "priceIdr": 15000,
+      "priceDew": 150,
+      "width": 512,
+      "height": 512,
+      "durationInFrames": 90,
+      "animated": true
+    },
+    {
+      "compositionId": "capybara-pool-frame",
+      "slug": "capybara-pool-frame",
+      "productId": "capybara_pool_frame",
+      "name": "Capybara Onsen Frame",
+      "description": "Bingkai profil kolam onsen capybara dengan jeruk mandarin yang mengapung.",
+      "category": "profile_frame",
+      "priceIdr": 18000,
+      "priceDew": 180,
+      "width": 512,
+      "height": 512,
+      "durationInFrames": 90,
+      "animated": true
+    },
+    {
+      "compositionId": "capybara-river-plate",
+      "slug": "capybara-river-plate",
+      "productId": "capybara_river_plate",
+      "name": "Capybara River Plate",
+      "description": "Nameplate sungai capybara yang mengalir tenang, dengan teratai dan jeruk.",
+      "category": "nameplate",
+      "priceIdr": 16000,
+      "priceDew": 160,
+      "width": 768,
+      "height": 192,
+      "durationInFrames": 90,
+      "animated": true
+    },
+    {
+      "compositionId": "capybara-splash-fx",
+      "slug": "capybara-splash-fx",
+      "productId": "capybara_splash_fx",
+      "name": "Capybara Splash FX",
+      "description": "Efek profil percikan air capybara: riak, tetesan, kelopak jeruk, dan aura berputar.",
+      "category": "profile_effect",
+      "priceIdr": 20000,
+      "priceDew": 200,
+      "width": 512,
+      "height": 512,
+      "durationInFrames": 90,
+      "animated": true
+    },
+    {
+      "compositionId": "capybara-bundle-icon",
+      "slug": "capybara-bundle-icon",
+      "productId": "capybara_bundle",
+      "name": "Capybara Onsen Bundle",
+      "description": "Paket lengkap tema capybara onsen: ears, frame, nameplate, dan splash FX.",
+      "category": "bundle",
+      "priceIdr": 48000,
+      "priceDew": 480,
+      "bundleChildren": [
+        "capybara_ear_deco",
+        "capybara_pool_frame",
+        "capybara_river_plate",
+        "capybara_splash_fx"
+      ],
+      "width": 512,
+      "height": 512,
+      "durationInFrames": 1,
+      "animated": false
+    }
+  ]
+}
