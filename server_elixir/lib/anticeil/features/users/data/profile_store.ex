@@ -71,15 +71,7 @@ defmodule Anticeil.Features.Users.ProfileStore do
     |> Map.put("customCosmeticUrls", widgets["customCosmeticUrls"] || %{})
   end
 
-  defp parse_json(value, fallback) when is_binary(value) do
-    case Jason.decode(value) do
-      {:ok, decoded} when is_map(decoded) -> decoded
-      _ -> fallback
-    end
-  end
-
-  defp parse_json(value, _fallback) when is_map(value), do: value
-  defp parse_json(_, fallback), do: fallback
+  defp parse_json(value, fallback), do: Anticeil.Core.Json.decode_map(value, fallback)
 
   def sanitize_public_connections(raw_list) do
     if(is_list(raw_list), do: raw_list, else: [])

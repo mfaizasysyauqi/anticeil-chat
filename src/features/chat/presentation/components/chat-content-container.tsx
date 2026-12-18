@@ -4,6 +4,7 @@ import { ChatMainView, type ChatMainViewProps } from '@/features/chat/presentati
 export interface ChatContentContainerProps extends ChatMainViewProps {
   isDmMode: boolean;
   activeDmUserId?: string | null;
+  membersSidebarWidth?: number;
   renderMembersSidebarContent: () => React.ReactNode;
 }
 
@@ -11,6 +12,7 @@ export const ChatContentContainer: React.FC<ChatContentContainerProps> = (props)
   const {
     isDmMode,
     activeDmUserId: _activeDmUserId,
+    membersSidebarWidth = 240,
     renderMembersSidebarContent,
     showMemberList,
     isFriendsView,
@@ -38,7 +40,7 @@ export const ChatContentContainer: React.FC<ChatContentContainerProps> = (props)
         activeChannel?.type !== 'voice' &&
         activeCallChannelId !== activeChannel?.id &&
         !(isDmMode && !activeChannel?.isGroupDm) && (
-          <div className="hidden lg:flex shrink-0 w-60">
+          <div className="hidden lg:flex shrink-0" style={{ width: membersSidebarWidth }}>
             {renderMembersSidebarContent()}
           </div>
         )}

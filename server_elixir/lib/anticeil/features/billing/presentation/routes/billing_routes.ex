@@ -24,6 +24,7 @@ defmodule Anticeil.Features.Billing.Presentation.Routes.BillingRoutes do
       post("/midtrans-verify", BillingGatewayController, :midtrans_verify)
       post("/midtrans-notification", BillingGatewayController, :midtrans_webhook)
       post("/midtrans-webhook", BillingGatewayController, :midtrans_webhook)
+      post("/debug/set-plan", BillingController, :debug_set_plan)
       get("/gifts", GiftsController, :index)
       post("/gifts/redeem", GiftsController, :redeem)
     end

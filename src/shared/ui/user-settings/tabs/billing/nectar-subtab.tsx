@@ -199,6 +199,18 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
     }
   };
 
+  const handleDebugSetPlan = async (
+    planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise',
+  ) => {
+    try {
+      const sub = await subscriptionsApi.debugSetPlan(planId);
+      setCurrentSub(sub);
+      toast.success(t('Debug: plan aktif diubah ke {{plan}}', { plan: planId }));
+    } catch {
+      toast.error(t('Debug plan gagal diubah'));
+    }
+  };
+
   const handleGiftCheckout = async (
     tier: 'pollen' | 'nectar' | 'royal' | 'nitro' | 'nitro_basic',
   ) => {
@@ -248,6 +260,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
         isNectarWishlisted={isNectarWishlisted}
         isTogglingWishlist={isTogglingWishlist}
         subscribing={subscribing}
+        isCurrentPlan={activePlanId === 'nectar_boost'}
         onToggleWishlist={handleToggleNectarWishlist}
         onSubscribe={() => handleSubscribe('nectar_boost')}
         onOpenGift={() => setIsGiftDialogOpen(true)}
@@ -262,6 +275,7 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
         wishlistedPlanIds={wishlistedPlanIds}
         togglingPlanId={togglingPlanId}
         onSubscribe={handleSubscribe}
+        onDebugSetPlan={handleDebugSetPlan}
         onTogglePlanWishlist={handleTogglePlanWishlist}
         onOpenGift={() => setIsGiftDialogOpen(true)}
         onOpenSales={() => setIsSalesDialogOpen(true)}

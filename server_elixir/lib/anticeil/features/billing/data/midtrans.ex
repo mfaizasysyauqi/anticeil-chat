@@ -19,7 +19,7 @@ defmodule Anticeil.Features.Billing.Midtrans do
         planId: plan_id,
         userName: user_name,
         userEmail: user_email
-      }) do
+      } = attrs) do
     %{
       serverKey: server_key,
       clientKey: client_key,
@@ -48,7 +48,8 @@ defmodule Anticeil.Features.Billing.Midtrans do
               customer_details: %{first_name: user_name, email: user_email},
               item_details: [
                 %{id: plan_id, price: gross_amount, quantity: 1, name: item_name}
-              ]
+              ],
+              callbacks: %{finish: finish_url(attrs[:finishUrl])}
             },
             headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
             retry: false,
@@ -68,24 +69,71 @@ defmodule Anticeil.Features.Billing.Midtrans do
     end
   end
 
-  def verify_notification_signature(body) do
-    %{serverKey: server_key} = Gateway.get_midtrans_config()
+  def check_snap_transaction_status(token) do
+    %{serverKey: server_key, isProduction: is_production} = Gateway.get_midtrans_config()
+    auth = Base.encode64("#{server_key}:")
 
+    endpoint =
+      if is_production,
+        do: "https://app.midtrans.com/snap/v1/transactions/#{URI.encode_www_form(token)}/status",
+        else: "https://app.sandbox.midtrans.com/snap/v1/transactions/#{URI.encode_www_form(token)}/status"
+
+    case Req.get(endpoint,
+           headers: [{"accept", "application/json"}, {"authorization", "Basic #{auth}"}],
+           retry: false,
+           receive_timeout: @receive_timeout
+         ) do
+      {:ok, %{body: data}} when is_map(data) ->
+        tx_status =
+          String.downcase(to_string(data["transaction_status"] || ""))
+
+        fraud_status = String.downcase(to_string(data["fraud_status"] || ""))
+
+        %{
+          configured: true,
+          txStatus: tx_status,
+          isPaid:
+            tx_status == "settlement" or (tx_status == "capture" and fraud_status == "accept"),
+          isFailed: tx_status in ["expire", "cancel", "deny", "failure"],
+          paymentType: data["payment_type"] || "midtrans",
+          grossAmount: data["gross_amount"] || nil,
+          statusMessage: data["status_message"]
+        }
+
+      _ ->
+        %{
+          configured: true,
+          txStatus: "",
+          isPaid: false,
+          isFailed: false,
+          paymentType: "midtrans",
+          grossAmount: nil,
+          statusMessage: nil
+        }
+    end
+  end
+
+  def verify_notification_signature(body) do
     order_id = to_string(body["order_id"] || "")
     incoming = body["signature_key"] |> to_string() |> String.trim() |> String.downcase()
 
-    if server_key == "" or order_id == "" or incoming == "" do
+    if order_id == "" or incoming == "" do
       false
     else
-      expected =
-        :crypto.hash(
-          :sha512,
-          "#{order_id}#{body["status_code"] || ""}#{body["gross_amount"] || ""}#{server_key}"
-        )
-        |> Base.encode16(case: :lower)
+      payload = "#{order_id}#{body["status_code"] || ""}#{body["gross_amount"] || ""}"
 
-      byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
+      Enum.any?(Gateway.midtrans_server_key_candidates(), fn server_key ->
+        expected =
+          :crypto.hash(:sha512, payload <> server_key)
+          |> Base.encode16(case: :lower)
+
+        byte_size(expected) == byte_size(incoming) and :crypto.hash_equals(expected, incoming)
+      end)
     end
+  end
+
+  defp finish_url(raw_url) do
+    Anticeil.Core.Net.resolve_allowed_redirect_url(raw_url, "/antapps")
   end
 
   defp snap_result(data, order_id, client_key, is_production) do

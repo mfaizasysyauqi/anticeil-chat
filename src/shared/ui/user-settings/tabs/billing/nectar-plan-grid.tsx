@@ -1,6 +1,7 @@
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
+import { isDevLoginEnabled } from '@/shared/hooks/auth-session-config';
 import type { UserSubscription } from '@/shared/api/billing/subscriptions-api';
 import {
   formatPlanIdr,
@@ -19,6 +20,7 @@ interface NectarPlanGridProps {
   wishlistedPlanIds: Set<string>;
   togglingPlanId: string | null;
   onSubscribe: (plan: PaidPlanId) => void;
+  onDebugSetPlan: (planId: 'free' | 'nectar_basic' | 'nectar_boost' | 'royal_enterprise') => void;
   onTogglePlanWishlist: (planId: PaidPlanId) => void;
   onOpenGift: () => void;
   onOpenSales: () => void;
@@ -35,6 +37,7 @@ export function NectarPlanGrid({
   wishlistedPlanIds,
   togglingPlanId,
   onSubscribe,
+  onDebugSetPlan,
   onTogglePlanWishlist,
   onOpenGift,
   onOpenSales,
@@ -117,6 +120,34 @@ export function NectarPlanGrid({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        {isDevLoginEnabled && (
+          <div className="md:col-span-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-warning/50 bg-warning/5 px-3 py-2">
+            <span className="text-2xs font-black label-caps text-warning-text">
+              {t('Debug plan aktif')}
+            </span>
+            {(['free', 'nectar_basic', 'nectar_boost', 'royal_enterprise'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onDebugSetPlan(id)}
+                className={cn(
+                  'px-2 py-0.5 rounded-md text-2xs font-bold border transition-colors cursor-pointer',
+                  activePlanId === id
+                    ? 'bg-warning/20 border-warning/50 text-warning-text'
+                    : 'border-border text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {id === 'free'
+                  ? 'Free'
+                  : id === 'nectar_basic'
+                    ? 'Pollen'
+                    : id === 'nectar_boost'
+                      ? 'Nectar'
+                      : 'Royal'}
+              </button>
+            ))}
+          </div>
+        )}
         {PAID_PLAN_CATALOG.map((plan) => {
           const isNectar = plan.id === 'nectar_boost';
           const isRoyal = plan.id === 'royal_enterprise';
@@ -136,11 +167,7 @@ export function NectarPlanGrid({
             subscribing === plan.id
               ? t('Mengaktifkan...')
               : isCurrentPlan
-                ? isRoyal
-                  ? t('Perpanjang Royal')
-                  : isNectar
-                    ? t('Perpanjang Nectar')
-                    : t('Perpanjang Pollen')
+                ? t('Plan saat ini')
                 : isRoyal
                   ? t('Dapatkan Royal')
                   : isNectar
@@ -193,7 +220,7 @@ export function NectarPlanGrid({
               }
               primaryLabel={subscribeLabel}
               onPrimaryClick={() => onSubscribe(plan.id)}
-              primaryDisabled={subscribing !== null}
+              primaryDisabled={subscribing !== null || isCurrentPlan}
               isCurrentPlan={isCurrentPlan}
               isWishlisted={isWishlisted}
               wishlistDisabled={togglingPlanId === plan.id}

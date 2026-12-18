@@ -109,12 +109,5 @@ defmodule Anticeil.Features.Community.Engine.ColonyMembers do
     }
   end
 
-  defp parse_json(value, fallback) when is_binary(value) do
-    case Jason.decode(value) do
-      {:ok, decoded} -> decoded
-      _ -> fallback
-    end
-  end
-
-  defp parse_json(value, fallback), do: value || fallback
+  defp parse_json(value, fallback), do: Anticeil.Core.Json.decode_map(value, fallback)
 end

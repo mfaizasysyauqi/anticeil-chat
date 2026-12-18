@@ -76,57 +76,62 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
       {:ok, user_id, conn} ->
         order_id = body["orderId"]
 
-        if order_id in [nil, ""] do
-          conn |> put_status(400) |> json(%{success: false, message: "orderId diperlukan"})
-        else
-          midtrans = Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
+        cond do
+          order_id in [nil, ""] ->
+            conn |> put_status(400) |> json(%{success: false, message: "orderId diperlukan"})
 
-          if not midtrans.configured do
+          not Anticeil.Features.Billing.Midtrans.is_configured() ->
             conn
             |> put_status(503)
-            |> json(%{success: false, message: "Midtrans payment gateway belum dikonfigurasi."})
-          else
-            do_midtrans_verify(conn, user_id, order_id, midtrans)
-          end
+            |> json(%{
+              success: false,
+              message: "Midtrans payment gateway belum dikonfigurasi."
+            })
+
+          true ->
+            case settle_order(order_id, user_id) do
+              {:forbidden, payload} ->
+                conn |> put_status(403) |> json(payload)
+
+              {_status, payload} ->
+                json(conn, payload)
+            end
         end
     end
   end
 
-  defp do_midtrans_verify(conn, user_id, order_id, midtrans) do
+  def settle_order(order_id, viewer_user_id \\ nil) do
     cached = Anticeil.Core.Kv.get("midtrans_order_#{order_id}", nil)
     cached = if is_map(cached), do: cached, else: %{}
 
     tx =
       case Anticeil.Core.Db.query(
-             "SELECT user_id, plan_id, description FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1",
-             [
-               order_id
-             ]
+             "SELECT user_id, plan_id, description, amount, snap_token FROM anticeil_billing_transactions WHERE id = $1 LIMIT 1",
+             [order_id]
            ) do
         {:ok, [row | _]} -> row
         _ -> nil
       end
 
-    target_user_id = (tx && tx["user_id"]) || cached["currentUserId"] || user_id
-    db_plan_id = (tx && tx["plan_id"]) || cached["planId"] || ""
-    item_desc = (tx && tx["description"]) || cached["itemName"] || ""
+    target_user_id = (tx && tx["user_id"]) || cached["currentUserId"] || viewer_user_id || ""
 
-    if target_user_id != user_id do
-      conn
-      |> put_status(403)
-      |> json(%{success: false, message: "Anda tidak memiliki akses ke pesanan ini."})
+    if viewer_user_id != nil and target_user_id != viewer_user_id do
+      {:forbidden, %{success: false, message: "Anda tidak memiliki akses ke pesanan ini."}}
     else
+      db_plan_id = (tx && tx["plan_id"]) || cached["planId"] || ""
+      item_desc = (tx && tx["description"]) || cached["itemName"] || ""
       flags = Anticeil.Features.Billing.Gateway.infer_order_flags(order_id, db_plan_id)
+      payment = payment_status(order_id, tx)
 
       cond do
-        midtrans.isPaid ->
+        payment.isPaid ->
           result =
             Anticeil.Features.Billing.Fulfillment.fulfill_billing_order(%{
               orderId: order_id,
               planId: flags.planId,
               targetUserId: target_user_id,
               itemDesc: item_desc,
-              paymentType: midtrans.paymentType,
+              paymentType: payment.paymentType,
               gateway: "midtrans",
               cycle: cached["cycle"],
               isGift: Support.get_or(cached, "isGiftOrder", flags.isGift),
@@ -136,50 +141,63 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
               count: Support.get_or(cached, "count", flags.count)
             })
 
-          json(conn, result)
+          {:settled, result}
 
-        midtrans.isFailed ->
+        payment.isFailed ->
           Anticeil.Features.Billing.Transactions.update_billing_transaction_status(%{
             orderId: order_id,
             targetUserId: target_user_id,
             status: "failed",
-            paymentType: midtrans.paymentType,
+            paymentType: payment.paymentType,
             gateway: "midtrans"
           })
 
-          json(conn, %{
-            success: false,
-            status: midtrans.txStatus || "unknown",
-            message: midtrans.statusMessage || "Pembayaran belum diselesaikan"
-          })
+          {:failed,
+           %{
+             success: false,
+             status: payment.txStatus || "unknown",
+             message: payment.statusMessage || "Pembayaran belum diselesaikan"
+           }}
 
         true ->
-          json(conn, %{
-            success: false,
-            status: midtrans.txStatus || "unknown",
-            message: midtrans.statusMessage || "Pembayaran belum diselesaikan"
-          })
+          {:pending,
+           %{
+             success: false,
+             status: payment.txStatus || "unknown",
+             message: payment.statusMessage || "Pembayaran belum diselesaikan"
+           }}
       end
+    end
+  end
+
+  defp payment_status(order_id, tx) do
+    snap_token = tx && tx["snap_token"]
+
+    if is_binary(snap_token) and String.trim(snap_token) != "" do
+      Anticeil.Features.Billing.Midtrans.check_snap_transaction_status(snap_token)
+    else
+      Anticeil.Features.Billing.Gateway.check_midtrans_order_status(order_id)
     end
   end
 
   def midtrans_webhook(conn, body) do
     order_id = body["order_id"]
 
-    if order_id in [nil, ""] do
-      conn |> put_status(400) |> json(%{ok: false, message: "Missing order_id"})
-    else
-      if not Anticeil.Features.Billing.Midtrans.verify_notification_signature(body) do
+    cond do
+      order_id in [nil, ""] ->
+        conn |> put_status(400) |> json(%{ok: false, message: "Missing order_id"})
+
+      not Anticeil.Features.Billing.Midtrans.verify_notification_signature(body) ->
         Logger.warning(
           "Midtrans notification ignored: invalid signature for order #{order_id}. " <>
             "Pastikan server key di dashboard Midtrans sama dengan AP_MIDTRANS_SERVER_KEY."
         )
 
         json(conn, %{status: "ignored"})
-      else
+
+      true ->
         process_midtrans_webhook(order_id, body)
         json(conn, %{status: "ok"})
-      end
     end
   end
 
@@ -214,6 +232,10 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
     paid_amount = Support.to_amount(body["gross_amount"])
 
     flags = Anticeil.Features.Billing.Gateway.infer_order_flags(order_id, db_plan_id)
+
+    if is_paid do
+      Anticeil.Features.Copilot.Data.TopupSettlement.settle(order_id, paid_amount)
+    end
 
     cond do
       target_user_id in ["", "me"] ->

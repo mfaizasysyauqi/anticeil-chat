@@ -42,6 +42,21 @@ defmodule Anticeil.Features.Billing.Gateway do
     %{serverKey: server_key, clientKey: client_key, isProduction: is_production}
   end
 
+  def midtrans_server_key_candidates do
+    [
+      get_midtrans_config().serverKey,
+      System.get_env("AP_MIDTRANS_SERVER_KEY"),
+      System.get_env("MIDTRANS_SERVER_KEY"),
+      System.get_env("AP_MIDTRANS_SANDBOX_SERVER_KEY"),
+      System.get_env("AP_MIDTRANS_PRODUCTION_SERVER_KEY"),
+      System.get_env("AP_MIDTRANS_CLIENT_KEY"),
+      System.get_env("VITE_MIDTRANS_CLIENT_KEY")
+    ]
+    |> Enum.map(&(&1 |> to_string() |> String.trim()))
+    |> Enum.filter(&String.starts_with?(&1, ["Mid-server-", "SB-Mid-server-"]))
+    |> Enum.uniq()
+  end
+
   defp resolve_midtrans_environment(server_key, requested_production) do
     cond do
       String.starts_with?(server_key, "SB-Mid-server-") -> false
@@ -144,6 +159,7 @@ defmodule Anticeil.Features.Billing.Gateway do
               tx_status == "settlement" or (tx_status == "capture" and fraud_status == "accept"),
             isFailed: tx_status in ["expire", "cancel", "deny", "failure"],
             paymentType: (is_map(data) && data["payment_type"]) || "midtrans",
+            grossAmount: (is_map(data) && data["gross_amount"]) || nil,
             statusMessage: is_map(data) && data["status_message"]
           }
 
@@ -154,6 +170,7 @@ defmodule Anticeil.Features.Billing.Gateway do
             isPaid: false,
             isFailed: false,
             paymentType: "midtrans",
+            grossAmount: nil,
             statusMessage: nil
           }
       end
