@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261216_r40';
+const COSMETIC_ASSET_VERSION = '20261218_r44';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -184,36 +184,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   spring_meadow_plate: blenderMediaSet('spring_meadow_plate'),
   spring_petal_fx: blenderMediaSet('spring_petal_fx'),
   spring_bloom_bundle: blenderMediaSet('spring_bloom_bundle'),
-  king_crown_deco: blenderMediaSet('king_crown_deco'),
-  king_throne_frame: blenderMediaSet('king_throne_frame'),
-  king_royal_plate: blenderMediaSet('king_royal_plate'),
-  king_scepter_fx: blenderMediaSet('king_scepter_fx'),
-  king_sovereign_bundle: blenderMediaSet('king_sovereign_bundle'),
-  queen_tiara_deco: blenderMediaSet('queen_tiara_deco'),
-  queen_regalia_frame: blenderMediaSet('queen_regalia_frame'),
-  queen_velvet_plate: blenderMediaSet('queen_velvet_plate'),
-  queen_radiance_fx: blenderMediaSet('queen_radiance_fx'),
-  queen_empress_bundle: blenderMediaSet('queen_empress_bundle'),
-  chess_knight_deco: blenderMediaSet('chess_knight_deco'),
-  chess_board_frame: blenderMediaSet('chess_board_frame'),
-  chess_checkmate_plate: blenderMediaSet('chess_checkmate_plate'),
-  chess_gambit_fx: blenderMediaSet('chess_gambit_fx'),
-  chess_grandmaster_bundle: blenderMediaSet('chess_grandmaster_bundle'),
-  farmer_hat_deco: blenderMediaSet('farmer_hat_deco'),
-  farmer_barn_frame: blenderMediaSet('farmer_barn_frame'),
-  farmer_meadow_plate: blenderMediaSet('farmer_meadow_plate'),
-  farmer_harvest_fx: blenderMediaSet('farmer_harvest_fx'),
-  farmer_harvest_bundle: blenderMediaSet('farmer_harvest_bundle'),
-  idn_garuda_deco: blenderMediaSet('idn_garuda_deco'),
-  idn_batik_frame: blenderMediaSet('idn_batik_frame'),
-  idn_nusantara_plate: blenderMediaSet('idn_nusantara_plate'),
-  idn_pusaka_fx: blenderMediaSet('idn_pusaka_fx'),
-  idn_nusantara_bundle: blenderMediaSet('idn_nusantara_bundle'),
-  jpn_kabuto_deco: blenderMediaSet('jpn_kabuto_deco'),
-  jpn_torii_frame: blenderMediaSet('jpn_torii_frame'),
-  jpn_origami_plate: blenderMediaSet('jpn_origami_plate'),
-  jpn_lantern_fx: blenderMediaSet('jpn_lantern_fx'),
-  jpn_shogun_bundle: blenderMediaSet('jpn_shogun_bundle'),
+  capybara_ear_deco: blenderMediaSet('capybara_ear_deco'),
+  capybara_pool_frame: blenderMediaSet('capybara_pool_frame'),
+  capybara_river_plate: blenderMediaSet('capybara_river_plate'),
+  capybara_splash_fx: blenderMediaSet('capybara_splash_fx'),
+  capybara_bundle: blenderMediaSet('capybara_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -236,12 +211,7 @@ export const FRAME_OPTIONS = [
   { id: 'ghost_haunt_frame', label: 'Ectoplasm Frame' },
   { id: 'winter_glacier_frame', label: 'Glacial Crystal Frame' },
   { id: 'spring_vine_frame', label: 'Verdant Vine Frame' },
-  { id: 'king_throne_frame', label: 'Sovereign Gilded Frame' },
-  { id: 'queen_regalia_frame', label: 'Empress Filigree Frame' },
-  { id: 'chess_board_frame', label: 'Grandmaster Gambit Frame' },
-  { id: 'farmer_barn_frame', label: 'Homestead Barn Frame' },
-  { id: 'idn_batik_frame', label: 'Nusantara Pusaka Frame' },
-  { id: 'jpn_torii_frame', label: 'Crimson Torii Frame' },
+  { id: 'capybara_pool_frame', label: 'Capybara Onsen Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -259,12 +229,7 @@ export const EFFECT_OPTIONS = [
   { id: 'ghost_haunt_fx', label: 'Phantom Boo!' },
   { id: 'winter_blizzard_fx', label: 'Snowfall Flurry' },
   { id: 'spring_petal_fx', label: 'Petal Breeze' },
-  { id: 'king_scepter_fx', label: 'Royal Decree' },
-  { id: 'queen_radiance_fx', label: 'Empress Radiance' },
-  { id: 'chess_gambit_fx', label: 'Checkmate Gambit' },
-  { id: 'farmer_harvest_fx', label: 'Harvest Bounty' },
-  { id: 'idn_pusaka_fx', label: 'Nusantara Pusaka' },
-  { id: 'jpn_lantern_fx', label: 'Origami & Lanterns' },
+  { id: 'capybara_splash_fx', label: 'Capybara Splash' },
 ];
 
 export const THEME_OPTIONS = [
@@ -295,12 +260,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'ghost_boo_deco', label: 'Floating Boo', icon: 'sparkles' },
   { id: 'winter_snowflake_deco', label: 'Frostfall Crown', icon: 'sparkles' },
   { id: 'spring_blossom_deco', label: 'Sakura Meadow Crown', icon: 'flower' },
-  { id: 'king_crown_deco', label: 'Sovereign Imperial Crown', icon: 'crown' },
-  { id: 'queen_tiara_deco', label: 'Empress Diadem Tiara', icon: 'crown' },
-  { id: 'chess_knight_deco', label: 'Grandmaster Knight Crest', icon: 'sparkles' },
-  { id: 'farmer_hat_deco', label: 'Straw Sunhat & Wheat', icon: 'leaf' },
-  { id: 'idn_garuda_deco', label: 'Nusantara Siger Crown', icon: 'crown' },
-  { id: 'jpn_kabuto_deco', label: 'Shogun Kabuto Crest', icon: 'sparkles' },
+  { id: 'capybara_ear_deco', label: 'Capybara Ears', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -325,12 +285,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   ghost_haunt_frame: 'ring-2 ring-teal-400/80 ring-offset-2 ring-offset-card',
   winter_glacier_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
   spring_vine_frame: 'ring-2 ring-emerald-400/80 ring-offset-2 ring-offset-card',
-  king_throne_frame: 'ring-2 ring-amber-400/85 ring-offset-2 ring-offset-card',
-  queen_regalia_frame: 'ring-2 ring-fuchsia-400/85 ring-offset-2 ring-offset-card',
-  chess_board_frame: 'ring-2 ring-amber-400/85 ring-offset-2 ring-offset-card',
-  farmer_barn_frame: 'ring-2 ring-amber-500/80 ring-offset-2 ring-offset-card',
-  idn_batik_frame: 'ring-2 ring-red-500/80 ring-offset-2 ring-offset-card',
-  jpn_torii_frame: 'ring-2 ring-rose-500/80 ring-offset-2 ring-offset-card',
+  capybara_pool_frame: 'ring-2 ring-orange-400/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -347,12 +302,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   ghost_haunt_frame: 'border border-teal-400/65 shadow-[0_0_20px_rgba(45,212,191,0.24)]',
   winter_glacier_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
   spring_vine_frame: 'border border-emerald-400/65 shadow-[0_0_20px_rgba(52,211,153,0.24)]',
-  king_throne_frame: 'border border-amber-400/70 shadow-[0_0_22px_rgba(251,191,36,0.28)]',
-  queen_regalia_frame: 'border border-fuchsia-400/70 shadow-[0_0_22px_rgba(232,121,249,0.28)]',
-  chess_board_frame: 'border border-amber-400/70 shadow-[0_0_22px_rgba(251,191,36,0.28)]',
-  farmer_barn_frame: 'border border-amber-500/70 shadow-[0_0_22px_rgba(245,158,11,0.26)]',
-  idn_batik_frame: 'border border-red-500/70 shadow-[0_0_22px_rgba(239,68,68,0.26)]',
-  jpn_torii_frame: 'border border-rose-500/70 shadow-[0_0_22px_rgba(244,63,94,0.26)]',
+  capybara_pool_frame: 'border border-orange-400/65 shadow-[0_0_20px_rgba(251,146,60,0.26)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -369,12 +319,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   ghost_haunt_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-purple-900/18',
   winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/12 via-transparent to-cyan-900/18',
   spring_petal_fx: 'bg-gradient-to-b from-pink-400/12 via-transparent to-emerald-900/18',
-  king_scepter_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-rose-950/20',
-  queen_radiance_fx: 'bg-gradient-to-b from-fuchsia-400/12 via-transparent to-purple-950/20',
-  chess_gambit_fx: 'bg-gradient-to-b from-amber-400/10 via-transparent to-slate-950/22',
-  farmer_harvest_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-lime-950/20',
-  idn_pusaka_fx: 'bg-gradient-to-b from-red-500/12 via-transparent to-amber-950/20',
-  jpn_lantern_fx: 'bg-gradient-to-b from-rose-500/12 via-transparent to-orange-950/20',
+  capybara_splash_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-orange-500/12',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {
