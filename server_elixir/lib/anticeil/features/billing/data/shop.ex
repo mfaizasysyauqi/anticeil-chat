@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261218_r46"
+  @cosmetic_asset_version "20261218_r48"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -24,7 +24,6 @@ defmodule Anticeil.Features.Billing.Shop do
     {"jade_fireflies_fx", "Firefly Hollow", "profile_effect", true, false, 0, 140},
     {"void_horns", "Obsidian Horns", "avatar_decoration", true, false, 0, 190},
     {"lava_forge_plate", "Molten Forge", "nameplate", true, false, 0, 170},
-    {"prism_wave_plate", "Prism Wave", "nameplate", true, true, 0, 180},
     {"crystal_seraph_frame", "Seraph Wings", "profile_frame", true, true, 0, 280},
     {"amber_stag_frame", "Amber Stag", "profile_frame", true, false, 0, 240},
     {"cyber_glitch_fx", "Cyber Glitch", "profile_effect", true, false, 0, 170},

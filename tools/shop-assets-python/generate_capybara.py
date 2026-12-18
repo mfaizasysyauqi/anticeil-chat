@@ -323,20 +323,22 @@ def build_ear_deco(t):
 
 def build_pool_frame(t):
     c = Canvas((300, 420))
-    left, top, right, bottom = 25, 35, 275, 385
-    c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD_DARK, width=8)
-    c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD, width=5)
-    c.rounded_rectangle((left + 2, top + 2, right - 2, bottom - 2), radius=10, outline=WOOD_LIGHT, width=1.5)
-    for index, y in enumerate((128, 196, 264)):
-        side = -1 if index % 2 == 0 else 1
-        x = 22 if side < 0 else 278
-        draw_paw(c, x, y, 9, color=with_alpha(PAW, 120))
+    rail = 8
+    left, top, right, bottom = 25 - rail, 35 - rail, 275 + rail, 385 + rail
+    c.rounded_rectangle((left, top, right, bottom), radius=20, outline=WOOD_DARK, width=rail)
+    c.rounded_rectangle((left, top, right, bottom), radius=20, outline=WOOD, width=5)
+    c.rounded_rectangle(
+        (left + 3, top + 3, right - 3, bottom - 3), radius=17, outline=WOOD_LIGHT, width=1.5
+    )
+    for index, y in enumerate((140, 210, 280)):
+        x = 21 if index % 2 == 0 else 279
+        draw_paw(c, x, y, 8, color=with_alpha(PAW, 120))
     bob = math.sin(2.0 * math.pi * t) * 4.0
-    draw_capybara(c, 150, 22 + bob * 0.5, 13, wiggle=math.sin(2.0 * math.pi * t))
-    draw_orange(c, 22, 34 + bob, 15, rotation=t * 2.0 * math.pi)
-    draw_orange(c, 278, 386 - bob, 13, rotation=-t * 2.0 * math.pi)
-    draw_lily(c, 278, 30 - bob * 0.5, 17, rotation=t * 2.0 * math.pi)
-    draw_lily(c, 22, 388 + bob * 0.5, 15, rotation=-t * 2.0 * math.pi)
+    draw_capybara(c, 150, 18 + bob * 0.4, 13, wiggle=math.sin(2.0 * math.pi * t))
+    draw_orange(c, 21, 31 + bob, 15, rotation=t * 2.0 * math.pi)
+    draw_lily(c, 279, 31 - bob, 17, rotation=t * 2.0 * math.pi)
+    draw_lily(c, 21, 389 - bob, 15, rotation=-t * 2.0 * math.pi)
+    draw_orange(c, 279, 389 + bob, 13, rotation=-t * 2.0 * math.pi)
     c.composite(steam_wisps((300, 420), t, ((86, 60, 26), (214, 60, 24)), alpha=0.22))
     c.composite(sparkle_field((300, 420), t, ((70, 120, 8, 0.9), (232, 170, 10, 1.1), (150, 320, 7, 0.7))))
     return c.finish()

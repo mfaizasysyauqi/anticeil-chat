@@ -45,13 +45,6 @@ defmodule Anticeil.Features.Community.Shop.Catalog.NectarExclusive do
       description: "Bingkai merah pernis berbalut manik emas dengan pijar lentera hangat sesaat."
     },
     %{
-      id: "prism_wave_plate",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Pelat kobalt gelap dengan bilah prisma cyan & magenta tebal yang berkilau sesaat."
-    },
-    %{
       id: "crystal_seraph_frame",
       collection: "Nectar Exclusive",
       badge: "Nectar",

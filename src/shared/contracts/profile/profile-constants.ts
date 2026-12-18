@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261218_r46';
+const COSMETIC_ASSET_VERSION = '20261218_r48';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -137,7 +137,6 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   jade_fireflies_fx: blenderMediaSet('jade_fireflies_fx'),
   void_horns: blenderMediaSet('void_horns'),
   lava_forge_plate: blenderMediaSet('lava_forge_plate'),
-  prism_wave_plate: blenderMediaSet('prism_wave_plate'),
   crystal_seraph_frame: blenderMediaSet('crystal_seraph_frame'),
   amber_stag_frame: blenderMediaSet('amber_stag_frame'),
   cyber_glitch_fx: blenderMediaSet('cyber_glitch_fx'),
