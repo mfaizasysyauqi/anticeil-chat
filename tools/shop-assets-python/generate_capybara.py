@@ -313,10 +313,6 @@ def build_pool_frame(t):
     c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD_DARK, width=8)
     c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD, width=5)
     c.rounded_rectangle((left + 2, top + 2, right - 2, bottom - 2), radius=10, outline=WOOD_LIGHT, width=1.5)
-    shimmer = 0.5 + 0.5 * math.sin(2.0 * math.pi * t)
-    c.composite(
-        water_band((300, 420), 340, bottom - 4, t, WATER, amplitude=3.0, wavelength=70.0, alpha=0.35 + 0.16 * shimmer)
-    )
     for index, y in enumerate((128, 196, 264)):
         side = -1 if index % 2 == 0 else 1
         x = 22 if side < 0 else 278

@@ -20,6 +20,8 @@ Dokumen ini adalah standar wajib untuk seluruh aset kosmetik 3D Blender di `publ
    - Posisikan elemen di puncak/sisi lingkaran avatar agar tidak menutup wajah avatar; komponen yang berpasangan (telinga, kumis, tanduk, pedang) wajib simetris dan mengarah alami (mis. kumis melebar keluar dari pipi).
 3. **Profile Frame (`300x420`, ortho `8.4`)**
    - Dianjurkan memiliki ornamen menonjol (*protruding*) di luar tepi bingkai tanpa ter-crop; pastikan ornamen atas tidak turun menutupi display name di dalam kartu, dan perhatikan kedalaman sumbu `Y` (*layering*) agar pedang/aksen berada di depan rail bingkai namun di belakang emblem utama.
+   - **Wajib tidak mengganggu visibilitas konten**: area di dalam rail bingkai harus transparan. Dilarang menaruh isian, pita, air, kabut, atau ornamen statis di atas banner, display name, badge, tombol, dan body kartu; ornamen hanya boleh di rail dan tepi luar kartu.
+   - Efek atmosferik (riak air, percikan, partikel melintas, kilau) adalah milik **Profile Effect**, bukan frame. Frame hanya artwork diam yang menetap di tepi.
 4. **Nameplate (`480x96`, ortho `10.0`)**
    - **Wajib tanpa border (`borderless`)**: gunakan `add_borderless_plate(..., outline=0.0)` dan jangan memberi outline/bingkai luar pada pelat.
    - Letakkan ilustrasi di sisi kanan (`x ≈ 3.0..4.5`) dengan ukuran proporsional agar teks display name di kiri/tengah tetap terbaca jelas dan center vertikal.
