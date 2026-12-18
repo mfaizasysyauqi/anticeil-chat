@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261218_r42"
+  @cosmetic_asset_version "20261218_r44"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -71,36 +71,11 @@ defmodule Anticeil.Features.Billing.Shop do
     {"spring_meadow_plate", "Spring Meadow Plate", "nameplate", true, false, 0, 170},
     {"spring_petal_fx", "Petal Breeze", "profile_effect", true, false, 0, 180},
     {"spring_bloom_bundle", "4pc Spring Blossom Bundle", "bundle", true, true, 0, 640},
-    {"king_crown_deco", "Sovereign Imperial Crown", "avatar_decoration", true, false, 0, 230},
-    {"king_throne_frame", "Sovereign Gilded Frame", "profile_frame", true, true, 0, 270},
-    {"king_royal_plate", "Imperial Velvet Plate", "nameplate", true, false, 0, 170},
-    {"king_scepter_fx", "Royal Decree", "profile_effect", true, false, 0, 180},
-    {"king_sovereign_bundle", "4pc Royal Sovereign Bundle", "bundle", true, true, 0, 660},
-    {"queen_tiara_deco", "Empress Diadem Tiara", "avatar_decoration", true, false, 0, 230},
-    {"queen_regalia_frame", "Empress Filigree Frame", "profile_frame", true, true, 0, 270},
-    {"queen_velvet_plate", "Empress Amethyst Plate", "nameplate", true, false, 0, 170},
-    {"queen_radiance_fx", "Empress Radiance", "profile_effect", true, false, 0, 180},
-    {"queen_empress_bundle", "4pc Royal Empress Bundle", "bundle", true, true, 0, 660},
-    {"chess_knight_deco", "Grandmaster Knight Crest", "avatar_decoration", true, false, 0, 230},
-    {"chess_board_frame", "Grandmaster Gambit Frame", "profile_frame", true, true, 0, 270},
-    {"chess_checkmate_plate", "Checkmate Gambit Plate", "nameplate", true, false, 0, 170},
-    {"chess_gambit_fx", "Checkmate Gambit", "profile_effect", true, false, 0, 180},
-    {"chess_grandmaster_bundle", "4pc Grandmaster Chess Bundle", "bundle", true, true, 0, 660},
-    {"farmer_hat_deco", "Straw Sunhat & Wheat", "avatar_decoration", true, false, 0, 220},
-    {"farmer_barn_frame", "Homestead Barn Frame", "profile_frame", true, true, 0, 260},
-    {"farmer_meadow_plate", "Sunlit Homestead Plate", "nameplate", true, false, 0, 170},
-    {"farmer_harvest_fx", "Harvest Bounty", "profile_effect", true, false, 0, 180},
-    {"farmer_harvest_bundle", "4pc Homestead Harvest Bundle", "bundle", true, true, 0, 640},
-    {"idn_garuda_deco", "Nusantara Siger Crown", "avatar_decoration", true, false, 0, 230},
-    {"idn_batik_frame", "Nusantara Pusaka Frame", "profile_frame", true, true, 0, 270},
-    {"idn_nusantara_plate", "Garuda Batik Plate", "nameplate", true, false, 0, 170},
-    {"idn_pusaka_fx", "Nusantara Pusaka", "profile_effect", true, false, 0, 180},
-    {"idn_nusantara_bundle", "4pc Nusantara Heritage Bundle", "bundle", true, true, 0, 660},
-    {"jpn_kabuto_deco", "Shogun Kabuto Crest", "avatar_decoration", true, false, 0, 230},
-    {"jpn_torii_frame", "Crimson Torii Frame", "profile_frame", true, true, 0, 270},
-    {"jpn_origami_plate", "Hinomaru Torii Plate", "nameplate", true, false, 0, 170},
-    {"jpn_lantern_fx", "Origami & Lanterns", "profile_effect", true, false, 0, 180},
-    {"jpn_shogun_bundle", "4pc Shogun Sakura Bundle", "bundle", true, true, 0, 660}
+    {"capybara_ear_deco", "Capybara Ears", "avatar_decoration", true, false, 0, 220},
+    {"capybara_pool_frame", "Capybara Onsen Frame", "profile_frame", true, false, 0, 260},
+    {"capybara_river_plate", "Capybara River Plate", "nameplate", true, false, 0, 170},
+    {"capybara_splash_fx", "Capybara Splash", "profile_effect", true, false, 0, 180},
+    {"capybara_bundle", "4pc Capybara Onsen Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -152,41 +127,11 @@ defmodule Anticeil.Features.Billing.Shop do
       "spring_meadow_plate",
       "spring_petal_fx"
     ],
-    "king_sovereign_bundle" => [
-      "king_crown_deco",
-      "king_throne_frame",
-      "king_royal_plate",
-      "king_scepter_fx"
-    ],
-    "queen_empress_bundle" => [
-      "queen_tiara_deco",
-      "queen_regalia_frame",
-      "queen_velvet_plate",
-      "queen_radiance_fx"
-    ],
-    "chess_grandmaster_bundle" => [
-      "chess_knight_deco",
-      "chess_board_frame",
-      "chess_checkmate_plate",
-      "chess_gambit_fx"
-    ],
-    "farmer_harvest_bundle" => [
-      "farmer_hat_deco",
-      "farmer_barn_frame",
-      "farmer_meadow_plate",
-      "farmer_harvest_fx"
-    ],
-    "idn_nusantara_bundle" => [
-      "idn_garuda_deco",
-      "idn_batik_frame",
-      "idn_nusantara_plate",
-      "idn_pusaka_fx"
-    ],
-    "jpn_shogun_bundle" => [
-      "jpn_kabuto_deco",
-      "jpn_torii_frame",
-      "jpn_origami_plate",
-      "jpn_lantern_fx"
+    "capybara_bundle" => [
+      "capybara_ear_deco",
+      "capybara_pool_frame",
+      "capybara_river_plate",
+      "capybara_splash_fx"
     ]
   }
 

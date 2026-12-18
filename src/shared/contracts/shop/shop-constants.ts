@@ -53,41 +53,11 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'spring_meadow_plate',
     'spring_petal_fx',
   ],
-  king_sovereign_bundle: [
-    'king_crown_deco',
-    'king_throne_frame',
-    'king_royal_plate',
-    'king_scepter_fx',
-  ],
-  queen_empress_bundle: [
-    'queen_tiara_deco',
-    'queen_regalia_frame',
-    'queen_velvet_plate',
-    'queen_radiance_fx',
-  ],
-  chess_grandmaster_bundle: [
-    'chess_knight_deco',
-    'chess_board_frame',
-    'chess_checkmate_plate',
-    'chess_gambit_fx',
-  ],
-  farmer_harvest_bundle: [
-    'farmer_hat_deco',
-    'farmer_barn_frame',
-    'farmer_meadow_plate',
-    'farmer_harvest_fx',
-  ],
-  idn_nusantara_bundle: [
-    'idn_garuda_deco',
-    'idn_batik_frame',
-    'idn_nusantara_plate',
-    'idn_pusaka_fx',
-  ],
-  jpn_shogun_bundle: [
-    'jpn_kabuto_deco',
-    'jpn_torii_frame',
-    'jpn_origami_plate',
-    'jpn_lantern_fx',
+  capybara_bundle: [
+    'capybara_ear_deco',
+    'capybara_pool_frame',
+    'capybara_river_plate',
+    'capybara_splash_fx',
   ],
 };
 

@@ -244,112 +244,39 @@ defmodule Anticeil.Features.Community.Shop.Catalog.AnticeilOriginals do
       description: "Hembusan kelopak sakura & kupu-kupu pastel melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
     },
     %{
-      id: "king_crown_deco",
+      id: "capybara_ear_deco",
       collection: "Anticeil Originals",
       featured: true,
-      description: "Mahkota kekaisaran emas berbeludru merah marun dengan permata ruby & safir di puncak avatar."
+      description:
+        "Telinga capybara hangat dengan jeruk mandarin mengapung & paw kecil bergoyang di sisi avatar."
     },
     %{
-      id: "king_royal_plate",
+      id: "capybara_pool_frame",
       collection: "Anticeil Originals",
       featured: false,
-      description: "Pelat beludru merah marun tanpa border berhiaskan pita emas, tongkat kerajaan bersafir, & mahkota agung."
+      description:
+        "Bingkai profil kolam onsen capybara dengan jeruk mandarin mengapung & riak air tenang."
     },
     %{
-      id: "king_scepter_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Mahkota mini, permata ruby & safir, serta kilau bintang emas melintas singkat lalu menghilang bersih tanpa jejak."
-    },
-    %{
-      id: "queen_tiara_deco",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Tiara diadem rose-gold berukir filigri dengan permata amethyst, berlian mawar, & mutiara di puncak avatar."
-    },
-    %{
-      id: "queen_velvet_plate",
+      id: "capybara_river_plate",
       collection: "Anticeil Originals",
       featured: false,
-      description: "Pelat beludru ungu plum tanpa border berhiaskan pita filigri rose-gold, tongkat scepter, & tiara ratu."
+      description:
+        "Pelat sungai tanpa border berhiaskan capybara berenang, teratai, & jeruk mandarin di aliran tenang."
     },
     %{
-      id: "queen_radiance_fx",
+      id: "capybara_splash_fx",
       collection: "Anticeil Originals",
       featured: true,
-      description: "Tiara mini, permata amethyst & berlian mawar, serta kilau bintang melintas singkat lalu menghilang bersih tanpa jejak."
+      description:
+        "Percikan air capybara: riak, tetesan, kelopak jeruk, & aura berputar melintas singkat lalu tenang."
     },
     %{
-      id: "chess_knight_deco",
+      id: "capybara_bundle",
       collection: "Anticeil Originals",
       featured: true,
-      description: "Bidak kuda catur marmer gading & dua benteng obsidian di atas papan catur mini di puncak avatar."
-    },
-    %{
-      id: "chess_checkmate_plate",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Pelat obsidian tanpa border berhiaskan papan catur marmer gading, bidak Kuda, & Benteng grandmaster."
-    },
-    %{
-      id: "chess_gambit_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Bidak Kuda, Benteng, Raja, & ubin catur melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
-    },
-    %{
-      id: "farmer_hat_deco",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Topi jerami petani berpita merah dengan tangkai gandum keemasan & bunga matahari cerah di puncak avatar."
-    },
-    %{
-      id: "farmer_meadow_plate",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Pelat padang hijau tanpa border berhiaskan pita ladang gandum, lumbung merah mini, bunga matahari, & labu panen."
-    },
-    %{
-      id: "farmer_harvest_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Bunga matahari, tangkai gandum, & wortel panen melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
-    },
-    %{
-      id: "idn_garuda_deco",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Mahkota Siger emas Nusantara berhiaskan lencana Merah Putih & bunga melati putih di puncak avatar."
-    },
-    %{
-      id: "idn_nusantara_plate",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Pelat marun sogan tanpa border berhiaskan pita emas, keris pusaka berluk, & mahkota Siger Merah Putih."
-    },
-    %{
-      id: "idn_pusaka_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Mahkota Siger, keris pusaka, & bunga melati Nusantara melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
-    },
-    %{
-      id: "jpn_kabuto_deco",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Helm Shogun Kabuto besi gelap bertanduk Kuwagata emas dengan lencana Hinomaru merah & bangau origami di puncak avatar."
-    },
-    %{
-      id: "jpn_origami_plate",
-      collection: "Anticeil Originals",
-      featured: false,
-      description: "Pelat tinta sumi tanpa border berhiaskan matahari Hinomaru, gerbang Torii, lentera Chochin, & bangau origami."
-    },
-    %{
-      id: "jpn_lantern_fx",
-      collection: "Anticeil Originals",
-      featured: true,
-      description: "Bangau origami, lentera Chochin bercahaya, & bintang emas melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+      description:
+        "Paket lengkap 4 item tema Capybara Onsen: Capybara Ears, Onsen Frame, River Plate, & Splash FX."
     }
   ]
 
