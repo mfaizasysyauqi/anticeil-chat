@@ -388,13 +388,13 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   ...rendererProps
 }) => {
   const displayNameText = displayName ? (
-    <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]">
+    <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 pt-px pb-[3px] text-white">
       <DisplayNameText
         name={displayName}
         userId={userId}
         displayNameStyle={displayNameStyle}
         className={cn(
-          'min-w-0 truncate leading-none',
+          'min-w-0 truncate',
           NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
         )}
       />

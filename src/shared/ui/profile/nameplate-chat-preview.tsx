@@ -93,7 +93,7 @@ export function NameplateChatPreview({
           <span
             className={cn(
               'relative z-10 inline-flex min-w-0 max-w-full items-center',
-              hasNameplate && 'rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]',
+              hasNameplate && 'rounded-md bg-scrim/60 px-1.5 pt-px pb-[3px] text-white',
             )}
           >
             <DisplayNameText

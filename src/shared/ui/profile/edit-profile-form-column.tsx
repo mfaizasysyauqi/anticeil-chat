@@ -151,7 +151,7 @@ export function EditProfileFormColumn({
                 statusColor="hsl(var(--status-offline))"
               />
               {hoveredShopNameplate ? (
-                <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]">
+                <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 pt-px pb-[3px] text-white">
                   <span className={cn(NAMEPLATE_LAYOUT.SIZES.strip.nameClass, 'min-w-0 truncate')}>
                     {hoveredShopNameplate.name}
                   </span>
