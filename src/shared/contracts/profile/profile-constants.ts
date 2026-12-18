@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261218_r45';
+const COSMETIC_ASSET_VERSION = '20261218_r46';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;

@@ -323,7 +323,7 @@ def build_ear_deco(t):
 
 def build_pool_frame(t):
     c = Canvas((300, 420))
-    left, top, right, bottom = 30, 42, 270, 378
+    left, top, right, bottom = 25, 35, 275, 385
     c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD_DARK, width=8)
     c.rounded_rectangle((left, top, right, bottom), radius=12, outline=WOOD, width=5)
     c.rounded_rectangle((left + 2, top + 2, right - 2, bottom - 2), radius=10, outline=WOOD_LIGHT, width=1.5)
@@ -332,7 +332,7 @@ def build_pool_frame(t):
         x = 22 if side < 0 else 278
         draw_paw(c, x, y, 9, color=with_alpha(PAW, 120))
     bob = math.sin(2.0 * math.pi * t) * 4.0
-    draw_capybara(c, 150, 30 + bob * 0.5, 13, wiggle=math.sin(2.0 * math.pi * t))
+    draw_capybara(c, 150, 22 + bob * 0.5, 13, wiggle=math.sin(2.0 * math.pi * t))
     draw_orange(c, 22, 34 + bob, 15, rotation=t * 2.0 * math.pi)
     draw_orange(c, 278, 386 - bob, 13, rotation=-t * 2.0 * math.pi)
     draw_lily(c, 278, 30 - bob * 0.5, 17, rotation=t * 2.0 * math.pi)
