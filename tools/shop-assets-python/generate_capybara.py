@@ -313,7 +313,6 @@ def build_ear_deco(t):
         py = 42 - wiggle * 2 - ear.height / 2
         layer.paste(ear, (round(px), round(py)), ear)
         c.composite(layer)
-    draw_orange(c, 160, 24 + bob, 14, rotation=t * 2.0 * math.pi)
     draw_paw(c, 62, 224 + bob * 0.6, 16, color=PAW)
     draw_paw(c, 258, 206 - bob * 0.6, 12, color=with_alpha(PAW, 180))
     c.composite(sparkle_field((320, 320), t, ((84, 96, 9, 1.0), (244, 118, 12, 1.4), (206, 256, 8, 0.8))))
