@@ -188,11 +188,6 @@ def build_mask_deco(t):
     wiggle = math.sin(2.0 * math.pi * t)
     glint = 0.5 + 0.5 * math.sin(2.0 * math.pi * (t * 2 + 0.2))
     draw_hat(c, 160, 62 - wiggle * 2, 34)
-    c.rounded_rectangle(
-        (55, 132 - wiggle * 2, 265, 150 - wiggle * 2),
-        radius=6,
-        fill=(52, 38, 30, 255),
-    )
     draw_goggles(c, 160, 136 - wiggle * 2, 58, glint)
     draw_beak(c, 160, 158 - wiggle * 2, 58)
     c.composite(miasma_layer((320, 320), t, ((160, 250, 52), (70, 130, 34), (250, 150, 30)), alpha=0.22))
@@ -272,9 +267,6 @@ def build_miasma_effect(t):
             rotation=u * 2.0 * math.pi,
             alpha=round(200 * envelope),
         )
-    face_y = 340 - 20 * envelope
-    draw_goggles(c, 150, face_y, 32, 0.5 + 0.5 * math.sin(2.0 * math.pi * t))
-    draw_beak(c, 150, face_y + 12, 32)
     c.composite(ember_field((300, 420), t, ((70, 390, 5, 0.7), (230, 380, 4, 0.6), (160, 400, 6, 0.5))), strength=envelope)
     c.composite(sparkle_field((300, 420), t, ((60, 300, 9, 1.2), (240, 260, 10, 0.9), (150, 120, 8, 1.4))), strength=envelope)
     result = c.finish()
