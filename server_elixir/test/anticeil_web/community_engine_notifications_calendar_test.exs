@@ -145,6 +145,10 @@ defmodule AnticeilWeb.CommunityEngineNotificationsCalendarTest do
     )
     """)
 
+    Repo.query!(
+      "ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_direct_message BOOLEAN DEFAULT FALSE"
+    )
+
     Repo.query!("""
     CREATE TABLE IF NOT EXISTS anticeil_community_hubs (
       id VARCHAR(128) PRIMARY KEY

@@ -3,8 +3,6 @@ defmodule AnticeilWeb.CommunityAiTest do
 
   @moduletag :db
 
-  alias Anticeil.Core.Kv
-
   test "ai credits report and consume" do
     session = sign_up("ai-credits@example.com")
 
