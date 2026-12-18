@@ -122,10 +122,10 @@ def draw_surgical_mask(c, cx, cy, w, h, shift=0.0, alpha=255):
             fill=with_alpha(TEAL_DEEP, round(alpha * 0.45)),
             width=max(1.0, h * 0.03),
         )
-    c.rounded_rectangle(
-        (left + w * 0.06, bottom - h * 0.14, right - w * 0.06, bottom - h * 0.03),
-        radius=h * 0.05,
-        fill=with_alpha(TEAL, round(alpha * 0.30)),
+    c.line(
+        ((left + w * 0.08, bottom - h * 0.12), (right - w * 0.08, bottom - h * 0.12)),
+        fill=with_alpha(TEAL_DEEP, round(alpha * 0.45)),
+        width=max(1.0, h * 0.03),
     )
     draw_cross(c, right - w * 0.16, cy + h * 0.22, h * 0.13, color=RED, alpha=alpha)
 
@@ -221,8 +221,8 @@ def build_pulse_plate(t):
         points.append((x, y))
     draw_ekg(c, points, color=RED, width=2.2, alpha=210)
     bob = math.sin(2.0 * math.pi * t) * 3.0
-    c.ellipse((368, 20 + bob, 440, 92 + bob), fill=with_alpha(WHITE, 210))
-    draw_cross(c, 404, 56 + bob, 20, color=RED)
+    c.ellipse((374, 18 + bob, 434, 78 + bob), fill=with_alpha(WHITE, 210))
+    draw_cross(c, 404, 48 + bob, 18, color=RED)
     draw_pill(c, 340, 24 + bob * 0.5, 30, 13, color_b=TEAL)
     draw_heart(c, 348, 74 - bob * 0.5, 10, color=RED, alpha=230)
     draw_bandaid(c, 56, 46, 44, 20, alpha=220)
