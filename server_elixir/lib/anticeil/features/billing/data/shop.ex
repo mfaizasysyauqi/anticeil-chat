@@ -1,7 +1,7 @@
 defmodule Anticeil.Features.Billing.Shop do
   alias Anticeil.Core.Kv
 
-  @cosmetic_asset_version "20261218_r48"
+  @cosmetic_asset_version "20261218_r49"
   def cosmetic_asset_version, do: @cosmetic_asset_version
 
   @builtin_ids [
@@ -74,7 +74,12 @@ defmodule Anticeil.Features.Billing.Shop do
     {"capybara_pool_frame", "Capybara Onsen Frame", "profile_frame", true, false, 0, 260},
     {"capybara_river_plate", "Capybara River Plate", "nameplate", true, false, 0, 170},
     {"capybara_splash_fx", "Capybara Splash", "profile_effect", true, false, 0, 180},
-    {"capybara_bundle", "4pc Capybara Onsen Bundle", "bundle", true, true, 0, 640}
+    {"capybara_bundle", "4pc Capybara Onsen Bundle", "bundle", true, true, 0, 640},
+    {"plague_mask_deco", "Plague Doctor Mask", "avatar_decoration", true, false, 0, 220},
+    {"plague_ward_frame", "Plague Ward Frame", "profile_frame", true, true, 0, 260},
+    {"plague_miasma_plate", "Miasma Ward Plate", "nameplate", true, false, 0, 170},
+    {"plague_miasma_fx", "Miasma Bloom", "profile_effect", true, false, 0, 180},
+    {"plague_doctor_bundle", "4pc Plague Doctor Bundle", "bundle", true, true, 0, 640}
   ]
 
   @bundle_children %{
@@ -131,6 +136,12 @@ defmodule Anticeil.Features.Billing.Shop do
       "capybara_pool_frame",
       "capybara_river_plate",
       "capybara_splash_fx"
+    ],
+    "plague_doctor_bundle" => [
+      "plague_mask_deco",
+      "plague_ward_frame",
+      "plague_miasma_plate",
+      "plague_miasma_fx"
     ]
   }
 

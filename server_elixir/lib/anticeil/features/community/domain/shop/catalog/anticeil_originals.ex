@@ -277,6 +277,41 @@ defmodule Anticeil.Features.Community.Shop.Catalog.AnticeilOriginals do
       featured: true,
       description:
         "Paket lengkap 4 item tema Capybara Onsen: Capybara Ears, Onsen Frame, River Plate, & Splash FX."
+    },
+    %{
+      id: "plague_mask_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Masker paruh dokter wabah dengan kacamata kuningan berpendar & topi lebar menutupi separuh avatar."
+    },
+    %{
+      id: "plague_ward_frame",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Bingkai besi tua berbalut miasma hijau dengan masker paruh di puncak, herba, & bulu gagak di tepi kartu."
+    },
+    %{
+      id: "plague_miasma_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Pelat wabah tanpa border berhiaskan masker paruh berkacamata, herba miasma, & kepulan hijau di sisi kanan."
+    },
+    %{
+      id: "plague_miasma_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Miasma hijau-ungu, herba melayang, & kilau kacamata melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "plague_doctor_bundle",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Paket lengkap 4 item tema Plague Doctor: Plague Mask, Ward Frame, Miasma Plate, & Miasma Bloom."
     }
   ]
 

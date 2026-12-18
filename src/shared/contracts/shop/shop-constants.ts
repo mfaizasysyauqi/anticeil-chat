@@ -59,6 +59,12 @@ export const SHOP_BUNDLE_CHILDREN: Record<string, readonly string[]> = {
     'capybara_river_plate',
     'capybara_splash_fx',
   ],
+  plague_doctor_bundle: [
+    'plague_mask_deco',
+    'plague_ward_frame',
+    'plague_miasma_plate',
+    'plague_miasma_fx',
+  ],
 };
 
 export const ITEM_TYPE_OPTIONS = [

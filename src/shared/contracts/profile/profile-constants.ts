@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261218_r48';
+const COSMETIC_ASSET_VERSION = '20261218_r49';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -188,6 +188,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   capybara_river_plate: blenderMediaSet('capybara_river_plate'),
   capybara_splash_fx: blenderMediaSet('capybara_splash_fx'),
   capybara_bundle: blenderMediaSet('capybara_bundle'),
+  plague_mask_deco: blenderMediaSet('plague_mask_deco'),
+  plague_ward_frame: blenderMediaSet('plague_ward_frame'),
+  plague_miasma_plate: blenderMediaSet('plague_miasma_plate'),
+  plague_miasma_fx: blenderMediaSet('plague_miasma_fx'),
+  plague_doctor_bundle: blenderMediaSet('plague_doctor_bundle'),
 };
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
@@ -211,6 +216,7 @@ export const FRAME_OPTIONS = [
   { id: 'winter_glacier_frame', label: 'Glacial Crystal Frame' },
   { id: 'spring_vine_frame', label: 'Verdant Vine Frame' },
   { id: 'capybara_pool_frame', label: 'Capybara Onsen Frame' },
+  { id: 'plague_ward_frame', label: 'Plague Ward Frame' },
 ];
 
 export const EFFECT_OPTIONS = [
@@ -229,6 +235,7 @@ export const EFFECT_OPTIONS = [
   { id: 'winter_blizzard_fx', label: 'Snowfall Flurry' },
   { id: 'spring_petal_fx', label: 'Petal Breeze' },
   { id: 'capybara_splash_fx', label: 'Capybara Splash' },
+  { id: 'plague_miasma_fx', label: 'Miasma Bloom' },
 ];
 
 export const THEME_OPTIONS = [
@@ -260,6 +267,7 @@ export const AVATAR_DECORATION_OPTIONS = [
   { id: 'winter_snowflake_deco', label: 'Frostfall Crown', icon: 'sparkles' },
   { id: 'spring_blossom_deco', label: 'Sakura Meadow Crown', icon: 'flower' },
   { id: 'capybara_ear_deco', label: 'Capybara Ears', icon: 'sparkles' },
+  { id: 'plague_mask_deco', label: 'Plague Doctor Mask', icon: 'sparkles' },
 ];
 
 export const DISPLAY_NAME_STYLE_OPTIONS = [
@@ -285,6 +293,7 @@ const FRAME_RING_MAP: Record<string, string> = {
   winter_glacier_frame: 'ring-2 ring-sky-400/80 ring-offset-2 ring-offset-card',
   spring_vine_frame: 'ring-2 ring-emerald-400/80 ring-offset-2 ring-offset-card',
   capybara_pool_frame: 'ring-2 ring-orange-400/80 ring-offset-2 ring-offset-card',
+  plague_ward_frame: 'ring-2 ring-lime-500/80 ring-offset-2 ring-offset-card',
 };
 
 const FRAME_CARD_BORDER_MAP: Record<string, string> = {
@@ -302,6 +311,7 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
   winter_glacier_frame: 'border border-sky-400/65 shadow-[0_0_20px_rgba(56,189,248,0.24)]',
   spring_vine_frame: 'border border-emerald-400/65 shadow-[0_0_20px_rgba(52,211,153,0.24)]',
   capybara_pool_frame: 'border border-orange-400/65 shadow-[0_0_20px_rgba(251,146,60,0.26)]',
+  plague_ward_frame: 'border border-lime-500/65 shadow-[0_0_20px_rgba(132,204,22,0.24)]',
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
@@ -319,6 +329,7 @@ export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
   winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/12 via-transparent to-cyan-900/18',
   spring_petal_fx: 'bg-gradient-to-b from-pink-400/12 via-transparent to-emerald-900/18',
   capybara_splash_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-orange-500/12',
+  plague_miasma_fx: 'bg-gradient-to-b from-lime-500/12 via-transparent to-purple-950/20',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

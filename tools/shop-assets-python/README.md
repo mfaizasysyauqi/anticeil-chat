@@ -1,4 +1,4 @@
-# Capybara Onsen shop assets
+# Shop cosmetic asset generators
 
 Procedural cosmetics for the Anticeil shop, drawn with Pillow and NumPy.
 
@@ -6,6 +6,7 @@ Procedural cosmetics for the Anticeil shop, drawn with Pillow and NumPy.
 
 ```bash
 python tools/shop-assets-python/generate_capybara.py
+python tools/shop-assets-python/generate_plague_doctor.py
 ```
 
 Optionally pass asset ids to regenerate only some of them:
@@ -14,7 +15,7 @@ Optionally pass asset ids to regenerate only some of them:
 python tools/shop-assets-python/generate_capybara.py capybara_pool_frame capybara_splash_fx
 ```
 
-## Outputs (`public/shop/blender/`)
+## Capybara Onsen outputs (`public/shop/blender/`)
 
 | Asset | Category | Canvas | Frames |
 | --- | --- | --- | --- |
@@ -26,6 +27,16 @@ python tools/shop-assets-python/generate_capybara.py capybara_pool_frame capybar
 
 Each asset is exported as `.apng` (20 fps, `disposal=0`, `blend=0`), `.webp` and `.png`.
 The effect's static PNG is intentionally empty; its first and last APNG frames are fully transparent.
+
+## Plague Doctor outputs (`public/shop/blender/`)
+
+| Asset | Category | Canvas | Frames |
+| --- | --- | --- | --- |
+| `plague_mask_deco` | Avatar Decoration | 320×320 | 64 loop |
+| `plague_ward_frame` | Profile Frame | 300×420 | 64 loop |
+| `plague_miasma_plate` | Nameplate | 480×96 | 24 loop |
+| `plague_miasma_fx` | Profile Effect | 300×420 | 48 once, zero-trace |
+| `plague_doctor_bundle` | Bundle | 320×320 | 32 loop |
 
 ## Register a new asset
 
