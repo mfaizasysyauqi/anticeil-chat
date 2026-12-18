@@ -3,6 +3,8 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
   import Phoenix.Controller, only: [json: 2]
   import AnticeilWeb.Helpers
 
+  require Logger
+
   alias Anticeil.Features.Billing.Presentation.GatewayActions.Support
 
   def midtrans_token(conn, body) do
@@ -168,7 +170,12 @@ defmodule Anticeil.Features.Billing.Presentation.GatewayActions.MidtransActions 
       conn |> put_status(400) |> json(%{ok: false, message: "Missing order_id"})
     else
       if not Anticeil.Features.Billing.Midtrans.verify_notification_signature(body) do
-        conn |> put_status(401) |> json(%{ok: false, message: "Invalid Midtrans signature"})
+        Logger.warning(
+          "Midtrans notification ignored: invalid signature for order #{order_id}. " <>
+            "Pastikan server key di dashboard Midtrans sama dengan AP_MIDTRANS_SERVER_KEY."
+        )
+
+        json(conn, %{status: "ignored"})
       else
         process_midtrans_webhook(order_id, body)
         json(conn, %{status: "ok"})
