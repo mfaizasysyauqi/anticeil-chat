@@ -8,10 +8,6 @@ import { RoleBadge } from '@/shared/ui/members/role-badge';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import {
-  getNameplateTextClassName,
-  useNameplateTextTone,
-} from '@/shared/ui/nameplate-text-tone';
-import {
   resolveCosmeticMediaUrl,
   openUserProfilePopup,
 } from '@/shared/contracts/profile/profile-constants';
@@ -73,11 +69,6 @@ function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
     ? resolveCosmeticMediaUrl('nameplate', memberNameplate, memberCustomUrls)
     : null;
 
-  const nameplateTextTone = useNameplateTextTone({
-    nameplateId: memberNameplate,
-    imageUrl: nameplateMediaUrl,
-  });
-
   const openProfile = () =>
     openUserProfilePopup({
       userId: member.id,
@@ -110,7 +101,6 @@ function MemberRow({ member, isHovered, onHoverChange, t }: MemberRowProps) {
           statusColor={presenceColor(member.status)}
           active={isHovered}
           playMode="on-active"
-          textClassName={getNameplateTextClassName(nameplateTextTone)}
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex items-center gap-1 pointer-events-none">
           <MemberBadges member={member} t={t} />

@@ -10,7 +10,6 @@ import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { FRAME_OPTIONS, EFFECT_OPTIONS } from '@/shared/contracts/profile/profile-constants';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import { getNameplateTextClassName, useNameplateTextTone } from '@/shared/ui/nameplate-text-tone';
 import { NectarLockedSection } from '@/shared/ui/profile/nectar-locked-section.tsx';
 import { EditProfileAvatarSection } from '@/shared/ui/profile/edit-profile-avatar-section.tsx';
 import type { EditProfileFormColumnProps } from '@/shared/ui/profile/edit-profile-form-column-types.ts';
@@ -62,18 +61,6 @@ export function EditProfileFormColumn({
   onOpenThemeColor,
 }: EditProfileFormColumnProps) {
   const { t } = useTranslation();
-  const hoveredNameplateTone = useNameplateTextTone({
-    nameplateId: hoveredShopNameplate?.id ?? null,
-    imageUrl: hoveredShopNameplate
-      ? hoveredShopNameplate.staticFrameSrc ||
-        hoveredShopNameplate.staticImageUrl ||
-        hoveredShopNameplate.webpUrl ||
-        hoveredShopNameplate.animatedUrl ||
-        hoveredShopNameplate.gifUrl ||
-        hoveredShopNameplate.previewIcon ||
-        null
-      : null,
-  });
   return (
     <div
       className={cn(
@@ -164,14 +151,10 @@ export function EditProfileFormColumn({
                 statusColor="hsl(var(--status-offline))"
               />
               {hoveredShopNameplate ? (
-                <span
-                  className={cn(
-                    NAMEPLATE_LAYOUT.SIZES.strip.nameClass,
-                    'min-w-0 truncate',
-                    getNameplateTextClassName(hoveredNameplateTone),
-                  )}
-                >
-                  {hoveredShopNameplate.name}
+                <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]">
+                  <span className={cn(NAMEPLATE_LAYOUT.SIZES.strip.nameClass, 'min-w-0 truncate')}>
+                    {hoveredShopNameplate.name}
+                  </span>
                 </span>
               ) : profileNameplate && profileNameplate !== 'none' ? (
                 <span

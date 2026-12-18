@@ -1,6 +1,5 @@
 import { RotateCcw } from 'lucide-react';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
-import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { NameplateRowPreview } from '@/shared/ui/nameplate-renderer';
 import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
 import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
@@ -34,15 +33,6 @@ export function ShopItemPreview({
   const webpMedia = item.webpUrl;
   const staticMedia = item.staticFrameSrc || item.staticImageUrl;
   const playTriggerKey = `${item.id}-${replayCount}`;
-  const nameplateTone = useImageContrastTone(
-    item.category === 'nameplate' ? staticMedia || webpMedia || primaryMedia : null,
-  );
-  const nameplateTextClass =
-    nameplateTone === 'dark'
-      ? 'text-white'
-      : nameplateTone === 'light'
-        ? 'text-neutral-950'
-        : 'text-foreground';
   const isProfilePreview =
     item.category === 'profile_effect' || item.category === 'profile_frame';
 
@@ -100,7 +90,6 @@ export function ShopItemPreview({
           displayName={currentUser?.name}
           userId={currentUser?.id}
           avatarUrl={currentUser?.avatar}
-          textClassName={nameplateTextClass}
           className="z-10 border border-border/80 bg-card shadow-2xl select-none"
         />
       ) : item.category === 'profile_effect' || item.category === 'profile_frame' ? (

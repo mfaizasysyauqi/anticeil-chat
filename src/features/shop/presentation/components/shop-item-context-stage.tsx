@@ -4,7 +4,6 @@ import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
 import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badge-artwork';
 import { ShopItemProfilePreview } from '@/features/shop/presentation/components/shop-item-profile-preview';
 import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
-import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { useTranslation } from '@/core/i18n/index';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 import { cn } from '@/shared/utils/index';
@@ -34,16 +33,6 @@ export function ShopItemContextStage({
   const userName = currentUser?.name || t('Anticeil Official');
   const userHandle = currentUser?.username || 'anticeil';
   const userAvatar = currentUser?.avatar || currentUser?.imageUrl || null;
-
-  const nameplateTone = useImageContrastTone(
-    item.category === 'nameplate' ? staticMedia || webpMedia || primaryMedia : null,
-  );
-  const nameplateTextClass =
-    nameplateTone === 'dark'
-      ? 'text-white'
-      : nameplateTone === 'light'
-        ? 'text-neutral-950'
-        : 'text-foreground';
 
   if (item.category === 'avatar_decoration' || item.category === 'animated_avatar') {
     const isAnimatedAvatar = item.category === 'animated_avatar';
@@ -137,7 +126,6 @@ export function ShopItemContextStage({
             displayName={userName}
             userId={currentUser?.id}
             avatarUrl={userAvatar}
-            textClassName={nameplateTextClass}
             className="border border-border/70 bg-card shadow-md"
           />
           {MOCK_MEMBERS.filter((m) => m.role === 'online').map((member) => (

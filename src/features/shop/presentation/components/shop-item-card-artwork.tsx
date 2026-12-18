@@ -29,12 +29,6 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
   const nameplateTone = useImageContrastTone(
     item.category === 'nameplate' ? staticUrl || webpUrl || primaryUrl : null,
   );
-  const nameplateTextClass =
-    nameplateTone === 'dark'
-      ? 'text-white'
-      : nameplateTone === 'light'
-        ? 'text-neutral-950'
-        : 'text-foreground';
   const nameplateSkeletonClass =
     nameplateTone === 'dark'
       ? 'bg-white/30'
@@ -86,7 +80,6 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
           displayName={currentUserName}
           userId={currentUser?.id}
           avatarUrl={currentUserAvatar}
-          textClassName={nameplateTextClass}
           revealOnHover
           skeletonClassName={nameplateSkeletonClass}
           className="bg-card border border-border/60 shadow-lg group-hover:border-primary/50 transition-colors"

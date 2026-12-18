@@ -1,10 +1,6 @@
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { NameplateRenderer } from '@/shared/ui/nameplate-renderer';
-import {
-  getNameplateTextClassName,
-  useNameplateTextTone,
-} from '@/shared/ui/nameplate-text-tone';
 import { resolveCosmeticMediaUrl } from '@/shared/contracts/profile/profile-constants';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { cn } from '@/shared/utils/index';
@@ -46,11 +42,6 @@ export function NameplateChatPreview({
         nameplateImageUrl ? { nameplate: nameplateImageUrl } : null,
       )
     : null;
-  const textTone = useNameplateTextTone({
-    nameplateId,
-    imageUrl: hasNameplate ? nameplateMediaUrl : null,
-  });
-
   const renderGhostRow = (barWidthClass: string) => (
     <div key={barWidthClass} aria-hidden="true" className={NAMEPLATE_LAYOUT.CHAT_ROW_CLASS}>
       <span
@@ -99,18 +90,23 @@ export function NameplateChatPreview({
             showStatus
             className="relative z-10"
           />
-          <DisplayNameText
-            name={displayName}
-            userId={userId}
-            displayNameStyle={displayNameStyle}
+          <span
             className={cn(
-              'relative z-10 min-w-0 truncate',
-              NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
-              hasNameplate
-                ? getNameplateTextClassName(textTone)
-                : 'text-sidebar-foreground',
+              'relative z-10 inline-flex min-w-0 max-w-full items-center',
+              hasNameplate && 'rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]',
             )}
-          />
+          >
+            <DisplayNameText
+              name={displayName}
+              userId={userId}
+              displayNameStyle={displayNameStyle}
+              className={cn(
+                'min-w-0 truncate',
+                NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
+                !hasNameplate && 'text-sidebar-foreground',
+              )}
+            />
+          </span>
         </div>
 
         {GHOST_ROW_BAR_WIDTHS.slice(2).map(renderGhostRow)}

@@ -3,7 +3,6 @@ import { cn } from '@/shared/utils/index';
 import { CosmeticMedia, type CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
-import { getDeclaredNameplateTextTone, getNameplateTextClassName } from '@/shared/ui/nameplate-text-tone';
 import { getBuiltinBlenderMedia, hasCustomCosmeticMedia } from '@/shared/contracts/profile/profile-constants';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 
@@ -365,7 +364,6 @@ export interface NameplateRowPreviewProps extends Omit<NameplateRendererProps, '
   avatarDecorationUrl?: string | null;
   statusColor?: string;
   showStatus?: boolean;
-  textClassName?: string;
   revealOnHover?: boolean;
   skeletonClassName?: string;
   mediaClassName?: string;
@@ -381,7 +379,6 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   avatarDecorationUrl,
   statusColor,
   showStatus = true,
-  textClassName,
   revealOnHover = false,
   skeletonClassName,
   mediaClassName,
@@ -390,20 +387,18 @@ export const NameplateRowPreview: React.FC<NameplateRowPreviewProps> = ({
   nameplateId,
   ...rendererProps
 }) => {
-  const resolvedTextClass =
-    textClassName ?? getNameplateTextClassName(getDeclaredNameplateTextTone(nameplateId));
-
   const displayNameText = displayName ? (
-    <DisplayNameText
-      name={displayName}
-      userId={userId}
-      displayNameStyle={displayNameStyle}
-      className={cn(
-        'min-w-0 truncate leading-none',
-        NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
-        resolvedTextClass,
-      )}
-    />
+    <span className="inline-flex min-w-0 max-w-full items-center rounded-md bg-scrim/60 px-1.5 py-0.5 text-white backdrop-blur-[2px]">
+      <DisplayNameText
+        name={displayName}
+        userId={userId}
+        displayNameStyle={displayNameStyle}
+        className={cn(
+          'min-w-0 truncate leading-none',
+          NAMEPLATE_LAYOUT.SIZES.preview.nameClass,
+        )}
+      />
+    </span>
   ) : (
     <div
       className={cn(
