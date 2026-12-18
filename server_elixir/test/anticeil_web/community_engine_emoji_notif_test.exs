@@ -85,7 +85,18 @@ defmodule AnticeilWeb.CommunityEngineEmojiNotifTest do
     )
     """)
 
-    Anticeil.Features.Community.Engine.Schema.ensure_schema()
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_server_sounds (
+      id VARCHAR(128) PRIMARY KEY,
+      hub_id VARCHAR(128) NOT NULL,
+      name VARCHAR(128) NOT NULL,
+      emoji VARCHAR(32) DEFAULT '🔊',
+      volume NUMERIC DEFAULT 1.0,
+      sound_url TEXT,
+      sound_type VARCHAR(64) DEFAULT 'synthesized',
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+    """)
 
     Repo.query!(
       "TRUNCATE anticeil_community_messages, anticeil_community_hubs, anticeil_community_members, anticeil_community_server_emojis, anticeil_community_server_stickers, anticeil_community_server_sounds, anticeil_channel_notifications CASCADE"

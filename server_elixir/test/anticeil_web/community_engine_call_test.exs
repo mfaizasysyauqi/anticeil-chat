@@ -5,6 +5,19 @@ defmodule AnticeilWeb.CommunityEngineCallTest do
   @rs <<30>>
 
   test "voice call rooms enforce the free limit and relay signals and media" do
+    Repo.query!("""
+    CREATE TABLE IF NOT EXISTS anticeil_community_channels (
+      id VARCHAR(128) PRIMARY KEY,
+      name VARCHAR,
+      hub_id VARCHAR(128),
+      is_direct_message BOOLEAN DEFAULT FALSE
+    )
+    """)
+
+    Repo.query!(
+      "ALTER TABLE anticeil_community_channels ADD COLUMN IF NOT EXISTS is_direct_message BOOLEAN DEFAULT FALSE"
+    )
+
     user_a = sign_up("call-a@example.com")
     user_b = sign_up("call-b@example.com")
     user_c = sign_up("call-c@example.com")
