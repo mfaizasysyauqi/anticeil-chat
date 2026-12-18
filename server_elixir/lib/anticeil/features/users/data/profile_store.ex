@@ -152,6 +152,11 @@ defmodule Anticeil.Features.Users.ProfileStore do
 
     display_name_provided = has.(:displayName) or has.(:name)
     resolved_display_name = if has.(:displayName), do: val.(:displayName), else: val.(:name)
+
+    clamped_display_name =
+      if is_binary(resolved_display_name),
+        do: Anticeil.Core.DisplayName.clamp(resolved_display_name),
+        else: resolved_display_name
     banner_provided = has.(:bannerUrl)
     avatar_provided = has.(:avatarUrl)
     bio_provided = has.(:bio)
@@ -301,7 +306,7 @@ defmodule Anticeil.Features.Users.ProfileStore do
     updated_kv =
       base
       |> then(fn m ->
-        if display_name_provided, do: Map.put(m, "displayName", resolved_display_name), else: m
+        if display_name_provided, do: Map.put(m, "displayName", clamped_display_name), else: m
       end)
       |> then(fn m -> if bio_provided, do: Map.put(m, "bio", val.(:bio)), else: m end)
       |> then(fn m ->

@@ -47,6 +47,10 @@ defmodule Anticeil.Features.Auth.Service.Session do
         _ -> first_name
       end
 
+    full_name = Anticeil.Core.DisplayName.clamp("#{first_name} #{last_name}")
+    [first_name | remaining] = String.split(full_name, " ", parts: 2)
+    last_name = List.first(remaining) || ""
+
     image_url = params[:imageUrl] || params["imageUrl"] || nil
     provider = params[:provider] || params["provider"] || "EMAIL"
     password_hash = params[:passwordHash] || params["passwordHash"]

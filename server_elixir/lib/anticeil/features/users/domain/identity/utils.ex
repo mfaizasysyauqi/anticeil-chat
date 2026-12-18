@@ -9,12 +9,7 @@ defmodule Anticeil.Features.Users.Identity.Utils do
     |> String.downcase()
   end
 
-  def normalize_full_name_input(raw) do
-    raw
-    |> to_string()
-    |> String.trim()
-    |> String.replace(~r/\s+/, " ")
-  end
+  def normalize_full_name_input(raw), do: Anticeil.Core.DisplayName.normalize(raw)
 
   def split_full_name(full_name) do
     clean = normalize_full_name_input(full_name)

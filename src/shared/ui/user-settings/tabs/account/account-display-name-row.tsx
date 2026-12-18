@@ -6,6 +6,8 @@ import { useTranslation } from '@/core/i18n/index';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatCooldownLabel } from '@/shared/ui/user-settings/tabs/account/account-cooldown.ts';
 
+const DISPLAY_NAME_MAX_LENGTH = 64;
+
 interface AccountDisplayNameRowProps {
   currentUserId?: string;
   currentUserName: string;
@@ -105,10 +107,15 @@ export function AccountDisplayNameRow({
             onChange={(e) => setEditDisplayNameInput(e.target.value)}
             placeholder={t('Nama Lengkap')}
             disabled={isDisplayNameCooldownActive && !canRevertDisplayName}
-            maxLength={64}
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
             className="text-xs h-9 bg-input border-border text-foreground"
             autoFocus
           />
+          <div className="flex justify-end">
+            <span className="text-xss text-muted-foreground tabular-nums">
+              {editDisplayNameInput.length}/{DISPLAY_NAME_MAX_LENGTH}
+            </span>
+          </div>
           {isDisplayNameCooldownActive && (
             <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/25 text-2xs text-warning-text leading-relaxed">
               {canRevertDisplayName && previousDisplayName

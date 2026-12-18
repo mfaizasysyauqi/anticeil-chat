@@ -194,12 +194,14 @@ defmodule Anticeil.Features.Users.Identity.Mutations do
   def update_my_display_name(user_id, raw_display_name) do
     clean_next = Utils.normalize_full_name_input(raw_display_name)
 
-    if String.length(clean_next) < 2 or String.length(clean_next) > 64 do
+    max_length = Anticeil.Core.DisplayName.max_length()
+
+    if String.length(clean_next) < 2 or String.length(clean_next) > max_length do
       {:error,
        %{
          status: 400,
          error: "INVALID_DISPLAY_NAME",
-         message: "Nama tampilan harus terdiri dari 2 hingga 64 karakter."
+         message: "Nama tampilan harus terdiri dari 2 hingga #{max_length} karakter."
        }}
     else
       do_update_display_name(user_id, clean_next)
