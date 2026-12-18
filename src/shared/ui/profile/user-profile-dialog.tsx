@@ -48,9 +48,9 @@ export interface UserProfileDialogProps {
 
 const ANCHOR_POSITION_CLASSES: Record<ProfileDialogAnchor, string> = {
   'bottom-left':
-    'fixed bottom-[70px] left-2 right-2 sm:right-auto sm:left-3 md:left-4 z-50 max-h-[min(580px,calc(100dvh-158px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
+    'fixed bottom-[70px] left-2 right-2 mx-auto sm:mx-0 sm:right-auto sm:left-10 z-50 max-h-[min(580px,calc(100dvh-158px))] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-150',
   'top-right':
-    'fixed top-[84px] lg:top-[89px] left-2 right-2 sm:left-auto sm:right-4 z-50 max-h-[min(580px,calc(100dvh-156px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
+    'fixed top-[84px] lg:top-[89px] left-2 right-2 mx-auto sm:mx-0 sm:left-auto sm:right-10 z-50 max-h-[min(580px,calc(100dvh-156px))] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150',
   center:
     'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 max-h-[min(580px,calc(100dvh-96px))] animate-in fade-in-0 zoom-in-95 duration-150',
 };
