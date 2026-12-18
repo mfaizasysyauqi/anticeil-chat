@@ -289,16 +289,30 @@ def draw_capybara(c, cx, cy, radius, wiggle=0.0, squash=1.0):
     )
 
 
+def ear_art(angle):
+    size = (64, 80)
+    ec = Canvas(size)
+    cx, cy = size[0] / 2, size[1] / 2 + 4
+    ear_w, ear_h = 16, 20
+    ec.ellipse((cx - ear_w, cy - ear_h, cx + ear_w, cy + ear_h), fill=FUR_SHADE)
+    ec.ellipse((cx - ear_w + 3, cy - ear_h + 2, cx + ear_w - 3, cy + ear_h - 4), fill=FUR)
+    ec.ellipse((cx - 8, cy - 9, cx + 8, cy + 7), fill=EAR_INNER)
+    ec.ellipse((cx - 5, cy + 1, cx + 5, cy + 6), fill=with_alpha((58, 32, 20), 100))
+    ec.ellipse((cx - 3, cy - 7, cx + 1, cy - 2), fill=with_alpha(FUR_LIGHT, 140))
+    return ec.finish().rotate(angle, expand=True, resample=Image.BICUBIC)
+
+
 def build_ear_deco(t):
     c = Canvas((320, 320))
     wiggle = math.sin(2.0 * math.pi * t) * 0.6
     bob = math.sin(2.0 * math.pi * t + 0.8) * 4.0
     for side in (-1, 1):
-        ex = 160 + side * 46 + wiggle * side * 6
-        ey = 50 - wiggle * 3
-        c.ellipse((ex - 26, ey - 26, ex + 26, ey + 26), fill=FUR_SHADE)
-        c.ellipse((ex - 15, ey - 15, ex + 15, ey + 15), fill=EAR_INNER)
-        c.ellipse((ex - 6, ey - 9, ex + 2, ey - 1), fill=with_alpha(FUR_LIGHT, 150))
+        ear = ear_art(-side * 16)
+        layer = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
+        px = 160 + side * 50 + wiggle * side * 4 - ear.width / 2
+        py = 42 - wiggle * 2 - ear.height / 2
+        layer.paste(ear, (round(px), round(py)), ear)
+        c.composite(layer)
     draw_orange(c, 160, 24 + bob, 14, rotation=t * 2.0 * math.pi)
     draw_paw(c, 62, 224 + bob * 0.6, 16, color=PAW)
     draw_paw(c, 258, 206 - bob * 0.6, 12, color=with_alpha(PAW, 180))
@@ -373,7 +387,7 @@ def build_splash_effect(t):
         ox = 50 + ((index * 71) % 200) + math.sin(u * 2.0 * math.pi + index) * 16
         oy = 330 - u * 230
         draw_orange(c, ox, oy, 9 + (index % 3) * 3, rotation=u * 2.0 * math.pi, alpha=round(255 * envelope * (1.0 - u * 0.5)))
-    draw_capybara(c, 150, 414 - 6 * envelope, 32, wiggle=math.sin(2.0 * math.pi * t))
+    draw_capybara(c, 150, 352 - 8 * envelope, 32, wiggle=math.sin(2.0 * math.pi * t))
     c.composite(steam_wisps((300, 420), t, ((110, 210, 30), (190, 250, 34)), alpha=0.22), strength=envelope)
     c.composite(sparkle_field((300, 420), t, ((60, 260, 9, 1.2), (238, 300, 10, 0.9), (150, 120, 8, 1.4), (210, 220, 7, 0.7))), strength=envelope)
     result = c.finish()
