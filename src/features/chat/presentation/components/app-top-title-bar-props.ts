@@ -1,4 +1,5 @@
 import type { Colony, ColonyChannel } from '@/core/types';
+import type { NotificationItem } from '@/shared/contracts/notifications/notification';
 
 export interface AppTopTitleBarProps {
   activeColony?: Colony | null;
@@ -8,5 +9,6 @@ export interface AppTopTitleBarProps {
   isFriendsView?: boolean;
   isAiCommandCenterView?: boolean;
   onOpenDocs?: () => void;
+  onJumpToNotification?: (item: NotificationItem) => void;
   className?: string;
 }

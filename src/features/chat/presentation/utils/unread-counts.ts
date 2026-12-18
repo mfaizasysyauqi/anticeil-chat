@@ -34,7 +34,7 @@ export function isDmUnreadTarget({ channel, channelId }: Pick<UnreadTarget, 'cha
 }
 
 export function resolveUnreadPeerIds({ channel, channelId, currentUserId }: UnreadTarget): string[] {
-  if (channel?.dmUserId) return [channel.dmUserId];
+  if (channel?.dmUserId) return channel.dmUserId === currentUserId ? [] : [channel.dmUserId];
   if (Array.isArray(channel?.dmUserIds) && channel.dmUserIds.length > 0) {
     return channel.dmUserIds.filter((id) => id && id !== currentUserId);
   }
@@ -45,17 +45,35 @@ export function resolveUnreadPeerIds({ channel, channelId, currentUserId }: Unre
     .filter((part) => part && part !== currentUserId && part !== 'chat');
 }
 
+function isGroupDmTarget({ channel, channelId }: Pick<UnreadTarget, 'channel' | 'channelId'>): boolean {
+  return Boolean(channel?.isGroupDm || channelId.startsWith('gdm-'));
+}
+
+function resolveDmPeerKeys(target: UnreadTarget): string[] {
+  if (isGroupDmTarget(target)) return [];
+  return resolveUnreadPeerIds(target).flatMap((peerId) => [peerId, `dm-${peerId}`]);
+}
+
 export function resolveUnreadAggregateKeys(target: UnreadTarget): string[] {
   const keys = new Set<string>([target.channelId]);
-  if (target.channel?.hubId) keys.add(target.channel.hubId);
+  if (target.channel?.hubId && target.channel.hubId !== 'anticeil') {
+    keys.add(target.channel.hubId);
+  }
   if (target.channel?.colonyId && target.channel.colonyId !== 'anticeil') {
     keys.add(target.channel.colonyId);
   }
-  for (const peerId of resolveUnreadPeerIds(target)) {
-    keys.add(peerId);
-    keys.add(`dm-${peerId}`);
+  for (const key of resolveDmPeerKeys(target)) {
+    keys.add(key);
   }
   return [...keys];
+}
+
+export function resolveChannelUnread(counts: UnreadCounts, target: UnreadTarget): number {
+  const peerUnread = resolveDmPeerKeys(target).reduce(
+    (max, key) => Math.max(max, toUnreadCount(counts[key])),
+    0,
+  );
+  return Math.max(toUnreadCount(counts[target.channelId]), peerUnread);
 }
 
 export function incrementUnreadCounts(counts: UnreadCounts, target: UnreadTarget): UnreadCounts {
@@ -72,11 +90,23 @@ export function incrementUnreadCounts(counts: UnreadCounts, target: UnreadTarget
 export function clearChannelUnreadCounts(counts: UnreadCounts, target: UnreadTarget): UnreadCounts {
   const next = { ...counts };
   const channelUnread = toUnreadCount(next[target.channelId]);
+  const peerKeys = new Set(resolveDmPeerKeys(target));
+  const peerUnread = [...peerKeys].reduce(
+    (max, key) => Math.max(max, toUnreadCount(next[key])),
+    channelUnread,
+  );
+
   for (const key of resolveUnreadAggregateKeys(target)) {
-    next[key] = key === target.channelId ? 0 : Math.max(0, toUnreadCount(next[key]) - channelUnread);
+    if (key === target.channelId) {
+      next[key] = 0;
+    } else if (peerKeys.has(key)) {
+      next[key] = Math.max(0, toUnreadCount(next[key]) - peerUnread);
+    } else {
+      next[key] = Math.max(0, toUnreadCount(next[key]) - channelUnread);
+    }
   }
   if (isDmUnreadTarget(target)) {
-    next.anticeil = Math.max(0, toUnreadCount(next.anticeil) - channelUnread);
+    next.anticeil = Math.max(0, toUnreadCount(next.anticeil) - peerUnread);
   }
   return next;
 }

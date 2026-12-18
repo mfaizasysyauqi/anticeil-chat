@@ -118,8 +118,22 @@ export function deriveRailFriends({
 
     const friendId = otherMember?.id || otherId || dm.id.replace('dm-', '');
     if (isSelfOrBot(friendId, resolvedName, otherMember?.isBot || otherMember?.role === 'bot')) continue;
+    const unreadCount = Math.max(
+      Number(unreadCounts?.[dm.id] ?? 0),
+      Number(unreadCounts?.[friendId] ?? 0),
+      Number(unreadCounts?.[`dm-${friendId}`] ?? 0),
+    );
+    const existingIndex = list.findIndex((item) => item.id === friendId);
+    if (existingIndex >= 0) {
+      const existing = list[existingIndex];
+      list[existingIndex] = {
+        ...existing,
+        dmChannelId: existing.dmChannelId || dm.id,
+        unreadCount: Math.max(Number(existing.unreadCount || 0), unreadCount),
+      };
+      continue;
+    }
     if (seenIds.has(friendId) || seenNames.has(lowerName)) continue;
-    const unreadCount = Number(unreadCounts?.[dm.id] ?? 0);
     const isKnownFriend = Array.isArray(friends) && friends.some((f) => f.id === friendId);
     if (Array.isArray(friends) && !isKnownFriend && unreadCount === 0) continue;
     seenIds.add(friendId);

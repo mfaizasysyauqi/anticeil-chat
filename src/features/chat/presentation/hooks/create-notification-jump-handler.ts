@@ -15,23 +15,30 @@ export function createNotificationJumpHandler({
 }: NotificationJumpHandlerParams) {
   return (item: any) => {
     if (!item) return;
-    handleMarkNotificationRead(item.id);
-    const targetColonyId = item.colonyId || 'anticeil';
+    if (item.id) handleMarkNotificationRead(item.id);
+
     const isDirectMessage = Boolean(
       item.channelId?.startsWith('dm-') || item.channelId?.startsWith('gdm-')
     );
 
-    setActiveColonyId(targetColonyId);
-    if (item.channelId) {
-      setActiveChannelId(item.channelId);
+    if (!item.channelId) {
+      const isFriendActivity = String(item.type || '').startsWith('friend');
+      setActiveColonyId('anticeil');
+      setActiveChannelId('');
+      setHomeView(isFriendActivity ? 'friends' : 'notifications');
+      navigate(isFriendActivity ? '/friends' : '/notifications');
+      return;
     }
+
+    const targetColonyId = isDirectMessage ? 'anticeil' : item.colonyId || 'anticeil';
+
+    setActiveColonyId(targetColonyId);
+    setActiveChannelId(item.channelId);
     setHomeView(null as any);
 
     if (isDirectMessage) {
       navigate(`/channels/@me/${item.channelId}`);
-    } else if (targetColonyId && targetColonyId !== 'anticeil') {
-      navigate(`/channels/${targetColonyId}${item.channelId ? '/' + item.channelId : ''}`);
-    } else if (item.channelId) {
+    } else {
       navigate(`/channels/${targetColonyId}/${item.channelId}`);
     }
 

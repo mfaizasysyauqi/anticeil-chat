@@ -95,6 +95,7 @@ export interface ChatChannelViewProps {
   handleDeleteMessage: (messageId: string, scope?: 'me' | 'everyone') => void;
   handleLaunchAntApp: (appId: string, autoJoin?: boolean, channelId?: string, colonyId?: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement>;
+  activeUnreadCount?: number;
   stagedAttachment: CommunityAttachment | null;
   setStagedAttachment: (att: CommunityAttachment | null) => void;
   stagedAttachments?: CommunityAttachment[];

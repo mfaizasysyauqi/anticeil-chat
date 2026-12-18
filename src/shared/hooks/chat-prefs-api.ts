@@ -112,6 +112,25 @@ export function formatMuteLabel(entry: MutedEntry | null, t: (s: string) => stri
   return t('Dibisukan selamanya');
 }
 
+export function clearChatPrefsUnread(userId: string | undefined, targetId: string): void {
+  const key = getStorageKey(userId);
+  const id = String(targetId || '');
+  if (!key || !id) return;
+  const prefs = readLocalPrefs(userId);
+  if (!prefs.unreadIds.includes(id)) return;
+  const next: ChatPrefs = {
+    ...prefs,
+    unreadIds: prefs.unreadIds.filter((item) => item !== id),
+  };
+  writeLocalPrefs(userId, next);
+  broadcastPrefs(next);
+  if (userId && userId !== 'default-user') {
+    api
+      .put('/v1/community/chat-prefs/action', { userId, targetId: id, action: 'mark_read' })
+      .catch(() => undefined);
+  }
+}
+
 export function useChatPrefs(userId?: string) {
   const [prefs, setPrefs] = useState<ChatPrefs>(() => readLocalPrefs(userId));
   const [isSynced, setIsSynced] = useState(false);

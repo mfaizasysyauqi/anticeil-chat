@@ -55,6 +55,7 @@ export function ChatChannelFeed({
     selectedAntAppId,
     activeCallChannelId,
     messagesEndRef,
+    activeUnreadCount,
     colonies = [],
     friends,
     displayMembers,
@@ -148,6 +149,7 @@ export function ChatChannelFeed({
         activeAntAppId={selectedAntAppId}
         activeCallChannelId={activeCallChannelId}
         messagesEndRef={messagesEndRef}
+        unreadCount={activeUnreadCount}
         colonies={colonies}
         friends={friends}
         members={displayMembers || members}

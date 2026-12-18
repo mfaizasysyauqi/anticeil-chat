@@ -101,7 +101,7 @@ export function useUrlSync({
         setHomeView?.('shop');
         setActiveColonyId?.('anticeil');
         setActiveChannelId?.('');
-      } else if (pathname === '/friends') {
+      } else if (pathname === '/friends' || pathname === '/messages') {
         setHomeView?.('friends');
         setActiveColonyId?.('anticeil');
         setActiveChannelId?.('');
@@ -110,6 +110,9 @@ export function useUrlSync({
         setActiveColonyId?.('anticeil');
         if (parts[2]) {
           setActiveChannelId?.(decodeURIComponent(parts[2]));
+        } else {
+          setHomeView?.('friends');
+          setActiveChannelId?.('');
         }
       } else if (pathname.startsWith('/channels/')) {
         const parts = rawPathname.split('/').filter(Boolean);
@@ -186,7 +189,7 @@ export function useUrlSync({
           setHomeView?.('shop');
           setActiveColonyId?.('anticeil');
           setActiveChannelId?.('');
-        } else if (pathname === '/friends') {
+        } else if (pathname === '/friends' || pathname === '/messages') {
           setHomeView?.('friends');
           setActiveColonyId?.('anticeil');
           setActiveChannelId?.('');
@@ -195,6 +198,9 @@ export function useUrlSync({
           setActiveColonyId?.('anticeil');
           if (parts[2]) {
             setActiveChannelId?.(decodeURIComponent(parts[2]));
+          } else {
+            setHomeView?.('friends');
+            setActiveChannelId?.('');
           }
         } else if (pathname.startsWith('/channels/')) {
           const parts = rawPathname.split('/').filter(Boolean);
@@ -264,9 +270,14 @@ export function useUrlSync({
           case 'colonies':
             targetPath = '/colonies';
             break;
-          case 'friends':
-            targetPath = '/friends';
+          case 'friends': {
+            const currentPath = window.location.pathname.toLowerCase();
+            targetPath =
+              currentPath === '/messages' || currentPath === '/channels/@me'
+                ? window.location.pathname
+                : '/friends';
             break;
+          }
           case 'shop':
             targetPath = '/shop';
             break;

@@ -26,6 +26,7 @@ export function AppTopTitleBar({
   isFriendsView,
   isAiCommandCenterView,
   onOpenDocs,
+  onJumpToNotification,
   className,
 }: AppTopTitleBarProps) {
   const { t } = useTranslation();
@@ -115,6 +116,7 @@ export function AppTopTitleBar({
       <div className="flex items-center justify-end gap-1 min-w-16 sm:min-w-48 shrink-0">
         {/* Global Inbox Popover */}
         <InboxPopover
+          onJumpToNotification={onJumpToNotification}
           triggerClassName="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded"
         />
 

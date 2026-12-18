@@ -3,11 +3,15 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/core/network/api';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
+import { hasHydratedUnreadCounts } from '@/shared/utils/rail-utils';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { getClosedDmIds } from '@/features/chat/data/chat-defaults';
+import { clearChatPrefsUnread } from '@/shared/hooks/chat-prefs-api';
 import {
   clearChannelUnreadCounts,
   incrementUnreadCounts,
+  resolveChannelUnread,
+  resolveUnreadPeerIds,
   toUnreadCount,
   type UnreadCounts,
 } from '@/features/chat/presentation/utils/unread-counts';
@@ -33,6 +37,25 @@ export function useUnreadCountsSync({
 }: UseUnreadCountsSyncOptions) {
   const currentUserId = String(currentUser?.id || '');
   const cleanedClosedDmIdsRef = useRef<Set<string>>(new Set());
+  const openedChannelUnreadRef = useRef<{ channelId: string | null; count: number }>({
+    channelId: null,
+    count: 0,
+  });
+
+  const activeChannelId = activeChannel?.id ?? null;
+  if (activeChannelId !== openedChannelUnreadRef.current.channelId) {
+    openedChannelUnreadRef.current = {
+      channelId: activeChannelId,
+      count: activeChannelId
+        ? resolveChannelUnread(unreadCounts ?? {}, {
+            channel: activeChannel || undefined,
+            channelId: activeChannelId,
+            currentUserId,
+          })
+        : 0,
+    };
+  }
+  const activeUnreadCount = openedChannelUnreadRef.current.count;
 
   const unreadQuery = useQuery({
     queryKey: ['unread-counts', currentUserId],
@@ -61,18 +84,19 @@ export function useUnreadCountsSync({
   const markReadMutation = useMutation({
     mutationFn: (channelId: string) => channelApi.markChannelRead(channelId, currentUserId),
   });
+  const { mutateAsync: markChannelReadRequest } = markReadMutation;
+  const lastMarkedReadChannelRef = useRef<string | null>(null);
 
   const markChannelRead = useCallback(
     (channelId: string) => {
-      markReadMutation
-        .mutateAsync(channelId)
+      markChannelReadRequest(channelId)
         .then(() => {
           window.dispatchEvent(new CustomEvent('anticeil_notification_updated'));
           return refreshUnreadCounts();
         })
         .catch(() => undefined);
     },
-    [markReadMutation, refreshUnreadCounts],
+    [markChannelReadRequest, refreshUnreadCounts],
   );
 
   useEffect(() => {
@@ -101,12 +125,30 @@ export function useUnreadCountsSync({
 
   useEffect(() => {
     const channelId = activeChannel?.id;
-    if (!channelId || !currentUserId) return;
-    setUnreadCounts((prev) =>
-      clearChannelUnreadCounts(prev, { channel: activeChannel || undefined, channelId, currentUserId }),
-    );
+    if (!channelId || !currentUserId) {
+      lastMarkedReadChannelRef.current = null;
+      return;
+    }
+    if (lastMarkedReadChannelRef.current === channelId) return;
+    if (!unreadQuery.isFetched) return;
+    lastMarkedReadChannelRef.current = channelId;
+    const target = { channel: activeChannel || undefined, channelId, currentUserId };
+    const counts =
+      unreadQuery.data && !hasHydratedUnreadCounts(unreadCounts)
+        ? unreadQuery.data
+        : unreadCounts ?? {};
+    const channelUnread = resolveChannelUnread(counts, target);
+    openedChannelUnreadRef.current = { channelId, count: channelUnread };
+    if (channelUnread > 0) {
+      setUnreadCounts((prev) => clearChannelUnreadCounts(prev, target));
+    }
+    const prefIds = new Set<string>([channelId]);
+    if (!activeChannel?.isGroupDm && !channelId.startsWith('gdm-')) {
+      resolveUnreadPeerIds(target).forEach((peerId) => prefIds.add(peerId));
+    }
+    prefIds.forEach((id) => clearChatPrefsUnread(currentUserId, id));
     markChannelRead(channelId);
-  }, [activeChannel, currentUserId, markChannelRead, setUnreadCounts]);
+  }, [activeChannel, currentUserId, markChannelRead, setUnreadCounts, unreadQuery.isFetched]);
 
   useEffect(() => {
     if (!socket) return;
@@ -149,5 +191,5 @@ export function useUnreadCountsSync({
     setUnreadCounts,
   ]);
 
-  return { refreshUnreadCounts };
+  return { refreshUnreadCounts, activeUnreadCount };
 }

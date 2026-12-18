@@ -36,6 +36,7 @@ export interface ColonyChannelsSidebarProps {
   activeThread: any;
   setActiveThread: (thread: any) => void;
   activeCallCounts?: Record<string, number>;
+  unreadCounts?: Record<string, number | string>;
   onItemClick?: () => void;
   onOpenInvite: () => void;
   onOpenServerSettings: (section?: ColonySettingsSection) => void;
@@ -74,6 +75,7 @@ export function ColonyChannelsSidebar({
   activeThread,
   setActiveThread,
   activeCallCounts = {},
+  unreadCounts,
   onItemClick,
   onOpenInvite,
   onOpenServerSettings,
@@ -150,6 +152,7 @@ export function ColonyChannelsSidebar({
           setActiveCallChannelId={setActiveCallChannelId}
           setIsCallPiP={setIsCallPiP}
           activeCallCounts={activeCallCounts}
+          unreadCounts={unreadCounts}
           selectedAntAppId={selectedAntAppId}
           threadsMap={threadsMap}
           channelThreads={channelThreads}

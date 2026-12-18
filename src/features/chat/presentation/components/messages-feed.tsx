@@ -54,6 +54,7 @@ export interface MessagesFeedProps {
   activeAntAppId?: string | null;
   activeCallChannelId?: string | null;
   messagesEndRef?: React.RefObject<HTMLDivElement>;
+  unreadCount?: number;
   colonies?: Colony[];
   onAddMemberToGroup?: (memberId: string) => void;
   friends?: {
@@ -93,6 +94,7 @@ export function MessagesFeed({
   activeAntAppId,
   activeCallChannelId,
   messagesEndRef,
+  unreadCount = 0,
   colonies = [],
   onAddMemberToGroup,
   friends,
@@ -235,15 +237,17 @@ export function MessagesFeed({
             </div>
           ) : (
             (() => {
-              const unreadCount = activeChannel?.unreadCount || 0;
+              const effectiveUnreadCount = Math.max(0, Number(unreadCount) || 0);
               const unreadStartIndex =
-                unreadCount > 0 ? Math.max(0, filteredMessages.length - unreadCount) : -1;
+                effectiveUnreadCount > 0
+                  ? Math.max(0, filteredMessages.length - effectiveUnreadCount)
+                  : -1;
 
               return filteredMessages.map((msg, index) => {
                 const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
                 const isNewDay =
                   !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');
-                const isUnreadDivider = index === unreadStartIndex && unreadStartIndex > 0;
+                const isUnreadDivider = index === unreadStartIndex && unreadStartIndex >= 0;
 
                 return (
                   <React.Fragment key={msg.id}>

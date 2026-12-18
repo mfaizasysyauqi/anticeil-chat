@@ -16,6 +16,7 @@ export interface FriendsViewProps {
   currentUser?: any;
   members?: any[];
   dmChannels?: any[];
+  unreadCounts?: Record<string, number | string>;
   onSelectDmChannel?: (channelId: string) => void;
   onOpenCreateGroupDm?: () => void;
   onAcceptRequest: (req: FriendRequest) => void;
