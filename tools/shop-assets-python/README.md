@@ -48,6 +48,18 @@ The effect's static PNG is intentionally empty; its first and last APNG frames a
 | `medic_heal_fx` | Profile Effect | 300×420 | 48 once, zero-trace |
 | `medic_rescue_bundle` | Bundle | 320×320 | 32 loop |
 
+## Effect remakes (`public/shop/blender/`)
+
+```bash
+python tools/shop-assets-python/generate_effects.py
+```
+
+| Asset | Product label | Canvas | Frames |
+| --- | --- | --- | --- |
+| `spring_petal_fx` | Petal Breeze | 300×420 | 48 once, zero-trace |
+| `skeleton_soul_fx` | Soul Wisp | 300×420 | 48 once, zero-trace |
+| `summer_sunburst_fx` | Sunburst Splash | 300×420 | 48 once, zero-trace |
+
 ## Register a new asset
 
 Follow `public/shop/blender/README.md` section 4: media and option maps in

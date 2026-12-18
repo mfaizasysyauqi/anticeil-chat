@@ -93,18 +93,59 @@ def draw_ekg(c, points, color=RED, width=2.5, alpha=255):
     c.line(points, fill=with_alpha(color, alpha), width=width)
 
 
-def draw_surgical_mask(c, cx, cy, w, h, shift=0.0, alpha=255):
+def catmull_rom(anchors, samples=14):
+    padded = [anchors[0]] + list(anchors) + [anchors[-1]]
+    points = []
+    for index in range(len(padded) - 3):
+        p0, p1, p2, p3 = padded[index : index + 4]
+        for step in range(samples):
+            s = step / samples
+            points.append(
+                tuple(
+                    0.5
+                    * (
+                        2 * p1[axis]
+                        + (-p0[axis] + p2[axis]) * s
+                        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * s * s
+                        + (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * s * s * s
+                    )
+                    for axis in (0, 1)
+                )
+            )
+    points.append(padded[-2])
+    return points
+
+
+def draw_avatar_mask_tie(c, cx, cy, w, h, side, avatar_cx, avatar_cy, avatar_r, alpha=255):
+    radius = h * 0.34
+    corner_x = cx + side * (w / 2 - radius + radius * 0.707)
+    corner_y = cy + h / 2 - radius + radius * 0.707
+    anchors = (
+        (cx + side * (w / 2 - 14), cy - h * 0.40),
+        (avatar_cx + side * avatar_r, avatar_cy),
+        (corner_x, corner_y),
+    )
+    c.line(
+        catmull_rom(anchors),
+        fill=with_alpha(TEAL_DEEP, round(alpha * 0.85)),
+        width=max(1.2, h * 0.045),
+    )
+
+
+def draw_surgical_mask(c, cx, cy, w, h, shift=0.0, alpha=255, ties=True):
     left, right = cx - w / 2, cx + w / 2
     top, bottom = cy - h / 2, cy + h / 2
-    for side in (-1, 1):
-        loop_x = cx + side * w * 0.60
-        c.arc(
-            (loop_x - w * 0.16, top - h * 0.18, loop_x + w * 0.16, bottom + h * 0.10),
-            90 if side > 0 else 270,
-            270 if side > 0 else 90,
-            fill=with_alpha(TEAL_DEEP, round(alpha * 0.85)),
-            width=max(1.0, h * 0.045),
-        )
+    if ties:
+        for side in (-1, 1):
+            outer = cx + side * w * 0.76
+            inner = cx + side * (w * 0.5 - 14)
+            c.arc(
+                (min(inner, outer), cy - h * 0.34, max(inner, outer), cy + h * 0.34),
+                40 if side < 0 else 220,
+                320 if side < 0 else 140,
+                fill=with_alpha(TEAL_DEEP, round(alpha * 0.85)),
+                width=max(1.0, h * 0.045),
+            )
     c.rounded_rectangle(
         (left, top, right, bottom),
         radius=h * 0.34,
@@ -165,7 +206,9 @@ def heartbeat_rings(size, t, center, color=RED, alpha=0.8):
 def build_medic_mask_deco(t):
     c = Canvas((320, 320))
     wiggle = math.sin(2.0 * math.pi * t)
-    draw_surgical_mask(c, 160, 212 + wiggle * 2, 150, 74, shift=wiggle, alpha=255)
+    for side in (-1, 1):
+        draw_avatar_mask_tie(c, 160, 212 + wiggle * 2, 150, 74, side, 160, 160, 120)
+    draw_surgical_mask(c, 160, 212 + wiggle * 2, 150, 74, shift=wiggle, alpha=255, ties=False)
     c.composite(medic_glow((320, 320), t, ((160, 200, 70), (60, 120, 34), (260, 120, 34)), alpha=0.18))
     c.composite(sparkle_field((320, 320), t, ((70, 250, 8, 1.0), (252, 240, 9, 1.3), (170, 300, 7, 0.8))))
     return c.finish()
@@ -231,37 +274,79 @@ def build_pulse_plate(t):
     return c.finish()
 
 
+def ekg_offset(u):
+    if u < 0.20:
+        return 0.0
+    if u < 0.24:
+        return -0.10
+    if u < 0.29:
+        return 0.85
+    if u < 0.34:
+        return -0.35
+    if u < 0.40:
+        return 0.12
+    return 0.0
+
+
+def ekg_points(width, baseline, amplitude, phase, step=3):
+    points = []
+    for x in range(0, width + step, step):
+        u = (x / 110.0 + phase) % 1.0
+        points.append((x, baseline - amplitude * ekg_offset(u)))
+    return points
+
+
 def build_heal_effect(t):
     c = Canvas((300, 420))
     envelope = math.sin(math.pi * t) ** 0.75
     if envelope <= 0.0:
         return c.finish()
-    c.composite(heartbeat_rings((300, 420), t, (150, 320), color=TEAL, alpha=0.55), strength=envelope)
-    c.composite(heartbeat_rings((300, 420), t + 0.35, (150, 320), color=RED, alpha=0.35), strength=envelope)
-    c.composite(medic_glow((300, 420), t, ((150, 330, 110), (70, 220, 50), (230, 240, 54)), alpha=0.34), strength=envelope)
+
+    beat = abs(math.sin(2.0 * math.pi * t * 3.0)) ** 4
+    heart_y = 156
+    heart_r = 30 * (1.0 + 0.16 * beat)
+
+    c.composite(heartbeat_rings((300, 420), t, (150, heart_y), color=RED, alpha=0.45), strength=envelope)
+    c.composite(
+        medic_glow((300, 420), t, ((150, heart_y, 90), (250, 300, 40), (50, 320, 40)), alpha=0.30),
+        strength=envelope,
+    )
+    draw_heart(c, 150, heart_y, heart_r, color=RED)
+
+    baseline = 300
+    phase = t * 1.6
+    draw_ekg(c, ekg_points(300, baseline, 24, phase), color=TEAL_DEEP, width=2.0, alpha=110)
+    head = ((t * 1.6) % 1.0) * 300 + 60
+    window = [(x, y) for (x, y) in ekg_points(300, baseline, 24, phase) if head - 80 <= x <= head]
+    if len(window) > 1:
+        draw_ekg(c, window, color=RED, width=3.0, alpha=235)
+
     for index, (px, py, size_px, speed) in enumerate(
-        ((60, 380, 9, 0.6), (150, 400, 12, 0.5), (240, 390, 8, 0.7), (110, 260, 7, 0.4))
+        ((60, 380, 8, 0.6), (150, 400, 10, 0.5), (240, 390, 7, 0.7), (110, 250, 6, 0.4))
     ):
         u = (t * speed + index * 0.21) % 1.0
         x = px + math.sin(2.0 * math.pi * (t + index)) * size_px * 1.6
         y = py - u * size_px * 12.0
         fade = math.sin(math.pi * u) * envelope
         draw_cross(c, x, y, size_px * 0.55, color=TEAL, alpha=round(190 * fade))
-    for index in range(5):
+
+    for index in range(3):
         seed = (index * 41) % 100 / 100
         u = (t + seed) % 1.0
-        px = 40 + ((index * 83) % 220) + math.sin(u * 2.0 * math.pi + index) * 14
-        py = 370 - u * 240
+        px = 60 + ((index * 83) % 180) + math.sin(u * 2.0 * math.pi + index) * 12
+        py = 380 - u * 220
         draw_pill(
             c,
             px,
             py,
-            18 + (index % 2) * 6,
-            9,
+            20,
+            10,
             color_b=TEAL if index % 2 == 0 else (96, 165, 250),
             alpha=round(220 * envelope * (1.0 - u * 0.5)),
         )
+
     c.composite(sparkle_field((300, 420), t, ((60, 300, 9, 1.2), (240, 260, 10, 0.9), (150, 120, 8, 1.4))), strength=envelope)
+
     result = c.finish()
     if envelope < 1.0:
         arr = np.array(result, dtype=np.float32)

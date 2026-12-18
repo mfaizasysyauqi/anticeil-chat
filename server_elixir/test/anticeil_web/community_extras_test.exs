@@ -219,7 +219,7 @@ defmodule AnticeilWeb.CommunityExtrasTest do
       request(
         :post,
         "/v1/community/shop/gift",
-        %{"itemId" => "sleepy_kitty", "recipientId" => recipient["id"]},
+        %{"itemId" => "gilded_botanical_frame", "recipientId" => recipient["id"]},
         sender["token"]
       )
 

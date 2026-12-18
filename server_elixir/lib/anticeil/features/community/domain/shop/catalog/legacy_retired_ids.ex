@@ -85,7 +85,10 @@ defmodule Anticeil.Features.Community.Shop.Catalog.LegacyRetiredIds do
                              "jpn_origami_plate",
                              "jpn_lantern_fx",
                              "jpn_shogun_bundle",
-                             "prism_wave_plate"
+                             "prism_wave_plate",
+                             "sleepy_kitty",
+                             "crimson_kitsune",
+                             "aurora_tiara"
                            ])
 
   def ids, do: @ids

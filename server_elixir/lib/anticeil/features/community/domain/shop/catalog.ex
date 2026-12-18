@@ -39,6 +39,7 @@ defmodule Anticeil.Features.Community.Shop.Catalog do
       end
     end)
     |> Enum.reject(&is_nil/1)
+    |> Enum.reverse()
   end
 
   def is_shop_media_asset_url(url) when is_binary(url) do
@@ -147,7 +148,8 @@ defmodule Anticeil.Features.Community.Shop.Catalog do
             not Map.has_key?(Shop.builtin_shop_catalog(), id) and item["isBuiltin"] != true
         end)
 
-      stored_items = initial_shop_items() ++ custom_items
+      custom_items = Enum.sort_by(custom_items, &(&1["createdAt"] || ""), :desc)
+      stored_items = custom_items ++ initial_shop_items()
       Kv.set("community_shop_items", stored_items)
       Kv.set(CatalogData.seed_key(), true)
       stored_items

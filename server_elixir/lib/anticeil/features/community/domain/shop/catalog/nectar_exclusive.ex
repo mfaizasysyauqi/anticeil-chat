@@ -3,13 +3,6 @@ defmodule Anticeil.Features.Community.Shop.Catalog.NectarExclusive do
 
   @items [
     %{
-      id: "sleepy_kitty",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Kucing tidur mungil menguap sebentar lalu menyisakan kuping & ekor tenang."
-    },
-    %{
       id: "stellar_monocle",
       collection: "Nectar Exclusive",
       badge: "Nectar",
@@ -22,20 +15,6 @@ defmodule Anticeil.Features.Community.Shop.Catalog.NectarExclusive do
       badge: "Nectar",
       featured: false,
       description: "Bingkai daun emas antik dengan kilau sudut lembut sesaat di pojok kartu."
-    },
-    %{
-      id: "crimson_kitsune",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Telinga kitsune porselen dengan lonceng emas berayun sejenak & bara roh lembut."
-    },
-    %{
-      id: "aurora_tiara",
-      collection: "Nectar Exclusive",
-      badge: "Nectar",
-      featured: true,
-      description: "Mahkota kristal es perak dengan kilau prisma bintang singkat di puncak avatar."
     },
     %{
       id: "crimson_lantern_frame",

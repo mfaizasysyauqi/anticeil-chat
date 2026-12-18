@@ -106,7 +106,7 @@ export interface BuiltinBlenderMediaSet {
   webm?: string;
 }
 
-const COSMETIC_ASSET_VERSION = '20261218_r55';
+const COSMETIC_ASSET_VERSION = '20261218_r60';
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
@@ -118,10 +118,7 @@ function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
 }
 
 export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
-  sleepy_kitty: blenderMediaSet('sleepy_kitty'),
   stellar_monocle: blenderMediaSet('stellar_monocle'),
-  crimson_kitsune: blenderMediaSet('crimson_kitsune'),
-  aurora_tiara: blenderMediaSet('aurora_tiara'),
   froggy_lily: blenderMediaSet('froggy_lily'),
   cherry_breeze: blenderMediaSet('cherry_breeze'),
   jade_bonsai: blenderMediaSet('jade_bonsai'),
@@ -200,6 +197,11 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
   medic_rescue_bundle: blenderMediaSet('medic_rescue_bundle'),
 };
 
+export function getProfileEffectThumbUrl(id?: string | null): string | null {
+  if (!id || id === 'none') return null;
+  return `/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`;
+}
+
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
   if (!id || id === 'none') return null;
   return BLENDER_COSMETIC_MEDIA[id] || null;
@@ -256,13 +258,10 @@ export const THEME_OPTIONS = [
 
 export const AVATAR_DECORATION_OPTIONS = [
   { id: 'none', label: 'Tanpa Dekorasi', icon: 'ban' },
-  { id: 'sleepy_kitty', label: 'Sleepy Kitty', icon: 'cat' },
   { id: 'stellar_monocle', label: 'Astral Loupe', icon: 'telescope' },
   { id: 'froggy_lily', label: 'Pond Sprout', icon: 'leaf' },
   { id: 'cherry_breeze', label: 'Sakura Twigs', icon: 'flower' },
-  { id: 'crimson_kitsune', label: 'Kitsune Mask', icon: 'sparkles' },
   { id: 'jade_bonsai', label: 'Jade Bonsai', icon: 'leaf' },
-  { id: 'aurora_tiara', label: 'Frost Tiara', icon: 'sparkles' },
   { id: 'void_horns', label: 'Obsidian Horns', icon: 'sparkles' },
   { id: 'witch_hat_deco', label: 'Mystic Witch Hat', icon: 'sparkles' },
   { id: 'skeleton_crown_deco', label: 'Bone Crown', icon: 'sparkles' },
@@ -325,22 +324,16 @@ const FRAME_CARD_BORDER_MAP: Record<string, string> = {
 };
 
 export const PROFILE_EFFECT_BG_MAP: Record<string, string> = {
-  starlight_curtain: 'bg-gradient-to-b from-sky-500/10 via-transparent to-indigo-900/15',
-  golden_petals_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-orange-950/15',
-  jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/10 via-transparent to-teal-950/15',
-  cyber_glitch_fx: 'bg-gradient-to-b from-fuchsia-500/12 via-transparent to-cyan-900/15',
-  meteor_shower_fx: 'bg-gradient-to-b from-amber-400/12 via-transparent to-sky-900/18',
-  skeleton_soul_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-slate-900/20',
-  black_cat_paws_fx: 'bg-gradient-to-b from-amber-500/10 via-transparent to-zinc-950/20',
-  knight_slash_fx: 'bg-gradient-to-b from-sky-500/12 via-transparent to-amber-500/12',
-  autumn_gust_fx: 'bg-gradient-to-b from-orange-500/12 via-transparent to-amber-900/18',
-  summer_sunburst_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-amber-500/14',
-  ghost_haunt_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-purple-900/18',
-  winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/12 via-transparent to-cyan-900/18',
-  spring_petal_fx: 'bg-gradient-to-b from-pink-400/12 via-transparent to-emerald-900/18',
-  capybara_splash_fx: 'bg-gradient-to-b from-cyan-400/12 via-transparent to-orange-500/12',
-  plague_miasma_fx: 'bg-gradient-to-b from-lime-500/12 via-transparent to-purple-950/20',
-  medic_heal_fx: 'bg-gradient-to-b from-teal-400/12 via-transparent to-red-500/10',
+  starlight_curtain: 'bg-gradient-to-b from-sky-500/6 via-transparent to-indigo-900/9',
+  golden_petals_fx: 'bg-gradient-to-b from-amber-500/6 via-transparent to-orange-950/9',
+  jade_fireflies_fx: 'bg-gradient-to-b from-emerald-500/6 via-transparent to-teal-950/9',
+  cyber_glitch_fx: 'bg-gradient-to-b from-fuchsia-500/7 via-transparent to-cyan-900/9',
+  meteor_shower_fx: 'bg-gradient-to-b from-amber-400/7 via-transparent to-sky-900/10',
+  black_cat_paws_fx: 'bg-gradient-to-b from-amber-500/6 via-transparent to-zinc-950/11',
+  knight_slash_fx: 'bg-gradient-to-b from-sky-500/7 via-transparent to-amber-500/7',
+  autumn_gust_fx: 'bg-gradient-to-b from-orange-500/7 via-transparent to-amber-900/10',
+  ghost_haunt_fx: 'bg-gradient-to-b from-teal-400/7 via-transparent to-purple-900/10',
+  winter_blizzard_fx: 'bg-gradient-to-b from-sky-400/7 via-transparent to-cyan-900/10',
 };
 
 export function isCosmeticMediaUrl(val?: string | null): boolean {

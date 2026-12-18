@@ -388,7 +388,7 @@ def build_splash_effect(t):
         ox = 50 + ((index * 71) % 200) + math.sin(u * 2.0 * math.pi + index) * 16
         oy = 330 - u * 230
         draw_orange(c, ox, oy, 9 + (index % 3) * 3, rotation=u * 2.0 * math.pi, alpha=round(255 * envelope * (1.0 - u * 0.5)))
-    draw_capybara(c, 150, 352 - 8 * envelope, 32, wiggle=math.sin(2.0 * math.pi * t))
+    draw_capybara(c, 150, 330 - 6 * envelope, 32, wiggle=math.sin(2.0 * math.pi * t))
     c.composite(steam_wisps((300, 420), t, ((110, 210, 30), (190, 250, 34)), alpha=0.22), strength=envelope)
     c.composite(sparkle_field((300, 420), t, ((60, 260, 9, 1.2), (238, 300, 10, 0.9), (150, 120, 8, 1.4), (210, 220, 7, 0.7))), strength=envelope)
     result = c.finish()
