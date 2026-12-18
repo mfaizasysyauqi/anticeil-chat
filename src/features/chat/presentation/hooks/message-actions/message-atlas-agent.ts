@@ -2,7 +2,7 @@
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import type { ColonyChannel, Colony, ColonyMember, ColonyMessage, ColonyRole } from '@/core/types';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
-import { getStoredAiConfig } from '@/shared/api/atlas-agent/ai-storage';
+import { getStoredAiConfig, getStoredAiEffort } from '@/shared/api/atlas-agent/ai-storage';
 import type { AiSystemContext } from '@/shared/contracts/atlas-agent/index';
 
 export function runAtlasAgentMention({
@@ -48,6 +48,7 @@ export function runAtlasAgentMention({
             username: currentUser.username,
             email: currentUser.email,
           } : undefined,
+          effort: getStoredAiEffort(),
         };
 
         const aiConfig = getStoredAiConfig();

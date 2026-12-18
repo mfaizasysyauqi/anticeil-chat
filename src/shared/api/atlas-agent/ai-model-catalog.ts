@@ -1,4 +1,4 @@
-import type { AiModelOption, AiProviderId } from '@/shared/contracts/atlas-agent/index';
+import type { AiEffortLevel, AiEffortOption, AiModelOption, AiProviderId } from '@/shared/contracts/atlas-agent/index';
 import { translate as t } from '@/core/i18n';
 import { hasByokAccess } from '@/shared/contracts/billing/plan-entitlements';
 import { AI_PROVIDERS, getProviderMeta } from './ai-provider-catalog';
@@ -9,23 +9,72 @@ const STORAGE_KEY_AI_VERIFIED_MODELS = 'anticeil_ai_verified_models_v1';
 const STORAGE_KEY_AI_PROVIDER_KEYS = 'anticeil_ai_provider_keys_v1';
 const STORAGE_KEY_AI_PROVIDER_BASE_URLS = 'anticeil_ai_provider_base_urls_v1';
 const STORAGE_KEY_AI_LAST_PROVIDER = 'anticeil_ai_last_provider';
+const STORAGE_KEY_AI_EFFORT = 'anticeil_ai_effort';
 
 export const DEFAULT_GROQ_API_KEY = '';
-export const DEFAULT_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
-export const DEFAULT_STANDARD_AI_MODEL = 'openrouter/meta/muse-ember-1.1:free';
+export const DEFAULT_AI_MODEL = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
+export const DEFAULT_STANDARD_AI_MODEL = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
 export const DEFAULT_AI_PROVIDER: AiProviderId = 'openrouter';
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const ATLAS_AI_PROXY_PATH = '/v1/atlas/ai/chat';
 
 export const STANDARD_AI_MODELS: AiModelOption[] = [
   {
-    id: 'openrouter/meta/muse-ember-1.1:free',
-    name: 'Muse Ember 1.1',
+    id: 'openrouter/nvidia/nemotron-3.5-super-vl:free',
+    name: 'Nemotron 3.5 Super VL',
     desc: 'Model AI multimodal untuk percakapan, gambar, dan tool call',
     provider: 'openrouter',
     inputModalities: ['text', 'image'],
   },
 ];
+
+export const DEFAULT_AI_EFFORT: AiEffortLevel = 'high';
+
+export const AI_EFFORT_OPTIONS: AiEffortOption[] = [
+  {
+    id: 'low',
+    name: 'Low',
+    desc: 'Jawaban cepat dan ringkas untuk tugas sederhana',
+    instruction: 'Tingkat usaha pengguna: LOW. Jawab sesingkat mungkin, langsung ke inti, tanpa analisis berlebih.',
+  },
+  {
+    id: 'high',
+    name: 'High',
+    desc: 'Seimbang untuk penggunaan sehari-hari',
+    instruction: 'Tingkat usaha pengguna: HIGH. Pertimbangkan dengan teliti sebelum menjawab.',
+  },
+  {
+    id: 'max',
+    name: 'Max',
+    desc: 'Usaha maksimal untuk tugas yang rumit',
+    instruction: 'Tingkat usaha pengguna: MAX. Analisis secara mendalam, periksa ulang jawabanmu, dan selesaikan tugas sepenuhnya.',
+  },
+];
+
+export function getStoredAiEffort(): AiEffortLevel {
+  if (typeof window === 'undefined') return DEFAULT_AI_EFFORT;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AI_EFFORT);
+    return AI_EFFORT_OPTIONS.find((option) => option.id === raw)?.id ?? DEFAULT_AI_EFFORT;
+  } catch {
+    return DEFAULT_AI_EFFORT;
+  }
+}
+
+export function saveStoredAiEffort(effort: AiEffortLevel): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY_AI_EFFORT, effort);
+  } catch {}
+}
+
+export function getEffortInstruction(effort: AiEffortLevel): string {
+  return AI_EFFORT_OPTIONS.find((option) => option.id === effort)?.instruction ?? '';
+}
+
+export function getEffortDisplayName(effort: AiEffortLevel): string {
+  return AI_EFFORT_OPTIONS.find((option) => option.id === effort)?.name ?? effort;
+}
 
 export function modelSupportsImageInput(modelId?: string | null): boolean {
   if (!modelId) return false;

@@ -314,6 +314,15 @@ export interface AiEngineConfig {
   temperature: number;
 }
 
+export type AiEffortLevel = 'low' | 'high' | 'max';
+
+export interface AiEffortOption {
+  id: AiEffortLevel;
+  name: string;
+  desc: string;
+  instruction: string;
+}
+
 export interface AiSystemContext {
   colonies: Array<{ id: string; name: string }>;
   channels: Array<{ id: string; name: string; colonyId?: string; type?: string }>;
@@ -329,6 +338,7 @@ export interface AiSystemContext {
   memories?: AtlasMemoryPromptItem[];
   mcpTools?: AtlasMcpToolDefinition[];
   mcpToolMap?: Record<string, AtlasMcpToolTarget>;
+  effort?: AiEffortLevel;
 }
 
 export interface AtlasMcpToolTarget {

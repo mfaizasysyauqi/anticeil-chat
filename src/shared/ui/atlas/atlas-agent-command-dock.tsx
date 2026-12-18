@@ -20,7 +20,7 @@ import { transcribeAudioWithActiveProvider } from '@/features/voice/data/service
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
-import type { AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import type { AiEffortLevel, AiModelOption, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 import { CommandDockAttachmentChips } from '@/shared/ui/atlas/command-dock/command-dock-attachment-chips';
@@ -40,6 +40,8 @@ export function AtlasAgentCommandDock({
   availableModels,
   selectedModel,
   onSelectModel,
+  selectedEffort,
+  onSelectEffort,
   generationMode = 'llm',
   onChangeGenerationMode,
   selectedVoiceId = 'kokoro_af_heart',
@@ -70,6 +72,8 @@ export function AtlasAgentCommandDock({
   availableModels: AiModelOption[];
   selectedModel: string;
   onSelectModel: (modelId: string) => void;
+  selectedEffort: AiEffortLevel;
+  onSelectEffort: (effort: AiEffortLevel) => void;
   generationMode?: 'llm' | 'tts';
   onChangeGenerationMode?: (mode: 'llm' | 'tts') => void;
   selectedVoiceId?: string;
@@ -320,6 +324,8 @@ export function AtlasAgentCommandDock({
                 availableModels={availableModels}
                 selectedModel={selectedModel}
                 onSelectModel={onSelectModel}
+                selectedEffort={selectedEffort}
+                onSelectEffort={onSelectEffort}
                 onOpenCreditsDialog={onOpenCreditsDialog}
                 onOpenManageModal={onOpenManageModal}
                 onRequestByok={() => setByokOpen(true)}

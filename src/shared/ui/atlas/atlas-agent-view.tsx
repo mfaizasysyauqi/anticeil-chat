@@ -2,9 +2,18 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type {
+  AiEffortLevel,
   AtlasProject,
 } from '@/shared/contracts/atlas-agent/index';
-import { getStoredAiConfig, saveStoredAiModel, getAvailableModelsForConfig, DEFAULT_AI_MODEL } from '@/shared/api/atlas-agent/ai-storage';
+import {
+  getStoredAiConfig,
+  saveStoredAiModel,
+  getAvailableModelsForConfig,
+  DEFAULT_AI_MODEL,
+  AI_EFFORT_OPTIONS,
+  getStoredAiEffort,
+  saveStoredAiEffort,
+} from '@/shared/api/atlas-agent/ai-storage';
 import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
 import { useTranslation } from '@/core/i18n/index';
 import { useAtlasToolExecution } from '@/shared/hooks/atlas/use-atlas-tool-execution.ts';
@@ -136,6 +145,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     [aiConfig, aiModelsVersion]
   );
   const [selectedModel, setSelectedModel] = useState<string>(() => aiConfig.model || DEFAULT_AI_MODEL);
+  const [aiEffort, setAiEffort] = useState<AiEffortLevel>(() => getStoredAiEffort());
   const [generationMode, setGenerationMode] = useState<'llm' | 'tts'>('llm');
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>(
     () => atlasVoicePreference.read() ?? 'kokoro_af_heart',
@@ -237,6 +247,13 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     toast.success(t('Model aktif diubah ke {{model}}', { model: found?.name || modelId }));
   };
 
+  const handleSelectEffort = (effort: AiEffortLevel) => {
+    setAiEffort(effort);
+    saveStoredAiEffort(effort);
+    const found = AI_EFFORT_OPTIONS.find((option) => option.id === effort);
+    toast.success(t('Tingkat usaha AI diubah ke {{effort}}', { effort: found?.name || effort }));
+  };
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -283,6 +300,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     }),
     mcpTools: mcpToolDefinitions.tools,
     mcpToolMap: mcpToolDefinitions.toolMap,
+    effort: aiEffort,
   };
 
   const { handleSendMessage } = useAtlasSendMessage({
@@ -411,6 +429,8 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             availableModels={availableModels}
             selectedModel={selectedModel}
             handleSelectModel={handleSelectModel}
+            selectedEffort={aiEffort}
+            onSelectEffort={handleSelectEffort}
             generationMode={generationMode}
             onChangeGenerationMode={setGenerationMode}
             selectedVoiceId={selectedVoiceId}

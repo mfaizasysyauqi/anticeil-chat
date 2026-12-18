@@ -1,4 +1,5 @@
 import type { AiSystemContext } from '@/shared/contracts/atlas-agent/index';
+import { getEffortInstruction } from './ai-model-catalog';
 
 export function buildSystemPrompt(context: AiSystemContext): string {
   const coloniesList = context.colonies.map((c) => `- "${c.name}" (id: ${c.id})`).join('\n');
@@ -27,6 +28,7 @@ export function buildSystemPrompt(context: AiSystemContext): string {
   const memoriesList = (context.memories || [])
     .map((m) => `- ${m.content}${m.pinned ? ' (disematkan)' : ''}`)
     .join('\n');
+  const effortInfo = context.effort ? getEffortInstruction(context.effort) : '';
 
   return `Kamu adalah "Atlas Agent", asisten operasional cerdas untuk platform kolaborasi Anticeil yang berwujud maskot semut ramah dan jenius bernama Atlas.
 Tugas utamamu adalah membantu pengguna mengendalikan ekosistem Anticeil secara efisien melalui percakapan alami.
@@ -57,6 +59,7 @@ ${appsList || 'Tidak ada aplikasi'}
 
 MEMORI PENGGUNA (fakta yang diingat dari percakapan sebelumnya; gunakan bila relevan, jangan sebut daftar ini secara eksplisit):
 ${memoriesList || 'Belum ada memori tersimpan.'}
+${effortInfo ? `\nTINGKAT USAHA AI:\n${effortInfo}\n` : ''}
 
 PEDOMAN:
 - Jika pengguna meminta membuka daftar atau halaman Aplikasi (Applications / Apps), panggil tool launch_application dengan appId "antapps-view" dan appName "Aplikasi".

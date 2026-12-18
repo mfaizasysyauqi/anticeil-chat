@@ -1,12 +1,16 @@
 import type React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { cn } from '@/shared/utils/index';
-import type { AiArtifact, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
+import type { AiArtifact, AiEffortLevel, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasAgentChatFeed } from '@/shared/ui/atlas/atlas-agent-chat-feed.tsx';
 import { AtlasAgentCommandDock } from '@/shared/ui/atlas/atlas-agent-command-dock.tsx';
 import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
-import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
+import {
+  DEFAULT_STANDARD_AI_MODEL,
+  getEffortDisplayName,
+  getModelDisplayName,
+} from '@/shared/api/atlas-agent/ai-model-catalog';
 
 interface AtlasAgentWorkspaceProps {
   workspaceRef: React.RefObject<HTMLDivElement>;
@@ -42,6 +46,8 @@ interface AtlasAgentWorkspaceProps {
   availableModels: AiModelOption[];
   selectedModel: string;
   handleSelectModel: (modelId: string) => void;
+  selectedEffort: AiEffortLevel;
+  onSelectEffort: (effort: AiEffortLevel) => void;
   generationMode: 'llm' | 'tts';
   onChangeGenerationMode: (mode: 'llm' | 'tts') => void;
   selectedVoiceId: string;
@@ -88,6 +94,8 @@ export function AtlasAgentWorkspace({
   availableModels,
   selectedModel,
   handleSelectModel,
+  selectedEffort,
+  onSelectEffort,
   generationMode,
   onChangeGenerationMode,
   selectedVoiceId,
@@ -129,7 +137,7 @@ export function AtlasAgentWorkspace({
           activeArtifact={activeArtifact}
           onSendPrompt={handleSendMessage}
           horizontalPadding={horizontalPadding}
-          modelLabel={getModelDisplayName(selectedModel)}
+          modelLabel={selectedModel === DEFAULT_STANDARD_AI_MODEL ? getEffortDisplayName(selectedEffort) : getModelDisplayName(selectedModel)}
           t={t}
         />
 
@@ -145,6 +153,8 @@ export function AtlasAgentWorkspace({
           availableModels={availableModels}
           selectedModel={selectedModel}
           onSelectModel={handleSelectModel}
+          selectedEffort={selectedEffort}
+          onSelectEffort={onSelectEffort}
           generationMode={generationMode}
           onChangeGenerationMode={onChangeGenerationMode}
           selectedVoiceId={selectedVoiceId}

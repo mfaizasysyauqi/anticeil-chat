@@ -313,7 +313,7 @@ defmodule Anticeil.Config.Env do
 
   def omniroute_text_model do
     String.trim(
-      System.get_env("AP_OMNIROUTE_TEXT_MODEL") || "openrouter/meta/muse-ember-1.1:free"
+      System.get_env("AP_OMNIROUTE_TEXT_MODEL") || "openrouter/nvidia/nemotron-3.5-super-vl:free"
     )
   end
 
