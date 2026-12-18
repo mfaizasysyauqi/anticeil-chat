@@ -16,8 +16,13 @@ Remotion factory for Anticeil Shop media. One composition renders every format t
 npm install
 npm run render                       # render every asset
 npm run render -- capybara-pool-frame # render one asset
+npm run publish                      # copy APNG/WebP/PNG into ../../public/shop/blender
 npm run studio                       # open Remotion Studio
 ```
+
+Builtin catalog path: `npm run publish` copies the media into `public/shop/blender`, and the items are
+registered in `server_elixir` (`Anticeil.Features.Billing.Shop` + `Catalog.AnticeilOriginals`). Bump
+`@cosmetic_asset_version` there to reseed the shop catalog. Custom items path: `npm run upload`.
 
 Outputs land in `out/media`, frame sequences in `out/frames`, metadata in `out/manifest.json`.
 

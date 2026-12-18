@@ -6,6 +6,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "node scripts/render-assets.mjs",
+    "publish": "node scripts/publish-builtin.mjs",
     "upload": "node scripts/upload-bundle.mjs"
   },
   "dependencies": {
