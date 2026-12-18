@@ -350,6 +350,41 @@ defmodule Anticeil.Features.Community.Shop.Catalog.AnticeilOriginals do
       collection: "Anticeil Originals",
       featured: true,
       description: "Bangau origami, lentera Chochin bercahaya, & bintang emas melintas singkat menyapu kartu lalu menghilang bersih tanpa jejak."
+    },
+    %{
+      id: "capybara_ear_deco",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Telinga capybara hangat dengan jeruk mandarin mengapung & paw kecil bergoyang di sisi avatar."
+    },
+    %{
+      id: "capybara_pool_frame",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Bingkai profil kolam onsen capybara dengan jeruk mandarin mengapung & riak air tenang."
+    },
+    %{
+      id: "capybara_river_plate",
+      collection: "Anticeil Originals",
+      featured: false,
+      description:
+        "Pelat sungai tanpa border berhiaskan capybara berenang, teratai, & jeruk mandarin di aliran tenang."
+    },
+    %{
+      id: "capybara_splash_fx",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Percikan air capybara: riak, tetesan, kelopak jeruk, & aura berputar melintas singkat lalu tenang."
+    },
+    %{
+      id: "capybara_bundle",
+      collection: "Anticeil Originals",
+      featured: true,
+      description:
+        "Paket lengkap 4 item tema Capybara Onsen: Capybara Ears, Onsen Frame, River Plate, & Splash FX."
     }
   ]
 

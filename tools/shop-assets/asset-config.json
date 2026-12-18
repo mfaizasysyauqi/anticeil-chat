@@ -18,7 +18,7 @@
       "description": "Telinga capybara yang bergoyang lembut, lengkap dengan jeruk mandarin dan paw kecil.",
       "category": "avatar_decoration",
       "priceIdr": 15000,
-      "priceDew": 150,
+      "priceDew": 220,
       "width": 512,
       "height": 512,
       "durationInFrames": 90,
@@ -32,7 +32,7 @@
       "description": "Bingkai profil kolam onsen capybara dengan jeruk mandarin yang mengapung.",
       "category": "profile_frame",
       "priceIdr": 18000,
-      "priceDew": 180,
+      "priceDew": 260,
       "width": 512,
       "height": 512,
       "durationInFrames": 90,
@@ -46,7 +46,7 @@
       "description": "Nameplate sungai capybara yang mengalir tenang, dengan teratai dan jeruk.",
       "category": "nameplate",
       "priceIdr": 16000,
-      "priceDew": 160,
+      "priceDew": 170,
       "width": 768,
       "height": 192,
       "durationInFrames": 90,
@@ -60,7 +60,7 @@
       "description": "Efek profil percikan air capybara: riak, tetesan, kelopak jeruk, dan aura berputar.",
       "category": "profile_effect",
       "priceIdr": 20000,
-      "priceDew": 200,
+      "priceDew": 180,
       "width": 512,
       "height": 512,
       "durationInFrames": 90,
@@ -74,7 +74,7 @@
       "description": "Paket lengkap tema capybara onsen: ears, frame, nameplate, dan splash FX.",
       "category": "bundle",
       "priceIdr": 48000,
-      "priceDew": 480,
+      "priceDew": 640,
       "bundleChildren": [
         "capybara_ear_deco",
         "capybara_pool_frame",
@@ -83,8 +83,8 @@
       ],
       "width": 512,
       "height": 512,
-      "durationInFrames": 1,
-      "animated": false
+      "durationInFrames": 90,
+      "animated": true
     }
   ]
 }
