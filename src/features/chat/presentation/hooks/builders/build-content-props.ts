@@ -5,9 +5,6 @@ export function buildContentProps(state: any) {
 const handleOpenSidebar = () => {
   if (isDesktopSidebarCollapsed) {
     setIsDesktopSidebarCollapsed(false);
-    try {
-      localStorage.setItem('anticeil_desktop_sidebar_collapsed', 'false');
-    } catch {}
   }
   if (!isDesktopViewport()) {
     setIsMobileChannelsOpen(true);

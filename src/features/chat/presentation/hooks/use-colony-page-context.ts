@@ -126,6 +126,7 @@ export function useColonyPageContext({
     setActiveColonyId,
     setActiveChannelId,
     t,
+    isAntAppOpen,
   });
   const { homeView, setHomeView, unreadCounts, setUnreadCounts } = viewModes;
 
