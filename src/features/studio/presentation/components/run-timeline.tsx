@@ -194,8 +194,10 @@ export function RunTimeline({
             {activeMedia && (
               <div className="flex items-center justify-between gap-2 border-t border-border/40 px-3 py-1.5">
                 <span className="truncate text-2xs font-medium text-muted-foreground">
-                  {artifacts.find((artifact) => artifact.id === activeMedia.id)?.title ||
-                    activeMedia.type}
+                  {artifacts.find(
+                    (artifact) =>
+                      artifact.id === activeMedia.id || `${artifact.id}:raw` === activeMedia.id
+                  )?.title || activeMedia.type}
                 </span>
                 <span className="shrink-0 font-mono text-3xs text-muted-foreground/70">
                   {activeMedia.id}

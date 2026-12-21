@@ -99,6 +99,9 @@ defmodule Anticeil.Features.Studio.Handlers.CutSelectedClips do
               Map.merge(result, %{
                 "index" => index,
                 "title" => clip["title"] || "Clip #{index}",
+                "hook" => clip["hook"],
+                "viralityScore" => clip["viralityScore"],
+                "reason" => clip["reason"],
                 "clipPath" => final_path,
                 "rawClipPath" => result["clipPath"],
                 "subtitlePath" => subtitle_path

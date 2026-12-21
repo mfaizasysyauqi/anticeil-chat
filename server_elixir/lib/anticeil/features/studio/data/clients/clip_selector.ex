@@ -72,7 +72,8 @@ defmodule Anticeil.Features.Studio.Clients.ClipSelector do
     """
     You are a long-form video editor building ready-to-publish clips. Pick up to #{max_clips} self-contained, engaging moments from the transcript.
     Each clip must be between #{round(min_seconds)} and #{round(max_seconds)} seconds long (1 to 10 minutes), start and end on sentence boundaries, and open with a strong hook.
-    Prefer complete stories or arguments over single sentences. Reply ONLY with JSON: {"clips":[{"start":0.0,"end":90.0,"title":"...","hook":"..."}]}
+    Score each clip from 0 to 100 for virality (hook strength, emotional pull, retention, shareability) and give one short reason in the transcript's language.
+    Prefer complete stories or arguments over single sentences. Reply ONLY with JSON: {"clips":[{"start":0.0,"end":90.0,"title":"...","hook":"...","viralityScore":87,"reason":"..."}]}
     """
   end
 
@@ -129,13 +130,29 @@ defmodule Anticeil.Features.Studio.Clients.ClipSelector do
           "start" => start_seconds,
           "end" => start_seconds + min(duration, max_seconds),
           "title" => to_string(clip["title"] || "Clip"),
-          "hook" => to_string(clip["hook"] || "")
+          "hook" => to_string(clip["hook"] || ""),
+          "viralityScore" => normalize_score(clip["viralityScore"]),
+          "reason" => to_string(clip["reason"] || "")
         }
       end
     end
   end
 
   defp normalize_clip(_clip, _max_seconds), do: nil
+
+  defp normalize_score(nil), do: nil
+
+  defp normalize_score(value) when is_number(value),
+    do: value |> round() |> max(0) |> min(100)
+
+  defp normalize_score(value) when is_binary(value) do
+    case Float.parse(value) do
+      {number, _} -> number |> round() |> max(0) |> min(100)
+      :error -> nil
+    end
+  end
+
+  defp normalize_score(_value), do: nil
 
   defp to_float(value) when is_number(value), do: value / 1
 

@@ -38,34 +38,95 @@ export interface VideoArtifact {
   key: string;
   filename: string;
   title: string;
+  viralityScore?: number;
+  reason?: string;
+  rawKey?: string;
+  rawFilename?: string;
 }
 
 export function videoArtifacts(run: StudioRun): VideoArtifact[] {
-  return run.steps.flatMap((step) =>
-    artifactEntries(step.output)
-      .filter(([, value]) => VIDEO_EXTENSION_PATTERN.test(value))
-      .map(([key, value]) => ({
-        id: `${step.step_id}:${key}`,
-        stepId: step.step_id,
-        key,
-        filename: value.split(/[\\/]/).pop() || key,
-        title: clipTitle(step.output, key) || key,
-      }))
-  );
+  return run.steps.flatMap((step) => {
+    const videoEntries = artifactEntries(step.output).filter(([, value]) =>
+      VIDEO_EXTENSION_PATTERN.test(value)
+    );
+    const clips = arrayValue(recordValue(step.output, 'clips'));
+    const clipEntries = new Map<number, [string, string][]>();
+    const otherEntries: [string, string][] = [];
+
+    videoEntries.forEach(([key, value]) => {
+      const match = key.match(/^clips\[(\d+)\]/);
+      if (!match) {
+        otherEntries.push([key, value]);
+        return;
+      }
+      const index = Number(match[1]);
+      clipEntries.set(index, [...(clipEntries.get(index) || []), [key, value]]);
+    });
+
+    const clipArtifacts = [...clipEntries.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([index, entries]) => clipArtifact(step.step_id, entries, clips[index]));
+
+    const otherArtifacts = otherEntries.map(([key, value]) => ({
+      id: `${step.step_id}:${key}`,
+      stepId: step.step_id,
+      key,
+      filename: filenameOf(value),
+      title: key,
+    }));
+
+    return [...otherArtifacts, ...clipArtifacts];
+  });
 }
 
-function clipTitle(output: unknown, key: string): string | null {
-  if (!output || typeof output !== 'object') return null;
+function clipArtifact(
+  stepId: string,
+  entries: [string, string][],
+  clip: unknown
+): VideoArtifact {
+  const primary =
+    entries.find(([key]) => key.endsWith('.clipPath')) ||
+    entries.find(([key]) => key.endsWith('.rawClipPath')) ||
+    entries[0];
+  const raw = entries.find(([key]) => key.endsWith('.rawClipPath'));
+  const rawEntry = raw && raw[1] !== primary[1] ? raw : null;
+  const score = recordValue(clip, 'viralityScore');
+  const reason = recordValue(clip, 'reason');
+  const title = recordValue(clip, 'title');
 
-  const match = key.match(/^clips\[(\d+)\]/);
-  if (!match) return null;
+  return {
+    id: `${stepId}:${primary[0]}`,
+    stepId,
+    key: primary[0],
+    filename: filenameOf(primary[1]),
+    title: typeof title === 'string' && title ? title : primary[0],
+    viralityScore: typeof score === 'number' ? score : undefined,
+    reason: typeof reason === 'string' && reason ? reason : undefined,
+    rawKey: rawEntry ? rawEntry[0] : undefined,
+    rawFilename: rawEntry ? filenameOf(rawEntry[1]) : undefined,
+  };
+}
 
-  const clips = (output as Record<string, unknown>).clips;
-  if (!Array.isArray(clips)) return null;
+export function rawVariant(artifact: VideoArtifact): VideoArtifact | null {
+  if (!artifact.rawKey) return null;
 
-  const clip = clips[Number(match[1])];
-  if (!clip || typeof clip !== 'object') return null;
+  return {
+    ...artifact,
+    id: `${artifact.id}:raw`,
+    key: artifact.rawKey,
+    filename: artifact.rawFilename || artifact.rawKey,
+  };
+}
 
-  const title = (clip as Record<string, unknown>).title;
-  return typeof title === 'string' ? title : null;
+function filenameOf(path: string): string {
+  return path.split(/[\\/]/).pop() || path;
+}
+
+function recordValue(value: unknown, key: string): unknown {
+  if (!value || typeof value !== 'object') return undefined;
+  return (value as Record<string, unknown>)[key];
+}
+
+function arrayValue(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
 }

@@ -23,6 +23,7 @@ export const enPart005: Record<string, string> = {
   "Zoom halus saat klip dipotong": "Smooth zoom while the clip is cut",
   "Statis": "Static",
   "Tanpa": "None",
+  "Tanpa subtitle": "Without subtitles",
   "Download the Anticeil app to connect with your teens!": "Download the Anticeil app to connect with your teens!",
   "Draft email ke enterprise@anticeil.com telah disiapkan.": "Email draft to enterprise@anticeil.com prepared.",
   "Drag and Drop": "Drag and Drop",

@@ -58,7 +58,17 @@ defmodule Anticeil.Features.Studio.CutSelectedClipsTest do
       "run" => %{"id" => "run-cut-subs"},
       "input" => %{"videoPath" => video},
       "upstream" => %{
-        "select" => %{"clips" => [%{"start" => 1.0, "end" => 3.0, "title" => "Intro"}]},
+        "select" => %{
+          "clips" => [
+            %{
+              "start" => 1.0,
+              "end" => 3.0,
+              "title" => "Intro",
+              "viralityScore" => 87,
+              "reason" => "Hook kuat di awal"
+            }
+          ]
+        },
         "transcribe" => %{
           "segments" => [
             %{"start" => 0.2, "end" => 0.9, "text" => "sebelum klip"},
@@ -75,6 +85,8 @@ defmodule Anticeil.Features.Studio.CutSelectedClipsTest do
     assert is_binary(clip["subtitlePath"])
     assert File.exists?(clip["subtitlePath"])
     assert clip["clipPath"] != clip["rawClipPath"]
+    assert clip["viralityScore"] == 87
+    assert clip["reason"] == "Hook kuat di awal"
     assert File.exists?(clip["clipPath"])
 
     srt = File.read!(clip["subtitlePath"])
