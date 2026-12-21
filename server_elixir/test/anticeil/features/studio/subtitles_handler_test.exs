@@ -52,7 +52,7 @@ defmodule Anticeil.Features.Studio.SubtitlesHandlerTest do
 
     assert ass =~ "PlayResX: 1080"
     assert ass =~ "PlayResY: 1920"
-    assert ass =~ ",2,97,97,326,1"
+    assert ass =~ ",2,97,97,422,1"
     assert ass =~ "Dialogue: 0,0:00:00.00,0:00:03.00,Default"
   end
 
@@ -65,7 +65,18 @@ defmodule Anticeil.Features.Studio.SubtitlesHandlerTest do
       })
 
     assert ass =~ ",8,97,97,230,1"
-    refute ass =~ ",2,97,97,326,1"
+    refute ass =~ ",2,97,97,422,1"
+  end
+
+  test "clamps bottom yPercent above the UI area" do
+    ass =
+      Subtitles.to_ass([%{"start" => 0, "end" => 1, "text" => "x"}], %{
+        "width" => 1080,
+        "height" => 1920,
+        "yPercent" => 83
+      })
+
+    assert ass =~ ",2,97,97,422,1"
   end
 
   test "maxWords one renders one word per cue" do

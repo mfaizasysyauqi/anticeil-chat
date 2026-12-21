@@ -19,7 +19,7 @@ const ASPECT_OPTIONS = [
 ] as const;
 
 const SUBTITLE_POSITION_PRESETS = [
-  { label: 'Bawah', value: 83 },
+  { label: 'Bawah', value: 78 },
   { label: 'Tengah', value: 50 },
   { label: 'Atas', value: 12 },
 ] as const;

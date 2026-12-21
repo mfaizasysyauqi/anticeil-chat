@@ -21,7 +21,7 @@ export function StudioPage() {
   const [clipDuration, setClipDuration] = useState('10');
   const [aspect, setAspect] = useState('9:16');
   const [subtitles, setSubtitles] = useState(true);
-  const [subtitleYPercent, setSubtitleYPercent] = useState(83);
+  const [subtitleYPercent, setSubtitleYPercent] = useState(78);
   const [subtitleStyle, setSubtitleStyle] = useState('clean');
   const [subtitleMaxWords, setSubtitleMaxWords] = useState('3');
   const [subtitleHighlight, setSubtitleHighlight] = useState(false);

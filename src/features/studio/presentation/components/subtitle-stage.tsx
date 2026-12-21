@@ -8,7 +8,7 @@ import {
 } from './subtitle-style-presets';
 
 export const SUBTITLE_SAFE_TOP = 8;
-export const SUBTITLE_SAFE_BOTTOM = 83;
+export const SUBTITLE_SAFE_BOTTOM = 78;
 export const UI_AREA_BOTTOM_PERCENT = 17;
 export const UI_AREA_TOP_PERCENT = 8;
 

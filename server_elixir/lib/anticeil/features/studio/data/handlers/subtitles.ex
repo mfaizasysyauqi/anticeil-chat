@@ -134,7 +134,7 @@ defmodule Anticeil.Features.Studio.Handlers.Subtitles do
     {alignment, margin_v, margin_lr} =
       case opts["yPercent"] do
         value when is_number(value) ->
-          percent = value |> max(0) |> min(95)
+          percent = value |> max(8) |> min(78)
           {2, round(height * (1 - percent / 100)), round(width * 0.09)}
 
         _ ->
@@ -240,7 +240,7 @@ defmodule Anticeil.Features.Studio.Handlers.Subtitles do
     case to_string(position || "bottom") do
       "top" -> {8, round(height * if(vertical, do: 0.12, else: 0.08)), side}
       "center" -> {5, 0, side}
-      _bottom -> {2, round(height * if(vertical, do: 0.17, else: 0.08)), side}
+      _bottom -> {2, round(height * if(vertical, do: 0.22, else: 0.08)), side}
     end
   end
 
