@@ -30,8 +30,12 @@ pub fn cut_clip(
     duration: f64,
     output: &str,
     aspect: Option<&str>,
+    camera_motion: Option<&str>,
 ) -> Result<(), String> {
-    run_ffmpeg(&cut_args(input, start, duration, output, aspect), None)
+    run_ffmpeg(
+        &cut_args(input, start, duration, output, aspect, camera_motion),
+        None,
+    )
 }
 
 pub fn cut_args(
@@ -40,6 +44,7 @@ pub fn cut_args(
     duration: f64,
     output: &str,
     aspect: Option<&str>,
+    camera_motion: Option<&str>,
 ) -> Vec<String> {
     let mut args: Vec<String> = vec![
         "-y".into(),
@@ -51,7 +56,7 @@ pub fn cut_args(
         input.into(),
     ];
 
-    if let Some(filter) = aspect_filter(aspect) {
+    if let Some(filter) = video_filter(aspect, camera_motion, duration) {
         args.push("-vf".into());
         args.push(filter);
     }
@@ -114,17 +119,58 @@ pub fn subtitle_filter(subtitle: &str, force_style: Option<&str>) -> String {
 }
 
 pub fn aspect_filter(aspect: Option<&str>) -> Option<String> {
-    let (width, height) = match aspect? {
-        "9:16" => (1080, 1920),
-        "16:9" => (1920, 1080),
-        "1:1" => (1080, 1080),
-        "4:5" => (1080, 1350),
-        _ => return None,
-    };
+    let (width, height) = aspect_size(aspect?)?;
 
     Some(format!(
         "scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}"
     ))
+}
+
+pub fn video_filter(
+    aspect: Option<&str>,
+    camera_motion: Option<&str>,
+    duration: f64,
+) -> Option<String> {
+    let aspect_filter = aspect_filter(aspect);
+
+    let zoom_filter = aspect
+        .and_then(aspect_size)
+        .and_then(|(width, height)| zoom_filter(camera_motion?, width, height, duration));
+
+    match (aspect_filter, zoom_filter) {
+        (Some(aspect_filter), Some(zoom_filter)) => Some(format!("{aspect_filter},{zoom_filter}")),
+        (Some(aspect_filter), None) => Some(aspect_filter),
+        (None, Some(zoom_filter)) => Some(zoom_filter),
+        (None, None) => None,
+    }
+}
+
+pub fn zoom_filter(
+    camera_motion: &str,
+    width: u32,
+    height: u32,
+    duration: f64,
+) -> Option<String> {
+    let duration = duration.max(0.1);
+    let factor = match camera_motion {
+        "zoom_in" => format!("(1+0.12*t/{duration})"),
+        "zoom_out" => format!("(1.12-0.12*t/{duration})"),
+        _ => return None,
+    };
+
+    Some(format!(
+        "scale=w='trunc(iw*{factor}/2)*2':h='trunc(ih*{factor}/2)*2':eval=frame,crop={width}:{height}"
+    ))
+}
+
+fn aspect_size(aspect: &str) -> Option<(u32, u32)> {
+    match aspect {
+        "9:16" => Some((1080, 1920)),
+        "16:9" => Some((1920, 1080)),
+        "1:1" => Some((1080, 1080)),
+        "4:5" => Some((1080, 1350)),
+        _ => None,
+    }
 }
 
 pub fn probe_duration(path: &str) -> Result<f64, String> {
@@ -222,7 +268,7 @@ mod tests {
 
     #[test]
     fn builds_cut_args_with_aspect_filter() {
-        let args = cut_args("in.mp4", 1.5, 10.0, "out.mp4", Some("9:16"));
+        let args = cut_args("in.mp4", 1.5, 10.0, "out.mp4", Some("9:16"), None);
         assert!(args.windows(2).any(|pair| pair == ["-ss", "1.5"]));
         assert!(args
             .windows(2)
@@ -231,8 +277,31 @@ mod tests {
     }
 
     #[test]
+    fn appends_zoom_after_aspect_filter() {
+        let args = cut_args("in.mp4", 0.0, 8.0, "out.mp4", Some("9:16"), Some("zoom_in"));
+        let filter = args
+            .windows(2)
+            .find(|pair| pair[0] == "-vf")
+            .map(|pair| pair[1].clone())
+            .expect("filter");
+
+        assert!(filter.starts_with("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,scale=w='trunc(iw*(1+0.12*t/8)/2)*2'"));
+        assert!(filter.ends_with(",crop=1080:1920"));
+    }
+
+    #[test]
+    fn ignores_zoom_without_known_aspect() {
+        assert_eq!(video_filter(None, Some("zoom_in"), 5.0), None);
+        assert_eq!(video_filter(Some("3:2"), Some("zoom_in"), 5.0), None);
+        assert_eq!(
+            video_filter(Some("9:16"), Some("none"), 5.0),
+            aspect_filter(Some("9:16"))
+        );
+    }
+
+    #[test]
     fn omits_filter_for_unknown_aspect() {
-        let args = cut_args("in.mp4", 0.0, 5.0, "out.mp4", Some("3:2"));
+        let args = cut_args("in.mp4", 0.0, 5.0, "out.mp4", Some("3:2"), None);
         assert!(!args.iter().any(|arg| arg == "-vf"));
     }
 

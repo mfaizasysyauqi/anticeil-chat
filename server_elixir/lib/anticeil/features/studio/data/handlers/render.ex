@@ -27,7 +27,11 @@ defmodule Anticeil.Features.Studio.Handlers.Render do
             params["start"] || get_in(context, ["input", "start"]) || 0,
             params["duration"] || get_in(context, ["input", "duration"]) || 5,
             output_path,
-            %{"aspect" => params["aspect"] || get_in(context, ["input", "aspect"])}
+            %{
+              "aspect" => params["aspect"] || get_in(context, ["input", "aspect"]),
+              "cameraMotion" =>
+                params["cameraMotion"] || get_in(context, ["input", "cameraMotion"])
+            }
           )
 
         "burn_subtitles" ->

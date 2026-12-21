@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Download } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem } from '@/shared/ui/colonies/rail-friend-item';
@@ -10,6 +11,8 @@ import { RailServerItem } from '@/shared/ui/colonies/rail-server-item';
 import { MiniRailFolderItem } from '@/shared/ui/colonies/mini-rail-folder-item';
 import { RailDivider } from '@/shared/ui/separator';
 import { useMiniRail } from '@/shared/hooks/colonies/use-mini-rail';
+import { DownloadAppDialog } from '@/shared/ui/download-app-dialog';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter';
 
 export type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders';
 
@@ -78,6 +81,8 @@ export function MiniRail({
   messageRequestsCount = 0,
 }: ColonyRailProps) {
   const { t } = useTranslation();
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+  const showDownloadButton = !isTauriRuntime();
 
   const {
     isFriendsMode,
@@ -256,6 +261,22 @@ export function MiniRail({
           );
         })}
       </div>
+
+      {showDownloadButton && (
+        <div className="flex w-full shrink-0 items-center justify-center pb-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setIsDownloadOpen(true)}
+            title={t('Unduh Aplikasi')}
+            aria-label={t('Unduh Aplikasi')}
+            className="flex size-10 items-center justify-center rounded-panel text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground cursor-pointer"
+          >
+            <Download className="size-5" />
+          </button>
+        </div>
+      )}
+
+      <DownloadAppDialog open={isDownloadOpen} onOpenChange={setIsDownloadOpen} />
 
       <ColonyNotificationsDialog
         colonyNotifForm={colonyNotifForm}

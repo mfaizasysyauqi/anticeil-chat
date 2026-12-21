@@ -25,6 +25,7 @@ pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
                 payload.duration,
                 &payload.output_path,
                 payload.aspect.as_deref(),
+                payload.camera_motion.as_deref(),
             )
             .map_err(ComputeError::InvalidPayload)?;
             Ok(json!({
@@ -32,6 +33,7 @@ pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
                 "start": payload.start,
                 "duration": payload.duration,
                 "aspect": payload.aspect,
+                "cameraMotion": payload.camera_motion,
             }))
         }
         "studio.burn_subtitles" => {

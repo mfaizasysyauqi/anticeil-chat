@@ -33,6 +33,7 @@ defmodule Anticeil.Features.Studio.Handlers.CutSelectedClips do
     params = step["params"] || %{}
     segments = transcript_segments(params, context)
     subtitles_enabled = subtitles_enabled?(params, context)
+    camera_motion = params["cameraMotion"] || StepContext.input_value(context, "cameraMotion")
 
     dimensions =
       case Map.get(Media.aspect_presets(), to_string(aspect)) do
@@ -58,6 +59,8 @@ defmodule Anticeil.Features.Studio.Handlers.CutSelectedClips do
       "ySegments" =>
         params["subtitleYSegments"] || StepContext.input_value(context, "subtitleYSegments") || [],
       "align" => params["subtitleAlign"] || StepContext.input_value(context, "subtitleAlign"),
+      "animation" =>
+        params["subtitleAnimation"] || StepContext.input_value(context, "subtitleAnimation"),
       "fontFamily" =>
         params["subtitleFontFamily"] || StepContext.input_value(context, "subtitleFontFamily"),
       "fontScale" =>
@@ -77,7 +80,10 @@ defmodule Anticeil.Features.Studio.Handlers.CutSelectedClips do
         start_seconds = to_float(clip["start"])
         duration = to_float(clip["end"]) - start_seconds
 
-        case Media.cut_clip(video_path, start_seconds, duration, output, %{"aspect" => aspect}) do
+        case Media.cut_clip(video_path, start_seconds, duration, output, %{
+               "aspect" => aspect,
+               "cameraMotion" => camera_motion
+             }) do
           {:ok, result} ->
             with {:ok, final_path, subtitle_path} <-
                    burn_clip(
@@ -167,6 +173,7 @@ defmodule Anticeil.Features.Studio.Handlers.CutSelectedClips do
           "yPercent" => opts["yPercent"],
           "ySegments" => opts["ySegments"] || [],
           "align" => opts["align"],
+          "animation" => opts["animation"],
           "offsetSeconds" => offset,
           "fontFamily" => opts["fontFamily"],
           "fontScale" => opts["fontScale"],

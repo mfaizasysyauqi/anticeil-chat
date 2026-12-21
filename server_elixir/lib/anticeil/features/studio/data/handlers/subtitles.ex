@@ -116,9 +116,15 @@ defmodule Anticeil.Features.Studio.Handlers.Subtitles do
             opts["ySegments"]
           )
 
-        prefix = if override, do: "{\\an#{override + align_offset(opts)}}", else: ""
+        effective_alignment =
+          if override, do: override + align_offset(opts), else: alignment
 
-        "Dialogue: 0,#{ass_time(cue["start"])},#{ass_time(cue["end"])},Default,,0,0,0,,#{prefix}#{ass_text(cue["text"], cue["words"], highlight)}\n"
+        prefix = if override, do: "{\\an#{effective_alignment}}", else: ""
+
+        animation =
+          animation_prefix(opts, effective_alignment, margin_v, margin_lr, width, height)
+
+        "Dialogue: 0,#{ass_time(cue["start"])},#{ass_time(cue["end"])},Default,,0,0,0,,#{prefix}#{animation}#{ass_text(cue["text"], cue["words"], highlight)}\n"
       end)
 
     header <> events
@@ -144,6 +150,41 @@ defmodule Anticeil.Features.Studio.Handlers.Subtitles do
       "right" -> 1
       _ -> 0
     end
+  end
+
+  defp animation_prefix(opts, alignment, margin_v, margin_lr, width, height) do
+    case to_string(opts["animation"] || "none") do
+      "fade" ->
+        "{\\fad(220,180)}"
+
+      "pop" ->
+        "{\\fscx60\\fscy60\\t(0,200,\\fscx100\\fscy100)}"
+
+      "slide" ->
+        {x, y} = anchor(alignment, margin_v, margin_lr, width, height)
+        "{\\move(#{x},#{y + 60},#{x},#{y},0,260)}"
+
+      _ ->
+        ""
+    end
+  end
+
+  defp anchor(alignment, margin_v, margin_lr, width, height) do
+    x =
+      case rem(alignment - 1, 3) do
+        0 -> margin_lr
+        1 -> div(width, 2)
+        _ -> width - margin_lr
+      end
+
+    y =
+      cond do
+        alignment >= 7 -> margin_v
+        alignment >= 4 -> div(height, 2)
+        true -> height - margin_v
+      end
+
+    {x, y}
   end
 
   defp normalize_font_family(value) do

@@ -41,6 +41,7 @@ export interface SubtitleStageProps {
   maxWords: string;
   highlight: boolean;
   align?: 'left' | 'center' | 'right';
+  animation?: string;
   showUiAreas?: boolean;
   stageHeightClass?: string;
   className?: string;
@@ -58,6 +59,7 @@ export function SubtitleStage({
   maxWords,
   highlight,
   align = 'center',
+  animation = 'none',
   showUiAreas = true,
   stageHeightClass,
   className,
@@ -73,6 +75,14 @@ export function SubtitleStage({
   const scale = Math.min(2, Math.max(0.5, Number(fontScale) || 1));
   const ratio = aspectRatio(aspect);
   const position = clampSubtitlePosition(yPercent);
+  const animationClass =
+    animation === 'fade'
+      ? 'animate-in fade-in duration-500'
+      : animation === 'slide'
+        ? 'animate-in fade-in slide-in-from-bottom-2 duration-300'
+        : animation === 'pop'
+          ? 'animate-in fade-in zoom-in-75 duration-300'
+          : '';
 
   const updateFromEvent = useCallback(
     (clientY: number) => {
@@ -176,6 +186,7 @@ export function SubtitleStage({
                   : align === 'right'
                     ? 'justify-end'
                     : 'justify-center',
+                animationClass,
                 preset.className
               )}
               style={{

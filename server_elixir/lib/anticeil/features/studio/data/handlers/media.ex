@@ -154,6 +154,7 @@ defmodule Anticeil.Features.Studio.Handlers.Media do
 
   def cut_clip(input, start_seconds, duration_seconds, output, opts \\ %{}) do
     aspect = opts["aspect"]
+    camera_motion = opts["cameraMotion"]
 
     with :ok <- safe_input(input),
          :ok <- safe_output(output),
@@ -164,12 +165,20 @@ defmodule Anticeil.Features.Studio.Handlers.Media do
         "outputPath" => output,
         "start" => start,
         "duration" => duration,
-        "aspect" => aspect
+        "aspect" => aspect,
+        "cameraMotion" => camera_motion
       }
 
       case rust_render("studio.cut_clip", payload) do
         {:ok, %{"clipPath" => _path}} ->
-          {:ok, %{"clipPath" => output, "start" => start, "duration" => duration, "aspect" => aspect}}
+          {:ok,
+           %{
+             "clipPath" => output,
+             "start" => start,
+             "duration" => duration,
+             "aspect" => aspect,
+             "cameraMotion" => camera_motion
+           }}
 
         _rust_error ->
           cut_clip_local(input, start_seconds, duration_seconds, output, opts)
@@ -188,7 +197,10 @@ defmodule Anticeil.Features.Studio.Handlers.Media do
          :ok <- safe_output(output),
          {start, ""} <- Float.parse(to_string(start_seconds)),
          {duration, ""} <- Float.parse(to_string(duration_seconds)),
-         :ok <- run_ffmpeg(cut_args(input, start, duration, output, aspect)) do
+         :ok <-
+           run_ffmpeg(
+             cut_args(input, start, duration, output, aspect, opts["cameraMotion"])
+           ) do
       {:ok, %{"clipPath" => output, "start" => start, "duration" => duration, "aspect" => aspect}}
     else
       :error -> {:error, :invalid_time_range}
@@ -382,7 +394,10 @@ defmodule Anticeil.Features.Studio.Handlers.Media do
     do: extract_audio(params["inputPath"], params["outputPath"])
 
   defp dispatch("cut_clip", params) do
-    cut_clip(params["inputPath"], params["start"], params["duration"], params["outputPath"])
+    cut_clip(params["inputPath"], params["start"], params["duration"], params["outputPath"], %{
+      "aspect" => params["aspect"],
+      "cameraMotion" => params["cameraMotion"]
+    })
   end
 
   defp dispatch("burn_subtitles", params) do
@@ -405,17 +420,38 @@ defmodule Anticeil.Features.Studio.Handlers.Media do
     end
   end
 
-  defp cut_args(input, start, duration, output, aspect) do
+  defp cut_args(input, start, duration, output, aspect, camera_motion) do
     base = ["-y", "-ss", to_string(start), "-t", to_string(duration), "-i", input]
 
     filter_args =
-      case aspect_filter(aspect) do
+      case video_filter(aspect, camera_motion, duration) do
         nil -> []
         filter -> ["-vf", filter]
       end
 
     base ++ filter_args ++ ["-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", output]
   end
+
+  defp video_filter(aspect, camera_motion, duration) do
+    zoom =
+      with {width, height} <- Map.get(@aspect_presets, to_string(aspect)),
+           factor when is_binary(factor) <- zoom_factor(camera_motion, duration) do
+        "scale=w='trunc(iw*#{factor}/2)*2':h='trunc(ih*#{factor}/2)*2':eval=frame,crop=#{width}:#{height}"
+      else
+        _ -> nil
+      end
+
+    [aspect_filter(aspect), zoom]
+    |> Enum.reject(&is_nil/1)
+    |> case do
+      [] -> nil
+      parts -> Enum.join(parts, ",")
+    end
+  end
+
+  defp zoom_factor("zoom_in", duration), do: "(1+0.12*t/#{max(duration, 0.1)})"
+  defp zoom_factor("zoom_out", duration), do: "(1.12-0.12*t/#{max(duration, 0.1)})"
+  defp zoom_factor(_camera_motion, _duration), do: nil
 
   defp aspect_filter(aspect) do
     case Map.get(@aspect_presets, to_string(aspect)) do

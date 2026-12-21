@@ -33,6 +33,8 @@ export function StudioPage() {
   const [subtitleFontWeight, setSubtitleFontWeight] = useState('normal');
   const [subtitleFontStyle, setSubtitleFontStyle] = useState('normal');
   const [subtitleAlign, setSubtitleAlign] = useState<'left' | 'center' | 'right'>('center');
+  const [subtitleAnimation, setSubtitleAnimation] = useState('none');
+  const [cameraMotion, setCameraMotion] = useState('none');
   const [uploadPercent, setUploadPercent] = useState<number | null>(null);
 
   const templatesQuery = useQuery({
@@ -94,6 +96,8 @@ export function StudioPage() {
         subtitleFontWeight,
         subtitleFontStyle,
         subtitleAlign,
+        subtitleAnimation,
+        cameraMotion,
         subtitleYSegments: subtitleSegments
           .map((segment) => ({
             start: Number(segment.start),
@@ -187,6 +191,10 @@ export function StudioPage() {
       onSubtitleFontStyle={setSubtitleFontStyle}
       subtitleAlign={subtitleAlign}
       onSubtitleAlign={setSubtitleAlign}
+      subtitleAnimation={subtitleAnimation}
+      onSubtitleAnimation={setSubtitleAnimation}
+      cameraMotion={cameraMotion}
+      onCameraMotion={setCameraMotion}
       subtitleStyle={subtitleStyle}
       onSubtitleStyle={setSubtitleStyle}
       subtitleMaxWords={subtitleMaxWords}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/core/i18n';
 import { Button } from '@/shared/ui/button';
 import {
   Select,
@@ -32,6 +33,7 @@ export function Segmented({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="grid gap-0.5 rounded-lg bg-muted/60 p-0.5"
@@ -54,7 +56,7 @@ export function Segmented({
             )}
             onClick={() => onChange(option.value)}
           >
-            <span className="truncate">{option.hint}</span>
+            <span className="truncate">{t(option.hint)}</span>
           </Button>
         );
       })}

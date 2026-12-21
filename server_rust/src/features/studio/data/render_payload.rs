@@ -16,6 +16,8 @@ pub struct CutClipPayload {
     pub duration: f64,
     #[serde(default)]
     pub aspect: Option<String>,
+    #[serde(default)]
+    pub camera_motion: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

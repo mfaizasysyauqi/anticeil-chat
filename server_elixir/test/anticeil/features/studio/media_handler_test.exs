@@ -40,6 +40,16 @@ defmodule Anticeil.Features.Studio.Handlers.MediaTest do
 
     assert {:ok, {1080, 1920}} = Media.probe_dimensions(vertical)
 
+    zoomed = Path.join(run_dir, "clip-zoomed.mp4")
+
+    assert {:ok, %{"cameraMotion" => "zoom_in"}} =
+             Media.cut_clip(video, 1.0, 1.0, zoomed, %{
+               "aspect" => "9:16",
+               "cameraMotion" => "zoom_in"
+             })
+
+    assert {:ok, {1080, 1920}} = Media.probe_dimensions(zoomed)
+
     subtitle = Path.join(run_dir, "clip.srt")
     File.write!(subtitle, "1\n00:00:00,000 --> 00:00:01,500\nHalo Anticeil\n")
 

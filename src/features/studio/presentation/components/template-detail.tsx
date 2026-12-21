@@ -30,6 +30,19 @@ const SUBTITLE_ALIGN_OPTIONS = [
   { label: 'Kanan', value: 'right', icon: AlignRight },
 ] as const;
 
+const SUBTITLE_ANIMATION_OPTIONS = [
+  { value: 'none', hint: 'Tanpa' },
+  { value: 'fade', hint: 'Fade' },
+  { value: 'slide', hint: 'Slide' },
+  { value: 'pop', hint: 'Pop' },
+] as const;
+
+const CAMERA_MOTION_OPTIONS = [
+  { value: 'none', hint: 'Statis' },
+  { value: 'zoom_in', hint: 'Zoom in' },
+  { value: 'zoom_out', hint: 'Zoom out' },
+] as const;
+
 export interface TemplateDetailProps {
   template: StudioTemplate;
   videoFile: File | null;
@@ -64,6 +77,10 @@ export interface TemplateDetailProps {
   onSubtitleHighlight: (value: boolean) => void;
   subtitleAlign: 'left' | 'center' | 'right';
   onSubtitleAlign: (value: 'left' | 'center' | 'right') => void;
+  subtitleAnimation: string;
+  onSubtitleAnimation: (value: string) => void;
+  cameraMotion: string;
+  onCameraMotion: (value: string) => void;
   uploadPercent: number | null;
   startPending: boolean;
   onStart: () => void;
@@ -102,6 +119,10 @@ export function TemplateDetail({
   onSubtitleHighlight,
   subtitleAlign,
   onSubtitleAlign,
+  subtitleAnimation,
+  onSubtitleAnimation,
+  cameraMotion,
+  onCameraMotion,
   uploadPercent,
   startPending,
   onStart,
@@ -113,6 +134,11 @@ export function TemplateDetail({
 
   const usesManualTiming = (template.definition?.steps || []).some(
     (step) => step.params?.action === 'cut_clip'
+  );
+
+  const usesCutting = (template.definition?.steps || []).some(
+    (step) =>
+      step.params?.action === 'cut_clip' || step.params?.action === 'cut_selected_clips'
   );
 
   const styleSummary = [
@@ -151,6 +177,19 @@ export function TemplateDetail({
           <FieldLabel hint={t('TikTok, Reels, Shorts, YouTube')}>{t('Rasio video')}</FieldLabel>
           <Segmented options={ASPECT_OPTIONS} value={aspect} onChange={onAspect} />
         </section>
+
+        {usesCutting && (
+          <section className="space-y-1.5">
+            <FieldLabel hint={t('Zoom halus saat klip dipotong')}>
+              {t('Gerak kamera')}
+            </FieldLabel>
+            <Segmented
+              options={CAMERA_MOTION_OPTIONS}
+              value={cameraMotion}
+              onChange={onCameraMotion}
+            />
+          </section>
+        )}
 
         {usesManualTiming && (
           <section className="grid grid-cols-2 gap-2">
@@ -204,6 +243,7 @@ export function TemplateDetail({
                   maxWords={subtitleMaxWords}
                   highlight={subtitleHighlight}
                   align={subtitleAlign}
+                  animation={subtitleAnimation}
                 />
                 <div className="grid grid-cols-3 gap-1.5">
                   {SUBTITLE_POSITION_PRESETS.map((preset) => (
@@ -234,6 +274,14 @@ export function TemplateDetail({
                       </Button>
                     );
                   })}
+                </div>
+                <div className="space-y-1">
+                  <FieldLabel>{t('Animasi subtitle')}</FieldLabel>
+                  <Segmented
+                    options={SUBTITLE_ANIMATION_OPTIONS}
+                    value={subtitleAnimation}
+                    onChange={onSubtitleAnimation}
+                  />
                 </div>
               </div>
 
