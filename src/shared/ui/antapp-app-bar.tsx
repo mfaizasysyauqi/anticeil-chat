@@ -77,7 +77,7 @@ export function AntAppAppBar({
     app.id === 'platform' ||
     app.id === 'flow' ||
     app.title === 'Anticeil Platform'
-      ? 'Anticeil Flow'
+      ? 'Flow Builder'
       : app.title;
 
   return (

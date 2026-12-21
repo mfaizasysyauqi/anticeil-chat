@@ -202,6 +202,16 @@ export function getProfileEffectThumbUrl(id?: string | null): string | null {
   return `/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`;
 }
 
+export function getProfileEffectPreviewUrl(
+  id?: string | null,
+  fallback?: string | null,
+): string | undefined {
+  if (id && id !== 'none' && getBuiltinBlenderMedia(id)) {
+    return getProfileEffectThumbUrl(id) || fallback || undefined;
+  }
+  return fallback || undefined;
+}
+
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {
   if (!id || id === 'none') return null;
   return BLENDER_COSMETIC_MEDIA[id] || null;

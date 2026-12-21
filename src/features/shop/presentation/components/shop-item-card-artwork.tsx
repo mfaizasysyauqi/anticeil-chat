@@ -7,7 +7,7 @@ import { BadgeArtwork, resolveShopBadgeArtworkId } from '@/shared/ui/badges/badg
 import { ShopItemCoverPreview } from '@/features/shop/presentation/components/shop-item-cover-preview';
 import { SHOP_BUNDLE_CHILDREN } from '@/shared/contracts/shop/shop-constants';
 import { NAMEPLATE_LAYOUT } from '@/shared/contracts/profile/profile-layout';
-import { getBuiltinBlenderMedia, getProfileEffectThumbUrl, PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
+import { getBuiltinBlenderMedia, getProfileEffectPreviewUrl, PROFILE_EFFECT_BG_MAP } from '@/shared/contracts/profile/profile-constants';
 import { useImageContrastTone } from '@/shared/hooks/use-image-contrast-tone';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -151,7 +151,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
             effectId={isEffect ? item.id : undefined}
             effectImageUrl={isEffect ? primaryUrl : undefined}
             effectWebpUrl={isEffect ? webpUrl : undefined}
-            effectStaticUrl={isEffect ? getProfileEffectThumbUrl(item.id) || staticUrl : undefined}
+            effectStaticUrl={isEffect ? getProfileEffectPreviewUrl(item.id, staticUrl) : undefined}
             frameId={!isEffect ? item.id : undefined}
             frameImageUrl={!isEffect ? primaryUrl : undefined}
             frameWebpUrl={!isEffect ? webpUrl : undefined}
@@ -248,7 +248,7 @@ export function ShopItemCardArtwork({ item, currentUser, isCardHovered }: ShopIt
                 effectId={effectId}
                 effectImageUrl={effectMedia?.apng}
                 effectWebpUrl={effectMedia?.webp}
-                effectStaticUrl={effectMedia?.png}
+                effectStaticUrl={getProfileEffectPreviewUrl(effectId, effectMedia?.png)}
                 preferWebp
                 playMode="on-active"
                 active={isCardHovered}

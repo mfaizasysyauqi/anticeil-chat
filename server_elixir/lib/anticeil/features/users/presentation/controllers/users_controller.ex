@@ -3,6 +3,7 @@ defmodule Anticeil.Features.Users.Presentation.Controllers.UsersController do
 
   alias Anticeil.Core.{Db, Ids, Jwt, Kv, Principal, Users}
   alias Anticeil.Features.Auth.Service
+  alias Anticeil.Features.Auth.Service.PasswordPolicy
   alias Anticeil.Features.Users.Identity.{Mutations, Resolution}
   alias Anticeil.Features.Users.Profile.Data
 
@@ -231,49 +232,51 @@ defmodule Anticeil.Features.Users.Presentation.Controllers.UsersController do
     with_user(conn, fn user_id, conn ->
       new_password = params["newPassword"]
 
-      if new_password in [nil, ""] or String.length(new_password) < 6 do
-        conn |> put_status(400) |> json(%{message: "Password baru minimal harus 6 karakter"})
-      else
-        sql = """
-        SELECT ui.id AS "identityId", ui.password
-        FROM "user" u
-        JOIN "user_identity" ui ON u."identityId" = ui.id
-        WHERE u.id = $1 LIMIT 1
-        """
+      case PasswordPolicy.validate(new_password) do
+        {:error, message} ->
+          conn |> put_status(400) |> json(%{message: message})
 
-        case Db.query(sql, [user_id]) do
-          {:ok, [row | _]} ->
-            prev_password = params["oldPassword"] || params["currentPassword"]
-            password_hash = row["password"]
+        :ok ->
+          sql = """
+          SELECT ui.id AS "identityId", ui.password
+          FROM "user" u
+          JOIN "user_identity" ui ON u."identityId" = ui.id
+          WHERE u.id = $1 LIMIT 1
+          """
 
-            cond do
-              is_binary(password_hash) and String.starts_with?(password_hash, "$2") and
-                  prev_password in [nil, ""] ->
-                conn
-                |> put_status(400)
-                |> json(%{message: "Konfirmasi password lama wajib diisi"})
+          case Db.query(sql, [user_id]) do
+            {:ok, [row | _]} ->
+              prev_password = params["oldPassword"] || params["currentPassword"]
+              password_hash = row["password"]
 
-              is_binary(password_hash) and String.starts_with?(password_hash, "$2") and
-                  not Bcrypt.verify_pass(prev_password, password_hash) ->
-                conn |> put_status(400) |> json(%{message: "Password lama tidak sesuai"})
+              cond do
+                is_binary(password_hash) and String.starts_with?(password_hash, "$2") and
+                    prev_password in [nil, ""] ->
+                  conn
+                  |> put_status(400)
+                  |> json(%{message: "Konfirmasi password lama wajib diisi"})
 
-              true ->
-                hashed = Bcrypt.hash_pwd_salt(new_password, log_rounds: 10)
-                new_token_version = Ids.generate_ap_id()
+                is_binary(password_hash) and String.starts_with?(password_hash, "$2") and
+                    not Bcrypt.verify_pass(prev_password, password_hash) ->
+                  conn |> put_status(400) |> json(%{message: "Password lama tidak sesuai"})
 
-                Db.query(
-                  ~s|UPDATE "user_identity" SET password = $1, "tokenVersion" = $2, updated = NOW() WHERE id = $3|,
-                  [hashed, new_token_version, row["identityId"]]
-                )
+                true ->
+                  hashed = Bcrypt.hash_pwd_salt(new_password, log_rounds: 10)
+                  new_token_version = Ids.generate_ap_id()
 
-                Principal.invalidate_cache(user_id)
-                fresh_token = fresh_token_for(user_id, new_token_version)
-                json(conn, %{success: true, token: fresh_token})
-            end
+                  Db.query(
+                    ~s|UPDATE "user_identity" SET password = $1, "tokenVersion" = $2, updated = NOW() WHERE id = $3|,
+                    [hashed, new_token_version, row["identityId"]]
+                  )
 
-          _ ->
-            conn |> put_status(404) |> json(%{message: "User tidak ditemukan"})
-        end
+                  Principal.invalidate_cache(user_id)
+                  fresh_token = fresh_token_for(user_id, new_token_version)
+                  json(conn, %{success: true, token: fresh_token})
+              end
+
+            _ ->
+              conn |> put_status(404) |> json(%{message: "User tidak ditemukan"})
+          end
       end
     end)
   end

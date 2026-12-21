@@ -22,7 +22,7 @@ defmodule Anticeil.Core.Plugs.Cors do
         |> put_resp_header("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
         |> put_resp_header(
           "access-control-allow-headers",
-          "Authorization,Content-Type,X-Platform-Id,X-Signature"
+          "Authorization,Content-Type,X-Platform-Id,X-Signature,X-CSRF-Token,X-QR-Poll-Secret,X-Turnstile-Token"
         )
       else
         conn

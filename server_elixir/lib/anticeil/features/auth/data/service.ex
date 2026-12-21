@@ -15,4 +15,10 @@ defmodule Anticeil.Features.Auth.Service do
     do: OAuth.exchange_google_code(code, redirect_uri)
 
   def exchange_github_code(code), do: OAuth.exchange_github_code(code)
+
+  def exchange_microsoft_code(code, redirect_uri \\ nil),
+    do: OAuth.exchange_microsoft_code(code, redirect_uri)
+
+  def exchange_okta_code(code, redirect_uri \\ nil),
+    do: OAuth.exchange_okta_code(code, redirect_uri)
 end

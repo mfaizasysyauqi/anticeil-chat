@@ -81,7 +81,7 @@ export function ProfilePreviewCard({
   const { t } = useTranslation();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const { summary: badgesSummary } = useUserBadges(userId, true);
-  const displayAvatar = profileAvatarUrl || defaultAvatarUrl || null;
+  const displayAvatar = profileAvatarUrl === null ? null : profileAvatarUrl || defaultAvatarUrl || null;
 
   const handleShareProfile = () => {
     setIsShareModalOpen(true);

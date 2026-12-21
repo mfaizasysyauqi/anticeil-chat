@@ -1,14 +1,30 @@
 defmodule Anticeil.Features.AntApps.Presentation.AntApps do
   alias Anticeil.Core.{Kv, Time}
   alias Anticeil.Features.AntApps.Domain.Registry
+  alias Anticeil.Features.AntApps.Presentation.OgHtml
   alias Anticeil.Features.Community.Engine.Users
 
   @catalog_key "community_ant_apps_catalog"
   @legacy_catalog_key "community_activities_catalog"
 
+  @builtin_catalog_items [
+    %{
+      "id" => "anticeil-studio",
+      "title" => "Clip Studio",
+      "tagline" => "Template otomasi konten kreator.",
+      "description" =>
+        "Buat dan jalankan template otomasi: transkrip video, pilih momen klip, subtitle, dan render klip pendek.",
+      "developer" => "Anticeil Official",
+      "category" => "productivity",
+      "badge" => "OFFICIAL",
+      "bannerImage" => "/images/apps/clip-studio-banner.svg",
+      "serverCount" => "Official Core"
+    }
+  ]
+
   @builtin_antapp_meta %{
     "anticeil-flow" => %{
-      title: "Anticeil Flow – Visual Workflow & AI Automation",
+      title: "Flow Builder – Visual Workflow & AI Automation",
       description: "Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil.",
       svg: "/images/apps/anticeil-flow-banner.svg",
       png: "/images/apps/anticeil-flow-banner.png"
@@ -37,19 +53,26 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
       svg: "/images/apps/share-screen-banner.svg",
       png: "/images/apps/share-screen-banner.png"
     },
-    "atlas-copilot" => %{
-      title: "Atlas Copilot – Anticeil Chat",
+    "interview-copilot" => %{
+      title: "Interview Copilot – Anticeil Chat",
       description:
-        "Asisten komunikasi & wawancara AI 4-in-1 (Warm-up, Interview, Live Dub, Full Assist) dengan ringkasan CV & Kokoro TTS.",
-      svg: "/images/apps/atlas-copilot-banner.svg",
-      png: "/images/apps/atlas-copilot-banner.png"
+        "Asisten wawancara AI dengan ringkasan CV, poin jawaban, dan mode Warm-up, Interview, serta Full Assist.",
+      svg: "/images/apps/interview-copilot-banner.svg",
+      png: "/images/apps/interview-copilot-banner.png"
+    },
+    "live-dub" => %{
+      title: "Live Dub – Anticeil Chat",
+      description:
+        "Dubbing suara real-time ke bahasa target saat panggilan, dengan transkripsi dan TTS Kokoro.",
+      svg: "/images/apps/live-dub-banner.svg",
+      png: "/images/apps/live-dub-banner.png"
     },
     "notetaker" => %{
-      title: "Atlas Notetaker – Anticeil Chat",
+      title: "Notetaker – Anticeil Chat",
       description:
         "Rekam audio rapat atau panggilan suara, transkripsikan secara otomatis, dan susun ringkasan serta action items dengan AI.",
-      svg: "/images/apps/atlas-notetaker-banner.svg",
-      png: "/images/apps/atlas-notetaker-banner.png"
+      svg: "/images/apps/notetaker-banner.svg",
+      png: "/images/apps/notetaker-banner.png"
     },
     "pdf-toolkit" => %{
       title: "PDF Toolkit – Anticeil Chat",
@@ -131,7 +154,7 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
   end
 
   def get_catalog do
-    list = catalog()
+    list = catalog() |> ensure_builtin_items()
     colonies = Kv.get("community_colonies", [])
     list = if is_list(list), do: list, else: []
     colonies = if is_list(colonies), do: colonies, else: []
@@ -208,7 +231,8 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
         count =
           Anticeil.Features.Community.Engine.ShopAdmin.count_app_colonies_from_kv(new_app["id"])
 
-        {:ok, new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
+        {:ok,
+         new_app |> Map.put("colonyCount", count) |> Map.put("serverCount", "#{count} Colony")}
       end
     end
   end
@@ -329,7 +353,7 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
 
         case from_disk do
           nil ->
-            build_fallback_og_html(origin)
+            OgHtml.build_fallback(origin)
 
           html ->
             :persistent_term.put(@og_cache_key, %{html: html, at: now})
@@ -459,52 +483,21 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
     |> String.replace("'", "&#39;")
   end
 
-  defp build_fallback_og_html(origin) do
-    """
-    <!doctype html>
-    <html lang="en"><head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Anticeil Chat</title>
-    <meta name="description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Anticeil Chat" />
-    <meta property="og:url" content="#{escape_html_attr(origin)}/" />
-    <meta property="og:title" content="Anticeil Chat" />
-    <meta property="og:description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
-    <meta property="og:image" content="#{escape_html_attr(origin)}/og-image.png?v=20261202" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Anticeil Chat" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Anticeil Chat" />
-    <meta name="twitter:description" content="Low-latency messaging, WebRTC voice/video, and embedded antapps." />
-    <meta name="twitter:image" content="#{escape_html_attr(origin)}/og-image.png?v=20261202" />
-    </head><body><div id="root"></div>
-    <script>
-      (function () {
-        var ua = navigator.userAgent || "";
-        if (/bot|crawler|spider|preview/i.test(ua)) return;
-        var url = new URL(window.location.href);
-        if (!url.searchParams.has("app") && !url.searchParams.has("activity") && !url.searchParams.has("antapp")) return;
-        try {
-          window.sessionStorage.setItem("anticeil_deep_link", url.search);
-        } catch (err) {}
-        url.searchParams.delete("app");
-        url.searchParams.delete("activity");
-        url.searchParams.delete("antapp");
-        window.location.replace(url.toString());
-      })();
-    </script>
-    </body></html>
-    """
-    |> String.trim()
-  end
-
   defp catalog do
     case Kv.get(@catalog_key, nil) do
       nil -> Kv.get(@legacy_catalog_key, [])
       list -> list
     end
+  end
+
+  defp ensure_builtin_items(list) do
+    list = if is_list(list), do: list, else: []
+
+    Enum.reduce(@builtin_catalog_items, list, fn item, acc ->
+      case Enum.find_index(acc, &(is_map(&1) and &1["id"] == item["id"])) do
+        nil -> [item | acc]
+        index -> List.replace_at(acc, index, Map.merge(Enum.at(acc, index), item))
+      end
+    end)
   end
 end

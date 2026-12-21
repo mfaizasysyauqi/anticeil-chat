@@ -117,6 +117,15 @@ export function EditProfileSubDialogsSection({
                 setPendingBannerFile(file || null);
               }
             },
+            onRemoveImage: () => {
+              if (selectImageMode === 'avatar') {
+                setProfileAvatarUrl(null);
+                setPendingAvatarFile(null);
+              } else {
+                setProfileBannerUrl(null);
+                setPendingBannerFile(null);
+              }
+            },
             onOpenNectarUpgrade: handleNectarCta,
             onOpenShop: handleOpenShop,
           }}

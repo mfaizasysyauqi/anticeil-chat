@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
@@ -12,6 +11,9 @@ interface CopilotHudQuestionZoneProps {
   onRequestNextWarmup?: () => void;
 }
 
+const textButton =
+  'rounded px-1.5 py-0.5 text-xss font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+
 export function CopilotHudQuestionZone({
   activeTab,
   latestQuestion,
@@ -22,26 +24,26 @@ export function CopilotHudQuestionZone({
   const [showOriginalEn, setShowOriginalEn] = useState(false);
 
   return (
-    <div className="rounded-xl border border-border bg-muted/25 p-3 space-y-2" aria-live="polite">
+    <div className="space-y-2" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xss font-bold label-caps text-accent-cyan-text">
-            {activeTab === 'warm_up' ? t('AI Mock Interviewer') : t('Pertanyaan Pewawancara (ID)')}
+        <span className="flex min-w-0 items-baseline gap-1.5 text-2xs font-medium text-muted-foreground">
+          <span className="truncate">
+            {activeTab === 'warm_up' ? t('AI Mock Interviewer') : t('Pertanyaan Pewawancara')}
           </span>
           {latestQuestion?.latencyMs ? (
-            <Badge variant="outline" className="text-3xs px-1 py-0 border-accent-teal/40 text-accent-teal-text">
+            <span className="shrink-0 text-muted-foreground/60 tabular-nums">
               {latestQuestion.latencyMs}ms
-            </Badge>
+            </span>
           ) : null}
-        </div>
+        </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-0.5">
           {activeTab === 'warm_up' && onRequestNextWarmup && (
             <button
               type="button"
               onClick={onRequestNextWarmup}
               disabled={isProcessing}
-              className="px-2 py-0.5 rounded bg-accent-teal/15 hover:bg-accent-teal/25 border border-accent-teal/40 text-xss font-bold text-accent-teal-text cursor-pointer"
+              className={textButton}
             >
               {t('Pertanyaan Berikutnya')}
             </button>
@@ -49,13 +51,8 @@ export function CopilotHudQuestionZone({
           {latestQuestion?.originalQuestion && (
             <button
               type="button"
-              onClick={() => setShowOriginalEn((v) => !v)}
-              className={cn(
-                'px-1.5 py-0.5 rounded border text-xss font-bold cursor-pointer',
-                showOriginalEn
-                  ? 'bg-accent-cyan/15 border-accent-cyan text-accent-cyan-text'
-                  : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
-              )}
+              onClick={() => setShowOriginalEn((value) => !value)}
+              className={cn(textButton, showOriginalEn && 'bg-muted/60 text-foreground')}
             >
               {showOriginalEn ? t('Sembunyikan EN') : t('Lihat EN')}
             </button>
@@ -64,24 +61,24 @@ export function CopilotHudQuestionZone({
       </div>
 
       {latestQuestion ? (
-        <div className="space-y-1.5">
-          <p className="text-xs sm:text-[13px] font-medium leading-relaxed text-foreground">
+        <div className="space-y-2">
+          <p className="text-sm font-medium leading-relaxed text-foreground">
             {latestQuestion.translatedQuestionId || latestQuestion.originalQuestion}
           </p>
           {showOriginalEn && latestQuestion.originalQuestion && (
-            <p className="text-2xs text-muted-foreground italic border-l-2 border-accent-cyan/40 pl-2">
+            <p className="rounded-md bg-muted/40 px-2.5 py-1.5 text-2xs italic leading-relaxed text-muted-foreground">
               {latestQuestion.originalQuestion}
             </p>
           )}
           {latestQuestion.warmupFeedback && (
-            <div className="rounded-lg bg-accent-teal/10 border border-accent-teal/30 px-2.5 py-1.5 text-2xs text-accent-teal-text">
-              <span className="font-bold">{t('Feedback:')} </span>
+            <p className="text-2xs leading-relaxed text-accent-teal-text">
+              <span className="font-semibold">{t('Feedback:')}</span>{' '}
               {latestQuestion.warmupFeedback}
-            </div>
+            </p>
           )}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {activeTab === 'warm_up'
             ? t('Klik Rekam atau "Pertanyaan Berikutnya" untuk mulai latihan wawancara tanpa memotong Dew.')
             : t('Mulai dengarkan pewawancara (Tab Audio / Mic) atau ketik pertanyaan di bawah.')}

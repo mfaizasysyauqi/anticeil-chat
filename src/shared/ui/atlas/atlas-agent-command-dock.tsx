@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import {
   Loader2,
@@ -13,10 +13,15 @@ import { useAtlasVoicePreview } from '@/shared/hooks/atlas/use-atlas-voice-previ
 import { useTtsByokConfig } from '@/shared/hooks/use-tts-byok';
 import { ttsByok } from '@/shared/api/voice/tts-byok';
 import type { VoiceProfileDto } from '@/shared/contracts/copilot/index';
-import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
+import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/interview-copilot-voice-utils';
 import { useAudioCaptureRecorder } from '@/shared/hooks/use-audio-capture-recorder';
 import { useMultilineTextareaLayout } from '@/shared/hooks/chat-input/use-multiline-textarea-layout.ts';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
+import {
+  hasLiveSpeech,
+  startLiveSpeech,
+  type LiveSpeechSession,
+} from '@/shared/api/voice/live-speech';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
@@ -25,6 +30,7 @@ import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route
 import { AtlasPromptPlusMenu } from '@/shared/ui/atlas/atlas-prompt-addons.tsx';
 import { CommandDockAttachmentChips } from '@/shared/ui/atlas/command-dock/command-dock-attachment-chips';
 import { CommandDockModelSelector } from '@/shared/ui/atlas/command-dock/command-dock-model-selector';
+import { CommandDockEffortSelector } from '@/shared/ui/atlas/command-dock/command-dock-effort-selector';
 
 import type { Translator } from './command-dock/types';
 
@@ -95,6 +101,8 @@ export function AtlasAgentCommandDock({
 }) {
   const [byokOpen, setByokOpen] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isLiveListening, setIsLiveListening] = useState(false);
+  const liveSessionRef = useRef<LiveSpeechSession | null>(null);
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const { ensureVoicePreview, prefetchVoicePreviews } = useAtlasVoicePreview();
@@ -152,12 +160,50 @@ export function AtlasAgentCommandDock({
   });
 
   const handleToggleMic = async () => {
+    if (liveSessionRef.current) {
+      await liveSessionRef.current.stop();
+      liveSessionRef.current = null;
+      setIsLiveListening(false);
+      return;
+    }
+
     if (micRecorder.isRecording) {
       micRecorder.stopRecording();
       return;
     }
+
+    if (hasLiveSpeech()) {
+      const session = await startLiveSpeech({
+        lang: 'id-ID',
+        onTranscript: (text, isFinal) => {
+          if (!isFinal || !text.trim()) return;
+          setInputPrompt((prev) => (prev.trim() ? `${prev.trim()} ${text.trim()}` : text.trim()));
+        },
+        onError: (message) => toast.error(message),
+        onEnd: () => {
+          liveSessionRef.current = null;
+          setIsLiveListening(false);
+        },
+      });
+
+      if (session) {
+        liveSessionRef.current = session;
+        setIsLiveListening(true);
+        return;
+      }
+    }
+
     await micRecorder.startRecording('mic');
   };
+
+  const isMicActive = isLiveListening || micRecorder.isRecording;
+
+  useEffect(() => {
+    return () => {
+      liveSessionRef.current?.stop().catch(() => undefined);
+      liveSessionRef.current = null;
+    };
+  }, []);
 
   const handlePreviewVoice = async (
     e: React.MouseEvent,
@@ -311,6 +357,14 @@ export function AtlasAgentCommandDock({
                 isMultiline && 'ml-auto',
               )}
             >
+              {generationMode === 'llm' && (
+                <CommandDockEffortSelector
+                  selectedEffort={selectedEffort}
+                  onSelectEffort={onSelectEffort}
+                  t={t}
+                />
+              )}
+
               <CommandDockModelSelector
                 generationMode={generationMode}
                 onChangeGenerationMode={onChangeGenerationMode}
@@ -324,8 +378,6 @@ export function AtlasAgentCommandDock({
                 availableModels={availableModels}
                 selectedModel={selectedModel}
                 onSelectModel={onSelectModel}
-                selectedEffort={selectedEffort}
-                onSelectEffort={onSelectEffort}
                 onOpenCreditsDialog={onOpenCreditsDialog}
                 onOpenManageModal={onOpenManageModal}
                 onRequestByok={() => setByokOpen(true)}
@@ -342,24 +394,20 @@ export function AtlasAgentCommandDock({
                 }}
                 className={cn(
                   'size-8 rounded-full cursor-pointer shrink-0 transition-colors',
-                  micRecorder.isRecording
+                  isMicActive
                     ? 'bg-destructive/15 text-destructive hover:bg-destructive/25'
                     : 'text-muted-foreground hover:text-foreground hover:bg-accent/60',
                 )}
                 title={
-                  micRecorder.isRecording
-                    ? t('Hentikan Rekam Suara')
-                    : t('Rekam Suara ke Teks')
+                  isMicActive ? t('Hentikan Rekam Suara') : t('Rekam Suara ke Teks')
                 }
                 aria-label={
-                  micRecorder.isRecording
-                    ? t('Hentikan Rekam Suara')
-                    : t('Rekam Suara ke Teks')
+                  isMicActive ? t('Hentikan Rekam Suara') : t('Rekam Suara ke Teks')
                 }
               >
                 {isTranscribing ? (
                   <Loader2 className="size-4 animate-spin" />
-                ) : micRecorder.isRecording ? (
+                ) : isMicActive ? (
                   <Square className="size-3.5 fill-current" />
                 ) : (
                   <Mic className="size-4" />

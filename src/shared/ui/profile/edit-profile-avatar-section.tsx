@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { PROFILE_CARD_LAYOUT } from '@/shared/contracts/profile/profile-layout';
 import { AnticeilAvatarMannequin } from '@/shared/ui/anticeil-avatar-mannequin';
+import { AntDefaultAvatar } from '@/shared/ui/ant-avatar-glyph';
 
 interface EditProfileAvatarSectionProps {
   avatarInputRef: RefObject<HTMLInputElement>;
@@ -67,15 +68,14 @@ export function EditProfileAvatarSection({
           title={t('Pilih Avatar')}
         >
           <div
+            aria-label={currentUserName}
             className="relative rounded-full overflow-hidden border border-border/80 bg-muted/40 flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform"
             style={avatarSizeStyle}
           >
             {activeAvatar ? (
               <img src={activeAvatar} alt="Avatar" className="size-full object-cover" />
             ) : (
-              <div className="size-full flex items-center justify-center bg-sidebar-primary/20 text-sidebar-primary font-bold text-base select-none">
-                {currentUserName ? currentUserName.slice(0, 2).toUpperCase() : 'U'}
-              </div>
+              <AntDefaultAvatar />
             )}
           </div>
         </div>

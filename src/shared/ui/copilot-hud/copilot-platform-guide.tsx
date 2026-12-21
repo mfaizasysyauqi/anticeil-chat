@@ -87,7 +87,7 @@ export function CopilotPlatformGuide({
               <section className="space-y-1">
                 <h4 className="text-2xs font-bold text-foreground flex items-center gap-1">
                   <Users className="size-3.5" />
-                  {t('Di dalam Anticeil (Colony voice)')}
+                  {t('Di dalam Anticeil')}
                 </h4>
                 <p>
                   {t('Tidak perlu desktop di Colony - Kirim Dub jalan di web dan HP.')}

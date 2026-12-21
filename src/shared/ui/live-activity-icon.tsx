@@ -1,7 +1,7 @@
 import { Gamepad2 } from 'lucide-react';
 import {
   ANT_APPS,
-  resolveAtlasCopilotAlias,
+  resolveInterviewCopilotAlias,
   type AntAppDefinition,
 } from '@/shared/contracts/voice/voice-ant-apps';
 import { PlatformLogo } from '@/shared/ui/platform-logo';
@@ -36,7 +36,7 @@ function resolveActivityApp(
   );
 
   for (const candidate of candidates) {
-    const canonicalId = resolveAtlasCopilotAlias(candidate).canonicalId;
+    const canonicalId = resolveInterviewCopilotAlias(candidate).canonicalId;
     const match = ANT_APPS.find(
       (app) => app.id === candidate || app.id === canonicalId,
     );

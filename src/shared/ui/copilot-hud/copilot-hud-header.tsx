@@ -1,6 +1,10 @@
-import { Droplet, Shield, ShieldOff, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { Badge } from '@/shared/ui/badge';
-import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import { Check, ChevronDown, Droplet, Layers, Shield, ShieldOff, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { formatCopilotCountdown } from '@/shared/contracts/copilot/format-copilot-countdown';
@@ -24,6 +28,18 @@ interface CopilotHudHeaderProps {
   onClose?: () => void;
 }
 
+const MODES: CopilotMode[] = ['warm_up', 'interview', 'live_dub', 'full_assist'];
+
+const MODE_LABELS: Record<CopilotMode, string> = {
+  warm_up: 'Warm-up',
+  interview: 'Interview',
+  live_dub: 'Live Dub',
+  full_assist: 'Full Assist',
+};
+
+const ghostButton =
+  'flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer';
+
 export function CopilotHudHeader({
   activeTab,
   effectiveMode,
@@ -42,82 +58,69 @@ export function CopilotHudHeader({
   onClose,
 }: CopilotHudHeaderProps) {
   const { t } = useTranslation();
+  const isConnected = wsConnected || effectiveMode === 'warm_up';
 
   return (
-    <div className={cn('border-b border-border bg-muted/40 px-3 py-2 space-y-2 shrink-0', isFloating && 'pr-16')}>
+    <div className={cn('shrink-0 border-b border-border/70 bg-background px-3 pb-1 pt-2', isFloating && 'pr-16')}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <span
             className={cn(
-              'size-2 rounded-full shrink-0',
-              wsConnected || effectiveMode === 'warm_up' ? 'bg-accent-teal animate-pulse' : 'bg-amber-400'
+              'size-1.5 shrink-0 rounded-full',
+              isConnected ? 'bg-success-solid' : 'bg-warning-solid',
             )}
             title={wsConnected ? t('WebSocket terhubung') : t('Mode HTTP / lokal')}
           />
-          <span className="text-xs font-bold truncate">{t('Atlas Copilot')}</span>
-          <Badge
-            variant="outline"
-            className="text-3xs label-caps border-accent-cyan/40 text-accent-cyan-text px-1.5 py-0"
-          >
-            {effectiveMode === 'full_assist'
-              ? 'Full Assist'
-              : effectiveMode === 'live_dub'
-              ? 'Live Dub'
-              : effectiveMode === 'warm_up'
-              ? 'Warm-up'
-              : 'Interview'}
-          </Badge>
+          <span className="truncate text-xs font-semibold text-foreground">
+            {t('Interview Copilot')}
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-0.5">
           {effectiveMode === 'warm_up' ? (
-            <div
-              className="px-2 py-0.5 rounded-md bg-accent-teal/10 border border-accent-teal/40 text-xss font-bold text-accent-teal-text flex items-center gap-1"
+            <span
+              className="flex items-center gap-1 px-1.5 text-xss font-medium text-accent-teal-text tabular-nums"
               title={t('Sisa kuota harian Warm-up')}
             >
               <Sparkles className="size-3" />
-              <span>{warmupSecondsRemaining === null ? '∞' : formatCopilotCountdown(warmupSecondsRemaining)}</span>
-            </div>
+              {warmupSecondsRemaining === null ? '∞' : formatCopilotCountdown(warmupSecondsRemaining)}
+            </span>
           ) : isTrialSession && dewMinutesRemaining <= 0 ? (
-            <div className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-xss font-bold text-amber-300">
+            <span className="px-1.5 text-xss font-medium text-warning-text tabular-nums">
               {t('Trial')} {formatCopilotCountdown(freeTrialRemainingSeconds)}
-            </div>
+            </span>
           ) : (
             <button
               type="button"
               onClick={onOpenTopup || onOpenLauncher}
-              className="px-2 py-0.5 rounded-md bg-currency-dew-paid/10 hover:bg-currency-dew-paid/20 border border-currency-dew-paid/40 text-xss font-bold text-currency-dew-paid-text flex items-center gap-1 cursor-pointer"
+              className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xss font-medium text-currency-dew-paid-text tabular-nums transition-colors hover:bg-muted/60 cursor-pointer"
               title={t('Saldo Dew — klik untuk isi ulang')}
             >
               <Droplet className="size-3" />
-              <span>{dewMinutesRemaining.toLocaleString()} Dew</span>
+              {dewMinutesRemaining.toLocaleString()}
             </button>
           )}
 
           <button
             type="button"
             onClick={onToggleStealth}
-            className={cn(
-              'h-6 px-1.5 rounded-md border text-xss font-semibold flex items-center gap-1 cursor-pointer transition-colors',
-              stealthEnabled
-                ? 'bg-accent-teal/15 border-accent-teal/40 text-accent-teal-text'
-                : 'bg-muted/60 border-border text-muted-foreground hover:text-foreground'
-            )}
+            className={cn(ghostButton, stealthEnabled && 'bg-accent-teal/15 text-accent-teal-text')}
             title={
               isTauriDesktop
                 ? t('Screen-Share Stealth (set_content_protected)')
                 : t('Mode HUD privat (tab terpisah dari screen share)')
             }
+            aria-label={t('Stealth')}
           >
-            {stealthEnabled ? <Shield className="size-3" /> : <ShieldOff className="size-3" />}
-            <span className="hidden sm:inline">{t('Stealth')}</span>
+            {stealthEnabled ? <Shield className="size-3.5" /> : <ShieldOff className="size-3.5" />}
           </button>
 
           <button
             type="button"
             onClick={onOpenLauncher}
-            className="size-6 rounded-md bg-muted/60 hover:bg-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+            className={ghostButton}
             title={t('Pengaturan / Ganti Preset & CV')}
+            aria-label={t('Pengaturan')}
           >
             <SlidersHorizontal className="size-3.5" />
           </button>
@@ -126,8 +129,9 @@ export function CopilotHudHeader({
             <button
               type="button"
               onClick={onClose}
-              className="size-6 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+              className={ghostButton}
               title={t('Tutup HUD')}
+              aria-label={t('Tutup')}
             >
               <X className="size-3.5" />
             </button>
@@ -135,27 +139,32 @@ export function CopilotHudHeader({
         </div>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={(v) => {
-          onTabChange(v as CopilotMode);
-        }}
-      >
-        <TabsList className="h-8 w-full max-w-md flex items-center bg-background/70 border border-border p-0.5 flex-nowrap">
-          <TabsTrigger value="warm_up" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
-            {t('Warm-up')}
-          </TabsTrigger>
-          <TabsTrigger value="interview" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
-            {t('Interview')}
-          </TabsTrigger>
-          <TabsTrigger value="live_dub" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
-            {t('Live Dub')}
-          </TabsTrigger>
-          <TabsTrigger value="full_assist" className="flex-1 h-6.5 px-2 text-2xs font-semibold">
-            {t('Full Assist')}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="mt-1.5 flex h-7 w-full cursor-pointer items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-2.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted/50"
+          >
+            <span className="flex items-center gap-1.5">
+              <Layers className="size-3.5 text-muted-foreground" />
+              {t(MODE_LABELS[activeTab])}
+            </span>
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-52">
+          {MODES.map((mode) => (
+            <DropdownMenuItem
+              key={mode}
+              onClick={() => onTabChange(mode)}
+              className="flex items-center justify-between text-xs"
+            >
+              {t(MODE_LABELS[mode])}
+              {activeTab === mode && <Check className="size-3.5 text-primary" />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

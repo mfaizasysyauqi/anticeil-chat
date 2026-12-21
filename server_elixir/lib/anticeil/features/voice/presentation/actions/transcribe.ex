@@ -51,37 +51,13 @@ defmodule Anticeil.Features.Voice.Presentation.Actions.Transcribe do
   end
 
   defp do_transcribe(conn, body, audio) do
-    provider = body["provider"] |> to_string() |> String.trim() |> String.downcase()
-    client_key = body["apiKey"] |> to_string() |> String.trim()
-
     target =
       cond do
-        provider == "openai" and (client_key != "" or Anticeil.Config.Env.openai_api_key() != "") ->
-          safe_base =
-            Anticeil.Features.Voice.Ai.Endpoint.resolve_safe_ai_endpoint_base(
-              body["baseUrl"],
-              Anticeil.Features.Voice.Ai.Providers.openai_chat_base(),
-              client_key == ""
-            )
-
+        Anticeil.Config.Env.local_stt_url() != "" ->
           %{
-            endpoint: Support.ensure_transcriptions_path(safe_base),
-            key: Support.pick_key(client_key, Anticeil.Config.Env.openai_api_key()),
-            model: "whisper-1"
-          }
-
-        provider == "groq" and (client_key != "" or Anticeil.Config.Env.groq_api_key() != "") ->
-          safe_base =
-            Anticeil.Features.Voice.Ai.Endpoint.resolve_safe_ai_endpoint_base(
-              body["baseUrl"],
-              Anticeil.Features.Voice.Ai.Providers.groq_chat_base(),
-              client_key == ""
-            )
-
-          %{
-            endpoint: Support.ensure_transcriptions_path(safe_base),
-            key: Support.pick_key(client_key, Anticeil.Config.Env.groq_api_key()),
-            model: "whisper-large-v3-turbo"
+            endpoint: Support.ensure_transcriptions_path(Anticeil.Config.Env.local_stt_url()),
+            key: "local",
+            model: Anticeil.Config.Env.local_stt_model()
           }
 
         Anticeil.Config.Env.groq_api_key() != "" ->

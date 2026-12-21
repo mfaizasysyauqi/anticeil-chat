@@ -13,6 +13,18 @@ import { pendingTopup } from '@/shared/utils/pending-topup';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
+let oauthClaimStarted = false;
+
+const API_BASE_URL =
+  ((typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) as string | undefined) ||
+  (typeof window !== 'undefined' ? window.location.origin : '');
+
+function resolveImageUrl(value?: string | null): string | null {
+  if (!value) return null;
+  if (value.startsWith('/')) return `${API_BASE_URL.replace(/\/+$/, '')}${value}`;
+  return value;
+}
+
 interface UseAuthSessionBootstrapParams {
   t: Translate;
   setCurrentUser: Dispatch<SetStateAction<any>>;
@@ -96,6 +108,27 @@ export function useAuthSessionBootstrap({
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('token');
       window.history.replaceState({}, document.title, cleanUrl.toString());
+    }
+
+    const verifyEmailParam = params.get('verify_email');
+    if (verifyEmailParam) {
+      api
+        .request('POST', '/v1/authn/verify-email', { token: verifyEmailParam })
+        .then(() => toast.success(t('Email berhasil dikonfirmasi. Silakan masuk.')))
+        .catch((err: any) =>
+          toast.error(err?.message || t('Tautan verifikasi tidak valid atau sudah kedaluwarsa.'))
+        );
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('verify_email');
+      window.history.replaceState({}, document.title, cleanUrl.toString());
+    }
+
+    if (params.get('reset_password')) {
+      setAuthFeatureInfo({
+        title: t('Reset Password'),
+        desc: t('Masukkan password baru untuk akun Anda.'),
+      });
+      setIsAuthRequiredOpen(true);
     }
 
     const storedToken = getAuthToken();
@@ -186,7 +219,9 @@ export function useAuthSessionBootstrap({
         }
 
         if (user && (user.id || user.email)) {
-          const rawImg = profile?.avatarUrl || profile?.avatar || user.imageUrl || user.avatar || payload.imageUrl;
+          const rawImg = resolveImageUrl(
+            profile?.avatarUrl || profile?.avatar || user.imageUrl || user.avatar || payload.imageUrl,
+          );
           const validImg =
             rawImg &&
             !rawImg.includes('unsplash.com') &&
@@ -243,10 +278,9 @@ export function useAuthSessionBootstrap({
     };
 
     const codeFromUrl = params.get('code');
-    if (codeFromUrl) {
-      const claimCode = async () => {
-        try {
-          toast.loading(t('Memverifikasi autentikasi...'), { id: 'oauth-claim' });
+    const claimCode = async () => {
+      try {
+        toast.loading(t('Memverifikasi autentikasi...'), { id: 'oauth-claim' });
           const stateParam = params.get('state') || undefined;
           const claimRes: any = await api.request('POST', '/v1/authn/federated/claim', {
             code: codeFromUrl,
@@ -260,7 +294,7 @@ export function useAuthSessionBootstrap({
             window.dispatchEvent(new Event('storage'));
 
             const jwt = parseJwt(claimRes.token) || {};
-            const rawImg = claimRes.imageUrl || claimRes.avatar || jwt.imageUrl;
+            const rawImg = resolveImageUrl(claimRes.imageUrl || claimRes.avatar || jwt.imageUrl);
             const validImg =
               rawImg && !rawImg.includes('unsplash.com') && !rawImg.includes('53994a69daeb')
                 ? rawImg
@@ -311,10 +345,17 @@ export function useAuthSessionBootstrap({
               : t('Gagal memverifikasi sesi login.'),
             { id: 'oauth-claim' }
           );
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('code');
+          cleanUrl.searchParams.delete('state');
+          window.history.replaceState({}, document.title, cleanUrl.toString());
         }
-      };
+    };
+
+    if (codeFromUrl && !oauthClaimStarted) {
+      oauthClaimStarted = true;
       claimCode();
-    } else {
+    } else if (!codeFromUrl) {
       fetchLiveUser();
     }
   }, []);

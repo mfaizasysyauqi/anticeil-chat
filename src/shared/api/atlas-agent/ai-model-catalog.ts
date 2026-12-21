@@ -12,19 +12,62 @@ const STORAGE_KEY_AI_LAST_PROVIDER = 'anticeil_ai_last_provider';
 const STORAGE_KEY_AI_EFFORT = 'anticeil_ai_effort';
 
 export const DEFAULT_GROQ_API_KEY = '';
-export const DEFAULT_AI_MODEL = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
-export const DEFAULT_STANDARD_AI_MODEL = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
+export const MULTIMODAL_AI_MODEL = 'openrouter/nvidia/nemotron-3.5-super-vl:free';
+export const DEFAULT_AI_MODEL = 'groq/openai/gpt-oss-120b';
+export const DEFAULT_STANDARD_AI_MODEL = 'groq/openai/gpt-oss-120b';
 export const DEFAULT_AI_PROVIDER: AiProviderId = 'openrouter';
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const ATLAS_AI_PROXY_PATH = '/v1/atlas/ai/chat';
 
 export const STANDARD_AI_MODELS: AiModelOption[] = [
   {
+    id: 'groq/openai/gpt-oss-120b',
+    name: 'GPT-OSS 120B (Cepat)',
+    desc: 'Model teks super cepat untuk percakapan dan artifact',
+    provider: 'openrouter',
+    inputModalities: ['text'],
+  },
+  {
     id: 'openrouter/nvidia/nemotron-3.5-super-vl:free',
     name: 'Nemotron 3.5 Super VL',
     desc: 'Model AI multimodal untuk percakapan, gambar, dan tool call',
     provider: 'openrouter',
     inputModalities: ['text', 'image'],
+  },
+  {
+    id: 'openrouter/z-ai/glm-5.3:free',
+    name: 'GLM 5.3',
+    desc: 'Heavyweight coding dan reasoning mendalam untuk arsitektur dan debugging berat',
+    provider: 'openrouter',
+    inputModalities: ['text'],
+  },
+  {
+    id: 'openrouter/recursive/flint-v1.1:free',
+    name: 'Flint 1.1',
+    desc: 'Agentic coding dan multi-turn tool use tanpa jeda thinking panjang',
+    provider: 'openrouter',
+    inputModalities: ['text'],
+  },
+  {
+    id: 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+    name: 'Nemotron 3 Ultra',
+    desc: 'Riset dan analisis dokumen teknis berskala besar (550B MoE)',
+    provider: 'openrouter',
+    inputModalities: ['text'],
+  },
+  {
+    id: 'openrouter/nvidia/nemotron-3.5-lightning:free',
+    name: 'Nemotron 3.5 Lightning',
+    desc: 'Tugas ringan berulang dengan konteks sangat panjang dan respons cepat',
+    provider: 'openrouter',
+    inputModalities: ['text'],
+  },
+  {
+    id: 'openrouter/openrouter/free',
+    name: 'Auto Free',
+    desc: 'Router otomatis ke model gratis yang aktif - jaring pengaman terakhir',
+    provider: 'openrouter',
+    inputModalities: ['text'],
   },
 ];
 
@@ -94,7 +137,13 @@ export function getPlanAiModels(): AiModelOption[] {
 
 export function getModelDisplayName(modelId: string): string {
   const match = getPlanAiModels().find((item) => item.id === modelId);
-  return (match?.name || modelId).replace(' Versatile', '').replace(' Instant', '');
+  if (match?.name) {
+    return match.name.replace(' Versatile', '').replace(' Instant', '');
+  }
+  return modelId
+    .replace(/^(openrouter|groq|together|fireworks|cerebras|deepseek|xai)\//, '')
+    .replace(' Versatile', '')
+    .replace(' Instant', '');
 }
 
 export function getStoredProviderKey(provider: AiProviderId): string {

@@ -11,10 +11,10 @@ defmodule Anticeil.Features.Community.Runtime.LiveActivityTest do
   end
 
   test "keeps startedAt while the same app refreshes", %{user_id: user_id} do
-    first = LiveActivity.put(user_id, %{"appId" => "atlas-copilot", "title" => "Atlas Copilot"})
+    first = LiveActivity.put(user_id, %{"appId" => "interview-copilot", "title" => "Interview Copilot"})
 
     second =
-      LiveActivity.put(user_id, %{"appId" => "atlas-copilot", "title" => "Atlas Copilot"})
+      LiveActivity.put(user_id, %{"appId" => "interview-copilot", "title" => "Interview Copilot"})
 
     assert first["startedAt"] == second["startedAt"]
     assert second["updatedAt"] != nil
@@ -22,8 +22,8 @@ defmodule Anticeil.Features.Community.Runtime.LiveActivityTest do
 
   test "drops activities older than the ttl", %{user_id: user_id} do
     Kv.set("community_user_activity_#{user_id}", %{
-      "appId" => "atlas-copilot",
-      "title" => "Atlas Copilot",
+      "appId" => "interview-copilot",
+      "title" => "Interview Copilot",
       "updatedAt" => Time.to_js_iso(DateTime.add(DateTime.utc_now(), -10, :minute))
     })
 
@@ -31,12 +31,12 @@ defmodule Anticeil.Features.Community.Runtime.LiveActivityTest do
   end
 
   test "clears only the matching app", %{user_id: user_id} do
-    LiveActivity.put(user_id, %{"appId" => "atlas-copilot", "title" => "Atlas Copilot"})
+    LiveActivity.put(user_id, %{"appId" => "interview-copilot", "title" => "Interview Copilot"})
 
     LiveActivity.clear_if_app(user_id, "watch-together")
-    assert LiveActivity.get(user_id)["appId"] == "atlas-copilot"
+    assert LiveActivity.get(user_id)["appId"] == "interview-copilot"
 
-    LiveActivity.clear_if_app(user_id, "atlas-copilot")
+    LiveActivity.clear_if_app(user_id, "interview-copilot")
     assert LiveActivity.get(user_id) == nil
   end
 end

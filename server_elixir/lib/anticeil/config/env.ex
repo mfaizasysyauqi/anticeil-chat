@@ -172,6 +172,36 @@ defmodule Anticeil.Config.Env do
     )
   end
 
+  def microsoft_client_id do
+    String.trim(
+      System.get_env("MICROSOFT_CLIENT_ID") || System.get_env("AP_MICROSOFT_CLIENT_ID") || ""
+    )
+  end
+
+  def microsoft_client_secret do
+    String.trim(
+      System.get_env("MICROSOFT_CLIENT_SECRET") || System.get_env("AP_MICROSOFT_CLIENT_SECRET") ||
+        ""
+    )
+  end
+
+  def okta_client_id do
+    String.trim(System.get_env("OKTA_CLIENT_ID") || System.get_env("AP_OKTA_CLIENT_ID") || "")
+  end
+
+  def okta_client_secret do
+    String.trim(
+      System.get_env("OKTA_CLIENT_SECRET") || System.get_env("AP_OKTA_CLIENT_SECRET") || ""
+    )
+  end
+
+  def okta_domain do
+    (System.get_env("OKTA_DOMAIN") || System.get_env("AP_OKTA_DOMAIN") || "")
+    |> String.trim()
+    |> String.replace(~r{^https?://}, "")
+    |> String.trim_trailing("/")
+  end
+
   def notion_client_id do
     String.trim(System.get_env("NOTION_CLIENT_ID") || System.get_env("AP_NOTION_CLIENT_ID") || "")
   end
@@ -281,6 +311,18 @@ defmodule Anticeil.Config.Env do
   def groq_api_key,
     do: String.trim(System.get_env("GROQ_API_KEY") || System.get_env("AP_GROQ_API_KEY") || "")
 
+  def local_stt_url do
+    strip_trailing_slashes(
+      String.trim(System.get_env("AP_LOCAL_STT_URL") || System.get_env("LOCAL_STT_URL") || "")
+    )
+  end
+
+  def local_stt_model do
+    String.trim(
+      System.get_env("AP_LOCAL_STT_MODEL") || System.get_env("LOCAL_STT_MODEL") || "small"
+    )
+  end
+
   def openai_api_key,
     do: String.trim(System.get_env("OPENAI_API_KEY") || System.get_env("AP_OPENAI_API_KEY") || "")
 
@@ -315,6 +357,14 @@ defmodule Anticeil.Config.Env do
     String.trim(
       System.get_env("AP_OMNIROUTE_TEXT_MODEL") || "openrouter/nvidia/nemotron-3.5-super-vl:free"
     )
+  end
+
+  def omniroute_stt_model do
+    String.trim(System.get_env("AP_OMNIROUTE_STT_MODEL") || "groq/whisper-large-v3-turbo")
+  end
+
+  def studio_clip_model do
+    String.trim(System.get_env("AP_STUDIO_CLIP_MODEL") || omniroute_text_model())
   end
 
   def kokoro_tts_url do

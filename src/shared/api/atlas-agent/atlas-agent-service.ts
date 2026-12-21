@@ -8,7 +8,7 @@ import type {
   AiToolCall,
   OrganizeFolderInput,
 } from '@/shared/contracts/atlas-agent/index';
-import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, getProviderMeta, modelSupportsImageInput } from '@/shared/api/atlas-agent/ai-storage';
+import { ATLAS_AI_PROXY_PATH, DEFAULT_STANDARD_AI_MODEL, MULTIMODAL_AI_MODEL, getModelDisplayName, getProviderMeta, modelSupportsImageInput } from '@/shared/api/atlas-agent/ai-storage';
 import { imageAttachments } from '@/shared/utils/atlas/image-attachment';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
 import { buildSystemPrompt } from './atlas-agent-system-prompt';
@@ -220,6 +220,32 @@ function toOrganizeFolderInputs(value: unknown): OrganizeFolderInput[] | null {
   return folders.length > 0 ? folders : null;
 }
 
+const CREATIVE_REQUEST =
+  /(animasi|gambar|ilustrasi|video|game|kalkulator|svg|diagram|poster|desain|website|aplikasi)/i;
+const CREATION_VERB = /(buat|bikin|generate|gambar|animasikan|render|rancang|desain)/i;
+const OPEN_OR_ACTION_VERB = /(^|\s)(buka|open|jalankan|launch|kirim|balas)(\s|$)/i;
+
+function hasRecentArtifact(messages: AiMessage[]): boolean {
+  const lastAssistant = [...messages].reverse().find((message) => message.role === 'assistant');
+  const content = lastAssistant?.content || '';
+  return content.includes('<antArtifact') || content.includes(':::artifact{');
+}
+
+function isCreationRequest(prompt: string, messages: AiMessage[]): boolean {
+  if (OPEN_OR_ACTION_VERB.test(prompt)) return false;
+  if (CREATIVE_REQUEST.test(prompt) && CREATION_VERB.test(prompt)) return true;
+  return hasRecentArtifact(messages);
+}
+
+function pickModelForMessages(model: string | undefined, messages: AiMessage[]): string {
+  const requested = model || DEFAULT_STANDARD_AI_MODEL;
+  const hasImages = messages.some((message) => (message.attachments?.length ?? 0) > 0);
+  if (hasImages && !modelSupportsImageInput(requested)) {
+    return MULTIMODAL_AI_MODEL;
+  }
+  return requested;
+}
+
 export async function executeAtlasAgentCommand({
   messages,
   context,
@@ -233,9 +259,14 @@ export async function executeAtlasAgentCommand({
   systemPromptOverride?: string;
   disableTools?: boolean;
 }): Promise<{ replyText: string; toolCalls: AiToolCall[]; errorStatus?: number }> {
-  const activeTools = [...ATLAS_AGENT_TOOLS, ...(context.mcpTools ?? [])];
   const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const userPrompt = lastUserMsg?.content || '';
+  const activeTools = [
+    ...ATLAS_AGENT_TOOLS.filter(
+      (tool) => !(isCreationRequest(userPrompt, messages) && tool.function.name === 'launch_application'),
+    ),
+    ...(context.mcpTools ?? []),
+  ];
 
   const provider = config.provider || 'openrouter';
   const meta = getProviderMeta(provider);
@@ -260,6 +291,8 @@ export async function executeAtlasAgentCommand({
       toolCalls: [],
     };
   }
+
+  const activeModel = pickModelForMessages(config.model, messages);
 
   try {
     const systemPrompt = systemPromptOverride ?? buildSystemPrompt(context);
@@ -344,9 +377,12 @@ export async function executeAtlasAgentCommand({
       })),
     ];
 
-    const activeModel = config.model || DEFAULT_STANDARD_AI_MODEL;
+    const isRoutedModel = /^(openrouter|groq|together|fireworks|cerebras|deepseek|xai)\//.test(
+      activeModel
+    );
 
-    const useServerProxy = !cleanKey;
+    const useServerProxy = !cleanKey || isRoutedModel;
+    const requestTimeoutMs = useServerProxy ? 120_000 : undefined;
     const proxyOrigin =
       typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL
         ? String(import.meta.env.VITE_API_URL).replace(/\/+$/, '')
@@ -376,16 +412,47 @@ export async function executeAtlasAgentCommand({
       ? `${proxyOrigin}/api${ATLAS_AI_PROXY_PATH}`
       : `${cleanBase}/chat/completions`;
 
-    const response = await byokFetch(endpoint, {
+    const directModel =
+      !useServerProxy && provider === 'openrouter'
+        ? activeModel.replace(/^openrouter\//, '')
+        : activeModel;
+
+    const buildBody = (model: string) =>
+      JSON.stringify({
+        model,
+        messages: apiMessages,
+        ...(disableTools
+          ? {}
+          : {
+              tools: activeTools,
+              tool_choice: isCreationRequest(userPrompt, messages) ? 'none' : 'auto',
+            }),
+        temperature: config.temperature ?? 0.2,
+      });
+
+    let response = await byokFetch(endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        model: activeModel,
-        messages: apiMessages,
-        ...(disableTools ? {} : { tools: activeTools, tool_choice: 'auto' }),
-        temperature: config.temperature ?? 0.2,
-      }),
+      body: buildBody(directModel),
+      timeoutMs: requestTimeoutMs,
     });
+
+    if (!response.ok && !useServerProxy && (response.status === 401 || response.status === 403)) {
+      const proxyHeaders: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...csrfHeaders(),
+      };
+      if (authToken) proxyHeaders.Authorization = `Bearer ${authToken}`;
+
+      const proxyResponse = await byokFetch(`${proxyOrigin}/api${ATLAS_AI_PROXY_PATH}`, {
+        method: 'POST',
+        headers: proxyHeaders,
+        body: buildBody(activeModel),
+        timeoutMs: 120_000,
+      });
+
+      if (proxyResponse.ok) response = proxyResponse;
+    }
 
     if (!response.ok) {
       const errJson = await response.json().catch(() => null);
@@ -433,8 +500,9 @@ export async function executeAtlasAgentCommand({
     if (provider === 'groq' && !disableTools) {
       return parseIntentLocally(userPrompt, context);
     }
+    const detail = error instanceof Error ? error.message : String(error);
     return {
-      replyText: `Koneksi jaringan ke ${meta.name} gagal. Periksa Base URL atau koneksi internet Anda.`,
+      replyText: `Koneksi jaringan ke ${meta.name} gagal (model: ${getModelDisplayName(activeModel)}). ${detail} Periksa Base URL atau koneksi internet Anda.`,
       toolCalls: [],
     };
   }

@@ -1,5 +1,6 @@
 import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { ANT_APPS } from '@/shared/contracts/voice/voice-ant-apps';
+import { ANTAPP_SOURCE_SIZES } from '@/shared/contracts/voice/antapp-source-sizes';
 
 const NATIVE_TIER = 0;
 const VERIFIED_TIER = 1;
@@ -47,9 +48,16 @@ function completenessScore(app: AntAppDefinition): number {
   return score;
 }
 
+function sourceSize(app: AntAppDefinition): number {
+  return ANTAPP_SOURCE_SIZES[app.id] ?? 0;
+}
+
 function compareApps(a: AntAppDefinition, b: AntAppDefinition): number {
   const tierDelta = tierOf(a) - tierOf(b);
   if (tierDelta !== 0) return tierDelta;
+
+  const sizeDelta = sourceSize(b) - sourceSize(a);
+  if (sizeDelta !== 0) return sizeDelta;
 
   if (tierOf(a) === NATIVE_TIER) return nativeIndex(a) - nativeIndex(b);
 

@@ -112,7 +112,7 @@ export function EditProfileDialogBody({
     newCustomWishlistInput,
     setNewCustomWishlistInput,
   } = actions;
-  const activeAvatar = profileAvatarUrl || defaultAvatar;
+  const activeAvatar = profileAvatarUrl === null ? null : profileAvatarUrl || defaultAvatar;
   const activeName = currentUserName;
   const activeBannerColor = profileBannerColor;
   const activeBannerUrl = profileBannerUrl;

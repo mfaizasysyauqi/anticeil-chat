@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "promo-capybara-bundle",
+  "size": [1080, 1920],
+  "fps": 30,
+  "duration": 8,
+  "background": {
+    "type": "gradient",
+    "colors": ["#0b1220", "#1d2d4f", "#0b1220"],
+    "angle": 90
+  },
+  "scenes": [
+    {
+      "start": 0,
+      "end": 2.6,
+      "layers": [
+        {
+          "type": "image",
+          "src": "public/shop/blender/capybara_bundle.png",
+          "x": 0.5,
+          "y": 0.4,
+          "w": 0.66,
+          "float": true,
+          "in": { "preset": "pop", "dur": 0.5 },
+          "out": { "preset": "fade", "dur": 0.25 }
+        },
+        {
+          "type": "text",
+          "text": "CAPYBARA BUNDLE",
+          "x": 0.5,
+          "y": 0.66,
+          "size": 0.062,
+          "weight": "bold",
+          "color": "#f8fafc",
+          "in": { "preset": "slide_up", "dur": 0.45, "delay": 0.2 },
+          "out": { "preset": "fade", "dur": 0.25 }
+        },
+        {
+          "type": "badge",
+          "text": "-30% OFF",
+          "x": 0.5,
+          "y": 0.73,
+          "size": 0.045,
+          "bg": "#f59e0b",
+          "color": "#111827",
+          "in": { "preset": "pop", "dur": 0.4, "delay": 0.45 },
+          "out": { "preset": "fade", "dur": 0.25 }
+        }
+      ]
+    },
+    {
+      "start": 2.6,
+      "end": 5.4,
+      "layers": [
+        {
+          "type": "image",
+          "src": "public/shop/blender/capybara_bundle.png",
+          "x": 0.5,
+          "y": 0.3,
+          "w": 0.42,
+          "float": true,
+          "in": { "preset": "zoom_in", "dur": 0.5 }
+        },
+        {
+          "type": "text",
+          "text": "Frame · Avatar · Efek",
+          "x": 0.5,
+          "y": 0.56,
+          "size": 0.05,
+          "weight": "bold",
+          "color": "#f8fafc",
+          "in": { "preset": "slide_up", "dur": 0.4, "delay": 0.15 }
+        },
+        {
+          "type": "text",
+          "text": "Semua kosmetik capybara\ndalam satu paket",
+          "x": 0.5,
+          "y": 0.64,
+          "size": 0.04,
+          "color": "#cbd5e1",
+          "in": { "preset": "fade", "dur": 0.4, "delay": 0.3 }
+        }
+      ]
+    },
+    {
+      "start": 5.4,
+      "end": 8,
+      "layers": [
+        {
+          "type": "image",
+          "src": "public/shop/blender/capybara_bundle.png",
+          "x": 0.5,
+          "y": 0.27,
+          "w": 0.36,
+          "in": { "preset": "pop", "dur": 0.45 }
+        },
+        {
+          "type": "text",
+          "text": "Rp 25.000",
+          "x": 0.5,
+          "y": 0.55,
+          "size": 0.08,
+          "weight": "bold",
+          "color": "#fbbf24",
+          "in": { "preset": "pop", "dur": 0.45, "delay": 0.2 }
+        },
+        {
+          "type": "text",
+          "text": "hanya di Dew Shop",
+          "x": 0.5,
+          "y": 0.63,
+          "size": 0.038,
+          "color": "#cbd5e1",
+          "in": { "preset": "fade", "dur": 0.35, "delay": 0.35 }
+        },
+        {
+          "type": "badge",
+          "text": "BELI SEKARANG",
+          "x": 0.5,
+          "y": 0.72,
+          "size": 0.045,
+          "bg": "#22c55e",
+          "color": "#052e16",
+          "in": { "preset": "slide_up", "dur": 0.4, "delay": 0.5 }
+        }
+      ]
+    }
+  ]
+}

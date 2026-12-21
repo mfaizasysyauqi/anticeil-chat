@@ -8,6 +8,7 @@
 pub mod community;
 pub mod copilot;
 pub mod media;
+pub mod studio;
 pub mod users;
 
 use serde_json::Value;
@@ -39,6 +40,9 @@ fn dispatch(op: &str, payload: Value) -> ComputeResult<Value> {
         }
         op if op.starts_with("community.") => {
             community::presentation::youtube_handler::handle(op, payload)
+        }
+        op if op.starts_with("studio.") => {
+            studio::presentation::render_handler::handle(op, payload)
         }
         op if op.starts_with("users.") => users::presentation::export_handler::handle(op, payload),
         "ping" => Ok(serde_json::json!({ "pong": true })),

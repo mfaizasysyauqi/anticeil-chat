@@ -165,11 +165,11 @@ export function CalendarViewHeader({
         <TopBarActionButton
           onClick={handleOpenSchedule}
           icon={<Plus className="size-3.5 stroke-[2.5]" />}
-          label={t('Jadwalkan Meeting')}
-          shortLabel={t('Meeting')}
+          label={t('Jadwalkan Acara')}
+          shortLabel={t('Acara')}
           iconOnlyTablet={true}
-          title={t('Jadwalkan Meeting')}
-          aria-label={t('Jadwalkan Meeting')}
+          title={t('Jadwalkan Acara')}
+          aria-label={t('Jadwalkan Acara')}
         />
       </div>
     </div>

@@ -75,6 +75,7 @@ jobs:
           sbom: false
           build-args: |
             VITE_ENABLE_DEV_LOGIN=${{ steps.vars.outputs.dev_login }}
+            VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_tag }}

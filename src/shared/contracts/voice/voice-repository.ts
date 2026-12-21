@@ -14,9 +14,6 @@ export interface VoiceRepository {
     mimeType?: string;
     fileName?: string;
     language?: string;
-    provider?: string;
-    apiKey?: string;
-    baseUrl?: string;
   }) => Promise<{ text: string; model?: string }>;
   getDubState: (channelId?: string) => Promise<{
     preferences: AtlasDubPreferences;

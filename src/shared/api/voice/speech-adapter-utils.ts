@@ -12,7 +12,7 @@ export function hasWebSpeechRecognition(): boolean {
 
 export async function getBrowserFingerprintHash(): Promise<string> {
   if (typeof window === 'undefined') return 'ssr-device';
-  const stored = localStorage.getItem('anticeil_copilot_device_hash');
+  const stored = localStorage.getItem('anticeil_interview_copilot_device_hash');
   if (stored && /^[a-f0-9]{64}$/i.test(stored)) return stored;
 
   const raw = [
@@ -39,6 +39,6 @@ export async function getBrowserFingerprintHash(): Promise<string> {
     }
     hex = Math.abs(h).toString(16).padStart(64, '0');
   }
-  localStorage.setItem('anticeil_copilot_device_hash', hex);
+  localStorage.setItem('anticeil_interview_copilot_device_hash', hex);
   return hex;
 }

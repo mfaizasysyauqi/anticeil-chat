@@ -63,7 +63,7 @@ defmodule Anticeil.Features.Billing.State do
           credit.source,
           credit.sourceCode || nil,
           credit.status,
-          to_db_time(credit[:redeemedAt])
+          Time.to_db_time(credit[:redeemedAt])
         ]
       )
 
@@ -233,8 +233,8 @@ defmodule Anticeil.Features.Billing.State do
           sub.boostSlots,
           sub.billingCycle,
           sub.cancelAtPeriodEnd,
-          to_db_time(sub[:canceledAt]),
-          to_db_time(sub[:renewsAt])
+          Time.to_db_time(sub[:canceledAt]),
+          Time.to_db_time(sub[:renewsAt])
         ]
       )
 
@@ -414,7 +414,7 @@ defmodule Anticeil.Features.Billing.State do
         id: "extra_dew_80",
         title: "+80 Bonus Dew Ekstra",
         description:
-          "Tambahan 80 Dew Permanen langsung untuk Toko Dew, Atlas Copilot, atau Atlas Agent.",
+          "Tambahan 80 Dew Permanen langsung untuk Toko Dew, Interview Copilot, atau Atlas Agent.",
         badge: "Dew"
       },
       %{
@@ -487,15 +487,4 @@ defmodule Anticeil.Features.Billing.State do
   end
 
   defp to_int(_, default), do: default
-
-  defp to_db_time(nil), do: nil
-
-  defp to_db_time(%DateTime{} = value), do: value
-
-  defp to_db_time(value) do
-    case DateTime.from_iso8601(to_string(value)) do
-      {:ok, dt, _} -> dt
-      _ -> nil
-    end
-  end
 end

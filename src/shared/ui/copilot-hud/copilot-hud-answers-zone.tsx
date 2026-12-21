@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Copy } from 'lucide-react';
-import { Badge } from '@/shared/ui/badge';
+import { Check, ChevronDown, Copy } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
+import { cn } from '@/shared/utils';
 import type { CopilotMode } from '@/shared/api/copilot/copilot-api';
 import type { CopilotTurnEntry } from './copilot-hud-types';
 
@@ -31,62 +31,65 @@ export function CopilotHudAnswersZone({
     setTimeout(() => setCopiedIdx(null), 1400);
   };
 
+  const toggleCollapsed = () => setIsCvExpandedManual(!showCvZone);
+  const bullets = latestQuestion?.bullets ?? [];
+
   return (
-    <div className="rounded-xl border border-border bg-muted/20 overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setIsCvExpandedManual(!showCvZone)}
-        className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-muted/30 cursor-pointer"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xss font-bold label-caps text-accent-cyan-text truncate">
-            {t('Poin Jawaban Berbasis CV')}
-          </span>
+    <div className="overflow-hidden rounded-xl border border-border/60">
+      <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          className="min-w-0 flex-1 truncate text-left text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+        >
+          {t('Poin Jawaban Berbasis CV')}
           {effectiveMode === 'live_dub' && !showCvZone && (
-            <Badge variant="outline" className="text-3xs text-muted-foreground">
-              {t('Ringkas (Live Dub)')}
-            </Badge>
+            <span className="ml-1.5 text-muted-foreground/60">{t('(ringkas)')}</span>
           )}
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        </button>
+        <div className="flex shrink-0 items-center gap-1">
           {showCvZone && (
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleAnswerLanguage();
-              }}
-              className="px-1.5 py-0.5 rounded bg-background/70 border border-border text-3xs font-bold label-caps text-foreground hover:border-accent-cyan"
+            <button
+              type="button"
+              onClick={onToggleAnswerLanguage}
+              className="rounded px-1 text-3xs font-semibold uppercase text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+              title={t('Bahasa jawaban')}
             >
               {answerLanguage}
-            </span>
+            </button>
           )}
-          {showCvZone ? (
-            <ChevronUp className="size-3.5 text-muted-foreground" />
-          ) : (
-            <ChevronDown className="size-3.5 text-muted-foreground" />
-          )}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={showCvZone ? t('Sembunyikan poin jawaban') : t('Tampilkan poin jawaban')}
+            className="flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+          >
+            <ChevronDown
+              className={cn('size-3.5 transition-transform', showCvZone && 'rotate-180')}
+            />
+          </button>
         </div>
-      </button>
+      </div>
 
       {showCvZone && (
-        <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-border/60">
-          {latestQuestion?.bullets && latestQuestion.bullets.length > 0 ? (
-            latestQuestion.bullets.map((b, i) => (
+        <div className="divide-y divide-border/50 border-t border-border/50">
+          {bullets.length > 0 ? (
+            bullets.map((bullet, index) => (
               <div
-                key={`${i}-${b.slice(0, 12)}`}
-                className="flex items-start justify-between gap-2 rounded-lg border border-accent-cyan/25 bg-accent-cyan/5 px-2.5 py-2"
+                key={`${index}-${bullet.slice(0, 12)}`}
+                className="group flex items-start justify-between gap-2 px-3 py-2 transition-colors hover:bg-muted/30"
               >
-                <p className="text-xs leading-snug text-foreground">
-                  <span className="text-accent-cyan-text font-bold mr-1.5">•</span>
-                  {b}
+                <p className="min-w-0 text-xs leading-relaxed text-foreground">
+                  <span className="mr-1.5 text-primary">•</span>
+                  {bullet}
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleCopyBullet(b, i)}
-                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                  onClick={() => handleCopyBullet(bullet, index)}
+                  className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
                   title={t('Salin poin')}
                 >
-                  {copiedIdx === i ? (
+                  {copiedIdx === index ? (
                     <Check className="size-3 text-accent-teal-text" />
                   ) : (
                     <Copy className="size-3" />
@@ -95,7 +98,7 @@ export function CopilotHudAnswersZone({
               </div>
             ))
           ) : (
-            <p className="text-2xs text-muted-foreground py-1">
+            <p className="px-3 py-2 text-2xs leading-relaxed text-muted-foreground">
               {t('2–3 poin jawaban ringkas (<400ms) yang disesuaikan dengan CV Anda akan muncul di sini.')}
             </p>
           )}

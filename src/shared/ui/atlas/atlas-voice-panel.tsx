@@ -13,7 +13,7 @@ import type { CopilotPlanTier } from '@/shared/contracts/copilot/index';
 import { useAtlasVoiceLibrary } from '@/shared/hooks/atlas/use-atlas-voice-library';
 import { atlasVoicePreference } from '@/shared/utils/atlas/atlas-voice-preference';
 import { voiceLanguages } from '@/shared/utils/atlas/voice-languages';
-import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/atlas-copilot-voice-utils';
+import { DEFAULT_FALLBACK_VOICES } from '@/shared/ui/copilot-launcher/interview-copilot-voice-utils';
 
 const PLAN_LABELS: Record<CopilotPlanTier, string> = {
   free: 'Gratis',
@@ -80,7 +80,7 @@ export function AtlasVoicePanel() {
           <h2 className="text-base font-bold text-foreground">{t('Suara Atlas')}</h2>
           <p className="text-xs text-muted-foreground">
             {t(
-              'Kelola suara Kokoro-82M untuk Atlas Copilot, Live Dub, dan Full Assist. Pilihan dipakai untuk sesi berikutnya.',
+              'Kelola suara Kokoro-82M untuk Interview Copilot, Live Dub, dan Full Assist. Pilihan dipakai untuk sesi berikutnya.',
             )}
           </p>
         </div>

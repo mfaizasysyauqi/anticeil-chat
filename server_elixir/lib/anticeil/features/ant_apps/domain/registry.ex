@@ -5,13 +5,15 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
   """
 
   @aliases %{
-    "atlas-interview" => "atlas-copilot",
-    "atlas-live-dub" => "atlas-copilot"
+    "atlas-interview" => "interview-copilot",
+    "atlas-live-dub" => "live-dub"
   }
 
   @apps [
-    %{id: "atlas-copilot", name: "Atlas Copilot", category: "productivity"},
-    %{id: "anticeil-flow", name: "Anticeil Flow", category: "productivity"},
+    %{id: "interview-copilot", name: "Interview Copilot", category: "productivity"},
+    %{id: "live-dub", name: "Live Dub", category: "productivity"},
+    %{id: "color-cards", name: "Color Cards", category: "game"},
+    %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
     %{id: "chess", name: "Chess", category: "game"},
     %{id: "whiteboard", name: "Whiteboard", category: "productivity"},

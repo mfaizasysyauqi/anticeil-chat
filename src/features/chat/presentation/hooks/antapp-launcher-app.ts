@@ -1,6 +1,6 @@
 import { getAntApp } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import { EXTENDED_DISCORD_APPS } from '@/shared/contracts/media/anticeil-media-data';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
+import { resolveInterviewCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
 
 export function resolveAntAppApp({
   appId,
@@ -9,7 +9,7 @@ export function resolveAntAppApp({
   appId: string;
   t: (key: string, params?: Record<string, any>) => string;
 }) {
-  const canonicalAppId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
+  const canonicalAppId = resolveInterviewCopilotAlias(appId).canonicalId || appId;
   const appDef =
     getAntApp(canonicalAppId) ||
     EXTENDED_DISCORD_APPS.find((a) => a.id === canonicalAppId);

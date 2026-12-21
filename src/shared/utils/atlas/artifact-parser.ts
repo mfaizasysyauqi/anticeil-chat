@@ -91,6 +91,6 @@ export function isArtifactPreviewable(artifact: AiArtifact): boolean {
     type.includes('markdown') ||
     type.includes('mermaid') ||
     type.includes('react') ||
-    ['html', 'svg', 'md', 'markdown', 'mermaid', 'jsx', 'tsx'].includes(lang)
+    ['html', 'svg', 'md', 'markdown', 'mermaid', 'jsx', 'tsx', 'python', 'py'].includes(lang)
   );
 }

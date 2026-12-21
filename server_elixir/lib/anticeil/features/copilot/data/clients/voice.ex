@@ -1,12 +1,10 @@
 defmodule Anticeil.Features.Copilot.Ai.Voice do
-  @omniroute_stt_model "groq/whisper-large-v3-turbo"
-
-  def omniroute_stt_model, do: @omniroute_stt_model
-
   alias Anticeil.Features.Copilot.Ai.Support
   alias Anticeil.Config.Env
   alias Anticeil.Core.Multipart
   alias Anticeil.Features.Copilot.{Entitlement, Utils}
+
+  def omniroute_stt_model, do: Env.omniroute_stt_model()
 
   def resolve_voice_playback_params(embedding_ref) do
     raw =
@@ -79,7 +77,7 @@ defmodule Anticeil.Features.Copilot.Ai.Voice do
       fields =
         [
           {:file, "file", file_name, mime, audio},
-          {"model", @omniroute_stt_model},
+          {"model", omniroute_stt_model()},
           {"temperature", "0"}
         ]
         |> then(fn fields -> if lang, do: fields ++ [{"language", lang}], else: fields end)

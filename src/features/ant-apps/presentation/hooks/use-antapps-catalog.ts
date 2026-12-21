@@ -43,7 +43,14 @@ export function useAntAppsCatalog({
     let isMounted = true;
     antAppsApi.getApps().then((apps) => {
       if (isMounted && Array.isArray(apps) && apps.length > 0) {
-        setAppList(apps);
+        setAppList((previous) => {
+          const merged = new Map(previous.map((app) => [app.id, app]));
+          for (const app of apps) {
+            const existing = merged.get(app.id);
+            merged.set(app.id, existing ? { ...existing, ...app } : app);
+          }
+          return Array.from(merged.values());
+        });
         const uid = currentUser?.id;
         const uemail = String(currentUser?.email || '').toLowerCase().trim();
         if (uid || uemail) {
@@ -86,7 +93,7 @@ export function useAntAppsCatalog({
   }, [isDeveloperMode, activeCategory, currentUser?.id]);
 
   const featuredApp = useMemo(() => {
-    return appList.find((a) => a.id === 'atlas-copilot') || appList[0] || ANT_APPS[0];
+    return appList.find((a) => a.id === 'interview-copilot') || appList[0] || ANT_APPS[0];
   }, [appList]);
 
   const allCombinedApps = useMemo(() => {

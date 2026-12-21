@@ -27,6 +27,7 @@ export default defineConfig(async () => {
           '**/server_elixir/**',
           '**/server_rust/**',
           '**/dist/**',
+          '**/asw-*',
         ],
       },
     },

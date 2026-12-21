@@ -6,7 +6,7 @@ export { ANT_APPS };
 export const ANT_APP_IDS: readonly string[] = ANT_APPS.map((app) => app.id);
 
 export const DEFAULT_RECENT_ANT_APP_IDS: readonly string[] = [
-  'atlas-copilot',
+  'interview-copilot',
   'watch-together',
   'chess',
   'whiteboard',
@@ -14,8 +14,8 @@ export const DEFAULT_RECENT_ANT_APP_IDS: readonly string[] = [
 ];
 
 export const ANT_APP_ALIASES: Readonly<Record<string, string>> = {
-  'atlas-interview': 'atlas-copilot',
-  'atlas-live-dub': 'atlas-copilot',
+  'atlas-interview': 'interview-copilot',
+  'atlas-live-dub': 'interview-copilot',
 };
 
 export function normalizeAntAppId(id?: string | null): string | undefined {

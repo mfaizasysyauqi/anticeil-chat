@@ -17,14 +17,9 @@ import {
   DropdownMenuLabel,
 } from '@/shared/ui/dropdown-menu';
 import { cn } from '@/shared/utils/index';
-import type { AiEffortLevel, AiModelOption } from '@/shared/contracts/atlas-agent/index';
+import type { AiModelOption } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
-import {
-  AI_EFFORT_OPTIONS,
-  DEFAULT_STANDARD_AI_MODEL,
-  getEffortDisplayName,
-  getModelDisplayName,
-} from '@/shared/api/atlas-agent/ai-model-catalog';
+import { getModelDisplayName } from '@/shared/api/atlas-agent/ai-model-catalog';
 import type { VoiceProfileDto } from '@/shared/contracts/copilot/index';
 import type { Translator } from './types';
 
@@ -43,8 +38,6 @@ interface CommandDockModelSelectorProps {
   availableModels: AiModelOption[];
   selectedModel: string;
   onSelectModel: (modelId: string) => void;
-  selectedEffort: AiEffortLevel;
-  onSelectEffort: (effort: AiEffortLevel) => void;
   onOpenCreditsDialog: () => void;
   onOpenManageModal?: (section: AtlasAddonsSection) => void;
   onRequestByok: () => void;
@@ -64,8 +57,6 @@ export function CommandDockModelSelector({
   availableModels,
   selectedModel,
   onSelectModel,
-  selectedEffort,
-  onSelectEffort,
   onOpenCreditsDialog,
   onOpenManageModal,
   onRequestByok,
@@ -87,9 +78,7 @@ export function CommandDockModelSelector({
           <span className="max-w-[70px] sm:max-w-[150px] truncate text-2xs sm:text-xs">
             {generationMode === 'tts'
               ? activeVoice?.name || t('Suara TTS')
-              : selectedModel === DEFAULT_STANDARD_AI_MODEL
-                ? getEffortDisplayName(selectedEffort)
-                : getModelDisplayName(selectedModel)}
+              : getModelDisplayName(selectedModel)}
           </span>
           <ChevronDown className="size-3.5 opacity-70 shrink-0" />
         </button>
@@ -191,41 +180,8 @@ export function CommandDockModelSelector({
           </>
         ) : (
           <>
-            <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
-              {t('Tingkat Usaha')}
-            </DropdownMenuLabel>
-            {AI_EFFORT_OPTIONS.map((effort) => {
-              const isSelected = effort.id === selectedEffort;
-              return (
-                <DropdownMenuItem
-                  key={effort.id}
-                  onClick={() => onSelectEffort(effort.id)}
-                  className="group flex items-start gap-2 p-2 rounded-lg cursor-pointer"
-                >
-                  <div className="flex-1 min-w-0">
-                    <span
-                      className={cn(
-                        'text-xs font-semibold truncate block',
-                        isSelected
-                          ? 'text-primary group-data-[highlighted]:text-accent-foreground'
-                          : 'text-foreground group-data-[highlighted]:text-accent-foreground',
-                      )}
-                    >
-                      {effort.name}
-                    </span>
-                    <p className="text-xss text-muted-foreground group-data-[highlighted]:text-accent-foreground/85 line-clamp-1 mt-0.5">
-                      {effort.desc}
-                    </p>
-                  </div>
-                  {isSelected && (
-                    <Check className="size-4 text-primary group-data-[highlighted]:text-accent-foreground shrink-0 mt-0.5" />
-                  )}
-                </DropdownMenuItem>
-              );
-            })}
             {availableModels.length > 1 && (
               <>
-                <DropdownMenuSeparator className="my-1" />
                 <DropdownMenuLabel className="text-2xs font-semibold text-muted-foreground label-caps px-2 py-1">
                   {t('Model')} ({availableModels.length})
                 </DropdownMenuLabel>

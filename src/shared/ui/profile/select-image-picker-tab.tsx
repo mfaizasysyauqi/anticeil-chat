@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Sparkles, Check, User, ImagePlus, Image as ImageIcon } from 'lucide-react';
+import { Sparkles, Check, User, ImagePlus, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { CURATED_GIFS } from '@/shared/ui/profile/select-image-presets.ts';
@@ -12,6 +12,7 @@ interface SelectImagePickerTabProps {
   fileInputRef: RefObject<HTMLInputElement>;
   handleSelectRecent: (url: string) => void;
   onOpenGifTab: () => void;
+  onRemoveImage?: () => void;
 }
 
 export function SelectImagePickerTab({
@@ -22,6 +23,7 @@ export function SelectImagePickerTab({
   fileInputRef,
   handleSelectRecent,
   onOpenGifTab,
+  onRemoveImage,
 }: SelectImagePickerTabProps) {
   const { t } = useTranslation();
   return (
@@ -83,6 +85,17 @@ export function SelectImagePickerTab({
                   </div>
                 </button>
               </div>
+
+              {currentImageUrl && onRemoveImage && (
+                <button
+                  type="button"
+                  onClick={onRemoveImage}
+                  className="h-9 w-full rounded-lg bg-destructive/10 text-destructive-text hover:bg-destructive/20 transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
+                >
+                  <Trash2 className="size-3.5" />
+                  {isAvatar ? t('Hapus Avatar') : t('Hapus Banner')}
+                </button>
+              )}
 
               {/* Recent Avatars / Banners Section (FULLSTACK LIVE DATA) */}
               <div className="space-y-2 pt-1">

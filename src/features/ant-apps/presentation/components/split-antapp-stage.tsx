@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { Columns2, GripHorizontal } from 'lucide-react';
+import { GripHorizontal } from 'lucide-react';
 import { clearChannelWatchCache } from '@/shared/ui/voice-ant-apps/hooks/use-youtube-player';
 import { useSplitResize } from '@/shared/hooks/use-split-resize';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
-import {
-  resolveAtlasCopilotAlias,
-  type AntAppDefinition,
-} from '@/shared/contracts/voice/voice-ant-apps';
+import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { StandaloneAntAppStage } from '@/features/ant-apps/presentation/components/standalone-antapp-stage';
 import { SplitAppPicker } from '@/shared/ui/split-app-picker';
 import type { AppPaneId } from '@/features/ant-apps/presentation/hooks/use-standalone-antapp';
@@ -62,7 +59,6 @@ export function SplitAntAppStage({
     containerRef,
     onPercentChange: onSplitPercentChange,
   });
-  const isCopilotPrimary = resolveAtlasCopilotAlias(primaryApp.id).canonicalId === 'atlas-copilot';
 
   useEffect(() => {
     screenStreamRef.current = localScreenStream;
@@ -171,17 +167,6 @@ export function SplitAntAppStage({
           screenStream={localScreenStream}
           onToggleScreenShare={handleToggleScreenShare}
         />
-        {!isSplit && isCopilotPrimary && (
-          <button
-            type="button"
-            onClick={onToggleSplit}
-            title={t('Buka Layar Terbelah')}
-            aria-label={t('Buka Layar Terbelah')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-30 flex h-12 w-5 items-center justify-center rounded-l-lg border border-r-0 border-border bg-card/95 text-muted-foreground shadow-md backdrop-blur transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
-          >
-            <Columns2 className="size-3" />
-          </button>
-        )}
       </div>
 
       {isSplit && (

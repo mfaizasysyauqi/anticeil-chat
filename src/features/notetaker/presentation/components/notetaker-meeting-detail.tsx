@@ -1,9 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronUp,
   Copy,
   HelpCircle,
   Lightbulb,
@@ -15,12 +14,19 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
 import type { MeetingNote } from '@/features/notetaker/domain/entities/meeting-note';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
+import {
+  MeetingMeta,
+  NotesSection,
+  TranscriptEntry,
+} from '@/features/notetaker/presentation/components/notetaker-shared';
 
 interface NotetakerMeetingDetailProps {
   meeting: MeetingNote;
@@ -73,18 +79,6 @@ function buildMeetingMarkdown(meeting: MeetingNote): string {
   return lines.join('\n');
 }
 
-function NotesSection({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
-  return (
-    <section className="space-y-2">
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {icon}
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
 export function NotetakerMeetingDetail({
   meeting,
   onGenerate,
@@ -125,9 +119,15 @@ export function NotetakerMeetingDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b p-4 md:p-6">
+      <div className="border-b border-border/70 bg-card/40 px-4 py-3 md:px-6">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={onBack} aria-label={t('Kembali')}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="md:hidden"
+            onClick={onBack}
+            aria-label={t('Kembali')}
+          >
             <ChevronLeft />
           </Button>
           <Input
@@ -141,15 +141,17 @@ export function NotetakerMeetingDetail({
                 event.currentTarget.blur();
               }
             }}
-            className="h-8 flex-1 border-transparent px-1 text-base font-semibold shadow-none focus-visible:ring-0"
+            className="h-8 flex-1 border-transparent bg-transparent px-1 text-sm font-semibold shadow-none focus-visible:ring-0"
           />
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 pl-1 text-xs text-muted-foreground">
-          <span>{notetakerTime.formatMeetingDate(meeting.createdAt)}</span>
-          {meeting.durationMs > 0 && <span>· {notetakerTime.formatDuration(meeting.durationMs)}</span>}
-          <span>· {meeting.segments.length} {t('potongan transkrip')}</span>
+        <div className="mt-0.5 pl-1">
+          <MeetingMeta
+            createdAt={meeting.createdAt}
+            durationMs={meeting.durationMs}
+            segments={meeting.segments.length}
+          />
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Button size="sm" onClick={() => onGenerate(meeting.id)} loading={isGenerating}>
             {!isGenerating && <Sparkles />}
             {notes ? t('Buat ulang catatan') : t('Buat catatan AI')}
@@ -158,40 +160,42 @@ export function NotetakerMeetingDetail({
             {copied ? <Check /> : <Copy />}
             {t('Salin')}
           </Button>
-          {isConfirmingDelete ? (
-            <div className="flex items-center gap-1.5">
-              <Button size="sm" variant="destructive" onClick={() => onDelete(meeting.id)}>
-                {t('Hapus permanen')}
+          <div className="ml-auto flex items-center gap-1.5">
+            {isConfirmingDelete ? (
+              <>
+                <Button size="sm" variant="destructive" onClick={() => onDelete(meeting.id)}>
+                  {t('Hapus permanen')}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setIsConfirmingDelete(false)}>
+                  {t('Batal')}
+                </Button>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive-text hover:text-destructive-text"
+                onClick={() => setIsConfirmingDelete(true)}
+              >
+                <Trash2 />
+                {t('Hapus')}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setIsConfirmingDelete(false)}>
-                {t('Batal')}
-              </Button>
-            </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-destructive-text"
-              onClick={() => setIsConfirmingDelete(true)}
-            >
-              <Trash2 />
-              {t('Hapus')}
-            </Button>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-6 p-4 md:p-6">
+        <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
           {isGenerating && (
-            <div className="flex items-center gap-2 rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin text-primary" />
               {t('Atlas sedang menyusun catatan dari transkrip...')}
             </div>
           )}
 
           {!isGenerating && meeting.notesStatus === 'error' && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
               <p className="font-medium text-destructive-text">{t('Gagal menyusun catatan.')}</p>
               {meeting.notesError && (
                 <p className="mt-1 text-xs text-muted-foreground">{meeting.notesError}</p>
@@ -204,7 +208,7 @@ export function NotetakerMeetingDetail({
           )}
 
           {!isGenerating && !notes && meeting.notesStatus !== 'error' && (
-            <div className="rounded-lg border border-dashed p-6 text-center">
+            <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-6 text-center">
               <NotebookPen className="mx-auto size-8 text-muted-foreground/60" />
               <p className="mt-2 text-sm font-medium">{t('Belum ada catatan AI untuk meeting ini.')}</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -220,32 +224,29 @@ export function NotetakerMeetingDetail({
           {notes && !isGenerating && (
             <div className="space-y-6">
               {notes.summary && (
-                <NotesSection title={t('Ringkasan')} icon={<Lightbulb className="size-3.5" />}>
+                <NotesSection title={t('Ringkasan')} icon={<Lightbulb />}>
                   <p className="text-sm leading-relaxed text-foreground">{notes.summary}</p>
                 </NotesSection>
               )}
 
               {notes.topics.length > 0 && (
-                <NotesSection title={t('Topik')} icon={<NotebookPen className="size-3.5" />}>
+                <NotesSection title={t('Topik')} icon={<NotebookPen />}>
                   <div className="flex flex-wrap gap-1.5">
                     {notes.topics.map((topic) => (
-                      <span
-                        key={topic}
-                        className="rounded-full border bg-muted/40 px-2.5 py-1 text-xs text-foreground"
-                      >
+                      <Badge key={topic} variant="secondary">
                         {topic}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 </NotesSection>
               )}
 
               {notes.decisions.length > 0 && (
-                <NotesSection title={t('Keputusan')} icon={<Check className="size-3.5" />}>
-                  <ul className="space-y-1.5">
+                <NotesSection title={t('Keputusan')} icon={<Check />}>
+                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
                     {notes.decisions.map((decision) => (
-                      <li key={decision} className="flex gap-2 text-sm text-foreground">
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                      <li key={decision} className="flex gap-2.5 px-3.5 py-2.5 text-sm text-foreground">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
                         {decision}
                       </li>
                     ))}
@@ -254,23 +255,18 @@ export function NotetakerMeetingDetail({
               )}
 
               {notes.actionItems.length > 0 && (
-                <NotesSection title={t('Action Items')} icon={<ListChecks className="size-3.5" />}>
-                  <ul className="space-y-2.5">
+                <NotesSection title={t('Action Items')} icon={<ListChecks />}>
+                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
                     {notes.actionItems.map((item) => (
-                      <li key={item.id} className="flex items-start gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => onToggleAction(meeting.id, item.id)}
-                          aria-label={t('Tandai selesai')}
-                          className={cn(
-                            'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
-                            item.done
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-input-border hover:border-primary',
-                          )}
-                        >
-                          {item.done && <Check className="size-3" />}
-                        </button>
+                      <li
+                        key={item.id}
+                        className="flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-muted/30"
+                      >
+                        <Checkbox
+                          checked={item.done}
+                          onCheckedChange={() => onToggleAction(meeting.id, item.id)}
+                          className="mt-0.5"
+                        />
                         <div className="min-w-0">
                           <p
                             className={cn(
@@ -281,7 +277,7 @@ export function NotetakerMeetingDetail({
                             {item.text}
                           </p>
                           {(item.owner || item.dueDate) && (
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-2xs text-muted-foreground">
                               {[item.owner, item.dueDate].filter(Boolean).join(' · ')}
                             </p>
                           )}
@@ -293,10 +289,10 @@ export function NotetakerMeetingDetail({
               )}
 
               {notes.openQuestions.length > 0 && (
-                <NotesSection title={t('Pertanyaan Terbuka')} icon={<HelpCircle className="size-3.5" />}>
-                  <ul className="space-y-1.5">
+                <NotesSection title={t('Pertanyaan Terbuka')} icon={<HelpCircle />}>
+                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
                     {notes.openQuestions.map((question) => (
-                      <li key={question} className="text-sm text-foreground">
+                      <li key={question} className="px-3.5 py-2.5 text-sm text-foreground">
                         {question}
                       </li>
                     ))}
@@ -306,30 +302,27 @@ export function NotetakerMeetingDetail({
             </div>
           )}
 
-          <section className="space-y-2 border-t pt-4">
+          <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
             <button
               type="button"
               onClick={() => setIsTranscriptOpen((open) => !open)}
-              className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-2xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
             >
               <span className="flex items-center gap-1.5">
                 <NotebookPen className="size-3.5" />
                 {t('Transkrip')} ({meeting.segments.length})
               </span>
-              {isTranscriptOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+              <ChevronDown
+                className={cn('size-4 transition-transform', isTranscriptOpen && 'rotate-180')}
+              />
             </button>
             {isTranscriptOpen && (
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-2.5 border-t border-border/60 p-4">
                 {meeting.segments.length === 0 && (
                   <p className="text-xs text-muted-foreground">{t('Belum ada transkrip')}</p>
                 )}
                 {meeting.segments.map((segment) => (
-                  <div key={segment.id} className="flex gap-3 text-sm">
-                    <span className="shrink-0 font-mono text-xs leading-5 text-muted-foreground">
-                      {notetakerTime.formatTimestamp(segment.offsetMs)}
-                    </span>
-                    <p className="leading-relaxed text-foreground">{segment.text}</p>
-                  </div>
+                  <TranscriptEntry key={segment.id} offsetMs={segment.offsetMs} text={segment.text} />
                 ))}
               </div>
             )}

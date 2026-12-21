@@ -57,7 +57,7 @@ export function CalendarSelectedDayAgenda({
             compact
             icon={<CalendarIcon className="size-6 stroke-[1.8] text-primary/80" />}
             title={t('Tidak ada jadwal pada tanggal ini')}
-            description={t('Klik Jadwalkan Meeting untuk menambahkan jadwal baru.')}
+            description={t('Klik Jadwalkan Acara untuk menambahkan jadwal baru.')}
           />
         ) : (
           selectedDayEvents.map((ev) => (

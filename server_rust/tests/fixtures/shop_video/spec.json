@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "parity",
+  "size": [96, 128],
+  "fps": 10,
+  "duration": 1,
+  "background": {
+    "type": "gradient",
+    "colors": ["#0b1220", "#1d2d4f", "#0b1220"],
+    "angle": 90
+  },
+  "layers": [
+    {
+      "type": "image",
+      "src": "dot.png",
+      "x": 0.5,
+      "y": 0.4,
+      "w": 0.5,
+      "float": true,
+      "in": { "preset": "zoom_in", "dur": 0.4 }
+    }
+  ],
+  "scenes": []
+}

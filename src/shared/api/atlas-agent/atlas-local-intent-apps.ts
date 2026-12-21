@@ -105,19 +105,19 @@ export function buildAppsIntent(prompt: string): LocalIntentResult | null {
         name: 'launch_application',
         arguments: JSON.stringify({
           appId: 'anticeil-chess',
-          appName: 'Anticeil Chess',
+          appName: 'Chess',
           mode: 'standalone',
         }),
       },
       parsedArgs: {
         appId: 'anticeil-chess',
-        appName: 'Anticeil Chess',
+        appName: 'Chess',
         mode: 'standalone',
       },
       status: 'pending',
     });
     return {
-      replyText: 'Membuka papan permainan **Anticeil Chess** sekarang.',
+      replyText: 'Membuka papan permainan **Chess** sekarang.',
       toolCalls,
     };
   }
@@ -166,19 +166,19 @@ export function buildAppsIntent(prompt: string): LocalIntentResult | null {
         name: 'launch_application',
         arguments: JSON.stringify({
           appId: 'anticeil-flow',
-          appName: 'Anticeil Flow',
+          appName: 'Flow Builder',
           mode: 'standalone',
         }),
       },
       parsedArgs: {
         appId: 'anticeil-flow',
-        appName: 'Anticeil Flow',
+        appName: 'Flow Builder',
         mode: 'standalone',
       },
       status: 'pending',
     });
     return {
-      replyText: 'Siap! Membuka **Anticeil Flow** dengan autentikasi SSO dalam mode standalone.',
+      replyText: 'Siap! Membuka **Flow Builder** dengan autentikasi SSO dalam mode standalone.',
       toolCalls,
     };
   }

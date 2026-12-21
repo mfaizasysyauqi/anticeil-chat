@@ -1,5 +1,5 @@
 import { useTranslation } from '@/core/i18n/index';
-import { resolveAtlasCopilotAlias, ANT_APPS, type AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
+import { resolveInterviewCopilotAlias, ANT_APPS, type AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
 
 export interface UseAppLaunchParams {
@@ -59,7 +59,7 @@ export function useAntAppLaunch({
         return;
       }
       trackRecentApp(app.id);
-      const isFloatingAi = resolveAtlasCopilotAlias(app.id).canonicalId === 'atlas-copilot';
+      const isFloatingAi = resolveInterviewCopilotAlias(app.id).canonicalId === 'interview-copilot';
       if (activeCallChannelId && socket && !isFloatingAi) {
         socket.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
           channelId: activeCallChannelId,

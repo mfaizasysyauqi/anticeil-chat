@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/core/theme';
 import { I18nProvider } from '@/core/i18n';
 import { AppRoutes } from '@/core/app/app-routes';
 import { EventBridge } from '@/core/app/event-bridge';
+import { StudioDesktopAgent } from '@/features/studio/presentation/hooks/use-studio-desktop-agent';
 import { AppearancePreviewPanel } from '@/core/app/appearance-preview';
 import { FamilyScreenTimeGuard } from '@/features/user-settings/presentation/components/tabs/family-center/family-screen-time-guard';
 
@@ -15,7 +16,10 @@ export default function App() {
         <QueryProvider>
           <SocketProvider>
             <EventBridge />
-            <BrowserRouter>
+            <StudioDesktopAgent />
+            <BrowserRouter
+              future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            >
               <div className="w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">
                 <div className="flex-1 min-w-0 h-full overflow-hidden flex flex-col">
                   <AppRoutes />

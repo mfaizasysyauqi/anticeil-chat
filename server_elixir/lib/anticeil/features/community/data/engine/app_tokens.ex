@@ -6,7 +6,7 @@ defmodule Anticeil.Features.Community.Data.Engine.AppTokens do
     "notion" => "Notion",
     "telegram" => "Telegram",
     "discord" => "Discord",
-    "anticeil-flow" => "Anticeil Flow"
+    "anticeil-flow" => "Flow Builder"
   }
 
   def providers, do: Map.keys(@labels)

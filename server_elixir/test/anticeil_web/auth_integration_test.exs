@@ -19,7 +19,7 @@ defmodule AnticeilWeb.AuthIntegrationTest do
     )
 
     Repo.query!(
-      ~s|TRUNCATE "user_identity", "user", "platform", "project", anticeil_key_value, anticeil_username_holds CASCADE|
+      ~s|TRUNCATE "user_identity", "user", "platform", "project", anticeil_key_value, anticeil_username_holds, "auth_action_token" CASCADE|
     )
 
     if :ets.whereis(:anticeil_kv_memory) != :undefined,
@@ -82,6 +82,53 @@ defmodule AnticeilWeb.AuthIntegrationTest do
     assert Jason.decode!(bad.resp_body)["message"] == "Email atau password salah"
   end
 
+  test "sign-up enforces the password policy" do
+    weak =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "weak@example.com",
+        "password" => "12345678"
+      })
+
+    assert weak.status == 400
+    assert Jason.decode!(weak.resp_body)["message"] =~ "terlalu lemah"
+
+    strong =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "strong@example.com",
+        "password" => "Secret12345!"
+      })
+
+    assert strong.status == 200
+    assert Jason.decode!(strong.resp_body)["token"]
+  end
+
+  test "sign-up requires a Turnstile token when configured" do
+    Application.put_env(:anticeil_chat_api, :turnstile_verify, fn token ->
+      if token == "valid-token", do: :ok, else: {:error, :invalid}
+    end)
+
+    on_exit(fn -> Application.delete_env(:anticeil_chat_api, :turnstile_verify) end)
+
+    blocked =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "captcha@example.com",
+        "password" => "secret123"
+      })
+
+    assert blocked.status == 403
+    assert Jason.decode!(blocked.resp_body)["code"] == "CAPTCHA_REQUIRED"
+
+    allowed =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "captcha@example.com",
+        "password" => "secret123",
+        "turnstileToken" => "valid-token"
+      })
+
+    assert allowed.status == 200
+    assert Jason.decode!(allowed.resp_body)["token"]
+  end
+
   test "sign-up rejects duplicates and short passwords" do
     assert request(:post, "/v1/authn/sign-up", %{
              "email" => "dup@example.com",
@@ -138,12 +185,32 @@ defmodule AnticeilWeb.AuthIntegrationTest do
   end
 
   test "federated login builds provider URLs" do
+    System.put_env("GOOGLE_CLIENT_ID", "test-google-client")
+    System.put_env("MICROSOFT_CLIENT_ID", "test-ms-client")
+    System.put_env("OKTA_DOMAIN", "example.okta.com")
+    System.put_env("OKTA_CLIENT_ID", "test-okta-client")
+
+    on_exit(fn ->
+      System.delete_env("GOOGLE_CLIENT_ID")
+      System.delete_env("MICROSOFT_CLIENT_ID")
+      System.delete_env("OKTA_DOMAIN")
+      System.delete_env("OKTA_CLIENT_ID")
+      System.delete_env("GITHUB_CLIENT_ID")
+    end)
+
     google = request(:get, "/v1/authn/federated/login?providerName=google")
     assert google.status == 200
     assert Jason.decode!(google.resp_body)["loginUrl"] =~ "accounts.google.com"
 
+    microsoft = request(:get, "/v1/authn/federated/login?providerName=microsoft")
+    assert microsoft.status == 200
+    assert Jason.decode!(microsoft.resp_body)["loginUrl"] =~ "login.microsoftonline.com"
+
+    okta = request(:get, "/v1/authn/federated/login?providerName=okta")
+    assert okta.status == 200
+    assert Jason.decode!(okta.resp_body)["loginUrl"] =~ "example.okta.com"
+
     System.put_env("GITHUB_CLIENT_ID", "test-github-client")
-    on_exit(fn -> System.delete_env("GITHUB_CLIENT_ID") end)
 
     github = request(:get, "/v1/authn/federated/login?providerName=github")
     assert github.status == 200
@@ -151,6 +218,149 @@ defmodule AnticeilWeb.AuthIntegrationTest do
 
     invalid = request(:get, "/v1/authn/federated/login?redirectUri=https://evil.example.com/cb")
     assert invalid.status == 400
+  end
+
+  test "federated login rejects unconfigured providers" do
+    System.delete_env("MICROSOFT_CLIENT_ID")
+    System.delete_env("OKTA_DOMAIN")
+    System.delete_env("OKTA_CLIENT_ID")
+
+    microsoft = request(:get, "/v1/authn/federated/login?providerName=microsoft")
+    assert microsoft.status == 400
+    assert Jason.decode!(microsoft.resp_body)["message"] == "Microsoft OAuth not configured"
+
+    okta = request(:get, "/v1/authn/federated/login?providerName=okta")
+    assert okta.status == 400
+    assert Jason.decode!(okta.resp_body)["message"] == "Okta OAuth not configured"
+  end
+
+  test "sign-up requires email verification when mailer is configured" do
+    install_test_mailer()
+
+    sign_up =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "verify@example.com",
+        "password" => "secret123",
+        "firstName" => "Vera"
+      })
+
+    assert sign_up.status == 200
+    body = Jason.decode!(sign_up.resp_body)
+    assert body["requiresEmailVerification"] == true
+    assert body["token"] == nil
+
+    token = receive_token("verify_email")
+
+    blocked =
+      request(:post, "/v1/authn/sign-in", %{
+        "email" => "verify@example.com",
+        "password" => "secret123"
+      })
+
+    assert blocked.status == 403
+    assert Jason.decode!(blocked.resp_body)["code"] == "EMAIL_NOT_VERIFIED"
+
+    verified = request(:post, "/v1/authn/verify-email", %{"token" => token})
+    assert verified.status == 200
+    assert Jason.decode!(verified.resp_body)["success"] == true
+
+    ok =
+      request(:post, "/v1/authn/sign-in", %{
+        "email" => "verify@example.com",
+        "password" => "secret123"
+      })
+
+    assert ok.status == 200
+    assert Jason.decode!(ok.resp_body)["token"]
+
+    reused = request(:post, "/v1/authn/verify-email", %{"token" => token})
+    assert reused.status == 400
+  end
+
+  test "forgot-password sends a reset link and reset-password rotates the password" do
+    sign_up =
+      request(:post, "/v1/authn/sign-up", %{
+        "email" => "reset@example.com",
+        "password" => "secret123"
+      })
+
+    assert sign_up.status == 200
+    assert Jason.decode!(sign_up.resp_body)["token"]
+
+    install_test_mailer()
+
+    forgot = request(:post, "/v1/authn/forgot-password", %{"email" => "reset@example.com"})
+    assert forgot.status == 200
+    assert Jason.decode!(forgot.resp_body)["success"] == true
+
+    token = receive_token("reset_password")
+
+    weak =
+      request(:post, "/v1/authn/reset-password", %{
+        "token" => token,
+        "password" => "12345678"
+      })
+
+    assert weak.status == 400
+
+    reset =
+      request(:post, "/v1/authn/reset-password", %{
+        "token" => token,
+        "password" => "brand-new-pass"
+      })
+
+    assert reset.status == 200
+
+    old_password =
+      request(:post, "/v1/authn/sign-in", %{
+        "email" => "reset@example.com",
+        "password" => "secret123"
+      })
+
+    assert old_password.status == 401
+
+    new_password =
+      request(:post, "/v1/authn/sign-in", %{
+        "email" => "reset@example.com",
+        "password" => "brand-new-pass"
+      })
+
+    assert new_password.status == 200
+    assert Jason.decode!(new_password.resp_body)["token"]
+
+    reused =
+      request(:post, "/v1/authn/reset-password", %{
+        "token" => token,
+        "password" => "another-pass"
+      })
+
+    assert reused.status == 400
+  end
+
+  test "forgot-password stays generic for unknown emails and never sends mail" do
+    install_test_mailer()
+
+    response = request(:post, "/v1/authn/forgot-password", %{"email" => "ghost@example.com"})
+    assert response.status == 200
+    assert Jason.decode!(response.resp_body)["success"] == true
+
+    refute_received {:auth_mail, _, _}
+  end
+
+  defp install_test_mailer do
+    test_pid = self()
+
+    Application.put_env(:anticeil_chat_api, :auth_mailer, fn to, subject, html ->
+      send(test_pid, {:auth_mail, to, subject, html})
+    end)
+
+    on_exit(fn -> Application.delete_env(:anticeil_chat_api, :auth_mailer) end)
+  end
+
+  defp receive_token(param_name) do
+    assert_receive {:auth_mail, _to, _subject, html}, 1_000
+    [_, token] = Regex.run(~r/#{param_name}=([A-Za-z0-9_\-]+)/, html)
+    token
   end
 
   defp request(method, path, body \\ nil, token \\ nil) do

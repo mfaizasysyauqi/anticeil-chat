@@ -3,6 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { getColonyInitials } from '@/shared/utils/colony-initials';;
 import type { CosmeticPlayMode } from '@/shared/ui/smart-gif-image';
 import { AvatarDecorationRenderer } from '@/shared/ui/avatar-decoration-renderer';
+import { AntDefaultAvatar } from '@/shared/ui/ant-avatar-glyph';
 import { withMediaThumbnail } from '@/shared/media/media-vault-keys';
 import {
   Tooltip,
@@ -28,34 +29,6 @@ export interface ChatAvatarProps {
   profileFrame?: string | null;
 }
 
-// Generate consistent modern gradient background for names
-function getInitialsGradient(name: string): { bg: string; text: string } {
-  const gradients = [
-    { bg: 'from-primary to-accent-indigo', text: 'text-primary-foreground' },
-    { bg: 'from-accent-purple to-accent-indigo', text: 'text-accent-purple-foreground' },
-    { bg: 'from-success-solid to-accent-teal', text: 'text-success-foreground' },
-    { bg: 'from-warning-solid to-accent-orange', text: 'text-warning-foreground' },
-    { bg: 'from-destructive-solid to-accent-pink', text: 'text-destructive-foreground' },
-    { bg: 'from-accent-cyan to-info-solid', text: 'text-accent-cyan-foreground' },
-  ];
-
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % gradients.length;
-  return gradients[index];
-}
-
-function getInitials(name: string): string {
-  if (!name) return 'U';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
-
 export function ChatAvatar({
   name,
   email: _email,
@@ -75,8 +48,6 @@ export function ChatAvatar({
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const effectiveDecorationPlayMode =
     !decorationPlayMode || decorationPlayMode === 'idle' ? 'on-active' : decorationPlayMode;
-  const initials = getInitials(name);
-  const gradient = getInitialsGradient(name);
 
   const isSquircle =
     variant === 'squircle' ||
@@ -168,17 +139,7 @@ export function ChatAvatar({
             {getColonyInitials(name)}
           </div>
         ) : (
-          <div
-            className={cn(
-              'w-full h-full flex items-center justify-center rounded-full font-bold tracking-tight transition-colors duration-200',
-              isActive
-                ? 'bg-transparent text-primary'
-                : cn('bg-gradient-to-br', gradient.bg, gradient.text),
-            )}
-            style={{ fontSize: `${Math.max(10, Math.floor(size * 0.38))}px` }}
-          >
-            {initials}
-          </div>
+          <AntDefaultAvatar isActive={isActive} />
         )}
       </div>
       {(avatarDecorationUrl || (avatarDecoration && avatarDecoration !== 'none')) && (

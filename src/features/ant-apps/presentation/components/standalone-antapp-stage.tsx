@@ -3,7 +3,7 @@ import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel } from '@/core/types';
 import {
-  resolveAtlasCopilotAlias,
+  resolveInterviewCopilotAlias,
   type AntAppDefinition,
 } from '@/shared/contracts/voice/voice-ant-apps';
 import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
@@ -48,8 +48,9 @@ export function StandaloneAntAppStage({
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isPiP, setIsPiP] = useState(false);
 
-  const canonicalAppId = resolveAtlasCopilotAlias(app.id).canonicalId || app.id;
-  const isVoiceStageStandalone = canonicalAppId === 'atlas-copilot';
+  const canonicalAppId = resolveInterviewCopilotAlias(app.id).canonicalId || app.id;
+  const isVoiceStageStandalone =
+    canonicalAppId === 'interview-copilot' || canonicalAppId === 'live-dub';
 
   useBadgeTelemetryHeartbeat({
     active: Boolean(app?.id),

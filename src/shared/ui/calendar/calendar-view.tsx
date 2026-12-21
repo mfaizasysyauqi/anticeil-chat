@@ -64,8 +64,8 @@ export function CalendarView({
     if (!currentUser && requireAuth) {
       requireAuth(
         () => setIsScheduleOpen(true),
-        t('Jadwalkan Meeting'),
-        t('Masuk ke Anticeil untuk membuat dan menjadwalkan agenda meeting.'),
+        t('Jadwalkan Acara'),
+        t('Masuk ke Anticeil untuk membuat dan menjadwalkan agenda acara.'),
       );
       return;
     }

@@ -221,7 +221,7 @@ export const enPart004: Record<string, string> = {
   "Dew didapatkan lewat Top Up langsung, menyelesaikan Misi, atau bonus berlangganan Pollen, Nectar & Royal.": "Top up Dew directly, earn it from Quests, or claim Pollen, Nectar & Royal bonuses.",
   "Top Up Dew": "Top Up Dew",
   "Isi Saldo Dew": "Top Up Dew Balance",
-  "Top up saldo Dew langsung untuk Toko Dew maupun Atlas Copilot. Nectar & Royal mendapat diskon 15%.": "Top up Dew directly for Dew Shop items and Atlas Copilot. Nectar & Royal get 15% off.",
+  "Top up saldo Dew langsung untuk Toko Dew maupun Interview Copilot. Nectar & Royal mendapat diskon 15%.": "Top up Dew directly for Dew Shop items and Interview Copilot. Nectar & Royal get 15% off.",
   "Memuat paket Dew...": "Loading Dew packs...",
   "Paket top-up Dew belum tersedia.": "Dew top-up packs are not available right now.",
   "Gagal memulai checkout top-up Dew.": "Failed to start Dew top-up checkout.",

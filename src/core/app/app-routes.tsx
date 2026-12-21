@@ -7,6 +7,12 @@ const CommunityPage = lazy(() =>
   }))
 );
 
+const StudioPage = lazy(() =>
+  import('@/features/studio/presentation/pages/studio-page').then((module) => ({
+    default: module.StudioPage,
+  }))
+);
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-background" />}>
@@ -42,6 +48,7 @@ export function AppRoutes() {
         <Route path="/channels/@me/:channelId?" element={<CommunityPage />} />
         <Route path="/channels/:colonyId?/:channelId?" element={<CommunityPage />} />
         <Route path="/redirect" element={<OAuthRedirectRoute />} />
+        <Route path="/studio" element={<StudioPage />} />
         <Route path="*" element={<Navigate to="/antapps" replace />} />
       </Routes>
     </Suspense>

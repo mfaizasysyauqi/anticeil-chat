@@ -118,7 +118,7 @@ export function useEditProfileActions({
         if (up.url) finalBannerUrl = up.url;
       }
 
-      let finalAvatarUrl = profileAvatarUrl === defaultAvatar ? null : profileAvatarUrl;
+      let finalAvatarUrl = profileAvatarUrl === defaultAvatar || profileAvatarUrl === null ? null : profileAvatarUrl;
       if (pendingAvatarFile) {
         const up = await uploadMediaToR2(pendingAvatarFile, pendingAvatarFile.name, { scope: 'personal' });
         if (up.url) finalAvatarUrl = up.url;

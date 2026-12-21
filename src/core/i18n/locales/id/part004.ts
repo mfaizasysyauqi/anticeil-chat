@@ -221,7 +221,7 @@ export const idPart004: Record<string, string> = {
   "Dew didapatkan lewat Top Up langsung, menyelesaikan Misi, atau bonus berlangganan Pollen, Nectar & Royal.": "Dew didapatkan lewat Top Up langsung, menyelesaikan Misi, atau bonus berlangganan Pollen, Nectar & Royal.",
   "Top Up Dew": "Top Up Dew",
   "Isi Saldo Dew": "Isi Saldo Dew",
-  "Top up saldo Dew langsung untuk Toko Dew maupun Atlas Copilot. Nectar & Royal mendapat diskon 15%.": "Top up saldo Dew langsung untuk Toko Dew maupun Atlas Copilot. Nectar & Royal mendapat diskon 15%.",
+  "Top up saldo Dew langsung untuk Toko Dew maupun Interview Copilot. Nectar & Royal mendapat diskon 15%.": "Top up saldo Dew langsung untuk Toko Dew maupun Interview Copilot. Nectar & Royal mendapat diskon 15%.",
   "Memuat paket Dew...": "Memuat paket Dew...",
   "Paket top-up Dew belum tersedia.": "Paket top-up Dew belum tersedia.",
   "Gagal memulai checkout top-up Dew.": "Gagal memulai checkout top-up Dew.",

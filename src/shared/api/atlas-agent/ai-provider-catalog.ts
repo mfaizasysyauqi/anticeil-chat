@@ -56,8 +56,8 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
   },
   {
     id: 'openrouter',
-    name: 'OpenRouter',
-    shortName: 'OpenRouter',
+    name: 'Atlas AI',
+    shortName: 'Atlas',
     apiFormat: 'openai',
     defaultBaseUrl: 'https://openrouter.ai/api/v1',
     keyPlaceholder: 'sk-or-v1-...',

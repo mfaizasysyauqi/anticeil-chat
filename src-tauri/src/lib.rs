@@ -1228,6 +1228,100 @@ fn show_native_notification(
     .map_err(|e| e.to_string())
 }
 
+fn studio_command_spec(
+  command: &str,
+  params: &serde_json::Value,
+) -> Result<(String, Vec<String>), String> {
+  let text = |key: &str| -> Result<String, String> {
+    params
+      .get(key)
+      .and_then(|value| value.as_str())
+      .map(|value| value.trim().to_string())
+      .filter(|value| !value.is_empty())
+      .ok_or_else(|| format!("missing param: {key}"))
+  };
+  let number = |key: &str| -> Result<f64, String> {
+    params
+      .get(key)
+      .and_then(|value| value.as_f64())
+      .ok_or_else(|| format!("missing param: {key}"))
+  };
+
+  match command {
+    "ffmpeg.cut" => {
+      let input = text("input")?;
+      let output = text("output")?;
+      let start = number("start")?;
+      let duration = number("duration")?;
+      Ok((
+        "ffmpeg".to_string(),
+        vec![
+          "-y".to_string(),
+          "-ss".to_string(),
+          start.to_string(),
+          "-t".to_string(),
+          duration.to_string(),
+          "-i".to_string(),
+          input,
+          "-c:v".to_string(),
+          "libx264".to_string(),
+          "-preset".to_string(),
+          "veryfast".to_string(),
+          "-c:a".to_string(),
+          "aac".to_string(),
+          output,
+        ],
+      ))
+    }
+    "blender.render" => {
+      let scene = text("sceneFile")?;
+      let output = text("outputDir")?;
+      Ok((
+        "blender".to_string(),
+        vec![
+          "--background".to_string(),
+          scene,
+          "--render-output".to_string(),
+          output,
+          "--render-animation".to_string(),
+        ],
+      ))
+    }
+    other => Err(format!("unsupported studio command: {other}")),
+  }
+}
+
+#[tauri::command]
+fn run_studio_step(command: String, params: serde_json::Value) -> Result<serde_json::Value, String> {
+  let (binary, args) = studio_command_spec(&command, &params)?;
+  let output = std::process::Command::new(&binary)
+    .args(&args)
+    .output()
+    .map_err(|error| format!("failed to start {binary}: {error}"))?;
+
+  let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+  let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+  if !output.status.success() {
+    let tail: String = stderr
+      .chars()
+      .rev()
+      .take(800)
+      .collect::<Vec<_>>()
+      .into_iter()
+      .rev()
+      .collect();
+    return Err(format!("{binary} failed: {tail}"));
+  }
+
+  Ok(serde_json::json!({
+    "command": command,
+    "exitCode": output.status.code(),
+    "stdout": stdout.chars().take(2000).collect::<String>(),
+    "stderr": stderr.chars().take(2000).collect::<String>(),
+  }))
+}
+
 const INIT_SCRIPT: &str = r#"
 (function() {
   function injectStyles() {
@@ -1374,6 +1468,7 @@ pub fn run() {
       is_autostart_enabled,
       set_autostart_enabled,
       show_native_notification,
+      run_studio_step,
       copilot_bridge::get_device_hardware_hash,
       copilot_bridge::set_stealth_mode,
       copilot_bridge::list_audio_devices,
@@ -1529,7 +1624,7 @@ pub fn run() {
 mod tests {
   use super::{
     encode_scaled_jpeg, is_blank_frame, recording_cleanup_candidates,
-    sanitize_recording_file_name, RecordingFileInfo,
+    sanitize_recording_file_name, studio_command_spec, RecordingFileInfo,
   };
 
   #[test]
@@ -1652,5 +1747,33 @@ mod tests {
     let name = sanitize_recording_file_name("recording");
     assert!(name.starts_with("overlay-rec-"));
     assert!(name.ends_with(".webm"));
+  }
+
+  #[test]
+  fn builds_allowlisted_ffmpeg_cut_command() {
+    let (binary, args) = studio_command_spec(
+      "ffmpeg.cut",
+      &serde_json::json!({
+        "input": "in.mp4", "output": "out.mp4", "start": 1.5, "duration": 2.0
+      }),
+    )
+    .expect("spec");
+
+    assert_eq!(binary, "ffmpeg");
+    assert_eq!(args.first().map(String::as_str), Some("-y"));
+    assert!(args.contains(&"in.mp4".to_string()));
+    assert!(args.contains(&"out.mp4".to_string()));
+  }
+
+  #[test]
+  fn rejects_unknown_studio_commands() {
+    assert!(studio_command_spec("shell.exec", &serde_json::json!({})).is_err());
+  }
+
+  #[test]
+  fn rejects_studio_commands_with_missing_params() {
+    assert!(
+      studio_command_spec("ffmpeg.cut", &serde_json::json!({ "input": "in.mp4" })).is_err()
+    );
   }
 }

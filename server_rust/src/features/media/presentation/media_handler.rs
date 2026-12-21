@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use crate::core::error::{ComputeError, ComputeResult};
 use crate::features::media::data::detect_payload::{self, DetectTypePayload};
+use crate::features::media::data::shop_video_payload::{self, RenderShopVideoPayload};
 use crate::features::media::data::thumbnail_payload::{self, MakeThumbnailPayload};
 
 pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
@@ -18,6 +19,11 @@ pub fn handle(op: &str, payload: Value) -> ComputeResult<Value> {
             let payload: MakeThumbnailPayload = serde_json::from_value(payload)
                 .map_err(|error| ComputeError::InvalidPayload(error.to_string()))?;
             thumbnail_payload::make_thumbnail(payload).map_err(ComputeError::InvalidPayload)
+        }
+        "media.render_shop_video" => {
+            let payload: RenderShopVideoPayload = serde_json::from_value(payload)
+                .map_err(|error| ComputeError::InvalidPayload(error.to_string()))?;
+            shop_video_payload::render_shop_video(payload).map_err(ComputeError::InvalidPayload)
         }
         _ => Err(ComputeError::InvalidPayload(format!(
             "unknown media op: {op}"

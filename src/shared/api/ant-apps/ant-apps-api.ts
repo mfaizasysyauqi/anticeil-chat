@@ -18,6 +18,9 @@ import {
   ScreenShare,
   Briefcase,
   Languages,
+  Clapperboard,
+  Workflow,
+  Spade,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -31,21 +34,30 @@ const ICON_MAP: Record<string, any> = {
   ScreenShare,
   screenshare: ScreenShare,
   AnticeilLogo,
-  flow: AnticeilLogo,
-  'anticeil-flow': AnticeilLogo,
-  'atlas-copilot': Sparkles,
+  flow: Workflow,
+  'anticeil-flow': Workflow,
+  'interview-copilot': Sparkles,
   Briefcase,
   'atlas-interview': Sparkles,
   Languages,
+  'live-dub': Languages,
   'atlas-live-dub': Sparkles,
+  Spade,
+  'color-cards': Spade,
   Sparkles,
   Gamepad2,
   Tv,
+  Clapperboard,
+  'anticeil-studio': Clapperboard,
 };
 
 function resolveAppIcon(appId: string, iconName?: string): any {
   const normalized =
-    appId === 'atlas-interview' || appId === 'atlas-live-dub' ? 'atlas-copilot' : appId;
+    appId === 'atlas-interview'
+      ? 'interview-copilot'
+      : appId === 'atlas-live-dub'
+        ? 'live-dub'
+        : appId;
   if (iconName && ICON_MAP[iconName]) return ICON_MAP[iconName];
   if (ICON_MAP[normalized]) return ICON_MAP[normalized];
   const foundDef = getAntApp(normalized);

@@ -33,6 +33,7 @@ interface AtlasAgentWorkspaceProps {
   applyFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
   undoFolderPlan: (messageId: string, toolCall: AiToolCall) => void | Promise<void>;
   handleSendMessage: (promptToSend?: string) => Promise<void>;
+  onRevertMessage: (messageId: string) => void;
   horizontalPadding: string;
   t: (key: string, params?: Record<string, any>) => string;
   inputPrompt: string;
@@ -81,6 +82,7 @@ export function AtlasAgentWorkspace({
   applyFolderPlan,
   undoFolderPlan,
   handleSendMessage,
+  onRevertMessage,
   horizontalPadding,
   t,
   inputPrompt,
@@ -136,6 +138,7 @@ export function AtlasAgentWorkspace({
           setActiveArtifact={setActiveArtifact}
           activeArtifact={activeArtifact}
           onSendPrompt={handleSendMessage}
+          onRevertMessage={onRevertMessage}
           horizontalPadding={horizontalPadding}
           modelLabel={selectedModel === DEFAULT_STANDARD_AI_MODEL ? getEffortDisplayName(selectedEffort) : getModelDisplayName(selectedModel)}
           t={t}

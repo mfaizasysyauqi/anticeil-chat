@@ -17,9 +17,15 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     }
 
     if (!loginUrlStr) {
-      const googleClientId =
-        (import.meta.env.VITE_GOOGLE_CLIENT_ID as string) ||
-        '672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi.apps.googleusercontent.com';
+      const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+      if (!googleClientId) {
+        toast.error(t('Google OAuth belum aktif di colony atau gagal terhubung.'), {
+          id: 'google-oauth',
+        });
+        return;
+      }
+
       const redirectUri = `${window.location.origin}/redirect`;
       const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
       googleUrl.searchParams.set('client_id', googleClientId);

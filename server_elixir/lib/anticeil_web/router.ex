@@ -8,6 +8,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  alias Anticeil.Features.Studio.Presentation.Routes.StudioRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
   alias Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   alias Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
@@ -18,6 +19,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  require Anticeil.Features.Studio.Presentation.Routes.StudioRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
   require Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   require Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
@@ -416,6 +418,18 @@ defmodule AnticeilWeb.Router do
     pipe_through(:api)
 
     AuthRoutes.routes()
+  end
+
+  scope "/v1", AnticeilWeb do
+    pipe_through(:api)
+
+    StudioRoutes.routes()
+  end
+
+  scope "/api/v1", AnticeilWeb do
+    pipe_through(:api)
+
+    StudioRoutes.routes()
   end
 
   scope "/v1/users" do

@@ -79,10 +79,63 @@ export const api = {
       throw new ApiError({
         message: parsed?.message || parsed?.error || res.statusText || 'Permintaan gagal',
         status: res.status,
+        code: parsed?.code,
       });
     }
     return parsed as T;
   },
+  blob: async (url: string): Promise<Blob> => {
+    const token = getAuthToken() || '';
+    const res = await fetch(`${API_BASE_URL}/api${url}`, {
+      cache: 'no-store',
+      credentials: 'include',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...csrfHeaders(),
+      },
+    });
+    if (!res.ok) {
+      throw new ApiError({ message: res.statusText || 'Permintaan gagal', status: res.status });
+    }
+    return res.blob();
+  },
+  uploadWithProgress: <T = any>(
+    url: string,
+    formData: FormData,
+    onProgress?: (percent: number) => void,
+  ): Promise<T> =>
+    new Promise((resolve, reject) => {
+      const token = getAuthToken() || '';
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE_URL}/api${url}`);
+      xhr.withCredentials = true;
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      for (const [key, value] of Object.entries(csrfHeaders())) xhr.setRequestHeader(key, value);
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+      xhr.onload = () => {
+        let parsed: any = {};
+        try {
+          parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+        } catch {}
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(parsed as T);
+        } else {
+          reject(
+            new ApiError({
+              message: parsed?.message || parsed?.error || xhr.statusText || 'Upload gagal',
+              status: xhr.status,
+              code: parsed?.code,
+            }),
+          );
+        }
+      };
+      xhr.onerror = () => reject(new ApiError({ message: 'Upload gagal' }));
+      xhr.send(formData);
+    }),
   upload: async <T = any>(url: string, formData: FormData): Promise<T> => {
     const token = getAuthToken() || '';
     const res = await fetch(`${API_BASE_URL}/api${url}`, {

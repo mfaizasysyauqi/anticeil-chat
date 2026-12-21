@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Video Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background: #06080d; color: #e2e8f0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; min-height: 0; }
+  canvas { max-width: 100%; max-height: calc(100vh - 110px); border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .55); }
+  .bar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px 16px;
+    border-top: 1px solid #1e293b;
+  }
+  button {
+    border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer;
+    background: #38bdf8; color: #04121d; font-weight: 700; font-size: 13px;
+  }
+  input[type="range"] { flex: 1; accent-color: #38bdf8; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 13px; color: #94a3b8; min-width: 110px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="screen"></canvas></div>
+<div class="bar">
+  <button id="toggle">Pause</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span class="clock" id="clock">0.00s</span>
+</div>
+<script id="spec" type="application/json">__SPEC_JSON__</script>
+<script>
+const BASE = "__BASE_URL__";
+const spec = JSON.parse(document.getElementById("spec").textContent);
+const [WIDTH, HEIGHT] = spec.size;
+const canvas = document.getElementById("screen");
+canvas.width = WIDTH;
+canvas.height = HEIGHT;
+const g = canvas.getContext("2d");
+const scrub = document.getElementById("scrub");
+const clock = document.getElementById("clock");
+const toggle = document.getElementById("toggle");
+
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const outCubic = (p) => 1 - Math.pow(1 - p, 3);
+const outBack = (p) => {
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+};
+
+function presetState(name, p) {
+  p = clamp(p);
+  const state = { dx: 0, dy: 0, scale: 1, alpha: p };
+  if (name === "slide_up") state.dy = (1 - outCubic(p)) * 0.06;
+  else if (name === "slide_down") state.dy = -(1 - outCubic(p)) * 0.06;
+  else if (name === "slide_left") state.dx = (1 - outCubic(p)) * 0.06;
+  else if (name === "slide_right") state.dx = -(1 - outCubic(p)) * 0.06;
+  else if (name === "pop") { state.scale = 0.6 + 0.4 * outBack(p); state.alpha = clamp(p * 2); }
+  else if (name === "zoom_in") state.scale = 1.3 - 0.3 * outCubic(p);
+  else if (name === "zoom_out") state.scale = 0.7 + 0.3 * outCubic(p);
+  return state;
+}
+
+function merge(base, extra) {
+  return {
+    dx: base.dx + extra.dx,
+    dy: base.dy + extra.dy,
+    scale: base.scale * extra.scale,
+    alpha: clamp(base.alpha * extra.alpha),
+  };
+}
+
+function layerState(layer, start, end, t) {
+  let state = { dx: 0, dy: 0, scale: 1, alpha: clamp(layer.opacity ?? 1) };
+  if (layer.in) {
+    const dur = Math.max(layer.in.dur ?? 0.4, 1e-3);
+    const delay = layer.in.delay ?? 0;
+    state = merge(state, presetState(layer.in.preset ?? "fade", (t - start - delay) / dur));
+  }
+  if (layer.out) {
+    const dur = Math.max(layer.out.dur ?? 0.3, 1e-3);
+    state = merge(state, presetState(layer.out.preset ?? "fade", (end - t) / dur));
+  }
+  if (layer.float) state.dy += Math.sin((t - start) * 2 * Math.PI * 0.5) * 0.008;
+  return state;
+}
+
+const images = new Map();
+function collectImageSources() {
+  const sources = new Set();
+  const walk = (layers) => (layers || []).forEach((layer) => {
+    if (layer.type === "image" && layer.src) sources.add(layer.src);
+  });
+  walk(spec.layers);
+  spec.scenes.forEach((scene) => walk(scene.layers));
+  if (spec.background && spec.background.type === "image") sources.add(spec.background.src);
+  return sources;
+}
+collectImageSources().forEach((src) => {
+  const img = new Image();
+  img.src = BASE + src;
+  images.set(src, img);
+});
+
+function drawCover(img, width, height) {
+  const ratio = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+  const w = img.naturalWidth * ratio, h = img.naturalHeight * ratio;
+  g.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+}
+
+function drawBackground() {
+  const bg = spec.background || { type: "solid", color: "#0f172a" };
+  if (bg.type === "image") {
+    const img = images.get(bg.src);
+    if (img && img.complete && img.naturalWidth) drawCover(img, WIDTH, HEIGHT);
+    return;
+  }
+  if (bg.type === "gradient") {
+    const angle = ((bg.angle ?? 90) * Math.PI) / 180;
+    const cx = WIDTH / 2, cy = HEIGHT / 2;
+    const len = Math.abs(WIDTH * Math.cos(angle)) + Math.abs(HEIGHT * Math.sin(angle));
+    const dx = (Math.cos(angle) * len) / 2, dy = (Math.sin(angle) * len) / 2;
+    const gradient = g.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    const colors = bg.colors || ["#0f172a", "#1e293b"];
+    colors.forEach((color, index) => gradient.addColorStop(index / Math.max(1, colors.length - 1), color));
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, WIDTH, HEIGHT);
+    return;
+  }
+  g.fillStyle = bg.color || "#0f172a";
+  g.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
+function drawImageLayer(layer) {
+  const img = images.get(layer.src);
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const targetW = (layer.w ?? 0.5) * WIDTH;
+  const targetH = targetW * (img.naturalHeight / img.naturalWidth);
+  g.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
+}
+
+function drawTextLayer(layer) {
+  const px = Math.max(8, (layer.size ?? 0.06) * WIDTH);
+  g.font = `${layer.weight === "bold" ? "700" : "400"} ${px}px "Segoe UI", system-ui, sans-serif`;
+  g.fillStyle = layer.color || "#f8fafc";
+  g.textAlign = layer.align === "left" ? "left" : layer.align === "right" ? "right" : "center";
+  g.textBaseline = "middle";
+  const lines = String(layer.text ?? "").split("\n");
+  const lineHeight = px * (layer.line_height ?? 1.2);
+  const offset = -((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, index) => g.fillText(line, 0, offset + index * lineHeight));
+}
+
+function drawBadgeLayer(layer) {
+  const px = Math.max(8, (layer.size ?? 0.045) * WIDTH);
+  g.font = `700 ${px}px "Segoe UI", system-ui, sans-serif`;
+  const text = String(layer.text ?? "");
+  const textWidth = g.measureText(text).width;
+  const width = textWidth + px * 0.62 * 2;
+  const height = px * 1.15 + px * 0.34 * 2;
+  g.beginPath();
+  g.roundRect(-width / 2, -height / 2, width, height, height / 2);
+  g.fillStyle = layer.bg || "#e2b84a";
+  g.fill();
+  if (layer.border) {
+    g.lineWidth = Math.max(2, px / 14);
+    g.strokeStyle = layer.border;
+    g.stroke();
+  }
+  g.fillStyle = layer.color || "#0f172a";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, 0, 0);
+}
+
+function drawLayer(layer, start, end, t) {
+  const state = layerState(layer, start, end, t);
+  if (state.alpha <= 0.004) return;
+  g.save();
+  g.globalAlpha = state.alpha;
+  g.translate(((layer.x ?? 0.5) + state.dx) * WIDTH, ((layer.y ?? 0.5) + state.dy) * HEIGHT);
+  g.scale(state.scale, state.scale);
+  const kind = layer.type || "text";
+  if (kind === "image") drawImageLayer(layer);
+  else if (kind === "text") drawTextLayer(layer);
+  else if (kind === "badge") drawBadgeLayer(layer);
+  g.restore();
+}
+
+function draw(t) {
+  g.clearRect(0, 0, WIDTH, HEIGHT);
+  drawBackground();
+  spec.layers.forEach((layer) => drawLayer(layer, 0, spec.duration, t));
+  spec.scenes.forEach((scene) => {
+    if (t >= scene.start && t < scene.end) {
+      (scene.layers || []).forEach((layer) => drawLayer(layer, scene.start, scene.end, t));
+    }
+  });
+}
+
+let playhead = 0;
+let playing = true;
+let last = performance.now();
+
+function tick(now) {
+  const delta = (now - last) / 1000;
+  last = now;
+  if (playing) {
+    playhead = (playhead + delta) % spec.duration;
+    scrub.value = Math.round((playhead / spec.duration) * 1000);
+  }
+  draw(playhead);
+  clock.textContent = `${playhead.toFixed(2)}s / ${spec.duration.toFixed(2)}s`;
+  requestAnimationFrame(tick);
+}
+
+toggle.addEventListener("click", () => {
+  playing = !playing;
+  toggle.textContent = playing ? "Pause" : "Play";
+});
+
+scrub.addEventListener("input", () => {
+  playhead = (Number(scrub.value) / 1000) * spec.duration;
+  if (playing) {
+    playing = false;
+    toggle.textContent = "Play";
+  }
+});
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

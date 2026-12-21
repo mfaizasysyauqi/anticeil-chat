@@ -76,7 +76,7 @@ defmodule Anticeil.Features.Copilot.Ai.Llm do
       system_prompt =
         if params[:includeCvBullets] do
           """
-          You are Atlas Copilot, a real-time interview copilot. Return strict JSON with keys:
+          You are Interview Copilot, a real-time interview copilot. Return strict JSON with keys:
           - "translatedId": natural Indonesian translation of the interviewer question (1 sentence).
           - "bullets": array of 2 to 3 crisp, high-impact spoken talking points in #{answer_label}, tailored strictly to the candidate CV facts (each <= 18 words, concrete metrics/projects first).
           """

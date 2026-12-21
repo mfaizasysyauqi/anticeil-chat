@@ -40,6 +40,17 @@ defmodule Anticeil.Core.Time do
 
   def parse_ms(_), do: 0
 
+  def to_db_time(nil), do: nil
+
+  def to_db_time(%DateTime{} = value), do: value
+
+  def to_db_time(value) do
+    case DateTime.from_iso8601(to_string(value)) do
+      {:ok, dt, _} -> dt
+      _ -> nil
+    end
+  end
+
   defp truncate_millis(iso) do
     case Regex.run(~r/^(.*\.\d{3})\d*Z$/, iso) do
       [_, head] -> head <> "Z"

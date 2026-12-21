@@ -4,7 +4,7 @@ import { XIcon } from 'lucide-react';
 import * as SheetPrimitive from '@radix-ui/react-dialog';
 import * as React from 'react';
 
-import { cn } from '@/shared/utils';
+import { cn, containsElement } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -29,21 +29,21 @@ function SheetPortal({
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
-function SheetOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
-  return (
-    <SheetPrimitive.Overlay
-      data-slot="sheet-overlay"
-      className={cn(
-        'fixed inset-0 z-50 bg-backdrop data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+const SheetOverlay = React.forwardRef<
+  React.ComponentRef<typeof SheetPrimitive.Overlay>,
+  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
+>(({ className, ...props }, ref) => (
+  <SheetPrimitive.Overlay
+    ref={ref}
+    data-slot="sheet-overlay"
+    className={cn(
+      'fixed inset-0 z-50 bg-backdrop data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+      className,
+    )}
+    {...props}
+  />
+));
+SheetOverlay.displayName = 'SheetOverlay';
 
 function SheetContent({
   className,
@@ -77,8 +77,12 @@ function SheetContent({
         {...props}
       >
         {/* Fallback hidden title and description to satisfy Radix accessibility requirements */}
-        <SheetPrimitive.Title className="sr-only">{t('Sheet')}</SheetPrimitive.Title>
-        <SheetPrimitive.Description className="sr-only">{t('Sheet description')}</SheetPrimitive.Description>
+        {!containsElement(children, [SheetTitle, SheetPrimitive.Title]) && (
+          <SheetPrimitive.Title className="sr-only">{t('Sheet')}</SheetPrimitive.Title>
+        )}
+        {!containsElement(children, [SheetDescription, SheetPrimitive.Description]) && (
+          <SheetPrimitive.Description className="sr-only">{t('Sheet description')}</SheetPrimitive.Description>
+        )}
         {children}
         {!hideCloseButton && (
           <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">

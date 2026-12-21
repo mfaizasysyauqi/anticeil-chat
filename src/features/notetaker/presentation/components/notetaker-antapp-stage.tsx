@@ -3,6 +3,7 @@ import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/shared/utils/index';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
   Select,
@@ -15,6 +16,7 @@ import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
 import { openNotetaker } from '@/features/notetaker/presentation/stores/notetaker-store';
+import { TranscriptEntry } from '@/features/notetaker/presentation/components/notetaker-shared';
 
 interface NotetakerAntAppStageProps {
   participants?: CallParticipant[];
@@ -34,7 +36,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className={cn('flex flex-wrap items-center gap-2 border-b', LAYOUT_PAGE_SPACING.HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 border-b border-border/70 px-4 py-2.5">
         <Select
           value={controller.source}
           onValueChange={(value) => {
@@ -42,7 +44,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           }}
           disabled={controller.isRecording}
         >
-          <SelectTrigger size="sm" className="w-44">
+          <SelectTrigger size="sm" className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -61,7 +63,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           }}
           disabled={controller.isRecording}
         >
-          <SelectTrigger size="sm" className="w-40">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -71,28 +73,37 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           </SelectContent>
         </Select>
 
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-lg font-semibold tabular-nums">
+        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-2.5 py-1.5">
+          <span
+            className={cn(
+              'font-mono text-sm font-semibold tabular-nums',
+              controller.isRecording ? 'text-destructive-text' : 'text-foreground',
+            )}
+          >
             {notetakerTime.formatDuration(displayMs)}
           </span>
-          <div className="h-2 w-20 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-150"
+          <span className="h-1.5 w-14 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <span
+              className="block h-full rounded-full bg-primary transition-[width] duration-150"
               style={{ width: `${controller.audioLevel}%` }}
             />
-          </div>
+          </span>
+          {controller.isRecording && (
+            <span className="size-1.5 animate-pulse rounded-full bg-destructive" aria-hidden />
+          )}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          {controller.pendingSegments > 0 && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Loader2 className="size-3 animate-spin" />
-              {t('Mentranskrip {{count}} potongan...', { count: controller.pendingSegments })}
-            </span>
-          )}
-          <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
+        {controller.pendingSegments > 0 && (
+          <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+            <Loader2 className="size-3 animate-spin" />
+            {t('Mentranskrip {{count}} potongan...', { count: controller.pendingSegments })}
+          </span>
+        )}
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <Button variant="ghost" size="sm" onClick={() => openNotetaker()}>
             <NotebookPen />
-            {t('Buka library catatan')}
+            {t('Catatan')}
           </Button>
           <Button
             variant={controller.isRecording ? 'destructive' : 'default'}
@@ -114,29 +125,23 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className={cn('space-y-3', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
+        <div className={cn('mx-auto w-full max-w-3xl space-y-3', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
           {segments.length === 0 && (
-            <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <NotebookPen className="size-8 text-muted-foreground/50" />
-              <p className="text-sm font-medium">{t('Transkrip akan muncul di sini saat meeting berjalan.')}</p>
-              <p className="max-w-sm text-xs text-muted-foreground">
-                {t('Pilih sumber audio, mulai merekam, lalu Atlas menyusun catatan setelahnya.')}
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={<NotebookPen />}
+              title={t('Transkrip akan muncul di sini saat meeting berjalan.')}
+              description={t('Pilih sumber audio, mulai merekam, lalu Atlas menyusun catatan setelahnya.')}
+            />
           )}
           {segments.map((segment) => (
-            <div key={segment.id} className="flex gap-3 text-sm">
-              <span className="shrink-0 font-mono text-xs leading-5 text-muted-foreground">
-                {notetakerTime.formatTimestamp(segment.offsetMs)}
-              </span>
-              <p className="leading-relaxed text-foreground">{segment.text}</p>
-            </div>
+            <TranscriptEntry key={segment.id} offsetMs={segment.offsetMs} text={segment.text} />
           ))}
         </div>
       </ScrollArea>
 
       {!controller.isRecording && segments.length > 0 && (
-        <div className={cn('flex flex-wrap justify-end gap-2 border-t', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
+        <div className="mx-auto flex w-full max-w-3xl flex-wrap justify-end gap-2 border-t border-border/70 px-4 py-2.5">
           <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
             {t('Lihat detail')}
           </Button>

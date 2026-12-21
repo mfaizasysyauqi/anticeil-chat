@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kucing Keberuntungan</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #0f172a; color: #e2e8f0; font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  canvas { width: min(320px, 92vw); height: auto; aspect-ratio: 1; }
+  p { margin: 0; font-size: 13px; color: #64748b; }
+</style>
+</head>
+<body>
+<canvas id="screen" width="640" height="640"></canvas>
+<p>Maneki-neko melambai &middot; port canvas dari generate_lucky_cat.py</p>
+<script>
+const ctx = document.getElementById("screen").getContext("2d");
+ctx.scale(2, 2);
+
+const FUR = [255, 250, 244, 255];
+const FUR_SHADE = [233, 221, 206, 255];
+const PATCH_ORANGE = [246, 166, 98, 255];
+const PATCH_DARK = [58, 48, 44, 255];
+const EAR_INNER = [246, 178, 186, 255];
+const EYE = [44, 27, 18, 255];
+const NOSE = [232, 130, 140, 255];
+const COLLAR = [220, 38, 38, 255];
+const GOLD = [234, 179, 8, 255];
+const GOLD_LIGHT = [250, 204, 60, 255];
+const GOLD_DARK = [161, 98, 7, 255];
+const SHADOW = [10, 14, 25, 60];
+const PAW_PAD = [246, 178, 186, 255];
+
+const rgba = (color) => `rgba(${color[0]},${color[1]},${color[2]},${(color[3] ?? 255) / 255})`;
+const wave = (phase) => Math.sin(2 * Math.PI * phase);
+const boxCenter = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+const boxRadius = (box) => [(box[2] - box[0]) / 2, (box[3] - box[1]) / 2];
+
+function ellipse(box, fill) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, 0, Math.PI * 2);
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function pieslice(box, start, end, fill) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, (start * Math.PI) / 180, (end * Math.PI) / 180);
+  ctx.closePath();
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function arc(box, start, end, fill, width) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, (start * Math.PI) / 180, (end * Math.PI) / 180);
+  ctx.strokeStyle = rgba(fill);
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function line(points, fill, width) {
+  ctx.beginPath();
+  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.strokeStyle = rgba(fill);
+  ctx.lineWidth = width;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function polygon(points, fill) {
+  ctx.beginPath();
+  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function drawTail() {
+  const points = [[112, 268], [88, 266], [68, 252], [60, 230], [66, 210]];
+  for (let index = 0; index < points.length - 1; index += 1) {
+    line([points[index], points[index + 1]], FUR_SHADE, 14 - index * 1.5);
+  }
+  const tip = points[points.length - 1];
+  ellipse([tip[0] - 7, tip[1] - 7, tip[0] + 7, tip[1] + 7], FUR_SHADE);
+  ellipse([tip[0] - 3, tip[1] - 1, tip[0] + 3, tip[1] + 5], PAW_PAD);
+}
+
+function drawEar(baseLeft, tip, baseRight, innerScale = 0.55) {
+  polygon([baseLeft, tip, baseRight], FUR);
+  const center = [(baseLeft[0] + baseRight[0]) / 2, (baseLeft[1] + baseRight[1]) / 2];
+  const mixPoint = (point) => [
+    center[0] + (point[0] - center[0]) * innerScale,
+    center[1] + (point[1] - center[1]) * innerScale,
+  ];
+  polygon([mixPoint(baseLeft), mixPoint(tip), mixPoint(baseRight)], EAR_INNER);
+}
+
+function drawFace(phase) {
+  const closed = phase >= 0.44 && phase <= 0.52;
+  for (const eyeX of [138, 182]) {
+    if (closed) {
+      line([[eyeX - 9, 134], [eyeX + 9, 134]], EYE, 2.5);
+    } else {
+      ellipse([eyeX - 8, 124, eyeX + 8, 144], EYE);
+      ellipse([eyeX - 2, 126, eyeX + 4, 133], [255, 255, 255, 255]);
+    }
+  }
+  polygon([[154, 150], [166, 150], [160, 157]], NOSE);
+  arc([146, 156, 160, 168], 20, 150, EYE, 2);
+  arc([160, 156, 174, 168], 30, 160, EYE, 2);
+  for (const side of [-1, 1]) {
+    for (const [offset, dy] of [[-6, -2], [2, 4], [8, 10]]) {
+      line([[160 + side * 64, 148 + dy], [160 + side * 92, 146 + dy + offset * 0.4]], [120, 90, 70, 190], 1.4);
+    }
+  }
+}
+
+function drawCoin() {
+  ellipse([128, 196, 192, 254], GOLD_DARK);
+  ellipse([131, 199, 189, 251], GOLD);
+  ellipse([136, 204, 184, 246], GOLD_LIGHT);
+  ellipse([151, 214, 169, 236], GOLD_DARK);
+  polygon([[160, 219], [166, 225], [160, 231], [154, 225]], GOLD_LIGHT);
+  ellipse([141, 207, 153, 214], [255, 255, 255, 150]);
+}
+
+function drawFrame(phase) {
+  ctx.clearRect(0, 0, 320, 320);
+  const sway = wave(phase) * 7;
+  const bob = wave(phase) * 1.5;
+
+  ellipse([92, 272, 228, 290], SHADOW);
+  drawTail();
+
+  ellipse([98, 168 + bob, 222, 286 + bob], FUR);
+  pieslice([98, 168 + bob, 222, 286 + bob], 120, 220, PATCH_ORANGE);
+  ellipse([140, 236 + bob, 196, 280 + bob], FUR);
+
+  drawCoin();
+
+  ellipse([104, 150 + bob, 216, 190 + bob], COLLAR);
+  ellipse([150, 176 + bob, 170, 196 + bob], GOLD);
+  line([[160, 178 + bob], [160, 190 + bob]], GOLD_DARK, 2);
+  ellipse([154, 180 + bob, 158, 184 + bob], GOLD_LIGHT);
+
+  ellipse([106, 208 + bob, 142, 234 + bob], FUR);
+  line([[112, 218 + bob], [122, 216 + bob]], FUR_SHADE, 2);
+  line([[110, 224 + bob], [122, 223 + bob]], FUR_SHADE, 2);
+
+  drawEar([118, 100], [98, 58], [152, 82]);
+  drawEar([202, 100], [222, 58], [168, 82]);
+  ellipse([108, 84, 212, 188], FUR);
+  pieslice([108, 84, 212, 188], 190, 280, PATCH_ORANGE);
+  pieslice([108, 84, 212, 188], 320, 30, PATCH_DARK);
+  ellipse([116, 96, 150, 118], PATCH_ORANGE);
+  drawFace(phase);
+
+  const shoulder = [208, 190 + bob];
+  const paw = [236 + sway, 120 + bob - Math.abs(sway) * 0.6];
+  line([shoulder, [(shoulder[0] + paw[0]) / 2 + 6, (shoulder[1] + paw[1]) / 2], paw], FUR_SHADE, 16);
+  ellipse([paw[0] - 17, paw[1] - 17, paw[0] + 17, paw[1] + 17], FUR);
+  for (const offset of [-7, 0, 7]) {
+    line([[paw[0] + offset, paw[1] - 10], [paw[0] + offset, paw[1] - 2]], FUR_SHADE, 2);
+  }
+  ellipse([paw[0] - 5, paw[1] + 2, paw[0] + 5, paw[1] + 11], PAW_PAD);
+}
+
+const LOOP_MS = 1200;
+function tick(now) {
+  drawFrame((now % LOOP_MS) / LOOP_MS);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

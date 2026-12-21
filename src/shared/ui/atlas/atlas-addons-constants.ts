@@ -56,7 +56,7 @@ export const ATLAS_ADDON_SECTIONS: readonly AtlasAddonSectionMeta[] = [
   },
   {
     id: 'notetaker',
-    label: 'Atlas Notetaker',
+    label: 'Notetaker',
     description: 'Catatan meeting, transkrip, dan ringkasan Atlas.',
     icon: NotebookPen,
     fillsHeight: true,

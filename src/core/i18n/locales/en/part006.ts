@@ -231,6 +231,7 @@ export const enPart006: Record<string, string> = {
   "Hapus Akun Permanen": "Permanently Delete Account",
   "Hapus Akun Secara Permanen?": "Permanently Delete Account?",
   "Hapus aturan": "Delete aturan",
+  "Hapus Avatar": "Remove Avatar",
   "Hapus Banner": "Remove Banner",
   "Hapus Channel": "Delete Channel",
   "Hapus Channel?": "Delete Channel?",

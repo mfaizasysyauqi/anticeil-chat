@@ -158,6 +158,28 @@
   100% { top: -5%; opacity: 0; }
 }
 
+/* Auth dialog banner: slow gradient drift + logo float */
+.auth-banner-gradient {
+  background-size: 200% 200%;
+  animation: auth-anim-gradient-flow 12s ease-in-out infinite;
+}
+
+.auth-banner-logo {
+  animation: auth-banner-float 6s ease-in-out infinite;
+}
+
+@keyframes auth-banner-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-banner-gradient,
+  .auth-banner-logo {
+    animation: none;
+  }
+}
+
 /* ── Password strength bolt glow ── */
 @keyframes boltGlow {
   0%   { filter: drop-shadow(0 0 4px hsl(var(--accent-purple) / 0.5)); }

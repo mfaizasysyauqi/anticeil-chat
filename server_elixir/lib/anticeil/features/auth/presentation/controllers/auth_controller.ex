@@ -2,126 +2,48 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
   use AnticeilWeb, :controller
 
   alias Anticeil.Config.Env
-  alias Anticeil.Core.{AuthCookies, Db, Hash, Ids, Kv, Users}
+  alias Anticeil.Core.{AuthCookies, Hash, Ids, Kv}
   alias Anticeil.Features.Auth.Service
-  alias Anticeil.Features.Auth.OAuthState
+  alias Anticeil.Features.Auth.Service.{EmailFlow, OAuthFlow, PasswordPolicy, QrFlow}
   alias Anticeil.Features.Auth.Domain.UseCases.MintFlowSsoToken
 
   def federated_login(conn, params) do
     provider_name = params["providerName"] || "google"
-    redirect_uri = params["redirectUri"]
+    origin = get_req_header(conn, "origin") |> List.first()
 
-    case validate_oauth_redirect_uri(redirect_uri) do
-      nil ->
+    case OAuthFlow.build_login_url(provider_name, params["redirectUri"], origin) do
+      {:ok, login_url, state_nonce} ->
+        conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
+
+      {:error, :invalid_redirect} ->
         conn |> put_status(400) |> json(%{message: "Invalid redirectUri origin"})
 
-      checked ->
-        resolved_redirect =
-          cond do
-            checked != "" -> checked
-            true -> request_origin_redirect(conn) || Env.google_redirect_uri()
-          end
-
-        {state, state_nonce} = OAuthState.sign(provider_name)
-
-        if provider_name == "github" do
-          client_id = Env.github_client_id()
-
-          if client_id == "" do
-            conn |> put_status(400) |> json(%{message: "GitHub OAuth not configured"})
-          else
-            login_url =
-              "https://github.com/login/oauth/authorize?" <>
-                URI.encode_query(%{
-                  "client_id" => client_id,
-                  "redirect_uri" => resolved_redirect,
-                  "scope" => "read:user user:email",
-                  "state" => state
-                })
-
-            conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
-          end
-        else
-          client_id = Env.google_client_id()
-
-          if client_id == "" do
-            conn |> put_status(400) |> json(%{message: "Google OAuth not configured"})
-          else
-            login_url =
-              "https://accounts.google.com/o/oauth2/v2/auth?" <>
-                URI.encode_query(%{
-                  "client_id" => client_id,
-                  "redirect_uri" => resolved_redirect,
-                  "scope" => "email profile",
-                  "response_type" => "code",
-                  "state" => state
-                })
-
-            conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
-          end
-        end
+      {:error, message} ->
+        conn |> put_status(400) |> json(%{message: message})
     end
   end
 
   def federated_claim(conn, params) do
-    code = params["code"]
-    redirect_uri = params["redirectUri"]
+    origin = get_req_header(conn, "origin") |> List.first()
 
-    cond do
-      code in [nil, ""] ->
-        conn |> put_status(400) |> json(%{message: "Authorization code is required"})
+    case OAuthFlow.claim(%{
+           "code" => params["code"],
+           "state" => params["state"],
+           "cookieNonce" => conn.cookies["anticeil_oauth_state"],
+           "redirectUri" => params["redirectUri"],
+           "origin" => origin
+         }) do
+      {:ok, session} ->
+        conn
+        |> delete_resp_cookie("anticeil_oauth_state")
+        |> AuthCookies.put_session(session["token"])
+        |> json(session)
 
-      true ->
-        with {:ok, state_data} <- OAuthState.verify(params["state"]),
-             true <-
-               OAuthState.matches_cookie?(
-                 conn.cookies["anticeil_oauth_state"],
-                 state_data.nonce
-               ),
-             provider_name = state_data.provider,
-             checked when is_binary(checked) <- validate_oauth_redirect_uri(redirect_uri) do
-          try do
-            profile =
-              if provider_name == "github" do
-                Service.exchange_github_code(code)
-              else
-                exchange_redirect =
-                  if checked == "", do: request_origin_redirect(conn), else: checked
+      {:error, :unauthorized, message} ->
+        conn |> put_status(401) |> json(%{message: message})
 
-                Service.exchange_google_code(code, exchange_redirect)
-              end
-
-            session =
-              Service.provision_and_issue_session(%{
-                email: profile.email,
-                firstName: profile.firstName,
-                lastName: profile.lastName,
-                imageUrl: profile.imageUrl,
-                provider: if(provider_name == "github", do: "GITHUB", else: "GOOGLE")
-              })
-
-            conn
-            |> delete_resp_cookie("anticeil_oauth_state")
-            |> AuthCookies.put_session(session["token"])
-            |> json(session)
-          rescue
-            error ->
-              conn
-              |> put_status(401)
-              |> json(%{message: Exception.message(error)})
-          end
-        else
-          :error ->
-            conn |> put_status(400) |> json(%{message: "Invalid or expired OAuth state"})
-
-          false ->
-            conn
-            |> put_status(400)
-            |> json(%{message: "OAuth state does not match this browser session"})
-
-          nil ->
-            conn |> put_status(400) |> json(%{message: "Invalid redirectUri origin"})
-        end
+      {:error, :bad_request, message} ->
+        conn |> put_status(400) |> json(%{message: message})
     end
   end
 
@@ -133,40 +55,23 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
 
     Service.ensure_core_auth_tables()
 
-    email = params["email"]
-    password = params["password"]
+    case EmailFlow.sign_in(params["email"], params["password"]) do
+      {:ok, session} ->
+        conn |> AuthCookies.put_session(session["token"]) |> json(session)
 
-    if email in [nil, ""] or password in [nil, ""] do
-      conn |> put_status(400) |> json(%{message: "Email dan password wajib diisi"})
-    else
-      case Db.query(~s|SELECT * FROM "user_identity" WHERE LOWER(email) = LOWER($1) LIMIT 1|, [
-             String.trim(email)
-           ]) do
-        {:ok, [identity | _]} ->
-          password_hash = identity["password"]
+      {:error, :missing_credentials} ->
+        conn |> put_status(400) |> json(%{message: "Email dan password wajib diisi"})
 
-          valid =
-            is_binary(password_hash) and String.starts_with?(password_hash, "$2") and
-              Bcrypt.verify_pass(password, password_hash)
+      {:error, :email_not_verified} ->
+        conn
+        |> put_status(403)
+        |> json(%{
+          code: "EMAIL_NOT_VERIFIED",
+          message: "Email belum dikonfirmasi. Cek inbox Anda atau kirim ulang tautan verifikasi."
+        })
 
-          if valid do
-            session =
-              Service.provision_and_issue_session(%{
-                email: identity["email"],
-                firstName: identity["firstName"],
-                lastName: identity["lastName"],
-                imageUrl: identity["imageUrl"],
-                provider: identity["provider"] || "EMAIL"
-              })
-
-            conn |> AuthCookies.put_session(session["token"]) |> json(session)
-          else
-            conn |> put_status(401) |> json(%{message: "Email atau password salah"})
-          end
-
-        _ ->
-          conn |> put_status(401) |> json(%{message: "Email atau password salah"})
-      end
+      {:error, _reason} ->
+        conn |> put_status(401) |> json(%{message: "Email atau password salah"})
     end
   end
 
@@ -178,41 +83,84 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
 
     Service.ensure_core_auth_tables()
 
-    email = params["email"]
-    password = params["password"]
-    first_name = params["firstName"] || "User"
-    last_name = params["lastName"] || "Anticeil"
+    case EmailFlow.sign_up(%{
+           "email" => params["email"],
+           "password" => params["password"],
+           "firstName" => params["firstName"] || "User",
+           "lastName" => params["lastName"] || "Anticeil"
+         }) do
+      {:ok, session} ->
+        conn |> AuthCookies.put_session(session["token"]) |> json(session)
 
-    if email in [nil, ""] or not is_binary(password) or String.length(password) < 6 do
-      conn
-      |> put_status(400)
-      |> json(%{message: "Email valid dan password minimal 6 karakter wajib diisi"})
-    else
-      case Db.query(~s|SELECT id FROM "user_identity" WHERE LOWER(email) = LOWER($1) LIMIT 1|, [
-             String.trim(email)
-           ]) do
-        {:ok, [_ | _]} ->
-          conn |> put_status(409) |> json(%{message: "Email sudah terdaftar"})
+      {:pending_verification, email} ->
+        json(conn, %{success: true, requiresEmailVerification: true, email: email})
 
-        _ ->
-          password_hash = Bcrypt.hash_pwd_salt(password, log_rounds: 10)
-
-          session =
-            Service.provision_and_issue_session(%{
-              email: email,
-              firstName: first_name,
-              lastName: last_name,
-              provider: "EMAIL",
-              passwordHash: password_hash
-            })
-
-          json(conn, session)
-      end
+      {:error, status, message} ->
+        conn |> put_status(status) |> json(%{message: message})
     end
   end
 
   def sign_out(conn, _params) do
     conn |> AuthCookies.clear() |> json(%{success: true})
+  end
+
+  def verify_email(conn, params) do
+    token = token_param(params)
+
+    cond do
+      token == "" ->
+        conn |> put_status(400) |> json(%{message: "Token verifikasi wajib diisi."})
+
+      EmailFlow.verify_email(token) == :ok ->
+        json(conn, %{success: true, message: "Email berhasil dikonfirmasi. Silakan masuk."})
+
+      true ->
+        conn
+        |> put_status(400)
+        |> json(%{message: "Tautan verifikasi tidak valid atau sudah kedaluwarsa."})
+    end
+  end
+
+  def resend_verification(conn, params) do
+    EmailFlow.resend_verification(EmailFlow.normalize_email(params["email"]))
+
+    json(conn, %{
+      success: true,
+      message: "Jika email terdaftar dan belum dikonfirmasi, tautan verifikasi telah dikirim."
+    })
+  end
+
+  def forgot_password(conn, params) do
+    EmailFlow.request_password_reset(EmailFlow.normalize_email(params["email"]))
+
+    json(conn, %{
+      success: true,
+      message: "Jika email terdaftar, tautan reset password telah dikirim."
+    })
+  end
+
+  def reset_password(conn, params) do
+    token = token_param(params)
+    password = params["password"] |> to_string()
+
+    cond do
+      token == "" ->
+        conn |> put_status(400) |> json(%{message: "Token reset wajib diisi."})
+
+      true ->
+        case EmailFlow.reset_password(token, password) do
+          :ok ->
+            json(conn, %{success: true, message: "Password berhasil diubah. Silakan masuk."})
+
+          {:error, :weak_password} ->
+            conn |> put_status(400) |> json(%{message: PasswordPolicy.error_message()})
+
+          {:error, _reason} ->
+            conn
+            |> put_status(400)
+            |> json(%{message: "Tautan reset password tidak valid atau sudah kedaluwarsa."})
+        end
+    end
   end
 
   def session_exchange(conn, params) do
@@ -284,7 +232,7 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
         |> json(%{status: "not_found", message: "Tiket QR tidak ditemukan"})
 
       ticket ->
-        exp_ms = parse_time_ms(ticket["expiresAt"])
+        exp_ms = QrFlow.parse_expiry_ms(ticket["expiresAt"])
 
         cond do
           exp_ms > 0 and System.system_time(:millisecond) > exp_ms ->
@@ -361,7 +309,7 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
               |> json(%{message: "Tiket QR tidak valid atau tidak ditemukan"})
 
             ticket ->
-              exp_ms = parse_time_ms(ticket["expiresAt"])
+              exp_ms = QrFlow.parse_expiry_ms(ticket["expiresAt"])
 
               cond do
                 ticket["status"] != "pending" ->
@@ -381,7 +329,7 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
                   })
 
                 true ->
-                  {issued_token, issued_user} = issue_qr_session(user_id, principal)
+                  {issued_token, issued_user} = QrFlow.issue_session(user_id, principal)
 
                   authorized_record =
                     ticket
@@ -401,54 +349,6 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
               end
           end
         end
-    end
-  end
-
-  defp issue_qr_session(user_id, principal) do
-    profile = Users.get_db_user_profile(user_id)
-
-    if profile && profile.email do
-      session =
-        Service.provision_and_issue_session(%{
-          email: profile.email,
-          firstName: profile.name || "User",
-          lastName: "",
-          imageUrl: nil,
-          provider: "QR_AUTH"
-        })
-
-      {session["token"], session}
-    else
-      display_name =
-        principal["name"] || principal["firstName"] ||
-          String.split(to_string(principal["email"] || ""), "@") |> List.first() ||
-          "Pengguna Anticeil"
-
-      platform_id = get_in(principal, ["platform", "id"]) || principal["platformId"]
-      project_id = Users.get_personal_project_id(platform_id)
-
-      token =
-        Anticeil.Core.Jwt.sign(%{
-          "id" => user_id,
-          "type" => principal["type"] || "USER",
-          "email" => principal["email"] || "#{user_id}@anticeil.local",
-          "name" => display_name,
-          "platform" => principal["platform"],
-          "projectId" => if(project_id, do: project_id, else: nil),
-          "tokenVersion" => principal["tokenVersion"]
-        })
-
-      user = %{
-        "id" => user_id,
-        "email" => principal["email"] || "#{user_id}@anticeil.local",
-        "firstName" => principal["firstName"] || display_name,
-        "lastName" => principal["lastName"] || "",
-        "name" => display_name,
-        "imageUrl" => principal["imageUrl"] || nil,
-        "token" => token
-      }
-
-      {token, user}
     end
   end
 
@@ -478,48 +378,5 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
     )
   end
 
-  defp request_origin_redirect(conn) do
-    case get_req_header(conn, "origin") do
-      [origin | _] ->
-        origin = String.trim(origin)
-
-        if Env.is_allowed_origin(origin) do
-          String.trim_trailing(origin, "/") <> "/redirect"
-        end
-
-      _ ->
-        nil
-    end
-  end
-
-  defp validate_oauth_redirect_uri(raw) do
-    clean = raw |> to_string() |> String.trim()
-
-    if clean == "" do
-      ""
-    else
-      uri = URI.parse(clean)
-
-      origin =
-        if uri.scheme != nil and uri.host != nil do
-          "#{uri.scheme}://#{uri.host}#{if uri.port, do: ":#{uri.port}", else: ""}"
-        else
-          nil
-        end
-
-      if origin != nil and Env.is_allowed_origin(origin), do: clean, else: nil
-    end
-  end
-
-  defp parse_time_ms(nil), do: 0
-
-  defp parse_time_ms(value) when is_binary(value) do
-    case DateTime.from_iso8601(value) do
-      {:ok, dt, _} -> DateTime.to_unix(dt, :millisecond)
-      _ -> 0
-    end
-  end
-
-  defp parse_time_ms(%DateTime{} = value), do: DateTime.to_unix(value, :millisecond)
-  defp parse_time_ms(_), do: 0
+  defp token_param(params), do: params |> Map.get("token", "") |> to_string() |> String.trim()
 end

@@ -5,6 +5,7 @@ import { getArtifactFileExtension, isArtifactPreviewable } from '@/shared/utils/
 import { AiMarkdown } from '@/shared/ui/atlas/ai-markdown.tsx';
 import { useTranslation } from '@/core/i18n/index';
 import { buildArtifactSrcDoc, getSanitizedHtml } from '@/shared/ui/atlas/artifact-viewer-iframe.ts';
+import { buildPythonPreviewSrcDoc } from '@/shared/ui/atlas/artifact-python-preview.ts';
 import { ArtifactViewerToolbar } from '@/shared/ui/atlas/artifact-viewer-toolbar.tsx';
 
 interface ArtifactViewerProps {
@@ -55,7 +56,7 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
       .replace(/"/g, '&quot;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
-    const wrapperHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${(artifact.title || 'Artifact Preview').replace(/[<>&"]/g, '')}</title></head><body style="margin:0;height:100vh;overflow:hidden"><iframe sandbox="allow-scripts allow-modals allow-forms allow-popups" style="border:0;width:100%;height:100%;display:block" srcdoc="${escapedSrcDoc}"></iframe></body></html>`;
+    const wrapperHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${(artifact.title || 'Artifact Preview').replace(/[<>&"]/g, '')}</title></head><body style="margin:0;height:100vh;overflow:hidden"><iframe sandbox="allow-scripts allow-modals allow-forms allow-popups" style="border:0;width:100%;height:100%;display:block" srcdoc="${escapedSrcDoc}"></iframe></body></html>`;
     const blob = new Blob([wrapperHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -63,6 +64,10 @@ export function ArtifactViewer({ artifact, onClose, className }: ArtifactViewerP
   };
 
   const iframeSrcDoc = useMemo(() => {
+    const isPython = lang === 'python' || lang === 'py';
+    if (isPython) {
+      return buildPythonPreviewSrcDoc(artifact.content);
+    }
     return buildArtifactSrcDoc({ content: artifact.content, type, lang });
   }, [artifact.content, type, lang, refreshKey]);
 

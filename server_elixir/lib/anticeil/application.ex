@@ -48,6 +48,13 @@ defmodule Anticeil.Application do
         children
       end
 
+    children =
+      if Application.get_env(:anticeil_chat_api, :start_studio_worker, true) do
+        children ++ [Anticeil.Features.Studio.Worker]
+      else
+        children
+      end
+
     opts = [strategy: :one_for_one, name: Anticeil.Supervisor]
     Supervisor.start_link(children, opts)
   end

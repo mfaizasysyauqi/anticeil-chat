@@ -10,17 +10,15 @@ import {
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { Badge } from '@/shared/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { useTranslation } from '@/core/i18n';
-import {
-  Sparkles,
-  Bot,
-  QrCode,
-  KeyRound,
-} from 'lucide-react';
+import { Sparkles, Bot, QrCode, KeyRound, Mail } from 'lucide-react';
 import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/use-auth-session';
 import { QrCodeLogin } from './qr-code-login';
-import { cn } from '@/shared/utils';
+import { EmailAuthForm } from './email-auth-form';
+
+type AuthTab = 'email' | 'sso' | 'qr';
 
 export interface AuthRequiredDialogProps {
   isOpen: boolean;
@@ -38,7 +36,7 @@ export interface AuthRequiredDialogProps {
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className || 'size-4 shrink-0'} viewBox="0 0 24 24">
+    <svg className={className || 'size-4 shrink-0'} viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="var(--brand-google-blue)"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -91,7 +89,10 @@ export function AuthRequiredDialog({
   featureDescription,
 }: AuthRequiredDialogProps) {
   const { t } = useTranslation();
-  const [authTab, setAuthTab] = useState<'qr' | 'sso'>('sso');
+  const [authTab, setAuthTab] = useState<AuthTab>(() => {
+    if (typeof window === 'undefined') return 'sso';
+    return new URLSearchParams(window.location.search).has('reset_password') ? 'email' : 'sso';
+  });
 
   const handleQrSuccess = (user: any, token: string) => {
     if (onQrLoginSuccess) {
@@ -131,11 +132,14 @@ export function AuthRequiredDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="md" className="max-h-[92vh] overflow-y-auto custom-scrollbar p-0 bg-background border border-border shadow-2xl rounded-2xl select-none">
+      <DialogContent
+        size="md"
+        className="p-0 bg-background overflow-y-auto custom-scrollbar select-none"
+      >
         {/* Banner with gradient & Anticeil branding */}
-        <div className="relative w-full h-20 sm:h-22 bg-gradient-to-br from-warning/15 via-primary/20 to-accent-purple/15 flex flex-col items-center justify-center border-b border-border/60 shrink-0">
+        <div className="auth-banner-gradient relative w-full h-20 sm:h-22 bg-gradient-to-br from-warning/15 via-primary/20 to-accent-purple/15 flex flex-col items-center justify-center border-b border-border/60 shrink-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/15 via-transparent to-transparent pointer-events-none" />
-          <div className="size-11 rounded-2xl bg-background/95 p-2 shadow-lg border border-border/80 flex items-center justify-center relative z-10 animate-in zoom-in-95 duration-200">
+          <div className="auth-banner-logo size-11 rounded-2xl bg-background/95 p-2 shadow-lg border border-border/80 flex items-center justify-center relative z-10">
             <AnticeilLogo className="size-full text-foreground" />
           </div>
         </div>
@@ -151,104 +155,99 @@ export function AuthRequiredDialog({
             </DialogDescription>
           </DialogHeader>
 
-          {/* ── Mode Switcher Tab (Akun & SSO vs QR Code) ── */}
-          <div className="grid grid-cols-2 p-1 bg-muted/60 border border-border/80 rounded-xl w-full max-w-xs gap-1">
-            <button
-              type="button"
-              onClick={() => setAuthTab('sso')}
-              className={cn(
-                'py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer',
-                authTab === 'sso'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <KeyRound className="size-3.5 text-warning-text" />
-              <span>{t('Akun & SSO')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthTab('qr')}
-              className={cn(
-                'py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer',
-                authTab === 'qr'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <QrCode className="size-3.5 text-primary" />
-              <span>{t('Scan Kode QR')}</span>
-            </button>
-          </div>
+          <Tabs
+            value={authTab}
+            onValueChange={(value) => setAuthTab(value as AuthTab)}
+            className="w-full flex flex-col items-center gap-3"
+          >
+            <TabsList className="grid w-full max-w-xs grid-cols-3">
+              <TabsTrigger value="email" className="text-xs gap-1.5">
+                <Mail className="size-3.5 text-primary" />
+                <span>{t('Email')}</span>
+              </TabsTrigger>
+              <TabsTrigger value="sso" className="text-xs gap-1.5">
+                <KeyRound className="size-3.5 text-warning-text" />
+                <span>{t('SSO')}</span>
+              </TabsTrigger>
+              <TabsTrigger value="qr" className="text-xs gap-1.5">
+                <QrCode className="size-3.5 text-primary" />
+                <span>{t('QR')}</span>
+              </TabsTrigger>
+            </TabsList>
 
-          {/* ── Tab Content: QR Code Login ── */}
-          {authTab === 'qr' && (
-            <div className="w-full animate-in fade-in duration-200">
+            <TabsContent value="email" className="mt-0 w-full">
+              <EmailAuthForm onClose={onClose} />
+            </TabsContent>
+
+            <TabsContent value="qr" className="mt-0 w-full animate-in fade-in duration-200">
               <QrCodeLogin
                 onLoginSuccess={handleQrSuccess}
                 onSwitchToSso={() => setAuthTab('sso')}
               />
-            </div>
-          )}
+            </TabsContent>
 
-          {/* ── Tab Content: 1-Click Direct SSO Providers (Google, Microsoft, Okta) ── */}
-          {authTab === 'sso' && (
-            <div className="w-full space-y-2 animate-in fade-in duration-200">
-              {/* Google Button */}
+            <TabsContent
+              value="sso"
+              className="mt-0 w-full space-y-2 animate-in fade-in duration-200"
+            >
               <Button
                 type="button"
                 variant="outline"
+                size="lg"
                 onClick={() => {
                   onClose();
                   onGoogleSignIn();
                 }}
-                className="w-full h-10 px-3.5 text-xs font-semibold flex items-center justify-center gap-2.5 bg-card hover:bg-muted/80 border-border/80 hover:border-foreground/30 shadow-xs hover:shadow-sm rounded-xl cursor-pointer transition-all"
+                className="w-full text-xs font-semibold"
                 title={t('Lanjutkan dengan Akun Google')}
               >
-                <GoogleIcon className="size-4 shrink-0" />
+                <GoogleIcon />
                 <span className="truncate">{t('Lanjutkan dengan Google')}</span>
               </Button>
 
-              {/* Microsoft 365 Button */}
               <Button
                 type="button"
                 variant="outline"
+                size="lg"
                 onClick={handleMicrosoftClick}
-                className="w-full h-10 px-3.5 text-xs font-semibold flex items-center justify-center gap-2.5 bg-card hover:bg-muted/80 border-border/80 hover:border-foreground/30 shadow-xs hover:shadow-sm rounded-xl cursor-pointer transition-all"
+                className="w-full text-xs font-semibold"
                 title={t('Lanjutkan dengan Microsoft 365 / Entra ID')}
               >
-                <MicrosoftIcon className="size-4 shrink-0" />
+                <MicrosoftIcon />
                 <span className="truncate">{t('Lanjutkan dengan Microsoft')}</span>
               </Button>
 
-              {/* Okta Button */}
               <Button
                 type="button"
                 variant="outline"
+                size="lg"
                 onClick={handleOktaClick}
-                className="w-full h-10 px-3.5 text-xs font-semibold flex items-center justify-center gap-2.5 bg-card hover:bg-muted/80 border-border/80 hover:border-foreground/30 shadow-xs hover:shadow-sm rounded-xl cursor-pointer transition-all"
+                className="w-full text-xs font-semibold"
                 title={t('Lanjutkan dengan Okta / Auth0')}
               >
                 <OktaIcon className="size-4 shrink-0 text-info-text" />
                 <span className="truncate">{t('Lanjutkan dengan Okta')}</span>
               </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="xs"
                 onClick={() => setAuthTab('qr')}
-                className="w-full pt-1 text-center text-2xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
+                className="w-full"
               >
                 {t('Atau masuk dengan Scan Kode QR →')}
-              </button>
-            </div>
-          )}
+              </Button>
+            </TabsContent>
+          </Tabs>
 
           {/* Close / Later Button */}
           <Button
             type="button"
             variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="w-full h-7 text-xs text-muted-foreground hover:text-foreground rounded-xl"
+            className="w-full text-muted-foreground"
           >
             {t('Nanti Saja')}
           </Button>
@@ -276,7 +275,7 @@ export function AuthRequiredDialog({
                       onClose();
                       onDevMockLogin?.(idx);
                     }}
-                    className="h-8 px-1.5 text-xss font-semibold flex items-center justify-center gap-1 border-border hover:border-warning/50 hover:bg-warning/10 cursor-pointer"
+                    className="text-xss font-semibold"
                     title={t('Masuk sebagai {{name}}', { name: usr.name })}
                   >
                     <span className="truncate">{usr.firstName} {usr.lastName}</span>
@@ -296,4 +295,3 @@ export function AuthRequiredDialog({
     </Dialog>
   );
 }
-

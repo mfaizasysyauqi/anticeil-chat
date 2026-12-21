@@ -1,5 +1,5 @@
 import { ProfilePopupSkeleton } from '@/shared/ui/profile-popup-skeleton';
-import { getProfileEffectThumbUrl } from '@/shared/contracts/profile/profile-constants';
+import { getProfileEffectPreviewUrl } from '@/shared/contracts/profile/profile-constants';
 import type { ShopItem } from '@/shared/api/shop/shop-api';
 
 export interface ShopItemProfilePreviewProps {
@@ -29,7 +29,7 @@ export function ShopItemProfilePreview({
       effectId={isEffect ? item.id : undefined}
       effectImageUrl={isEffect ? primaryMedia : undefined}
       effectWebpUrl={isEffect ? webpMedia : undefined}
-      effectStaticUrl={isEffect ? getProfileEffectThumbUrl(item.id) || staticMedia : undefined}
+      effectStaticUrl={isEffect ? getProfileEffectPreviewUrl(item.id, staticMedia) : undefined}
       frameId={!isEffect ? item.id : undefined}
       frameImageUrl={!isEffect ? primaryMedia : undefined}
       frameWebpUrl={!isEffect ? webpMedia : undefined}

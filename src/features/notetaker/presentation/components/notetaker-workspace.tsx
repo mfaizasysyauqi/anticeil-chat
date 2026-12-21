@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mic, NotebookPen, X } from 'lucide-react';
 import { translate, useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
+import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
 import { NotetakerMeetingList } from '@/features/notetaker/presentation/components/notetaker-meeting-list';
@@ -58,20 +60,6 @@ function NotetakerWorkspace({
     if (controller.isRecording) controller.stopRecording();
     onClose?.();
   };
-  const closeRef = useRef(handleClose);
-  closeRef.current = handleClose;
-
-  useEffect(() => {
-    if (isInline) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeRef.current();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isInline]);
 
   const handleSelect = (id: string) => {
     if (controller.isRecording) {
@@ -111,19 +99,17 @@ function NotetakerWorkspace({
       onBack={() => setIsMobileDetailOpen(false)}
     />
   ) : (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <div className="flex size-16 items-center justify-center rounded-3xl bg-muted/40">
-        <NotebookPen className="size-8 text-muted-foreground" />
-      </div>
-      <h2 className="text-base font-semibold">{t('Belum ada meeting dipilih')}</h2>
-      <p className="max-w-sm text-xs text-muted-foreground">
-        {t('Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.')}
-      </p>
-      <Button onClick={handleNew}>
-        <Mic />
-        {t('Rekam meeting baru')}
-      </Button>
-    </div>
+    <EmptyState
+      icon={<NotebookPen />}
+      title={t('Belum ada meeting dipilih')}
+      description={t('Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.')}
+      action={
+        <Button onClick={handleNew}>
+          <Mic />
+          {t('Rekam meeting baru')}
+        </Button>
+      }
+    />
   );
 
   const workspaceBody = (
@@ -158,16 +144,22 @@ function NotetakerWorkspace({
   }
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-stretch justify-center overflow-hidden bg-background/80 backdrop-blur-sm md:p-6">
-      <div className="flex h-full w-full max-w-6xl flex-col overflow-hidden border bg-background shadow-2xl md:rounded-2xl">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b px-4">
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) handleClose();
+      }}
+    >
+      <DialogContent size="lg" showCloseButton={false} className="overflow-hidden p-0">
+        <DialogTitle className="sr-only">{t('Notetaker')}</DialogTitle>
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <NotebookPen className="size-4" />
             </div>
             <div>
-              <h1 className="text-sm font-semibold leading-tight">{t('Atlas Notetaker')}</h1>
-              <p className="text-[11px] leading-tight text-muted-foreground">
+              <h1 className="text-sm font-semibold leading-tight">{t('Notetaker')}</h1>
+              <p className="text-2xs leading-tight text-muted-foreground">
                 {t('Catatan meeting otomatis dari suara')}
               </p>
             </div>
@@ -186,7 +178,7 @@ function NotetakerWorkspace({
         </header>
 
         {workspaceBody}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
