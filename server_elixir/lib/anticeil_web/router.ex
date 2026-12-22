@@ -68,6 +68,9 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-schedules/:id", ScheduleController, :update)
     delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
+    get("/me/api-keys", ApiKeysController, :index)
+    post("/me/api-keys", ApiKeysController, :create)
+    delete("/me/api-keys/:id", ApiKeysController, :revoke)
   end
 
   scope "/api/v1/users", AnticeilWeb do
@@ -90,6 +93,9 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-schedules/:id", ScheduleController, :update)
     delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
+    get("/me/api-keys", ApiKeysController, :index)
+    post("/me/api-keys", ApiKeysController, :create)
+    delete("/me/api-keys/:id", ApiKeysController, :revoke)
   end
 
   scope "/v1/connectors/github" do

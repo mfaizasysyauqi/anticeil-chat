@@ -2,6 +2,7 @@ defmodule Anticeil.Core.Plugs.Auth do
   import Plug.Conn
 
   alias Anticeil.Core.Principal
+  alias Anticeil.Features.Auth.Data.ApiKeys
 
   @token_cookie "anticeil_token"
   @csrf_cookie "anticeil_csrf"
@@ -15,7 +16,7 @@ defmodule Anticeil.Core.Plugs.Auth do
 
     case token_from_request(conn) do
       {token, source} ->
-        case Principal.verify_jwt_token(token) do
+        case resolve_principal(token, source) do
           nil ->
             reject(conn)
 
@@ -36,6 +37,15 @@ defmodule Anticeil.Core.Plugs.Auth do
         assign(conn, :principal, nil)
     end
   end
+
+  defp resolve_principal(token, :header) do
+    case ApiKeys.resolve(token) do
+      %{} = principal -> principal
+      nil -> Principal.verify_jwt_token(token)
+    end
+  end
+
+  defp resolve_principal(token, _source), do: Principal.verify_jwt_token(token)
 
   defp token_from_request(conn) do
     case get_req_header(conn, "authorization") do

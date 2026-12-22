@@ -3,6 +3,7 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
 
   alias Anticeil.Core.{Jwt, Principal}
   alias Anticeil.Core.Events.EventBus
+  alias Anticeil.Features.Auth.Data.ApiKeys
   alias Anticeil.Realtime.Handlers
 
   @ping_interval 25_000
@@ -197,20 +198,22 @@ defmodule Anticeil.Features.Realtime.Runtime.Session do
   end
 
   defp authenticate(auth, http_principal) do
-    token = auth["token"]
+    case resolve_token_principal(auth["token"]) do
+      nil -> authenticate_http_principal(http_principal)
+      principal -> {principal, rooms_for(principal)}
+    end
+  end
 
+  defp resolve_token_principal(token) do
     case Jwt.verify(token) do
       nil ->
-        authenticate_http_principal(http_principal)
+        case ApiKeys.resolve(token) do
+          %{} = principal -> Principal.verify_principal_active(principal)
+          nil -> nil
+        end
 
       decoded ->
-        case Principal.verify_principal_active(decoded) do
-          nil ->
-            authenticate_http_principal(http_principal)
-
-          active ->
-            {active, rooms_for(active)}
-        end
+        Principal.verify_principal_active(decoded)
     end
   end
 
