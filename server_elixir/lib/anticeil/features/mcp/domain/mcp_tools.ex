@@ -1,7 +1,16 @@
 defmodule Anticeil.Features.Mcp.Domain.McpTools do
   alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Auth.Data.ApiKeys
-  alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Social, Threads}
+
+  alias Anticeil.Features.Community.Engine.{
+    Channels,
+    Hubs,
+    MessageCreate,
+    Messages,
+    Social,
+    Threads
+  }
+
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
 
   alias Anticeil.Features.Connectors.Data.{
@@ -48,7 +57,9 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_sheets_get" => "connectors:read",
     "anticeil_sheets_read_range" => "connectors:read",
     "anticeil_docs_get" => "connectors:read",
-    "anticeil_slides_get" => "connectors:read"
+    "anticeil_slides_get" => "connectors:read",
+    "anticeil_send_message" => "chat:write",
+    "anticeil_send_thread_message" => "chat:write"
   }
 
   def tools do
@@ -350,7 +361,41 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
         "Read one Google Slides presentation by id.",
         %{"presentationId" => string_prop("Presentation id.")},
         ["presentationId"]
-      )
+      ),
+      %{
+        "name" => "anticeil_send_message",
+        "title" => "Send channel message",
+        "description" =>
+          "Send a message to an Anticeil channel as the connected account. Only call after the user explicitly confirmed the destination channel and the exact message text.",
+        "inputSchema" =>
+          schema(
+            %{
+              "channelId" => %{"type" => "string", "description" => "Channel id."},
+              "content" => %{"type" => "string", "description" => "Message text."},
+              "replyToId" => %{
+                "type" => "string",
+                "description" => "Optional message id to reply to."
+              }
+            },
+            ["channelId", "content"]
+          ),
+        "annotations" => write_annotations()
+      },
+      %{
+        "name" => "anticeil_send_thread_message",
+        "title" => "Send thread message",
+        "description" =>
+          "Send a message to an Anticeil thread as the connected account. Only call after the user explicitly confirmed the thread and the exact message text.",
+        "inputSchema" =>
+          schema(
+            %{
+              "threadId" => %{"type" => "string", "description" => "Thread id."},
+              "content" => %{"type" => "string", "description" => "Message text."}
+            },
+            ["threadId", "content"]
+          ),
+        "annotations" => write_annotations()
+      }
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
   end
@@ -405,6 +450,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_sheets_read_range" -> sheets_read_range(user_id, args)
       "anticeil_docs_get" -> docs_get(user_id, args)
       "anticeil_slides_get" -> slides_get(user_id, args)
+      "anticeil_send_message" -> send_message(user_id, args)
+      "anticeil_send_thread_message" -> send_thread_message(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -789,6 +836,44 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
+  defp send_message(user_id, args) do
+    channel_id = trimmed(args["channelId"])
+    content = args["content"] |> to_string() |> String.trim()
+
+    with :ok <- require_field(channel_id, "channelId"),
+         :ok <- require_field(content, "content") do
+      body = %{"content" => content} |> put_if("replyToId", trimmed(args["replyToId"]))
+
+      case MessageCreate.create_message(user_id, channel_id, body, %{"id" => user_id}) do
+        {:ok, message} ->
+          ok(%{
+            "channelId" => channel_id,
+            "messageId" => field(message, "id"),
+            "createdAt" => field(message, "createdAt")
+          })
+
+        {:error, status, detail} ->
+          {:error, "Gagal mengirim pesan (#{status}): #{detail_text(detail)}"}
+      end
+    end
+  end
+
+  defp send_thread_message(user_id, args) do
+    thread_id = trimmed(args["threadId"])
+    content = args["content"] |> to_string() |> String.trim()
+
+    with :ok <- require_field(thread_id, "threadId"),
+         :ok <- require_field(content, "content") do
+      case Threads.send_thread_message(user_id, thread_id, %{"content" => content}) do
+        {:ok, message} ->
+          ok(%{"threadId" => thread_id, "messageId" => field(message, "id")})
+
+        {:error, status, detail} ->
+          {:error, "Gagal mengirim pesan thread (#{status}): #{detail_text(detail)}"}
+      end
+    end
+  end
+
   defp connector_params(args, keys) do
     keys
     |> Enum.map(fn key -> {key, args[key]} end)
@@ -862,6 +947,12 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
   defp annotations do
     %{"readOnlyHint" => true, "destructiveHint" => false, "openWorldHint" => false}
   end
+
+  defp write_annotations do
+    %{"readOnlyHint" => false, "destructiveHint" => false, "openWorldHint" => false}
+  end
+
+  defp field(map, key), do: map[key]
 
   defp connector_tool(name, title, description, properties, required \\ []) do
     %{

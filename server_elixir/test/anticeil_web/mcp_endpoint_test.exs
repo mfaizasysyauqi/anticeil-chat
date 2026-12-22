@@ -172,6 +172,33 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert result["isError"] == true
   end
 
+  test "write tools require the write scope" do
+    session = sign_up("mcp-endpoint-write@example.com")
+    read_key = create_api_key(session["token"])
+    write_key = create_api_key(session["token"], %{"scopes" => ["chat:read", "chat:write"]})
+
+    refute "anticeil_send_message" in list_tool_names(read_key)
+    assert "anticeil_send_message" in list_tool_names(write_key)
+
+    denied =
+      call_tool(
+        "anticeil_send_message",
+        %{"channelId" => "ch_tidak_ada", "content" => "hai"},
+        write_key
+      )
+
+    assert denied["isError"] == true
+
+    blocked =
+      call_tool(
+        "anticeil_send_message",
+        %{"channelId" => "ch_tidak_ada", "content" => "hai"},
+        read_key
+      )
+
+    assert blocked["isError"] == true
+  end
+
   test "unknown tool returns an MCP tool error" do
     session = sign_up("mcp-endpoint-unknown@example.com")
     raw_key = create_api_key(session["token"])
@@ -245,6 +272,15 @@ defmodule AnticeilWeb.McpEndpointTest do
       )
 
     rpc_body(response)["result"]
+  end
+
+  defp list_tool_names(token) do
+    response = mcp(%{"jsonrpc" => "2.0", "id" => 7, "method" => "tools/list"}, token)
+
+    response
+    |> rpc_body()
+    |> get_in(["result", "tools"])
+    |> Enum.map(& &1["name"])
   end
 
   defp rpc_body(conn) do
