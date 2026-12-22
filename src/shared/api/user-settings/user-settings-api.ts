@@ -135,6 +135,7 @@ export const userSettingsApi = {
       bootstrapSettings = null;
       const merged = mergeUserSettings(cached, primed);
       safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+      emitUserSettingsUpdated(merged);
       return merged;
     }
 
