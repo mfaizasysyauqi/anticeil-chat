@@ -3,7 +3,18 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
   alias Anticeil.Features.Auth.Data.ApiKeys
   alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Social, Threads}
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
-  alias Anticeil.Features.Connectors.Data.{CalendarEvents, DriveFiles, GmailApi, YouTubeApi}
+
+  alias Anticeil.Features.Connectors.Data.{
+    CalendarEvents,
+    DocsApi,
+    DriveFiles,
+    GmailApi,
+    NotionPages,
+    SheetsApi,
+    SlidesApi,
+    YouTubeApi
+  }
+
   alias Anticeil.Features.Memory.Data.Memories
 
   @default_limit 30
@@ -30,7 +41,14 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_calendar_list_events" => "connectors:read",
     "anticeil_calendar_get_event" => "connectors:read",
     "anticeil_youtube_search" => "connectors:read",
-    "anticeil_youtube_video_stats" => "connectors:read"
+    "anticeil_youtube_video_stats" => "connectors:read",
+    "anticeil_notion_search" => "connectors:read",
+    "anticeil_notion_get_page" => "connectors:read",
+    "anticeil_notion_list_comments" => "connectors:read",
+    "anticeil_sheets_get" => "connectors:read",
+    "anticeil_sheets_read_range" => "connectors:read",
+    "anticeil_docs_get" => "connectors:read",
+    "anticeil_slides_get" => "connectors:read"
   }
 
   def tools do
@@ -281,6 +299,57 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
           "videoIds" => string_prop("Comma-separated video ids.")
         },
         ["videoIds"]
+      ),
+      connector_tool(
+        "anticeil_notion_search",
+        "Search Notion",
+        "Search Notion pages of the connected account.",
+        %{"query" => string_prop("Text to search.")}
+      ),
+      connector_tool(
+        "anticeil_notion_get_page",
+        "Read Notion page",
+        "Read one Notion page by id.",
+        %{"pageId" => string_prop("Page id from anticeil_notion_search.")},
+        ["pageId"]
+      ),
+      connector_tool(
+        "anticeil_notion_list_comments",
+        "List Notion comments",
+        "List comments on a Notion page.",
+        %{"pageId" => string_prop("Page id.")},
+        ["pageId"]
+      ),
+      connector_tool(
+        "anticeil_sheets_get",
+        "Get spreadsheet",
+        "Read spreadsheet metadata by id.",
+        %{"spreadsheetId" => string_prop("Spreadsheet id.")},
+        ["spreadsheetId"]
+      ),
+      connector_tool(
+        "anticeil_sheets_read_range",
+        "Read spreadsheet range",
+        "Read values from a spreadsheet range.",
+        %{
+          "spreadsheetId" => string_prop("Spreadsheet id."),
+          "range" => string_prop("A1 notation range, e.g. Sheet1!A1:C10.")
+        },
+        ["spreadsheetId", "range"]
+      ),
+      connector_tool(
+        "anticeil_docs_get",
+        "Read Google Doc",
+        "Read one Google Docs document by id.",
+        %{"documentId" => string_prop("Document id.")},
+        ["documentId"]
+      ),
+      connector_tool(
+        "anticeil_slides_get",
+        "Read Google Slides",
+        "Read one Google Slides presentation by id.",
+        %{"presentationId" => string_prop("Presentation id.")},
+        ["presentationId"]
       )
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
@@ -329,6 +398,13 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_calendar_get_event" -> calendar_get_event(user_id, args)
       "anticeil_youtube_search" -> youtube_search(user_id, args)
       "anticeil_youtube_video_stats" -> youtube_video_stats(user_id, args)
+      "anticeil_notion_search" -> notion_search(user_id, args)
+      "anticeil_notion_get_page" -> notion_get_page(user_id, args)
+      "anticeil_notion_list_comments" -> notion_list_comments(user_id, args)
+      "anticeil_sheets_get" -> sheets_get(user_id, args)
+      "anticeil_sheets_read_range" -> sheets_read_range(user_id, args)
+      "anticeil_docs_get" -> docs_get(user_id, args)
+      "anticeil_slides_get" -> slides_get(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -664,6 +740,52 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
 
     with :ok <- require_field(video_ids, "videoIds") do
       connector_result("YouTube", YouTubeApi.video_stats(user_id, video_ids))
+    end
+  end
+
+  defp notion_search(user_id, args) do
+    with :ok <- require_field(trimmed(args["query"]), "query") do
+      connector_result("Notion", NotionPages.search(user_id, args["query"]))
+    end
+  end
+
+  defp notion_get_page(user_id, args) do
+    with :ok <- require_field(trimmed(args["pageId"]), "pageId") do
+      connector_result("Notion", NotionPages.get_page(user_id, args["pageId"]))
+    end
+  end
+
+  defp notion_list_comments(user_id, args) do
+    with :ok <- require_field(trimmed(args["pageId"]), "pageId") do
+      connector_result("Notion", NotionPages.list_comments(user_id, args["pageId"]))
+    end
+  end
+
+  defp sheets_get(user_id, args) do
+    with :ok <- require_field(trimmed(args["spreadsheetId"]), "spreadsheetId") do
+      connector_result("Sheets", SheetsApi.get_spreadsheet(user_id, args["spreadsheetId"]))
+    end
+  end
+
+  defp sheets_read_range(user_id, args) do
+    with :ok <- require_field(trimmed(args["spreadsheetId"]), "spreadsheetId"),
+         :ok <- require_field(trimmed(args["range"]), "range") do
+      connector_result(
+        "Sheets",
+        SheetsApi.read_range(user_id, connector_params(args, ["spreadsheetId", "range"]))
+      )
+    end
+  end
+
+  defp docs_get(user_id, args) do
+    with :ok <- require_field(trimmed(args["documentId"]), "documentId") do
+      connector_result("Docs", DocsApi.get_document(user_id, args["documentId"]))
+    end
+  end
+
+  defp slides_get(user_id, args) do
+    with :ok <- require_field(trimmed(args["presentationId"]), "presentationId") do
+      connector_result("Slides", SlidesApi.get_presentation(user_id, args["presentationId"]))
     end
   end
 
