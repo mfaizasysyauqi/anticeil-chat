@@ -21,6 +21,13 @@ export default defineConfig(async () => {
     },
     server: {
       port: 5173,
+      proxy: {
+        '/api': {
+          target: 'http://localhost:3000',
+          changeOrigin: false,
+          ws: true,
+        },
+      },
       watch: {
         ignored: [
           '**/src-tauri/**',
