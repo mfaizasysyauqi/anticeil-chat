@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Capacitor } from '@capacitor/core'
 import './index.css'
 import '@excalidraw/excalidraw'
 import App from './App.tsx'
@@ -8,6 +9,11 @@ import { isOverlayWindowMode } from './shared/utils/overlay-window'
 import { installNativeThemeSync } from './shared/native/native-theme'
 
 deepLink.restoreParams()
+
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('capacitor-native')
+}
+
 installNativeThemeSync()
 
 if (isOverlayWindowMode()) {

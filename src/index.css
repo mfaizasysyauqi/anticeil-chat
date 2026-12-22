@@ -4,3 +4,4 @@
 @import './styles/tokens.css';
 @import './styles/utilities.css';
 @import './styles/animations.css';
+@import './styles/native-safe-area.css';
