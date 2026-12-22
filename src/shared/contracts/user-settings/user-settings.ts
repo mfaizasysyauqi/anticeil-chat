@@ -121,6 +121,8 @@ export interface CustomThemePreference {
 export interface ChatBackgroundSettings {
   imageUrl?: string | null;
   overlayOpacity?: number;
+  positionX?: number;
+  positionY?: number;
 }
 
 export interface AppearanceSettings {

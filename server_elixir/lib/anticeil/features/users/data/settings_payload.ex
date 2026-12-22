@@ -25,7 +25,12 @@ defmodule Anticeil.Features.Users.SettingsPayload do
         "railFolders" => [],
         "recentColonies" => [],
         "isAgeNoticeDismissed" => false,
-        "chatBackground" => %{"imageUrl" => nil, "overlayOpacity" => 60}
+        "chatBackground" => %{
+          "imageUrl" => nil,
+          "overlayOpacity" => 60,
+          "positionX" => 50,
+          "positionY" => 50
+        }
       },
       "accessibility" => %{
         "saturation" => 100,

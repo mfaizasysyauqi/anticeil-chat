@@ -417,4 +417,9 @@ export const idPart022: Record<string, string> = {
   "Pilih gambar dulu untuk melihat pratinjau.": "Pilih gambar dulu untuk melihat pratinjau.",
   "Contoh pesan yang dikirim": "Contoh pesan yang dikirim",
   "Contoh balasan teman": "Contoh balasan teman",
+  "Ponsel": "Ponsel",
+  "Tablet": "Tablet",
+  "Desktop": "Desktop",
+  "Geser gambar untuk mengatur posisi, lalu simpan.":
+    "Geser gambar untuk mengatur posisi, lalu simpan.",
 };

@@ -417,4 +417,9 @@ export const enPart022: Record<string, string> = {
   "Pilih gambar dulu untuk melihat pratinjau.": "Pick an image to see the preview.",
   "Contoh pesan yang dikirim": "Example sent message",
   "Contoh balasan teman": "Example friend reply",
+  "Ponsel": "Phone",
+  "Tablet": "Tablet",
+  "Desktop": "Desktop",
+  "Geser gambar untuk mengatur posisi, lalu simpan.":
+    "Drag the image to reposition it, then save.",
 };
