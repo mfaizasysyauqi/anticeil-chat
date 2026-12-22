@@ -57,3 +57,7 @@ function TooltipContent({
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
+}

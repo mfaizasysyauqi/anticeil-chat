@@ -81,3 +81,7 @@ export function useTranslation() {
   }
   return context;
 }
+
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
+}

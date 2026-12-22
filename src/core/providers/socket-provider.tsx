@@ -114,3 +114,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
 export const useSocketContext = () => useContext(SocketContext);
 export const useSocket = () => useContext(SocketContext).socket;
+
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
+}
