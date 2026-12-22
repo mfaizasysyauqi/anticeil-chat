@@ -415,8 +415,6 @@ export const enPart022: Record<string, string> = {
   "PNG/JPG, maksimal 10 MB.": "PNG/JPG, up to 10 MB.",
   "Perubahan belum disimpan": "Unsaved changes",
   "Pilih gambar dulu untuk melihat pratinjau.": "Pick an image to see the preview.",
-  "Contoh pesan yang dikirim": "Example sent message",
-  "Contoh balasan teman": "Example friend reply",
   "Ponsel": "Phone",
   "Tablet": "Tablet",
   "Desktop": "Desktop",

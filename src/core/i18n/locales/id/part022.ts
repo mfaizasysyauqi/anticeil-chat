@@ -415,8 +415,6 @@ export const idPart022: Record<string, string> = {
   "PNG/JPG, maksimal 10 MB.": "PNG/JPG, maksimal 10 MB.",
   "Perubahan belum disimpan": "Perubahan belum disimpan",
   "Pilih gambar dulu untuk melihat pratinjau.": "Pilih gambar dulu untuk melihat pratinjau.",
-  "Contoh pesan yang dikirim": "Contoh pesan yang dikirim",
-  "Contoh balasan teman": "Contoh balasan teman",
   "Ponsel": "Ponsel",
   "Tablet": "Tablet",
   "Desktop": "Desktop",

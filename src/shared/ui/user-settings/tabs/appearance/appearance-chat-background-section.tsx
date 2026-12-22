@@ -263,15 +263,6 @@ export function AppearanceChatBackgroundSection() {
                 <span className="text-2xs">{t('Pilih gambar dulu untuk melihat pratinjau.')}</span>
               </div>
             )}
-
-            <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end gap-2">
-              <div className="rounded-2xl rounded-bl-md bg-primary px-2.5 py-1.5 text-2xs font-semibold text-primary-foreground shadow-sm">
-                {t('Contoh pesan yang dikirim')}
-              </div>
-              <div className="rounded-2xl rounded-br-md border border-border/70 bg-card px-2.5 py-1.5 text-2xs text-foreground shadow-sm">
-                {t('Contoh balasan teman')}
-              </div>
-            </div>
           </div>
         </div>
 
