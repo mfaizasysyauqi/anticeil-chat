@@ -199,6 +199,14 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert blocked["isError"] == true
   end
 
+  test "github tools report a missing connection" do
+    session = sign_up("mcp-endpoint-github@example.com")
+    raw_key = create_api_key(session["token"])
+
+    result = call_tool("anticeil_github_read", %{"action" => "list_repos"}, raw_key)
+    assert result["isError"] == true
+  end
+
   test "unknown tool returns an MCP tool error" do
     session = sign_up("mcp-endpoint-unknown@example.com")
     raw_key = create_api_key(session["token"])

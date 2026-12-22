@@ -24,11 +24,14 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     YouTubeApi
   }
 
+  alias Anticeil.Features.Connectors.Domain.Errors.GithubError
+  alias Anticeil.Features.Connectors.Domain.UseCases.RunGithubMcpAction
   alias Anticeil.Features.Memory.Data.Memories
 
   @default_limit 30
   @max_limit 100
   @max_content_chars 1200
+  @github_read_actions ~w(list_repos search_code get_file_contents list_issues list_pull_requests)
 
   @scope_by_tool %{
     "anticeil_get_me" => "account:read",
@@ -59,7 +62,9 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_docs_get" => "connectors:read",
     "anticeil_slides_get" => "connectors:read",
     "anticeil_send_message" => "chat:write",
-    "anticeil_send_thread_message" => "chat:write"
+    "anticeil_send_thread_message" => "chat:write",
+    "anticeil_github_read" => "connectors:read",
+    "anticeil_github_create_issue" => "connectors:write"
   }
 
   def tools do
@@ -395,6 +400,54 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             ["threadId", "content"]
           ),
         "annotations" => write_annotations()
+      },
+      %{
+        "name" => "anticeil_github_read",
+        "title" => "Read GitHub",
+        "description" =>
+          "Read repositories, code, issues and pull requests of the connected GitHub account. Requires the GitHub app to be connected in Anticeil.",
+        "inputSchema" =>
+          schema(
+            %{
+              "action" => %{
+                "type" => "string",
+                "enum" => @github_read_actions,
+                "description" => "Read action to run."
+              },
+              "owner" => %{
+                "type" => "string",
+                "description" => "Repo owner (required except list_repos)."
+              },
+              "repo" => %{
+                "type" => "string",
+                "description" => "Repo name (required except list_repos)."
+              },
+              "path" => %{
+                "type" => "string",
+                "description" => "File path for get_file_contents."
+              },
+              "query" => %{"type" => "string", "description" => "Search text for search_code."}
+            },
+            ["action"]
+          ),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_github_create_issue",
+        "title" => "Create GitHub issue",
+        "description" =>
+          "Create an issue in a GitHub repository as the connected account. Only call after the user confirmed the repo, title and body.",
+        "inputSchema" =>
+          schema(
+            %{
+              "owner" => %{"type" => "string", "description" => "Repo owner."},
+              "repo" => %{"type" => "string", "description" => "Repo name."},
+              "title" => %{"type" => "string", "description" => "Issue title."},
+              "body" => %{"type" => "string", "description" => "Issue body."}
+            },
+            ["owner", "repo", "title"]
+          ),
+        "annotations" => write_annotations()
       }
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
@@ -452,6 +505,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_slides_get" -> slides_get(user_id, args)
       "anticeil_send_message" -> send_message(user_id, args)
       "anticeil_send_thread_message" -> send_thread_message(user_id, args)
+      "anticeil_github_read" -> github_read(user_id, args)
+      "anticeil_github_create_issue" -> github_create_issue(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -873,6 +928,67 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       end
     end
   end
+
+  defp github_read(user_id, args) do
+    action = trimmed(args["action"])
+
+    with :ok <- require_field(action, "action"),
+         :ok <- github_read_action(action),
+         {:ok, token} <- github_token(user_id) do
+      github_result(
+        action,
+        RunGithubMcpAction.execute(token, %{
+          "action" => action,
+          "owner" => args["owner"],
+          "repo" => args["repo"],
+          "path" => args["path"],
+          "query" => args["query"]
+        })
+      )
+    end
+  end
+
+  defp github_create_issue(user_id, args) do
+    owner = trimmed(args["owner"])
+    repo = trimmed(args["repo"])
+    title = trimmed(args["title"])
+
+    with :ok <- require_field(owner, "owner"),
+         :ok <- require_field(repo, "repo"),
+         :ok <- require_field(title, "title"),
+         {:ok, token} <- github_token(user_id) do
+      github_result(
+        "create_issue",
+        RunGithubMcpAction.execute(token, %{
+          "action" => "create_issue",
+          "owner" => owner,
+          "repo" => repo,
+          "title" => title,
+          "body" => to_string(args["body"] || "")
+        })
+      )
+    end
+  end
+
+  defp github_read_action(action) do
+    if action in @github_read_actions,
+      do: :ok,
+      else: {:error, "Action tidak didukung di tool baca: #{action}"}
+  end
+
+  defp github_token(user_id) do
+    case Kv.get("github_connector_#{user_id}", nil) do
+      %{"accessToken" => token} when is_binary(token) and token != "" -> {:ok, token}
+      _ -> {:error, "Akun GitHub belum terhubung. Hubungkan di Settings → Apps."}
+    end
+  end
+
+  defp github_result(action, {:ok, data}), do: ok(%{"action" => action, "data" => data})
+
+  defp github_result(_action, {:error, %GithubError{} = error}),
+    do: {:error, error.message || "GitHub gagal."}
+
+  defp github_result(_action, {:error, reason}), do: {:error, "GitHub gagal: #{inspect(reason)}"}
 
   defp connector_params(args, keys) do
     keys
