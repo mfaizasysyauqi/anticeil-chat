@@ -108,10 +108,14 @@ defmodule AnticeilWeb.CommunityEngineFriendRequestsTest do
     [[pending]] = Repo.query!("SELECT COUNT(*) FROM anticeil_friend_requests").rows
     assert pending == 1
 
-    assert {:error, 400, %{message: message}} =
+    assert {:ok, repeated} =
              FriendRequests.send_friend_request(user_a["id"], %{"targetUserId" => user_b["id"]})
 
-    assert message =~ "sudah dikirim"
+    assert repeated.alreadySent == true
+    assert repeated.message =~ "sudah dikirim"
+
+    [[still_one]] = Repo.query!("SELECT COUNT(*) FROM anticeil_friend_requests").rows
+    assert still_one == 1
 
     assert {:ok, auto} =
              FriendRequests.send_friend_request(user_b["id"], %{"targetUserId" => user_a["id"]})

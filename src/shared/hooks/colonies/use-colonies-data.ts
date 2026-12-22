@@ -56,34 +56,6 @@ export function useColoniesData({
     queryFn: async (): Promise<Colony[]> => {
       const all = await colonyApi.getDiscoverColonies();
 
-      colonyApi
-        .getColonies(currentUser?.id)
-        .then((serverColonies) => {
-          if (Array.isArray(serverColonies) && serverColonies.length > 0) {
-            const stored = loadStoredColonies();
-            let changed = false;
-            const merged = stored.map((s) => {
-              const match = serverColonies.find((c) => c.id === s.id);
-              if (
-                match &&
-                (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)
-              ) {
-                changed = true;
-                return {
-                  ...s,
-                  membersCount: match.membersCount,
-                  onlineCount: match.onlineCount,
-                };
-              }
-              return s;
-            });
-            if (changed) {
-              saveStoredColonies(merged);
-            }
-          }
-        })
-        .catch(() => {});
-
       if (!Array.isArray(all)) return [];
       return all.filter(
         (h) =>
@@ -190,6 +162,41 @@ export function useColoniesData({
   useEffect(() => {
     void refetchDiscover();
   }, [activeTab]);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let cancelled = false;
+
+    colonyApi
+      .getColonies(currentUser.id)
+      .then((serverColonies) => {
+        if (cancelled || !Array.isArray(serverColonies) || serverColonies.length === 0) return;
+
+        const stored = loadStoredColonies();
+        let changed = false;
+
+        const merged = stored.map((s) => {
+          const match = serverColonies.find((c) => c.id === s.id);
+
+          if (
+            match &&
+            (s.membersCount !== match.membersCount || s.onlineCount !== match.onlineCount)
+          ) {
+            changed = true;
+            return { ...s, membersCount: match.membersCount, onlineCount: match.onlineCount };
+          }
+
+          return s;
+        });
+
+        if (changed) saveStoredColonies(merged);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.id]);
 
   return {
     t,

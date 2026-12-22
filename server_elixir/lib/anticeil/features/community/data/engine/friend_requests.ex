@@ -124,7 +124,13 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
          }}
 
       already_friends ->
-        {:error, 400, %{message: "Sudah berteman dengan pengguna ini"}}
+        {:ok,
+         %{
+           success: true,
+           alreadyFriends: true,
+           friendId: receiver_id,
+           message: "Kamu sudah berteman dengan #{receiver_name}"
+         }}
 
       existing_requests != [] ->
         reverse =
@@ -152,12 +158,27 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
              message: "Sekarang berteman dengan #{receiver_name}"
            }}
         else
-          {:error, 400, %{message: "Permintaan pertemanan sudah dikirim sebelumnya"}}
+          existing = Enum.find(existing_requests, fn r -> r["sender_id"] in sender_ids end)
+
+          {:ok,
+           %{
+             success: true,
+             id: existing && existing["id"],
+             alreadySent: true,
+             message: "Permintaan pertemanan sudah dikirim sebelumnya ke #{receiver_name}"
+           }}
         end
 
       true ->
         Db.query(
-          "INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, sender_avatar, receiver_id, receiver_name, note, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+          """
+          INSERT INTO anticeil_friend_requests (id, sender_id, sender_name, sender_username, sender_avatar, receiver_id, receiver_name, note, status)
+          SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9
+          WHERE NOT EXISTS (
+            SELECT 1 FROM anticeil_friend_requests
+            WHERE status = 'pending' AND sender_id = ANY($10) AND receiver_id = ANY($11)
+          )
+          """,
           [
             id,
             caller_id,
@@ -167,7 +188,9 @@ defmodule Anticeil.Features.Community.Engine.FriendRequests do
             receiver_id,
             receiver_name,
             if(raw_note == "", do: nil, else: raw_note),
-            "pending"
+            "pending",
+            sender_ids,
+            receiver_ids
           ]
         )
 

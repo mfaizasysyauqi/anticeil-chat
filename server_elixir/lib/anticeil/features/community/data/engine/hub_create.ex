@@ -12,8 +12,68 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
     if name in [nil, ""] do
       {:error, 400, %{message: "Nama server wajib diisi"}}
     else
-      do_create_hub(caller_id, body, platform_id)
+      case recent_duplicate(caller_id, name, body["idempotencyKey"]) do
+        nil -> do_create_hub(caller_id, body, platform_id)
+        hub_id -> {:ok, 201, existing_hub_response(hub_id)}
+      end
     end
+  end
+
+  defp recent_duplicate(caller_id, name, idempotency_key) do
+    keyed_hub =
+      case idempotency_key do
+        key when is_binary(key) and key != "" ->
+          case Anticeil.Core.Kv.get("colony_create_#{caller_id}_#{key}", nil) do
+            %{"hubId" => hub_id} -> hub_id
+            _ -> nil
+          end
+
+        _ ->
+          nil
+      end
+
+    keyed_hub ||
+      case Db.query(
+             """
+             SELECT id FROM anticeil_community_hubs
+             WHERE owner_id = $1 AND lower(name) = lower($2)
+               AND created_at > NOW() - INTERVAL '2 minutes'
+             ORDER BY created_at DESC LIMIT 1
+             """,
+             [caller_id, name]
+           ) do
+        {:ok, [%{"id" => hub_id} | _]} -> hub_id
+        _ -> nil
+      end
+  end
+
+  defp existing_hub_response(hub_id) do
+    hub =
+      case Db.query("SELECT * FROM anticeil_community_hubs WHERE id = $1 LIMIT 1", [hub_id]) do
+        {:ok, [row | _]} -> Hubs.format_hub_summary(row, 1, "owner")
+        _ -> %{"id" => hub_id}
+      end
+
+    channel =
+      case Db.query(
+             "SELECT * FROM anticeil_community_channels WHERE hub_id = $1 ORDER BY created_at ASC LIMIT 1",
+             [hub_id]
+           ) do
+        {:ok, [row | _]} ->
+          %{
+            "id" => row["id"],
+            "name" => row["name"],
+            "hubId" => hub_id,
+            "type" => row["type"] || "text"
+          }
+
+        _ ->
+          nil
+      end
+
+    hub
+    |> Map.put("defaultChannel", channel)
+    |> Map.put("alreadyExists", true)
   end
 
   defp do_create_hub(caller_id, body, platform_id) do
@@ -178,6 +238,14 @@ defmodule Anticeil.Features.Community.Engine.HubCreate do
       Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_COLONY_DISCOVER_UPDATED", %{
         "colony" => hub
       })
+    end
+
+    case body["idempotencyKey"] do
+      key when is_binary(key) and key != "" ->
+        Anticeil.Core.Kv.set("colony_create_#{caller_id}_#{key}", %{"hubId" => id})
+
+      _ ->
+        :ok
     end
 
     {:ok, 201, Map.put(hub, "defaultChannel", default_channel)}

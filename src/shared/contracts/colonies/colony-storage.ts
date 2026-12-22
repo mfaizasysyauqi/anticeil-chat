@@ -114,9 +114,15 @@ export function loadStoredColonies(): Colony[] {
 export function saveStoredColonies(colonies: Colony[]): void {
   try {
     const userKey = getStorageKeyColonies();
+    const next = JSON.stringify(colonies);
+    const previous = userKey ? localStorage.getItem(userKey) : null;
+
     if (userKey && userKey !== STORAGE_KEY_COLONIES) {
-      localStorage.setItem(userKey, JSON.stringify(colonies));
+      localStorage.setItem(userKey, next);
     }
+
+    if (previous === next) return;
+
     window.dispatchEvent(new Event('anticeil_colonies_changed'));
     window.dispatchEvent(new Event('anticeil_hubs_changed'));
   } catch (err) {
