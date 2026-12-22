@@ -112,6 +112,104 @@ defmodule AnticeilWeb.McpOAuthServerTest do
     assert after_revoke.status == 400
   end
 
+  test "consent page offers scope checkboxes and narrows the granted scope" do
+    session = sign_up("mcp-oauth-consent@example.com")
+    redirect_uri = "http://localhost:9999/callback"
+
+    created_key =
+      request(:post, "/v1/users/me/api-keys", %{"name" => "Consent"}, session["token"])
+
+    raw_key = json_body(created_key)["key"]["key"]
+
+    registered =
+      request(:post, "/api/v1/mcp/oauth/register", %{
+        "client_name" => "Consent Client",
+        "redirect_uris" => [redirect_uri]
+      })
+
+    client_id = json_body(registered)["client_id"]
+    verifier = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+    challenge = :crypto.hash(:sha256, verifier) |> Base.url_encode64(padding: false)
+
+    params = %{
+      "client_id" => client_id,
+      "redirect_uri" => redirect_uri,
+      "response_type" => "code",
+      "code_challenge" => challenge,
+      "code_challenge_method" => "S256",
+      "scope" => "chat:read colonies:read"
+    }
+
+    page = request(:get, "/api/v1/mcp/oauth/authorize?#{URI.encode_query(params)}")
+    assert page.status == 200
+    assert page.resp_body =~ ~s|name="approved_scope"|
+    assert page.resp_body =~ ~s|value="chat:read" checked|
+    assert page.resp_body =~ ~s|value="colonies:read" checked|
+
+    posted =
+      request(
+        :post,
+        "/api/v1/mcp/oauth/authorize",
+        Map.merge(params, %{"api_key" => raw_key, "approved_scope" => ["chat:read"]})
+      )
+
+    assert posted.status == 302
+
+    code =
+      posted
+      |> Plug.Conn.get_resp_header("location")
+      |> List.first()
+      |> URI.parse()
+      |> Map.get(:query)
+      |> URI.decode_query()
+      |> Map.get("code")
+
+    exchange =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "authorization_code",
+        "code" => code,
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "code_verifier" => verifier
+      })
+
+    assert exchange.status == 200
+    assert json_body(exchange)["scope"] == "chat:read"
+  end
+
+  test "consent rejects when every scope is unchecked" do
+    session = sign_up("mcp-oauth-unchecked@example.com")
+    redirect_uri = "http://localhost:9999/callback"
+
+    created_key =
+      request(:post, "/v1/users/me/api-keys", %{"name" => "Consent"}, session["token"])
+
+    raw_key = json_body(created_key)["key"]["key"]
+
+    registered =
+      request(:post, "/api/v1/mcp/oauth/register", %{
+        "client_name" => "Consent Client",
+        "redirect_uris" => [redirect_uri]
+      })
+
+    client_id = json_body(registered)["client_id"]
+    challenge = :crypto.hash(:sha256, "verifier") |> Base.url_encode64(padding: false)
+
+    response =
+      request(:post, "/api/v1/mcp/oauth/authorize", %{
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "response_type" => "code",
+        "code_challenge" => challenge,
+        "code_challenge_method" => "S256",
+        "scope" => "chat:read",
+        "api_key" => raw_key
+      })
+
+    assert response.status == 200
+    assert response.resp_body =~ "Pilih minimal satu izin."
+  end
+
   test "rejects a wrong PKCE verifier" do
     session = sign_up("mcp-oauth-pkce@example.com")
     redirect_uri = "http://localhost:9999/callback"

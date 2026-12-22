@@ -85,9 +85,24 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         redirect_error(conn, redirect_uri, "invalid_request", params, "PKCE S256 wajib.")
 
       true ->
-        case principal_from(conn, params) do
-          %{} = principal -> approve(conn, principal, params)
-          nil -> consent_page(conn, client, params, nil)
+        cond do
+          conn.method == "POST" ->
+            case principal_from(conn, params) do
+              %{} = principal ->
+                approve_with_choices(conn, principal, params)
+
+              nil ->
+                consent_page(conn, client, params, "API key tidak valid.", nil)
+            end
+
+          conn.assigns[:auth_source] == :header ->
+            case principal_from(conn, params) do
+              %{} = principal -> approve(conn, principal, params, requested_scopes(params))
+              nil -> consent_page(conn, client, params, nil, nil)
+            end
+
+          true ->
+            consent_page(conn, client, params, nil, conn.assigns[:principal])
         end
     end
   end
@@ -141,14 +156,39 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         api_key |> ApiKeys.resolve() |> active_principal()
 
       _ ->
-        if conn.method == "GET", do: active_principal(conn.assigns[:principal]), else: nil
+        active_principal(conn.assigns[:principal])
     end
   end
 
   defp active_principal(%{} = principal), do: Principal.verify_principal_active(principal)
   defp active_principal(_principal), do: nil
 
-  defp approve(conn, principal, params) do
+  defp approve_with_choices(conn, principal, params) do
+    requested = requested_scopes(params)
+
+    checked =
+      params["approved_scope"]
+      |> List.wrap()
+      |> Enum.filter(&is_binary/1)
+
+    approved = Enum.filter(requested, &(&1 in checked))
+
+    if approved == [] do
+      consent_page(
+        conn,
+        McpOAuthServer.get_client(to_string(params["client_id"])),
+        params,
+        "Pilih minimal satu izin.",
+        principal
+      )
+    else
+      approve(conn, principal, params, approved)
+    end
+  end
+
+  defp requested_scopes(params), do: McpOAuthServer.validate_scope(params["scope"])
+
+  defp approve(conn, principal, params, scopes) do
     user_id = to_string(principal["id"] || principal["sub"] || "")
 
     code =
@@ -157,7 +197,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         to_string(params["client_id"]),
         to_string(params["redirect_uri"]),
         to_string(params["code_challenge"]),
-        McpOAuthServer.validate_scope(params["scope"]),
+        scopes,
         params["resource"]
       )
 
@@ -171,7 +211,11 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     redirect(conn, external: append_query(params["redirect_uri"], query))
   end
 
-  defp consent_page(conn, client, params, error) do
+  defp consent_page(conn, client, params, error, authenticated_principal) do
+    scopes = requested_scopes(params)
+    default_checked = default_checked(scopes)
+    csrf = conn.cookies["anticeil_csrf"] || ""
+
     hidden =
       @form_fields
       |> Enum.map(fn field ->
@@ -180,16 +224,43 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
       end)
       |> Enum.join()
 
+    csrf_hidden =
+      if csrf == "",
+        do: "",
+        else: ~s|<input type="hidden" name="csrf_token" value="#{escape_html(csrf)}">|
+
+    identity_field =
+      if authenticated_principal do
+        ~s|<p style="color:#a1a1aa;font-size:12px">Login sebagai #{escape_html(authenticated_principal["email"] || authenticated_principal["id"] || "")}.</p>|
+      else
+        ~s|<label style="font-size:12px;font-weight:600">API key Anticeil</label><input type="password" name="api_key" placeholder="atc_..." autofocus style="width:100%;margin:6px 0 12px;padding:8px;border-radius:8px;border:1px solid #27272a;background:#18181b;color:#fff">|
+      end
+
     error_html =
       if error,
         do: ~s|<p style="color:#f87171;font-size:13px">#{escape_html(error)}</p>|,
         else: ""
 
-    scope = to_string(params["scope"] || "")
+    checkboxes =
+      Enum.map_join(scopes, "", fn scope ->
+        checked = if scope in default_checked, do: " checked", else: ""
+
+        ~s|<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" name="approved_scope" value="#{escape_html(scope)}"#{checked}>#{escape_html(scope_label(scope))}</label>|
+      end)
+
+    client_name =
+      if is_map(client) and client["clientName"] not in [nil, ""],
+        do: client["clientName"],
+        else: "Aplikasi MCP"
 
     html(conn, 200, """
-    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client["clientName"])} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Aplikasi meminta akses: #{escape_html(scope_label(scope))}</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}<label style="font-size:12px;font-weight:600">API key Anticeil</label><input type="password" name="api_key" placeholder="atc_..." autofocus style="width:100%;margin:6px 0 12px;padding:8px;border-radius:8px;border:1px solid #27272a;background:#18181b;color:#fff"><button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings → Account → API Keys pada aplikasi Anticeil.</p></div></body></html>
+    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings → Account → API Keys pada aplikasi Anticeil.</p></div></body></html>
     """)
+  end
+
+  defp default_checked(scopes) do
+    reads = Enum.filter(scopes, &(&1 in ApiKeys.read_scopes()))
+    if reads == [], do: scopes, else: reads
   end
 
   defp oauth_page(conn, status, message) do
@@ -228,11 +299,20 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     uri <> separator <> URI.encode_query(query)
   end
 
-  defp scope_label(""), do: "akses baca default"
+  @scope_labels %{
+    "chat:read" => "Baca pesan dan thread",
+    "chat:write" => "Kirim dan ubah pesan",
+    "colonies:read" => "Baca colony dan channel",
+    "notes:read" => "Baca catatan meeting",
+    "connectors:read" => "Baca data konektor (Gmail, Drive, dan lainnya)",
+    "connectors:write" => "Mengubah data konektor",
+    "flow:read" => "Baca Flow",
+    "flow:write" => "Menjalankan dan mengubah Flow",
+    "account:read" => "Baca profil akun",
+    "*" => "Akses penuh ke akun"
+  }
 
-  defp scope_label(scope) do
-    if "*" in String.split(scope, " "), do: "akses penuh ke akun", else: scope
-  end
+  defp scope_label(scope), do: Map.get(@scope_labels, to_string(scope), to_string(scope))
 
   defp origin(conn) do
     configured = String.trim(System.get_env("MCP_OAUTH_ISSUER") || "")

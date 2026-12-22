@@ -8,12 +8,7 @@ defmodule Anticeil.Core.Plugs.Auth do
   @token_cookie "anticeil_token"
   @csrf_cookie "anticeil_csrf"
   @safe_methods ["GET", "HEAD", "OPTIONS"]
-  @csrf_exempt_prefixes [
-    "/api/socket.io",
-    "/socket.io",
-    "/api/v1/mcp/oauth/authorize",
-    "/v1/mcp/oauth/authorize"
-  ]
+  @csrf_exempt_prefixes ["/api/socket.io", "/socket.io"]
 
   def init(opts), do: opts
 
@@ -90,6 +85,7 @@ defmodule Anticeil.Core.Plugs.Auth do
       conn
     else
       header = get_req_header(conn, "x-csrf-token") |> List.first()
+      header = if header in [nil, ""], do: form_csrf(conn), else: header
       cookie = conn.cookies[@csrf_cookie]
 
       if valid_csrf?(header, cookie) do
@@ -112,5 +108,12 @@ defmodule Anticeil.Core.Plugs.Auth do
 
   defp csrf_exempt?(path) do
     Enum.any?(@csrf_exempt_prefixes, &String.starts_with?(path, &1))
+  end
+
+  defp form_csrf(conn) do
+    case conn.body_params do
+      %{"csrf_token" => token} when is_binary(token) -> token
+      _ -> nil
+    end
   end
 end
