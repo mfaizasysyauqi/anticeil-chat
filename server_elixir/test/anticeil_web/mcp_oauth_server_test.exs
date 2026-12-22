@@ -6,14 +6,14 @@ defmodule AnticeilWeb.McpOAuthServerTest do
   test "metadata endpoints describe the authorization server" do
     resource = request(:get, "/.well-known/oauth-protected-resource")
     assert resource.status == 200
-    assert json_body(resource)["authorization_servers"] == ["http://www.example.com"]
+    assert json_body(resource)["authorization_servers"] == ["https://www.example.com"]
 
     server = request(:get, "/.well-known/oauth-authorization-server")
     assert server.status == 200
     body = json_body(server)
-    assert body["issuer"] == "http://www.example.com"
+    assert body["issuer"] == "https://www.example.com"
     assert "S256" in body["code_challenge_methods_supported"]
-    assert body["registration_endpoint"] == "http://www.example.com/api/v1/mcp/oauth/register"
+    assert body["registration_endpoint"] == "https://www.example.com/api/v1/mcp/oauth/register"
   end
 
   test "authorization code flow with PKCE, refresh and revoke" do

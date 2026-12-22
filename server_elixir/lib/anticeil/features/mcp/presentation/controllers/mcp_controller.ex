@@ -3,7 +3,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
 
   import AnticeilWeb.Helpers
 
-  alias Anticeil.Features.Mcp.Domain.McpTools
+  alias Anticeil.Features.Mcp.Domain.{McpOrigin, McpTools}
 
   @server_name "anticeil"
   @server_version "0.1.0"
@@ -47,15 +47,19 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
   end
 
   defp respond(conn, %{"method" => "initialize"} = message, principal) do
+    origin = McpOrigin.from_conn(conn)
+
     conn
     |> put_resp_header("mcp-session-id", new_session_id())
-    |> mcp_reply(handle_message(message, principal))
+    |> mcp_reply(handle_message(message, principal, origin))
   end
 
   defp respond(conn, payload, principal) when is_list(payload) do
+    origin = McpOrigin.from_conn(conn)
+
     responses =
       payload
-      |> Enum.map(&handle_message(&1, principal))
+      |> Enum.map(&handle_message(&1, principal, origin))
       |> Enum.reject(&is_nil/1)
 
     if responses == [] do
@@ -66,7 +70,9 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
   end
 
   defp respond(conn, payload, principal) do
-    case handle_message(payload, principal) do
+    origin = McpOrigin.from_conn(conn)
+
+    case handle_message(payload, principal, origin) do
       nil -> send_resp(conn, 202, "")
       {:http_error, status, body} -> conn |> put_status(status) |> json(body)
       response -> mcp_reply(conn, response)
@@ -98,7 +104,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
 
   defp sse_event(payload), do: "event: message\ndata: #{Jason.encode!(payload)}\n\n"
 
-  defp handle_message(message, principal) when is_map(message) do
+  defp handle_message(message, principal, origin) when is_map(message) do
     method = message["method"]
     id = message["id"]
     notification = not Map.has_key?(message, "id")
@@ -111,7 +117,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
         nil
 
       method == "initialize" ->
-        result_body(id, initialize_result(message))
+        result_body(id, initialize_result(message, origin))
 
       method == "server/discover" ->
         {:http_error, 400,
@@ -135,18 +141,38 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
     end
   end
 
-  defp handle_message(_message, _principal), do: error_body(nil, -32600, "Invalid Request")
+  defp handle_message(_message, _principal, _origin),
+    do: error_body(nil, -32600, "Invalid Request")
 
-  defp initialize_result(message) do
+  defp initialize_result(message, origin) do
     requested = get_in(message, ["params", "protocolVersion"])
+
+    server_info =
+      %{"name" => @server_name, "title" => "Anticeil", "version" => @server_version}
+      |> with_origin(origin)
+      |> with_icons(origin)
 
     %{
       "protocolVersion" => protocol_version(requested),
       "capabilities" => %{"tools" => %{"listChanged" => false}},
-      "serverInfo" => %{"name" => @server_name, "version" => @server_version},
+      "serverInfo" => server_info,
       "instructions" => @instructions
     }
   end
+
+  defp with_origin(server_info, origin) when is_binary(origin) and origin != "" do
+    Map.put(server_info, "websiteUrl", origin)
+  end
+
+  defp with_origin(server_info, _origin), do: server_info
+
+  defp with_icons(server_info, origin) when is_binary(origin) and origin != "" do
+    Map.put(server_info, "icons", [
+      %{"src" => "#{origin}/logo.svg", "mimeType" => "image/svg+xml", "sizes" => ["any"]}
+    ])
+  end
+
+  defp with_icons(server_info, _origin), do: server_info
 
   defp tools_call(id, params, principal) when is_map(params) do
     name = to_string(params["name"] || "")
