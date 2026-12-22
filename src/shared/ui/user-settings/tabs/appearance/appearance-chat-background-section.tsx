@@ -3,16 +3,24 @@ import { Image as ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
-import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
+import { api } from '@/core/network/api';
+import { mergeUserSettings } from '@/shared/api/user-settings/user-settings-merge';
+import {
+  SETTINGS_STORAGE_KEY,
+  emitUserSettingsUpdated,
+  readCachedUserSettings,
+} from '@/shared/api/user-settings/user-settings-storage';
+import type { UserSettings } from '@/shared/api/user-settings/user-settings-types';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
 import {
   DEFAULT_CHAT_BACKGROUND_OPACITY,
   MAX_CHAT_BACKGROUND_OPACITY,
+  compressImageForUpload,
   readChatBackground,
 } from '@/shared/utils/chat-background';
 import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export function AppearanceChatBackgroundSection() {
   const { t } = useTranslation();
@@ -26,11 +34,32 @@ export function AppearanceChatBackgroundSection() {
     return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
   }, []);
 
-  const persist = (next: ChatBackgroundSettings) => {
+  const persist = async (next: ChatBackgroundSettings) => {
     setBackground(next);
-    userSettingsApi
-      .updateSettings({ appearance: { chatBackground: next } })
-      .catch(() => undefined);
+
+    try {
+      const res = await api.put<UserSettings>('/v1/users/me/settings', {
+        appearance: { chatBackground: next },
+      });
+
+      const current = readCachedUserSettings();
+      const merged = mergeUserSettings(
+        current,
+        res && typeof res === 'object' ? res : current,
+      );
+
+      const finalSettings = {
+        ...merged,
+        appearance: { ...merged.appearance, chatBackground: next },
+      };
+
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(finalSettings));
+      emitUserSettingsUpdated(finalSettings);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t('Gagal menyimpan latar belakang chat.'),
+      );
+    }
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -41,20 +70,23 @@ export function AppearanceChatBackgroundSection() {
       return;
     }
 
-    if (file.size > MAX_FILE_BYTES) {
-      toast.error(t('Ukuran gambar maksimal 5 MB.'));
-      return;
-    }
-
     setIsUploading(true);
 
     try {
-      const uploaded = await uploadMediaToR2(file, file.name, { scope: 'asset' });
-      if (!uploaded.url) throw new Error('upload failed');
-      persist({ ...background, imageUrl: uploaded.url });
+      const prepared = await compressImageForUpload(file);
+
+      if (prepared.size > MAX_FILE_BYTES) {
+        toast.error(t('Ukuran gambar maksimal 10 MB.'));
+        return;
+      }
+
+      const uploaded = await uploadMediaToR2(prepared, prepared.name, { scope: 'asset' });
+      if (!uploaded.url) throw new Error(t('Gagal mengunggah gambar.'));
+
+      await persist({ ...background, imageUrl: uploaded.url });
       toast.success(t('Latar belakang chat diperbarui.'));
-    } catch {
-      toast.error(t('Gagal mengunggah gambar.'));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('Gagal mengunggah gambar.'));
     } finally {
       setIsUploading(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -108,7 +140,7 @@ export function AppearanceChatBackgroundSection() {
             {background.imageUrl && (
               <button
                 type="button"
-                onClick={() => persist({ ...background, imageUrl: null })}
+                onClick={() => void persist({ ...background, imageUrl: null })}
                 className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-colors cursor-pointer"
                 title={t('Hapus')}
               >
@@ -139,10 +171,10 @@ export function AppearanceChatBackgroundSection() {
               setBackground((prev) => ({ ...prev, overlayOpacity: Number(event.target.value) }))
             }
             onMouseUp={(event) =>
-              persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
+              void persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
             }
             onTouchEnd={(event) =>
-              persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
+              void persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
             }
             className="w-full accent-primary cursor-pointer"
           />

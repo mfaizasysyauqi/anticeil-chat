@@ -410,4 +410,6 @@ export const enPart022: Record<string, string> = {
   "Gagal mengunggah gambar.": "Failed to upload the image.",
   "Overlay hitam di atas gambar agar teks pesan tetap terbaca.":
     "A black overlay over the image keeps message text readable.",
+  "Ukuran gambar maksimal 10 MB.": "Image must be 10 MB or smaller.",
+  "Gagal menyimpan latar belakang chat.": "Failed to save the chat background.",
 };

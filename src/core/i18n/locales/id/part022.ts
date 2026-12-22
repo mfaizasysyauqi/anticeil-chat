@@ -410,4 +410,6 @@ export const idPart022: Record<string, string> = {
   "Gagal mengunggah gambar.": "Gagal mengunggah gambar.",
   "Overlay hitam di atas gambar agar teks pesan tetap terbaca.":
     "Overlay hitam di atas gambar agar teks pesan tetap terbaca.",
+  "Ukuran gambar maksimal 10 MB.": "Ukuran gambar maksimal 10 MB.",
+  "Gagal menyimpan latar belakang chat.": "Gagal menyimpan latar belakang chat.",
 };
