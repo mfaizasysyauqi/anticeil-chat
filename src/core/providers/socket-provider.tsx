@@ -14,8 +14,9 @@ const socket: Socket = io(ORACLE_VM_REALTIME_URL, {
   autoConnect: false,
   reconnection: true,
   reconnectionAttempts: Infinity,
-  reconnectionDelay: 1000,
-  reconnectionDelayMax: 5000,
+  reconnectionDelay: 2000,
+  reconnectionDelayMax: 30000,
+  randomizationFactor: 0.5,
   timeout: 20000,
   withCredentials: true,
 });
