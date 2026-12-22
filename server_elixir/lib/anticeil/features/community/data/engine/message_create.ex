@@ -22,8 +22,88 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
       %{ok: false} = access ->
         {:error, access[:status] || 403, %{error: access[:error], message: access[:message]}}
 
-      _ ->
-        do_create(caller_id, channel_id, body, principal)
+      access ->
+        case slowmode_block(caller_id, channel_id, access) do
+          nil -> do_create(caller_id, channel_id, body, principal)
+          error -> error
+        end
+    end
+  end
+
+  defp slowmode_block(caller_id, channel_id, access) do
+    channel = if is_map(access[:channel]), do: access[:channel], else: %{}
+    slowmode = slowmode_seconds(channel["slowmode"])
+    hub_id = access[:hubId]
+
+    cond do
+      slowmode <= 0 ->
+        nil
+
+      caller_id in [nil, "", "default-user"] ->
+        nil
+
+      moderator?(hub_id, caller_id) ->
+        nil
+
+      true ->
+        case last_message_age_ms(caller_id, channel_id) do
+          nil ->
+            nil
+
+          age_ms ->
+            remaining_ms = slowmode * 1000 - age_ms
+
+            if remaining_ms > 0 do
+              {:error, 429,
+               %{
+                 error: "SLOWMODE_ACTIVE",
+                 message: "Slowmode aktif. Tunggu #{ceil(remaining_ms / 1000)} detik lagi."
+               }}
+            end
+        end
+    end
+  end
+
+  defp last_message_age_ms(caller_id, channel_id) do
+    case Db.query(
+           """
+           SELECT (EXTRACT(EPOCH FROM (NOW() - created_at)) * 1000)::bigint AS age_ms
+           FROM anticeil_community_messages
+           WHERE channel_id = $1 AND sender_id = $2
+           ORDER BY created_at DESC
+           LIMIT 1
+           """,
+           [channel_id, caller_id]
+         ) do
+      {:ok, [%{"age_ms" => age_ms} | _]} when is_integer(age_ms) -> age_ms
+      _ -> nil
+    end
+  end
+
+  defp moderator?(nil, _user_id), do: false
+
+  defp moderator?(hub_id, user_id) do
+    match?(
+      {:ok, [_ | _]},
+      Db.query(
+        """
+        SELECT 1 FROM anticeil_community_hubs WHERE id = $1 AND owner_id = $2
+        UNION
+        SELECT 1 FROM anticeil_community_members
+        WHERE hub_id = $1 AND user_id = $2 AND lower(role) IN ('owner', 'admin', 'moderator')
+        LIMIT 1
+        """,
+        [hub_id, user_id]
+      )
+    )
+  end
+
+  defp slowmode_seconds(value) when is_integer(value), do: value
+
+  defp slowmode_seconds(value) do
+    case Integer.parse(to_string(value || "")) do
+      {seconds, _} when seconds > 0 -> seconds
+      _ -> 0
     end
   end
 
