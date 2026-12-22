@@ -345,4 +345,17 @@ export const enPart022: Record<string, string> = {
   "{{count}} menit": "{{count}} minute(s)",
   "Gagal memuat jadwal": "Failed to load schedules",
   "Gagal menyimpan jadwal": "Failed to save schedule",
+  "Mode Autentikasi": "Authentication mode",
+  "Client ID (opsional)": "Client ID (optional)",
+  "Client Secret (opsional)": "Client secret (optional)",
+  "Kosongkan untuk registrasi otomatis (DCR). Jendela otorisasi akan terbuka setelah disimpan.":
+    "Leave empty for automatic registration (DCR). The authorization window opens after saving.",
+  "Hubungkan dengan OAuth": "Connect with OAuth",
+  "Hubungkan ulang": "Reconnect",
+  "Terhubung": "Connected",
+  "Menunggu otorisasi": "Waiting for authorization",
+  "Perlu otorisasi ulang": "Needs reauthorization",
+  "OAuth MCP berhasil. Server terhubung.": "MCP OAuth succeeded. Server connected.",
+  "Server MCP terhubung ulang.": "MCP server reconnected.",
+  "Gagal menghubungkan ulang server MCP.": "Failed to reconnect the MCP server.",
 };

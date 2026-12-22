@@ -229,6 +229,16 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def mcp_oauth_callback_url do
+    configured = String.trim(System.get_env("MCP_OAUTH_CALLBACK_URL") || "")
+
+    if configured != "" do
+      configured
+    else
+      "#{oauth_redirect_base_url()}/api/v1/connectors/mcp/oauth/callback"
+    end
+  end
+
   def twitch_client_id do
     String.trim(System.get_env("TWITCH_CLIENT_ID") || System.get_env("AP_TWITCH_CLIENT_ID") || "")
   end

@@ -6,6 +6,10 @@ export interface McpToolDto {
   inputSchema: Record<string, unknown>;
 }
 
+export type McpAuthType = 'headers' | 'oauth';
+
+export type McpServerStatus = 'connected' | 'pending' | 'needs_reauth';
+
 export interface McpServerDto {
   id: string;
   name: string;
@@ -16,6 +20,8 @@ export interface McpServerDto {
   lastCheckedAt?: string;
   lastError?: string | null;
   createdAt?: string;
+  authType?: McpAuthType;
+  status?: McpServerStatus;
 }
 
 export interface McpHeaderInput {
@@ -28,6 +34,20 @@ export interface McpCallResult {
   isError: boolean;
 }
 
+export interface McpCreateInput {
+  name: string;
+  url: string;
+  headers?: McpHeaderInput[];
+  authType?: McpAuthType;
+  clientId?: string;
+  clientSecret?: string;
+}
+
+export interface McpCreateResult {
+  server: McpServerDto;
+  authorizeUrl?: string;
+}
+
 export const mcpServersApi = {
   list: async (): Promise<McpServerDto[]> => {
     const res = await api.request<{ success: boolean; servers: McpServerDto[] }>(
@@ -37,17 +57,13 @@ export const mcpServersApi = {
     return Array.isArray(res?.servers) ? res.servers : [];
   },
 
-  create: async (payload: {
-    name: string;
-    url: string;
-    headers: McpHeaderInput[];
-  }): Promise<McpServerDto> => {
-    const res = await api.request<{ success: boolean; server: McpServerDto }>(
-      'POST',
-      '/v1/connectors/mcp/servers',
-      payload,
-    );
-    return res.server;
+  create: async (payload: McpCreateInput): Promise<McpCreateResult> => {
+    const res = await api.request<{
+      success: boolean;
+      server: McpServerDto;
+      authorizeUrl?: string;
+    }>('POST', '/v1/connectors/mcp/servers', payload);
+    return { server: res.server, authorizeUrl: res.authorizeUrl };
   },
 
   test: async (id: string): Promise<McpServerDto> => {
@@ -60,6 +76,21 @@ export const mcpServersApi = {
 
   remove: async (id: string): Promise<void> => {
     await api.request('DELETE', `/v1/connectors/mcp/servers/${encodeURIComponent(id)}`);
+  },
+
+  oauthStart: async (id: string): Promise<string> => {
+    const res = await api.request<{ success: boolean; authorizeUrl: string }>(
+      'POST',
+      `/v1/connectors/mcp/servers/${encodeURIComponent(id)}/oauth/start`,
+    );
+    return res.authorizeUrl;
+  },
+
+  oauthDisconnect: async (id: string): Promise<void> => {
+    await api.request(
+      'POST',
+      `/v1/connectors/mcp/servers/${encodeURIComponent(id)}/oauth/disconnect`,
+    );
   },
 
   callTool: async (

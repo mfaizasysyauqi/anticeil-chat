@@ -218,6 +218,24 @@ defmodule AnticeilWeb.Router do
       Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
       :call_tool
     )
+
+    post(
+      "/servers/:id/oauth/start",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_start
+    )
+
+    post(
+      "/servers/:id/oauth/disconnect",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_disconnect
+    )
+
+    get(
+      "/oauth/callback",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_callback
+    )
   end
 
   scope "/api/v1/connectors/mcp" do
@@ -251,6 +269,24 @@ defmodule AnticeilWeb.Router do
       "/servers/:id/call",
       Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
       :call_tool
+    )
+
+    post(
+      "/servers/:id/oauth/start",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_start
+    )
+
+    post(
+      "/servers/:id/oauth/disconnect",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_disconnect
+    )
+
+    get(
+      "/oauth/callback",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_callback
     )
   end
 

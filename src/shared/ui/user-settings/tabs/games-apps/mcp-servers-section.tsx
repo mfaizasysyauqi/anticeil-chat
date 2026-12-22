@@ -1,10 +1,15 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Link2, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { ConnectMcpServerDialog } from '@/shared/ui/user-settings/tabs/games-apps/connect-mcp-server-dialog';
-import { mcpServersApi, type McpServerDto } from '@/shared/api/user-settings/mcp-servers-api';
+import {
+  mcpServersApi,
+  type McpServerDto,
+  type McpServerStatus,
+} from '@/shared/api/user-settings/mcp-servers-api';
+import { openMcpOAuthPopup } from '@/shared/api/user-settings/mcp-oauth-popup';
 
 interface McpServersSectionProps {
   servers: McpServerDto[];
@@ -14,10 +19,14 @@ interface McpServersSectionProps {
 export function McpServersSection({ servers, setServers }: McpServersSectionProps) {
   const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [testingId, setTestingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const refreshServers = async () => {
+    setServers(await mcpServersApi.list());
+  };
 
   const handleTest = async (id: string) => {
-    setTestingId(id);
+    setBusyId(id);
     try {
       const updated = await mcpServersApi.test(id);
       setServers((prev) => prev.map((server) => (server.id === id ? updated : server)));
@@ -25,8 +34,24 @@ export function McpServersSection({ servers, setServers }: McpServersSectionProp
     } catch (err) {
       const message = err instanceof Error ? err.message : undefined;
       toast.error(message || t('Gagal menghubungi server MCP.'));
+      await refreshServers();
     } finally {
-      setTestingId(null);
+      setBusyId(null);
+    }
+  };
+
+  const handleReconnect = async (id: string) => {
+    setBusyId(id);
+    try {
+      const authorizeUrl = await mcpServersApi.oauthStart(id);
+      await openMcpOAuthPopup(authorizeUrl);
+      await refreshServers();
+      toast.success(t('Server MCP terhubung ulang.'));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : undefined;
+      toast.error(message || t('Gagal menghubungkan ulang server MCP.'));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -55,7 +80,19 @@ export function McpServersSection({ servers, setServers }: McpServersSectionProp
               className="rounded-xl border border-border/70 bg-card px-3.5 py-2.5 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <div className="text-xs font-bold text-foreground truncate">{server.name}</div>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="text-xs font-bold text-foreground truncate">{server.name}</div>
+                  {server.authType === 'oauth' && (
+                    <span
+                      className={cn(
+                        'shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-semibold',
+                        statusClass(server.status),
+                      )}
+                    >
+                      {statusLabel(server.status, t)}
+                    </span>
+                  )}
+                </div>
                 <div className="text-2xs text-muted-foreground truncate">
                   {server.url} • {t('{{count}} tool', { count: server.tools?.length || 0 })}
                 </div>
@@ -64,16 +101,25 @@ export function McpServersSection({ servers, setServers }: McpServersSectionProp
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
+                {server.authType === 'oauth' && server.status !== 'connected' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleReconnect(server.id)}
+                    disabled={busyId === server.id}
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer disabled:opacity-50"
+                    title={t('Hubungkan ulang')}
+                  >
+                    <Link2 className="size-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => void handleTest(server.id)}
-                  disabled={testingId === server.id}
+                  disabled={busyId === server.id}
                   className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer disabled:opacity-50"
                   title={t('Tes koneksi')}
                 >
-                  <RefreshCw
-                    className={cn('size-3.5', testingId === server.id && 'animate-spin')}
-                  />
+                  <RefreshCw className={cn('size-3.5', busyId === server.id && 'animate-spin')} />
                 </button>
                 <button
                   type="button"
@@ -93,7 +139,20 @@ export function McpServersSection({ servers, setServers }: McpServersSectionProp
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onSaved={(server) => setServers((prev) => [server, ...prev])}
+        onOAuthCompleted={refreshServers}
       />
     </>
   );
+}
+
+function statusLabel(status: McpServerStatus | undefined, t: (key: string) => string) {
+  if (status === 'needs_reauth') return t('Perlu otorisasi ulang');
+  if (status === 'pending') return t('Menunggu otorisasi');
+  return t('Terhubung');
+}
+
+function statusClass(status: McpServerStatus | undefined) {
+  if (status === 'needs_reauth') return 'bg-destructive/10 text-destructive';
+  if (status === 'pending') return 'bg-muted text-muted-foreground';
+  return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
 }

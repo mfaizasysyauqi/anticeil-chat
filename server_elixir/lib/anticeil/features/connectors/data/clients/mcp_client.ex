@@ -3,6 +3,12 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
   @timeout 15_000
   @max_body_bytes 1_000_000
 
+  def probe(url) do
+    with {:ok, safe_url} <- validate_url(url) do
+      initialize_session(safe_url, [])
+    end
+  end
+
   def list_tools(url, headers) do
     with {:ok, safe_url} <- validate_url(url),
          {:ok, session_id} <- initialize_session(safe_url, headers),
@@ -147,6 +153,9 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
           do: {:error, "Respons MCP terlalu besar."},
           else: {:ok, response}
 
+      {:ok, %{status: 401} = response} ->
+        {:error, {:unauthorized, response.headers}}
+
       {:ok, %{status: status, body: body}} ->
         {:error, "MCP HTTP #{status}: #{error_text(body)}"}
 
@@ -273,11 +282,18 @@ defmodule Anticeil.Features.Connectors.Data.Clients.McpClient do
   defp private_ip?({0, _, _, _}), do: true
   defp private_ip?({0, 0, 0, 0, 0, 0, 0, 0}), do: true
   defp private_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
-  defp private_ip?({0, 0, 0, 0, 0, 0xffff, a, b}) do
-    private_ip?({Bitwise.bsr(a, 8), Bitwise.band(a, 255), Bitwise.bsr(b, 8), Bitwise.band(b, 255)})
+
+  defp private_ip?({0, 0, 0, 0, 0, 0xFFFF, a, b}) do
+    private_ip?(
+      {Bitwise.bsr(a, 8), Bitwise.band(a, 255), Bitwise.bsr(b, 8), Bitwise.band(b, 255)}
+    )
   end
+
   defp private_ip?({first, _, _, _, _, _, _, _}) when first in 0xFC..0xFD, do: true
-  defp private_ip?({0xFE, second, _, _, _, _, _, _}) when Bitwise.band(second, 0xC0) == 0x80, do: true
+
+  defp private_ip?({0xFE, second, _, _, _, _, _, _}) when Bitwise.band(second, 0xC0) == 0x80,
+    do: true
+
   defp private_ip?(_), do: false
 
   defp allow_private_hosts? do

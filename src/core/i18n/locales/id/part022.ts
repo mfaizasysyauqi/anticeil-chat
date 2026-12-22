@@ -345,4 +345,17 @@ export const idPart022: Record<string, string> = {
   "{{count}} menit": "{{count}} menit",
   "Gagal memuat jadwal": "Gagal memuat jadwal",
   "Gagal menyimpan jadwal": "Gagal menyimpan jadwal",
+  "Mode Autentikasi": "Mode Autentikasi",
+  "Client ID (opsional)": "Client ID (opsional)",
+  "Client Secret (opsional)": "Client Secret (opsional)",
+  "Kosongkan untuk registrasi otomatis (DCR). Jendela otorisasi akan terbuka setelah disimpan.":
+    "Kosongkan untuk registrasi otomatis (DCR). Jendela otorisasi akan terbuka setelah disimpan.",
+  "Hubungkan dengan OAuth": "Hubungkan dengan OAuth",
+  "Hubungkan ulang": "Hubungkan ulang",
+  "Terhubung": "Terhubung",
+  "Menunggu otorisasi": "Menunggu otorisasi",
+  "Perlu otorisasi ulang": "Perlu otorisasi ulang",
+  "OAuth MCP berhasil. Server terhubung.": "OAuth MCP berhasil. Server terhubung.",
+  "Server MCP terhubung ulang.": "Server MCP terhubung ulang.",
+  "Gagal menghubungkan ulang server MCP.": "Gagal menghubungkan ulang server MCP.",
 };
