@@ -158,6 +158,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     accentColor: 'teal',
     chatFontScale: 'normal',
     messageDisplay: 'cozy',
+    chatBackground: { imageUrl: null, overlayOpacity: 60 },
     sameAsDeviceTheme: false,
     selectedDefaultTheme: 'navy',
     selectedColorTheme: 'default_dark',

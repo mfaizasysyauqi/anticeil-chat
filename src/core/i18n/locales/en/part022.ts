@@ -398,4 +398,16 @@ export const enPart022: Record<string, string> = {
   "Flow - baca": "Flow - read",
   "Flow - tulis": "Flow - write",
   "Akun - baca": "Account - read",
+  "Mengunggah...": "Uploading...",
+  "Pilih gambar": "Choose image",
+  "Kegelapan overlay": "Overlay darkness",
+  "Latar Belakang Chat": "Chat background",
+  "Gambar latar chat": "Chat background image",
+  "PNG/JPG, maksimal 5 MB.": "PNG/JPG, up to 5 MB.",
+  "Pilih file gambar.": "Choose an image file.",
+  "Ukuran gambar maksimal 5 MB.": "Image must be 5 MB or smaller.",
+  "Latar belakang chat diperbarui.": "Chat background updated.",
+  "Gagal mengunggah gambar.": "Failed to upload the image.",
+  "Overlay hitam di atas gambar agar teks pesan tetap terbaca.":
+    "A black overlay over the image keeps message text readable.",
 };

@@ -398,4 +398,16 @@ export const idPart022: Record<string, string> = {
   "Flow - baca": "Flow - baca",
   "Flow - tulis": "Flow - tulis",
   "Akun - baca": "Akun - baca",
+  "Mengunggah...": "Mengunggah...",
+  "Pilih gambar": "Pilih gambar",
+  "Kegelapan overlay": "Kegelapan overlay",
+  "Latar Belakang Chat": "Latar Belakang Chat",
+  "Gambar latar chat": "Gambar latar chat",
+  "PNG/JPG, maksimal 5 MB.": "PNG/JPG, maksimal 5 MB.",
+  "Pilih file gambar.": "Pilih file gambar.",
+  "Ukuran gambar maksimal 5 MB.": "Ukuran gambar maksimal 5 MB.",
+  "Latar belakang chat diperbarui.": "Latar belakang chat diperbarui.",
+  "Gagal mengunggah gambar.": "Gagal mengunggah gambar.",
+  "Overlay hitam di atas gambar agar teks pesan tetap terbaca.":
+    "Overlay hitam di atas gambar agar teks pesan tetap terbaca.",
 };

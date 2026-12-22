@@ -118,6 +118,11 @@ export interface CustomThemePreference {
   intensity: number;
 }
 
+export interface ChatBackgroundSettings {
+  imageUrl?: string | null;
+  overlayOpacity?: number;
+}
+
 export interface AppearanceSettings {
   theme: 'dark' | 'light' | 'system';
   accentColor: string;
@@ -152,6 +157,7 @@ export interface AppearanceSettings {
   streamerDisableNotifications?: boolean;
   streamerHideWindowCapture?: boolean;
   hideMutedChannels?: boolean;
+  chatBackground?: ChatBackgroundSettings;
 }
 
 export interface VoiceVideoSettings {

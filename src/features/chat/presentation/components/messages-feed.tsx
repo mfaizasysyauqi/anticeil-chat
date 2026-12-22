@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Hash, Plus, ChevronUp, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Separator } from '@/shared/ui/separator';
@@ -11,6 +11,10 @@ import { ChannelHero } from '@/features/chat/presentation/components/feed/channe
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { useDmPeer } from '@/features/chat/presentation/components/feed/use-dm-peer';
 import { ClearDmHistoryDialog, GroupDmInviteDialog } from '@/features/chat/presentation/components/feed/messages-feed-dialogs';
+import {
+  chatBackgroundStyle,
+  readChatBackground,
+} from '@/shared/utils/chat-background';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -164,9 +168,18 @@ export function MessagesFeed({
     );
   }, [colonies]);
 
+  const [chatBackground, setChatBackground] = useState(readChatBackground);
+
+  useEffect(() => {
+    const onUpdate = () => setChatBackground(readChatBackground());
+    window.addEventListener('anticeil_user_settings_updated', onUpdate);
+    return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
+  }, []);
+
   return (
     <div
       ref={feedRef}
+      style={chatBackgroundStyle(chatBackground)}
       className={cn(
         'flex-1 min-h-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
         channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
