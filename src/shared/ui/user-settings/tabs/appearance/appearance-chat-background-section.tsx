@@ -49,7 +49,7 @@ export function AppearanceChatBackgroundSection() {
     setIsUploading(true);
 
     try {
-      const uploaded = await uploadMediaToR2(file, file.name, { scope: 'personal' });
+      const uploaded = await uploadMediaToR2(file, file.name, { scope: 'asset' });
       if (!uploaded.url) throw new Error('upload failed');
       persist({ ...background, imageUrl: uploaded.url });
       toast.success(t('Latar belakang chat diperbarui.'));
