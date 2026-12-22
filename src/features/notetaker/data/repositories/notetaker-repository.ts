@@ -6,9 +6,33 @@ import type {
   MeetingNotesStatus,
   TranscriptSegment,
 } from '@/features/notetaker/domain/entities/meeting-note';
+import { meetingNotesApi } from '@/features/notetaker/data/services/meeting-notes-api';
 
 const STORAGE_KEY = 'anticeil_notetaker_meetings_v1';
 const MAX_STORED_MEETINGS = 40;
+const SYNC_DEBOUNCE_MS = 2000;
+
+const pendingUpserts = new Map<string, number>();
+
+function queueUpsert(note: MeetingNote): void {
+  const existing = pendingUpserts.get(note.id);
+  if (existing !== undefined) window.clearTimeout(existing);
+
+  const timer = window.setTimeout(() => {
+    pendingUpserts.delete(note.id);
+    meetingNotesApi.upsert(note).catch(() => undefined);
+  }, SYNC_DEBOUNCE_MS);
+
+  pendingUpserts.set(note.id, timer);
+}
+
+function cancelUpsert(id: string): void {
+  const existing = pendingUpserts.get(id);
+  if (existing !== undefined) {
+    window.clearTimeout(existing);
+    pendingUpserts.delete(id);
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -146,11 +170,32 @@ export function saveMeetingNote(meeting: MeetingNote): MeetingNote[] {
     MAX_STORED_MEETINGS,
   );
   writeMeetingNotes(next);
+  queueUpsert(meeting);
   return next;
 }
 
 export function deleteMeetingNote(id: string): MeetingNote[] {
   const next = listMeetingNotes().filter((meeting) => meeting.id !== id);
   writeMeetingNotes(next);
+  cancelUpsert(id);
+  meetingNotesApi.remove(id).catch(() => undefined);
   return next;
+}
+
+export async function syncMeetingNotes(): Promise<MeetingNote[]> {
+  const local = listMeetingNotes();
+  const remote = await meetingNotesApi.list();
+  const byId = new Map<string, MeetingNote>();
+
+  for (const note of [...remote, ...local]) byId.set(note.id, note);
+
+  const merged = sortNewestFirst([...byId.values()]).slice(0, MAX_STORED_MEETINGS);
+  writeMeetingNotes(merged);
+
+  const remoteIds = new Set(remote.map((note) => note.id));
+  for (const note of local) {
+    if (!remoteIds.has(note.id)) queueUpsert(note);
+  }
+
+  return merged;
 }

@@ -207,6 +207,42 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert result["isError"] == true
   end
 
+  test "searches meeting notes through the MCP tool" do
+    session = sign_up("mcp-endpoint-notes@example.com")
+    raw_key = create_api_key(session["token"])
+
+    created =
+      request(
+        :post,
+        "/v1/users/me/meeting-notes",
+        %{
+          "id" => "note_test_1",
+          "title" => "Rapat anggaran",
+          "notes" => %{"summary" => "Kesepakatan anggaran kopi", "topics" => ["anggaran"]},
+          "segments" => [%{"id" => "s1", "text" => "kita bahas kopi", "offsetMs" => 1000}]
+        },
+        session["token"]
+      )
+
+    assert created.status == 200
+
+    hits = call_tool("anticeil_notes_search", %{"query" => "anggaran"}, raw_key)
+    assert hits["isError"] == false
+    assert [hit] = hits["structuredContent"]["notes"]
+    assert hit["id"] == "note_test_1"
+
+    detail =
+      call_tool(
+        "anticeil_notes_get",
+        %{"meetingId" => "note_test_1", "includeTranscript" => true},
+        raw_key
+      )
+
+    assert detail["isError"] == false
+    assert detail["structuredContent"]["summary"] == "Kesepakatan anggaran kopi"
+    assert [%{"text" => "kita bahas kopi"}] = detail["structuredContent"]["transcript"]
+  end
+
   test "unknown tool returns an MCP tool error" do
     session = sign_up("mcp-endpoint-unknown@example.com")
     raw_key = create_api_key(session["token"])

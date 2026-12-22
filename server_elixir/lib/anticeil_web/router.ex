@@ -159,6 +159,9 @@ defmodule AnticeilWeb.Router do
     get("/me/api-keys", ApiKeysController, :index)
     post("/me/api-keys", ApiKeysController, :create)
     delete("/me/api-keys/:id", ApiKeysController, :revoke)
+    get("/me/meeting-notes", MeetingNotesController, :index)
+    post("/me/meeting-notes", MeetingNotesController, :upsert)
+    delete("/me/meeting-notes/:id", MeetingNotesController, :delete)
   end
 
   scope "/api/v1/users", AnticeilWeb do
@@ -184,6 +187,9 @@ defmodule AnticeilWeb.Router do
     get("/me/api-keys", ApiKeysController, :index)
     post("/me/api-keys", ApiKeysController, :create)
     delete("/me/api-keys/:id", ApiKeysController, :revoke)
+    get("/me/meeting-notes", MeetingNotesController, :index)
+    post("/me/meeting-notes", MeetingNotesController, :upsert)
+    delete("/me/meeting-notes/:id", MeetingNotesController, :delete)
   end
 
   scope "/v1/connectors/github" do

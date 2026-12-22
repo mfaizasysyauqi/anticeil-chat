@@ -27,6 +27,7 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
   alias Anticeil.Features.Connectors.Domain.Errors.GithubError
   alias Anticeil.Features.Connectors.Domain.UseCases.RunGithubMcpAction
   alias Anticeil.Features.Memory.Data.Memories
+  alias Anticeil.Features.Notetaker.Data.MeetingNotes
 
   @default_limit 30
   @max_limit 100
@@ -64,7 +65,9 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_send_message" => "chat:write",
     "anticeil_send_thread_message" => "chat:write",
     "anticeil_github_read" => "connectors:read",
-    "anticeil_github_create_issue" => "connectors:write"
+    "anticeil_github_create_issue" => "connectors:write",
+    "anticeil_notes_search" => "notes:read",
+    "anticeil_notes_get" => "notes:read"
   }
 
   def tools do
@@ -448,7 +451,40 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             ["owner", "repo", "title"]
           ),
         "annotations" => write_annotations()
-      }
+      },
+      read_tool(
+        "anticeil_notes_search",
+        "Search meeting notes",
+        "Search the connected account's meeting notes by text in title, summary or transcript. Returns newest first.",
+        %{
+          "query" => %{
+            "type" => "string",
+            "description" => "Text to match (case-insensitive). Empty returns the newest notes."
+          },
+          "limit" => %{
+            "type" => "integer",
+            "minimum" => 1,
+            "maximum" => 40,
+            "description" => "Max notes to return (default 10)."
+          }
+        }
+      ),
+      read_tool(
+        "anticeil_notes_get",
+        "Read meeting note",
+        "Read one meeting note with summary, decisions, action items and optional transcript.",
+        %{
+          "meetingId" => %{
+            "type" => "string",
+            "description" => "Note id from anticeil_notes_search."
+          },
+          "includeTranscript" => %{
+            "type" => "boolean",
+            "description" => "Include transcript segments."
+          }
+        },
+        ["meetingId"]
+      )
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
   end
@@ -507,6 +543,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_send_thread_message" -> send_thread_message(user_id, args)
       "anticeil_github_read" -> github_read(user_id, args)
       "anticeil_github_create_issue" -> github_create_issue(user_id, args)
+      "anticeil_notes_search" -> notes_search(user_id, args)
+      "anticeil_notes_get" -> notes_get(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -990,6 +1028,62 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
 
   defp github_result(_action, {:error, reason}), do: {:error, "GitHub gagal: #{inspect(reason)}"}
 
+  defp notes_search(user_id, args) do
+    notes =
+      user_id
+      |> MeetingNotes.search(args["query"], args["limit"])
+      |> Enum.map(fn note ->
+        %{
+          "id" => note["id"],
+          "title" => note["title"],
+          "summary" => truncate(note_summary(note)),
+          "createdAt" => note["createdAt"]
+        }
+      end)
+
+    ok(%{"notes" => notes})
+  end
+
+  defp notes_get(user_id, args) do
+    meeting_id = trimmed(args["meetingId"])
+
+    with :ok <- require_field(meeting_id, "meetingId") do
+      case MeetingNotes.get(user_id, meeting_id) do
+        nil ->
+          {:error, "Catatan meeting tidak ditemukan."}
+
+        note ->
+          notes = if is_map(note["notes"]), do: note["notes"], else: %{}
+
+          ok(%{
+            "id" => note["id"],
+            "title" => note["title"],
+            "createdAt" => note["createdAt"],
+            "summary" => notes["summary"],
+            "topics" => notes["topics"] || [],
+            "decisions" => notes["decisions"] || [],
+            "actionItems" => notes["actionItems"] || [],
+            "openQuestions" => notes["openQuestions"] || [],
+            "transcript" =>
+              if(args["includeTranscript"] == true, do: transcript(note["segments"]), else: nil)
+          })
+      end
+    end
+  end
+
+  defp note_summary(note) do
+    notes = note["notes"]
+    if is_map(notes), do: to_string(notes["summary"] || ""), else: ""
+  end
+
+  defp transcript(segments) when is_list(segments) do
+    Enum.map(segments, fn segment ->
+      %{"offsetMs" => segment["offsetMs"], "text" => truncate(segment["text"])}
+    end)
+  end
+
+  defp transcript(_segments), do: []
+
   defp connector_params(args, keys) do
     keys
     |> Enum.map(fn key -> {key, args[key]} end)
@@ -1062,6 +1156,16 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
 
   defp annotations do
     %{"readOnlyHint" => true, "destructiveHint" => false, "openWorldHint" => false}
+  end
+
+  defp read_tool(name, title, description, properties, required \\ []) do
+    %{
+      "name" => name,
+      "title" => title,
+      "description" => description,
+      "inputSchema" => schema(properties, required),
+      "annotations" => annotations()
+    }
   end
 
   defp write_annotations do

@@ -10,6 +10,7 @@ import {
   deleteMeetingNote,
   listMeetingNotes,
   saveMeetingNote,
+  syncMeetingNotes,
 } from '@/features/notetaker/data/repositories/notetaker-repository';
 import { generateMeetingNotes } from '@/features/notetaker/data/services/meeting-notes-service';
 import type {
@@ -40,6 +41,20 @@ export function useNotetaker({
   const startedAtRef = useRef(0);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const isStartingRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    syncMeetingNotes()
+      .then((merged) => {
+        if (!cancelled) setMeetings(merged);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const persistMeeting = useCallback((meeting: MeetingNote) => {
     setMeetings(saveMeetingNote(meeting));
