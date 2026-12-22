@@ -1,5 +1,5 @@
 defmodule Anticeil.Features.Mcp.Domain.McpTools do
-  alias Anticeil.Core.Kv
+  alias Anticeil.Core.{Db, Kv}
   alias Anticeil.Features.Auth.Data.ApiKeys
   alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Social, Threads}
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
@@ -18,7 +18,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_get_thread" => "chat:read",
     "anticeil_list_friends" => "account:read",
     "anticeil_list_kanban" => "chat:read",
-    "anticeil_search_memories" => "account:read"
+    "anticeil_search_memories" => "account:read",
+    "anticeil_search_messages" => "chat:read"
   }
 
   def tools do
@@ -149,6 +150,37 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             }
           }),
         "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_search_messages",
+        "title" => "Search messages",
+        "description" =>
+          "Search message text across channels the connected account can access. Optionally narrow by colonyId or channelId. Returns newest matches first.",
+        "inputSchema" =>
+          schema(
+            %{
+              "query" => %{
+                "type" => "string",
+                "description" => "Text to search for (case-insensitive)."
+              },
+              "colonyId" => %{
+                "type" => "string",
+                "description" => "Optional colony id to narrow the search."
+              },
+              "channelId" => %{
+                "type" => "string",
+                "description" => "Optional channel id to search a single channel."
+              },
+              "limit" => %{
+                "type" => "integer",
+                "minimum" => 1,
+                "maximum" => @max_limit,
+                "description" => "Max messages to return (default #{@default_limit})."
+              }
+            },
+            ["query"]
+          ),
+        "annotations" => annotations()
       }
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
@@ -186,6 +218,7 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_list_friends" -> list_friends(user_id)
       "anticeil_list_kanban" -> list_kanban(user_id, args)
       "anticeil_search_memories" -> search_memories(user_id, args)
+      "anticeil_search_messages" -> search_messages(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -357,6 +390,101 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       end)
 
     ok(%{"memories" => memories})
+  end
+
+  defp search_messages(user_id, args) do
+    query = trimmed(args["query"])
+    limit = clamp_limit(args["limit"])
+
+    with :ok <- require_field(query, "query"),
+         {:ok, channel_ids} <- resolve_channel_ids(user_id, args) do
+      if channel_ids == [] do
+        ok(%{"query" => query, "messages" => []})
+      else
+        sql = """
+        SELECT m.id, m.channel_id, m.sender_id, m.sender_name, m.content, m.created_at
+        FROM anticeil_community_messages m
+        WHERE m.channel_id = ANY($1::text[])
+          AND m.content ILIKE $2
+          AND NOT EXISTS (
+            SELECT 1 FROM anticeil_message_hides mh
+            WHERE mh.message_id = m.id AND mh.user_id = $3
+          )
+        ORDER BY m.created_at DESC
+        LIMIT $4
+        """
+
+        case Db.query(sql, [channel_ids, "%" <> escape_like(query) <> "%", user_id, limit]) do
+          {:ok, rows} ->
+            messages =
+              Enum.map(rows, fn row ->
+                %{
+                  "id" => row["id"],
+                  "channelId" => row["channel_id"],
+                  "senderId" => row["sender_id"],
+                  "senderName" => row["sender_name"],
+                  "content" => truncate(row["content"]),
+                  "createdAt" => row["created_at"]
+                }
+              end)
+
+            ok(%{"query" => query, "messages" => messages})
+
+          {:error, _error} ->
+            {:error, "Gagal mencari pesan."}
+        end
+      end
+    end
+  end
+
+  defp resolve_channel_ids(user_id, args) do
+    channel_id = trimmed(args["channelId"])
+    colony_id = trimmed(args["colonyId"])
+
+    cond do
+      channel_id != "" ->
+        case ModerationMessages.verify_channel_access(user_id, channel_id) do
+          %{ok: false} = access ->
+            {:error, to_string(access[:message] || "Tidak punya akses ke channel ini.")}
+
+          _ ->
+            {:ok, [channel_id]}
+        end
+
+      colony_id != "" ->
+        with :ok <- authorize_colony(user_id, colony_id) do
+          {:ok, channel_ids_of(colony_id)}
+        end
+
+      true ->
+        ids =
+          user_id
+          |> Hubs.get_hubs(nil)
+          |> List.wrap()
+          |> Enum.filter(&is_map/1)
+          |> Enum.map(& &1["id"])
+          |> Enum.reject(&(&1 in [nil, ""]))
+          |> Enum.flat_map(&channel_ids_of/1)
+          |> Enum.uniq()
+
+        {:ok, ids}
+    end
+  end
+
+  defp channel_ids_of(colony_id) do
+    colony_id
+    |> Channels.get_channels()
+    |> List.wrap()
+    |> Enum.filter(&is_map/1)
+    |> Enum.map(& &1["id"])
+    |> Enum.reject(&(&1 in [nil, ""]))
+  end
+
+  defp escape_like(value) do
+    value
+    |> String.replace("\\", "\\\\")
+    |> String.replace("%", "\\%")
+    |> String.replace("_", "\\_")
   end
 
   defp authorize_colony(_user_id, ""), do: {:error, "colonyId wajib diisi."}

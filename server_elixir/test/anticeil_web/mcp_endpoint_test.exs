@@ -142,6 +142,27 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert rpc_body(called)["result"]["isError"] == true
   end
 
+  test "searches messages through the MCP tool" do
+    session = sign_up("mcp-endpoint-search@example.com")
+    raw_key = create_api_key(session["token"])
+
+    empty = call_tool("anticeil_search_messages", %{"query" => "zzz-tidak-ada-123"}, raw_key)
+    assert empty["isError"] == false
+    assert empty["structuredContent"]["messages"] == []
+
+    denied =
+      call_tool(
+        "anticeil_search_messages",
+        %{"query" => "x", "channelId" => "ch_tidak_ada"},
+        raw_key
+      )
+
+    assert denied["isError"] == true
+
+    missing = call_tool("anticeil_search_messages", %{}, raw_key)
+    assert missing["isError"] == true
+  end
+
   test "unknown tool returns an MCP tool error" do
     session = sign_up("mcp-endpoint-unknown@example.com")
     raw_key = create_api_key(session["token"])
@@ -201,6 +222,21 @@ defmodule AnticeilWeb.McpEndpointTest do
   end
 
   defp mcp(payload, token), do: request(:post, "/mcp", payload, token)
+
+  defp call_tool(name, args, token) do
+    response =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 99,
+          "method" => "tools/call",
+          "params" => %{"name" => name, "arguments" => args}
+        },
+        token
+      )
+
+    rpc_body(response)["result"]
+  end
 
   defp rpc_body(conn) do
     if String.starts_with?(conn.resp_body, "event:") do
