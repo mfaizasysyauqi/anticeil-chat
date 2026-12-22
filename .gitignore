@@ -110,3 +110,5 @@ deploy/terraform/**/.terraform.lock.hcl
 deploy/terraform/**/terraform.tfvars
 deploy/terraform/**/terraform-*.tfvars
 .tmp/
+
+server_elixir/cache/
