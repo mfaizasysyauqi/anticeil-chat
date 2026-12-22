@@ -1,8 +1,25 @@
 # Atlas MCP Triage
 
-Status: diskusi, belum ada kode. Triage semua tool Atlas untuk kemungkinan diekspos sebagai MCP server remote, sehingga asisten luar (ChatGPT, Claude, Gemini) bisa memakainya dari web.
+Status: sebagian diimplementasikan (22 Des 2026). Endpoint MCP remote, API key berscope, dan OAuth authorization server sudah ada di anticeil-chat; lihat **Status implementasi** di bawah.
 
-Arah yang dibahas di sini hanya satu: **asisten web → Anticeil**. Arah sebaliknya (Atlas memakai MCP server eksternal) sudah berjalan di `server_elixir/lib/anticeil/features/connectors/data/clients/mcp_client.ex` dengan header statis.
+## Status implementasi (2026-12-22)
+
+Selesai:
+
+- Endpoint MCP remote di anticeil-chat: `POST /mcp` dan `/api/mcp`, SSE streamable HTTP, `initialize`, `ping`, `tools/list`, `tools/call`, notifikasi, batch, `Mcp-Session-Id`, dan fallback `server/discover`.
+- Auth: API key permanen berscope (`atc_`), access token OAuth (`atm_`), cookie/JWT. Guard REST menolak API key read-only untuk metode tulis.
+- OAuth authorization server: metadata discovery (RFC 8414/9728), DCR, CIMD, halaman consent dengan pemilihan scope, PKCE S256, token + refresh rotation, revoke.
+- Tool read-only yang sudah diekspos: `anticeil_get_me`, `anticeil_list_colonies`, `anticeil_list_channels`, `anticeil_get_messages`, `anticeil_list_threads`, `anticeil_get_thread`.
+- Plugin Codex di repo `anticeil-plugins`; terhubung di Codex dan Claude Code.
+
+Belum:
+
+- Gelombang 1 sisanya: meeting notes (`notes_search`, `notes_get`), konektor baca (calendar, notion, gmail, drive, sheets, docs, slides, youtube), `messages_search`, `friends_list`, `kanban_list`, `memories_search`.
+- Gelombang 2: tool tulis dengan konfirmasi.
+- Deploy produksi (CI), submission connector Claude/direktori ChatGPT, extension Gemini.
+- Scope per tool di REST masih kasar (hanya read vs write).
+
+Arah yang dibahas di sini hanya satu: **asisten web → Anticeil**. Arah sebaliknya (Atlas memakai MCP server eksternal) sudah berjalan di `server_elixir/lib/anticeil/features/connectors/data/clients/mcp_client.ex`, kini termasuk OAuth.
 
 Sumber triage:
 
