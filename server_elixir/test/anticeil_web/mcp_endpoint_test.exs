@@ -46,6 +46,8 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert listed.status == 200
     tools = rpc_body(listed)["result"]["tools"]
     assert Enum.any?(tools, &(&1["name"] == "anticeil_list_colonies"))
+    assert Enum.any?(tools, &(&1["name"] == "anticeil_list_friends"))
+    assert Enum.any?(tools, &(&1["name"] == "anticeil_search_memories"))
     assert Enum.all?(tools, &(&1["annotations"]["readOnlyHint"] == true))
 
     called =
@@ -63,6 +65,81 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert result["isError"] == false
     assert is_binary(result["structuredContent"]["id"])
     assert result["structuredContent"]["id"] != ""
+  end
+
+  test "searches memories through the MCP tool" do
+    session = sign_up("mcp-endpoint-memory@example.com")
+    raw_key = create_api_key(session["token"])
+
+    created =
+      request(
+        :post,
+        "/v1/users/me/atlas-memories",
+        %{"content" => "Suka kopi tanpa gula"},
+        session["token"]
+      )
+
+    assert created.status == 201
+
+    called =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "tools/call",
+          "params" => %{
+            "name" => "anticeil_search_memories",
+            "arguments" => %{"query" => "kopi"}
+          }
+        },
+        raw_key
+      )
+
+    result = rpc_body(called)["result"]
+    assert result["isError"] == false
+    assert [memory] = result["structuredContent"]["memories"]
+    assert memory["content"] =~ "kopi"
+  end
+
+  test "lists friends through the MCP tool" do
+    session = sign_up("mcp-endpoint-friends@example.com")
+    raw_key = create_api_key(session["token"])
+
+    called =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "tools/call",
+          "params" => %{"name" => "anticeil_list_friends", "arguments" => %{}}
+        },
+        raw_key
+      )
+
+    result = rpc_body(called)["result"]
+    assert result["isError"] == false
+    assert is_list(result["structuredContent"]["friends"])
+  end
+
+  test "kanban tool rejects a channel without access" do
+    session = sign_up("mcp-endpoint-kanban@example.com")
+    raw_key = create_api_key(session["token"])
+
+    called =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "tools/call",
+          "params" => %{
+            "name" => "anticeil_list_kanban",
+            "arguments" => %{"channelId" => "ch_tidak_ada"}
+          }
+        },
+        raw_key
+      )
+
+    assert rpc_body(called)["result"]["isError"] == true
   end
 
   test "unknown tool returns an MCP tool error" do

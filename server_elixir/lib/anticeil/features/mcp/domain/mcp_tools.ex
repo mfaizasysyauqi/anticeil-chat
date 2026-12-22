@@ -1,6 +1,9 @@
 defmodule Anticeil.Features.Mcp.Domain.McpTools do
+  alias Anticeil.Core.Kv
   alias Anticeil.Features.Auth.Data.ApiKeys
-  alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Threads}
+  alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Social, Threads}
+  alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
+  alias Anticeil.Features.Memory.Data.Memories
 
   @default_limit 30
   @max_limit 100
@@ -12,7 +15,10 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_list_channels" => "colonies:read",
     "anticeil_get_messages" => "chat:read",
     "anticeil_list_threads" => "chat:read",
-    "anticeil_get_thread" => "chat:read"
+    "anticeil_get_thread" => "chat:read",
+    "anticeil_list_friends" => "account:read",
+    "anticeil_list_kanban" => "chat:read",
+    "anticeil_search_memories" => "account:read"
   }
 
   def tools do
@@ -103,6 +109,46 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             ["threadId"]
           ),
         "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_list_friends",
+        "title" => "List friends",
+        "description" =>
+          "List friends of the connected Anticeil account with id, name, username and presence status.",
+        "inputSchema" => schema(%{}),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_list_kanban",
+        "title" => "Read channel Kanban",
+        "description" =>
+          "Read Kanban cards from a channel the connected account can access. Requires channelId from anticeil_list_channels.",
+        "inputSchema" =>
+          schema(
+            %{"channelId" => %{"type" => "string", "description" => "Channel id."}},
+            ["channelId"]
+          ),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_search_memories",
+        "title" => "Search memories",
+        "description" =>
+          "Search the connected account's saved Atlas memories by text. Pinned memories are returned first.",
+        "inputSchema" =>
+          schema(%{
+            "query" => %{
+              "type" => "string",
+              "description" => "Text to match (case-insensitive)."
+            },
+            "limit" => %{
+              "type" => "integer",
+              "minimum" => 1,
+              "maximum" => @max_limit,
+              "description" => "Max memories to return (default #{@default_limit})."
+            }
+          }),
+        "annotations" => annotations()
       }
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
@@ -137,6 +183,9 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_get_messages" -> get_messages(user_id, args)
       "anticeil_list_threads" -> list_threads(user_id, args)
       "anticeil_get_thread" -> get_thread(user_id, args)
+      "anticeil_list_friends" -> list_friends(user_id)
+      "anticeil_list_kanban" -> list_kanban(user_id, args)
+      "anticeil_search_memories" -> search_memories(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -244,6 +293,70 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
           {:error, "Gagal membaca thread (#{status}): #{detail_text(detail)}"}
       end
     end
+  end
+
+  defp list_friends(user_id) do
+    {:ok, friends} = Social.get_friends(user_id)
+
+    normalized =
+      friends
+      |> List.wrap()
+      |> Enum.filter(&is_map/1)
+      |> Enum.map(fn friend ->
+        %{
+          "id" => friend["id"],
+          "name" => pick(friend, ["name", "displayName", "real_name"], ""),
+          "username" => pick(friend, ["username", "handle"], ""),
+          "status" => friend["status"]
+        }
+      end)
+
+    ok(%{"friends" => normalized})
+  end
+
+  defp list_kanban(user_id, args) do
+    channel_id = trimmed(args["channelId"])
+
+    with :ok <- require_field(channel_id, "channelId") do
+      case ModerationMessages.verify_channel_access(user_id, channel_id) do
+        %{ok: false} = access ->
+          {:error, to_string(access[:message] || "Tidak punya akses ke channel ini.")}
+
+        _ ->
+          cards =
+            case Kv.get("channel_kanban_#{channel_id}", []) do
+              list when is_list(list) -> Enum.take(list, @max_limit)
+              _ -> []
+            end
+
+          ok(%{"channelId" => channel_id, "cards" => cards})
+      end
+    end
+  end
+
+  defp search_memories(user_id, args) do
+    query = trimmed(args["query"]) |> String.downcase()
+    limit = clamp_limit(args["limit"])
+
+    memories =
+      user_id
+      |> Memories.list()
+      |> List.wrap()
+      |> Enum.filter(fn memory ->
+        content = to_string(memory[:content] || memory["content"] || "")
+        query == "" or String.contains?(String.downcase(content), query)
+      end)
+      |> Enum.take(limit)
+      |> Enum.map(fn memory ->
+        %{
+          "id" => memory[:id] || memory["id"],
+          "content" => truncate(memory[:content] || memory["content"] || ""),
+          "pinned" => memory[:pinned] == true,
+          "updatedAt" => memory[:updatedAt] || memory["updatedAt"]
+        }
+      end)
+
+    ok(%{"memories" => memories})
   end
 
   defp authorize_colony(_user_id, ""), do: {:error, "colonyId wajib diisi."}
