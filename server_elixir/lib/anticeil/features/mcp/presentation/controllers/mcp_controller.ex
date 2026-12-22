@@ -129,7 +129,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
         result_body(id, %{})
 
       method == "tools/list" ->
-        result_body(id, %{"tools" => McpTools.list()})
+        result_body(id, %{"tools" => McpTools.list(principal)})
 
       method == "tools/call" ->
         tools_call(id, message["params"], principal)

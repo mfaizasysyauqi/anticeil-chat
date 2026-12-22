@@ -6,6 +6,8 @@ import { Input } from '@/shared/ui/input';
 import { useTranslation } from '@/core/i18n/index';
 import {
   apiKeysApi,
+  API_KEY_SCOPES,
+  READ_ONLY_SCOPES,
   type ApiKeyDto,
   type CreatedApiKeyDto,
 } from '@/shared/api/user-settings/api-keys-api';
@@ -24,6 +26,8 @@ export function AccountApiKeysSection() {
   const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState('');
   const [expiresInDays, setExpiresInDays] = useState('');
+  const [scopes, setScopes] = useState<string[]>(READ_ONLY_SCOPES);
+  const [fullAccess, setFullAccess] = useState(false);
   const [createdKey, setCreatedKey] = useState<CreatedApiKeyDto | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -55,18 +59,26 @@ export function AccountApiKeysSection() {
       return;
     }
 
+    if (!fullAccess && scopes.length === 0) {
+      toast.error(t('Pilih minimal satu akses.'));
+      return;
+    }
+
     setIsSaving(true);
 
     try {
       const created = await apiKeysApi.create({
         name: cleanName,
         expiresInDays: expiresInDays ? Number(expiresInDays) : undefined,
+        scopes: fullAccess ? ['*'] : scopes,
       });
 
       setKeys((prev) => [created, ...prev]);
       setCreatedKey(created);
       setName('');
       setExpiresInDays('');
+      setScopes(READ_ONLY_SCOPES);
+      setFullAccess(false);
       setIsCreating(false);
       toast.success(t('API key dibuat.'));
     } catch (err) {
@@ -75,6 +87,12 @@ export function AccountApiKeysSection() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const toggleScope = (scope: string) => {
+    setScopes((prev) =>
+      prev.includes(scope) ? prev.filter((item) => item !== scope) : [...prev, scope],
+    );
   };
 
   const handleRevoke = async (id: string) => {
@@ -154,6 +172,16 @@ export function AccountApiKeysSection() {
                       })}`
                     : ` • ${t('Tanpa kedaluwarsa')}`}
                 </div>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {(key.scopes?.length ? key.scopes : ['*']).map((scope) => (
+                    <span
+                      key={scope}
+                      className="rounded bg-muted px-1.5 py-0.5 text-2xs font-mono text-muted-foreground"
+                    >
+                      {scope === '*' ? t('Semua akses') : scope}
+                    </span>
+                  ))}
+                </div>
               </div>
               <button
                 type="button"
@@ -196,6 +224,57 @@ export function AccountApiKeysSection() {
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-2xs font-semibold text-muted-foreground label-caps">
+                {t('Akses')}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFullAccess(false);
+                    setScopes(READ_ONLY_SCOPES);
+                  }}
+                  className="rounded-md border border-border px-2 py-1 text-2xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {t('Read-only')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFullAccess(false);
+                    setScopes(['chat:read', 'chat:write', 'colonies:read']);
+                  }}
+                  className="rounded-md border border-border px-2 py-1 text-2xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {t('Chat + tulis')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFullAccess(true)}
+                  className="rounded-md border border-border px-2 py-1 text-2xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {t('Semua akses')}
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                {API_KEY_SCOPES.map((scope) => (
+                  <label
+                    key={scope.value}
+                    className="flex items-center gap-1.5 text-2xs text-foreground"
+                  >
+                    <input
+                      type="checkbox"
+                      className="accent-primary"
+                      disabled={fullAccess}
+                      checked={fullAccess || scopes.includes(scope.value)}
+                      onChange={() => toggleScope(scope.value)}
+                    />
+                    {t(scope.label)}
+                  </label>
+                ))}
+              </div>
             </div>
             <div className="flex justify-end gap-2">
               <Button

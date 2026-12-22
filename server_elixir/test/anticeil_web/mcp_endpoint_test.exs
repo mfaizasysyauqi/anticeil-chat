@@ -92,8 +92,33 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert request(:get, "/mcp").status == 405
   end
 
-  defp create_api_key(token) do
-    response = request(:post, "/v1/users/me/api-keys", %{"name" => "MCP test"}, token)
+  test "filters tools by API key scope and enforces it on call" do
+    session = sign_up("mcp-endpoint-scope@example.com")
+    raw_key = create_api_key(session["token"], %{"scopes" => ["chat:read"]})
+
+    listed = mcp(%{"jsonrpc" => "2.0", "id" => 2, "method" => "tools/list"}, raw_key)
+    names = listed |> rpc_body() |> get_in(["result", "tools"]) |> Enum.map(& &1["name"])
+    assert "anticeil_get_messages" in names
+    refute "anticeil_list_colonies" in names
+
+    called =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 3,
+          "method" => "tools/call",
+          "params" => %{"name" => "anticeil_list_colonies", "arguments" => %{}}
+        },
+        raw_key
+      )
+
+    assert rpc_body(called)["result"]["isError"] == true
+  end
+
+  defp create_api_key(token, extra \\ %{}) do
+    response =
+      request(:post, "/v1/users/me/api-keys", Map.merge(%{"name" => "MCP test"}, extra), token)
+
     assert response.status == 200
     json_body(response)["key"]["key"]
   end

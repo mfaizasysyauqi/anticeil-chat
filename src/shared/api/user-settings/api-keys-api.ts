@@ -4,6 +4,7 @@ export interface ApiKeyDto {
   id: string;
   name: string;
   keyPrefix: string;
+  scopes: string[];
   expiresAt?: string | null;
   lastUsedAt?: string | null;
   createdAt?: string;
@@ -12,6 +13,27 @@ export interface ApiKeyDto {
 export interface CreatedApiKeyDto extends ApiKeyDto {
   key: string;
 }
+
+export interface ApiKeyScopeOption {
+  value: string;
+  label: string;
+}
+
+export const API_KEY_SCOPES: ApiKeyScopeOption[] = [
+  { value: 'chat:read', label: 'Chat - baca' },
+  { value: 'chat:write', label: 'Chat - tulis' },
+  { value: 'colonies:read', label: 'Colony - baca' },
+  { value: 'notes:read', label: 'Catatan - baca' },
+  { value: 'connectors:read', label: 'Konektor - baca' },
+  { value: 'connectors:write', label: 'Konektor - tulis' },
+  { value: 'flow:read', label: 'Flow - baca' },
+  { value: 'flow:write', label: 'Flow - tulis' },
+  { value: 'account:read', label: 'Akun - baca' },
+];
+
+export const READ_ONLY_SCOPES: string[] = API_KEY_SCOPES.filter((scope) =>
+  scope.value.endsWith(':read'),
+).map((scope) => scope.value);
 
 export const apiKeysApi = {
   list: async (): Promise<ApiKeyDto[]> => {
@@ -25,6 +47,7 @@ export const apiKeysApi = {
   create: async (payload: {
     name: string;
     expiresInDays?: number;
+    scopes?: string[];
   }): Promise<CreatedApiKeyDto> => {
     const res = await api.request<{ success: boolean; key: CreatedApiKeyDto }>(
       'POST',

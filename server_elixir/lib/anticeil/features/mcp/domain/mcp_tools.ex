@@ -1,9 +1,19 @@
 defmodule Anticeil.Features.Mcp.Domain.McpTools do
+  alias Anticeil.Features.Auth.Data.ApiKeys
   alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Threads}
 
   @default_limit 30
   @max_limit 100
   @max_content_chars 1200
+
+  @scope_by_tool %{
+    "anticeil_get_me" => "account:read",
+    "anticeil_list_colonies" => "colonies:read",
+    "anticeil_list_channels" => "colonies:read",
+    "anticeil_get_messages" => "chat:read",
+    "anticeil_list_threads" => "chat:read",
+    "anticeil_get_thread" => "chat:read"
+  }
 
   def tools do
     [
@@ -95,15 +105,32 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
         "annotations" => annotations()
       }
     ]
+    |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
   end
 
-  def list, do: tools()
+  def list(principal \\ %{}) do
+    tools()
+    |> Enum.filter(&ApiKeys.has_scope?(principal, &1["requiredScope"]))
+    |> Enum.map(&Map.drop(&1, ["requiredScope"]))
+  end
+
+  defp required_scope(name), do: Map.get(@scope_by_tool, name, "*")
 
   def call(name, args, principal) do
     args = if is_map(args), do: args, else: %{}
     user_id = to_string(principal["id"] || principal["sub"] || "")
+    tool_name = to_string(name)
+    scope = required_scope(tool_name)
 
-    case to_string(name) do
+    if ApiKeys.has_scope?(principal, scope) do
+      dispatch(tool_name, args, user_id, principal)
+    else
+      {:error, "API key ini tidak punya akses #{scope}."}
+    end
+  end
+
+  defp dispatch(name, args, user_id, principal) do
+    case name do
       "anticeil_get_me" -> get_me(principal)
       "anticeil_list_colonies" -> list_colonies(user_id)
       "anticeil_list_channels" -> list_channels(user_id, args)

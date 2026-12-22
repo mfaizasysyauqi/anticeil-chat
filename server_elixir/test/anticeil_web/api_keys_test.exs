@@ -50,4 +50,52 @@ defmodule AnticeilWeb.ApiKeysTest do
     response = request(:post, "/v1/users/me/api-keys", %{"name" => "  "}, session["token"])
     assert response.status == 400
   end
+
+  test "stores scopes and rejects unknown ones" do
+    session = sign_up("api-key-scopes@example.com")
+    token = session["token"]
+
+    created =
+      request(
+        :post,
+        "/v1/users/me/api-keys",
+        %{"name" => "Scoped", "scopes" => ["chat:read"]},
+        token
+      )
+
+    assert created.status == 200
+    assert json_body(created)["key"]["scopes"] == ["chat:read"]
+
+    listed = request(:get, "/v1/users/me/api-keys", nil, token)
+    assert [entry] = json_body(listed)["keys"]
+    assert entry["scopes"] == ["chat:read"]
+
+    rejected =
+      request(
+        :post,
+        "/v1/users/me/api-keys",
+        %{"name" => "Bad", "scopes" => ["root:everything"]},
+        token
+      )
+
+    assert rejected.status == 400
+  end
+
+  test "a read-only key is blocked from write requests" do
+    session = sign_up("api-key-readonly@example.com")
+    token = session["token"]
+
+    created =
+      request(
+        :post,
+        "/v1/users/me/api-keys",
+        %{"name" => "Read only", "scopes" => ["chat:read"]},
+        token
+      )
+
+    raw_key = json_body(created)["key"]["key"]
+
+    assert request(:get, "/v1/users/me/bootstrap", nil, raw_key).status == 200
+    assert request(:put, "/v1/users/me/atlas-workspace", %{}, raw_key).status == 403
+  end
 end
