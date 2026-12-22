@@ -1505,11 +1505,11 @@ pub fn run() {
       let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &window_config)?
         .decorations(false)
         .shadow(true)
-        .min_inner_size(860.0, 560.0)
+        .min_inner_size(360.0, 640.0)
         .initialization_script(INIT_SCRIPT)
         .build()?;
       let _ = window.set_decorations(false);
-      let _ = window.set_min_size(Some(tauri::LogicalSize::new(860.0, 560.0)));
+      let _ = window.set_min_size(Some(tauri::LogicalSize::new(360.0, 640.0)));
       if std::env::args().any(|arg| arg == "--minimized") {
         let _ = window.minimize();
       }
