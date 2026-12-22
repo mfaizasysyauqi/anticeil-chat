@@ -48,6 +48,32 @@ defmodule AnticeilWeb.Router do
     get("/api/ws/copilot", CopilotWebsocketController, :upgrade)
   end
 
+  scope "/mcp" do
+    pipe_through(:api)
+
+    post("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :handle)
+    get("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :method_not_allowed)
+
+    delete(
+      "/",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :method_not_allowed
+    )
+  end
+
+  scope "/api/mcp" do
+    pipe_through(:api)
+
+    post("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :handle)
+    get("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :method_not_allowed)
+
+    delete(
+      "/",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :method_not_allowed
+    )
+  end
+
   scope "/v1/users", AnticeilWeb do
     pipe_through(:api)
 

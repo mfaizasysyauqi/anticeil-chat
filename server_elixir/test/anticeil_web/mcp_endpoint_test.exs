@@ -1,0 +1,102 @@
+defmodule AnticeilWeb.McpEndpointTest do
+  use Anticeil.DbCase, async: false
+
+  @moduletag :db
+
+  alias Anticeil.Features.Auth.Data.ApiKeys
+
+  setup do
+    ApiKeys.ensure_table()
+    Anticeil.Repo.query!("DELETE FROM anticeil_api_keys")
+    :ok
+  end
+
+  test "initialize, tools/list and tools/call over MCP with an API key" do
+    session = sign_up("mcp-endpoint@example.com")
+    raw_key = create_api_key(session["token"])
+
+    init =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "initialize",
+          "params" => %{
+            "protocolVersion" => "2025-06-18",
+            "capabilities" => %{},
+            "clientInfo" => %{"name" => "test", "version" => "1"}
+          }
+        },
+        raw_key
+      )
+
+    assert init.status == 200
+    assert Plug.Conn.get_resp_header(init, "mcp-session-id") != []
+
+    init_body = json_body(init)
+    assert init_body["result"]["serverInfo"]["name"] == "anticeil"
+    assert init_body["result"]["protocolVersion"] == "2025-06-18"
+
+    notification =
+      mcp(%{"jsonrpc" => "2.0", "method" => "notifications/initialized"}, raw_key)
+
+    assert notification.status == 202
+
+    listed = mcp(%{"jsonrpc" => "2.0", "id" => 2, "method" => "tools/list"}, raw_key)
+    assert listed.status == 200
+    tools = json_body(listed)["result"]["tools"]
+    assert Enum.any?(tools, &(&1["name"] == "anticeil_list_colonies"))
+    assert Enum.all?(tools, &(&1["annotations"]["readOnlyHint"] == true))
+
+    called =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 3,
+          "method" => "tools/call",
+          "params" => %{"name" => "anticeil_get_me", "arguments" => %{}}
+        },
+        raw_key
+      )
+
+    result = json_body(called)["result"]
+    assert result["isError"] == false
+    assert is_binary(result["structuredContent"]["id"])
+    assert result["structuredContent"]["id"] != ""
+  end
+
+  test "unknown tool returns an MCP tool error" do
+    session = sign_up("mcp-endpoint-unknown@example.com")
+    raw_key = create_api_key(session["token"])
+
+    response =
+      mcp(
+        %{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "tools/call",
+          "params" => %{"name" => "anticeil_delete_everything", "arguments" => %{}}
+        },
+        raw_key
+      )
+
+    assert json_body(response)["result"]["isError"] == true
+  end
+
+  test "requires authentication" do
+    response = request(:post, "/mcp", %{"jsonrpc" => "2.0", "id" => 1, "method" => "ping"})
+    assert response.status == 401
+  end
+
+  test "rejects GET on the MCP endpoint" do
+    assert request(:get, "/mcp").status == 405
+  end
+
+  defp create_api_key(token) do
+    response = request(:post, "/v1/users/me/api-keys", %{"name" => "MCP test"}, token)
+    assert response.status == 200
+    json_body(response)["key"]["key"]
+  end
+
+  defp mcp(payload, token), do: request(:post, "/mcp", payload, token)
+end

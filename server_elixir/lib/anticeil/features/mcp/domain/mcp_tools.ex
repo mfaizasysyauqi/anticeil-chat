@@ -1,0 +1,329 @@
+defmodule Anticeil.Features.Mcp.Domain.McpTools do
+  alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Threads}
+
+  @default_limit 30
+  @max_limit 100
+  @max_content_chars 1200
+
+  def tools do
+    [
+      %{
+        "name" => "anticeil_get_me",
+        "title" => "Get connected account",
+        "description" =>
+          "Return the Anticeil account connected to this MCP session. Call this first when you need to know who you act as.",
+        "inputSchema" => schema(%{}),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_list_colonies",
+        "title" => "List colonies",
+        "description" =>
+          "List the Anticeil colonies (servers) the connected account belongs to, with id, name, role and member count. Use the id as colonyId in other tools.",
+        "inputSchema" => schema(%{}),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_list_channels",
+        "title" => "List channels",
+        "description" =>
+          "List channels inside one colony. Requires colonyId from anticeil_list_colonies.",
+        "inputSchema" =>
+          schema(
+            %{
+              "colonyId" => %{
+                "type" => "string",
+                "description" => "Colony id from anticeil_list_colonies."
+              }
+            },
+            ["colonyId"]
+          ),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_get_messages",
+        "title" => "Read channel messages",
+        "description" =>
+          "Read recent messages from a channel the connected account can access. Returns oldest to newest with sender and timestamp.",
+        "inputSchema" =>
+          schema(
+            %{
+              "channelId" => %{
+                "type" => "string",
+                "description" => "Channel id from anticeil_list_channels."
+              },
+              "limit" => %{
+                "type" => "integer",
+                "minimum" => 1,
+                "maximum" => @max_limit,
+                "description" => "Max messages to return (default #{@default_limit})."
+              },
+              "before" => %{
+                "type" => "string",
+                "description" => "ISO-8601 timestamp; return messages older than this."
+              }
+            },
+            ["channelId"]
+          ),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_list_threads",
+        "title" => "List channel threads",
+        "description" =>
+          "List threads in a channel, optionally filtered by name search. Requires channelId.",
+        "inputSchema" =>
+          schema(
+            %{
+              "channelId" => %{"type" => "string", "description" => "Channel id."},
+              "search" => %{"type" => "string", "description" => "Optional thread name filter."}
+            },
+            ["channelId"]
+          ),
+        "annotations" => annotations()
+      },
+      %{
+        "name" => "anticeil_get_thread",
+        "title" => "Read thread messages",
+        "description" =>
+          "Read all messages of one thread. Requires threadId from anticeil_list_threads.",
+        "inputSchema" =>
+          schema(
+            %{"threadId" => %{"type" => "string", "description" => "Thread id."}},
+            ["threadId"]
+          ),
+        "annotations" => annotations()
+      }
+    ]
+  end
+
+  def list, do: tools()
+
+  def call(name, args, principal) do
+    args = if is_map(args), do: args, else: %{}
+    user_id = to_string(principal["id"] || principal["sub"] || "")
+
+    case to_string(name) do
+      "anticeil_get_me" -> get_me(principal)
+      "anticeil_list_colonies" -> list_colonies(user_id)
+      "anticeil_list_channels" -> list_channels(user_id, args)
+      "anticeil_get_messages" -> get_messages(user_id, args)
+      "anticeil_list_threads" -> list_threads(user_id, args)
+      "anticeil_get_thread" -> get_thread(user_id, args)
+      other -> {:error, "Unknown tool: #{other}"}
+    end
+  end
+
+  defp get_me(principal) do
+    ok(%{
+      "id" => principal["id"],
+      "email" => principal["email"],
+      "platformRole" => principal["platformRole"]
+    })
+  end
+
+  defp list_colonies(user_id) do
+    colonies =
+      user_id
+      |> Hubs.get_hubs(nil)
+      |> List.wrap()
+      |> Enum.filter(&is_map/1)
+      |> Enum.map(fn hub ->
+        %{
+          "id" => hub["id"],
+          "name" => hub["name"],
+          "role" => hub["role"],
+          "membersCount" => hub["membersCount"],
+          "description" => hub["description"]
+        }
+      end)
+
+    ok(%{"colonies" => colonies})
+  end
+
+  defp list_channels(user_id, args) do
+    colony_id = trimmed(args["colonyId"])
+
+    with :ok <- authorize_colony(user_id, colony_id) do
+      channels =
+        colony_id
+        |> Channels.get_channels()
+        |> List.wrap()
+        |> Enum.filter(&is_map/1)
+        |> Enum.map(fn channel ->
+          %{
+            "id" => channel["id"],
+            "name" => channel["name"],
+            "type" => channel["type"],
+            "colonyId" => channel["hubId"] || channel["hub_id"] || colony_id
+          }
+        end)
+
+      ok(%{"colonyId" => colony_id, "channels" => channels})
+    end
+  end
+
+  defp get_messages(user_id, args) do
+    channel_id = trimmed(args["channelId"])
+
+    with :ok <- require_field(channel_id, "channelId") do
+      query =
+        %{}
+        |> put_if("limit", clamp_limit(args["limit"]))
+        |> put_if("before", trimmed(args["before"]))
+
+      case Messages.get_messages(user_id, channel_id, %{}, query) do
+        {:ok, messages} ->
+          ok(%{
+            "channelId" => channel_id,
+            "messages" => messages |> List.wrap() |> Enum.map(&normalize_message/1)
+          })
+
+        {:error, status, detail} ->
+          {:error, "Gagal membaca pesan (#{status}): #{detail_text(detail)}"}
+      end
+    end
+  end
+
+  defp list_threads(user_id, args) do
+    channel_id = trimmed(args["channelId"])
+
+    with :ok <- require_field(channel_id, "channelId") do
+      case Threads.get_threads(user_id, channel_id, trimmed(args["search"])) do
+        {:ok, threads} ->
+          ok(%{
+            "channelId" => channel_id,
+            "threads" => threads |> List.wrap() |> Enum.map(&normalize_thread/1)
+          })
+
+        {:error, status, detail} ->
+          {:error, "Gagal membaca thread (#{status}): #{detail_text(detail)}"}
+      end
+    end
+  end
+
+  defp get_thread(user_id, args) do
+    thread_id = trimmed(args["threadId"])
+
+    with :ok <- require_field(thread_id, "threadId") do
+      case Threads.get_thread_messages(user_id, thread_id) do
+        {:ok, messages} ->
+          ok(%{
+            "threadId" => thread_id,
+            "messages" => messages |> List.wrap() |> Enum.map(&normalize_message/1)
+          })
+
+        {:error, status, detail} ->
+          {:error, "Gagal membaca thread (#{status}): #{detail_text(detail)}"}
+      end
+    end
+  end
+
+  defp authorize_colony(_user_id, ""), do: {:error, "colonyId wajib diisi."}
+
+  defp authorize_colony(user_id, colony_id) do
+    allowed =
+      user_id
+      |> Hubs.get_hubs(nil)
+      |> List.wrap()
+      |> Enum.any?(&(is_map(&1) and &1["id"] == colony_id))
+
+    if allowed do
+      :ok
+    else
+      {:error, "Colony tidak ditemukan atau kamu bukan anggotanya."}
+    end
+  end
+
+  defp require_field("", field), do: {:error, "#{field} wajib diisi."}
+  defp require_field(_value, _field), do: :ok
+
+  defp normalize_message(message) when is_map(message) do
+    %{
+      "id" => message["id"],
+      "senderId" => pick(message, ["senderId", "sender_id", "userId", "user_id"]),
+      "senderName" => pick(message, ["senderName", "sender_name", "username", "author"]),
+      "content" => truncate(pick(message, ["content", "text"], "")),
+      "createdAt" => pick(message, ["createdAt", "created_at"])
+    }
+  end
+
+  defp normalize_message(message), do: message
+
+  defp normalize_thread(thread) when is_map(thread) do
+    %{
+      "id" => thread["id"],
+      "name" => thread["name"],
+      "messageCount" => pick(thread, ["messageCount", "message_count", "count"]),
+      "lastMessageAt" => pick(thread, ["lastMessageAt", "last_message_at"])
+    }
+  end
+
+  defp normalize_thread(thread), do: thread
+
+  defp ok(payload) do
+    {:ok,
+     %{
+       "content" => [%{"type" => "text", "text" => Jason.encode!(payload, pretty: true)}],
+       "structuredContent" => payload,
+       "isError" => false
+     }}
+  end
+
+  defp annotations do
+    %{"readOnlyHint" => true, "destructiveHint" => false, "openWorldHint" => false}
+  end
+
+  defp schema(properties, required \\ []) do
+    %{
+      "type" => "object",
+      "properties" => properties,
+      "required" => required,
+      "additionalProperties" => false
+    }
+  end
+
+  defp clamp_limit(value) do
+    case Integer.parse(to_string(value || "")) do
+      {limit, _} when limit > 0 -> limit |> min(@max_limit)
+      _ -> @default_limit
+    end
+  end
+
+  defp put_if(map, _key, ""), do: map
+  defp put_if(map, _key, nil), do: map
+  defp put_if(map, key, value), do: Map.put(map, key, value)
+
+  defp trimmed(value) do
+    value |> to_string() |> String.trim()
+  end
+
+  defp pick(map, keys, default \\ nil) do
+    Enum.find_value(keys, default, fn key ->
+      case map[key] do
+        nil -> nil
+        "" -> nil
+        value -> value
+      end
+    end)
+  end
+
+  defp truncate(value) do
+    text = to_string(value || "")
+
+    if String.length(text) > @max_content_chars,
+      do: String.slice(text, 0, @max_content_chars) <> "...",
+      else: text
+  end
+
+  defp detail_text(detail) do
+    if is_map(detail) do
+      to_string(
+        detail[:message] || detail["message"] || detail[:error] || detail["error"] ||
+          Jason.encode!(detail)
+      )
+    else
+      to_string(detail)
+    end
+  end
+end
