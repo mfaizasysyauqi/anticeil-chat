@@ -211,6 +211,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   end
 
   defp consent_page(conn, client, params, error, authenticated_principal) do
+    origin = McpOrigin.from_conn(conn)
     scopes = requested_scopes(params)
     default_checked = default_checked(scopes)
     csrf = conn.cookies["anticeil_csrf"] || ""
@@ -230,21 +231,21 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
 
     identity_field =
       if authenticated_principal do
-        ~s|<p style="color:#a1a1aa;font-size:12px">Login sebagai #{escape_html(authenticated_principal["email"] || authenticated_principal["id"] || "")}.</p>|
+        ~s|<p class="identity">Login sebagai <strong>#{escape_html(authenticated_principal["email"] || authenticated_principal["id"] || "")}</strong></p>|
       else
-        ~s|<label style="font-size:12px;font-weight:600">API key Anticeil</label><input type="password" name="api_key" placeholder="atc_..." autofocus style="width:100%;margin:6px 0 12px;padding:8px;border-radius:8px;border:1px solid #27272a;background:#18181b;color:#fff">|
+        ~s|<label class="field-label" for="api_key">API key Anticeil</label><input class="field" id="api_key" type="password" name="api_key" placeholder="atc_..." autofocus>|
       end
 
     error_html =
       if error,
-        do: ~s|<p style="color:#f87171;font-size:13px">#{escape_html(error)}</p>|,
+        do: ~s|<p class="error">#{escape_html(error)}</p>|,
         else: ""
 
     checkboxes =
       Enum.map_join(scopes, "", fn scope ->
         checked = if scope in default_checked, do: " checked", else: ""
 
-        ~s|<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" name="approved_scope[]" value="#{escape_html(scope)}"#{checked}>#{escape_html(scope_label(scope))}</label>|
+        ~s|<label class="scope"><input type="checkbox" name="approved_scope[]" value="#{escape_html(scope)}"#{checked}><span><strong>#{escape_html(scope_label(scope))}</strong><small>#{escape_html(scope)}</small></span></label>|
       end)
 
     client_name =
@@ -253,8 +254,62 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         else: "Aplikasi MCP"
 
     html(conn, 200, """
-    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Account ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ API Keys pada aplikasi Anticeil.</p></div></body></html>
+    <!doctype html>
+    <html lang="id">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Hubungkan #{escape_html(client_name)} - Anticeil</title>
+      <style>#{consent_styles()}</style>
+    </head>
+    <body>
+      <main class="card">
+        <div class="brand"><img src="#{escape_html(origin)}/logo.svg" alt="" onerror="this.style.display='none'"><span>Anticeil</span></div>
+        <h1>Hubungkan #{escape_html(client_name)}</h1>
+        <p class="sub">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>
+        #{error_html}
+        <form method="post" action="/api/v1/mcp/oauth/authorize">
+          #{hidden}
+          #{csrf_hidden}
+          <div class="scopes">#{checkboxes}</div>
+          #{identity_field}
+          <button class="primary" type="submit">Hubungkan</button>
+        </form>
+        <p class="footer">Key dibuat di Settings → Account → API Keys pada aplikasi Anticeil.</p>
+      </main>
+    </body>
+    </html>
     """)
+  end
+
+  defp consent_styles do
+    """
+    :root { color-scheme: dark; --bg:#09090b; --card:#111113; --border:#27272a; --fg:#fafafa; --muted:#a1a1aa; --faint:#52525b; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(1200px 600px at 50% -10%, #18181b 0%, var(--bg) 55%); color:var(--fg); font-family:'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing:antialiased; }
+    .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+    .brand { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+    .brand img { width:28px; height:28px; border-radius:8px; }
+    .brand span { font-size:13px; font-weight:700; letter-spacing:.02em; }
+    h1 { font-size:18px; line-height:1.3; margin:0 0 6px; font-weight:700; }
+    .sub { margin:0 0 18px; font-size:13px; line-height:1.5; color:var(--muted); }
+    .scopes { display:flex; flex-direction:column; margin:0 0 18px; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+    .scope { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; cursor:pointer; transition:background .15s ease; }
+    .scope:hover { background:rgba(255,255,255,.03); }
+    .scope input { margin-top:2px; accent-color:#fff; }
+    .scope strong { display:block; font-size:12.5px; font-weight:600; }
+    .scope small { display:block; font-size:11.5px; color:var(--muted); font-family:ui-monospace, 'Cascadia Code', Consolas, monospace; }
+    .field-label { display:block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .field { width:100%; padding:10px 12px; margin-bottom:14px; border-radius:10px; border:1px solid var(--border); background:#18181b; color:var(--fg); font-size:13px; outline:none; }
+    .field:focus { border-color:#52525b; }
+    .identity { font-size:12px; color:var(--muted); margin:0 0 14px; }
+    .identity strong { color:var(--fg); font-weight:600; }
+    .error { margin:0 0 14px; padding:10px 12px; border-radius:10px; background:rgba(248,113,113,.1); color:#f87171; font-size:12.5px; }
+    button.primary { width:100%; padding:11px 14px; border:0; border-radius:10px; background:#fff; color:#09090b; font-size:13px; font-weight:700; cursor:pointer; transition:transform .06s ease, opacity .15s ease; }
+    button.primary:hover { opacity:.9; }
+    button.primary:active { transform:scale(.99); }
+    .footer { margin:16px 0 0; font-size:11px; line-height:1.5; color:var(--faint); text-align:center; }
+    """
   end
 
   defp default_checked(scopes) do
