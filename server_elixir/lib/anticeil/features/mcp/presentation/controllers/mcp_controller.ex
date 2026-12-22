@@ -44,7 +44,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
   defp respond(conn, %{"method" => "initialize"} = message, principal) do
     conn
     |> put_resp_header("mcp-session-id", new_session_id())
-    |> json(handle_message(message, principal))
+    |> mcp_reply(handle_message(message, principal))
   end
 
   defp respond(conn, payload, principal) when is_list(payload) do
@@ -56,16 +56,32 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
     if responses == [] do
       send_resp(conn, 202, "")
     else
-      json(conn, responses)
+      mcp_reply(conn, responses)
     end
   end
 
   defp respond(conn, payload, principal) do
     case handle_message(payload, principal) do
       nil -> send_resp(conn, 202, "")
-      response -> json(conn, response)
+      response -> mcp_reply(conn, response)
     end
   end
+
+  defp mcp_reply(conn, responses) when is_list(responses) do
+    conn
+    |> put_resp_content_type("text/event-stream")
+    |> put_resp_header("cache-control", "no-cache")
+    |> send_resp(200, Enum.map_join(responses, &sse_event/1))
+  end
+
+  defp mcp_reply(conn, response) do
+    conn
+    |> put_resp_content_type("text/event-stream")
+    |> put_resp_header("cache-control", "no-cache")
+    |> send_resp(200, sse_event(response))
+  end
+
+  defp sse_event(payload), do: "event: message\ndata: #{Jason.encode!(payload)}\n\n"
 
   defp handle_message(message, principal) when is_map(message) do
     method = message["method"]
