@@ -174,7 +174,7 @@ export const LAYOUT_PAGE_SPACING = {
    * the border-top of the sidebar user bottom dock (h-14 = 56px):
    * 52px + 4px (pb-1) = 56px.
    */
-  INPUT_DOCK_PADDING: 'pb-1 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-1',
+  INPUT_DOCK_PADDING: 'pb-1 pt-1',
 
   /**
    * Standard section vertical spacing inside scrollable page bodies
