@@ -41,15 +41,6 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
     |> json(error_body(nil, -32000, "Method not allowed"))
   end
 
-  def well_known(conn, _params) do
-    conn
-    |> put_status(404)
-    |> json(%{
-      "error" => "not_found",
-      "message" => "No OAuth authorization server is published at this origin."
-    })
-  end
-
   defp respond(conn, %{"method" => "initialize"} = message, principal) do
     conn
     |> put_resp_header("mcp-session-id", new_session_id())

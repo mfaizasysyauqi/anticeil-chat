@@ -3,11 +3,17 @@ defmodule Anticeil.Core.Plugs.Auth do
 
   alias Anticeil.Core.Principal
   alias Anticeil.Features.Auth.Data.ApiKeys
+  alias Anticeil.Features.Mcp.Domain.McpOAuthServer
 
   @token_cookie "anticeil_token"
   @csrf_cookie "anticeil_csrf"
   @safe_methods ["GET", "HEAD", "OPTIONS"]
-  @csrf_exempt_prefixes ["/api/socket.io", "/socket.io"]
+  @csrf_exempt_prefixes [
+    "/api/socket.io",
+    "/socket.io",
+    "/api/v1/mcp/oauth/authorize",
+    "/v1/mcp/oauth/authorize"
+  ]
 
   def init(opts), do: opts
 
@@ -40,8 +46,14 @@ defmodule Anticeil.Core.Plugs.Auth do
 
   defp resolve_principal(token, :header) do
     case ApiKeys.resolve(token) do
-      %{} = principal -> principal
-      nil -> Principal.verify_jwt_token(token)
+      %{} = principal ->
+        principal
+
+      nil ->
+        case McpOAuthServer.resolve_access(token) do
+          %{} = principal -> principal
+          nil -> Principal.verify_jwt_token(token)
+        end
     end
   end
 

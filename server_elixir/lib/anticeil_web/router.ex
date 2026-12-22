@@ -49,43 +49,65 @@ defmodule AnticeilWeb.Router do
   end
 
   scope "/.well-known" do
-    pipe_through(:api)
-
     get(
       "/oauth-protected-resource",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :protected_resource_metadata
     )
 
     get(
       "/oauth-protected-resource/*rest",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :protected_resource_metadata
     )
 
     get(
       "/oauth-authorization-server",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
     )
 
     get(
       "/oauth-authorization-server/*rest",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
     )
 
     get(
       "/openid-configuration",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
     )
 
     get(
       "/openid-configuration/*rest",
-      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
-      :well_known
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
     )
+  end
+
+  scope "/api/v1/mcp/oauth" do
+    post(
+      "/register",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :register
+    )
+
+    get(
+      "/authorize",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorize
+    )
+
+    post(
+      "/authorize",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorize
+    )
+
+    post("/token", Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController, :token)
+
+    post("/revoke", Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController, :revoke)
   end
 
   scope "/mcp" do

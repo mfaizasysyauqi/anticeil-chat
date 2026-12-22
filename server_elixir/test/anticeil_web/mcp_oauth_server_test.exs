@@ -1,0 +1,162 @@
+defmodule AnticeilWeb.McpOAuthServerTest do
+  use Anticeil.DbCase, async: false
+
+  @moduletag :db
+
+  test "metadata endpoints describe the authorization server" do
+    resource = request(:get, "/.well-known/oauth-protected-resource")
+    assert resource.status == 200
+    assert json_body(resource)["authorization_servers"] == ["http://www.example.com"]
+
+    server = request(:get, "/.well-known/oauth-authorization-server")
+    assert server.status == 200
+    body = json_body(server)
+    assert body["issuer"] == "http://www.example.com"
+    assert "S256" in body["code_challenge_methods_supported"]
+    assert body["registration_endpoint"] == "http://www.example.com/api/v1/mcp/oauth/register"
+  end
+
+  test "authorization code flow with PKCE, refresh and revoke" do
+    session = sign_up("mcp-oauth@example.com")
+    token = session["token"]
+    redirect_uri = "http://localhost:9999/callback"
+
+    registered =
+      request(:post, "/api/v1/mcp/oauth/register", %{
+        "client_name" => "Test Client",
+        "redirect_uris" => [redirect_uri]
+      })
+
+    assert registered.status == 201
+    client_id = json_body(registered)["client_id"]
+
+    verifier = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+    challenge = :crypto.hash(:sha256, verifier) |> Base.url_encode64(padding: false)
+
+    authorize_query =
+      URI.encode_query(%{
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "response_type" => "code",
+        "code_challenge" => challenge,
+        "code_challenge_method" => "S256",
+        "state" => "xyz",
+        "scope" => "chat:read"
+      })
+
+    authorize =
+      request(:get, "/api/v1/mcp/oauth/authorize?#{authorize_query}", nil, token)
+
+    assert authorize.status == 302
+    location = Plug.Conn.get_resp_header(authorize, "location") |> List.first()
+    assert String.starts_with?(location, redirect_uri <> "?")
+    query = URI.parse(location).query |> URI.decode_query()
+    assert query["state"] == "xyz"
+    code = query["code"]
+
+    exchange =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "authorization_code",
+        "code" => code,
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "code_verifier" => verifier
+      })
+
+    assert exchange.status == 200
+    tokens = json_body(exchange)
+    assert tokens["token_type"] == "Bearer"
+    access = tokens["access_token"]
+
+    listed =
+      request(
+        :post,
+        "/mcp",
+        %{"jsonrpc" => "2.0", "id" => 1, "method" => "tools/list"},
+        access
+      )
+
+    assert listed.status == 200
+
+    reused =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "authorization_code",
+        "code" => code,
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "code_verifier" => verifier
+      })
+
+    assert reused.status == 400
+
+    refreshed =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "refresh_token",
+        "refresh_token" => tokens["refresh_token"]
+      })
+
+    assert refreshed.status == 200
+    new_tokens = json_body(refreshed)
+    assert new_tokens["access_token"] != access
+
+    assert request(:post, "/api/v1/mcp/oauth/revoke", %{
+             "token" => new_tokens["refresh_token"]
+           }).status == 200
+
+    after_revoke =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "refresh_token",
+        "refresh_token" => new_tokens["refresh_token"]
+      })
+
+    assert after_revoke.status == 400
+  end
+
+  test "rejects a wrong PKCE verifier" do
+    session = sign_up("mcp-oauth-pkce@example.com")
+    redirect_uri = "http://localhost:9999/callback"
+
+    registered =
+      request(:post, "/api/v1/mcp/oauth/register", %{
+        "client_name" => "PKCE Client",
+        "redirect_uris" => [redirect_uri]
+      })
+
+    client_id = json_body(registered)["client_id"]
+    verifier = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+    challenge = :crypto.hash(:sha256, verifier) |> Base.url_encode64(padding: false)
+
+    authorize_query =
+      URI.encode_query(%{
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "response_type" => "code",
+        "code_challenge" => challenge,
+        "code_challenge_method" => "S256",
+        "scope" => "chat:read"
+      })
+
+    authorize =
+      request(:get, "/api/v1/mcp/oauth/authorize?#{authorize_query}", nil, session["token"])
+
+    code =
+      authorize
+      |> Plug.Conn.get_resp_header("location")
+      |> List.first()
+      |> URI.parse()
+      |> Map.get(:query)
+      |> URI.decode_query()
+      |> Map.get("code")
+
+    exchange =
+      request(:post, "/api/v1/mcp/oauth/token", %{
+        "grant_type" => "authorization_code",
+        "code" => code,
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "code_verifier" => "verifier-yang-salah"
+      })
+
+    assert exchange.status == 400
+  end
+end
