@@ -142,7 +142,7 @@ defmodule AnticeilWeb.McpOAuthServerTest do
 
     page = request(:get, "/api/v1/mcp/oauth/authorize?#{URI.encode_query(params)}")
     assert page.status == 200
-    assert page.resp_body =~ ~s|name="approved_scope"|
+    assert page.resp_body =~ ~s|name="approved_scope[]"|
     assert page.resp_body =~ ~s|value="chat:read" checked|
     assert page.resp_body =~ ~s|value="colonies:read" checked|
 

@@ -1,10 +1,9 @@
 defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   use AnticeilWeb, :controller
 
-  alias Anticeil.Config.Env
   alias Anticeil.Core.Principal
   alias Anticeil.Features.Auth.Data.ApiKeys
-  alias Anticeil.Features.Mcp.Domain.McpOAuthServer
+  alias Anticeil.Features.Mcp.Domain.{McpOAuthServer, McpOrigin}
 
   @form_fields [
     "client_id",
@@ -18,7 +17,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   ]
 
   def protected_resource_metadata(conn, _params) do
-    origin = origin(conn)
+    origin = McpOrigin.from_conn(conn)
 
     json(conn, %{
       "resource" => origin,
@@ -29,7 +28,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   end
 
   def authorization_server_metadata(conn, _params) do
-    origin = origin(conn)
+    origin = McpOrigin.from_conn(conn)
 
     json(conn, %{
       "issuer" => origin,
@@ -245,7 +244,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
       Enum.map_join(scopes, "", fn scope ->
         checked = if scope in default_checked, do: " checked", else: ""
 
-        ~s|<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" name="approved_scope" value="#{escape_html(scope)}"#{checked}>#{escape_html(scope_label(scope))}</label>|
+        ~s|<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" name="approved_scope[]" value="#{escape_html(scope)}"#{checked}>#{escape_html(scope_label(scope))}</label>|
       end)
 
     client_name =
@@ -254,7 +253,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         else: "Aplikasi MCP"
 
     html(conn, 200, """
-    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings → Account → API Keys pada aplikasi Anticeil.</p></div></body></html>
+    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings Ã¢â€ â€™ Account Ã¢â€ â€™ API Keys pada aplikasi Anticeil.</p></div></body></html>
     """)
   end
 
@@ -313,33 +312,6 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   }
 
   defp scope_label(scope), do: Map.get(@scope_labels, to_string(scope), to_string(scope))
-
-  defp origin(conn) do
-    configured = String.trim(System.get_env("MCP_OAUTH_ISSUER") || "")
-
-    if configured != "" do
-      String.replace(configured, ~r/\/+$/, "")
-    else
-      forwarded_host = List.first(get_req_header(conn, "x-forwarded-host"))
-      host_header = List.first(get_req_header(conn, "host"))
-
-      host =
-        (forwarded_host || host_header || to_string(conn.host))
-        |> to_string()
-        |> String.split(",")
-        |> List.first()
-        |> String.trim()
-
-      proto =
-        case List.first(get_req_header(conn, "x-forwarded-proto")) do
-          "https" <> _ -> "https"
-          "http" <> _ -> "http"
-          _ -> to_string(conn.scheme)
-        end
-
-      if host == "", do: Env.frontend_url(), else: "#{proto}://#{host}"
-    end
-  end
 
   defp escape_html(value) do
     value

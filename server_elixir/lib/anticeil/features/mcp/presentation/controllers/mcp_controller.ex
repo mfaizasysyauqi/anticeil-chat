@@ -17,8 +17,13 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
     user_id = principal_user_id(conn.assigns[:principal])
 
     if user_id in ["", "me", "default-user"] do
+      origin = Anticeil.Features.Mcp.Domain.McpOrigin.from_conn(conn)
+
       conn
-      |> put_resp_header("www-authenticate", "Bearer")
+      |> put_resp_header(
+        "www-authenticate",
+        "Bearer resource_metadata=\"#{origin}/.well-known/oauth-protected-resource\""
+      )
       |> put_status(401)
       |> json(error_body(nil, -32001, "Authentication required"))
     else
