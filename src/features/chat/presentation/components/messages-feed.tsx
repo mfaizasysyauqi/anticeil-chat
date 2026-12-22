@@ -16,6 +16,7 @@ import {
   readChatBackground,
 } from '@/shared/utils/chat-background';
 import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
+import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -178,6 +179,21 @@ export function MessagesFeed({
     const onUpdate = () => setChatBackground(readChatBackground());
     window.addEventListener('anticeil_user_settings_updated', onUpdate);
     return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    userSettingsApi
+      .getSettings()
+      .then(() => {
+        if (!cancelled) setChatBackground(readChatBackground());
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
