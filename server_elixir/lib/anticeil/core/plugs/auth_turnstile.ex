@@ -35,8 +35,13 @@ defmodule Anticeil.Core.Plugs.AuthTurnstile do
   end
 
   def configured? do
-    secret_key() != "" or
-      is_function(Application.get_env(:anticeil_chat_api, :turnstile_verify), 1)
+    enforce?() and
+      (secret_key() != "" or
+         is_function(Application.get_env(:anticeil_chat_api, :turnstile_verify), 1))
+  end
+
+  defp enforce? do
+    Application.get_env(:anticeil_chat_api, :turnstile_enforce, true)
   end
 
   def verify(token) do

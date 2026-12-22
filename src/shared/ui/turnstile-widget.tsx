@@ -16,7 +16,7 @@ declare global {
 const SCRIPT_ID = 'cf-turnstile-script';
 const SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '';
 
-export const TURNSTILE_ENABLED = SITE_KEY !== '';
+export const TURNSTILE_ENABLED = import.meta.env.PROD && SITE_KEY !== '';
 
 function loadScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
