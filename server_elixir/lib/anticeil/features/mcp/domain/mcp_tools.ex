@@ -3,6 +3,7 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
   alias Anticeil.Features.Auth.Data.ApiKeys
   alias Anticeil.Features.Community.Engine.{Channels, Hubs, Messages, Social, Threads}
   alias Anticeil.Features.Community.Moderation.Messages, as: ModerationMessages
+  alias Anticeil.Features.Connectors.Data.{CalendarEvents, DriveFiles, GmailApi, YouTubeApi}
   alias Anticeil.Features.Memory.Data.Memories
 
   @default_limit 30
@@ -19,7 +20,17 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_list_friends" => "account:read",
     "anticeil_list_kanban" => "chat:read",
     "anticeil_search_memories" => "account:read",
-    "anticeil_search_messages" => "chat:read"
+    "anticeil_search_messages" => "chat:read",
+    "anticeil_gmail_search" => "connectors:read",
+    "anticeil_gmail_get_message" => "connectors:read",
+    "anticeil_gmail_list_labels" => "connectors:read",
+    "anticeil_drive_search" => "connectors:read",
+    "anticeil_drive_read_file" => "connectors:read",
+    "anticeil_drive_list_files" => "connectors:read",
+    "anticeil_calendar_list_events" => "connectors:read",
+    "anticeil_calendar_get_event" => "connectors:read",
+    "anticeil_youtube_search" => "connectors:read",
+    "anticeil_youtube_video_stats" => "connectors:read"
   }
 
   def tools do
@@ -181,7 +192,96 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             ["query"]
           ),
         "annotations" => annotations()
-      }
+      },
+      connector_tool(
+        "anticeil_gmail_search",
+        "Search Gmail",
+        "Search Gmail messages of the connected account.",
+        %{
+          "query" => string_prop("Gmail search query, e.g. from:someone@example.com is:unread."),
+          "maxResults" => limit_prop()
+        }
+      ),
+      connector_tool(
+        "anticeil_gmail_get_message",
+        "Read Gmail message",
+        "Read one Gmail message by id.",
+        %{
+          "messageId" => string_prop("Message id from anticeil_gmail_search.")
+        },
+        ["messageId"]
+      ),
+      connector_tool(
+        "anticeil_gmail_list_labels",
+        "List Gmail labels",
+        "List Gmail labels of the connected account.",
+        %{}
+      ),
+      connector_tool(
+        "anticeil_drive_search",
+        "Search Drive",
+        "Search Google Drive files of the connected account.",
+        %{
+          "query" => string_prop("File name or text to search."),
+          "maxResults" => limit_prop()
+        }
+      ),
+      connector_tool(
+        "anticeil_drive_read_file",
+        "Read Drive file",
+        "Read the content of one Google Drive file by id.",
+        %{
+          "fileId" =>
+            string_prop("File id from anticeil_drive_search or anticeil_drive_list_files.")
+        },
+        ["fileId"]
+      ),
+      connector_tool(
+        "anticeil_drive_list_files",
+        "List Drive files",
+        "List recent Google Drive files of the connected account.",
+        %{
+          "maxResults" => limit_prop()
+        }
+      ),
+      connector_tool(
+        "anticeil_calendar_list_events",
+        "List calendar events",
+        "List Google Calendar events, optionally within a time range (ISO-8601).",
+        %{
+          "timeMin" => string_prop("Start of range, ISO-8601."),
+          "timeMax" => string_prop("End of range, ISO-8601."),
+          "maxResults" => limit_prop()
+        }
+      ),
+      connector_tool(
+        "anticeil_calendar_get_event",
+        "Read calendar event",
+        "Read one Google Calendar event by id.",
+        %{
+          "eventId" => string_prop("Event id from anticeil_calendar_list_events.")
+        },
+        ["eventId"]
+      ),
+      connector_tool(
+        "anticeil_youtube_search",
+        "Search YouTube",
+        "Search YouTube videos.",
+        %{
+          "query" => string_prop("Search query."),
+          "maxResults" => limit_prop()
+        },
+        ["query"]
+      ),
+      connector_tool(
+        "anticeil_youtube_video_stats",
+        "YouTube video stats",
+        "Get statistics for YouTube videos.",
+        %{
+          "videoIds" => string_prop("Comma-separated video ids.")
+        },
+        ["videoIds"]
+      )
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
   end
@@ -219,6 +319,16 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_list_kanban" -> list_kanban(user_id, args)
       "anticeil_search_memories" -> search_memories(user_id, args)
       "anticeil_search_messages" -> search_messages(user_id, args)
+      "anticeil_gmail_search" -> gmail_search(user_id, args)
+      "anticeil_gmail_get_message" -> gmail_get_message(user_id, args)
+      "anticeil_gmail_list_labels" -> gmail_list_labels(user_id)
+      "anticeil_drive_search" -> drive_search(user_id, args)
+      "anticeil_drive_read_file" -> drive_read_file(user_id, args)
+      "anticeil_drive_list_files" -> drive_list_files(user_id, args)
+      "anticeil_calendar_list_events" -> calendar_list_events(user_id, args)
+      "anticeil_calendar_get_event" -> calendar_get_event(user_id, args)
+      "anticeil_youtube_search" -> youtube_search(user_id, args)
+      "anticeil_youtube_video_stats" -> youtube_video_stats(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -487,6 +597,95 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     |> String.replace("_", "\\_")
   end
 
+  defp gmail_search(user_id, args) do
+    connector_result(
+      "Gmail",
+      GmailApi.list_messages(user_id, connector_params(args, ["query", "maxResults"]))
+    )
+  end
+
+  defp gmail_get_message(user_id, args) do
+    with :ok <- require_field(trimmed(args["messageId"]), "messageId") do
+      connector_result("Gmail", GmailApi.get_message(user_id, args["messageId"]))
+    end
+  end
+
+  defp gmail_list_labels(user_id), do: connector_result("Gmail", GmailApi.list_labels(user_id))
+
+  defp drive_search(user_id, args) do
+    connector_result(
+      "Drive",
+      DriveFiles.search_files(user_id, connector_params(args, ["query", "maxResults"]))
+    )
+  end
+
+  defp drive_read_file(user_id, args) do
+    with :ok <- require_field(trimmed(args["fileId"]), "fileId") do
+      connector_result("Drive", DriveFiles.read_file(user_id, args["fileId"]))
+    end
+  end
+
+  defp drive_list_files(user_id, args) do
+    connector_result(
+      "Drive",
+      DriveFiles.list_files(user_id, connector_params(args, ["maxResults"]))
+    )
+  end
+
+  defp calendar_list_events(user_id, args) do
+    connector_result(
+      "Calendar",
+      CalendarEvents.list_events(
+        user_id,
+        connector_params(args, ["timeMin", "timeMax", "maxResults"])
+      )
+    )
+  end
+
+  defp calendar_get_event(user_id, args) do
+    with :ok <- require_field(trimmed(args["eventId"]), "eventId") do
+      connector_result("Calendar", CalendarEvents.get_event(user_id, args["eventId"]))
+    end
+  end
+
+  defp youtube_search(user_id, args) do
+    query = trimmed(args["query"])
+
+    with :ok <- require_field(query, "query") do
+      connector_result(
+        "YouTube",
+        YouTubeApi.search_videos(user_id, query, connector_params(args, ["maxResults"]))
+      )
+    end
+  end
+
+  defp youtube_video_stats(user_id, args) do
+    video_ids = trimmed(args["videoIds"])
+
+    with :ok <- require_field(video_ids, "videoIds") do
+      connector_result("YouTube", YouTubeApi.video_stats(user_id, video_ids))
+    end
+  end
+
+  defp connector_params(args, keys) do
+    keys
+    |> Enum.map(fn key -> {key, args[key]} end)
+    |> Enum.reject(fn {_key, value} -> value in [nil, ""] end)
+    |> Map.new()
+  end
+
+  defp connector_result(_provider, {:ok, data}), do: ok(%{"data" => data})
+
+  defp connector_result(provider, {:error, :not_connected}),
+    do: {:error, "Akun #{provider} belum terhubung. Hubungkan di Settings → Apps."}
+
+  defp connector_result(provider, {:error, reason})
+       when reason in [:invalid_token, :reconnect_required],
+       do: {:error, "Token #{provider} tidak valid. Hubungkan ulang akunnya."}
+
+  defp connector_result(provider, {:error, reason}),
+    do: {:error, "#{provider} gagal: #{inspect(reason)}"}
+
   defp authorize_colony(_user_id, ""), do: {:error, "colonyId wajib diisi."}
 
   defp authorize_colony(user_id, colony_id) do
@@ -540,6 +739,28 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
 
   defp annotations do
     %{"readOnlyHint" => true, "destructiveHint" => false, "openWorldHint" => false}
+  end
+
+  defp connector_tool(name, title, description, properties, required \\ []) do
+    %{
+      "name" => name,
+      "title" => title,
+      "description" =>
+        description <> " Requires the provider to be connected in the Anticeil account first.",
+      "inputSchema" => schema(properties, required),
+      "annotations" => annotations()
+    }
+  end
+
+  defp string_prop(description), do: %{"type" => "string", "description" => description}
+
+  defp limit_prop do
+    %{
+      "type" => "integer",
+      "minimum" => 1,
+      "maximum" => @max_limit,
+      "description" => "Max items (default #{@default_limit})."
+    }
   end
 
   defp schema(properties, required \\ []) do

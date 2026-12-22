@@ -48,6 +48,7 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert Enum.any?(tools, &(&1["name"] == "anticeil_list_colonies"))
     assert Enum.any?(tools, &(&1["name"] == "anticeil_list_friends"))
     assert Enum.any?(tools, &(&1["name"] == "anticeil_search_memories"))
+    assert Enum.any?(tools, &(&1["name"] == "anticeil_gmail_search"))
     assert Enum.all?(tools, &(&1["annotations"]["readOnlyHint"] == true))
 
     called =
@@ -161,6 +162,14 @@ defmodule AnticeilWeb.McpEndpointTest do
 
     missing = call_tool("anticeil_search_messages", %{}, raw_key)
     assert missing["isError"] == true
+  end
+
+  test "connector tools report a missing connection" do
+    session = sign_up("mcp-endpoint-gmail@example.com")
+    raw_key = create_api_key(session["token"])
+
+    result = call_tool("anticeil_gmail_search", %{"query" => "test"}, raw_key)
+    assert result["isError"] == true
   end
 
   test "unknown tool returns an MCP tool error" do
