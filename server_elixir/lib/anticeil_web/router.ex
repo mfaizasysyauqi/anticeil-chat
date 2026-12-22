@@ -48,6 +48,46 @@ defmodule AnticeilWeb.Router do
     get("/api/ws/copilot", CopilotWebsocketController, :upgrade)
   end
 
+  scope "/.well-known" do
+    pipe_through(:api)
+
+    get(
+      "/oauth-protected-resource",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+
+    get(
+      "/oauth-protected-resource/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+
+    get(
+      "/oauth-authorization-server",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+
+    get(
+      "/oauth-authorization-server/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+
+    get(
+      "/openid-configuration",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+
+    get(
+      "/openid-configuration/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :well_known
+    )
+  end
+
   scope "/mcp" do
     pipe_through(:api)
 

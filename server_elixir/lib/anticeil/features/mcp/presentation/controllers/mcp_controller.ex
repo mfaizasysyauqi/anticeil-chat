@@ -41,6 +41,15 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
     |> json(error_body(nil, -32000, "Method not allowed"))
   end
 
+  def well_known(conn, _params) do
+    conn
+    |> put_status(404)
+    |> json(%{
+      "error" => "not_found",
+      "message" => "No OAuth authorization server is published at this origin."
+    })
+  end
+
   defp respond(conn, %{"method" => "initialize"} = message, principal) do
     conn
     |> put_resp_header("mcp-session-id", new_session_id())
@@ -63,22 +72,32 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
   defp respond(conn, payload, principal) do
     case handle_message(payload, principal) do
       nil -> send_resp(conn, 202, "")
+      {:http_error, status, body} -> conn |> put_status(status) |> json(body)
       response -> mcp_reply(conn, response)
     end
   end
 
   defp mcp_reply(conn, responses) when is_list(responses) do
     conn
-    |> put_resp_content_type("text/event-stream")
+    |> put_resp_header("content-type", "text/event-stream")
     |> put_resp_header("cache-control", "no-cache")
-    |> send_resp(200, Enum.map_join(responses, &sse_event/1))
+    |> send_chunked(200)
+    |> chunk_body(Enum.map_join(responses, &sse_event/1))
   end
 
   defp mcp_reply(conn, response) do
     conn
-    |> put_resp_content_type("text/event-stream")
+    |> put_resp_header("content-type", "text/event-stream")
     |> put_resp_header("cache-control", "no-cache")
-    |> send_resp(200, sse_event(response))
+    |> send_chunked(200)
+    |> chunk_body(sse_event(response))
+  end
+
+  defp chunk_body(conn, body) do
+    case chunk(conn, body) do
+      {:ok, conn} -> conn
+      {:error, _reason} -> conn
+    end
   end
 
   defp sse_event(payload), do: "event: message\ndata: #{Jason.encode!(payload)}\n\n"
@@ -97,6 +116,14 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpController do
 
       method == "initialize" ->
         result_body(id, initialize_result(message))
+
+      method == "server/discover" ->
+        {:http_error, 400,
+         error_body(
+           id,
+           -32601,
+           "server/discover is not supported; this server implements MCP 2025-06-18"
+         )}
 
       method == "ping" ->
         result_body(id, %{})

@@ -33,7 +33,7 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert init.status == 200
     assert Plug.Conn.get_resp_header(init, "mcp-session-id") != []
 
-    init_body = hd(sse_body(init))
+    init_body = rpc_body(init)
     assert init_body["result"]["serverInfo"]["name"] == "anticeil"
     assert init_body["result"]["protocolVersion"] == "2025-06-18"
 
@@ -44,7 +44,7 @@ defmodule AnticeilWeb.McpEndpointTest do
 
     listed = mcp(%{"jsonrpc" => "2.0", "id" => 2, "method" => "tools/list"}, raw_key)
     assert listed.status == 200
-    tools = hd(sse_body(listed))["result"]["tools"]
+    tools = rpc_body(listed)["result"]["tools"]
     assert Enum.any?(tools, &(&1["name"] == "anticeil_list_colonies"))
     assert Enum.all?(tools, &(&1["annotations"]["readOnlyHint"] == true))
 
@@ -59,7 +59,7 @@ defmodule AnticeilWeb.McpEndpointTest do
         raw_key
       )
 
-    result = hd(sse_body(called))["result"]
+    result = rpc_body(called)["result"]
     assert result["isError"] == false
     assert is_binary(result["structuredContent"]["id"])
     assert result["structuredContent"]["id"] != ""
@@ -80,7 +80,7 @@ defmodule AnticeilWeb.McpEndpointTest do
         raw_key
       )
 
-    assert hd(sse_body(response))["result"]["isError"] == true
+    assert rpc_body(response)["result"]["isError"] == true
   end
 
   test "requires authentication" do
@@ -100,12 +100,17 @@ defmodule AnticeilWeb.McpEndpointTest do
 
   defp mcp(payload, token), do: request(:post, "/mcp", payload, token)
 
-  defp sse_body(conn) do
-    conn.resp_body
-    |> String.split(~r/\r?\n/)
-    |> Enum.filter(&String.starts_with?(&1, "data:"))
-    |> Enum.map(fn line ->
-      line |> String.replace_prefix("data:", "") |> String.trim() |> Jason.decode!()
-    end)
+  defp rpc_body(conn) do
+    if String.starts_with?(conn.resp_body, "event:") do
+      conn.resp_body
+      |> String.split(~r/\r?\n/)
+      |> Enum.filter(&String.starts_with?(&1, "data:"))
+      |> Enum.map(fn line ->
+        line |> String.replace_prefix("data:", "") |> String.trim() |> Jason.decode!()
+      end)
+      |> List.first()
+    else
+      json_body(conn)
+    end
   end
 end
