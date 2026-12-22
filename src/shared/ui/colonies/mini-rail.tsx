@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem } from '@/shared/ui/colonies/rail-friend-item';
@@ -82,7 +83,7 @@ export function MiniRail({
 }: ColonyRailProps) {
   const { t } = useTranslation();
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
-  const showDownloadButton = !isTauriRuntime();
+  const showDownloadButton = !isTauriRuntime() && !Capacitor.isNativePlatform();
 
   const {
     isFriendsMode,
