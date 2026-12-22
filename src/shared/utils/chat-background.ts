@@ -20,9 +20,7 @@ export function readChatBackground(): ChatBackgroundSettings {
 }
 
 export function chatBackgroundStyle(background: ChatBackgroundSettings): CSSProperties | undefined {
-  const base = backgroundLayers(background);
-
-  return base ? { ...base, backgroundAttachment: 'fixed' } : undefined;
+  return backgroundLayers(background);
 }
 
 export function previewBackgroundStyle(

@@ -194,169 +194,173 @@ export function MessagesFeed({
 
   return (
     <div
-      ref={feedRef}
       style={chatBackgroundStyle(effectiveBackground)}
-      className={cn(
-        'flex-1 min-h-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
-        channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
-          ? 'pl-3.5 sm:pl-4 md:pl-5 lg:pl-6 pr-3.5 sm:pr-4 md:pr-5 lg:pr-[18px]'
-          : channelPaddingClass
-      )}
+      className="relative flex-1 min-h-0"
     >
-      {!activeChannel ? (
-        <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
-          <div className="size-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
-            <Hash className="size-8 opacity-60" />
+      <div
+        ref={feedRef}
+        className={cn(
+          'absolute inset-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
+          channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
+            ? 'pl-3.5 sm:pl-4 md:pl-5 lg:pl-6 pr-3.5 sm:pr-4 md:pr-5 lg:pr-[18px]'
+            : channelPaddingClass
+        )}
+      >
+        {!activeChannel ? (
+          <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
+            <div className="size-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
+              <Hash className="size-8 opacity-60" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">
+              {t('Belum Ada Channel')}
+            </h3>
+            <p className="text-xs text-muted-foreground max-w-sm mb-5 leading-relaxed">
+              {t('Workspace ini belum memiliki channel. Buat channel pertama untuk mulai berkolaborasi dan berkomunikasi dengan tim.')}
+            </p>
+            <Button onClick={onOpenCreateChannel} size="sm" className="gap-1.5 shadow-2xs">
+              <Plus className="size-4" />
+              {t('Buat Channel Baru')}
+            </Button>
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-1">
-            {t('Belum Ada Channel')}
-          </h3>
-          <p className="text-xs text-muted-foreground max-w-sm mb-5 leading-relaxed">
-            {t('Workspace ini belum memiliki channel. Buat channel pertama untuk mulai berkolaborasi dan berkomunikasi dengan tim.')}
-          </p>
-          <Button onClick={onOpenCreateChannel} size="sm" className="gap-1.5 shadow-2xs">
-            <Plus className="size-4" />
-            {t('Buat Channel Baru')}
-          </Button>
-        </div>
-      ) : (
-        <>
-          <ChannelHero
-            activeChannel={activeChannel}
-            isGroupDm={isGroupDm}
-            isDm={isDm}
-            dmFriend={dmFriend}
-            mutualColonies={mutualColonies}
-            isFriend={isFriend}
-            isBlocked={isBlocked}
-            onOpenEditChannel={onOpenEditChannel}
-            onInviteGroupDm={() => setIsInviteGroupDmOpen(true)}
-            onClearDmHistory={() => setIsClearDmDialogOpen(true)}
-            onAddFriend={handleAddFriend}
-            onRemoveFriend={handleRemoveFriend}
-            onToggleBlock={handleToggleBlock}
-            t={t}
-          />
+        ) : (
+          <>
+            <ChannelHero
+              activeChannel={activeChannel}
+              isGroupDm={isGroupDm}
+              isDm={isDm}
+              dmFriend={dmFriend}
+              mutualColonies={mutualColonies}
+              isFriend={isFriend}
+              isBlocked={isBlocked}
+              onOpenEditChannel={onOpenEditChannel}
+              onInviteGroupDm={() => setIsInviteGroupDmOpen(true)}
+              onClearDmHistory={() => setIsClearDmDialogOpen(true)}
+              onAddFriend={handleAddFriend}
+              onRemoveFriend={handleRemoveFriend}
+              onToggleBlock={handleToggleBlock}
+              t={t}
+            />
 
-          <Separator className="my-4 bg-border/40" />
+            <Separator className="my-4 bg-border/40" />
 
-          {filteredMessages.length > 0 && hasMoreOlderMessages && (
-            <div className="flex justify-center pb-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={isLoadingOlderMessages}
-                onClick={handleLoadOlderClick}
-                className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
-              >
-                {isLoadingOlderMessages ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <ChevronUp className="size-3.5" />
-                )}
-                {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
-              </Button>
-            </div>
-          )}
+            {filteredMessages.length > 0 && hasMoreOlderMessages && (
+              <div className="flex justify-center pb-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isLoadingOlderMessages}
+                  onClick={handleLoadOlderClick}
+                  className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  {isLoadingOlderMessages ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <ChevronUp className="size-3.5" />
+                  )}
+                  {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
+                </Button>
+              </div>
+            )}
 
-          {filteredMessages.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              {t('Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!')}
-            </div>
-          ) : (
-            (() => {
-              const effectiveUnreadCount = Math.max(0, Number(unreadCount) || 0);
-              const unreadStartIndex =
-                effectiveUnreadCount > 0
-                  ? Math.max(0, filteredMessages.length - effectiveUnreadCount)
-                  : -1;
+            {filteredMessages.length === 0 ? (
+              <div className="py-12 text-center text-sm text-muted-foreground">
+                {t('Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!')}
+              </div>
+            ) : (
+              (() => {
+                const effectiveUnreadCount = Math.max(0, Number(unreadCount) || 0);
+                const unreadStartIndex =
+                  effectiveUnreadCount > 0
+                    ? Math.max(0, filteredMessages.length - effectiveUnreadCount)
+                    : -1;
 
-              return filteredMessages.map((msg, index) => {
-                const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
-                const isNewDay =
-                  !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');
-                const isUnreadDivider = index === unreadStartIndex && unreadStartIndex >= 0;
+                return filteredMessages.map((msg, index) => {
+                  const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
+                  const isNewDay =
+                    !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');
+                  const isUnreadDivider = index === unreadStartIndex && unreadStartIndex >= 0;
 
-                return (
-                  <React.Fragment key={msg.id}>
-                    {isNewDay && (
-                      <div className="relative my-5 flex items-center justify-center select-none">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-border/40" />
+                  return (
+                    <React.Fragment key={msg.id}>
+                      {isNewDay && (
+                        <div className="relative my-5 flex items-center justify-center select-none">
+                          <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-border/40" />
+                          </div>
+                          <span className="relative px-3 py-0.5 text-2xs font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
+                            {formatDateDivider(msg.createdAt, t, locale)}
+                          </span>
                         </div>
-                        <span className="relative px-3 py-0.5 text-2xs font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
-                          {formatDateDivider(msg.createdAt, t, locale)}
-                        </span>
-                      </div>
-                    )}
+                      )}
 
-                    {isUnreadDivider && (
-                      <div
-                        className="relative my-4 flex items-center select-none"
-                        id="anticeil-unread-divider"
-                      >
-                        <div className="w-full border-t border-destructive/80" />
-                        <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black label-caps text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
-                          {t('BARU')}
-                        </span>
-                      </div>
-                    )}
+                      {isUnreadDivider && (
+                        <div
+                          className="relative my-4 flex items-center select-none"
+                          id="anticeil-unread-divider"
+                        >
+                          <div className="w-full border-t border-destructive/80" />
+                          <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black label-caps text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
+                            {t('BARU')}
+                          </span>
+                        </div>
+                      )}
 
-                    <MessageItem
-                      msg={msg}
-                      currentUser={currentUser}
-                      activeChannel={activeChannel}
-                      activeColony={colonies?.find((c) => c.id === activeChannel?.colonyId) || null}
-                      friendsList={friends?.allFriends || []}
-                      claimedGifts={claimedGifts}
-                      setClaimedGifts={setClaimedGifts}
-                      onToggleReaction={onToggleReaction}
-                      onTogglePin={onTogglePin}
-                      onReply={onReply}
-                      onStartThread={onStartThread}
-                      onEditMessage={onEditMessage}
-                      onDeleteMessage={onDeleteMessage}
-                      onJoinAntApp={onJoinAntApp}
-                      onJumpToMessage={onJumpToMessage}
-                      activeAntAppId={activeAntAppId}
-                      activeCallChannelId={activeCallChannelId}
-                      members={members}
-                      allMessages={filteredMessages}
-                      translationEntry={translations[msg.id]}
-                      isTranslating={Boolean(translatingIds[msg.id])}
-                      onTranslateMessage={onTranslateMessage}
-                      onHideTranslation={onHideTranslation}
-                      t={t}
-                    />
-                  </React.Fragment>
-                );
-              });
-            })()
-          )}
-        </>
-      )}
+                      <MessageItem
+                        msg={msg}
+                        currentUser={currentUser}
+                        activeChannel={activeChannel}
+                        activeColony={colonies?.find((c) => c.id === activeChannel?.colonyId) || null}
+                        friendsList={friends?.allFriends || []}
+                        claimedGifts={claimedGifts}
+                        setClaimedGifts={setClaimedGifts}
+                        onToggleReaction={onToggleReaction}
+                        onTogglePin={onTogglePin}
+                        onReply={onReply}
+                        onStartThread={onStartThread}
+                        onEditMessage={onEditMessage}
+                        onDeleteMessage={onDeleteMessage}
+                        onJoinAntApp={onJoinAntApp}
+                        onJumpToMessage={onJumpToMessage}
+                        activeAntAppId={activeAntAppId}
+                        activeCallChannelId={activeCallChannelId}
+                        members={members}
+                        allMessages={filteredMessages}
+                        translationEntry={translations[msg.id]}
+                        isTranslating={Boolean(translatingIds[msg.id])}
+                        onTranslateMessage={onTranslateMessage}
+                        onHideTranslation={onHideTranslation}
+                        t={t}
+                      />
+                    </React.Fragment>
+                  );
+                });
+              })()
+            )}
+          </>
+        )}
 
-      <GroupDmInviteDialog
-        open={isInviteGroupDmOpen}
-        onOpenChange={setIsInviteGroupDmOpen}
-        activeChannel={activeChannel}
-        friends={friends}
-        members={members}
-        currentUser={currentUser}
-        onAddMemberToGroup={onAddMemberToGroup}
-        t={t}
-      />
+        <GroupDmInviteDialog
+          open={isInviteGroupDmOpen}
+          onOpenChange={setIsInviteGroupDmOpen}
+          activeChannel={activeChannel}
+          friends={friends}
+          members={members}
+          currentUser={currentUser}
+          onAddMemberToGroup={onAddMemberToGroup}
+          t={t}
+        />
 
-      <ClearDmHistoryDialog
-        open={isClearDmDialogOpen}
-        onOpenChange={setIsClearDmDialogOpen}
-        activeChannel={activeChannel}
-        dmFriend={dmFriend}
-        t={t}
-      />
+        <ClearDmHistoryDialog
+          open={isClearDmDialogOpen}
+          onOpenChange={setIsClearDmDialogOpen}
+          activeChannel={activeChannel}
+          dmFriend={dmFriend}
+          t={t}
+        />
 
-      <div ref={messagesEndRef} />
+        <div ref={messagesEndRef} />
+      </div>
     </div>
   );
 }
