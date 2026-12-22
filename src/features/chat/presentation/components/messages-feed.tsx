@@ -15,6 +15,7 @@ import {
   chatBackgroundStyle,
   readChatBackground,
 } from '@/shared/utils/chat-background';
+import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -169,6 +170,9 @@ export function MessagesFeed({
   }, [colonies]);
 
   const [chatBackground, setChatBackground] = useState(readChatBackground);
+  const [previewBackground, setPreviewBackground] = useState<ChatBackgroundSettings | null>(
+    null,
+  );
 
   useEffect(() => {
     const onUpdate = () => setChatBackground(readChatBackground());
@@ -176,10 +180,22 @@ export function MessagesFeed({
     return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
   }, []);
 
+  useEffect(() => {
+    const onPreview = (event: Event) => {
+      const detail = (event as CustomEvent<ChatBackgroundSettings | null>).detail;
+      setPreviewBackground(detail ?? null);
+    };
+
+    window.addEventListener('anticeil_chat_background_preview', onPreview);
+    return () => window.removeEventListener('anticeil_chat_background_preview', onPreview);
+  }, []);
+
+  const effectiveBackground = previewBackground ?? chatBackground;
+
   return (
     <div
       ref={feedRef}
-      style={chatBackgroundStyle(chatBackground)}
+      style={chatBackgroundStyle(effectiveBackground)}
       className={cn(
         'flex-1 min-h-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
         channelPaddingClass === CHANNEL_HORIZONTAL_PADDING

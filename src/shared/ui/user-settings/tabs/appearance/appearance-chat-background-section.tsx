@@ -15,6 +15,7 @@ import { uploadMediaToR2 } from '@/shared/utils/upload';
 import {
   DEFAULT_CHAT_BACKGROUND_OPACITY,
   MAX_CHAT_BACKGROUND_OPACITY,
+  chatBackgroundStyle,
   compressImageForUpload,
   readChatBackground,
 } from '@/shared/utils/chat-background';
@@ -25,44 +26,79 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export function AppearanceChatBackgroundSection() {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [background, setBackground] = useState<ChatBackgroundSettings>(readChatBackground);
-  const [isUploading, setIsUploading] = useState(false);
+  const previewUrlRef = useRef<string | null>(null);
+  const [saved, setSaved] = useState<ChatBackgroundSettings>(readChatBackground);
+  const [draft, setDraft] = useState<ChatBackgroundSettings>(readChatBackground);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const draftOpacity = draft.overlayOpacity ?? DEFAULT_CHAT_BACKGROUND_OPACITY;
+
+  const isDirty =
+    pendingFile != null ||
+    (draft.imageUrl ?? null) !== (saved.imageUrl ?? null) ||
+    draftOpacity !== (saved.overlayOpacity ?? DEFAULT_CHAT_BACKGROUND_OPACITY);
+
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
+
+  const effectivePreviewUrl = previewUrl ?? draft.imageUrl ?? null;
 
   useEffect(() => {
-    const onUpdate = () => setBackground(readChatBackground());
+    const onUpdate = () => {
+      const next = readChatBackground();
+      setSaved(next);
+      if (!isDirtyRef.current) setDraft(next);
+    };
+
     window.addEventListener('anticeil_user_settings_updated', onUpdate);
     return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
   }, []);
 
-  const persist = async (next: ChatBackgroundSettings) => {
-    setBackground(next);
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('anticeil_chat_background_preview', {
+        detail: isDirty
+          ? { imageUrl: effectivePreviewUrl, overlayOpacity: draftOpacity }
+          : null,
+      }),
+    );
+  }, [isDirty, effectivePreviewUrl, draftOpacity]);
 
-    try {
-      const res = await api.put<UserSettings>('/v1/users/me/settings', {
-        appearance: { chatBackground: next },
-      });
+  useEffect(
+    () => () => {
+      window.dispatchEvent(new CustomEvent('anticeil_chat_background_preview', { detail: null }));
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    },
+    [],
+  );
 
-      const current = readCachedUserSettings();
-      const merged = mergeUserSettings(
-        current,
-        res && typeof res === 'object' ? res : current,
-      );
-
-      const finalSettings = {
-        ...merged,
-        appearance: { ...merged.appearance, chatBackground: next },
-      };
-
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(finalSettings));
-      emitUserSettingsUpdated(finalSettings);
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : t('Gagal menyimpan latar belakang chat.'),
-      );
-    }
+  const clearPendingFile = () => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = null;
+    setPreviewUrl(null);
+    setPendingFile(null);
   };
 
-  const handleFile = async (file: File | undefined) => {
+  const persistSettings = async (next: ChatBackgroundSettings) => {
+    const res = await api.put<UserSettings>('/v1/users/me/settings', {
+      appearance: { chatBackground: next },
+    });
+
+    const current = readCachedUserSettings();
+    const merged = mergeUserSettings(current, res && typeof res === 'object' ? res : current);
+
+    const finalSettings = {
+      ...merged,
+      appearance: { ...merged.appearance, chatBackground: next },
+    };
+
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(finalSettings));
+    emitUserSettingsUpdated(finalSettings);
+  };
+
+  const handleFile = (file: File | undefined) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -70,30 +106,55 @@ export function AppearanceChatBackgroundSection() {
       return;
     }
 
-    setIsUploading(true);
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const url = URL.createObjectURL(file);
+    previewUrlRef.current = url;
+    setPreviewUrl(url);
+    setPendingFile(file);
+    if (inputRef.current) inputRef.current.value = '';
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
 
     try {
-      const prepared = await compressImageForUpload(file);
+      let imageUrl = draft.imageUrl ?? null;
 
-      if (prepared.size > MAX_FILE_BYTES) {
-        toast.error(t('Ukuran gambar maksimal 10 MB.'));
-        return;
+      if (pendingFile) {
+        const prepared = await compressImageForUpload(pendingFile);
+
+        if (prepared.size > MAX_FILE_BYTES) {
+          toast.error(t('Ukuran gambar maksimal 10 MB.'));
+          return;
+        }
+
+        const uploaded = await uploadMediaToR2(prepared, prepared.name, { scope: 'asset' });
+        if (!uploaded.url) throw new Error(t('Gagal mengunggah gambar.'));
+        imageUrl = uploaded.url;
       }
 
-      const uploaded = await uploadMediaToR2(prepared, prepared.name, { scope: 'asset' });
-      if (!uploaded.url) throw new Error(t('Gagal mengunggah gambar.'));
-
-      await persist({ ...background, imageUrl: uploaded.url });
+      const next: ChatBackgroundSettings = { imageUrl, overlayOpacity: draftOpacity };
+      await persistSettings(next);
+      setSaved(next);
+      setDraft(next);
+      clearPendingFile();
       toast.success(t('Latar belakang chat diperbarui.'));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('Gagal mengunggah gambar.'));
     } finally {
-      setIsUploading(false);
-      if (inputRef.current) inputRef.current.value = '';
+      setIsSaving(false);
     }
   };
 
-  const opacity = background.overlayOpacity ?? DEFAULT_CHAT_BACKGROUND_OPACITY;
+  const handleCancel = () => {
+    clearPendingFile();
+    setDraft(saved);
+  };
+
+  const handleRemove = () => {
+    clearPendingFile();
+    setDraft((prev) => ({ ...prev, imageUrl: null }));
+  };
 
   return (
     <div className="space-y-3">
@@ -102,79 +163,76 @@ export function AppearanceChatBackgroundSection() {
       </div>
 
       <div className="rounded-xl border border-border/70 bg-card p-3.5 space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="size-12 rounded-lg border border-border/60 bg-muted/40 overflow-hidden flex items-center justify-center shrink-0">
-            {background.imageUrl ? (
-              <img src={background.imageUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <ImageIcon className="size-5 text-muted-foreground" />
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-foreground">{t('Gambar latar chat')}</div>
-            <div className="text-2xs text-muted-foreground">{t('PNG/JPG, maksimal 5 MB.')}</div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              disabled={isUploading}
-              onClick={() => inputRef.current?.click()}
-              className="h-8 text-xs font-semibold cursor-pointer"
-            >
-              {isUploading ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Upload className="size-3.5" />
-              )}
-              {isUploading
-                ? t('Mengunggah...')
-                : background.imageUrl
-                  ? t('Ganti')
-                  : t('Pilih gambar')}
-            </Button>
-
-            {background.imageUrl && (
-              <button
-                type="button"
-                onClick={() => void persist({ ...background, imageUrl: null })}
-                className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-colors cursor-pointer"
-                title={t('Hapus')}
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            )}
-          </div>
+        <div className="text-2xs font-semibold text-muted-foreground label-caps">
+          {t('Pratinjau')}
         </div>
 
         <div
-          className={
-            background.imageUrl
-              ? 'space-y-1.5'
-              : 'space-y-1.5 opacity-50 pointer-events-none select-none'
-          }
+          className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-muted/30"
+          style={chatBackgroundStyle({
+            imageUrl: effectivePreviewUrl,
+            overlayOpacity: draftOpacity,
+          })}
         >
+          {!effectivePreviewUrl && (
+            <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+              <ImageIcon className="size-6" />
+              <span className="text-2xs">{t('Pilih gambar dulu untuk melihat pratinjau.')}</span>
+            </div>
+          )}
+
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end gap-2">
+            <div className="rounded-2xl rounded-bl-md bg-primary px-2.5 py-1.5 text-2xs font-semibold text-primary-foreground shadow-sm">
+              {t('Contoh pesan yang dikirim')}
+            </div>
+            <div className="rounded-2xl rounded-br-md border border-border/70 bg-card px-2.5 py-1.5 text-2xs text-foreground shadow-sm">
+              {t('Contoh balasan teman')}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={isSaving}
+            onClick={() => inputRef.current?.click()}
+            className="h-8 text-xs font-semibold cursor-pointer"
+          >
+            <Upload className="size-3.5" />
+            {draft.imageUrl || pendingFile ? t('Ganti') : t('Pilih gambar')}
+          </Button>
+
+          {(draft.imageUrl || pendingFile) && (
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-colors cursor-pointer"
+              title={t('Hapus')}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
+
+          <span className="ml-auto text-2xs text-muted-foreground">
+            {t('PNG/JPG, maksimal 10 MB.')}
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-foreground">
             <span>{t('Kegelapan overlay')}</span>
-            <span className="text-muted-foreground">{opacity}%</span>
+            <span className="text-muted-foreground">{draftOpacity}%</span>
           </div>
           <input
             type="range"
             min={0}
             max={MAX_CHAT_BACKGROUND_OPACITY}
             step={5}
-            value={opacity}
+            value={draftOpacity}
             onChange={(event) =>
-              setBackground((prev) => ({ ...prev, overlayOpacity: Number(event.target.value) }))
-            }
-            onMouseUp={(event) =>
-              void persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
-            }
-            onTouchEnd={(event) =>
-              void persist({ ...background, overlayOpacity: Number(event.currentTarget.value) })
+              setDraft((prev) => ({ ...prev, overlayOpacity: Number(event.target.value) }))
             }
             className="w-full accent-primary cursor-pointer"
           />
@@ -188,9 +246,39 @@ export function AppearanceChatBackgroundSection() {
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(event) => void handleFile(event.target.files?.[0])}
+          onChange={(event) => handleFile(event.target.files?.[0])}
         />
       </div>
+
+      {isDirty && (
+        <div className="fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4 pointer-events-none">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 shadow-xl backdrop-blur">
+            <span className="text-xs font-medium text-muted-foreground">
+              {t('Perubahan belum disimpan')}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={isSaving}
+              onClick={handleCancel}
+              className="h-8 text-xs font-semibold cursor-pointer"
+            >
+              {t('Batalkan')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isSaving}
+              onClick={() => void handleSave()}
+              className="h-8 text-xs font-bold cursor-pointer"
+            >
+              {isSaving && <Loader2 className="size-3.5 animate-spin" />}
+              {isSaving ? t('Menyimpan...') : t('Simpan')}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

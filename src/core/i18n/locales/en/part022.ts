@@ -412,4 +412,9 @@ export const enPart022: Record<string, string> = {
     "A black overlay over the image keeps message text readable.",
   "Ukuran gambar maksimal 10 MB.": "Image must be 10 MB or smaller.",
   "Gagal menyimpan latar belakang chat.": "Failed to save the chat background.",
+  "PNG/JPG, maksimal 10 MB.": "PNG/JPG, up to 10 MB.",
+  "Perubahan belum disimpan": "Unsaved changes",
+  "Pilih gambar dulu untuk melihat pratinjau.": "Pick an image to see the preview.",
+  "Contoh pesan yang dikirim": "Example sent message",
+  "Contoh balasan teman": "Example friend reply",
 };
