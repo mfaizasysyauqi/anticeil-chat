@@ -68,7 +68,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   def authorize(conn, params) do
     client_id = to_string(params["client_id"] || "")
     redirect_uri = to_string(params["redirect_uri"] || "")
-    client = McpOAuthServer.get_client(client_id)
+    client = McpOAuthServer.resolve_client(client_id)
 
     cond do
       client == nil ->
@@ -175,7 +175,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     if approved == [] do
       consent_page(
         conn,
-        McpOAuthServer.get_client(to_string(params["client_id"])),
+        McpOAuthServer.resolve_client(to_string(params["client_id"])),
         params,
         "Pilih minimal satu izin.",
         principal
@@ -253,7 +253,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         else: "Aplikasi MCP"
 
     html(conn, 200, """
-    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings Ã¢â€ â€™ Account Ã¢â€ â€™ API Keys pada aplikasi Anticeil.</p></div></body></html>
+    <html><body style="font-family:sans-serif;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="max-width:420px;width:100%"><h3>Hubungkan #{escape_html(client_name)} ke Anticeil</h3><p style="color:#a1a1aa;font-size:13px">Pilih izin yang kamu berikan. Aplikasi hanya bisa memakai yang kamu centang.</p>#{error_html}<form method="post" action="/api/v1/mcp/oauth/authorize">#{hidden}#{csrf_hidden}<div style="margin:12px 0">#{checkboxes}</div>#{identity_field}<button type="submit" style="width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#000;font-weight:700;cursor:pointer">Hubungkan</button></form><p style="color:#52525b;font-size:11px">Key dibuat di Settings ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Account ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ API Keys pada aplikasi Anticeil.</p></div></body></html>
     """)
   end
 

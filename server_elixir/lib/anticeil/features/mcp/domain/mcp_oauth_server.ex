@@ -1,10 +1,12 @@
 defmodule Anticeil.Features.Mcp.Domain.McpOAuthServer do
   alias Anticeil.Core.Kv
   alias Anticeil.Features.Auth.Data.ApiKeys
+  alias Anticeil.Features.Connectors.Data.Clients.McpClient
 
   @access_ttl_ms 60 * 60 * 1000
   @refresh_ttl_ms 30 * 24 * 60 * 60 * 1000
   @code_ttl_ms 10 * 60 * 1000
+  @cimd_cache_ttl_ms 60 * 60 * 1000
 
   def access_ttl_seconds, do: div(@access_ttl_ms, 1000)
 
@@ -38,6 +40,15 @@ defmodule Anticeil.Features.Mcp.Domain.McpOAuthServer do
     case Kv.get(client_key(to_string(client_id)), nil) do
       %{"clientId" => _} = client -> client
       _ -> nil
+    end
+  end
+
+  def resolve_client(client_id) do
+    client_id = to_string(client_id)
+
+    case get_client(client_id) do
+      %{} = client -> client
+      nil -> if cimd_client_id?(client_id), do: fetch_cimd_client(client_id), else: nil
     end
   end
 
@@ -184,6 +195,73 @@ defmodule Anticeil.Features.Mcp.Domain.McpOAuthServer do
   defp scopes_list(nil), do: []
   defp scopes_list(scope) when is_binary(scope), do: String.split(scope, " ", trim: true)
   defp scopes_list(_scope), do: []
+
+  defp cimd_client_id?(client_id), do: String.starts_with?(client_id, "https://")
+
+  defp fetch_cimd_client(url) do
+    cache_key = "mcp_oauth_cimd_#{url}"
+
+    case Kv.get(cache_key, nil) do
+      %{"clientId" => ^url, "fetchedAt" => fetched_at} = cached when is_integer(fetched_at) ->
+        if now() - fetched_at < @cimd_cache_ttl_ms, do: cached, else: refresh_cimd(cache_key, url)
+
+      _ ->
+        refresh_cimd(cache_key, url)
+    end
+  end
+
+  defp refresh_cimd(cache_key, url) do
+    case fetch_cimd_metadata(url) do
+      %{} = client ->
+        Kv.set(cache_key, Map.put(client, "fetchedAt", now()))
+        client
+
+      _ ->
+        nil
+    end
+  end
+
+  defp fetch_cimd_metadata(url) do
+    with {:ok, safe_url} <- McpClient.validate_url(url),
+         options = [retry: false, redirect: false, receive_timeout: 10_000] ++ http_options(),
+         {:ok, %{status: status, body: body}} when status in 200..299 <-
+           Req.get(safe_url, options),
+         {:ok, metadata} <- decode_metadata(body) do
+      redirect_uris =
+        metadata["redirect_uris"]
+        |> List.wrap()
+        |> Enum.filter(&is_binary/1)
+        |> Enum.map(&String.trim/1)
+        |> Enum.reject(&(&1 == ""))
+
+      if redirect_uris == [] do
+        nil
+      else
+        %{
+          "clientId" => url,
+          "clientName" => client_name(metadata["client_name"]),
+          "redirectUris" => redirect_uris
+        }
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  defp decode_metadata(body) when is_map(body), do: {:ok, body}
+
+  defp decode_metadata(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, %{} = map} -> {:ok, map}
+      _ -> :error
+    end
+  end
+
+  defp decode_metadata(_body), do: :error
+
+  defp http_options do
+    Application.get_env(:anticeil_chat_api, :mcp_http_options, [])
+  end
 
   defp client_name(nil), do: "Aplikasi MCP"
 

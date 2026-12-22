@@ -210,6 +210,49 @@ defmodule AnticeilWeb.McpOAuthServerTest do
     assert response.resp_body =~ "Pilih minimal satu izin."
   end
 
+  test "authorizes a CIMD client by fetching its client metadata" do
+    Application.put_env(:anticeil_chat_api, :mcp_allow_private_hosts, true)
+    Application.put_env(:anticeil_chat_api, :mcp_http_options, plug: {Req.Test, __MODULE__})
+
+    on_exit(fn ->
+      Application.delete_env(:anticeil_chat_api, :mcp_allow_private_hosts)
+      Application.delete_env(:anticeil_chat_api, :mcp_http_options)
+    end)
+
+    client_id = "https://localhost:8443/client.json"
+    redirect_uri = "http://localhost:9999/callback"
+
+    Req.Test.stub(__MODULE__, fn conn ->
+      assert conn.request_path == "/client.json"
+
+      Req.Test.json(conn, %{
+        "client_id" => client_id,
+        "client_name" => "CIMD Client",
+        "redirect_uris" => [redirect_uri]
+      })
+    end)
+
+    session = sign_up("mcp-oauth-cimd@example.com")
+    verifier = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
+    challenge = :crypto.hash(:sha256, verifier) |> Base.url_encode64(padding: false)
+
+    query =
+      URI.encode_query(%{
+        "client_id" => client_id,
+        "redirect_uri" => redirect_uri,
+        "response_type" => "code",
+        "code_challenge" => challenge,
+        "code_challenge_method" => "S256",
+        "scope" => "chat:read"
+      })
+
+    authorize = request(:get, "/api/v1/mcp/oauth/authorize?#{query}", nil, session["token"])
+
+    assert authorize.status == 302
+    location = Plug.Conn.get_resp_header(authorize, "location") |> List.first()
+    assert String.starts_with?(location, redirect_uri <> "?")
+  end
+
   test "rejects a wrong PKCE verifier" do
     session = sign_up("mcp-oauth-pkce@example.com")
     redirect_uri = "http://localhost:9999/callback"
