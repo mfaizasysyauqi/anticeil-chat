@@ -91,7 +91,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
 
     recordTextMessage();
 
-    const { currentUserId, currentUserName, contentToSend, chosenAttachment, finalAttachments, payload } =
+    const { currentUserId, currentUserName, myRole, contentToSend, chosenAttachment, finalAttachments, payload } =
       buildMessageSendPayload({
         currentUser,
         activeChannel,
@@ -202,6 +202,33 @@ export function useMessageSend(options: UseMessageActionsOptions) {
         const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload: outbound });
 
         if (queued) {
+          const pendingId = `pending_${queued}`;
+
+          setMessagesMap((prev) => {
+            const list = prev[activeChannel.id] || [];
+            if (list.some((message) => message.id === pendingId)) return prev;
+
+            return {
+              ...prev,
+              [activeChannel.id]: [
+                ...list,
+                {
+                  id: pendingId,
+                  channelId: activeChannel.id,
+                  senderId: currentUserId,
+                  senderName: currentUserName,
+                  senderEmail: currentUser?.email || 'user@anticeil.com',
+                  senderAvatar: currentUser?.imageUrl ?? null,
+                  senderRole: myRole,
+                  content: contentToSend,
+                  createdAt: new Date().toISOString(),
+                  attachments: finalAttachments,
+                  pending: true,
+                },
+              ],
+            };
+          });
+
           notifyOutboxChanged();
           toast.info(t('Tidak ada koneksi. Pesan disimpan dan akan dikirim saat online.'));
           return;

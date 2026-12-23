@@ -381,7 +381,9 @@ export function MessagesFeed({
           t={t}
         />
 
-        {pendingOutbox.map((item) => {
+        {pendingOutbox
+          .filter((item) => item.op === 'edit' || item.op === 'delete' || item.failed === true)
+          .map((item) => {
           const isPendingDelete = item.op === 'delete';
           const isPendingEdit = item.op === 'edit';
           const content = isPendingDelete ? '' : readOutboxContent(item.payload);

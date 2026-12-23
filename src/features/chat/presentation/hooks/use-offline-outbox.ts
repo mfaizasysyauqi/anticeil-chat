@@ -54,9 +54,12 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
 
           if (saved?.id) {
             setMessagesMap((prev) => {
-              const list = prev[item.channelId] || [];
-              if (list.some((message) => message.id === saved.id)) return prev;
-              return { ...prev, [item.channelId]: [...list, saved] };
+              const list = (prev[item.channelId] || []).filter(
+                (message) => message.id !== `pending_${item.id}`,
+              );
+
+              if (!list.some((message) => message.id === saved.id)) list.push(saved);
+              return { ...prev, [item.channelId]: list };
             });
           }
 
@@ -64,6 +67,12 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
         } catch (err) {
           if (isPermanentFailure(err)) {
             await updateOutboxMessage(item.id, { failed: true, error: errorText(err) });
+            setMessagesMap((prev) => ({
+              ...prev,
+              [item.channelId]: (prev[item.channelId] || []).filter(
+                (message) => message.id !== `pending_${item.id}`,
+              ),
+            }));
             changed = true;
             continue;
           }
@@ -92,6 +101,31 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
       window.clearInterval(timer);
     };
   }, [flush]);
+
+  useEffect(() => {
+    const reconcilePending = async () => {
+      const outbox = await listOutboxMessages();
+      const valid = new Set(outbox.map((item) => `pending_${item.id}`));
+
+      setMessagesMap((prev) => {
+        let changed = false;
+        const next: Record<string, ColonyMessage[]> = {};
+
+        for (const [key, list] of Object.entries(prev)) {
+          const filtered = list.filter((message) => !message.pending || valid.has(message.id));
+          if (filtered.length !== list.length) changed = true;
+          next[key] = filtered;
+        }
+
+        return changed ? next : prev;
+      });
+    };
+
+    void reconcilePending();
+    window.addEventListener('anticeil_outbox_changed', reconcilePending);
+
+    return () => window.removeEventListener('anticeil_outbox_changed', reconcilePending);
+  }, [setMessagesMap]);
 }
 
 export function useOutboxMessages(channelId: string | undefined): OutboxMessage[] {
