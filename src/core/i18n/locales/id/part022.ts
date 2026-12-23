@@ -420,4 +420,9 @@ export const idPart022: Record<string, string> = {
   "Desktop": "Desktop",
   "Geser gambar untuk mengatur posisi, lalu simpan.":
     "Geser gambar untuk mengatur posisi, lalu simpan.",
+  "Pembaruan aplikasi tersedia": "Pembaruan aplikasi tersedia",
+  "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
+    "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.",
+  "Nanti": "Nanti",
+  "Perbarui sekarang": "Perbarui sekarang",
 };

@@ -40,6 +40,8 @@ defmodule AnticeilWeb.Router do
 
     get("/api/v1/chat-api/health", HealthController, :show)
     get("/v1/chat-api/health", HealthController, :show)
+    get("/v1/app/versions", AppVersionController, :show)
+    get("/api/v1/app/versions", AppVersionController, :show)
     get("/api/guilds/:id/widget.json", CommunityWidgetController, :widget_json)
     get("/widget", CommunityWidgetController, :widget_html)
     get("/api/socket.io", SocketIOController, :handle)

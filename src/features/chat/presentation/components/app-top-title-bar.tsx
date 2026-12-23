@@ -3,6 +3,7 @@ import { HelpCircle, Minus, Square, X, ArrowLeft, ArrowRight, RotateCw } from 'l
 import { Button } from '@/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { InboxPopover } from '@/shared/ui/inbox/inbox-popover';
+import { AppUpdateButton } from '@/shared/ui/app-update-button';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
@@ -115,6 +116,7 @@ export function AppTopTitleBar({
       {/* Right: Global Actions (Inbox Popover, Help / Docs, and Desktop Window Controls) */}
       <div className="flex items-center justify-end gap-1 min-w-16 sm:min-w-48 shrink-0">
         {/* Global Inbox Popover */}
+        <AppUpdateButton />
         <InboxPopover
           onJumpToNotification={onJumpToNotification}
           triggerClassName="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded"

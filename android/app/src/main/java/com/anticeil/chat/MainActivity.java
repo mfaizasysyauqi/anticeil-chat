@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         bridge.getWebView().addJavascriptInterface(new ThemeBridge(), "AnticeilNativeTheme");
+        bridge.getWebView().addJavascriptInterface(new AppInfoBridge(), "AnticeilNativeApp");
         applyBars("#09090b", false);
     }
 
@@ -52,6 +53,30 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setBars(String color, boolean lightIcons) {
             applyBars(color, lightIcons);
+        }
+    }
+
+    public class AppInfoBridge {
+        @JavascriptInterface
+        public String getVersion() {
+            try {
+                android.content.pm.PackageInfo info =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName == null ? "" : info.versionName;
+            } catch (Exception error) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public int getVersionCode() {
+            try {
+                android.content.pm.PackageInfo info =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                return android.os.Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode;
+            } catch (Exception error) {
+                return 0;
+            }
         }
     }
 }
