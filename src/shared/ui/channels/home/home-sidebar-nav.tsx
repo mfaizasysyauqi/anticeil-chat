@@ -1,5 +1,6 @@
 import { Users, Globe, Mail, Calendar, Backpack, Store, Rocket, Map as MapIcon } from 'lucide-react';
 import { CountBadge } from '@/shared/ui/badge';
+import { RailDivider } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
 
 type HomeView =
@@ -87,6 +88,8 @@ export function HomeSidebarNav({
         <span className="flex-1 font-medium">{t('Permintaan Pesan')}</span>
         <CountBadge count={msgReqBadge} className="ml-auto" />
       </button>
+
+      <RailDivider className="mx-1 my-2" />
 
       <button onClick={() => go('calendar')} className={navItemClasses(isActive('calendar'))}>
         <Calendar className={navIconClasses(isActive('calendar'))} />
