@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSplitPercent } from '@/shared/hooks/use-split-resize';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
+import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import {
   ANT_APPS,
   resolveInterviewCopilotAlias,
@@ -26,6 +27,16 @@ export function useStandaloneAntApp({
   const { percent: splitPercent, setPercent: setSplitPercent } = useSplitPercent({
     storageKey: 'anticeil_ant_apps_split_percent',
   });
+
+  useEffect(() => {
+    const tryRestore = () => {
+      const pending = useFloatingAntAppStore.getState().consumeRestore();
+      if (!pending) return;
+      setPanes((prev) => openIntoPanes(prev, pending.id));
+    };
+    tryRestore();
+    return useFloatingAntAppStore.subscribe(tryRestore);
+  }, []);
 
   const onRequestLaunchRef = useRef(onRequestLaunch);
   useEffect(() => {

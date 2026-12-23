@@ -18,6 +18,7 @@ export function FloatingAntAppLayer() {
   const restoreHref = useFloatingAntAppStore((state) => state.restoreHref);
   const setMode = useFloatingAntAppStore((state) => state.setMode);
   const setPosition = useFloatingAntAppStore((state) => state.setPosition);
+  const requestRestore = useFloatingAntAppStore((state) => state.requestRestore);
   const close = useFloatingAntAppStore((state) => state.close);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
     null,
@@ -81,7 +82,9 @@ export function FloatingAntAppLayer() {
   };
 
   const restoreToPage = () => {
+    const target = app;
     const href = restoreHref;
+    if (target) requestRestore(target);
     close();
     if (href) navigate(href);
   };
