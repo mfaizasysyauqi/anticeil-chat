@@ -188,7 +188,7 @@ export function AddFriendTab({
                 return (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-card border border-border/60 hover:border-primary/30 transition-all shadow-2xs"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-card border border-border/60 hover:border-primary/30 transition-all shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-3">
                       <Avatar className="size-10 shrink-0 border border-border/50">

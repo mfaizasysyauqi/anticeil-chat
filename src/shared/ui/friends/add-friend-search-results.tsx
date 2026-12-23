@@ -92,7 +92,7 @@ export function AddFriendSearchResults({
           return (
             <div
               key={user.id}
-              className="flex items-center justify-between p-2 rounded-lg bg-card/80 hover:bg-accent/40 border border-border/40 transition-colors"
+              className="w-full flex items-center justify-between p-2 rounded-lg bg-card/80 hover:bg-accent/40 border border-border/40 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
                 <Avatar className="size-9 shrink-0 border border-border/50">
