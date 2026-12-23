@@ -86,7 +86,7 @@ export function LiveLocationStrip({
           return (
             <div key={share.id} className="flex items-start gap-2.5">
               <CommunityAvatar name={user.name} imageUrl={user.avatar} size={32} />
-              <div className="min-w-0 max-w-sm flex-1 rounded-xl border border-border/70 bg-card px-3 py-2 shadow-xs">
+              <div className="w-fit min-w-0 max-w-sm rounded-xl border border-border/70 bg-card px-3 py-2 shadow-xs">
                 <div className="flex items-center gap-1.5">
                   <MapPin className="size-3.5 shrink-0 text-success-text" />
                   <p className="truncate text-xs font-semibold text-foreground">
