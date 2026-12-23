@@ -22,6 +22,8 @@ export interface OutboxMessage<Payload = unknown> {
   channelId: string;
   payload: Payload;
   createdAt: number;
+  op?: 'send' | 'edit' | 'delete';
+  targetId?: string;
   failed?: boolean;
   error?: string;
 }
@@ -149,16 +151,20 @@ export async function clearOfflineMessages(): Promise<void> {
 export async function enqueueOutboxMessage({
   channelId,
   payload,
+  op = 'send',
+  targetId,
 }: {
   channelId: string;
   payload: unknown;
+  op?: 'send' | 'edit' | 'delete';
+  targetId?: string;
 }): Promise<string | null> {
-  if (!channelId) return null;
+  if (!channelId && !targetId) return null;
 
   try {
     const db = await openDb();
     const id = `outbox_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const row: OutboxMessage = { id, channelId, payload, createdAt: Date.now() };
+    const row: OutboxMessage = { id, channelId, payload, createdAt: Date.now(), op, targetId };
 
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(OUTBOX_STORE, 'readwrite');

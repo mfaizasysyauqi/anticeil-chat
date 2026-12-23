@@ -382,9 +382,17 @@ export function MessagesFeed({
         />
 
         {pendingOutbox.map((item) => {
-          const content = readOutboxContent(item.payload);
-          if (!content) return null;
+          const isPendingDelete = item.op === 'delete';
+          const isPendingEdit = item.op === 'edit';
+          const content = isPendingDelete ? '' : readOutboxContent(item.payload);
+          if (!content && !isPendingDelete) return null;
           const failed = item.failed === true;
+
+          const label = failed
+            ? t('Gagal dikirim')
+            : isPendingEdit
+              ? t('Perubahan tertunda')
+              : t('Menunggu koneksi');
 
           return (
             <div
@@ -395,9 +403,7 @@ export function MessagesFeed({
             >
               <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
                 <Clock className="size-3" />
-                <span className={failed ? 'text-destructive-text' : undefined}>
-                  {failed ? t('Gagal dikirim') : t('Menunggu koneksi')}
-                </span>
+                <span className={failed ? 'text-destructive-text' : undefined}>{label}</span>
                 {failed ? (
                   <>
                     <button
@@ -427,7 +433,7 @@ export function MessagesFeed({
               </div>
               {item.error && <div className="text-2xs text-destructive-text">{item.error}</div>}
               <div className="text-sm text-foreground whitespace-pre-wrap break-words">
-                {content}
+                {isPendingDelete ? t('Menghapus pesan') : content}
               </div>
             </div>
           );

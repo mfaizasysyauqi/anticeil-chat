@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { api } from '@/core/network/api';
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import {
   deleteOutboxMessage,
@@ -31,6 +32,22 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
         if (item.failed) continue;
 
         try {
+          if (item.op === 'edit' && item.targetId) {
+            await api.request('PATCH', `/v1/colony/messages/${item.targetId}`, item.payload);
+            await deleteOutboxMessage(item.id);
+            changed = true;
+            toast.success(t('Perubahan tertunda diterapkan.'));
+            continue;
+          }
+
+          if (item.op === 'delete' && item.targetId) {
+            await api.request('DELETE', `/v1/colony/messages/${item.targetId}?scope=everyone`);
+            await deleteOutboxMessage(item.id);
+            changed = true;
+            toast.success(t('Perubahan tertunda diterapkan.'));
+            continue;
+          }
+
           const saved = await messageApi.sendMessage(item.channelId, item.payload);
           await deleteOutboxMessage(item.id);
           changed = true;

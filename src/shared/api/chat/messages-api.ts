@@ -1,5 +1,6 @@
 import { api } from '@/core/network/api';
 import { loadStoredMessages, saveStoredMessages } from '@/shared/storage/chat-storage';
+import { enqueueOutboxMessage } from '@/shared/storage/offline-message-store';
 import { mergeDirectMessages } from '@/shared/contracts/chat/merge-direct-messages';
 import type { ColonyMessage, DiscordPollData } from '@/core/types';
 import type { DiscordGifItem } from '@/shared/contracts/media/anticeil-media-data';
@@ -85,11 +86,28 @@ export const messagesApi = {
     content: string,
     channelId?: string,
   ): Promise<{ success: boolean; id: string; content: string; editedAt: string }> {
-    const res = await api.request<{ success: boolean; id: string; content: string; editedAt?: string }>(
-      'PATCH',
-      `/v1/colony/messages/${messageId}`,
-      { content, channelId },
-    );
+    let res: { success: boolean; id: string; content: string; editedAt?: string } | null = null;
+
+    try {
+      res = await api.request<{ success: boolean; id: string; content: string; editedAt?: string }>(
+        'PATCH',
+        `/v1/colony/messages/${messageId}`,
+        { content, channelId },
+      );
+    } catch (err) {
+      const queued = isNetworkFailure(err)
+        ? await enqueueOutboxMessage({
+            channelId: channelId || '',
+            payload: { content, channelId },
+            op: 'edit',
+            targetId: messageId,
+          })
+        : null;
+
+      if (!queued) throw err;
+      window.dispatchEvent(new Event('anticeil_outbox_changed'));
+    }
+
     const editedAt = res?.editedAt || new Date().toISOString();
     const stored = loadStoredMessages();
     for (const chId in stored) {
@@ -102,7 +120,22 @@ export const messagesApi = {
   },
 
   async deleteMessage(messageId: string, scope: 'me' | 'everyone' = 'everyone'): Promise<{ success: boolean; id: string }> {
-    await api.request('DELETE', `/v1/colony/messages/${messageId}?scope=${scope}`);
+    try {
+      await api.request('DELETE', `/v1/colony/messages/${messageId}?scope=${scope}`);
+    } catch (err) {
+      const queued = isNetworkFailure(err)
+        ? await enqueueOutboxMessage({
+            channelId: '',
+            payload: { scope },
+            op: 'delete',
+            targetId: messageId,
+          })
+        : null;
+
+      if (!queued) throw err;
+      window.dispatchEvent(new Event('anticeil_outbox_changed'));
+    }
+
     const stored = loadStoredMessages();
     for (const chId in stored) {
       stored[chId] = stored[chId].filter((m) => m.id !== messageId);
@@ -292,4 +325,10 @@ export const messagesApi = {
     return ANTICEIL_GIF_ITEMS;
   },
 };
+
+function isNetworkFailure(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null || !('status' in err)) return true;
+  const status = (err as { status?: unknown }).status;
+  return typeof status !== 'number' || status === 0;
+}
 

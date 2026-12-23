@@ -430,6 +430,9 @@ export const idPart022: Record<string, string> = {
   "Menunggu koneksi": "Menunggu koneksi",
   "Kirim sekarang": "Kirim sekarang",
   "Gagal dikirim": "Gagal dikirim",
+  "Perubahan tertunda": "Perubahan tertunda",
+  "Menghapus pesan": "Menghapus pesan",
+  "Perubahan tertunda diterapkan.": "Perubahan tertunda diterapkan.",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.",
   "Nanti": "Nanti",
