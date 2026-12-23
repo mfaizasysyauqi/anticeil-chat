@@ -33,6 +33,7 @@ export interface StoryGroup {
 
 export interface StoryCreatePayload {
   mediaUrl: string;
+  mediaKey?: string;
   mediaType: 'image' | 'video';
   caption?: string;
   privacy?: StoryPrivacy;

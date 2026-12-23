@@ -64,6 +64,7 @@ export function StoryComposerDialog({ open, onOpenChange, onCreate }: StoryCompo
 
       await onCreate({
         mediaUrl: uploaded.url,
+        mediaKey: uploaded.s3Key,
         mediaType: isVideo ? 'video' : 'image',
         caption: caption.trim(),
         privacy,

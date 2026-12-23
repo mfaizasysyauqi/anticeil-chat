@@ -24,6 +24,10 @@ defmodule Anticeil.Features.Stories.Data.Stories do
   CREATE INDEX IF NOT EXISTS anticeil_stories_user_idx ON anticeil_stories (user_id, expires_at)
   """
 
+  @add_media_key """
+  ALTER TABLE anticeil_stories ADD COLUMN IF NOT EXISTS media_key TEXT
+  """
+
   @create_views """
   CREATE TABLE IF NOT EXISTS anticeil_story_views (
     story_id VARCHAR(64) NOT NULL,
@@ -49,6 +53,7 @@ defmodule Anticeil.Features.Stories.Data.Stories do
     else
       with {:ok, _} <- Db.query(@create_stories),
            {:ok, _} <- Db.query(@create_stories_index),
+           {:ok, _} <- Db.query(@add_media_key),
            {:ok, _} <- Db.query(@create_views),
            {:ok, _} <- Db.query(@create_reactions) do
         :persistent_term.put(@table_checked, true)
@@ -111,14 +116,24 @@ defmodule Anticeil.Features.Stories.Data.Stories do
       true ->
         id = "story_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
         expires_at = DateTime.add(DateTime.utc_now(), @ttl_hours * 3600, :second)
+        media_key = body["mediaKey"] |> to_string() |> String.trim()
 
         case Db.query(
                """
-               INSERT INTO anticeil_stories (id, user_id, media_url, media_type, caption, privacy, expires_at)
-               VALUES ($1, $2, $3, $4, $5, $6, $7)
+               INSERT INTO anticeil_stories (id, user_id, media_url, media_type, caption, privacy, expires_at, media_key)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                RETURNING *
                """,
-               [id, user_id, media_url, media_type, caption, privacy, expires_at]
+               [
+                 id,
+                 user_id,
+                 media_url,
+                 media_type,
+                 caption,
+                 privacy,
+                 expires_at,
+                 if(media_key == "", do: nil, else: media_key)
+               ]
              ) do
           {:ok, [row | _]} -> {:ok, to_story(row)}
           {:error, _} -> {:error, "Gagal menyimpan story."}
@@ -158,11 +173,15 @@ defmodule Anticeil.Features.Stories.Data.Stories do
     ensure_table()
 
     case Db.query(
-           "DELETE FROM anticeil_stories WHERE id = $1 AND user_id = $2 RETURNING id",
+           "DELETE FROM anticeil_stories WHERE id = $1 AND user_id = $2 RETURNING media_key",
            [to_string(story_id), user_id]
          ) do
-      {:ok, [_ | _]} -> :ok
-      _ -> {:error, :not_found}
+      {:ok, [row | _]} ->
+        delete_media(row["media_key"])
+        :ok
+
+      _ ->
+        {:error, :not_found}
     end
   end
 
@@ -320,13 +339,49 @@ defmodule Anticeil.Features.Stories.Data.Stories do
   end
 
   defp purge_expired do
-    Db.query("DELETE FROM anticeil_stories WHERE expires_at < NOW() - INTERVAL '1 day'")
+    case Db.query(
+           """
+           DELETE FROM anticeil_stories
+           WHERE id IN (
+             SELECT id FROM anticeil_stories WHERE expires_at < NOW() LIMIT 50
+           )
+           RETURNING media_key
+           """
+         ) do
+      {:ok, rows} -> Enum.each(rows, &delete_media(&1["media_key"]))
+      _ -> :ok
+    end
+
     Db.query(
       "DELETE FROM anticeil_story_views WHERE story_id NOT IN (SELECT id FROM anticeil_stories)"
     )
     Db.query(
       "DELETE FROM anticeil_story_reactions WHERE story_id NOT IN (SELECT id FROM anticeil_stories)"
     )
+  end
+
+  defp delete_media(nil), do: :ok
+  defp delete_media(""), do: :ok
+
+  defp delete_media(media_key) do
+    Anticeil.Features.Media.Data.Repositories.MediaRepository.delete_object(media_key)
+
+    Db.query(
+      """
+      UPDATE anticeil_media_objects
+      SET remaining_ttl_seconds = 0,
+          is_paused = FALSE,
+          last_ticked_at = NOW(),
+          expired_at = COALESCE(expired_at, NOW()),
+          deleted_at = NOW()
+      WHERE s3_key = $1
+      """,
+      [media_key]
+    )
+
+    :ok
+  rescue
+    _ -> :ok
   end
 
   defp to_story(row) do
