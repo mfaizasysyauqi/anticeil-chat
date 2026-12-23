@@ -82,6 +82,12 @@ export function HomeSidebarNav({
         <CountBadge count={friendReqBadge} className="ml-auto" />
       </button>
 
+      <button onClick={() => go('message-requests')} className={navItemClasses(isActive('message-requests'))}>
+        <Mail className={navIconClasses(isActive('message-requests'))} />
+        <span className="flex-1 font-medium">{t('Permintaan Pesan')}</span>
+        <CountBadge count={msgReqBadge} className="ml-auto" />
+      </button>
+
       <button onClick={() => go('calendar')} className={navItemClasses(isActive('calendar'))}>
         <Calendar className={navIconClasses(isActive('calendar'))} />
         <span className="flex-1 font-medium">{t('Kalender')}</span>
@@ -90,12 +96,6 @@ export function HomeSidebarNav({
       <button onClick={() => go('assignments')} className={navItemClasses(isActive('assignments'))}>
         <Backpack className={navIconClasses(isActive('assignments'))} />
         <span className="flex-1 font-medium">{t('Tugas Saya')}</span>
-      </button>
-
-      <button onClick={() => go('message-requests')} className={navItemClasses(isActive('message-requests'))}>
-        <Mail className={navIconClasses(isActive('message-requests'))} />
-        <span className="flex-1 font-medium">{t('Permintaan Pesan')}</span>
-        <CountBadge count={msgReqBadge} className="ml-auto" />
       </button>
 
       <button onClick={() => go('shop')} className={navItemClasses(isActive('shop'))}>
