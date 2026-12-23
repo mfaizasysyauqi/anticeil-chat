@@ -98,14 +98,14 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
       {blocks.map((block, index) => (
         <div
           key={block.id}
-          className="group flex items-start gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-muted/25 focus-within:bg-muted/25"
+          className="group flex flex-wrap items-start gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-muted/25 focus-within:bg-muted/25"
         >
           <div className="flex w-6 shrink-0 justify-center pt-1">
             <button
               type="button"
               onClick={() => addAfter(index)}
               title={t('Tambah blok')}
-              className="cursor-pointer rounded p-0.5 text-muted-foreground/50 opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100"
+              className="cursor-pointer rounded p-0.5 text-muted-foreground/50 opacity-100 transition-opacity hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
             >
               <Plus className="size-3.5" />
             </button>
@@ -149,7 +149,7 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
             )}
           </div>
 
-          <div className="flex w-[104px] shrink-0 items-center justify-end gap-0.5 pt-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+          <div className="flex w-full shrink-0 items-center justify-end gap-0.5 pl-7 pt-0.5 opacity-100 transition-opacity sm:w-[104px] sm:pl-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
             <select
               value={block.type}
               onChange={(event) => {

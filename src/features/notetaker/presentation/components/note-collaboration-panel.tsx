@@ -144,10 +144,10 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
   const colonyName = (id: string) => colonies.find((colony) => colony.id === id)?.name || id;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {shares && (
         <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
-          <div className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
+          <div className="flex items-center gap-2 border-b border-border/60 px-3 py-2.5">
             <Share2 className="size-3.5 text-muted-foreground" />
             <h3 className="text-xs font-medium text-muted-foreground">
               {t('Bagikan')}
@@ -209,7 +209,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
       )}
 
       <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
-        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5">
           <h3 className="text-xs font-medium text-muted-foreground">
             {t('Komentar')}
           </h3>
@@ -226,7 +226,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
                     {(comment.userName || '?').slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="truncate text-xs font-medium text-foreground">
                         {comment.userName || t('Pengguna')}
                       </span>
@@ -242,7 +242,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
                     <button
                       type="button"
                       onClick={() => void removeComment(comment.id)}
-                      className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 cursor-pointer"
+                      className="rounded p-1 text-muted-foreground opacity-100 transition-opacity hover:text-destructive cursor-pointer sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <Trash2 className="size-3" />
                     </button>

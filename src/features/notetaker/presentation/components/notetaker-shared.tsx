@@ -18,13 +18,13 @@ export function PanelHeader({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 bg-card/40 px-4 py-3 md:px-6">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 bg-card/40 px-3 py-2.5 sm:px-4">
       <div className="flex min-w-0 items-start gap-2">
         {onBack && (
           <Button
             variant="ghost"
             size="icon-sm"
-            className="md:hidden"
+            className="lg:hidden"
             onClick={onBack}
             aria-label={t('Kembali')}
           >

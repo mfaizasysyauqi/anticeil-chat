@@ -50,7 +50,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
         onBack={onBack}
       />
 
-      <div className="border-b border-border/70 px-4 py-3 md:px-6">
+      <div className="border-b border-border/70 px-3 py-3 sm:px-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <span className="text-2xs font-medium text-foreground">{t('Sumber audio')}</span>
@@ -99,7 +99,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3 md:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-3">
           <span
             className={`font-mono text-xl font-semibold tabular-nums ${
@@ -132,6 +132,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
           variant={controller.isRecording ? 'destructive' : 'default'}
           loading={controller.isStarting}
           disabled={controller.isStarting}
+          className="w-full sm:w-auto"
           onClick={() => {
             if (controller.isRecording) {
               controller.stopRecording();
@@ -146,7 +147,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto w-full max-w-3xl space-y-3 p-4 md:p-6">
+        <div className="w-full space-y-3 p-3 sm:p-4">
           {segments.length === 0 && (
             <p className="py-10 text-center text-xs text-muted-foreground">
               {t('Transkrip akan muncul di sini saat meeting berjalan.')}
@@ -160,7 +161,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
       </ScrollArea>
 
       {!controller.isRecording && segments.length > 0 && (
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border/70 px-4 py-3 md:px-6">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border/70 px-3 py-3 sm:px-4">
           <Button variant="outline" onClick={onDone}>
             {t('Lihat detail')}
           </Button>

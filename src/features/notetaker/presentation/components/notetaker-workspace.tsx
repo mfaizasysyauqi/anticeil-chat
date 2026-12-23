@@ -120,14 +120,14 @@ function NotetakerWorkspace({
       <div
         className={cn(
           'min-h-0 flex-1 flex-col',
-          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden md:flex' : 'flex',
+          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden lg:flex' : 'flex',
         )}
       >
         {detailContent}
       </div>
 
       {isRecordPanelOpen && (
-        <div className="flex min-h-0 flex-1 flex-col border-border/70 md:w-[380px] md:max-w-[380px] md:shrink-0 md:border-l">
+        <div className="flex min-h-0 flex-1 flex-col border-border/70 lg:w-[360px] lg:max-w-[360px] lg:flex-none lg:shrink-0 lg:border-l">
           <NotetakerRecordPanel
             controller={controller}
             onDone={() => {
@@ -146,7 +146,7 @@ function NotetakerWorkspace({
 
   const workspaceBody = (
     <div className="flex min-h-0 flex-1">
-      <aside className="hidden w-72 shrink-0 flex-col border-r md:flex">
+      <aside className="hidden shrink-0 flex-col border-r md:flex md:w-64 lg:w-72">
         <NotetakerMeetingList
           meetings={controller.meetings}
           activeId={controller.activeMeetingId}

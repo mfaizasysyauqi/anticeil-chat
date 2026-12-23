@@ -282,7 +282,7 @@ export function NotetakerMeetingDetail({
                 <NotesSection title={t('Keputusan')} icon={<Check />}>
                   <ul className="divide-y divide-border/60">
                     {notes.decisions.map((decision) => (
-                      <li key={decision} className="flex gap-2.5 px-3.5 py-2.5 text-sm text-foreground">
+                      <li key={decision} className="flex gap-2.5 px-1.5 py-2.5 text-sm text-foreground">
                         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
                         {decision}
                       </li>
@@ -297,7 +297,7 @@ export function NotetakerMeetingDetail({
                     {notes.actionItems.map((item) => (
                       <li
                         key={item.id}
-                        className="flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-muted/30"
+                        className="flex items-start gap-2.5 px-1.5 py-2.5 transition-colors hover:bg-muted/30"
                       >
                         <Checkbox
                           checked={item.done}
@@ -329,7 +329,7 @@ export function NotetakerMeetingDetail({
                 <NotesSection title={t('Pertanyaan Terbuka')} icon={<HelpCircle />}>
                   <ul className="divide-y divide-border/60">
                     {notes.openQuestions.map((question) => (
-                      <li key={question} className="px-3.5 py-2.5 text-sm text-foreground">
+                      <li key={question} className="px-1.5 py-2.5 text-sm text-foreground">
                         {question}
                       </li>
                     ))}

@@ -52,7 +52,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           }}
           disabled={controller.isRecording}
         >
-          <SelectTrigger size="sm" className="w-40">
+          <SelectTrigger size="sm" className="w-[calc(50%-0.25rem)] min-w-0 sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -71,7 +71,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           }}
           disabled={controller.isRecording}
         >
-          <SelectTrigger size="sm" className="w-36">
+          <SelectTrigger size="sm" className="w-[calc(50%-0.25rem)] min-w-0 sm:w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -81,7 +81,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
           </SelectContent>
         </Select>
 
-        <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-card px-2.5 py-1.5">
+        <div className="flex shrink-0 items-center gap-2 rounded-lg border border-border/60 bg-card px-2.5 py-1.5">
           <span
             className={cn(
               'font-mono text-sm font-semibold tabular-nums',
