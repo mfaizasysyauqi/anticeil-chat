@@ -209,6 +209,26 @@ export function AntAppAppBar({
             </Tooltip>
           )}
 
+          {onToggleTheaterMode && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onToggleTheaterMode}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Mode Sinematik (Layar Penuh)')}
+                >
+                  <Maximize2 className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Mode Sinematik (Layar Penuh)')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
           {onMinimize && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -245,26 +265,6 @@ export function AntAppAppBar({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
                 {t('Jendela Mengambang')}
-              </TooltipContent>
-            </Tooltip>
-          )}
-
-          {onToggleTheaterMode && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onToggleTheaterMode}
-                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-                  aria-label={t('Mode Sinematik (Layar Penuh)')}
-                >
-                  <Maximize2 className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs font-semibold">
-                {t('Mode Sinematik (Layar Penuh)')}
               </TooltipContent>
             </Tooltip>
           )}
