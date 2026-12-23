@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
+import { ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { EmptyState } from '@/shared/ui/empty';
@@ -17,9 +17,6 @@ export function ActiveNowSidebar({
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
 }: ActiveNowSidebarProps) {
-  const { t } = useTranslation();
-  const friendsWithActivity = getFriendsWithActivity(onlineFriends);
-
   return (
     <aside
       className={cn(
@@ -28,6 +25,21 @@ export function ActiveNowSidebar({
         verticalPadding,
       )}
     >
+      <ActiveNowContent
+        onlineFriends={onlineFriends}
+        onStartDM={onStartDM}
+        onCollapse={onCollapse}
+      />
+    </aside>
+  );
+}
+
+export function ActiveNowContent({ onlineFriends, onStartDM, onCollapse }: ActiveNowContentProps) {
+  const { t } = useTranslation();
+  const friendsWithActivity = getFriendsWithActivity(onlineFriends);
+
+  return (
+    <>
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
         <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
           {t('Sedang Aktif')}
@@ -63,64 +75,7 @@ export function ActiveNowSidebar({
           ))}
         </div>
       )}
-    </aside>
-  );
-}
-
-export function ActiveNowSection({
-  onlineFriends,
-  onStartDM,
-  isExpanded,
-  onToggle,
-}: ActiveNowSectionProps) {
-  const { t } = useTranslation();
-  const friendsWithActivity = getFriendsWithActivity(onlineFriends);
-
-  return (
-    <section className="mb-5 w-full min-w-0 xl:hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isExpanded}
-        className="mb-2.5 flex w-full cursor-pointer items-center justify-between gap-2"
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
-            {t('Sedang Aktif')}
-          </h3>
-          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
-            {friendsWithActivity.length}
-          </span>
-        </span>
-        <ChevronDown
-          className={cn(
-            'size-4 shrink-0 text-muted-foreground transition-transform',
-            !isExpanded && '-rotate-90',
-          )}
-        />
-      </button>
-
-      {isExpanded &&
-        (friendsWithActivity.length === 0 ? (
-          <EmptyState
-            compact
-            className="py-4"
-            icon={<Sparkles className="size-4" />}
-            title={t('Belum ada aktivitas aktif')}
-          />
-        ) : (
-          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 scrollbar-none sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-            {friendsWithActivity.slice(0, MAX_VISIBLE_ACTIVITIES).map((friend) => (
-              <ActiveNowCard
-                key={friend.id}
-                friend={friend}
-                onStartDM={onStartDM}
-                className="w-[260px] shrink-0 snap-start sm:w-auto sm:min-w-0"
-              />
-            ))}
-          </div>
-        ))}
-    </section>
+    </>
   );
 }
 
@@ -206,11 +161,10 @@ interface ActiveNowSidebarProps {
   verticalPadding?: string;
 }
 
-interface ActiveNowSectionProps {
+interface ActiveNowContentProps {
   onlineFriends: FriendMember[];
   onStartDM: (member: FriendMember) => void;
-  isExpanded: boolean;
-  onToggle: () => void;
+  onCollapse?: () => void;
 }
 
 interface ActiveNowCardProps {
