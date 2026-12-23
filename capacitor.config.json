@@ -5,6 +5,6 @@
   "server": {
     "url": "https://app.anticeil.com",
     "cleartext": false,
-    "errorPath": "offline.html"
+    "errorPath": "index.html"
   }
 }

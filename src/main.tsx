@@ -18,6 +18,12 @@ if (Capacitor.isNativePlatform()) {
 installNativeThemeSync()
 installNativeDeepLinkHandler()
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+  })
+}
+
 if (isOverlayWindowMode()) {
   document.documentElement.classList.add('overlay-window-mode')
   document.body.classList.add('overlay-window-mode')
