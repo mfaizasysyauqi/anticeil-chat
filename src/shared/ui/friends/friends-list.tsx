@@ -3,7 +3,7 @@ import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
-import { formatUsername } from '@/shared/utils/index';
+import { cn, formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { StoryRingWrap } from '@/shared/ui/story-ring-wrap';
@@ -160,7 +160,7 @@ export function FriendsList({
             icon={Users}
             title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
             count={0}
-            className="mb-3"
+            className={cn('mb-3', headerAction && 'flex-row items-center')}
           >
             {headerAction}
           </PageSectionHeader>
@@ -220,7 +220,7 @@ export function FriendsList({
                     : t('Semua Teman')
                 }
                 count={unfolderedFriends.length}
-                className="mb-3"
+                className={cn('mb-3', headerAction && 'flex-row items-center')}
               >
                 {headerAction}
               </PageSectionHeader>
