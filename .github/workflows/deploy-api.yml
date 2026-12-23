@@ -86,6 +86,7 @@ jobs:
             upsert_env_file ".env.chat-api" "MICROSOFT_CLIENT_ID" '${{ secrets.MICROSOFT_CLIENT_ID }}'
             upsert_env_file ".env.chat-api" "MICROSOFT_CLIENT_SECRET" '${{ secrets.MICROSOFT_CLIENT_SECRET }}'
             upsert_env_file ".env.chat-api" "OKTA_DOMAIN" '${{ secrets.OKTA_DOMAIN }}'
+            upsert_env_file ".env.chat-api" "AP_JWT_PRIVATE_KEY" '${{ secrets.AP_JWT_PRIVATE_KEY }}'
             upsert_env_file ".env.chat-api" "OKTA_CLIENT_ID" '${{ secrets.OKTA_CLIENT_ID }}'
             upsert_env_file ".env.chat-api" "OKTA_CLIENT_SECRET" '${{ secrets.OKTA_CLIENT_SECRET }}'
             upsert_env_file ".env.chat-api" "RESEND_API_KEY" '${{ secrets.RESEND_API_KEY }}'
