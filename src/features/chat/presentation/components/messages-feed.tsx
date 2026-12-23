@@ -17,7 +17,11 @@ import {
 } from '@/shared/utils/chat-background';
 import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
-import { useOutboxMessages } from '@/features/chat/presentation/hooks/use-offline-outbox';
+import {
+  discardOutboxMessage,
+  retryOutboxMessage,
+  useOutboxMessages,
+} from '@/features/chat/presentation/hooks/use-offline-outbox';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -380,20 +384,48 @@ export function MessagesFeed({
         {pendingOutbox.map((item) => {
           const content = readOutboxContent(item.payload);
           if (!content) return null;
+          const failed = item.failed === true;
 
           return (
-            <div key={item.id} className="flex flex-col gap-0.5 px-1 opacity-70">
+            <div
+              key={item.id}
+              className={
+                failed ? 'flex flex-col gap-0.5 px-1' : 'flex flex-col gap-0.5 px-1 opacity-70'
+              }
+            >
               <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
                 <Clock className="size-3" />
-                {t('Menunggu koneksi')}
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event('anticeil_outbox_retry'))}
-                  className="text-primary hover:underline cursor-pointer"
-                >
-                  {t('Kirim sekarang')}
-                </button>
+                <span className={failed ? 'text-destructive-text' : undefined}>
+                  {failed ? t('Gagal dikirim') : t('Menunggu koneksi')}
+                </span>
+                {failed ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => retryOutboxMessage(item.id)}
+                      className="text-primary hover:underline cursor-pointer"
+                    >
+                      {t('Coba lagi')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => discardOutboxMessage(item.id)}
+                      className="text-muted-foreground hover:text-destructive hover:underline cursor-pointer"
+                    >
+                      {t('Hapus')}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event('anticeil_outbox_retry'))}
+                    className="text-primary hover:underline cursor-pointer"
+                  >
+                    {t('Kirim sekarang')}
+                  </button>
+                )}
               </div>
+              {item.error && <div className="text-2xs text-destructive-text">{item.error}</div>}
               <div className="text-sm text-foreground whitespace-pre-wrap break-words">
                 {content}
               </div>

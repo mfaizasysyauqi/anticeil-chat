@@ -196,7 +196,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       const status = err?.status ?? err?.response?.status;
       const isNetworkError = !status;
 
-      if (isNetworkError && (!finalAttachments || finalAttachments.length === 0)) {
+      if (isNetworkError) {
         const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload });
 
         if (queued) {

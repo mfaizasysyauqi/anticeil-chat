@@ -429,6 +429,7 @@ export const enPart022: Record<string, string> = {
   "Data offline dihapus.": "Offline data cleared.",
   "Menunggu koneksi": "Waiting for connection",
   "Kirim sekarang": "Send now",
+  "Gagal dikirim": "Failed to send",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Version {{version}} is available for the {{platform}} app. Update to get the latest fixes.",
   "Nanti": "Later",

@@ -21,6 +21,8 @@ export interface OutboxMessage<Payload = unknown> {
   channelId: string;
   payload: Payload;
   createdAt: number;
+  failed?: boolean;
+  error?: string;
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -194,6 +196,28 @@ export async function deleteOutboxMessage(id: string): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(OUTBOX_STORE, 'readwrite');
       tx.objectStore(OUTBOX_STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+export async function updateOutboxMessage(
+  id: string,
+  patch: Pick<OutboxMessage, 'failed'> & { error?: string },
+): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(OUTBOX_STORE, 'readwrite');
+      const store = tx.objectStore(OUTBOX_STORE);
+      const request = store.get(id);
+
+      request.onsuccess = () => {
+        const row = request.result as OutboxMessage | undefined;
+        if (row) store.put({ ...row, ...patch });
+      };
+
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

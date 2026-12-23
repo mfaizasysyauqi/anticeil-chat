@@ -429,6 +429,7 @@ export const idPart022: Record<string, string> = {
   "Data offline dihapus.": "Data offline dihapus.",
   "Menunggu koneksi": "Menunggu koneksi",
   "Kirim sekarang": "Kirim sekarang",
+  "Gagal dikirim": "Gagal dikirim",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.",
   "Nanti": "Nanti",

@@ -4,6 +4,7 @@ import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import {
   deleteOutboxMessage,
   listOutboxMessages,
+  updateOutboxMessage,
   type OutboxMessage,
 } from '@/shared/storage/offline-message-store';
 import type { ColonyMessage } from '@/core/types';
@@ -27,6 +28,8 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
       let changed = false;
 
       for (const item of pending) {
+        if (item.failed) continue;
+
         try {
           const saved = await messageApi.sendMessage(item.channelId, item.payload);
           await deleteOutboxMessage(item.id);
@@ -41,7 +44,13 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
           }
 
           toast.success(t('Pesan tertunda terkirim.'));
-        } catch {
+        } catch (err) {
+          if (isPermanentFailure(err)) {
+            await updateOutboxMessage(item.id, { failed: true, error: errorText(err) });
+            changed = true;
+            continue;
+          }
+
           break;
         }
       }
@@ -90,6 +99,37 @@ export function useOutboxMessages(channelId: string | undefined): OutboxMessage[
   return items;
 }
 
+export function retryOutboxMessage(id: string): void {
+  void updateOutboxMessage(id, { failed: false }).then(() => {
+    notifyOutboxChanged();
+    window.dispatchEvent(new Event('anticeil_outbox_retry'));
+  });
+}
+
+export function discardOutboxMessage(id: string): void {
+  void deleteOutboxMessage(id).then(notifyOutboxChanged);
+}
+
 export function notifyOutboxChanged(): void {
   window.dispatchEvent(new Event('anticeil_outbox_changed'));
+}
+
+function isPermanentFailure(err: unknown): boolean {
+  const status = readStatus(err);
+  return status !== null && status >= 400 && status < 500 && status !== 429;
+}
+
+function readStatus(err: unknown): number | null {
+  if (typeof err !== 'object' || err === null || !('status' in err)) return null;
+  const status = (err as { status?: unknown }).status;
+  return typeof status === 'number' ? status : null;
+}
+
+function errorText(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const message = (err as { message?: unknown }).message;
+    if (typeof message === 'string' && message.trim() !== '') return message;
+  }
+
+  return '';
 }
