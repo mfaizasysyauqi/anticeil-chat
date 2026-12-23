@@ -427,6 +427,8 @@ export const enPart022: Record<string, string> = {
   "Pesan tertunda terkirim.": "Pending message sent.",
   "Hapus data offline": "Clear offline data",
   "Data offline dihapus.": "Offline data cleared.",
+  "Menunggu koneksi": "Waiting for connection",
+  "Kirim sekarang": "Send now",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Version {{version}} is available for the {{platform}} app. Update to get the latest fixes.",
   "Nanti": "Later",

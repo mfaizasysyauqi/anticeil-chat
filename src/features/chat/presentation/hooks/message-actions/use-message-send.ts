@@ -5,6 +5,7 @@ import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/share
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
 import { enqueueOutboxMessage } from '@/shared/storage/offline-message-store';
+import { notifyOutboxChanged } from '@/features/chat/presentation/hooks/use-offline-outbox';
 import type { ColonyMessage } from '@/core/types';
 import { dispatchMentionNotifications } from '@/features/chat/presentation/hooks/message-actions/dispatch-mention-notifications';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
@@ -199,6 +200,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
         const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload });
 
         if (queued) {
+          notifyOutboxChanged();
           toast.info(t('Tidak ada koneksi. Pesan disimpan dan akan dikirim saat online.'));
           return;
         }

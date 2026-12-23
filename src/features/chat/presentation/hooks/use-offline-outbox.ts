@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
-import { deleteOutboxMessage, listOutboxMessages } from '@/shared/storage/offline-message-store';
+import {
+  deleteOutboxMessage,
+  listOutboxMessages,
+  type OutboxMessage,
+} from '@/shared/storage/offline-message-store';
 import type { ColonyMessage } from '@/core/types';
 
 interface UseOfflineOutboxOptions {
@@ -20,11 +24,13 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
 
     try {
       const pending = await listOutboxMessages<Parameters<typeof messageApi.sendMessage>[1]>();
+      let changed = false;
 
       for (const item of pending) {
         try {
           const saved = await messageApi.sendMessage(item.channelId, item.payload);
           await deleteOutboxMessage(item.id);
+          changed = true;
 
           if (saved?.id) {
             setMessagesMap((prev) => {
@@ -39,19 +45,51 @@ export function useOfflineOutbox({ setMessagesMap, t }: UseOfflineOutboxOptions)
           break;
         }
       }
+
+      if (changed) notifyOutboxChanged();
     } finally {
       flushingRef.current = false;
     }
   }, [setMessagesMap, t]);
 
   useEffect(() => {
+    const retry = () => void flush();
+
     void flush();
-    window.addEventListener('online', flush);
-    const timer = window.setInterval(() => void flush(), 30_000);
+    window.addEventListener('online', retry);
+    window.addEventListener('anticeil_outbox_retry', retry);
+    const timer = window.setInterval(retry, 30_000);
 
     return () => {
-      window.removeEventListener('online', flush);
+      window.removeEventListener('online', retry);
+      window.removeEventListener('anticeil_outbox_retry', retry);
       window.clearInterval(timer);
     };
   }, [flush]);
+}
+
+export function useOutboxMessages(channelId: string | undefined): OutboxMessage[] {
+  const [items, setItems] = useState<OutboxMessage[]>([]);
+
+  const refresh = useCallback(async () => {
+    if (!channelId) {
+      setItems([]);
+      return;
+    }
+
+    const all = await listOutboxMessages();
+    setItems(all.filter((item) => item.channelId === channelId));
+  }, [channelId]);
+
+  useEffect(() => {
+    void refresh();
+    window.addEventListener('anticeil_outbox_changed', refresh);
+    return () => window.removeEventListener('anticeil_outbox_changed', refresh);
+  }, [refresh]);
+
+  return items;
+}
+
+export function notifyOutboxChanged(): void {
+  window.dispatchEvent(new Event('anticeil_outbox_changed'));
 }

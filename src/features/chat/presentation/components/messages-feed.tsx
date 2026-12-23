@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Hash, Plus, ChevronUp, Loader2 } from 'lucide-react';
+import { Hash, Plus, ChevronUp, Clock, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Separator } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
@@ -17,6 +17,7 @@ import {
 } from '@/shared/utils/chat-background';
 import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
 import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
+import { useOutboxMessages } from '@/features/chat/presentation/hooks/use-offline-outbox';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -207,6 +208,7 @@ export function MessagesFeed({
   }, []);
 
   const effectiveBackground = previewBackground ?? chatBackground;
+  const pendingOutbox = useOutboxMessages(activeChannel?.id);
 
   return (
     <div
@@ -375,10 +377,40 @@ export function MessagesFeed({
           t={t}
         />
 
+        {pendingOutbox.map((item) => {
+          const content = readOutboxContent(item.payload);
+          if (!content) return null;
+
+          return (
+            <div key={item.id} className="flex flex-col gap-0.5 px-1 opacity-70">
+              <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+                <Clock className="size-3" />
+                {t('Menunggu koneksi')}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event('anticeil_outbox_retry'))}
+                  className="text-primary hover:underline cursor-pointer"
+                >
+                  {t('Kirim sekarang')}
+                </button>
+              </div>
+              <div className="text-sm text-foreground whitespace-pre-wrap break-words">
+                {content}
+              </div>
+            </div>
+          );
+        })}
+
         <div ref={messagesEndRef} />
       </div>
     </div>
   );
+}
+
+function readOutboxContent(payload: unknown): string {
+  if (typeof payload !== 'object' || payload === null || !('content' in payload)) return '';
+  const content = (payload as Record<string, unknown>).content;
+  return typeof content === 'string' ? content.trim() : '';
 }
 
 export const ChatFeed = MessagesFeed;
