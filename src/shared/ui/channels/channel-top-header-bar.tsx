@@ -124,10 +124,21 @@ export function ChannelTopHeaderBar({
     activeChannel?.id?.startsWith('gdm-')
   );
 
+  const [isOverflowOpen, setIsOverflowOpen] = React.useState(false);
+
   const openOverflowTarget = (target: 'threads' | 'notifications' | 'pinned') => {
+    setIsOverflowOpen(false);
     setIsThreadsPopoverOpen(target === 'threads');
     setIsNotificationDropdownOpen(target === 'notifications');
     setIsPinnedPopoverOpen(target === 'pinned');
+  };
+
+  const handleOverflowOpenChange = (open: boolean) => {
+    setIsOverflowOpen(open);
+    if (!open) return;
+    setIsThreadsPopoverOpen(false);
+    setIsNotificationDropdownOpen(false);
+    setIsPinnedPopoverOpen(false);
   };
 
   return (
@@ -145,7 +156,7 @@ export function ChannelTopHeaderBar({
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
         <div className="relative inline-flex items-center">
-          <DropdownMenu>
+          <DropdownMenu open={isOverflowOpen} onOpenChange={handleOverflowOpenChange}>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
