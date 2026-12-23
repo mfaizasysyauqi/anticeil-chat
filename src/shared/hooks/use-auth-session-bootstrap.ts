@@ -286,6 +286,12 @@ export function useAuthSessionBootstrap({
             code: codeFromUrl,
             state: stateParam,
           });
+
+          if (claimRes?.nativeHandoff) {
+            window.location.href = `anticeil://auth?handoff=${encodeURIComponent(claimRes.nativeHandoff)}`;
+            return;
+          }
+
           if (claimRes && claimRes.token) {
             persistAuthToken(claimRes.token);
             if (claimRes.projectId) {

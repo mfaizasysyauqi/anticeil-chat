@@ -11,7 +11,12 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
     provider_name = params["providerName"] || "google"
     origin = get_req_header(conn, "origin") |> List.first()
 
-    case OAuthFlow.build_login_url(provider_name, params["redirectUri"], origin) do
+    case OAuthFlow.build_login_url(
+           provider_name,
+           params["redirectUri"],
+           origin,
+           params["native"] in ["1", "true", true]
+         ) do
       {:ok, login_url, state_nonce} ->
         conn |> put_oauth_state_cookie(state_nonce) |> json(%{loginUrl: login_url})
 
@@ -44,6 +49,20 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
 
       {:error, :bad_request, message} ->
         conn |> put_status(400) |> json(%{message: message})
+    end
+  end
+
+  def native_handoff(conn, params) do
+    case OAuthFlow.redeem_native_handoff(params["code"]) do
+      {:ok, session} ->
+        conn
+        |> AuthCookies.put_session(session["token"])
+        |> json(session)
+
+      {:error, _reason} ->
+        conn
+        |> put_status(401)
+        |> json(%{message: "Kode login tidak valid atau sudah kedaluwarsa."})
     end
   end
 

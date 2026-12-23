@@ -5,7 +5,7 @@ defmodule Anticeil.Features.Auth.OAuthState do
 
   @max_age_seconds 600
 
-  def sign(provider_name) do
+  def sign(provider_name, opts \\ []) do
     nonce = :crypto.strong_rand_bytes(18) |> Base.url_encode64(padding: false)
 
     payload =
@@ -14,21 +14,26 @@ defmodule Anticeil.Features.Auth.OAuthState do
         "n" => nonce,
         "iat" => System.system_time(:second)
       }
+      |> maybe_put_native(Keyword.get(opts, :native, false))
       |> Jason.encode!()
       |> Base.url_encode64(padding: false)
 
     {payload <> "." <> signature(payload), nonce}
   end
 
+  defp maybe_put_native(payload, true), do: Map.put(payload, "native", true)
+  defp maybe_put_native(payload, _native), do: payload
+
   def verify(state) when is_binary(state) do
     case String.split(state, ".", parts: 2) do
       [payload, provided] ->
         with true <- secure_compare(signature(payload), provided),
              {:ok, raw} <- Base.url_decode64(payload, padding: false),
-             {:ok, %{"p" => provider, "n" => nonce, "iat" => issued_at}} <- Jason.decode(raw),
+             {:ok, %{"p" => provider, "n" => nonce, "iat" => issued_at} = data} <-
+               Jason.decode(raw),
              true <- is_integer(issued_at),
              true <- System.system_time(:second) - issued_at <= @max_age_seconds do
-          {:ok, %{provider: provider, nonce: nonce}}
+          {:ok, %{provider: provider, nonce: nonce, native: data["native"] == true}}
         else
           _ -> :error
         end
@@ -42,7 +47,9 @@ defmodule Anticeil.Features.Auth.OAuthState do
 
   def matches_cookie?(nil, _nonce), do: true
   def matches_cookie?("", _nonce), do: true
-  def matches_cookie?(cookie_nonce, nonce), do: secure_compare(to_string(cookie_nonce), to_string(nonce))
+
+  def matches_cookie?(cookie_nonce, nonce),
+    do: secure_compare(to_string(cookie_nonce), to_string(nonce))
 
   defp signature(payload) do
     :crypto.mac(:hmac, :sha256, Env.jwt_secret(), payload)

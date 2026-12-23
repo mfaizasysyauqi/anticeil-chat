@@ -1,5 +1,8 @@
 import { toast } from 'sonner';
+import { Capacitor } from '@capacitor/core';
 import { api } from '@/core/network/api';
+
+const nativeAuthQuery = Capacitor.isNativePlatform() ? '&native=1' : '';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -8,7 +11,7 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     toast.loading(t('Menghubungkan ke Google OAuth...'), { id: 'google-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=google');
+      const res: any = await api.get(`/v1/authn/federated/login?providerName=google${nativeAuthQuery}`);
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }
@@ -52,7 +55,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
     toast.loading(t('Menghubungkan ke Microsoft 365...'), { id: 'ms-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=microsoft');
+      const res: any = await api.get(`/v1/authn/federated/login?providerName=microsoft${nativeAuthQuery}`);
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }
@@ -90,7 +93,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
     toast.loading(t('Menghubungkan ke Okta / Auth0...'), { id: 'okta-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=okta');
+      const res: any = await api.get(`/v1/authn/federated/login?providerName=okta${nativeAuthQuery}`);
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }

@@ -5,6 +5,7 @@ defmodule Anticeil.Features.Auth.Presentation.Routes.AuthRoutes do
     quote do
       get("/federated/login", AuthController, :federated_login)
       post("/federated/claim", AuthController, :federated_claim)
+      post("/native-handoff", AuthController, :native_handoff)
       post("/sign-in", AuthController, :sign_in)
       post("/sign-up", AuthController, :sign_up)
       post("/verify-email", AuthController, :verify_email)

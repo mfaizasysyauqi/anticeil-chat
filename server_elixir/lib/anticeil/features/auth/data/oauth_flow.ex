@@ -5,7 +5,7 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
   alias Anticeil.Core.Db
   alias Anticeil.Features.Auth.{OAuthState, Service}
 
-  def build_login_url(provider_name, redirect_uri, origin) do
+  def build_login_url(provider_name, redirect_uri, origin, native \\ false) do
     case validate_redirect_uri(redirect_uri) do
       nil ->
         {:error, :invalid_redirect}
@@ -17,7 +17,7 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
             true -> origin_redirect(origin) || Env.google_redirect_uri()
           end
 
-        {state, state_nonce} = OAuthState.sign(provider_name)
+        {state, state_nonce} = OAuthState.sign(provider_name, native: native)
 
         case provider_login_url(provider_name, resolved_redirect, state) do
           {:ok, login_url} -> {:ok, login_url, state_nonce}
@@ -63,7 +63,7 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
                   end
               })
 
-            {:ok, session}
+            {:ok, maybe_attach_native_handoff(session, state_data)}
           rescue
             error -> {:error, :unauthorized, Exception.message(error)}
           end
@@ -72,6 +72,38 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
           false -> {:error, :bad_request, "OAuth state does not match this browser session"}
           nil -> {:error, :bad_request, "Invalid redirectUri origin"}
         end
+    end
+  end
+
+  def maybe_attach_native_handoff(session, %{native: true}) when is_map(session) do
+    code = :crypto.strong_rand_bytes(24) |> Base.url_encode64(padding: false)
+
+    Anticeil.Core.Kv.set("native_auth_handoff_#{code}", %{
+      "session" => session,
+      "expiresAt" => System.system_time(:millisecond) + 120_000
+    })
+
+    Map.put(session, "nativeHandoff", code)
+  end
+
+  def maybe_attach_native_handoff(session, _state_data), do: session
+
+  def redeem_native_handoff(code) do
+    key = "native_auth_handoff_#{to_string(code || "")}"
+    data = Anticeil.Core.Kv.get(key, nil)
+    Anticeil.Core.Kv.set(key, nil)
+
+    case data do
+      %{"session" => session, "expiresAt" => expires}
+      when is_map(session) and is_number(expires) ->
+        if System.system_time(:millisecond) <= expires do
+          {:ok, session}
+        else
+          {:error, :expired}
+        end
+
+      _ ->
+        {:error, :invalid}
     end
   end
 

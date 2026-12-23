@@ -7,6 +7,7 @@ import App from './App.tsx'
 import { deepLink } from './shared/utils/deep-link'
 import { isOverlayWindowMode } from './shared/utils/overlay-window'
 import { installNativeThemeSync } from './shared/native/native-theme'
+import { installNativeDeepLinkHandler } from './shared/native/native-deeplink'
 
 deepLink.restoreParams()
 
@@ -15,6 +16,7 @@ if (Capacitor.isNativePlatform()) {
 }
 
 installNativeThemeSync()
+installNativeDeepLinkHandler()
 
 if (isOverlayWindowMode()) {
   document.documentElement.classList.add('overlay-window-mode')
