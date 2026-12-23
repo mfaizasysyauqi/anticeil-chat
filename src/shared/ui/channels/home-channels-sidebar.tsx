@@ -156,7 +156,7 @@ export function HomeChannelsSidebar({
 
         {storyRow && <div className="mb-1.5">{storyRow}</div>}
 
- <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 label-caps">
+ <div className="px-2 mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
           <button
             type="button"
             onClick={toggleDmSection}
