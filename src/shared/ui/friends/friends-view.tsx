@@ -52,6 +52,7 @@ export function FriendsView({
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
+  storyStrip,
   requireAuth,
 }: FriendsViewProps) {
   const { t } = useTranslation();
@@ -166,6 +167,8 @@ export function FriendsView({
         onOpenSidebar={onOpenSidebar}
         horizontalPadding={horizontalPadding}
       />
+
+      {storyStrip}
 
       {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
         currentUser && (

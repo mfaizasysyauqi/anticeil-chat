@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { storiesApi } from '@/features/stories/data/services/stories-api';
+import type {
+  StoryCreatePayload,
+  StoryGroup,
+  StoryItem,
+} from '@/features/stories/domain/entities/story';
+
+export function useStories(enabled = true) {
+  const [stories, setStories] = useState<StoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(enabled);
+
+  const load = useCallback(async () => {
+    if (!enabled) return;
+    setIsLoading(true);
+    try {
+      setStories(await storiesApi.list());
+    } catch {
+      setStories([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [enabled]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const create = useCallback(async (payload: StoryCreatePayload) => {
+    const story = await storiesApi.create(payload);
+    setStories((prev) => [story, ...prev]);
+    return story;
+  }, []);
+
+  const remove = useCallback(async (id: string) => {
+    await storiesApi.remove(id);
+    setStories((prev) => prev.filter((story) => story.id !== id));
+  }, []);
+
+  const markViewed = useCallback((id: string) => {
+    setStories((prev) =>
+      prev.map((story) => (story.id === id ? { ...story, viewed: true } : story)),
+    );
+    void storiesApi.markViewed(id).catch(() => {});
+  }, []);
+
+  const groups = useMemo<StoryGroup[]>(() => {
+    const byUser = new Map<string, StoryItem[]>();
+    for (const story of stories) {
+      const list = byUser.get(story.userId) ?? [];
+      list.push(story);
+      byUser.set(story.userId, list);
+    }
+    return Array.from(byUser.entries())
+      .map(([userId, items]) => ({
+        userId,
+        stories: items,
+        hasUnseen: items.some((story) => !story.viewed),
+      }))
+      .sort((a, b) => Number(b.hasUnseen) - Number(a.hasUnseen));
+  }, [stories]);
+
+  return { stories, groups, isLoading, reload: load, create, remove, markViewed };
+}
