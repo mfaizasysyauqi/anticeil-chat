@@ -53,8 +53,8 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
   const me = resolveUser(currentUser?.id || '');
 
   return (
-    <div className="border-b border-border/50">
-      <div className="no-scrollbar flex items-start gap-3 overflow-x-auto px-3 py-2.5">
+    <div className="pb-3">
+      <div className="no-scrollbar flex items-start gap-3 overflow-x-auto py-1">
         <div className="flex w-16 shrink-0 flex-col items-center gap-1">
           <div className="relative">
             <button

@@ -198,15 +198,14 @@ export function FriendsView({
         </div>
       )}
 
-      {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
-        currentUser &&
-        storyStrip}
-
       {/* Body Content */}
       <div className="flex flex-1 min-h-0 overflow-hidden bg-background">
         {/* Main Friends Column */}
         <ScrollArea className="flex-1 min-h-0">
           <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, verticalPadding)}>
+            {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
+              currentUser &&
+              storyStrip}
             {showActiveNowSection && (
               <ActiveNowSection onlineFriends={friendsWithActivity} onStartDM={onStartDM} />
             )}
