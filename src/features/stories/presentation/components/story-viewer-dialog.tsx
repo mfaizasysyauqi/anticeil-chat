@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Trash2, X } from 'lucide-react';
+import { Pencil, Send, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -8,6 +8,8 @@ import { useTranslation } from '@/core/i18n';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { Dialog, DialogContent } from '@/shared/ui/dialog';
+import { messagesApi } from '@/shared/api/chat/messages-api';
+import { getDmChannelId } from '@/shared/storage/chat-storage';
 import { cn } from '@/shared/utils';
 import { storiesApi } from '@/features/stories/data/services/stories-api';
 import type {
@@ -18,6 +20,7 @@ import type {
 dayjs.extend(relativeTime);
 
 const IMAGE_DURATION_MS = 6000;
+const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '👍', '🔥'];
 
 export interface StoryViewerDialogProps {
   open: boolean;
@@ -31,6 +34,7 @@ export interface StoryViewerDialogProps {
     payload: { caption?: string; privacy?: 'friends' | 'everyone' },
   ) => Promise<void>;
   onMarkViewed: (id: string) => void;
+  onToggleReaction: (id: string, emoji: string, mine: boolean) => Promise<void>;
 }
 
 export function StoryViewerDialog({
@@ -42,6 +46,7 @@ export function StoryViewerDialog({
   onDeleteStory,
   onUpdateStory,
   onMarkViewed,
+  onToggleReaction,
 }: StoryViewerDialogProps) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
@@ -50,6 +55,8 @@ export function StoryViewerDialog({
   const [captionDraft, setCaptionDraft] = useState('');
   const [privacyDraft, setPrivacyDraft] = useState<'friends' | 'everyone'>('friends');
   const [isSaving, setIsSaving] = useState(false);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [isSendingReply, setIsSendingReply] = useState(false);
 
   const stories = group?.stories ?? [];
   const story = stories[Math.min(index, stories.length - 1)] ?? null;
@@ -136,6 +143,25 @@ export function StoryViewerDialog({
       toast.error(t('Gagal menyimpan status.'));
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const sendReply = async () => {
+    const message = replyDraft.trim();
+    if (!message || !group || !currentUserId || isSendingReply) return;
+
+    setIsSendingReply(true);
+
+    try {
+      await messagesApi.sendMessage(getDmChannelId(currentUserId, group.userId), {
+        content: message,
+      });
+      setReplyDraft('');
+      toast.success(t('Balasan terkirim.'));
+    } catch {
+      toast.error(t('Gagal mengirim balasan.'));
+    } finally {
+      setIsSendingReply(false);
     }
   };
 
@@ -303,9 +329,72 @@ export function StoryViewerDialog({
                       })}
                     </ul>
                   )}
+
+                  {!isEditing && (story.reactions?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {story.reactions?.map((reaction) => (
+                        <span
+                          key={reaction.emoji}
+                          className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/80"
+                        >
+                          {reaction.emoji} {reaction.count}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <p className="text-2xs text-white/50">{t('Hilang otomatis setelah 24 jam.')}</p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1">
+                    {REACTION_EMOJIS.map((emoji) => {
+                      const reaction = story.reactions?.find((entry) => entry.emoji === emoji);
+                      return (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() =>
+                            void onToggleReaction(story.id, emoji, Boolean(reaction?.mine))
+                          }
+                          className={cn(
+                            'flex h-7 items-center gap-1 rounded-full px-2 text-sm transition-colors cursor-pointer',
+                            reaction?.mine ? 'bg-primary/30' : 'hover:bg-white/10',
+                          )}
+                        >
+                          <span>{emoji}</span>
+                          {reaction && reaction.count > 0 && (
+                            <span className="text-2xs text-white/70">{reaction.count}</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      value={replyDraft}
+                      onChange={(event) => setReplyDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.shiftKey) {
+                          event.preventDefault();
+                          void sendReply();
+                        }
+                      }}
+                      placeholder={t('Balas story...')}
+                      className="h-8 min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-3 text-xs text-white outline-none placeholder:text-white/40"
+                    />
+                    <Button
+                      size="sm"
+                      loading={isSendingReply}
+                      disabled={!replyDraft.trim()}
+                      onClick={() => void sendReply()}
+                      className="h-8 cursor-pointer"
+                    >
+                      {!isSendingReply && <Send className="size-3.5" />}
+                    </Button>
+                  </div>
+
+                  <p className="text-2xs text-white/50">{t('Hilang otomatis setelah 24 jam.')}</p>
+                </div>
               )}
             </div>
           </div>

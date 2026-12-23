@@ -43,6 +43,19 @@ export const storiesApi = {
     await api.request('POST', `/v1/users/me/stories/${encodeURIComponent(id)}/view`, {});
   },
 
+  react: async (id: string, emoji: string): Promise<void> => {
+    await api.request('POST', `/v1/users/me/stories/${encodeURIComponent(id)}/reactions`, {
+      emoji,
+    });
+  },
+
+  unreact: async (id: string, emoji: string): Promise<void> => {
+    await api.request(
+      'DELETE',
+      `/v1/users/me/stories/${encodeURIComponent(id)}/reactions/${encodeURIComponent(emoji)}`,
+    );
+  },
+
   viewers: async (id: string): Promise<StoryViewerEntry[]> => {
     const res = await api.request<{ success: boolean; viewers: StoryViewerEntry[] }>(
       'GET',

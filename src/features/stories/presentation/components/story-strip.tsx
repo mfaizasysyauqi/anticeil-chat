@@ -22,7 +22,7 @@ export interface StoryStripProps {
 
 export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStripProps) {
   const { t } = useTranslation();
-  const { groups, create, update, remove, markViewed, isLoading } = useStories(
+  const { groups, create, update, remove, markViewed, toggleReaction, isLoading } = useStories(
     Boolean(currentUser),
   );
   const [composerOpen, setComposerOpen] = useState(false);
@@ -123,6 +123,7 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
         onDeleteStory={remove}
         onUpdateStory={update}
         onMarkViewed={markViewed}
+        onToggleReaction={toggleReaction}
       />
     </div>
   );

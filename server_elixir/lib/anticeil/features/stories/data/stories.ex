@@ -33,13 +33,24 @@ defmodule Anticeil.Features.Stories.Data.Stories do
   )
   """
 
+  @create_reactions """
+  CREATE TABLE IF NOT EXISTS anticeil_story_reactions (
+    story_id VARCHAR(64) NOT NULL,
+    user_id VARCHAR(128) NOT NULL,
+    emoji VARCHAR(16) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (story_id, user_id, emoji)
+  )
+  """
+
   def ensure_table do
     if :persistent_term.get(@table_checked, false) do
       :ok
     else
       with {:ok, _} <- Db.query(@create_stories),
            {:ok, _} <- Db.query(@create_stories_index),
-           {:ok, _} <- Db.query(@create_views) do
+           {:ok, _} <- Db.query(@create_views),
+           {:ok, _} <- Db.query(@create_reactions) do
         :persistent_term.put(@table_checked, true)
         :ok
       end
@@ -73,8 +84,13 @@ defmodule Anticeil.Features.Stories.Data.Stories do
            """,
            [user_id, friend_ids]
          ) do
-      {:ok, rows} -> Enum.map(rows, &to_story/1)
-      {:error, _} -> []
+      {:ok, rows} ->
+        rows
+        |> Enum.map(&to_story/1)
+        |> attach_reactions(user_id)
+
+      {:error, _} ->
+        []
     end
   end
 
@@ -194,6 +210,74 @@ defmodule Anticeil.Features.Stories.Data.Stories do
     end
   end
 
+  def react(user_id, story_id, emoji) do
+    ensure_table()
+    emoji = emoji |> to_string() |> String.trim()
+
+    cond do
+      emoji == "" or String.length(emoji) > 16 ->
+        {:error, "Reaksi tidak valid."}
+
+      not visible?(user_id, story_id) ->
+        {:error, :not_found}
+
+      true ->
+        Db.query(
+          "INSERT INTO anticeil_story_reactions (story_id, user_id, emoji) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+          [to_string(story_id), user_id, emoji]
+        )
+
+        :ok
+    end
+  end
+
+  def unreact(user_id, story_id, emoji) do
+    ensure_table()
+
+    Db.query(
+      "DELETE FROM anticeil_story_reactions WHERE story_id = $1 AND user_id = $2 AND emoji = $3",
+      [to_string(story_id), user_id, to_string(emoji)]
+    )
+
+    :ok
+  end
+
+  defp attach_reactions([], _viewer_id), do: []
+
+  defp attach_reactions(stories, viewer_id) do
+    ids = Enum.map(stories, & &1["id"])
+
+    case Db.query(
+           """
+           SELECT story_id, emoji, COUNT(*) AS count, BOOL_OR(user_id = $2) AS mine
+           FROM anticeil_story_reactions
+           WHERE story_id = ANY($1)
+           GROUP BY story_id, emoji
+           """,
+           [ids, viewer_id]
+         ) do
+      {:ok, rows} ->
+        by_story = Enum.group_by(rows, & &1["story_id"])
+
+        Enum.map(stories, fn story ->
+          reactions =
+            (by_story[story["id"]] || [])
+            |> Enum.map(fn row ->
+              %{
+                "emoji" => row["emoji"],
+                "count" => to_count(row["count"]),
+                "mine" => row["mine"] == true
+              }
+            end)
+
+          Map.put(story, "reactions", reactions)
+        end)
+
+      _ ->
+        Enum.map(stories, &Map.put(&1, "reactions", []))
+    end
+  end
+
   defp visible?(viewer_id, story_id) do
     case Db.query(
            "SELECT user_id, privacy, expires_at FROM anticeil_stories WHERE id = $1",
@@ -239,6 +323,9 @@ defmodule Anticeil.Features.Stories.Data.Stories do
     Db.query("DELETE FROM anticeil_stories WHERE expires_at < NOW() - INTERVAL '1 day'")
     Db.query(
       "DELETE FROM anticeil_story_views WHERE story_id NOT IN (SELECT id FROM anticeil_stories)"
+    )
+    Db.query(
+      "DELETE FROM anticeil_story_reactions WHERE story_id NOT IN (SELECT id FROM anticeil_stories)"
     )
   end
 

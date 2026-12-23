@@ -47,6 +47,17 @@ defmodule AnticeilWeb.StoriesApiTest do
     assert json_body(updated)["story"]["caption"] == "Halo lagi"
     assert json_body(updated)["story"]["privacy"] == "everyone"
 
+    reacted = request(:post, "/v1/users/me/stories/#{story["id"]}/reactions", %{"emoji" => "🔥"}, token)
+    assert reacted.status == 200
+
+    with_reaction = request(:get, "/v1/users/me/stories", nil, token)
+    assert [%{"reactions" => [%{"emoji" => "🔥", "count" => 1, "mine" => true}]}] = json_body(with_reaction)["stories"]
+
+    unreacted =
+      request(:delete, "/v1/users/me/stories/#{story["id"]}/reactions/%F0%9F%94%A5", nil, token)
+
+    assert unreacted.status == 200
+
     viewed = request(:post, "/v1/users/me/stories/#{story["id"]}/view", nil, token)
     assert viewed.status == 200
 

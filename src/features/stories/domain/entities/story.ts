@@ -1,5 +1,11 @@
 export type StoryPrivacy = 'friends' | 'everyone';
 
+export interface StoryReaction {
+  emoji: string;
+  count: number;
+  mine: boolean;
+}
+
 export interface StoryItem {
   id: string;
   userId: string;
@@ -11,6 +17,7 @@ export interface StoryItem {
   expiresAt: string;
   viewed: boolean;
   viewCount: number;
+  reactions?: StoryReaction[];
 }
 
 export interface StoryViewerEntry {

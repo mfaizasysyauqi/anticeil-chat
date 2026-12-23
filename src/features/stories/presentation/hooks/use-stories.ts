@@ -53,6 +53,42 @@ export function useStories(enabled = true) {
     void storiesApi.markViewed(id).catch(() => {});
   }, []);
 
+  const toggleReaction = useCallback(
+    async (id: string, emoji: string, mine: boolean) => {
+      setStories((prev) =>
+        prev.map((story) => {
+          if (story.id !== id) return story;
+          const reactions = [...(story.reactions ?? [])];
+          const index = reactions.findIndex((reaction) => reaction.emoji === emoji);
+
+          if (mine) {
+            if (index < 0) return story;
+            const next = { ...reactions[index], count: reactions[index].count - 1, mine: false };
+            if (next.count <= 0) reactions.splice(index, 1);
+            else reactions[index] = next;
+          } else if (index >= 0) {
+            reactions[index] = { ...reactions[index], count: reactions[index].count + 1, mine: true };
+          } else {
+            reactions.push({ emoji, count: 1, mine: true });
+          }
+
+          return { ...story, reactions };
+        }),
+      );
+
+      try {
+        if (mine) {
+          await storiesApi.unreact(id, emoji);
+        } else {
+          await storiesApi.react(id, emoji);
+        }
+      } catch {
+        void load();
+      }
+    },
+    [load],
+  );
+
   const groups = useMemo<StoryGroup[]>(() => {
     const byUser = new Map<string, StoryItem[]>();
     for (const story of stories) {
@@ -69,5 +105,15 @@ export function useStories(enabled = true) {
       .sort((a, b) => Number(b.hasUnseen) - Number(a.hasUnseen));
   }, [stories]);
 
-  return { stories, groups, isLoading, reload: load, create, update, remove, markViewed };
+  return {
+    stories,
+    groups,
+    isLoading,
+    reload: load,
+    create,
+    update,
+    remove,
+    markViewed,
+    toggleReaction,
+  };
 }
