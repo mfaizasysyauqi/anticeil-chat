@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
+import { DownloadAppDialog } from '@/shared/ui/download-app-dialog';
 
 function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -129,6 +130,7 @@ export function CallRecordDialogs({
   onConfirmStart: () => void;
 }) {
   const { t } = useTranslation();
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
   return (
     <>
@@ -141,12 +143,20 @@ export function CallRecordDialogs({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" onClick={() => onUnavailableOpenChange(false)}>
-              {t('Mengerti')}
+            <Button
+              type="button"
+              onClick={() => {
+                onUnavailableOpenChange(false);
+                setIsDownloadOpen(true);
+              }}
+            >
+              {t('Unduh Aplikasi')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DownloadAppDialog open={isDownloadOpen} onOpenChange={setIsDownloadOpen} />
 
       <Dialog open={isConfirmOpen} onOpenChange={onConfirmOpenChange}>
         <DialogContent size="sm">
