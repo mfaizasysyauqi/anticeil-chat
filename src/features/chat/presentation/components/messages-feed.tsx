@@ -73,6 +73,7 @@ export interface MessagesFeedProps {
   translatingIds?: Record<string, boolean>;
   onTranslateMessage?: (msg: ColonyMessage) => void;
   onHideTranslation?: (messageId: string) => void;
+  trailingContent?: React.ReactNode;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -108,6 +109,7 @@ export function MessagesFeed({
   translatingIds = {},
   onTranslateMessage,
   onHideTranslation,
+  trailingContent,
   t,
 }: MessagesFeedProps) {
   const { locale } = useTranslation();
@@ -313,6 +315,8 @@ export function MessagesFeed({
                 });
               })()
             )}
+
+            {trailingContent}
           </>
         )}
 

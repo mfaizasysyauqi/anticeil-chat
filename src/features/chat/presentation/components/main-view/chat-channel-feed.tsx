@@ -165,6 +165,7 @@ export function ChatChannelFeed({
         onTranslateMessage={handleTranslateMessage}
         onHideTranslation={handleHideTranslation}
         onAddMemberToGroup={onAddMemberToGroup}
+        trailingContent={<LiveLocationStrip channelId={activeChannel?.id} currentUser={currentUser} members={displayMembers} isShareDialogOpen={isShareLocationOpen} onShareDialogOpenChange={setIsShareLocationOpen} />}
         t={t}
       />
 
@@ -201,14 +202,6 @@ export function ChatChannelFeed({
           </div>
         </div>
       )}
-
-      <LiveLocationStrip
-        channelId={activeChannel?.id}
-        currentUser={currentUser}
-        members={displayMembers}
-        isShareDialogOpen={isShareLocationOpen}
-        onShareDialogOpenChange={setIsShareLocationOpen}
-      />
 
       <ChatInputBar
         activeChannel={activeChannel}

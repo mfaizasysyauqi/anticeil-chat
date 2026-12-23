@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { MapPin, Radio, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
+import { Button } from '@/shared/ui/button';
+import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { LiveLocationStartDialog } from '@/features/live-location/presentation/components/live-location-start-dialog';
 import { LiveLocationMapDialog } from '@/features/live-location/presentation/components/live-location-map-dialog';
 import { useLiveLocations } from '@/features/live-location/presentation/hooks/use-live-locations';
@@ -9,6 +11,9 @@ import type { LiveLocationShare } from '@/features/live-location/domain/entities
 interface StoryUserLike {
   id?: string;
   name?: string;
+  username?: string | null;
+  avatar?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface LiveLocationStripProps {
@@ -37,54 +42,95 @@ export function LiveLocationStrip({
 
   const visibleShares = shares.filter((share) => Date.parse(share.expiresAt) > now);
 
-  const resolveName = (userId: string) => {
-    if (userId === currentUser?.id) return t('Kamu');
-    return members.find((member) => member.id === userId)?.name || t('Pengguna');
+  const resolveUser = (userId: string) => {
+    if (userId === currentUser?.id) {
+      return {
+        name: currentUser?.name || currentUser?.username || t('Kamu'),
+        avatar: currentUser?.imageUrl || currentUser?.avatar || null,
+      };
+    }
+    const member = members.find((entry) => entry.id === userId);
+    return {
+      name: member?.name || member?.username || t('Pengguna'),
+      avatar: member?.avatar || member?.imageUrl || null,
+    };
   };
+
+  if (visibleShares.length === 0) {
+    return (
+      <>
+        <LiveLocationStartDialog
+          open={isDialogOpen}
+          onOpenChange={setDialogOpen}
+          onStart={start}
+          isStarting={isStarting}
+        />
+        <LiveLocationMapDialog
+          share={mapShare}
+          ownerName={mapShare ? resolveUser(mapShare.userId).name : ''}
+          open={mapShare !== null}
+          onOpenChange={(open) => {
+            if (!open) setMapShare(null);
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>
-      {visibleShares.length > 0 && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border/50 px-3 py-2">
-          {visibleShares.map((share) => {
-            const isOwn = share.userId === currentUser?.id;
-            return (
-              <div
-                key={share.id}
-                className="flex min-w-0 items-center gap-2 rounded-lg border border-border/60 bg-card/80 px-2.5 py-1.5"
-              >
-                <Radio className="size-3.5 shrink-0 animate-pulse text-success-text" />
-                <div className="min-w-0">
-                  <p className="truncate text-2xs font-semibold text-foreground">
-                    {resolveName(share.userId)}
-                  </p>
-                  <p className="text-3xs tabular-nums text-muted-foreground">
-                    {formatRemaining(share.expiresAt, now)}
+      <div className="space-y-3">
+        {visibleShares.map((share) => {
+          const isOwn = share.userId === currentUser?.id;
+          const user = resolveUser(share.userId);
+          return (
+            <div key={share.id} className="flex items-start gap-2.5">
+              <CommunityAvatar name={user.name} imageUrl={user.avatar} size={32} />
+              <div className="min-w-0 max-w-sm flex-1 rounded-xl border border-border/70 bg-card px-3 py-2 shadow-xs">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5 shrink-0 text-success-text" />
+                  <p className="truncate text-xs font-semibold text-foreground">
+                    {isOwn
+                      ? t('Kamu membagikan lokasi')
+                      : t('{{name}} membagikan lokasi', { name: user.name })}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMapShare(share)}
-                  title={t('Buka peta')}
-                  className="shrink-0 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <MapPin className="size-3.5" />
-                </button>
-                {isOwn && (
-                  <button
+                <div className="mt-1 flex items-center gap-2 text-2xs text-muted-foreground">
+                  <Radio className="size-3 shrink-0 animate-pulse text-success-text" />
+                  <span className="shrink-0 tabular-nums">{formatRemaining(share.expiresAt, now)}</span>
+                  <span className="truncate font-mono tabular-nums">
+                    {share.latitude.toFixed(4)}, {share.longitude.toFixed(4)}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <Button
                     type="button"
-                    onClick={() => void stop(share.id)}
-                    title={t('Stop bagikan lokasi')}
-                    className="shrink-0 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive-text"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => setMapShare(share)}
+                    className="h-6 gap-1 text-2xs"
                   >
-                    <X className="size-3.5" />
-                  </button>
-                )}
+                    <MapPin className="size-3" />
+                    {t('Lihat peta')}
+                  </Button>
+                  {isOwn && (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => void stop(share.id)}
+                      className="h-6 gap-1 text-2xs text-destructive-text hover:text-destructive-text"
+                    >
+                      <X className="size-3" />
+                      {t('Hentikan')}
+                    </Button>
+                  )}
+                </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            </div>
+          );
+        })}
+      </div>
 
       <LiveLocationStartDialog
         open={isDialogOpen}
@@ -94,7 +140,7 @@ export function LiveLocationStrip({
       />
       <LiveLocationMapDialog
         share={mapShare}
-        ownerName={mapShare ? resolveName(mapShare.userId) : ''}
+        ownerName={mapShare ? resolveUser(mapShare.userId).name : ''}
         open={mapShare !== null}
         onOpenChange={(open) => {
           if (!open) setMapShare(null);
