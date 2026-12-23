@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Maximize2, Minus, X } from 'lucide-react';
+import { Maximize2, Minus, RectangleHorizontal, Smartphone, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { getSocket } from '@/core/providers/socket-provider';
 import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
@@ -23,6 +23,7 @@ export function FloatingAntAppLayer() {
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
     null,
   );
+  const [isPhoneFrame, setIsPhoneFrame] = useState(true);
 
   useEffect(() => {
     if (!app) return;
@@ -39,11 +40,21 @@ export function FloatingAntAppLayer() {
   if (!app) return null;
 
   const isMinimized = mode === 'minimized';
-  const width = Math.min(560, window.innerWidth - 32);
-  const height = Math.min(420, window.innerHeight - 32);
+  const maxWidth = window.innerWidth - 32;
+  const maxHeight = window.innerHeight - 32;
+  const height = isPhoneFrame ? Math.min(640, maxHeight) : Math.min(420, maxHeight);
+  const width = isPhoneFrame
+    ? Math.min(Math.round((height * 9) / 16), maxWidth)
+    : Math.min(560, maxWidth);
   const origin = {
-    x: position?.x ?? Math.max(16, window.innerWidth - width - 16),
-    y: position?.y ?? Math.max(16, window.innerHeight - height - 16),
+    x: Math.min(
+      Math.max(8, position?.x ?? window.innerWidth - width - 16),
+      window.innerWidth - width - 8,
+    ),
+    y: Math.min(
+      Math.max(8, position?.y ?? window.innerHeight - height - 16),
+      window.innerHeight - height - 8,
+    ),
   };
 
   const currentUser = getCurrentAuthUser();
@@ -120,6 +131,18 @@ export function FloatingAntAppLayer() {
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground">
           {app.title}
         </span>
+        <button
+          type="button"
+          onClick={() => setIsPhoneFrame((value) => !value)}
+          className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
+        >
+          {isPhoneFrame ? (
+            <RectangleHorizontal className="size-3.5" />
+          ) : (
+            <Smartphone className="size-3.5" />
+          )}
+        </button>
         <button
           type="button"
           onClick={() => (isMinimized ? setMode('window') : restoreToPage())}
