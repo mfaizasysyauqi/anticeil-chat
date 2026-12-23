@@ -1,6 +1,5 @@
 import React from 'react';
 import { FriendsView } from '@/shared/ui/friends/friends-view';
-import { StoryStrip } from '@/features/stories/presentation/components/story-strip';
 import { useStories } from '@/features/stories/presentation/hooks/use-stories';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 
@@ -79,15 +78,6 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
       }
       onOpenSidebar={() => setIsMobileChannelsOpen(true)}
       horizontalPadding={CHANNEL_HORIZONTAL_PADDING}
-      storyStrip={
-        currentUser ? (
-          <StoryStrip
-            currentUser={currentUser}
-            members={members}
-            friends={friends?.allFriends || []}
-          />
-        ) : null
-      }
     />
   );
 };
