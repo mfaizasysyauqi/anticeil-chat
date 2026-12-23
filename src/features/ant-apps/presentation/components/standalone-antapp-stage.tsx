@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel } from '@/core/types';
@@ -12,7 +12,7 @@ import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-co
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
-import { openFloatingAntApp } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
+import { openFloatingAntApp, useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 
 export interface StandaloneAntAppStageProps {
   app: AntAppDefinition;
@@ -79,10 +79,19 @@ export function StandaloneAntAppStage({
     <div className="h-0.5 w-full shrink-0 bg-primary" aria-hidden />
   ) : null;
 
-  const sendToFloating = () => {
+  const sendToFloating = useCallback(() => {
     openFloatingAntApp(app, 'window', `${window.location.pathname}${window.location.search}`);
     onClose();
-  };
+  }, [app, onClose]);
+
+  useEffect(() => {
+    const tryFloat = () => {
+      if (!useFloatingAntAppStore.getState().consumeFloatRequest(app.id)) return;
+      sendToFloating();
+    };
+    tryFloat();
+    return useFloatingAntAppStore.subscribe(tryFloat);
+  }, [app.id, sendToFloating]);
 
   if (isVoiceStageStandalone) {
     return (

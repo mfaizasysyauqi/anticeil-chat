@@ -32,6 +32,9 @@ interface UserBottomDockProps {
   selectedAntAppId?: string | null;
   isAntAppOpen?: boolean;
   isCallPiP?: boolean;
+  isFloatingAntApp?: boolean;
+  isFloatingMinimized?: boolean;
+  onToggleFloating?: () => void;
   onReturnToCall?: () => void;
   onDisconnectCall?: () => void;
   className?: string;
@@ -58,6 +61,9 @@ export function UserBottomDock({
   selectedAntAppId,
   isAntAppOpen,
   isCallPiP,
+  isFloatingAntApp,
+  isFloatingMinimized,
+  onToggleFloating,
   onReturnToCall,
   onDisconnectCall,
   className,
@@ -124,6 +130,9 @@ export function UserBottomDock({
         activeColonyName={activeColonyName}
         isAntAppChannel={isAntAppChannel}
         isStageChannel={isStageChannel}
+        isFloating={isFloatingAntApp}
+        isFloatingMinimized={isFloatingMinimized}
+        onToggleFloating={onToggleFloating}
         onReturnToCall={onReturnToCall}
         onDisconnectCall={onDisconnectCall}
         t={t}

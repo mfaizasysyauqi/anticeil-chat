@@ -8,7 +8,7 @@ import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
 import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { cn } from '@/shared/utils';
-import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
+import { useFloatingAntAppStore, restoreFloatingAntApp } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import type { ColonyChannel } from '@/core/types';
 
 export function FloatingAntAppLayer() {
@@ -17,10 +17,8 @@ export function FloatingAntAppLayer() {
   const app = useFloatingAntAppStore((state) => state.app);
   const mode = useFloatingAntAppStore((state) => state.mode);
   const position = useFloatingAntAppStore((state) => state.position);
-  const restoreHref = useFloatingAntAppStore((state) => state.restoreHref);
   const setMode = useFloatingAntAppStore((state) => state.setMode);
   const setPosition = useFloatingAntAppStore((state) => state.setPosition);
-  const requestRestore = useFloatingAntAppStore((state) => state.requestRestore);
   const close = useFloatingAntAppStore((state) => state.close);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
     null,
@@ -96,10 +94,7 @@ export function FloatingAntAppLayer() {
   };
 
   const restoreToPage = () => {
-    const target = app;
-    const href = restoreHref;
-    if (target) requestRestore(target);
-    close();
+    const href = restoreFloatingAntApp();
     if (href) navigate(href);
   };
 
