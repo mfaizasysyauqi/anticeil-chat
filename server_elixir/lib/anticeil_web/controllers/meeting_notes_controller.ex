@@ -5,6 +5,7 @@ defmodule AnticeilWeb.MeetingNotesController do
 
   alias Anticeil.Features.Notetaker.Data.MeetingNotes
   alias Anticeil.Features.Notetaker.Data.NoteComments
+  alias Anticeil.Realtime.Broadcast
 
   def index(conn, _params) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
@@ -98,6 +99,7 @@ defmodule AnticeilWeb.MeetingNotesController do
         case NoteComments.create(user_id, id, body) do
           {:ok, comment} ->
             notify_comment_mentions(user_id, MeetingNotes.get(user_id, id), comment)
+            Broadcast.broadcast("note:#{id}", "NOTE_COMMENTS_UPDATED", %{"noteId" => id})
             json(conn, %{success: true, comment: comment})
 
           {:error, message} ->
@@ -113,10 +115,11 @@ defmodule AnticeilWeb.MeetingNotesController do
     end
   end
 
-  def update_comment(conn, %{"commentId" => comment_id} = body) do
+  def update_comment(conn, %{"commentId" => comment_id, "id" => id} = body) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case NoteComments.update(user_id, comment_id, body) do
         {:ok, comment} ->
+          Broadcast.broadcast("note:#{id}", "NOTE_COMMENTS_UPDATED", %{"noteId" => id})
           json(conn, %{success: true, comment: comment})
 
         {:error, :not_found} ->
@@ -134,10 +137,11 @@ defmodule AnticeilWeb.MeetingNotesController do
     end
   end
 
-  def delete_comment(conn, %{"commentId" => comment_id}) do
+  def delete_comment(conn, %{"commentId" => comment_id, "id" => id}) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case NoteComments.delete(user_id, comment_id) do
         :ok ->
+          Broadcast.broadcast("note:#{id}", "NOTE_COMMENTS_UPDATED", %{"noteId" => id})
           json(conn, %{success: true})
 
         {:error, :not_found} ->

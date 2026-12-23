@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Pencil, Send, Share2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
+import { getSocket } from '@/core/providers/socket-provider';
 import { ApiError } from '@/core/errors';
 import { Button } from '@/shared/ui/button';
 import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
@@ -59,6 +60,21 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
   useEffect(() => {
     void loadComments();
   }, [loadComments]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket || !noteId) return;
+
+    const onCommentsUpdated = (payload: { noteId?: string }) => {
+      if (!payload || payload.noteId !== noteId) return;
+      void loadComments();
+    };
+
+    socket.on('NOTE_COMMENTS_UPDATED', onCommentsUpdated);
+    return () => {
+      socket.off('NOTE_COMMENTS_UPDATED', onCommentsUpdated);
+    };
+  }, [noteId, loadComments]);
 
   useEffect(() => {
     let cancelled = false;
