@@ -7,6 +7,7 @@ import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activ
 import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
 import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
+import { cn } from '@/shared/utils';
 import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import type { ColonyChannel } from '@/core/types';
 
@@ -40,11 +41,11 @@ export function FloatingAntAppLayer() {
   if (!app) return null;
 
   const isMinimized = mode === 'minimized';
-  const width = isMinimized ? 256 : Math.min(560, window.innerWidth - 32);
+  const width = Math.min(560, window.innerWidth - 32);
   const height = Math.min(420, window.innerHeight - 32);
   const origin = {
     x: position?.x ?? Math.max(16, window.innerWidth - width - 16),
-    y: position?.y ?? Math.max(16, window.innerHeight - (isMinimized ? 64 : height) - 16),
+    y: position?.y ?? Math.max(16, window.innerHeight - height - 16),
   };
 
   const currentUser = getCurrentAuthUser();
@@ -84,7 +85,7 @@ export function FloatingAntAppLayer() {
     );
     const y = Math.min(
       Math.max(8, drag.originY + event.clientY - drag.startY),
-      window.innerHeight - (isMinimized ? 64 : height) - 8,
+      window.innerHeight - height - 8,
     );
 
     setPosition({ x, y });
@@ -104,8 +105,11 @@ export function FloatingAntAppLayer() {
 
   return (
     <div
-      style={{ left: origin.x, top: origin.y, width, height: isMinimized ? 'auto' : height }}
-      className="fixed z-[90] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl"
+      style={{ left: origin.x, top: origin.y, width, height }}
+      className={cn(
+        'fixed z-[90] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl',
+        isMinimized && 'hidden',
+      )}
     >
       <div
         className="flex h-12 shrink-0 touch-none cursor-grab items-center gap-2 border-b border-border/70 bg-card px-2 active:cursor-grabbing"
@@ -149,13 +153,7 @@ export function FloatingAntAppLayer() {
         </button>
       </div>
 
-      <div
-        className={
-          isMinimized
-            ? 'hidden'
-            : 'flex min-h-0 flex-1 flex-col overflow-hidden'
-        }
-      >
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <AntAppStage
           activeAppId={app.id}
           currentActiveApp={app}

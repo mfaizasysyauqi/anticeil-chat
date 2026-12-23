@@ -79,8 +79,8 @@ export function StandaloneAntAppStage({
     <div className="h-0.5 w-full shrink-0 bg-primary" aria-hidden />
   ) : null;
 
-  const sendToFloating = (mode: 'window' | 'minimized') => {
-    openFloatingAntApp(app, mode, `${window.location.pathname}${window.location.search}`);
+  const sendToFloating = () => {
+    openFloatingAntApp(app, 'window', `${window.location.pathname}${window.location.search}`);
     onClose();
   };
 
@@ -128,8 +128,7 @@ export function StandaloneAntAppStage({
             onToggleTheaterMode={isSplitMode ? undefined : () => setIsTheaterMode(true)}
             onOpenSplit={onOpenSplit}
             onOpenMobileChannels={onOpenSidebar}
-            onMinimize={() => sendToFloating('minimized')}
-            onFloat={() => sendToFloating('window')}
+            onFloat={sendToFloating}
             horizontalPadding={horizontalPadding}
           />
         </>
