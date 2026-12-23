@@ -277,6 +277,7 @@ defmodule Anticeil.Features.Stories.Data.Stories do
          ) do
       {:ok, rows} ->
         by_story = Enum.group_by(rows, & &1["story_id"])
+        reaction_users = reaction_users_by_story(stories, viewer_id)
 
         Enum.map(stories, fn story ->
           reactions =
@@ -289,11 +290,51 @@ defmodule Anticeil.Features.Stories.Data.Stories do
               }
             end)
 
-          Map.put(story, "reactions", reactions)
+          story
+          |> Map.put("reactions", reactions)
+          |> Map.put("reactionUsers", reaction_users[story["id"]] || [])
         end)
 
       _ ->
         Enum.map(stories, &Map.put(&1, "reactions", []))
+    end
+  end
+
+  defp reaction_users_by_story(stories, viewer_id) do
+    own_ids =
+      stories
+      |> Enum.filter(&(&1["userId"] == viewer_id))
+      |> Enum.map(& &1["id"])
+
+    if own_ids == [] do
+      %{}
+    else
+      case Db.query(
+             """
+             SELECT story_id, user_id, emoji, created_at
+             FROM anticeil_story_reactions
+             WHERE story_id = ANY($1)
+             ORDER BY created_at DESC
+             """,
+             [own_ids]
+           ) do
+        {:ok, rows} ->
+          rows
+          |> Enum.group_by(& &1["story_id"])
+          |> Map.new(fn {story_id, entries} ->
+            {story_id,
+             Enum.map(entries, fn row ->
+               %{
+                 "userId" => row["user_id"],
+                 "emoji" => row["emoji"],
+                 "reactedAt" => Time.to_js_iso(row["created_at"])
+               }
+             end)}
+          end)
+
+        _ ->
+          %{}
+      end
     end
   end
 

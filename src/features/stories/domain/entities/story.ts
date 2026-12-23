@@ -6,6 +6,12 @@ export interface StoryReaction {
   mine: boolean;
 }
 
+export interface StoryReactionUser {
+  userId: string;
+  emoji: string;
+  reactedAt: string;
+}
+
 export interface StoryItem {
   id: string;
   userId: string;
@@ -18,6 +24,7 @@ export interface StoryItem {
   viewed: boolean;
   viewCount: number;
   reactions?: StoryReaction[];
+  reactionUsers?: StoryReactionUser[];
 }
 
 export interface StoryViewerEntry {

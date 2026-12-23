@@ -95,6 +95,22 @@ export function StoryViewerDialog({
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goNext();
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goPrev();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, goNext, goPrev]);
+
+  useEffect(() => {
     if (!open || !story || story.mediaType !== 'image') return;
     const timer = window.setTimeout(goNext, IMAGE_DURATION_MS);
     return () => window.clearTimeout(timer);
@@ -153,8 +169,15 @@ export function StoryViewerDialog({
     setIsSendingReply(true);
 
     try {
+      const context = story
+        ? story.caption.trim() ||
+          (story.mediaType === 'video' ? t('Video') : t('Foto'))
+        : '';
+      const content = context
+        ? `↩ ${t('Membalas status')}: "${context.slice(0, 80)}"\n${message}`
+        : message;
       await messagesApi.sendMessage(getDmChannelId(currentUserId, group.userId), {
-        content: message,
+        content,
       });
       setReplyDraft('');
       toast.success(t('Balasan terkirim.'));
@@ -341,6 +364,27 @@ export function StoryViewerDialog({
                         </span>
                       ))}
                     </div>
+                  )}
+
+                  {!isEditing && (story.reactionUsers?.length ?? 0) > 0 && (
+                    <ul className="space-y-1">
+                      {story.reactionUsers?.map((entry, entryIndex) => {
+                        const user = resolveUser(entry.userId);
+                        return (
+                          <li
+                            key={`${entry.userId}-${entry.emoji}-${entryIndex}`}
+                            className="flex items-center gap-2"
+                          >
+                            <CommunityAvatar name={user.name} imageUrl={user.avatar} size={16} />
+                            <span className="truncate text-2xs text-white/80">{user.name}</span>
+                            <span className="text-xs">{entry.emoji}</span>
+                            <span className="ml-auto shrink-0 text-3xs text-white/40">
+                              {dayjs(entry.reactedAt).fromNow()}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
                 </div>
               ) : (

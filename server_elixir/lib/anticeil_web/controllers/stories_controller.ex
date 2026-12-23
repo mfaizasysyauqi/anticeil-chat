@@ -4,6 +4,15 @@ defmodule AnticeilWeb.StoriesController do
   import AnticeilWeb.Helpers
 
   alias Anticeil.Features.Stories.Data.Stories
+  alias Anticeil.Realtime.Broadcast
+
+  defp broadcast_story(user_id, story_id, action) do
+    Broadcast.emit_global("STORY_UPDATED", %{
+      "userId" => user_id,
+      "storyId" => story_id,
+      "action" => action
+    })
+  end
 
   def index(conn, _params) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
@@ -17,6 +26,7 @@ defmodule AnticeilWeb.StoriesController do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case Stories.create(user_id, body) do
         {:ok, story} ->
+          broadcast_story(user_id, story["id"], "created")
           json(conn, %{success: true, story: story})
 
         {:error, message} ->
@@ -33,6 +43,7 @@ defmodule AnticeilWeb.StoriesController do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case Stories.update(user_id, id, body) do
         {:ok, story} ->
+          broadcast_story(user_id, story["id"], "updated")
           json(conn, %{success: true, story: story})
 
         {:error, :not_found} ->
@@ -54,6 +65,7 @@ defmodule AnticeilWeb.StoriesController do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case Stories.delete(user_id, id) do
         :ok ->
+          broadcast_story(user_id, id, "deleted")
           json(conn, %{success: true})
 
         {:error, :not_found} ->
@@ -86,6 +98,7 @@ defmodule AnticeilWeb.StoriesController do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case Stories.react(user_id, id, body["emoji"]) do
         :ok ->
+          broadcast_story(user_id, id, "reacted")
           json(conn, %{success: true})
 
         {:error, :not_found} ->
@@ -106,6 +119,7 @@ defmodule AnticeilWeb.StoriesController do
   def unreact(conn, %{"id" => id, "emoji" => emoji}) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       Stories.unreact(user_id, id, emoji)
+      broadcast_story(user_id, id, "unreacted")
       json(conn, %{success: true})
     else
       {:error, conn} -> conn

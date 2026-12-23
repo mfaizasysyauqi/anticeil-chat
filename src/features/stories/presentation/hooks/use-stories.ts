@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getSocket } from '@/core/providers/socket-provider';
 import { storiesApi } from '@/features/stories/data/services/stories-api';
 import type {
   StoryCreatePayload,
@@ -38,6 +39,27 @@ export function useStories(enabled = true) {
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [load, enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const socket = getSocket();
+    if (!socket) return;
+
+    let timer: number | null = null;
+    const onStoryUpdated = () => {
+      if (timer !== null) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        void load(true);
+      }, 400);
+    };
+
+    socket.on('STORY_UPDATED', onStoryUpdated);
+    return () => {
+      socket.off('STORY_UPDATED', onStoryUpdated);
+      if (timer !== null) window.clearTimeout(timer);
     };
   }, [load, enabled]);
 
