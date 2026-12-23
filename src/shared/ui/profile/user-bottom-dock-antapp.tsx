@@ -1,5 +1,6 @@
-import { Copy, LogOut, Maximize2, Minus, PhoneOff, Radio } from 'lucide-react';
+import { LogOut, Maximize2, Minus, PhoneOff, Radio } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { WindowRestoreIcon } from '@/shared/ui/window-restore-icon';
 import { getAppBrand } from '@/shared/ui/profile/user-bottom-dock-app-brand.tsx';
 
 interface UserBottomDockAntAppProps {
@@ -81,7 +82,7 @@ export function UserBottomDockAntApp({
                 {isFloating && !isFloatingMinimized ? (
                   <Minus className="size-4" />
                 ) : (
-                  <Copy className="size-4" />
+                  <WindowRestoreIcon className="size-4" />
                 )}
               </Button>
             )}

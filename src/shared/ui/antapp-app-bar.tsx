@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
-import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2, Copy } from 'lucide-react';
+import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AppLogo } from '@/shared/ui/app-logo';
+import { WindowRestoreIcon } from '@/shared/ui/window-restore-icon';
 import {
   Tooltip,
   TooltipContent,
@@ -238,7 +239,7 @@ export function AntAppAppBar({
                   className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
                   aria-label={t('Jendela Mengambang')}
                 >
-                  <Copy className="size-4" />
+                  <WindowRestoreIcon className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
