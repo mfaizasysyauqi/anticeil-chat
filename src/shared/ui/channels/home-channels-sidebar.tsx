@@ -32,6 +32,7 @@ export interface HomeChannelsSidebarProps {
   onOpenDmSearch: () => void;
   onOpenCreateGroupDm?: () => void;
   onToggleCollapseSidebar?: () => void;
+  storyRow?: React.ReactNode;
   storyRingUserIds?: string[];
   t: (key: string, params?: Record<string, any>) => string;
 }
@@ -57,6 +58,7 @@ export function HomeChannelsSidebar({
   onOpenDmSearch,
   onOpenCreateGroupDm,
   onToggleCollapseSidebar,
+  storyRow,
   storyRingUserIds,
   t,
 }: HomeChannelsSidebarProps) {
@@ -132,6 +134,8 @@ export function HomeChannelsSidebar({
           msgReqBadge={msgReqBadge}
           t={t}
         />
+
+        {storyRow && <div className="mb-1.5">{storyRow}</div>}
 
  <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 label-caps">
           <span>{t('Pesan Langsung')}</span>

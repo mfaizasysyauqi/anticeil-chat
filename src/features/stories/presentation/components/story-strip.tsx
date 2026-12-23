@@ -18,9 +18,15 @@ export interface StoryStripProps {
   currentUser?: StoryUserLike | null;
   members?: StoryUserLike[];
   friends?: StoryUserLike[];
+  compact?: boolean;
 }
 
-export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStripProps) {
+export function StoryStrip({
+  currentUser,
+  members = [],
+  friends = [],
+  compact = false,
+}: StoryStripProps) {
   const { t } = useTranslation();
   const { groups, create, update, remove, markViewed, toggleReaction, isLoading } = useStories(
     Boolean(currentUser),
@@ -51,11 +57,13 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
   const otherGroups = groups.filter((group) => group.userId !== currentUser?.id);
   const viewerGroup = groups.find((group) => group.userId === viewerUserId) ?? null;
   const me = resolveUser(currentUser?.id || '');
+  const itemWidth = compact ? 'w-10' : 'w-16';
+  const ringSize = compact ? 32 : 40;
 
   return (
-    <div className="pb-3">
+    <div className={compact ? 'py-1' : 'pb-3'}>
       <div className="no-scrollbar flex items-start gap-3 overflow-x-auto py-1">
-        <div className="flex w-16 shrink-0 flex-col items-center gap-1">
+        <div className={`flex ${itemWidth} shrink-0 flex-col items-center gap-1`}>
           <div className="relative">
             <button
               type="button"
@@ -66,6 +74,7 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
               <StoryRing
                 name={me.name}
                 imageUrl={me.avatar}
+                size={ringSize}
                 hasUnseen={Boolean(myGroup?.hasUnseen)}
               />
             </button>
@@ -78,9 +87,11 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
               <Plus className="size-2.5" />
             </button>
           </div>
-          <span className="w-full truncate text-center text-2xs text-muted-foreground">
-            {t('Status saya')}
-          </span>
+          {!compact && (
+            <span className="w-full truncate text-center text-2xs text-muted-foreground">
+              {t('Status saya')}
+            </span>
+          )}
         </div>
 
         {otherGroups.map((group) => {
@@ -90,17 +101,25 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
               key={group.userId}
               type="button"
               onClick={() => setViewerUserId(group.userId)}
-              className="flex w-16 shrink-0 cursor-pointer flex-col items-center gap-1"
+              className={`flex ${itemWidth} shrink-0 cursor-pointer flex-col items-center gap-1`}
+              title={user.name}
             >
-              <StoryRing name={user.name} imageUrl={user.avatar} hasUnseen={group.hasUnseen} />
-              <span className="w-full truncate text-center text-2xs text-muted-foreground">
-                {user.name}
-              </span>
+              <StoryRing
+                name={user.name}
+                imageUrl={user.avatar}
+                size={ringSize}
+                hasUnseen={group.hasUnseen}
+              />
+              {!compact && (
+                <span className="w-full truncate text-center text-2xs text-muted-foreground">
+                  {user.name}
+                </span>
+              )}
             </button>
           );
         })}
 
-        {!isLoading && otherGroups.length === 0 && (
+        {!compact && !isLoading && otherGroups.length === 0 && (
           <p className="self-center text-2xs text-muted-foreground">
             {t('Belum ada status dari teman.')}
           </p>

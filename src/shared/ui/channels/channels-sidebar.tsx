@@ -63,6 +63,7 @@ export interface ChannelsSidebarProps {
   selectedAntAppId?: string | null;
   onToggleCollapseSidebar?: () => void;
   onOpenAddonsSection?: (section: AtlasAddonsSection) => void;
+  storyRow?: React.ReactNode;
   storyRingUserIds?: string[];
   onOpenChat?: () => void;
   unreadCounts?: Record<string, number | string>;
