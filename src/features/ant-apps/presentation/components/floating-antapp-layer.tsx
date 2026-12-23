@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Minus, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
+import { Copy, Minus, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { getSocket } from '@/core/providers/socket-provider';
 import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
@@ -8,12 +7,11 @@ import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
 import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { cn } from '@/shared/utils';
-import { useFloatingAntAppStore, restoreFloatingAntApp } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
+import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import type { ColonyChannel } from '@/core/types';
 
 export function FloatingAntAppLayer() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const app = useFloatingAntAppStore((state) => state.app);
   const mode = useFloatingAntAppStore((state) => state.mode);
   const position = useFloatingAntAppStore((state) => state.position);
@@ -24,6 +22,7 @@ export function FloatingAntAppLayer() {
     null,
   );
   const [isPhoneFrame, setIsPhoneFrame] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
     if (!app) return;
@@ -82,6 +81,7 @@ export function FloatingAntAppLayer() {
   };
 
   const handleDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (isExpanded) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragRef.current = {
       startX: event.clientX,
@@ -111,21 +111,20 @@ export function FloatingAntAppLayer() {
     dragRef.current = null;
   };
 
-  const restoreToPage = () => {
-    const href = restoreFloatingAntApp();
-    if (href) navigate(href);
-  };
-
   return (
     <div
-      style={{ left: origin.x, top: origin.y, width, height }}
+      style={isExpanded ? undefined : { left: origin.x, top: origin.y, width, height }}
       className={cn(
         'fixed z-[90] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl',
+        isExpanded && 'inset-0 z-[95] rounded-none border-0',
         isMinimized && 'hidden',
       )}
     >
       <div
-        className="flex h-12 shrink-0 touch-none cursor-grab items-center gap-2 border-b border-border/70 bg-card px-2 active:cursor-grabbing"
+        className={cn(
+          'flex h-12 shrink-0 touch-none items-center gap-2 border-b border-border/70 bg-card px-2',
+          !isExpanded && 'cursor-grab active:cursor-grabbing',
+        )}
         onPointerDown={(event) => {
           if (event.target instanceof Element && event.target.closest('button')) return;
           handleDragStart(event);
@@ -138,18 +137,20 @@ export function FloatingAntAppLayer() {
         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground">
           {app.title}
         </span>
-        <button
-          type="button"
-          onClick={() => setIsPhoneFrame((value) => !value)}
-          className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
-        >
-          {isPhoneFrame ? (
-            <RectangleHorizontal className="size-3.5" />
-          ) : (
-            <Smartphone className="size-3.5" />
-          )}
-        </button>
+        {!isExpanded && (
+          <button
+            type="button"
+            onClick={() => setIsPhoneFrame((value) => !value)}
+            className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
+          >
+            {isPhoneFrame ? (
+              <RectangleHorizontal className="size-3.5" />
+            ) : (
+              <Smartphone className="size-3.5" />
+            )}
+          </button>
+        )}
         {!isMinimized && (
           <button
             type="button"
@@ -162,11 +163,11 @@ export function FloatingAntAppLayer() {
         )}
         <button
           type="button"
-          onClick={() => (isMinimized ? setMode('window') : restoreToPage())}
+          onClick={() => setIsExpanded((value) => !value)}
           className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          title={isMinimized ? t('Buka Jendela') : t('Kembali ke Halaman Aplikasi')}
+          title={isExpanded ? t('Kembalikan Jendela') : t('Perbesar Jendela')}
         >
-          <Square className="size-3" />
+          {isExpanded ? <Copy className="size-3.5" /> : <Square className="size-3" />}
         </button>
         <button
           type="button"
