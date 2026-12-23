@@ -53,6 +53,7 @@ export function FriendsView({
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
   storyStrip,
+  storyRingUserIds,
   requireAuth,
 }: FriendsViewProps) {
   const { t } = useTranslation();
@@ -259,6 +260,7 @@ export function FriendsView({
                   setIsNewListOpen(true);
                 }}
                 onClearChat={(member) => clearFriendChat({ member, currentUser, t })}
+                storyRingUserIds={storyRingUserIds}
                 onSwitchToAddTab={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(

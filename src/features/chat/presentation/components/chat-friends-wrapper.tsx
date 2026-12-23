@@ -1,6 +1,7 @@
 import React from 'react';
 import { FriendsView } from '@/shared/ui/friends/friends-view';
 import { StoryStrip } from '@/features/stories/presentation/components/story-strip';
+import { useStories } from '@/features/stories/presentation/hooks/use-stories';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 
 export interface FriendsMainPageWrapperProps {
@@ -38,10 +39,16 @@ export const FriendsMainPageWrapper: React.FC<FriendsMainPageWrapperProps> = ({
   setIsAuthRequiredOpen,
   t,
 }) => {
+  const { groups: storyGroups } = useStories(Boolean(currentUser));
+  const storyRingUserIds = storyGroups
+    .filter((group) => group.hasUnseen)
+    .map((group) => group.userId);
+
   return (
     <FriendsView
       {...friends}
       currentUser={currentUser}
+      storyRingUserIds={storyRingUserIds}
       requireAuth={requireAuth}
       members={members}
       dmChannels={dmChannels}

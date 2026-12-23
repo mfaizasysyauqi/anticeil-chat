@@ -32,5 +32,6 @@ export interface FriendsViewProps {
   horizontalPadding?: string;
   verticalPadding?: string;
   storyStrip?: React.ReactNode;
+  storyRingUserIds?: string[];
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
