@@ -29,6 +29,7 @@ export function ActiveNowSidebar({
         onlineFriends={onlineFriends}
         onStartDM={onStartDM}
         onCollapse={onCollapse}
+        collapsePosition="left"
       />
     </aside>
   );
