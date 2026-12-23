@@ -41,7 +41,6 @@ function NotetakerWorkspace({
 
   useEffect(() => {
     if (pendingRecordOpen) {
-      if (!controller.isRecording) controller.setActiveMeetingId(null);
       setIsRecordPanelOpen(true);
       setIsMobileDetailOpen(true);
       clearPendingAction();
@@ -71,7 +70,6 @@ function NotetakerWorkspace({
   };
 
   const handleNew = () => {
-    if (!controller.isRecording) controller.setActiveMeetingId(null);
     setIsRecordPanelOpen(true);
     setIsMobileDetailOpen(true);
   };
@@ -83,19 +81,7 @@ function NotetakerWorkspace({
     setIsMobileDetailOpen(true);
   };
 
-  const content = isRecordPanelOpen ? (
-    <NotetakerRecordPanel
-      controller={controller}
-      onDone={() => {
-        setIsRecordPanelOpen(false);
-        setIsMobileDetailOpen(true);
-      }}
-      onBack={() => {
-        setIsRecordPanelOpen(false);
-        setIsMobileDetailOpen(false);
-      }}
-    />
-  ) : controller.activeMeeting ? (
+  const detailContent = controller.activeMeeting ? (
     <NotetakerMeetingDetail
       meeting={controller.activeMeeting}
       onGenerate={(id) => void controller.generateNotes(id)}
@@ -124,6 +110,30 @@ function NotetakerWorkspace({
         </div>
       }
     />
+  );
+
+  const content = (
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className={cn('min-h-0 flex-1 flex-col', isRecordPanelOpen ? 'hidden md:flex' : 'flex')}>
+        {detailContent}
+      </div>
+
+      {isRecordPanelOpen && (
+        <div className="flex min-h-0 flex-1 flex-col border-border/70 md:w-[380px] md:max-w-[380px] md:shrink-0 md:border-l">
+          <NotetakerRecordPanel
+            controller={controller}
+            onDone={() => {
+              setIsRecordPanelOpen(false);
+              setIsMobileDetailOpen(true);
+            }}
+            onBack={() => {
+              setIsRecordPanelOpen(false);
+              setIsMobileDetailOpen(false);
+            }}
+          />
+        </div>
+      )}
+    </div>
   );
 
   const workspaceBody = (
