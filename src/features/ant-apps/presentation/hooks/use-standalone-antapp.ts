@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSplitPercent } from '@/shared/hooks/use-split-resize';
-import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
-import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
+import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
 import {
   ANT_APPS,
   resolveInterviewCopilotAlias,
@@ -27,16 +26,6 @@ export function useStandaloneAntApp({
   const { percent: splitPercent, setPercent: setSplitPercent } = useSplitPercent({
     storageKey: 'anticeil_ant_apps_split_percent',
   });
-
-  useEffect(() => {
-    const tryRestore = () => {
-      const pending = useFloatingAntAppStore.getState().consumeRestore();
-      if (!pending) return;
-      setPanes((prev) => openIntoPanes(prev, pending.id));
-    };
-    tryRestore();
-    return useFloatingAntAppStore.subscribe(tryRestore);
-  }, []);
 
   const onRequestLaunchRef = useRef(onRequestLaunch);
   useEffect(() => {
@@ -130,19 +119,11 @@ export function useStandaloneAntApp({
   }, [appList]);
 
   const focusedApp = panes.focusedPane === 'secondary' ? secondaryApp : primaryApp;
-  const hasSharedActivityRef = useRef(false);
 
   useEffect(() => {
-    if (!focusedApp) {
-      if (hasSharedActivityRef.current) {
-        hasSharedActivityRef.current = false;
-        void gamesAppsApi.clearActiveActivity();
-      }
-      return;
-    }
+    if (!focusedApp) return;
 
-    hasSharedActivityRef.current = true;
-    void gamesAppsApi.setActiveActivity({
+    claimActivity('page-antapp', {
       appId: focusedApp.id,
       title: focusedApp.title,
       subtitle: activitySubtitle || '',
@@ -150,11 +131,7 @@ export function useStandaloneAntApp({
       type: 'app',
     });
 
-    const timer = window.setInterval(() => {
-      gamesAppsApi.touchActiveActivity();
-    }, 60_000);
-
-    return () => window.clearInterval(timer);
+    return () => releaseActivity('page-antapp');
   }, [focusedApp, activitySubtitle]);
 
   useEffect(() => {

@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Maximize2, Minus, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { getSocket } from '@/core/providers/socket-provider';
+import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
 import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
 import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
@@ -23,6 +24,18 @@ export function FloatingAntAppLayer() {
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
     null,
   );
+
+  useEffect(() => {
+    if (!app) return;
+    claimActivity('floating-antapp', {
+      appId: app.id,
+      title: app.title,
+      subtitle: t('Mode Mengambang'),
+      icon: app.id,
+      type: 'app',
+    });
+    return () => releaseActivity('floating-antapp');
+  }, [app, t]);
 
   if (!app) return null;
 
