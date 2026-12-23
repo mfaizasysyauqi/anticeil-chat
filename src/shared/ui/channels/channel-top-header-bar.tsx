@@ -1,6 +1,12 @@
 import React from 'react';
-import { Settings, Phone, Video } from 'lucide-react';
+import { Bell, MessagesSquare, MoreHorizontal, Pin, Settings, Phone, Video } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import {
   Tooltip,
   TooltipTrigger,
@@ -197,42 +203,90 @@ export function ChannelTopHeaderBar({
           </Tooltip>
         )}
 
-        {/* 1. Threads Popover (Server channels only) */}
-        {!isDmMode && (
-          <div className="hidden sm:inline-flex">
-            <ThreadsPopover
-              open={isThreadsPopoverOpen}
-              onOpenChange={setIsThreadsPopoverOpen}
-              channelThreads={channelThreads}
-              threadSearchQuery={threadSearchQuery}
-              setThreadSearchQuery={setThreadSearchQuery}
-              onOpenCreateThreadModal={onOpenCreateThreadModal}
-              onSelectThread={onSelectThread}
+        {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
+        <div className="relative inline-flex items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+                title={t('Opsi lainnya')}
+                aria-label={t('Opsi lainnya')}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {!isDmMode && (
+                <DropdownMenuItem
+                  onSelect={() => setIsThreadsPopoverOpen(true)}
+                  className="gap-2 cursor-pointer"
+                >
+                  <MessagesSquare className="size-3.5 text-muted-foreground" />
+                  <span>{t('Thread')}</span>
+                  {channelThreads.length > 0 && (
+                    <span className="ml-auto text-2xs text-muted-foreground">
+                      {channelThreads.length}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              )}
+              {!isDmMode && (
+                <DropdownMenuItem
+                  onSelect={() => setIsNotificationDropdownOpen(true)}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Bell className="size-3.5 text-muted-foreground" />
+                  <span>{t('Pengaturan Notifikasi')}</span>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                onSelect={() => setIsPinnedPopoverOpen(true)}
+                className="gap-2 cursor-pointer"
+              >
+                <Pin className="size-3.5 text-muted-foreground" />
+                <span>{t('Pesan Tersemat')}</span>
+                {pinnedMessages.length > 0 && (
+                  <span className="ml-auto text-2xs text-muted-foreground">
+                    {pinnedMessages.length}
+                  </span>
+                )}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <div
+            aria-hidden
+            className="pointer-events-none absolute right-0 top-full size-0 [&_button]:invisible [&_button]:size-0 [&_button]:overflow-hidden [&_button]:p-0"
+          >
+            {!isDmMode && (
+              <ThreadsPopover
+                open={isThreadsPopoverOpen}
+                onOpenChange={setIsThreadsPopoverOpen}
+                channelThreads={channelThreads}
+                threadSearchQuery={threadSearchQuery}
+                setThreadSearchQuery={setThreadSearchQuery}
+                onOpenCreateThreadModal={onOpenCreateThreadModal}
+                onSelectThread={onSelectThread}
+              />
+            )}
+            {!isDmMode && (
+              <ChannelNotificationDropdown
+                open={isNotificationDropdownOpen}
+                onOpenChange={setIsNotificationDropdownOpen}
+                channelNotification={channelNotification}
+                onUpdateNotification={onUpdateNotification}
+              />
+            )}
+            <PinnedMessagesPopover
+              isOpen={isPinnedPopoverOpen}
+              onOpenChange={setIsPinnedPopoverOpen}
+              pinnedMessages={pinnedMessages}
+              onJumpToMessage={onJumpToMessage}
+              onTogglePin={onTogglePin}
             />
           </div>
-        )}
-
-        {/* 2. Notification Settings Dropdown (Server channels only) */}
-        {!isDmMode && (
-          <div className="hidden sm:inline-flex">
-            <ChannelNotificationDropdown
-              open={isNotificationDropdownOpen}
-              onOpenChange={setIsNotificationDropdownOpen}
-              channelNotification={channelNotification}
-              onUpdateNotification={onUpdateNotification}
-            />
-          </div>
-        )}
-
-        {/* 3. Pinned Messages Popover */}
-        <div className="hidden sm:inline-flex">
-          <PinnedMessagesPopover
-            isOpen={isPinnedPopoverOpen}
-            onOpenChange={setIsPinnedPopoverOpen}
-            pinnedMessages={pinnedMessages}
-            onJumpToMessage={onJumpToMessage}
-            onTogglePin={onTogglePin}
-          />
         </div>
 
         {/* 4. Member List Toggle (Server) / Show User Profile Pop-up Toggle (DM mode) */}
