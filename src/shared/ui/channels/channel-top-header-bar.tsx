@@ -14,9 +14,10 @@ import {
 } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { ThreadsPopover, type ChannelThreadItem } from '@/shared/ui/threads/threads-popover';
-import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
-import { PinnedMessagesPopover } from '@/shared/ui/channels/pinned-messages-popover.tsx';
+import { ThreadsPanel, type ChannelThreadItem } from '@/shared/ui/threads/threads-popover';
+import { ChannelNotificationPanel, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
+import { PinnedMessagesPanel } from '@/shared/ui/channels/pinned-messages-popover.tsx';
+import { Dialog, DialogContent } from '@/shared/ui/dialog';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { ChannelHeaderTitle } from '@/shared/ui/channels/channel-header-title';
@@ -133,13 +134,24 @@ export function ChannelTopHeaderBar({
     setIsPinnedPopoverOpen(target === 'pinned');
   };
 
-  const handleOverflowOpenChange = (open: boolean) => {
-    setIsOverflowOpen(open);
-    if (!open) return;
+  const closeOverflowTarget = () => {
     setIsThreadsPopoverOpen(false);
     setIsNotificationDropdownOpen(false);
     setIsPinnedPopoverOpen(false);
   };
+
+  const handleOverflowOpenChange = (open: boolean) => {
+    setIsOverflowOpen(open);
+    if (open) closeOverflowTarget();
+  };
+
+  const overflowSection = isThreadsPopoverOpen
+    ? 'threads'
+    : isNotificationDropdownOpen
+      ? 'notifications'
+      : isPinnedPopoverOpen
+        ? 'pinned'
+        : null;
 
   return (
     <div className={`sticky top-0 z-20 h-12 border-b border-sidebar-border ${channelPaddingClass} flex items-center justify-between shrink-0 bg-background overflow-hidden`}>
@@ -172,7 +184,6 @@ export function ChannelTopHeaderBar({
               {!isDmMode && (
                 <DropdownMenuItem
                   onSelect={() => openOverflowTarget('threads')}
-                  onPointerEnter={() => openOverflowTarget('threads')}
                   className="gap-2 cursor-pointer"
                 >
                   <MessagesSquare className="size-3.5 text-muted-foreground" />
@@ -187,7 +198,6 @@ export function ChannelTopHeaderBar({
               {!isDmMode && (
                 <DropdownMenuItem
                   onSelect={() => openOverflowTarget('notifications')}
-                  onPointerEnter={() => openOverflowTarget('notifications')}
                   className="gap-2 cursor-pointer"
                 >
                   <Bell className="size-3.5 text-muted-foreground" />
@@ -196,7 +206,6 @@ export function ChannelTopHeaderBar({
               )}
               <DropdownMenuItem
                 onSelect={() => openOverflowTarget('pinned')}
-                onPointerEnter={() => openOverflowTarget('pinned')}
                 className="gap-2 cursor-pointer"
               >
                 <Pin className="size-3.5 text-muted-foreground" />
@@ -209,38 +218,6 @@ export function ChannelTopHeaderBar({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <div
-            aria-hidden
-            className="pointer-events-none absolute right-0 top-full size-0 [&_button]:invisible [&_button]:size-0 [&_button]:overflow-hidden [&_button]:p-0"
-          >
-            {!isDmMode && (
-              <ThreadsPopover
-                open={isThreadsPopoverOpen}
-                onOpenChange={setIsThreadsPopoverOpen}
-                channelThreads={channelThreads}
-                threadSearchQuery={threadSearchQuery}
-                setThreadSearchQuery={setThreadSearchQuery}
-                onOpenCreateThreadModal={onOpenCreateThreadModal}
-                onSelectThread={onSelectThread}
-              />
-            )}
-            {!isDmMode && (
-              <ChannelNotificationDropdown
-                open={isNotificationDropdownOpen}
-                onOpenChange={setIsNotificationDropdownOpen}
-                channelNotification={channelNotification}
-                onUpdateNotification={onUpdateNotification}
-              />
-            )}
-            <PinnedMessagesPopover
-              isOpen={isPinnedPopoverOpen}
-              onOpenChange={setIsPinnedPopoverOpen}
-              pinnedMessages={pinnedMessages}
-              onJumpToMessage={onJumpToMessage}
-              onTogglePin={onTogglePin}
-            />
-          </div>
         </div>
 
         {/* Channel Settings Button (Server channels) */}
@@ -331,6 +308,40 @@ export function ChannelTopHeaderBar({
           inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
         />
       </div>
+
+      <Dialog
+        open={overflowSection !== null}
+        onOpenChange={(open) => {
+          if (!open) closeOverflowTarget();
+        }}
+      >
+        <DialogContent size="md" className="p-0 overflow-hidden">
+          {overflowSection === 'threads' && (
+            <ThreadsPanel
+              channelThreads={channelThreads}
+              threadSearchQuery={threadSearchQuery}
+              setThreadSearchQuery={setThreadSearchQuery}
+              onOpenCreateThreadModal={onOpenCreateThreadModal}
+              onSelectThread={onSelectThread}
+              onClose={closeOverflowTarget}
+            />
+          )}
+          {overflowSection === 'notifications' && (
+            <ChannelNotificationPanel
+              channelNotification={channelNotification}
+              onUpdateNotification={onUpdateNotification}
+            />
+          )}
+          {overflowSection === 'pinned' && (
+            <PinnedMessagesPanel
+              pinnedMessages={pinnedMessages}
+              onJumpToMessage={onJumpToMessage}
+              onTogglePin={onTogglePin}
+              onClose={closeOverflowTarget}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
