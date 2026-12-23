@@ -22,6 +22,7 @@ import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
 import type { MeetingNote, NoteBlock } from '@/features/notetaker/domain/entities/meeting-note';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
 import {
   MeetingMeta,
@@ -151,7 +152,13 @@ export function NotetakerMeetingDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-border/70 bg-card/40 px-4 py-3 md:px-6">
+      <div
+        className={cn(
+          'border-b border-border/70 bg-card/40',
+          LAYOUT_PAGE_SPACING.HORIZONTAL,
+          LAYOUT_PAGE_SPACING.VERTICAL,
+        )}
+      >
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -224,7 +231,13 @@ export function NotetakerMeetingDetail({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
+        <div
+          className={cn(
+            'w-full space-y-4',
+            LAYOUT_PAGE_SPACING.BODY_HORIZONTAL,
+            LAYOUT_PAGE_SPACING.VERTICAL,
+          )}
+        >
           {isGenerating && (
             <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin text-primary" />
@@ -341,7 +354,7 @@ export function NotetakerMeetingDetail({
           )}
 
           <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
-            <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
               <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('Catatan blok')}
               </h3>
@@ -376,7 +389,7 @@ export function NotetakerMeetingDetail({
             <button
               type="button"
               onClick={() => setIsTranscriptOpen((open) => !open)}
-              className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-2xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <span className="flex items-center gap-1.5">
                 <NotebookPen className="size-3.5" />
