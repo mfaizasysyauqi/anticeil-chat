@@ -242,10 +242,28 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
         else: ""
 
     checkboxes =
-      Enum.map_join(scopes, "", fn scope ->
-        checked = if scope in default_checked, do: " checked", else: ""
+      scopes
+      |> grouped_scopes()
+      |> Enum.map_join("", fn group ->
+        items =
+          Enum.map_join(group.scopes, "", fn scope ->
+            checked = if scope in default_checked, do: " checked", else: ""
 
-        ~s|<label class="scope"><input type="checkbox" name="approved_scope[]" value="#{escape_html(scope)}"#{checked}><span><strong>#{escape_html(scope_label(scope))}</strong><small>#{escape_html(scope)}</small></span></label>|
+            ~s|<label class="scope"><input type="checkbox" name="approved_scope[]" value="#{escape_html(scope)}"#{checked}><span><strong>#{escape_html(scope_label(scope))}</strong><small>#{escape_html(scope)}</small></span></label>|
+          end)
+
+        open = if Enum.any?(group.scopes, &(&1 in default_checked)), do: " open", else: ""
+
+        """
+        <details class="scope-group"#{open}>
+          <summary>
+            <span class="scope-group-title">#{escape_html(group.title)}</span>
+            <span class="scope-group-count">#{length(group.scopes)}</span>
+          </summary>
+          <p class="scope-group-hint">#{escape_html(group.hint)}</p>
+          #{items}
+        </details>
+        """
       end)
 
     client_name =
@@ -293,8 +311,16 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     .brand span { font-size:13px; font-weight:700; letter-spacing:.02em; }
     h1 { font-size:18px; line-height:1.3; margin:0 0 6px; font-weight:700; }
     .sub { margin:0 0 18px; font-size:13px; line-height:1.5; color:var(--muted); }
-    .scopes { display:flex; flex-direction:column; margin:0 0 18px; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    .scope { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; cursor:pointer; transition:background .15s ease; }
+    .scopes { display:flex; flex-direction:column; gap:8px; margin:0 0 18px; }
+    .scope-group { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:rgba(255,255,255,.015); }
+    .scope-group summary { display:flex; align-items:center; gap:8px; padding:11px 12px; cursor:pointer; list-style:none; font-size:12.5px; font-weight:700; }
+    .scope-group summary::-webkit-details-marker { display:none; }
+    .scope-group summary::before { content:'\25B8'; color:var(--muted); font-size:11px; transition:transform .15s ease; }
+    .scope-group[open] summary::before { transform:rotate(90deg); }
+    .scope-group-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .scope-group-count { margin-left:auto; flex-shrink:0; font-size:11px; font-weight:600; color:var(--muted); background:rgba(255,255,255,.06); border-radius:999px; padding:1px 7px; }
+    .scope-group-hint { margin:0; padding:0 12px 8px 30px; font-size:11.5px; line-height:1.5; color:var(--muted); }
+    .scope { display:flex; gap:10px; align-items:flex-start; padding:10px 12px 10px 30px; cursor:pointer; transition:background .15s ease; border-top:1px solid rgba(255,255,255,.04); }
     .scope:hover { background:rgba(255,255,255,.03); }
     .scope input { margin-top:2px; accent-color:#fff; }
     .scope strong { display:block; font-size:12.5px; font-weight:600; }
@@ -365,6 +391,50 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     "account:read" => "Baca profil akun",
     "*" => "Akses penuh ke akun"
   }
+
+  @scope_groups [
+    %{
+      title: "Pesan & Colony",
+      hint:
+        "Membaca atau mengirim pesan, melihat colony dan channel, serta membaca profil akunmu.",
+      scopes: ~w(chat:read chat:write colonies:read account:read)
+    },
+    %{
+      title: "Catatan & Atlas",
+      hint: "Membaca catatan meeting dan memori yang tersimpan.",
+      scopes: ~w(notes:read)
+    },
+    %{
+      title: "Konektor",
+      hint:
+        "Membaca data dari aplikasi yang terhubung (Gmail, Drive, Notion, dan lainnya), dan mengubahnya bila diizinkan.",
+      scopes: ~w(connectors:read connectors:write)
+    },
+    %{
+      title: "Flow",
+      hint: "Membaca automasi Flow, dan menjalankan atau mengubahnya bila diizinkan.",
+      scopes: ~w(flow:read flow:write)
+    }
+  ]
+
+  defp grouped_scopes(scopes) do
+    scopes = Enum.map(scopes, &to_string/1)
+
+    grouped =
+      @scope_groups
+      |> Enum.map(fn group -> %{group | scopes: Enum.filter(group.scopes, &(&1 in scopes))} end)
+      |> Enum.reject(&(&1.scopes == []))
+
+    known = Enum.concat(Enum.map(grouped, & &1.scopes))
+    extra = Enum.reject(scopes, &(&1 in known))
+
+    if extra == [] do
+      grouped
+    else
+      grouped ++
+        [%{title: "Lainnya", hint: "Izin tambahan yang diminta aplikasi.", scopes: extra}]
+    end
+  end
 
   defp scope_label(scope), do: Map.get(@scope_labels, to_string(scope), to_string(scope))
 
