@@ -160,7 +160,7 @@ function NotetakerWorkspace({
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex min-h-0 flex-col overflow-hidden bg-background">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">

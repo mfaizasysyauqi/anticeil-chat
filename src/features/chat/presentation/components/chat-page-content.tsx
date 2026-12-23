@@ -6,6 +6,7 @@ import { ChatContentContainer, type ChatContentContainerProps } from '@/features
 import { ChatModalsCoordinator, type ChatModalsCoordinatorProps } from '@/features/chat/presentation/components/chat-modals-coordinator';
 import { AppTopTitleBar } from '@/features/chat/presentation/components/app-top-title-bar';
 import { NotetakerOverlay } from '@/features/notetaker';
+import { useNotetakerStore } from '@/features/notetaker/presentation/stores/notetaker-store';
 import { MiniRailWrapper, type ColonyRailWrapperProps, ChannelsSidebarWrapper, type ChannelsSidebarWrapperProps, UserBottomDockWrapper, type UserBottomDockWrapperProps, FriendsMainPageWrapper, type FriendsMainPageWrapperProps, MembersSidebarContentWrapper, type MembersSidebarContentWrapperProps } from '@/features/chat/presentation/components/chat-sidebar-views';
 
 export interface ChatPageContentProps {
@@ -50,6 +51,8 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
   modalProps,
   t,
 }) => {
+  const isNotetakerOpen = useNotetakerStore((state) => state.isOpen);
+
   const renderDiscordHubRail = () => <MiniRailWrapper {...railProps} />;
 
   const renderChannelsSidebarContent = (onItemClick?: () => void) => (
@@ -116,17 +119,19 @@ export const ChatPageContent: React.FC<ChatPageContentProps> = ({
             />
 
             {/* MAIN CONTENT & MEMBERS CONTAINER */}
-            <ChatContentContainer
-              {...contentProps}
-              membersSidebarWidth={56 + sidebarWidth}
-              renderFriendsMainPage={renderFriendsMainPage}
-              renderMembersSidebarContent={renderMembersSidebarContent}
-            />
+            {isNotetakerOpen ? (
+              <NotetakerOverlay />
+            ) : (
+              <ChatContentContainer
+                {...contentProps}
+                membersSidebarWidth={56 + sidebarWidth}
+                renderFriendsMainPage={renderFriendsMainPage}
+                renderMembersSidebarContent={renderMembersSidebarContent}
+              />
+            )}
 
             {/* Community Dialogs & Modals Coordinator */}
             <ChatModalsCoordinator {...modalProps} />
-
-            <NotetakerOverlay />
           </div>
         </div>
       </TooltipProvider>
