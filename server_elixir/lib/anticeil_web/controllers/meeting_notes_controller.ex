@@ -113,6 +113,27 @@ defmodule AnticeilWeb.MeetingNotesController do
     end
   end
 
+  def update_comment(conn, %{"commentId" => comment_id} = body) do
+    with {:ok, user_id, conn} <- require_auth_user_id(conn) do
+      case NoteComments.update(user_id, comment_id, body) do
+        {:ok, comment} ->
+          json(conn, %{success: true, comment: comment})
+
+        {:error, :not_found} ->
+          conn
+          |> put_status(404)
+          |> json(%{success: false, message: "Komentar tidak ditemukan."})
+
+        {:error, message} ->
+          conn
+          |> put_status(400)
+          |> json(%{success: false, message: to_string(message)})
+      end
+    else
+      {:error, conn} -> conn
+    end
+  end
+
   def delete_comment(conn, %{"commentId" => comment_id}) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case NoteComments.delete(user_id, comment_id) do

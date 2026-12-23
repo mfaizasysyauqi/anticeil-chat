@@ -76,6 +76,29 @@ defmodule AnticeilWeb.MeetingNotesApiTest do
     listed = request(:get, "/v1/users/me/meeting-notes/note_share_1/comments", nil, token)
     assert [%{"content" => "Bagus"}] = json_body(listed)["comments"]
 
+    updated =
+      request(
+        :put,
+        "/v1/users/me/meeting-notes/note_share_1/comments/#{comment_id}",
+        %{"content" => "Bagus sekali"},
+        token
+      )
+
+    assert updated.status == 200
+    assert json_body(updated)["comment"]["content"] == "Bagus sekali"
+
+    stranger = sign_up("meeting-notes-stranger@example.com")
+
+    forbidden =
+      request(
+        :put,
+        "/v1/users/me/meeting-notes/note_share_1/comments/#{comment_id}",
+        %{"content" => "Diubah orang lain"},
+        stranger["token"]
+      )
+
+    assert forbidden.status == 404
+
     deleted =
       request(
         :delete,

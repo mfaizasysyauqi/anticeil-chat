@@ -30,19 +30,23 @@ function queueUpsert(note: MeetingNote): void {
   pendingUpserts.set(note.id, timer);
 }
 
-async function pushNote(note: MeetingNote): Promise<void> {
+async function pushNote(note: MeetingNote): Promise<boolean> {
   try {
     const saved = await meetingNotesApi.upsert(note);
     markSynced(saved.id);
     mergeServerNote(saved);
+    return true;
   } catch (error) {
-    if (!isConflictError(error)) return;
+    if (!isConflictError(error)) return false;
 
     try {
       const serverNote = await meetingNotesApi.get(note.id);
       markSynced(serverNote.id);
       mergeServerNote(serverNote);
-    } catch {}
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -286,8 +290,22 @@ export function deleteMeetingNote(id: string): MeetingNote[] {
   return next;
 }
 
-export function applyServerMeetingNote(note: MeetingNote): MeetingNote[] {
-  const next = sortNewestFirst([
+export async function flushMeetingNote(id: string): Promise<boolean> {
+  const existing = pendingUpserts.get(id);
+  if (existing !== undefined) {
+    window.clearTimeout(existing);
+    pendingUpserts.delete(id);
+  }
+
+  const isSynced = readIdSet(SYNCED_IDS_KEY).has(id);
+  if (isSynced && existing === undefined) return true;
+
+  const note = listMeetingNotes().find((item) => item.id === id);
+  if (!note) return false;
+  return pushNote(note);
+}
+
+export function applyServerMeetingNote(note: MeetingNote): MeetingNote[] {  const next = sortNewestFirst([
     note,
     ...listMeetingNotes().filter((item) => item.id !== note.id),
   ]).slice(0, MAX_STORED_MEETINGS);

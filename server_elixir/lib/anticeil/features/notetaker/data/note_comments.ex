@@ -77,6 +77,28 @@ defmodule Anticeil.Features.Notetaker.Data.NoteComments do
     end
   end
 
+  def update(user_id, comment_id, body) when is_map(body) do
+    ensure_table()
+    content = body["content"] |> to_string() |> String.trim()
+
+    cond do
+      content == "" ->
+        {:error, "Komentar tidak boleh kosong."}
+
+      String.length(content) > @max_length ->
+        {:error, "Komentar terlalu panjang (maksimal #{@max_length} karakter)."}
+
+      true ->
+        case Db.query(
+               "UPDATE anticeil_note_comments SET content = $1 WHERE id = $2 AND user_id = $3 RETURNING *",
+               [content, to_string(comment_id), user_id]
+             ) do
+          {:ok, [row | _]} -> {:ok, to_comment(row)}
+          _ -> {:error, :not_found}
+        end
+    end
+  end
+
   def delete(user_id, comment_id) do
     ensure_table()
 

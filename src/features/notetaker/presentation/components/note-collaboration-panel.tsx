@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Send, Share2, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Send, Share2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
+import { ApiError } from '@/core/errors';
 import { Button } from '@/shared/ui/button';
+import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
+import { flushMeetingNote } from '@/features/notetaker/data/repositories/notetaker-repository';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import {
   meetingNotesApi,
@@ -12,20 +15,21 @@ import {
 import type { Colony } from '@/core/types';
 
 function readCurrentUser(): { id: string; name: string } {
-  try {
-    const parsed = JSON.parse(localStorage.getItem('anticeil_current_user') || '{}');
-    return {
-      id: typeof parsed?.id === 'string' ? parsed.id : '',
-      name:
-        typeof parsed?.name === 'string'
-          ? parsed.name
-          : typeof parsed?.username === 'string'
-            ? parsed.username
-            : 'Pengguna',
-    };
-  } catch {
-    return { id: '', name: 'Pengguna' };
-  }
+  const user = getCurrentAuthUser();
+  return {
+    id: typeof user?.id === 'string' ? user.id : '',
+    name:
+      (typeof user?.name === 'string' && user.name) ||
+      (typeof user?.username === 'string' && user.username) ||
+      (typeof user?.firstName === 'string' && user.firstName) ||
+      'Pengguna',
+  };
+}
+
+function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.message) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
 }
 
 interface NoteCollaborationPanelProps {
@@ -38,12 +42,16 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
   const [comments, setComments] = useState<NoteCommentDto[]>([]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [shares, setShares] = useState<NoteShareDto[] | null>(null);
   const [colonies, setColonies] = useState<Colony[]>([]);
   const [isSharing, setIsSharing] = useState(false);
 
   const loadComments = useCallback(async () => {
     try {
+      await flushMeetingNote(noteId);
       setComments(await meetingNotesApi.listComments(noteId));
     } catch {}
   }, [noteId]);
@@ -83,11 +91,17 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
     setIsSending(true);
 
     try {
+      const synced = await flushMeetingNote(noteId);
+      if (!synced) {
+        throw new Error(
+          t('Catatan belum tersinkron ke server. Coba lagi saat koneksi tersedia.'),
+        );
+      }
       const comment = await meetingNotesApi.addComment(noteId, content, currentUser.name);
       setComments((prev) => [...prev, comment]);
       setDraft('');
-    } catch {
-      toast.error(t('Gagal mengirim komentar.'));
+    } catch (error) {
+      toast.error(errorMessage(error, t('Gagal mengirim komentar.')));
     } finally {
       setIsSending(false);
     }
@@ -97,8 +111,32 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
     try {
       await meetingNotesApi.deleteComment(noteId, id);
       setComments((prev) => prev.filter((comment) => comment.id !== id));
-    } catch {
-      toast.error(t('Gagal menghapus komentar.'));
+      if (editingId === id) setEditingId(null);
+    } catch (error) {
+      toast.error(errorMessage(error, t('Gagal menghapus komentar.')));
+    }
+  };
+
+  const startEdit = (comment: NoteCommentDto) => {
+    setEditingId(comment.id);
+    setEditDraft(comment.content);
+  };
+
+  const saveEdit = async () => {
+    const content = editDraft.trim();
+    if (!editingId || !content || isSavingEdit) return;
+
+    setIsSavingEdit(true);
+
+    try {
+      const updated = await meetingNotesApi.updateComment(noteId, editingId, content);
+      setComments((prev) => prev.map((entry) => (entry.id === updated.id ? updated : entry)));
+      setEditingId(null);
+      setEditDraft('');
+    } catch (error) {
+      toast.error(errorMessage(error, t('Gagal menyimpan komentar.')));
+    } finally {
+      setIsSavingEdit(false);
     }
   };
 
@@ -234,18 +272,67 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
                         {new Date(comment.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">
-                      {comment.content}
-                    </p>
+                    {editingId === comment.id ? (
+                      <div className="mt-1 space-y-1.5">
+                        <textarea
+                          value={editDraft}
+                          onChange={(event) => setEditDraft(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' && !event.shiftKey) {
+                              event.preventDefault();
+                              void saveEdit();
+                            }
+                            if (event.key === 'Escape') setEditingId(null);
+                          }}
+                          rows={2}
+                          autoFocus
+                          className="w-full resize-none rounded-md border border-border/60 bg-input px-2 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50"
+                        />
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            className="h-7 gap-1 text-2xs cursor-pointer"
+                            disabled={!editDraft.trim() || isSavingEdit}
+                            onClick={() => void saveEdit()}
+                          >
+                            <Check className="size-3" />
+                            {t('Simpan')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 text-2xs cursor-pointer"
+                            onClick={() => setEditingId(null)}
+                          >
+                            {t('Batal')}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">
+                        {comment.content}
+                      </p>
+                    )}
                   </div>
-                  {comment.userId === currentUser.id && (
-                    <button
-                      type="button"
-                      onClick={() => void removeComment(comment.id)}
-                      className="rounded p-1 text-muted-foreground opacity-100 transition-opacity hover:text-destructive cursor-pointer sm:opacity-0 sm:group-hover:opacity-100"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
+                  {comment.userId === currentUser.id && editingId !== comment.id && (
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(comment)}
+                        title={t('Edit komentar')}
+                        className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                      >
+                        <Pencil className="size-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void removeComment(comment.id)}
+                        title={t('Hapus komentar')}
+                        className="rounded p-1 text-muted-foreground transition-colors hover:text-destructive cursor-pointer"
+                      >
+                        <Trash2 className="size-3" />
+                      </button>
+                    </div>
                   )}
                 </li>
               ))}
@@ -269,10 +356,11 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
             <Button
               size="sm"
               disabled={!draft.trim() || isSending}
+              loading={isSending}
               onClick={() => void submitComment()}
               className="h-8 text-xs cursor-pointer"
             >
-              <Send className="size-3.5" />
+              {!isSending && <Send className="size-3.5" />}
             </Button>
           </div>
         </div>

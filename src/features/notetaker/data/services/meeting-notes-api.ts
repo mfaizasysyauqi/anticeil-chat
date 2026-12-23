@@ -62,6 +62,19 @@ export const meetingNotesApi = {
     return res.comment;
   },
 
+  updateComment: async (
+    id: string,
+    commentId: string,
+    content: string,
+  ): Promise<NoteCommentDto> => {
+    const res = await api.request<{ success: boolean; comment: NoteCommentDto }>(
+      'PUT',
+      `/v1/users/me/meeting-notes/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`,
+      { content },
+    );
+    return res.comment;
+  },
+
   deleteComment: async (id: string, commentId: string): Promise<void> => {
     await api.request(
       'DELETE',
