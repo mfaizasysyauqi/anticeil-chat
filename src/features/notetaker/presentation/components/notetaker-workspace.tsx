@@ -3,7 +3,6 @@ import { Mic, NotebookPen, X } from 'lucide-react';
 import { translate, useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
 import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
@@ -161,15 +160,8 @@ function NotetakerWorkspace({
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) handleClose();
-      }}
-    >
-      <DialogContent size="lg" showCloseButton={false} className="overflow-hidden p-0">
-        <DialogTitle className="sr-only">{t('Notetaker')}</DialogTitle>
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
+    <div className="fixed inset-0 z-[70] flex min-h-0 flex-col overflow-hidden bg-background">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <NotebookPen className="size-4" />
@@ -192,10 +184,9 @@ function NotetakerWorkspace({
               <X />
             </Button>
           </div>
-        </header>
+      </header>
 
-        {workspaceBody}
-      </DialogContent>
-    </Dialog>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{workspaceBody}</div>
+    </div>
   );
 }
