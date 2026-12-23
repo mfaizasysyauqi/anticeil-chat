@@ -8,6 +8,7 @@ import type { ChatInputBarProps } from '@/shared/ui/chat-input/chat-input-types.
 import type { useMentionAutocomplete } from '@/shared/hooks/chat-input/use-mention-autocomplete.ts';
 import type { useChatInputAttachments } from '@/shared/hooks/chat-input/use-chat-input-attachments.ts';
 import { useMultilineTextareaLayout } from '@/shared/hooks/chat-input/use-multiline-textarea-layout.ts';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
 
 export interface ChatInputComposerProps extends ChatInputBarProps {
   mention: ReturnType<typeof useMentionAutocomplete>;
@@ -83,6 +84,8 @@ export function ChatInputComposer({
   setAppsSearchQuery,
   onLaunchAntApp,
 }: ChatInputComposerProps) {
+  const chatBackground = useChatBackground();
+  const hasChatBackgroundImage = Boolean(chatBackground.imageUrl?.trim());
   const {
     isMentionOpen,
     setIsMentionOpen,
@@ -130,7 +133,10 @@ export function ChatInputComposer({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-xl bg-muted/70 dark:bg-card border transition-all shadow-xs px-3 py-2',
+            'w-full min-h-[52px] max-h-[50vh] flex items-end gap-2.5 rounded-xl border transition-all shadow-xs px-3 py-2',
+            hasChatBackgroundImage
+              ? 'bg-card/60 backdrop-blur-md'
+              : 'bg-muted/70 dark:bg-card',
             isMultiline && 'flex-wrap',
             isDraggingOver
               ? 'border-primary ring-2 ring-primary/40 bg-primary/5'

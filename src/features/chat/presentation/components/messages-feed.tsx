@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Hash, Plus, ChevronUp, Clock, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Separator } from '@/shared/ui/separator';
@@ -11,12 +11,6 @@ import { ChannelHero } from '@/features/chat/presentation/components/feed/channe
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { useDmPeer } from '@/features/chat/presentation/components/feed/use-dm-peer';
 import { ClearDmHistoryDialog, GroupDmInviteDialog } from '@/features/chat/presentation/components/feed/messages-feed-dialogs';
-import {
-  chatBackgroundStyle,
-  readChatBackground,
-} from '@/shared/utils/chat-background';
-import type { ChatBackgroundSettings } from '@/shared/contracts/user-settings/user-settings';
-import { userSettingsApi } from '@/shared/api/user-settings/user-settings-api';
 import {
   discardOutboxMessage,
   retryOutboxMessage,
@@ -175,50 +169,10 @@ export function MessagesFeed({
     );
   }, [colonies]);
 
-  const [chatBackground, setChatBackground] = useState(readChatBackground);
-  const [previewBackground, setPreviewBackground] = useState<ChatBackgroundSettings | null>(
-    null,
-  );
-
-  useEffect(() => {
-    const onUpdate = () => setChatBackground(readChatBackground());
-    window.addEventListener('anticeil_user_settings_updated', onUpdate);
-    return () => window.removeEventListener('anticeil_user_settings_updated', onUpdate);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    userSettingsApi
-      .getSettings()
-      .then(() => {
-        if (!cancelled) setChatBackground(readChatBackground());
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const onPreview = (event: Event) => {
-      const detail = (event as CustomEvent<ChatBackgroundSettings | null>).detail;
-      setPreviewBackground(detail ?? null);
-    };
-
-    window.addEventListener('anticeil_chat_background_preview', onPreview);
-    return () => window.removeEventListener('anticeil_chat_background_preview', onPreview);
-  }, []);
-
-  const effectiveBackground = previewBackground ?? chatBackground;
   const pendingOutbox = useOutboxMessages(activeChannel?.id);
 
   return (
-    <div
-      style={chatBackgroundStyle(effectiveBackground)}
-      className="relative flex-1 min-h-0"
-    >
+    <div className="relative flex-1 min-h-0">
       <div
         ref={feedRef}
         className={cn(

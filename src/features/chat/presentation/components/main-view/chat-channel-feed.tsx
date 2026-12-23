@@ -5,6 +5,8 @@ import { MessagesFeed } from '@/features/chat/presentation/components/messages-f
 import type { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { ChatInputBar } from '@/shared/ui/chat-input/chat-input-bar';;
 import { useTranslation } from '@/core/i18n/index';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
+import { chatBackgroundStyle } from '@/shared/utils/chat-background';
 import type { Colony, ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 
@@ -120,8 +122,10 @@ export function ChatChannelFeed({
     );
   }
 
+  const chatBackground = useChatBackground();
+
   return (
-    <>
+    <div style={chatBackgroundStyle(chatBackground)} className="flex min-h-0 flex-1 flex-col">
       <MessagesFeed
         activeChannel={activeChannel}
         channelPaddingClass={isSplit ? 'px-3 sm:px-4' : CHANNEL_HORIZONTAL_PADDING}
@@ -241,6 +245,6 @@ export function ChatChannelFeed({
         requireAuth={requireAuth}
         t={t}
       />
-    </>
+    </div>
   );
 }
