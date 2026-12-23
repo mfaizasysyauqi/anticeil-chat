@@ -286,6 +286,17 @@ export function deleteMeetingNote(id: string): MeetingNote[] {
   return next;
 }
 
+export function applyServerMeetingNote(note: MeetingNote): MeetingNote[] {
+  const next = sortNewestFirst([
+    note,
+    ...listMeetingNotes().filter((item) => item.id !== note.id),
+  ]).slice(0, MAX_STORED_MEETINGS);
+
+  writeMeetingNotes(next);
+  markSynced(note.id);
+  return next;
+}
+
 export async function syncMeetingNotes(): Promise<MeetingNote[]> {
   await flushPendingDeletes();
 

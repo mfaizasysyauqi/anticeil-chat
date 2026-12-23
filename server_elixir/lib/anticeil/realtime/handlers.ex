@@ -3,6 +3,93 @@ defmodule Anticeil.Realtime.Handlers do
   alias Anticeil.Features.AntApps.Runtime.CallAntApps
   alias Anticeil.Features.Community.Runtime.CallRooms
 
+  def handle_event("NOTE_JOIN", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    note_id = to_string(data["noteId"] || "")
+    user_id = principal_id(state)
+
+    cond do
+      note_id == "" or user_id in [nil, ""] ->
+        {state, [{:ack, %{success: false}}]}
+
+      Anticeil.Features.Notetaker.Data.MeetingNotes.get(user_id, note_id) == nil ->
+        {state, [{:ack, %{success: false}}]}
+
+      true ->
+        Anticeil.Realtime.Broadcast.broadcast_from(
+          state.sid,
+          "note:#{note_id}",
+          "NOTE_PRESENCE",
+          %{
+            "noteId" => note_id,
+            "userId" => user_id,
+            "name" => principal_name(state),
+            "joined" => true
+          }
+        )
+
+        {state, [{:join_room, "note:#{note_id}"}, {:ack, %{success: true}}]}
+    end
+  end
+
+  def handle_event("NOTE_LEAVE", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    note_id = to_string(data["noteId"] || "")
+    user_id = principal_id(state)
+
+    if note_id != "" and user_id not in [nil, ""] do
+      Anticeil.Realtime.Broadcast.broadcast_from(state.sid, "note:#{note_id}", "NOTE_PRESENCE", %{
+        "noteId" => note_id,
+        "userId" => user_id,
+        "joined" => false
+      })
+    end
+
+    {state, []}
+  end
+
+  def handle_event("NOTE_UPDATE", data, state) do
+    data = if is_map(data), do: data, else: %{}
+    note_id = to_string(data["noteId"] || "")
+    note_body = data["note"]
+    user_id = principal_id(state)
+
+    if note_id == "" or not is_map(note_body) or user_id in [nil, ""] do
+      {state, [{:ack, %{success: false}}]}
+    else
+      case Anticeil.Features.Notetaker.Data.MeetingNotes.get_owned(user_id, note_id) do
+        nil ->
+          {state, [{:ack, %{success: false, error: "FORBIDDEN"}}]}
+
+        _note ->
+          body = Map.put(note_body, "id", note_id)
+
+          case Anticeil.Features.Notetaker.Data.MeetingNotes.upsert(user_id, body) do
+            {:ok, saved} ->
+              Anticeil.Realtime.Broadcast.broadcast_from(
+                state.sid,
+                "note:#{note_id}",
+                "NOTE_UPDATED",
+                %{"noteId" => note_id, "note" => saved, "userId" => user_id}
+              )
+
+              {state, [{:ack, %{success: true, version: saved["version"]}}]}
+
+            {:error, {:conflict, current}} ->
+              Anticeil.Realtime.Broadcast.emit_to_socket(state.sid, "NOTE_CONFLICT", %{
+                "noteId" => note_id,
+                "note" => current
+              })
+
+              {state, [{:ack, %{success: false, error: "CONFLICT"}}]}
+
+            {:error, _message} ->
+              {state, [{:ack, %{success: false}}]}
+          end
+      end
+    end
+  end
+
   def handle_event("COMMUNITY_CALL_ACTIVITY_EVENT", data, state) do
     user_id = if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
 
@@ -319,5 +406,15 @@ defmodule Anticeil.Realtime.Handlers do
     end)
 
     {state, []}
+  end
+
+  defp principal_id(state) do
+    if is_map(state.user), do: state.user["id"] || state.user["sub"], else: nil
+  end
+
+  defp principal_name(state) do
+    if is_map(state.user) do
+      state.user["name"] || state.user["username"] || state.user["email"]
+    end
   end
 end

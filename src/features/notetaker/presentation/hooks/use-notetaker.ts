@@ -6,6 +6,7 @@ import type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture'
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
 import {
+  applyServerMeetingNote,
   createMeetingNote,
   deleteMeetingNote,
   listMeetingNotes,
@@ -250,6 +251,10 @@ export function useNotetaker({
     [persistMeeting],
   );
 
+  const applyServerNote = useCallback((note: MeetingNote) => {
+    setMeetings(applyServerMeetingNote(note));
+  }, []);
+
   const deleteMeeting = useCallback(
     (meetingId: string) => {
       if (meetingId === activeMeetingIdRef.current && isRecording) {
@@ -287,6 +292,7 @@ export function useNotetaker({
     renameMeeting,
     toggleActionItem,
     updateNoteBlocks,
+    applyServerNote,
     deleteMeeting,
   };
 }

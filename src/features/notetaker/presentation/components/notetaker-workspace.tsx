@@ -97,6 +97,7 @@ function NotetakerWorkspace({
       onRename={(id, title) => controller.renameMeeting(id, title)}
       onToggleAction={(meetingId, actionId) => controller.toggleActionItem(meetingId, actionId)}
       onUpdateBlocks={(meetingId, blocks) => controller.updateNoteBlocks(meetingId, blocks)}
+      onRemoteNote={(note) => controller.applyServerNote(note)}
       onBack={() => setIsMobileDetailOpen(false)}
     />
   ) : (

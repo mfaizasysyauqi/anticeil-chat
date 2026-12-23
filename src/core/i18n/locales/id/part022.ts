@@ -461,4 +461,5 @@ export const idPart022: Record<string, string> = {
   "Gagal menghentikan berbagi.": "Gagal menghentikan berbagi.",
   "Gagal mengirim komentar.": "Gagal mengirim komentar.",
   "Gagal menghapus komentar.": "Gagal menghapus komentar.",
+  "{{count}} orang melihat": "{{count}} orang melihat",
 };

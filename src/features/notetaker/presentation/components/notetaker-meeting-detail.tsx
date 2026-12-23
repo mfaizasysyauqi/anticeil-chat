@@ -11,6 +11,7 @@ import {
   NotebookPen,
   Sparkles,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ import {
 } from '@/features/notetaker/presentation/components/notetaker-shared';
 import { NoteBlockEditor } from '@/features/notetaker/presentation/components/note-block-editor';
 import { NoteCollaborationPanel } from '@/features/notetaker/presentation/components/note-collaboration-panel';
+import { useNoteRealtime } from '@/features/notetaker/presentation/hooks/use-note-realtime';
 
 interface NotetakerMeetingDetailProps {
   meeting: MeetingNote;
@@ -37,6 +39,7 @@ interface NotetakerMeetingDetailProps {
   onRename: (id: string, title: string) => void;
   onToggleAction: (meetingId: string, actionId: string) => void;
   onUpdateBlocks: (meetingId: string, blocks: NoteBlock[]) => void;
+  onRemoteNote: (note: MeetingNote) => void;
   onBack: () => void;
 }
 
@@ -109,6 +112,7 @@ export function NotetakerMeetingDetail({
   onRename,
   onToggleAction,
   onUpdateBlocks,
+  onRemoteNote,
   onBack,
 }: NotetakerMeetingDetailProps) {
   const { t } = useTranslation();
@@ -116,6 +120,10 @@ export function NotetakerMeetingDetail({
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const realtime = useNoteRealtime({
+    noteId: meeting.id,
+    onRemoteNote: (note) => onRemoteNote(note),
+  });
 
   useEffect(() => {
     setTitleDraft(meeting.title);
@@ -175,6 +183,12 @@ export function NotetakerMeetingDetail({
             segments={meeting.segments.length}
           />
         </div>
+        {realtime.peers.length > 0 && (
+          <div className="mt-1 flex items-center gap-1.5 pl-1 text-2xs text-muted-foreground">
+            <Users className="size-3" />
+            {t('{{count}} orang melihat', { count: realtime.peers.length + 1 })}
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <Button size="sm" onClick={() => onGenerate(meeting.id)} loading={isGenerating}>
             {!isGenerating && <Sparkles />}
@@ -335,7 +349,23 @@ export function NotetakerMeetingDetail({
             <div className="p-3">
               <NoteBlockEditor
                 blocks={meeting.notes?.blocks || []}
-                onChange={(blocks) => onUpdateBlocks(meeting.id, blocks)}
+                onChange={(blocks) => {
+                  const next: MeetingNote = {
+                    ...meeting,
+                    notes: {
+                      summary: meeting.notes?.summary || '',
+                      topics: meeting.notes?.topics || [],
+                      decisions: meeting.notes?.decisions || [],
+                      actionItems: meeting.notes?.actionItems || [],
+                      openQuestions: meeting.notes?.openQuestions || [],
+                      blocks,
+                    },
+                    updatedAt: new Date().toISOString(),
+                  };
+
+                  onUpdateBlocks(meeting.id, blocks);
+                  realtime.sendUpdate(next);
+                }}
               />
             </div>
           </section>

@@ -461,4 +461,5 @@ export const enPart022: Record<string, string> = {
   "Gagal menghentikan berbagi.": "Failed to stop sharing.",
   "Gagal mengirim komentar.": "Failed to send the comment.",
   "Gagal menghapus komentar.": "Failed to delete the comment.",
+  "{{count}} orang melihat": "{{count}} people viewing",
 };
