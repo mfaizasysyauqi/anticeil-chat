@@ -1,4 +1,4 @@
-import { AppWindow, LogOut, Maximize2, Minus, PhoneOff, Radio } from 'lucide-react';
+import { Copy, LogOut, Maximize2, Minus, PhoneOff, Radio } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { getAppBrand } from '@/shared/ui/profile/user-bottom-dock-app-brand.tsx';
 
@@ -81,7 +81,7 @@ export function UserBottomDockAntApp({
                 {isFloating && !isFloatingMinimized ? (
                   <Minus className="size-4" />
                 ) : (
-                  <AppWindow className="size-4" />
+                  <Copy className="size-4" />
                 )}
               </Button>
             )}

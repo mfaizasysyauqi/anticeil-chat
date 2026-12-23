@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Maximize2, Minus, RectangleHorizontal, Smartphone, X } from 'lucide-react';
+import { Minus, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { getSocket } from '@/core/providers/socket-provider';
 import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
@@ -161,7 +161,7 @@ export function FloatingAntAppLayer() {
           className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           title={isMinimized ? t('Buka Jendela') : t('Kembali ke Halaman Aplikasi')}
         >
-          <Maximize2 className="size-3.5" />
+          <Square className="size-3" />
         </button>
         <button
           type="button"
