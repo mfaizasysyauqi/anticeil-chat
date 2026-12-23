@@ -7,7 +7,6 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import type { KanbanCard, KanbanColumn as KanbanColumnType } from '@/shared/contracts/kanban/index';
 import type { ColonyChannel, Colony, ColonyMember } from '@/core/types';
 import { KanbanCardDialog } from '@/shared/ui/kanban/kanban-card-dialog.tsx';
-import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { useTranslation } from '@/core/i18n/index';
 import { useKanbanCards } from '@/shared/hooks/kanban/use-kanban-cards';
 import { KanbanColumn } from '@/shared/ui/kanban/kanban-column.tsx';
@@ -34,7 +33,6 @@ export function KanbanChannelView({
   activeColony,
   displayMembers,
   currentUser,
-  onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   onCardsUpdate,
 }: KanbanChannelViewProps) {
@@ -61,26 +59,44 @@ export function KanbanChannelView({
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none">
-      <div className={cn('h-12 border-b border-border flex items-center justify-between shrink-0 bg-background z-10', horizontalPadding)}>
-        <div className="flex items-center gap-2 min-w-0">
-          <SidebarNavToggle onClick={onOpenSidebar} />
-          <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Columns3 className="size-4" />
-          </div>
-          <div>
-            <h1 className="text-sm font-bold text-foreground flex items-center gap-2">
-              #{activeChannel.name}
-              <span className="text-xss font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary">
-                {t('Kanban Board')}
-              </span>
-            </h1>
-            <p className="text-2xs text-muted-foreground truncate hidden xs:block">
-              {activeChannel.description || t('Papan kerja kolaboratif untuk manajemen tugas tim')}
-            </p>
-          </div>
+      <div className={cn('py-2 border-b border-border/50 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-muted/20', horizontalPadding)}>
+        <div className="relative flex-1 max-w-xs min-w-[160px]">
+          <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t('Cari kartu tugas atau tag...')}
+            className="h-8 pl-8 text-xs bg-card border-border"
+          />
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <span className="text-2xs font-semibold text-muted-foreground mr-1 hidden sm:inline">
+              {t('Prioritas:')}
+            </span>
+            {[
+              { id: 'all', label: t('Semua') },
+              { id: 'urgent', label: t('Urgent') },
+              { id: 'high', label: t('High') },
+              { id: 'medium', label: t('Medium') },
+              { id: 'low', label: t('Low') },
+            ].map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setPriorityFilter(p.id)}
+                className={cn(
+                  'px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border',
+                  priorityFilter === p.id
+                    ? 'bg-primary text-primary-foreground border-primary font-semibold'
+                    : 'bg-card text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground'
+                )}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
           <Button
             size="sm"
             onClick={() => {
@@ -93,44 +109,6 @@ export function KanbanChannelView({
             <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
             <span className="sm:hidden">{t('Kartu')}</span>
           </Button>
-        </div>
-      </div>
-
-      <div className={cn('py-2.5 border-b border-border/50 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-muted/20', horizontalPadding)}>
-        <div className="relative flex-1 max-w-xs min-w-[160px]">
-          <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('Cari kartu tugas atau tag...')}
-            className="h-8 pl-8 text-xs bg-card border-border"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-          <span className="text-2xs font-semibold text-muted-foreground mr-1 hidden sm:inline">
-            {t('Prioritas:')}
-          </span>
-          {[
-            { id: 'all', label: t('Semua') },
-            { id: 'urgent', label: t('Urgent') },
-            { id: 'high', label: t('High') },
-            { id: 'medium', label: t('Medium') },
-            { id: 'low', label: t('Low') },
-          ].map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setPriorityFilter(p.id)}
-              className={cn(
-                'px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border',
-                priorityFilter === p.id
-                  ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                  : 'bg-card text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground'
-              )}
-            >
-              {p.label}
-            </button>
-          ))}
         </div>
       </div>
 
