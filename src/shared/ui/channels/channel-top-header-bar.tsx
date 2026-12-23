@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, MessagesSquare, MoreHorizontal, Pin, Settings, Phone, Video } from 'lucide-react';
+import { Bell, MessagesSquare, MoreVertical, Pin, Settings, Phone, Video } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
@@ -154,7 +154,7 @@ export function ChannelTopHeaderBar({
                 title={t('Opsi lainnya')}
                 aria-label={t('Opsi lainnya')}
               >
-                <MoreHorizontal className="size-4" />
+                <MoreVertical className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
