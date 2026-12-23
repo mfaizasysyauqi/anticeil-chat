@@ -4,6 +4,8 @@ import type {
   MeetingNote,
   MeetingNotes,
   MeetingNotesStatus,
+  NoteBlock,
+  NoteBlockType,
   TranscriptSegment,
 } from '@/features/notetaker/domain/entities/meeting-note';
 import { meetingNotesApi } from '@/features/notetaker/data/services/meeting-notes-api';
@@ -142,6 +144,22 @@ function toActionItem(value: unknown, index: number): ActionItem | null {
   };
 }
 
+function toNoteBlockType(value: unknown): NoteBlockType {
+  const text = toText(value);
+  const types: NoteBlockType[] = ['paragraph', 'heading', 'checklist', 'code', 'quote', 'divider'];
+  return types.find((type) => type === text) ?? 'paragraph';
+}
+
+function toNoteBlock(value: unknown, index: number): NoteBlock | null {
+  if (!isRecord(value)) return null;
+  return {
+    id: toText(value.id) || `blk_${index}_${Math.random().toString(36).slice(2, 7)}`,
+    type: toNoteBlockType(value.type),
+    text: typeof value.text === 'string' ? value.text : '',
+    checked: value.checked === true,
+  };
+}
+
 function toMeetingNotes(value: unknown): MeetingNotes | null {
   if (!isRecord(value)) return null;
   const summary = toText(value.summary);
@@ -151,10 +169,22 @@ function toMeetingNotes(value: unknown): MeetingNotes | null {
   const actionItems = Array.isArray(value.actionItems)
     ? value.actionItems.map(toActionItem).filter((item): item is ActionItem => item !== null)
     : [];
-  if (!summary && topics.length === 0 && decisions.length === 0 && actionItems.length === 0 && openQuestions.length === 0) {
+  const blocks = Array.isArray(value.blocks)
+    ? value.blocks
+        .map(toNoteBlock)
+        .filter((block): block is NoteBlock => block !== null)
+    : [];
+  if (
+    !summary &&
+    topics.length === 0 &&
+    decisions.length === 0 &&
+    actionItems.length === 0 &&
+    openQuestions.length === 0 &&
+    blocks.length === 0
+  ) {
     return null;
   }
-  return { summary, topics, decisions, actionItems, openQuestions };
+  return { summary, topics, decisions, actionItems, openQuestions, blocks };
 }
 
 function toNotesStatus(value: unknown): MeetingNotesStatus {

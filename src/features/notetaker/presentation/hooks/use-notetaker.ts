@@ -16,6 +16,7 @@ import { generateMeetingNotes } from '@/features/notetaker/data/services/meeting
 import type {
   MeetingNote,
   NotetakerLanguage,
+  NoteBlock,
   TranscriptSegment,
 } from '@/features/notetaker/domain/entities/meeting-note';
 
@@ -228,6 +229,27 @@ export function useNotetaker({
     [persistMeeting],
   );
 
+  const updateNoteBlocks = useCallback(
+    (meetingId: string, blocks: NoteBlock[]) => {
+      const meeting = meetingsRef.current.find((item) => item.id === meetingId);
+      if (!meeting) return;
+      const notes = meeting.notes;
+      persistMeeting({
+        ...meeting,
+        notes: {
+          summary: notes?.summary || '',
+          topics: notes?.topics || [],
+          decisions: notes?.decisions || [],
+          actionItems: notes?.actionItems || [],
+          openQuestions: notes?.openQuestions || [],
+          blocks,
+        },
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [persistMeeting],
+  );
+
   const deleteMeeting = useCallback(
     (meetingId: string) => {
       if (meetingId === activeMeetingIdRef.current && isRecording) {
@@ -264,6 +286,7 @@ export function useNotetaker({
     generateNotes,
     renameMeeting,
     toggleActionItem,
+    updateNoteBlocks,
     deleteMeeting,
   };
 }

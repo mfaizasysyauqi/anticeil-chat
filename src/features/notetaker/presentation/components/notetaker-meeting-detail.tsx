@@ -20,13 +20,14 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
-import type { MeetingNote } from '@/features/notetaker/domain/entities/meeting-note';
+import type { MeetingNote, NoteBlock } from '@/features/notetaker/domain/entities/meeting-note';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
 import {
   MeetingMeta,
   NotesSection,
   TranscriptEntry,
 } from '@/features/notetaker/presentation/components/notetaker-shared';
+import { NoteBlockEditor } from '@/features/notetaker/presentation/components/note-block-editor';
 
 interface NotetakerMeetingDetailProps {
   meeting: MeetingNote;
@@ -34,7 +35,25 @@ interface NotetakerMeetingDetailProps {
   onDelete: (id: string) => void;
   onRename: (id: string, title: string) => void;
   onToggleAction: (meetingId: string, actionId: string) => void;
+  onUpdateBlocks: (meetingId: string, blocks: NoteBlock[]) => void;
   onBack: () => void;
+}
+
+function formatBlock(block: NoteBlock): string {
+  switch (block.type) {
+    case 'heading':
+      return `### ${block.text}`;
+    case 'checklist':
+      return `- [${block.checked ? 'x' : ' '}] ${block.text}`;
+    case 'code':
+      return `\`\`\`\n${block.text}\n\`\`\``;
+    case 'quote':
+      return `> ${block.text}`;
+    case 'divider':
+      return '---';
+    default:
+      return block.text;
+  }
 }
 
 function buildMeetingMarkdown(meeting: MeetingNote): string {
@@ -67,6 +86,9 @@ function buildMeetingMarkdown(meeting: MeetingNote): string {
     if (notes.openQuestions.length > 0) {
       lines.push('## Pertanyaan Terbuka', ...notes.openQuestions.map((question) => `- ${question}`), '');
     }
+    if (notes.blocks && notes.blocks.length > 0) {
+      lines.push('## Catatan Blok', ...notes.blocks.map(formatBlock), '');
+    }
   }
   if (meeting.segments.length > 0) {
     lines.push(
@@ -85,6 +107,7 @@ export function NotetakerMeetingDetail({
   onDelete,
   onRename,
   onToggleAction,
+  onUpdateBlocks,
   onBack,
 }: NotetakerMeetingDetailProps) {
   const { t } = useTranslation();
@@ -301,6 +324,20 @@ export function NotetakerMeetingDetail({
               )}
             </div>
           )}
+
+          <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
+            <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+              <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('Catatan blok')}
+              </h3>
+            </div>
+            <div className="p-3">
+              <NoteBlockEditor
+                blocks={meeting.notes?.blocks || []}
+                onChange={(blocks) => onUpdateBlocks(meeting.id, blocks)}
+              />
+            </div>
+          </section>
 
           <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
             <button

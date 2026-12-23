@@ -96,6 +96,7 @@ function NotetakerWorkspace({
       onDelete={(id) => controller.deleteMeeting(id)}
       onRename={(id, title) => controller.renameMeeting(id, title)}
       onToggleAction={(meetingId, actionId) => controller.toggleActionItem(meetingId, actionId)}
+      onUpdateBlocks={(meetingId, blocks) => controller.updateNoteBlocks(meetingId, blocks)}
       onBack={() => setIsMobileDetailOpen(false)}
     />
   ) : (
