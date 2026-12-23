@@ -302,6 +302,15 @@ export function useUrlSync({
         return;
       }
 
+      const pathParts = currentPath.split('/').filter(Boolean);
+      const urlHasChannel =
+        url.searchParams.has('channel') ||
+        (pathParts[0] === 'channels' && Boolean(pathParts[2]));
+
+      if (!activeChannelId && urlHasChannel && channelsCount === 0) {
+        return;
+      }
+
       if (selectedAntAppId) {
         url.searchParams.set('activity', selectedAntAppId);
       } else {

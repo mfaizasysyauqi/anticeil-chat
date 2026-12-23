@@ -144,7 +144,7 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
             const targetActivityParam = new URLSearchParams(
               window.location.search,
             ).get('activity');
-            if (targetActivityParam) {
+            if (targetActivityParam && !targetChannelParam) {
               const normalizedAct =
                 targetActivityParam === 'youtube'
                   ? 'watch-together'
