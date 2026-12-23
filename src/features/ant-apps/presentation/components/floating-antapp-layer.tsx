@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Minus, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
-import { getSocket } from '@/core/providers/socket-provider';
 import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
-import { getCurrentAuthUser } from '@/shared/api/colonies/colonies-api-helpers';
-import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 import { cn } from '@/shared/utils';
 import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
-import type { ColonyChannel } from '@/core/types';
+import { antAppSurface } from '@/features/ant-apps/presentation/runtime/antapp-surface';
 
 export function FloatingAntAppLayer() {
   const { t } = useTranslation();
@@ -23,6 +20,15 @@ export function FloatingAntAppLayer() {
   );
   const [isPhoneFrame, setIsPhoneFrame] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const surfaceSlotRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slot = surfaceSlotRef.current;
+    if (!slot || !app) return;
+    const token = `floating:${app.id}`;
+    antAppSurface.adopt(token, slot);
+    return () => antAppSurface.release(token);
+  }, [app?.id]);
 
   useEffect(() => {
     if (!app) return;
@@ -63,22 +69,7 @@ export function FloatingAntAppLayer() {
     ),
   };
 
-  const currentUser = getCurrentAuthUser();
-  const currentUserName =
-    currentUser?.name ||
-    `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim() ||
-    currentUser?.username ||
-    'Pengguna';
   const FloatingAppIcon = resolveValidAppIcon(app);
-
-  const channel: ColonyChannel = {
-    id: `floating-${app.id}`,
-    name: app.title,
-    type: 'text',
-    category: 'CHANNELS',
-    colonyId: 'standalone',
-    description: '',
-  };
 
   const handleDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
     if (isExpanded) return;
@@ -179,20 +170,7 @@ export function FloatingAntAppLayer() {
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <AntAppStage
-          activeAppId={app.id}
-          currentActiveApp={app}
-          channel={channel}
-          activeColony={null}
-          currentUserName={currentUserName}
-          currentUser={currentUser}
-          participants={[]}
-          totalInCall={1}
-          socket={getSocket()}
-          onStopAntApp={close}
-        />
-      </div>
+      <div ref={surfaceSlotRef} data-antapp-surface="floating" className="flex min-h-0 flex-1 flex-col overflow-hidden" />
     </div>
   );
 }

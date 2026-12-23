@@ -9,6 +9,7 @@ import { StudioDesktopAgent } from '@/features/studio/presentation/hooks/use-stu
 import { AppearancePreviewPanel } from '@/core/app/appearance-preview';
 import { FamilyScreenTimeGuard } from '@/features/user-settings/presentation/components/tabs/family-center/family-screen-time-guard';
 import { FloatingAntAppLayer } from '@/features/ant-apps/presentation/components/floating-antapp-layer';
+import { AntAppSurfaceHost } from '@/features/ant-apps/presentation/runtime/antapp-surface';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
                 </div>
                 <AppearancePreviewPanel />
                 <FamilyScreenTimeGuard />
+                <AntAppSurfaceHost />
                 <FloatingAntAppLayer />
               </div>
             </BrowserRouter>

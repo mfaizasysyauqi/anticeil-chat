@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel } from '@/core/types';
@@ -6,13 +6,14 @@ import {
   resolveInterviewCopilotAlias,
   type AntAppDefinition,
 } from '@/shared/contracts/voice/voice-ant-apps';
-import { AntAppStage } from '@/shared/ui/voice-ant-apps/antapp-stage';
+import { AntAppStage, type AntAppStageProps } from '@/shared/ui/voice-ant-apps/antapp-stage';
 import { CallStage } from '@/shared/ui/voice-call-stage/call-stage';
 import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-collapse-button';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
 import { openFloatingAntApp, useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
+import { antAppSurface } from '@/features/ant-apps/presentation/runtime/antapp-surface';
 
 export interface StandaloneAntAppStageProps {
   app: AntAppDefinition;
@@ -93,6 +94,40 @@ export function StandaloneAntAppStage({
     return useFloatingAntAppStore.subscribe(tryFloat);
   }, [app.id, sendToFloating]);
 
+  const floatingAppId = useFloatingAntAppStore((state) => state.app?.id ?? null);
+  const surfaceSlotRef = useRef<HTMLDivElement>(null);
+  const isSurfaceShared = !isSplitMode;
+
+  const surfaceProps: AntAppStageProps = {
+    activeAppId: app.id,
+    currentActiveApp: app,
+    channel: standaloneChannel,
+    activeColony: null,
+    currentUserName,
+    currentUser,
+    participants: [],
+    totalInCall: 1,
+    socket: socket || null,
+    onStopAntApp: onClose,
+    isScreenSharing,
+    screenStream,
+    onToggleScreenShare,
+  };
+
+  useEffect(() => {
+    if (!isSurfaceShared) return;
+    antAppSurface.publishProps(surfaceProps);
+  });
+
+  useEffect(() => {
+    if (!isSurfaceShared) return;
+    const slot = surfaceSlotRef.current;
+    if (!slot) return;
+    const token = `page:${app.id}`;
+    antAppSurface.adopt(token, slot);
+    return () => antAppSurface.release(token);
+  }, [isSurfaceShared, app.id, floatingAppId]);
+
   if (isVoiceStageStandalone) {
     return (
       <div className="flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none relative rounded-none border-0">
@@ -144,21 +179,29 @@ export function StandaloneAntAppStage({
       )}
 
       <div className="flex-1 min-h-0 w-full h-full flex flex-col overflow-hidden relative rounded-none border-0">
-        <AntAppStage
-          activeAppId={app.id}
-          currentActiveApp={app}
-          channel={standaloneChannel}
-          activeColony={null}
-          currentUserName={currentUserName}
-          currentUser={currentUser}
-          participants={[]}
-          totalInCall={1}
-          socket={socket || null}
-          onStopAntApp={onClose}
-          isScreenSharing={isScreenSharing}
-          screenStream={screenStream}
-          onToggleScreenShare={onToggleScreenShare}
-        />
+        {isSurfaceShared ? (
+          <div
+            ref={surfaceSlotRef}
+            data-antapp-surface="page"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          />
+        ) : (
+          <AntAppStage
+            activeAppId={app.id}
+            currentActiveApp={app}
+            channel={standaloneChannel}
+            activeColony={null}
+            currentUserName={currentUserName}
+            currentUser={currentUser}
+            participants={[]}
+            totalInCall={1}
+            socket={socket || null}
+            onStopAntApp={onClose}
+            isScreenSharing={isScreenSharing}
+            screenStream={screenStream}
+            onToggleScreenShare={onToggleScreenShare}
+          />
+        )}
       </div>
     </div>
   );
