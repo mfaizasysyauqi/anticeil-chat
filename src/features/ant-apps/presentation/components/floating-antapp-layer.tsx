@@ -135,11 +135,15 @@ export function FloatingAntAppLayer() {
         </span>
         <button
           type="button"
-          onClick={() => (isMinimized ? setMode('window') : restoreToPage())}
+          onClick={() => setIsPhoneFrame((value) => !value)}
           className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          title={isMinimized ? t('Buka Jendela') : t('Kembali ke Halaman Aplikasi')}
+          title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
         >
-          <Maximize2 className="size-3.5" />
+          {isPhoneFrame ? (
+            <RectangleHorizontal className="size-3.5" />
+          ) : (
+            <Smartphone className="size-3.5" />
+          )}
         </button>
         {!isMinimized && (
           <button
@@ -153,15 +157,11 @@ export function FloatingAntAppLayer() {
         )}
         <button
           type="button"
-          onClick={() => setIsPhoneFrame((value) => !value)}
+          onClick={() => (isMinimized ? setMode('window') : restoreToPage())}
           className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
+          title={isMinimized ? t('Buka Jendela') : t('Kembali ke Halaman Aplikasi')}
         >
-          {isPhoneFrame ? (
-            <RectangleHorizontal className="size-3.5" />
-          ) : (
-            <Smartphone className="size-3.5" />
-          )}
+          <Maximize2 className="size-3.5" />
         </button>
         <button
           type="button"
