@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink, PanelLeft, PanelRight, Sparkles } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { EmptyState } from '@/shared/ui/empty';
@@ -52,9 +52,9 @@ export function ActiveNowContent({
       className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       {collapsePosition === 'left' ? (
-        <ChevronLeft className="size-3.5" />
+        <PanelLeft className="size-3.5" />
       ) : (
-        <ChevronRight className="size-3.5" />
+        <PanelRight className="size-3.5" />
       )}
     </button>
   ) : null;

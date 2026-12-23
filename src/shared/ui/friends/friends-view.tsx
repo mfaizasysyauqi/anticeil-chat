@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
-import { ChevronRight } from 'lucide-react';
+import { PanelRight } from 'lucide-react';
 import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
@@ -273,7 +273,7 @@ export function FriendsView({
                       onClick={() => setIsActiveNowOpen(true)}
                       className="flex cursor-pointer items-center gap-1 text-2xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      <ChevronRight className="size-3.5" />
+                      <PanelRight className="size-3.5" />
                       {t('Sedang Aktif')}
                       <span className="tabular-nums">({friendsWithActivity.length})</span>
                     </button>
