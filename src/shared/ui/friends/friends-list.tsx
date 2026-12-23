@@ -27,6 +27,7 @@ interface FriendsListProps {
   currentUserId?: string;
   pinnedFriendIds?: string[];
   prefs?: ChatPrefs;
+  headerAction?: React.ReactNode;
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
   onTogglePinFriend?: (friendId: string) => void;
@@ -57,6 +58,7 @@ export function FriendsList({
   onOpenNewList,
   onClearChat,
   storyRingUserIds = [],
+  headerAction,
 }: FriendsListProps) {
   const { t } = useTranslation();
   const uid = currentUserId || 'guest';
@@ -217,7 +219,9 @@ export function FriendsList({
                 }
                 count={unfolderedFriends.length}
                 className="mb-3"
-              />
+              >
+                {headerAction}
+              </PageSectionHeader>
               {renderFriendItems(unfolderedFriends)}
             </div>
           )}

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { ChevronDown } from 'lucide-react';
 import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
@@ -57,6 +58,9 @@ export function FriendsView({
 }: FriendsViewProps) {
   const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isActiveNowOpen, setIsActiveNowOpen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches,
+  );
   const { prefs, performAction, createList, toggleListItem, deleteList } = useChatPrefs(currentUser?.id);
   const [activeListFilter, setActiveListFilter] = useState<ChatListFilter>('all');
   const [isNewListOpen, setIsNewListOpen] = useState(false);
@@ -202,8 +206,13 @@ export function FriendsView({
         {/* Main Friends Column */}
         <ScrollArea className="flex-1 min-h-0">
           <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, verticalPadding)}>
-            {showActiveNowSection && (
-              <ActiveNowSection onlineFriends={friendsWithActivity} onStartDM={onStartDM} />
+            {showActiveNowSection && isActiveNowOpen && (
+              <ActiveNowSection
+                onlineFriends={friendsWithActivity}
+                onStartDM={onStartDM}
+                isExpanded={isActiveNowOpen}
+                onToggle={() => setIsActiveNowOpen(false)}
+              />
             )}
             {friendsTab === 'add' ? (
               <AddFriendTab
@@ -256,6 +265,19 @@ export function FriendsView({
                 }}
                 onClearChat={(member) => clearFriendChat({ member, currentUser, t })}
                 storyRingUserIds={storyRingUserIds}
+                headerAction={
+                  showActiveNowSection && !isActiveNowOpen && friendsWithActivity.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsActiveNowOpen(true)}
+                      className="flex cursor-pointer items-center gap-1 text-2xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {t('Sedang Aktif')}
+                      <span className="tabular-nums">({friendsWithActivity.length})</span>
+                      <ChevronDown className="size-3.5" />
+                    </button>
+                  ) : null
+                }
                 onSwitchToAddTab={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(
@@ -273,12 +295,15 @@ export function FriendsView({
         </ScrollArea>
 
         {/* Right Column: Discord Desktop "Sedang Aktif" (Active Now) */}
-        <ActiveNowSidebar
-          onlineFriends={friendsWithActivity}
-          onStartDM={onStartDM}
-          horizontalPadding={horizontalPadding}
-          verticalPadding={verticalPadding}
-        />
+        {isActiveNowOpen && (
+          <ActiveNowSidebar
+            onlineFriends={friendsWithActivity}
+            onStartDM={onStartDM}
+            onCollapse={() => setIsActiveNowOpen(false)}
+            horizontalPadding={horizontalPadding}
+            verticalPadding={verticalPadding}
+          />
+        )}
       </div>
 
       {/* Add Friend Modal Dialog */}

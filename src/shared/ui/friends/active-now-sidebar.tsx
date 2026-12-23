@@ -1,10 +1,9 @@
-import { useState } from 'react';
-import { ChevronDown, ExternalLink, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, MEDIA_QUERIES } from '@/core/constants/layout';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 import type { FriendMember } from '@/shared/contracts/friends/index';
@@ -14,6 +13,7 @@ const MAX_VISIBLE_ACTIVITIES = 8;
 export function ActiveNowSidebar({
   onlineFriends,
   onStartDM,
+  onCollapse,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
 }: ActiveNowSidebarProps) {
@@ -32,9 +32,21 @@ export function ActiveNowSidebar({
         <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
           {t('Sedang Aktif')}
         </h3>
-        <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
-          {friendsWithActivity.length}
-        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
+            {friendsWithActivity.length}
+          </span>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title={t('Sembunyikan Sedang Aktif')}
+              className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <ChevronRight className="size-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {friendsWithActivity.length === 0 ? (
@@ -55,19 +67,20 @@ export function ActiveNowSidebar({
   );
 }
 
-export function ActiveNowSection({ onlineFriends, onStartDM }: ActiveNowSectionProps) {
+export function ActiveNowSection({
+  onlineFriends,
+  onStartDM,
+  isExpanded,
+  onToggle,
+}: ActiveNowSectionProps) {
   const { t } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return !window.matchMedia(MEDIA_QUERIES.MOBILE).matches;
-  });
   const friendsWithActivity = getFriendsWithActivity(onlineFriends);
 
   return (
     <section className="mb-5 w-full min-w-0 xl:hidden">
       <button
         type="button"
-        onClick={() => setIsExpanded((value) => !value)}
+        onClick={onToggle}
         aria-expanded={isExpanded}
         className="mb-2.5 flex w-full cursor-pointer items-center justify-between gap-2"
       >
@@ -188,6 +201,7 @@ function getFriendsWithActivity(friends: FriendMember[]): FriendMember[] {
 interface ActiveNowSidebarProps {
   onlineFriends: FriendMember[];
   onStartDM: (member: FriendMember) => void;
+  onCollapse?: () => void;
   horizontalPadding?: string;
   verticalPadding?: string;
 }
@@ -195,6 +209,8 @@ interface ActiveNowSidebarProps {
 interface ActiveNowSectionProps {
   onlineFriends: FriendMember[];
   onStartDM: (member: FriendMember) => void;
+  isExpanded: boolean;
+  onToggle: () => void;
 }
 
 interface ActiveNowCardProps {
