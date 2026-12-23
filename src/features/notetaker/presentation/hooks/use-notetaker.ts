@@ -152,6 +152,13 @@ export function useNotetaker({
     return () => window.clearInterval(interval);
   }, [isRecording]);
 
+  const createBlankMeeting = useCallback(() => {
+    const meeting = createMeetingNote({ language });
+    persistMeeting(meeting);
+    setActiveMeetingId(meeting.id);
+    return meeting;
+  }, [language, persistMeeting]);
+
   const startRecording = useCallback(async () => {
     if (isRecording || isStartingRef.current) return;
     isStartingRef.current = true;
@@ -286,6 +293,7 @@ export function useNotetaker({
     audioLevel,
     elapsedMs,
     pendingSegments,
+    createBlankMeeting,
     startRecording,
     stopRecording,
     generateNotes,

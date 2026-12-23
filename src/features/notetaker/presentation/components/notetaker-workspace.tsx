@@ -77,6 +77,13 @@ function NotetakerWorkspace({
     setIsMobileDetailOpen(true);
   };
 
+  const handleCreateNote = () => {
+    if (controller.isRecording) controller.stopRecording();
+    controller.createBlankMeeting();
+    setIsRecordPanelOpen(false);
+    setIsMobileDetailOpen(true);
+  };
+
   const content = isRecordPanelOpen ? (
     <NotetakerRecordPanel
       controller={controller}
@@ -104,12 +111,18 @@ function NotetakerWorkspace({
     <EmptyState
       icon={<NotebookPen />}
       title={t('Belum ada meeting dipilih')}
-      description={t('Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.')}
+      description={t('Buat catatan baru atau rekam meeting, lalu pilih catatan di daftar untuk melihat ringkasannya.')}
       action={
-        <Button onClick={handleNew}>
-          <Mic />
-          {t('Rekam meeting baru')}
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button onClick={handleCreateNote}>
+            <NotebookPen />
+            {t('Catatan baru')}
+          </Button>
+          <Button variant="outline" onClick={handleNew}>
+            <Mic />
+            {t('Rekam meeting')}
+          </Button>
+        </div>
       }
     />
   );
@@ -121,7 +134,8 @@ function NotetakerWorkspace({
           meetings={controller.meetings}
           activeId={controller.activeMeetingId}
           onSelect={handleSelect}
-          onNew={handleNew}
+          onNew={handleCreateNote}
+            onRecord={handleNew}
         />
       </aside>
 
@@ -131,7 +145,8 @@ function NotetakerWorkspace({
             meetings={controller.meetings}
             activeId={controller.activeMeetingId}
             onSelect={handleSelect}
-            onNew={handleNew}
+            onNew={handleCreateNote}
+            onRecord={handleNew}
           />
         </div>
         <div className={cn('min-h-0 flex-1 flex-col', isMobileDetailOpen ? 'flex' : 'hidden md:flex')}>

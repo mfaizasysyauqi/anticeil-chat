@@ -466,4 +466,6 @@ export const enPart022: Record<string, string> = {
   "Beri komentar": "Comment",
   "Izin": "Permission",
   "Gagal mengubah izin.": "Failed to change the permission.",
+  "Catatan baru": "New note",
+  "Rekam meeting": "Record meeting",
 };

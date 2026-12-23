@@ -466,4 +466,6 @@ export const idPart022: Record<string, string> = {
   "Beri komentar": "Beri komentar",
   "Izin": "Izin",
   "Gagal mengubah izin.": "Gagal mengubah izin.",
+  "Catatan baru": "Catatan baru",
+  "Rekam meeting": "Rekam meeting",
 };

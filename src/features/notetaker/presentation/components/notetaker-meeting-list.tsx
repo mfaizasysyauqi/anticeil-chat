@@ -12,17 +12,22 @@ interface NotetakerMeetingListProps {
   activeId: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
+  onRecord: () => void;
 }
 
-export function NotetakerMeetingList({ meetings, activeId, onSelect, onNew }: NotetakerMeetingListProps) {
+export function NotetakerMeetingList({ meetings, activeId, onSelect, onNew, onRecord }: NotetakerMeetingListProps) {
   const { t } = useTranslation();
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-border/70 p-3">
+      <div className="border-b border-border/70 p-3 space-y-1.5">
         <Button className="w-full" size="sm" onClick={onNew}>
+          <NotebookPen />
+          {t('Catatan baru')}
+        </Button>
+        <Button className="w-full" size="sm" variant="outline" onClick={onRecord}>
           <Mic />
-          {t('Rekam meeting baru')}
+          {t('Rekam meeting')}
         </Button>
       </div>
 
@@ -33,7 +38,7 @@ export function NotetakerMeetingList({ meetings, activeId, onSelect, onNew }: No
               compact
               icon={<NotebookPen />}
               title={t('Belum ada catatan meeting')}
-              description={t('Rekam meeting pertamamu untuk mendapatkan transkrip dan ringkasan otomatis.')}
+              description={t('Buat catatan baru atau rekam meeting untuk mendapatkan transkrip dan ringkasan otomatis.')}
             />
           )}
           {meetings.map((meeting) => {
