@@ -53,6 +53,26 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def jwt_private_key do
+    read_pem("AP_JWT_PRIVATE_KEY")
+  end
+
+  def jwt_public_key do
+    read_pem("AP_JWT_PUBLIC_KEY")
+  end
+
+  defp read_pem(name) do
+    case System.get_env(name) do
+      nil ->
+        ""
+
+      value ->
+        value
+        |> String.replace("\\n", "\n")
+        |> String.trim()
+    end
+  end
+
   def dew_requests_per_day do
     case Integer.parse(String.trim(System.get_env("AP_DEW_REQUESTS_PER_DAY") || "")) do
       {value, _} when value > 0 -> value

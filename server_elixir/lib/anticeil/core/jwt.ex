@@ -1,4 +1,10 @@
 defmodule Anticeil.Core.Jwt do
+  @moduledoc """
+  JWT signer/verifier. Memakai HS256 (`AP_JWT_SECRET`) secara default, dan
+  otomatis beralih ke RS256 bila `AP_JWT_PRIVATE_KEY` (PEM) dikonfigurasi.
+  Verifikasi menerima HS256 maupun RS256 (dengan `AP_JWT_PUBLIC_KEY`).
+  """
+
   @issuer "activepieces"
   @default_expiry 7 * 24 * 3600
 
@@ -12,27 +18,20 @@ defmodule Anticeil.Core.Jwt do
       |> Map.put("iat", now)
       |> Map.put("exp", now + expires_in_seconds)
 
-    header = %{"alg" => "HS256", "typ" => "JWT", "kid" => "1"}
-
-    signing_input =
-      encode_segment(header) <> "." <> encode_segment(claims)
-
-    signature = hmac(signing_input)
-    signing_input <> "." <> Base.url_encode64(signature, padding: false)
+    case private_key() do
+      nil -> sign_hs256(claims)
+      key -> sign_rs256(claims, key)
+    end
   end
 
   def verify(token) when is_binary(token) do
     token = String.trim(token)
 
-    with [_header, _payload, _signature] <- String.split(token, "."),
-         [header_b64, payload_b64, signature_b64] <- String.split(token, "."),
+    with [header_b64, payload_b64, signature_b64] <- String.split(token, "."),
          {:ok, header_json} <- decode_segment(header_b64),
          {:ok, header} <- Jason.decode(header_json),
-         true <- header["alg"] == "HS256",
-         {:ok, expected} <- Base.url_decode64(signature_b64, padding: false),
-         actual = hmac(header_b64 <> "." <> payload_b64),
-         true <-
-           byte_size(expected) == byte_size(actual) and :crypto.hash_equals(expected, actual),
+         {:ok, signature} <- Base.url_decode64(signature_b64, padding: false),
+         true <- signature_valid?(header["alg"], header_b64 <> "." <> payload_b64, signature),
          {:ok, payload_json} <- decode_segment(payload_b64),
          {:ok, payload} <- Jason.decode(payload_json),
          true <- valid_expiry?(payload) do
@@ -48,6 +47,54 @@ defmodule Anticeil.Core.Jwt do
     header = %{"alg" => "HS256", "typ" => "JWT"}
     signing_input = encode_segment(header) <> "." <> encode_segment(payload)
     signing_input <> "." <> Base.url_encode64(hmac(signing_input), padding: false)
+  end
+
+  defp sign_hs256(claims) do
+    header = %{"alg" => "HS256", "typ" => "JWT", "kid" => "1"}
+    signing_input = encode_segment(header) <> "." <> encode_segment(claims)
+    signing_input <> "." <> Base.url_encode64(hmac(signing_input), padding: false)
+  end
+
+  defp sign_rs256(claims, key) do
+    header = %{"alg" => "RS256", "typ" => "JWT", "kid" => "rs256"}
+    signing_input = encode_segment(header) <> "." <> encode_segment(claims)
+    signature = :public_key.sign(signing_input, :sha256, key)
+    signing_input <> "." <> Base.url_encode64(signature, padding: false)
+  end
+
+  defp signature_valid?("HS256", signing_input, signature) do
+    actual = hmac(signing_input)
+    byte_size(signature) == byte_size(actual) and :crypto.hash_equals(signature, actual)
+  end
+
+  defp signature_valid?("RS256", signing_input, signature) do
+    case public_key() do
+      nil -> false
+      key -> :public_key.verify(signing_input, :sha256, signature, key)
+    end
+  rescue
+    _ -> false
+  end
+
+  defp signature_valid?(_alg, _signing_input, _signature), do: false
+
+  defp private_key do
+    decode_pem(Anticeil.Config.Env.jwt_private_key())
+  end
+
+  defp public_key do
+    decode_pem(Anticeil.Config.Env.jwt_public_key())
+  end
+
+  defp decode_pem(""), do: nil
+
+  defp decode_pem(pem) do
+    case :public_key.pem_decode(pem) do
+      [entry | _] -> :public_key.pem_entry_decode(entry)
+      _ -> nil
+    end
+  rescue
+    _ -> nil
   end
 
   defp valid_expiry?(%{"exp" => exp}) when is_number(exp) do
