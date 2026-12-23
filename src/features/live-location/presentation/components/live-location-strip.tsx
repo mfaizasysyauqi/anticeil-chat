@@ -3,6 +3,7 @@ import { MapPin, Radio, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { Button } from '@/shared/ui/button';
 import { LiveLocationStartDialog } from '@/features/live-location/presentation/components/live-location-start-dialog';
+import { LiveLocationMapDialog } from '@/features/live-location/presentation/components/live-location-map-dialog';
 import { useLiveLocations } from '@/features/live-location/presentation/hooks/use-live-locations';
 import type { LiveLocationShare } from '@/features/live-location/domain/entities/live-location';
 
@@ -21,6 +22,7 @@ export function LiveLocationStrip({ channelId, currentUser, members = [] }: Live
   const { t } = useTranslation();
   const { shares, isStarting, start, stop } = useLiveLocations(channelId);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [mapShare, setMapShare] = useState<LiveLocationShare | null>(null);
   const now = useNow(1000);
 
   const visibleShares = shares.filter((share) => Date.parse(share.expiresAt) > now);
@@ -50,7 +52,7 @@ export function LiveLocationStrip({ channelId, currentUser, members = [] }: Live
             </div>
             <button
               type="button"
-              onClick={() => openInMaps(share)}
+              onClick={() => setMapShare(share)}
               title={t('Buka peta')}
               className="shrink-0 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -87,6 +89,14 @@ export function LiveLocationStrip({ channelId, currentUser, members = [] }: Live
         onStart={start}
         isStarting={isStarting}
       />
+      <LiveLocationMapDialog
+        share={mapShare}
+        ownerName={mapShare ? resolveName(mapShare.userId) : ''}
+        open={mapShare !== null}
+        onOpenChange={(open) => {
+          if (!open) setMapShare(null);
+        }}
+      />
     </div>
   );
 }
@@ -112,13 +122,4 @@ function formatRemaining(expiresAt: string, now: number): string {
   return hours > 0
     ? `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
     : `${minutes}:${String(seconds).padStart(2, '0')}`;
-}
-
-function openInMaps(share: LiveLocationShare): void {
-  if (typeof window === 'undefined') return;
-  window.open(
-    `https://www.google.com/maps?q=${share.latitude},${share.longitude}`,
-    '_blank',
-    'noopener,noreferrer',
-  );
 }
