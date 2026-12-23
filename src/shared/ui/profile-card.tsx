@@ -215,7 +215,7 @@ export function ProfileCardBanner({
                 }
               }}
               className={cn(
-                'inline-flex items-center gap-1 text-2xs font-mono mt-0.5 transition-colors group/copy',
+                'inline-flex items-center gap-1 text-2xs font-mono mt-0.5 transition-colors group/copy max-w-full min-w-0',
                 onCopyUsername && 'cursor-pointer',
                 isLightBannerText
                   ? 'text-qr-fg/80 hover:text-qr-fg'
