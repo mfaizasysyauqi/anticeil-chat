@@ -40,14 +40,19 @@ export function FloatingAntAppLayer() {
   if (!app) return null;
 
   const isMinimized = mode === 'minimized';
+  const HEADER_HEIGHT = 48;
   const maxWidth = window.innerWidth - 32;
   const maxHeight = window.innerHeight - 32;
-  const phoneHeight = Math.min(640, maxHeight);
-  const phoneWidth = Math.min(Math.round((phoneHeight * 9) / 16), maxWidth);
-  const wideWidth = Math.min(520, maxWidth);
-  const wideHeight = Math.min(Math.round((wideWidth * 10) / 16), maxHeight);
-  const width = isPhoneFrame ? phoneWidth : wideWidth;
-  const height = isPhoneFrame ? phoneHeight : wideHeight;
+  const contentMaxHeight = Math.max(220, maxHeight - HEADER_HEIGHT);
+
+  const phoneContentHeight = Math.min(640, contentMaxHeight, Math.round((maxWidth * 16) / 9));
+  const phoneContentWidth = Math.min(Math.round((phoneContentHeight * 9) / 16), maxWidth);
+
+  const wideContentWidth = Math.min(520, maxWidth, Math.round((contentMaxHeight * 16) / 10));
+  const wideContentHeight = Math.min(Math.round((wideContentWidth * 10) / 16), contentMaxHeight);
+
+  const width = isPhoneFrame ? phoneContentWidth : wideContentWidth;
+  const height = (isPhoneFrame ? phoneContentHeight : wideContentHeight) + HEADER_HEIGHT;
   const origin = {
     x: Math.min(
       Math.max(8, position?.x ?? window.innerWidth - width - 16),
