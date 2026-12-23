@@ -202,7 +202,7 @@ export function StoryViewerDialog({
               </button>
             </div>
 
-            <div className="relative flex min-h-[320px] w-full items-center justify-center bg-black pt-10">
+            <div className="relative flex h-[min(56vh,26rem)] w-full items-center justify-center bg-black pt-10">
               {story.mediaType === 'video' ? (
                 <video
                   key={story.id}
@@ -211,14 +211,14 @@ export function StoryViewerDialog({
                   playsInline
                   controls
                   onEnded={goNext}
-                  className="max-h-[60vh] w-full object-contain"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <img
                   key={story.id}
                   src={story.mediaUrl}
                   alt={story.caption || author.name}
-                  className="max-h-[60vh] w-full object-contain"
+                  className="h-full w-full object-contain"
                 />
               )}
               {story.mediaType !== 'video' && (
