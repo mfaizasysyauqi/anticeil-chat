@@ -70,7 +70,7 @@ export function StoryStrip({ currentUser, members = [], friends = [] }: StoryStr
             <button
               type="button"
               onClick={() => setComposerOpen(true)}
-              className="absolute -bottom-0.5 -right-0.5 flex size-4 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground"
+              className="absolute bottom-0 right-0 flex size-4 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground"
               aria-label={t('Tambah status')}
             >
               <Plus className="size-2.5" />

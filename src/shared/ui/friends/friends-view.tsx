@@ -168,8 +168,6 @@ export function FriendsView({
         horizontalPadding={horizontalPadding}
       />
 
-      {storyStrip}
-
       {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
         currentUser && (
         <div className={horizontalPadding}>
@@ -198,6 +196,10 @@ export function FriendsView({
           />
         </div>
       )}
+
+      {(friendsTab === 'online' || friendsTab === 'all' || friendsTab === 'group_dm') &&
+        currentUser &&
+        storyStrip}
 
       {/* Body Content */}
       <div className="flex flex-1 min-h-0 overflow-hidden bg-background">
