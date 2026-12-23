@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n';
+import { getSocket } from '@/core/providers/socket-provider';
 import { liveLocationApi } from '@/features/live-location/data/services/live-location-api';
 import type { LiveLocationShare } from '@/features/live-location/domain/entities/live-location';
 
-const POLL_MS = 10000;
+const POLL_MS = 20000;
 const POSITION_SEND_MS = 10000;
 
 export function useLiveLocations(channelId?: string | null, currentUserId?: string) {
@@ -65,7 +66,7 @@ export function useLiveLocations(channelId?: string | null, currentUserId?: stri
       setShares(next);
 
       if (!currentUserId) return;
-      const own = next.find((share) => share.userId === currentUserId);
+      const own = next.find((share) => share.userId === currentUserId && !share.ended);
       if (own && ownShareRef.current !== own.id) {
         beginWatch(channelId, own.id);
       } else if (!own && ownShareRef.current) {
@@ -73,6 +74,39 @@ export function useLiveLocations(channelId?: string | null, currentUserId?: stri
       }
     } catch {}
   }, [channelId, currentUserId, beginWatch, stopWatching]);
+
+  useEffect(() => {
+    if (!channelId) return;
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onUpdated = (share: LiveLocationShare) => {
+      if (!share || share.channelId !== channelId) return;
+      setShares((prev) => {
+        const exists = prev.some((entry) => entry.id === share.id);
+        if (!exists) return [...prev, share];
+        return prev.map((entry) => (entry.id === share.id ? { ...entry, ...share } : entry));
+      });
+    };
+
+    const onStopped = (share: LiveLocationShare) => {
+      if (!share || share.channelId !== channelId) return;
+      setShares((prev) =>
+        prev.map((entry) =>
+          entry.id === share.id ? { ...entry, ...share, ended: true } : entry,
+        ),
+      );
+      if (share.userId === currentUserId) stopWatching();
+    };
+
+    socket.on('LIVE_LOCATION_UPDATED', onUpdated);
+    socket.on('LIVE_LOCATION_STOPPED', onStopped);
+
+    return () => {
+      socket.off('LIVE_LOCATION_UPDATED', onUpdated);
+      socket.off('LIVE_LOCATION_STOPPED', onStopped);
+    };
+  }, [channelId, currentUserId, stopWatching]);
 
   useEffect(() => {
     setShares([]);
@@ -89,7 +123,7 @@ export function useLiveLocations(channelId?: string | null, currentUserId?: stri
       const id = ownShareRef.current;
       if (!id) return;
       const share = sharesRef.current.find((entry) => entry.id === id);
-      if (!share || Date.parse(share.expiresAt) <= Date.now()) stopWatching();
+      if (!share || share.ended || Date.parse(share.expiresAt) <= Date.now()) stopWatching();
     }, 5000);
     return () => window.clearInterval(timer);
   }, [stopWatching]);

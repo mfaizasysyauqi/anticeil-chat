@@ -3,6 +3,7 @@ import { MapPin, Radio, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
+import { cn } from '@/shared/utils';
 import { LiveLocationStartDialog } from '@/features/live-location/presentation/components/live-location-start-dialog';
 import { LiveLocationMapDialog } from '@/features/live-location/presentation/components/live-location-map-dialog';
 import { useLiveLocations } from '@/features/live-location/presentation/hooks/use-live-locations';
@@ -40,7 +41,7 @@ export function LiveLocationStrip({
   const isDialogOpen = isShareDialogOpen ?? isDialogOpenLocal;
   const setDialogOpen = onShareDialogOpenChange ?? setIsDialogOpenLocal;
 
-  const visibleShares = shares.filter((share) => Date.parse(share.expiresAt) > now);
+  const visibleShares = shares;
 
   const resolveUser = (userId: string) => {
     if (userId === currentUser?.id) {
@@ -82,9 +83,13 @@ export function LiveLocationStrip({
       <div className="space-y-3">
         {visibleShares.map((share) => {
           const isOwn = share.userId === currentUser?.id;
+          const isActive = !share.ended && Date.parse(share.expiresAt) > now;
           const user = resolveUser(share.userId);
           return (
-            <div key={share.id} className="flex items-start gap-2.5">
+            <div
+              key={share.id}
+              className={cn('flex items-start gap-2.5', !isActive && 'opacity-60')}
+            >
               <CommunityAvatar name={user.name} imageUrl={user.avatar} size={32} />
               <div className="w-fit min-w-0 max-w-sm rounded-xl border border-border/70 bg-card px-3 py-2 shadow-xs">
                 <div className="flex items-center gap-1.5">
@@ -96,8 +101,15 @@ export function LiveLocationStrip({
                   </p>
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-2xs text-muted-foreground">
-                  <Radio className="size-3 shrink-0 animate-pulse text-success-text" />
-                  <span className="shrink-0 tabular-nums">{formatRemaining(share.expiresAt, now)}</span>
+                  <Radio
+                    className={cn(
+                      'size-3 shrink-0 text-success-text',
+                      isActive && 'animate-pulse',
+                    )}
+                  />
+                  <span className="shrink-0 tabular-nums">
+                    {isActive ? formatRemaining(share.expiresAt, now) : t('Berakhir')}
+                  </span>
                   <span className="truncate font-mono tabular-nums">
                     {share.latitude.toFixed(4)}, {share.longitude.toFixed(4)}
                   </span>
@@ -113,7 +125,7 @@ export function LiveLocationStrip({
                     <MapPin className="size-3" />
                     {t('Lihat peta')}
                   </Button>
-                  {isOwn && (
+                  {isOwn && isActive && (
                     <Button
                       type="button"
                       size="xs"

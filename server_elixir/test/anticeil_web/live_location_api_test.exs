@@ -51,9 +51,10 @@ defmodule AnticeilWeb.LiveLocationApiTest do
       )
 
     assert stopped.status == 200
+    assert json_body(stopped)["share"]["ended"] == true
 
-    empty = request(:get, "/v1/colony/channels/#{channel_id}/live-location", nil, token)
-    assert json_body(empty)["shares"] == []
+    history = request(:get, "/v1/colony/channels/#{channel_id}/live-location", nil, token)
+    assert [%{"ended" => true}] = json_body(history)["shares"]
   end
 
   test "rejects invalid coordinates and clamps the max duration to 8 hours" do

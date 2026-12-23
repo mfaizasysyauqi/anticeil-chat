@@ -8,6 +8,7 @@ export interface LiveLocationShare {
   startedAt: string;
   updatedAt: string;
   expiresAt: string;
+  ended?: boolean;
 }
 
 export interface LiveLocationStartPayload {
