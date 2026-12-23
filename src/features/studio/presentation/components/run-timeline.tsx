@@ -184,7 +184,7 @@ export function RunTimeline({
                   />
                 )
               ) : (
-                <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 text-muted-foreground">
+                <div className="flex h-full min-h-48 flex-col items-center justify-center gap-2 text-muted-foreground sm:min-h-64">
                   <Clapperboard className="size-8 opacity-40" />
                   <p className="text-xs">{t('Pilih klip di bawah untuk diputar.')}</p>
                 </div>

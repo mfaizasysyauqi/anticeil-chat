@@ -254,7 +254,7 @@ export function StudioPage() {
         ) : (
           <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)] max-xl:block max-xl:space-y-3 max-xl:overflow-y-auto custom-scrollbar">
             <section className="flex min-h-0 min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3">
-              <div className="flex min-h-40 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-black/40">
+              <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-black/40">
                 <div className="flex max-w-xs flex-col items-center gap-2 px-4 text-center text-muted-foreground">
                   <Clapperboard className="size-8 opacity-40" />
                   <p className="text-xs">
@@ -267,7 +267,7 @@ export function StudioPage() {
                 <h3 className="text-2xs font-semibold text-muted-foreground">
                   {t('Hasil klip')}
                 </h3>
-                <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-border text-3xs text-muted-foreground">
+                <div className="flex aspect-video w-full max-w-xs items-center justify-center rounded-lg border border-dashed border-border px-3 text-center text-3xs text-muted-foreground">
                   {t('Klip akan muncul di sini setelah run selesai.')}
                 </div>
               </div>
