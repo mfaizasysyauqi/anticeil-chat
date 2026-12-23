@@ -137,72 +137,6 @@ export function ChannelTopHeaderBar({
 
       {/* Top Bar Actions: Exactly Discord Signature (Calls, E2EE, Threads, Bell, Pin, Member List / User Profile, Search) */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        {/* Channel Settings Button (Server channels) */}
-        {!isDmMode && activeChannel && onOpenEditChannel && (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onOpenEditChannel(activeChannel)}
-                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
-                title={t('Pengaturan Channel')}
-                aria-label={t('Pengaturan Channel')}
-              >
-                <Settings className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-              {t('Pengaturan Channel')}
-            </TooltipContent>
-          </Tooltip>
-        )}
-        {/* DM Voice Call Button */}
-        {isDmMode && onStartVoiceCall && (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onStartVoiceCall}
-                className={cn(
-                  'size-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
-                )}
-                aria-label={t('Mulai Panggilan Suara')}
-              >
-                <Phone className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-              {t('Mulai Panggilan Suara')}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
-        {/* DM Video Call Button */}
-        {isDmMode && onStartVideoCall && (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onStartVideoCall}
-                className={cn(
-                  'size-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
-                )}
-                aria-label={t('Mulai Panggilan Video')}
-              >
-                <Video className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
-              {t('Mulai Panggilan Video')}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
         {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
         <div className="relative inline-flex items-center">
           <DropdownMenu>
@@ -288,6 +222,72 @@ export function ChannelTopHeaderBar({
             />
           </div>
         </div>
+
+        {/* Channel Settings Button (Server channels) */}
+        {!isDmMode && activeChannel && onOpenEditChannel && (
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onOpenEditChannel(activeChannel)}
+                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+                title={t('Pengaturan Channel')}
+                aria-label={t('Pengaturan Channel')}
+              >
+                <Settings className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+              {t('Pengaturan Channel')}
+            </TooltipContent>
+          </Tooltip>
+        )}
+        {/* DM Voice Call Button */}
+        {isDmMode && onStartVoiceCall && (
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onStartVoiceCall}
+                className={cn(
+                  'size-8 transition-colors cursor-pointer',
+                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
+                )}
+                aria-label={t('Mulai Panggilan Suara')}
+              >
+                <Phone className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+              {t('Mulai Panggilan Suara')}
+            </TooltipContent>
+          </Tooltip>
+        )}
+
+        {/* DM Video Call Button */}
+        {isDmMode && onStartVideoCall && (
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onStartVideoCall}
+                className={cn(
+                  'size-8 transition-colors cursor-pointer',
+                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
+                )}
+                aria-label={t('Mulai Panggilan Video')}
+              >
+                <Video className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+              {t('Mulai Panggilan Video')}
+            </TooltipContent>
+          </Tooltip>
+        )}
 
         {/* 4. Member List Toggle (Server) / Show User Profile Pop-up Toggle (DM mode) */}
         <ChannelMemberListToggle
