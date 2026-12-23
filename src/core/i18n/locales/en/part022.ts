@@ -421,6 +421,7 @@ export const enPart022: Record<string, string> = {
   "Geser gambar untuk mengatur posisi, lalu simpan.":
     "Drag the image to reposition it, then save.",
   "Pembaruan aplikasi tersedia": "App update available",
+  "Mode offline: menampilkan pesan tersimpan.": "Offline mode: showing saved messages.",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Version {{version}} is available for the {{platform}} app. Update to get the latest fixes.",
   "Nanti": "Later",

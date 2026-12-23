@@ -421,6 +421,7 @@ export const idPart022: Record<string, string> = {
   "Geser gambar untuk mengatur posisi, lalu simpan.":
     "Geser gambar untuk mengatur posisi, lalu simpan.",
   "Pembaruan aplikasi tersedia": "Pembaruan aplikasi tersedia",
+  "Mode offline: menampilkan pesan tersimpan.": "Mode offline: menampilkan pesan tersimpan.",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.",
   "Nanti": "Nanti",
