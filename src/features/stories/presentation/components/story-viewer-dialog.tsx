@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -26,6 +26,10 @@ export interface StoryViewerDialogProps {
   currentUserId?: string;
   resolveUser: (userId: string) => { name: string; avatar?: string | null };
   onDeleteStory: (id: string) => Promise<void>;
+  onUpdateStory: (
+    id: string,
+    payload: { caption?: string; privacy?: 'friends' | 'everyone' },
+  ) => Promise<void>;
   onMarkViewed: (id: string) => void;
 }
 
@@ -36,11 +40,16 @@ export function StoryViewerDialog({
   currentUserId,
   resolveUser,
   onDeleteStory,
+  onUpdateStory,
   onMarkViewed,
 }: StoryViewerDialogProps) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [viewers, setViewers] = useState<StoryViewerEntry[]>([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState('');
+  const [privacyDraft, setPrivacyDraft] = useState<'friends' | 'everyone'>('friends');
+  const [isSaving, setIsSaving] = useState(false);
 
   const stories = group?.stories ?? [];
   const story = stories[Math.min(index, stories.length - 1)] ?? null;
@@ -50,6 +59,10 @@ export function StoryViewerDialog({
   useEffect(() => {
     if (open) setIndex(0);
   }, [open, group?.userId]);
+
+  useEffect(() => {
+    setIsEditing(false);
+  }, [story?.id]);
 
   useEffect(() => {
     if (stories.length === 0) return;
@@ -103,6 +116,26 @@ export function StoryViewerDialog({
       if (index > 0) setIndex(index - 1);
     } catch {
       toast.error(t('Gagal menghapus status.'));
+    }
+  };
+
+  const startEdit = () => {
+    if (!story) return;
+    setCaptionDraft(story.caption);
+    setPrivacyDraft(story.privacy);
+    setIsEditing(true);
+  };
+
+  const saveEdit = async () => {
+    if (!story || isSaving) return;
+    setIsSaving(true);
+    try {
+      await onUpdateStory(story.id, { caption: captionDraft.trim(), privacy: privacyDraft });
+      setIsEditing(false);
+    } catch {
+      toast.error(t('Gagal menyimpan status.'));
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -181,7 +214,9 @@ export function StoryViewerDialog({
             </div>
 
             <div className="max-h-48 shrink-0 overflow-y-auto border-t border-white/10 bg-zinc-950/95 p-3 custom-scrollbar">
-              {story.caption && <p className="pb-2 text-xs text-white/90">{story.caption}</p>}
+              {!isEditing && story.caption && (
+                <p className="pb-2 text-xs text-white/90">{story.caption}</p>
+              )}
 
               {isOwn ? (
                 <div className="space-y-2">
@@ -189,17 +224,70 @@ export function StoryViewerDialog({
                     <span className="text-2xs text-white/70">
                       {t('{{count}} dilihat', { count: story.viewCount })}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 gap-1 text-2xs text-destructive-text hover:text-destructive-text cursor-pointer"
-                      onClick={() => void handleDelete(story.id)}
-                    >
-                      <Trash2 className="size-3" />
-                      {t('Hapus')}
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 gap-1 text-2xs text-white/70 hover:text-white cursor-pointer"
+                        onClick={startEdit}
+                      >
+                        <Pencil className="size-3" />
+                        {t('Edit')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 gap-1 text-2xs text-destructive-text hover:text-destructive-text cursor-pointer"
+                        onClick={() => void handleDelete(story.id)}
+                      >
+                        <Trash2 className="size-3" />
+                        {t('Hapus')}
+                      </Button>
+                    </div>
                   </div>
-                  {viewers.length > 0 && (
+
+                  {isEditing && (
+                    <div className="space-y-2">
+                      <textarea
+                        value={captionDraft}
+                        onChange={(event) => setCaptionDraft(event.target.value)}
+                        maxLength={280}
+                        rows={2}
+                        placeholder={t('Caption status...')}
+                        className="w-full resize-none rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white outline-none placeholder:text-white/40"
+                      />
+                      <select
+                        value={privacyDraft}
+                        onChange={(event) =>
+                          setPrivacyDraft(event.target.value as 'friends' | 'everyone')
+                        }
+                        className="h-7 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-xs text-white"
+                      >
+                        <option value="friends">{t('Teman')}</option>
+                        <option value="everyone">{t('Semua orang')}</option>
+                      </select>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          loading={isSaving}
+                          className="h-7 text-2xs cursor-pointer"
+                          onClick={() => void saveEdit()}
+                        >
+                          {t('Simpan')}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 text-2xs text-white/70 hover:text-white cursor-pointer"
+                          onClick={() => setIsEditing(false)}
+                        >
+                          {t('Batal')}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {!isEditing && viewers.length > 0 && (
                     <ul className="space-y-1">
                       {viewers.map((viewer) => {
                         const user = resolveUser(viewer.userId);

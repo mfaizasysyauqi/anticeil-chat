@@ -4,6 +4,7 @@ import type {
   StoryCreatePayload,
   StoryGroup,
   StoryItem,
+  StoryPrivacy,
 } from '@/features/stories/domain/entities/story';
 
 export function useStories(enabled = true) {
@@ -37,6 +38,14 @@ export function useStories(enabled = true) {
     setStories((prev) => prev.filter((story) => story.id !== id));
   }, []);
 
+  const update = useCallback(
+    async (id: string, payload: { caption?: string; privacy?: StoryPrivacy }) => {
+      const story = await storiesApi.update(id, payload);
+      setStories((prev) => prev.map((item) => (item.id === id ? story : item)));
+    },
+    [],
+  );
+
   const markViewed = useCallback((id: string) => {
     setStories((prev) =>
       prev.map((story) => (story.id === id ? { ...story, viewed: true } : story)),
@@ -60,5 +69,5 @@ export function useStories(enabled = true) {
       .sort((a, b) => Number(b.hasUnseen) - Number(a.hasUnseen));
   }, [stories]);
 
-  return { stories, groups, isLoading, reload: load, create, remove, markViewed };
+  return { stories, groups, isLoading, reload: load, create, update, remove, markViewed };
 }

@@ -29,6 +29,27 @@ defmodule AnticeilWeb.StoriesController do
     end
   end
 
+  def update(conn, %{"id" => id} = body) do
+    with {:ok, user_id, conn} <- require_auth_user_id(conn) do
+      case Stories.update(user_id, id, body) do
+        {:ok, story} ->
+          json(conn, %{success: true, story: story})
+
+        {:error, :not_found} ->
+          conn
+          |> put_status(404)
+          |> json(%{success: false, message: "Story tidak ditemukan."})
+
+        {:error, message} ->
+          conn
+          |> put_status(400)
+          |> json(%{success: false, message: to_string(message)})
+      end
+    else
+      {:error, conn} -> conn
+    end
+  end
+
   def delete(conn, %{"id" => id}) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case Stories.delete(user_id, id) do

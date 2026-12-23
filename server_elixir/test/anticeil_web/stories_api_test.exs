@@ -35,6 +35,18 @@ defmodule AnticeilWeb.StoriesApiTest do
     assert [%{"id" => id}] = json_body(listed)["stories"]
     assert id == story["id"]
 
+    updated =
+      request(
+        :put,
+        "/v1/users/me/stories/#{story["id"]}",
+        %{"caption" => "Halo lagi", "privacy" => "everyone"},
+        token
+      )
+
+    assert updated.status == 200
+    assert json_body(updated)["story"]["caption"] == "Halo lagi"
+    assert json_body(updated)["story"]["privacy"] == "everyone"
+
     viewed = request(:post, "/v1/users/me/stories/#{story["id"]}/view", nil, token)
     assert viewed.status == 200
 

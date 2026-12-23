@@ -110,6 +110,34 @@ defmodule Anticeil.Features.Stories.Data.Stories do
     end
   end
 
+  def update(user_id, story_id, body) when is_map(body) do
+    ensure_table()
+    caption = body["caption"] |> to_string() |> String.trim()
+    privacy = if body["privacy"] in @privacy, do: body["privacy"], else: nil
+
+    if String.length(caption) > @max_caption do
+      {:error, "Caption terlalu panjang (maksimal #{@max_caption} karakter)."}
+    else
+      {sql, params} =
+        if privacy do
+          {
+            "UPDATE anticeil_stories SET caption = $1, privacy = $2 WHERE id = $3 AND user_id = $4 RETURNING *",
+            [caption, privacy, to_string(story_id), user_id]
+          }
+        else
+          {
+            "UPDATE anticeil_stories SET caption = $1 WHERE id = $2 AND user_id = $3 RETURNING *",
+            [caption, to_string(story_id), user_id]
+          }
+        end
+
+      case Db.query(sql, params) do
+        {:ok, [row | _]} -> {:ok, to_story(row)}
+        _ -> {:error, :not_found}
+      end
+    end
+  end
+
   def delete(user_id, story_id) do
     ensure_table()
 

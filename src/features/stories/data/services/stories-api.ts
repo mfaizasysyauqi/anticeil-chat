@@ -23,6 +23,18 @@ export const storiesApi = {
     return res.story;
   },
 
+  update: async (
+    id: string,
+    payload: { caption?: string; privacy?: 'friends' | 'everyone' },
+  ): Promise<StoryItem> => {
+    const res = await api.request<{ success: boolean; story: StoryItem }>(
+      'PUT',
+      `/v1/users/me/stories/${encodeURIComponent(id)}`,
+      payload,
+    );
+    return res.story;
+  },
+
   remove: async (id: string): Promise<void> => {
     await api.request('DELETE', `/v1/users/me/stories/${encodeURIComponent(id)}`);
   },
