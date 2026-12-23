@@ -26,7 +26,6 @@ export const APP_ICON_LIST: AppIconDefinition[] = [
   { id: 'matrix', name: 'Matrix Digital Rain', tier: 'nectar' },
   { id: 'magma', name: 'Molten Magma', tier: 'nectar' },
   { id: 'swirl', name: 'Psychedelic Swirl', tier: 'nectar' },
-  { id: 'pride', name: 'Rainbow Pride', tier: 'nectar' },
   { id: 'cotton_candy', name: 'Cotton Candy Dream', tier: 'nectar' },
   { id: 'pirate', name: 'Pirate Deck', tier: 'nectar' },
 

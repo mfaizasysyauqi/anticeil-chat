@@ -56,7 +56,6 @@ export function AnticeilAppIcon({
     case 'matrix':
     case 'magma':
     case 'swirl':
-    case 'pride':
     case 'cotton_candy':
     case 'pirate':
       return renderNectarAppIcon(normalizedId, rounded, className);

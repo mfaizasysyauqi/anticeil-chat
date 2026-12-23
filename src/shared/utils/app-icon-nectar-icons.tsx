@@ -205,22 +205,6 @@ export function renderNectarAppIcon(
         </div>
       );
 
-    case 'pride':
-      return (
-        <div
-          className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-linear-to-b from-red-500 via-yellow-400 via-emerald-500 to-violet-600 shadow-md',
-            rounded,
-            className,
-          )}
-        >
-          <div className="absolute inset-0 bg-radial from-black/45 via-black/20 to-transparent pointer-events-none" />
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-            <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
-          </svg>
-        </div>
-      );
-
     case 'cotton_candy':
       return (
         <div
