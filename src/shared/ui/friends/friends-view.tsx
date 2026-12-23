@@ -266,7 +266,7 @@ export function FriendsView({
                 onClearChat={(member) => clearFriendChat({ member, currentUser, t })}
                 storyRingUserIds={storyRingUserIds}
                 headerAction={
-                  showActiveNowSection && !isActiveNowOpen && friendsWithActivity.length > 0 ? (
+                  showActiveNowSection && !isActiveNowOpen ? (
                     <button
                       type="button"
                       onClick={() => setIsActiveNowOpen(true)}

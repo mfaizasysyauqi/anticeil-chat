@@ -161,7 +161,9 @@ export function FriendsList({
             title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
             count={0}
             className="mb-3"
-          />
+          >
+            {headerAction}
+          </PageSectionHeader>
           <EmptyState
             icon={<Users className="size-8 stroke-[1.8] text-primary/80" />}
             title={
