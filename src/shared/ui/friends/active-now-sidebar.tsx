@@ -64,9 +64,22 @@ export function ActiveNowContent({
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1">
           {collapsePosition === 'left' && collapseButton}
-          <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
-            {t('Sedang Aktif')}
-          </h3>
+          {onCollapse ? (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title={t('Sembunyikan Sedang Aktif')}
+              className="min-w-0 cursor-pointer truncate text-left transition-colors hover:text-foreground"
+            >
+              <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
+                {t('Sedang Aktif')}
+              </h3>
+            </button>
+          ) : (
+            <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
+              {t('Sedang Aktif')}
+            </h3>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
