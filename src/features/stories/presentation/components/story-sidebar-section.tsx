@@ -53,7 +53,7 @@ export function StorySidebarSection({
         type="button"
         onClick={toggle}
         aria-expanded={!isCollapsed}
-        className="mb-1.5 flex w-full cursor-pointer items-center gap-1 px-2 text-2xs font-bold text-muted-foreground/80 transition-colors hover:text-foreground label-caps select-none"
+        className="mb-1.5 flex w-full cursor-pointer items-center gap-1 px-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground select-none"
       >
         <ChevronDown
           className={cn(
