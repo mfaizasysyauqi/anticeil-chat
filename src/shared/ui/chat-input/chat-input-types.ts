@@ -51,6 +51,7 @@ export interface ChatInputBarProps {
   setAppsSearchQuery: (q: string) => void;
   onLaunchAntApp: (id: string) => void;
   onSendVoiceNote?: (blob: Blob, durationSeconds: number) => void;
+  onShareLocation?: () => void;
   hideGifsAndStickers?: boolean;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
   t: (key: string, params?: Record<string, any>) => string;

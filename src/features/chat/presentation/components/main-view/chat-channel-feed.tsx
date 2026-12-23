@@ -1,4 +1,5 @@
 import { ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { MessagesFeed } from '@/features/chat/presentation/components/messages-feed';;
@@ -124,6 +125,7 @@ export function ChatChannelFeed({
   }
 
   const chatBackground = useChatBackground();
+  const [isShareLocationOpen, setIsShareLocationOpen] = useState(false);
 
   return (
     <div style={chatBackgroundStyle(chatBackground)} className="flex min-h-0 flex-1 flex-col">
@@ -204,6 +206,8 @@ export function ChatChannelFeed({
         channelId={activeChannel?.id}
         currentUser={currentUser}
         members={displayMembers}
+        isShareDialogOpen={isShareLocationOpen}
+        onShareDialogOpenChange={setIsShareLocationOpen}
       />
 
       <ChatInputBar
@@ -249,6 +253,7 @@ export function ChatChannelFeed({
         onScheduleMessage={handleScheduleMessage}
         onSubmitPoll={handleCreatePoll}
         hideGifsAndStickers={isStage || activeChannel?.type === 'stage'}
+        onShareLocation={() => setIsShareLocationOpen(true)}
         requireAuth={requireAuth}
         t={t}
       />

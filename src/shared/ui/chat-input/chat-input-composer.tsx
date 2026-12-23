@@ -83,6 +83,7 @@ export function ChatInputComposer({
   appsSearchQuery,
   setAppsSearchQuery,
   onLaunchAntApp,
+  onShareLocation,
 }: ChatInputComposerProps) {
   const chatBackground = useChatBackground();
   const hasChatBackgroundImage = Boolean(chatBackground.imageUrl?.trim());
@@ -166,6 +167,7 @@ export function ChatInputComposer({
           onOpenMention={handleOpenMentionDirectly}
           onQuickSchedule={handleQuickSchedule}
           onOpenCustomSchedule={() => setIsCustomScheduleOpen(true)}
+          onShareLocation={onShareLocation}
           t={t}
         />
 

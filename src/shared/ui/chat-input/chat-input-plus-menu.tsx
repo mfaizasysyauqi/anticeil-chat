@@ -4,6 +4,7 @@ import {
   BarChart2,
   CalendarPlus,
   LayoutGrid,
+  MapPin,
   MessageSquarePlus,
   Mic,
   Plus,
@@ -37,6 +38,7 @@ interface ChatInputPlusMenuProps {
   onOpenMention: () => void;
   onQuickSchedule: (preset: QuickSchedulePreset) => void;
   onOpenCustomSchedule: () => void;
+  onShareLocation?: () => void;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -54,6 +56,7 @@ export function ChatInputPlusMenu({
   onOpenMention,
   onQuickSchedule,
   onOpenCustomSchedule,
+  onShareLocation,
   t,
 }: ChatInputPlusMenuProps) {
   return (
@@ -130,6 +133,20 @@ export function ChatInputPlusMenu({
           <BarChart2 className="size-4 shrink-0" />
           <span>{t('Create Poll')}</span>
         </DropdownMenuItem>
+
+        {onShareLocation && (
+          <DropdownMenuItem
+            onClick={() => {
+              onShareLocation();
+              onOpenChange(false);
+            }}
+            disabled={!activeChannel}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer text-xs font-semibold"
+          >
+            <MapPin className="size-4 shrink-0" />
+            <span>{t('Bagikan Lokasi')}</span>
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuItem
           onSelect={(e) => {
