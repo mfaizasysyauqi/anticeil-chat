@@ -187,26 +187,6 @@ export function AntAppAppBar({
             </Tooltip>
           )}
 
-          {onOpenSplit && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onOpenSplit}
-                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-                  aria-label={t('Buka Layar Terbelah')}
-                >
-                  <Columns2 className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-xs font-semibold">
-                {t('Buka Layar Terbelah')}
-              </TooltipContent>
-            </Tooltip>
-          )}
-
           {onToggleTheaterMode && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -223,6 +203,26 @@ export function AntAppAppBar({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
                 {t('Mode Sinematik (Layar Penuh)')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {onOpenSplit && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onOpenSplit}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Buka Layar Terbelah')}
+                >
+                  <Columns2 className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Buka Layar Terbelah')}
               </TooltipContent>
             </Tooltip>
           )}
