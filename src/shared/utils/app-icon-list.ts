@@ -16,7 +16,6 @@ export const APP_ICON_LIST: AppIconDefinition[] = [
   { id: 'manga', name: 'Manga Speed Lines', tier: 'pollen' },
   { id: 'camo', name: 'Tactical Camo', tier: 'pollen' },
   { id: 'sakura', name: 'Sakura Blossom', tier: 'pollen' },
-  { id: 'ocean', name: 'Deep Ocean', tier: 'pollen' },
   { id: 'sunset', name: 'Sunset Horizon', tier: 'pollen' },
   { id: 'forest', name: 'Forest Moss', tier: 'pollen' },
   { id: 'noir', name: 'Film Noir', tier: 'pollen' },

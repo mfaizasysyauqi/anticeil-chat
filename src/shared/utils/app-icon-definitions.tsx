@@ -45,7 +45,6 @@ export function AnticeilAppIcon({
     case 'crt':
     case 'camo':
     case 'sakura':
-    case 'ocean':
     case 'sunset':
     case 'forest':
     case 'noir':

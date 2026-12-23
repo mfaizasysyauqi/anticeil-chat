@@ -160,31 +160,6 @@ export function renderPollenAppIcon(
         </div>
       );
 
-    case 'ocean':
-      return (
-        <div
-          className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-linear-to-b from-[#0c4a6e] via-[#0369a1] to-[#164e63] border border-cyan-300/40 shadow-md',
-            rounded,
-            className,
-          )}
-        >
-          <div
-            className="absolute inset-x-0 bottom-0 h-1/3 pointer-events-none opacity-25"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(0deg, rgba(224,242,254,0.7) 0 1px, transparent 1px 7px)',
-            }}
-          />
-          <svg
-            viewBox="0 0 516 756"
-            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_2px_8px_rgba(8,47,73,0.9)]"
-          >
-            <path d={ANTICEIL_LOGO_PATH} fill="#e0f2fe" fillRule="evenodd" />
-          </svg>
-        </div>
-      );
-
     case 'sunset':
       return (
         <div

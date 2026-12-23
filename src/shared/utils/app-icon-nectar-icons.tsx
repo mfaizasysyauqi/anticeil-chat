@@ -127,20 +127,30 @@ export function renderNectarAppIcon(
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#0d1117] border border-emerald-500/50 shadow-md',
+            'relative overflow-hidden flex items-center justify-center bg-[#0a0412] border border-fuchsia-500/50 shadow-[0_0_14px_rgba(217,70,239,0.35)]',
             rounded,
             className,
           )}
         >
-          {/* Neon Headset frame arc */}
-          <div className="absolute top-1 inset-x-2 h-4 border-t-2 border-emerald-400 rounded-t-full pointer-events-none drop-shadow-[0_0_4px_#34d399]" />
-          <div className="absolute top-3 left-1 size-2 rounded-full bg-emerald-400 drop-shadow-[0_0_4px_#34d399]" />
-          <div className="absolute top-3 right-1 size-2 rounded-full bg-emerald-400 drop-shadow-[0_0_4px_#34d399]" />
+          <div
+            className="absolute inset-x-0 bottom-0 h-2/5 pointer-events-none opacity-40"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(34,211,238,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.55) 1px, transparent 1px)',
+              backgroundSize: '10px 8px',
+              transform: 'perspective(60px) rotateX(48deg)',
+              transformOrigin: 'bottom',
+            }}
+          />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_30%,rgba(217,70,239,0.35)_0%,transparent_60%)]" />
+          <div className="absolute top-1 inset-x-2 h-4 rounded-t-full border-t-2 border-fuchsia-400 pointer-events-none drop-shadow-[0_0_5px_#e879f9]" />
+          <div className="absolute top-3 left-1 size-2 rounded-full bg-fuchsia-400 drop-shadow-[0_0_5px_#e879f9]" />
+          <div className="absolute top-3 right-1 size-2 rounded-full bg-fuchsia-400 drop-shadow-[0_0_5px_#e879f9]" />
           <svg
             viewBox="0 0 516 756"
-            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]"
           >
-            <path d={ANTICEIL_LOGO_PATH} fill="#a7f3d0" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="#cffafe" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -224,19 +234,24 @@ export function renderNectarAppIcon(
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#451a03] border border-[#78350f] shadow-sm',
+            'relative overflow-hidden flex items-center justify-center bg-[#0d1b2a] border border-amber-500/40 shadow-md',
             rounded,
             className,
           )}
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, #291002, #291002 6px, #451a03 7px, #451a03 14px)',
-          }}
         >
-          {/* Eyepatch strap on logo */}
-          <div className="absolute top-[38%] left-1 right-1 h-0.5 bg-black rotate-[-15deg] pointer-events-none z-20" />
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-md">
-            <path d={ANTICEIL_LOGO_PATH} fill="#fef3c7" fillRule="evenodd" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.22)_0%,transparent_65%)]" />
+          <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="17" fill="none" stroke="#fbbf24" strokeWidth="0.5" strokeDasharray="2 3" />
+            <path d="M30,11 L33,27 L30,30 L27,27 Z" fill="#fbbf24" />
+            <path d="M30,49 L33,33 L30,30 L27,33 Z" fill="#f59e0b" opacity="0.6" />
+            <path d="M11,30 L27,33 L30,30 L27,27 Z" fill="#f59e0b" opacity="0.6" />
+            <path d="M49,30 L33,27 L30,30 L33,33 Z" fill="#fbbf24" />
+          </svg>
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#fde68a" fillRule="evenodd" />
           </svg>
         </div>
       );
