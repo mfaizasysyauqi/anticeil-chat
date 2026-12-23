@@ -37,6 +37,7 @@ export interface MeetingNote {
   notes: MeetingNotes | null;
   notesStatus: MeetingNotesStatus;
   notesError?: string;
+  version?: number;
 }
 
 export type NotetakerLanguage = 'id' | 'en' | 'auto';

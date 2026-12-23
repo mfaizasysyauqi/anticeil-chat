@@ -10,8 +10,21 @@ export const meetingNotesApi = {
     return Array.isArray(res?.notes) ? res.notes : [];
   },
 
-  upsert: async (note: MeetingNote): Promise<void> => {
-    await api.request('POST', '/v1/users/me/meeting-notes', note);
+  upsert: async (note: MeetingNote): Promise<MeetingNote> => {
+    const res = await api.request<{ success: boolean; note: MeetingNote }>(
+      'POST',
+      '/v1/users/me/meeting-notes',
+      note,
+    );
+    return res.note;
+  },
+
+  get: async (id: string): Promise<MeetingNote> => {
+    const res = await api.request<{ success: boolean; note: MeetingNote }>(
+      'GET',
+      `/v1/users/me/meeting-notes/${encodeURIComponent(id)}`,
+    );
+    return res.note;
   },
 
   remove: async (id: string): Promise<void> => {

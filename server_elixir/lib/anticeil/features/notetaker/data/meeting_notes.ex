@@ -27,12 +27,17 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
   CREATE INDEX IF NOT EXISTS anticeil_meeting_notes_user_idx ON anticeil_meeting_notes (user_id)
   """
 
+  @add_version_column """
+  ALTER TABLE anticeil_meeting_notes ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1
+  """
+
   def ensure_table do
     if :persistent_term.get(@table_checked, false) do
       :ok
     else
       with {:ok, _} <- Db.query(@create_table),
-           {:ok, _} <- Db.query(@create_index) do
+           {:ok, _} <- Db.query(@create_index),
+           {:ok, _} <- Db.query(@add_version_column) do
         :persistent_term.put(@table_checked, true)
         :ok
       end
@@ -89,42 +94,55 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
     if id == "" do
       {:error, "id catatan wajib diisi."}
     else
-      sql = """
-      INSERT INTO anticeil_meeting_notes
-        (user_id, id, title, created_at, updated_at, duration_ms, language, segments, notes, notes_status, notes_error)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-      ON CONFLICT (user_id, id) DO UPDATE SET
-        title = EXCLUDED.title,
-        created_at = EXCLUDED.created_at,
-        updated_at = EXCLUDED.updated_at,
-        duration_ms = EXCLUDED.duration_ms,
-        language = EXCLUDED.language,
-        segments = EXCLUDED.segments,
-        notes = EXCLUDED.notes,
-        notes_status = EXCLUDED.notes_status,
-        notes_error = EXCLUDED.notes_error,
-        synced_at = NOW()
-      RETURNING *
-      """
+      client_version = body["version"]
+      existing = get(user_id, id)
 
-      params = [
-        user_id,
-        id,
-        text(body["title"]) || "Meeting",
-        text(body["createdAt"]),
-        text(body["updatedAt"]),
-        integer(body["durationMs"]),
-        text(body["language"]) || "id",
-        encode(body["segments"]),
-        encode(body["notes"]),
-        text(body["notesStatus"]) || "idle",
-        text(body["notesError"])
-      ]
-
-      case Db.query(sql, params) do
-        {:ok, [row | _]} -> {:ok, to_note(row)}
-        {:error, _} -> {:error, "Gagal menyimpan catatan meeting."}
+      if is_integer(client_version) and is_map(existing) and
+           (existing["version"] || 1) != client_version do
+        {:error, {:conflict, existing}}
+      else
+        do_upsert(user_id, id, body)
       end
+    end
+  end
+
+  defp do_upsert(user_id, id, body) do
+    sql = """
+    INSERT INTO anticeil_meeting_notes
+      (user_id, id, title, created_at, updated_at, duration_ms, language, segments, notes, notes_status, notes_error)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    ON CONFLICT (user_id, id) DO UPDATE SET
+      title = EXCLUDED.title,
+      created_at = EXCLUDED.created_at,
+      updated_at = EXCLUDED.updated_at,
+      duration_ms = EXCLUDED.duration_ms,
+      language = EXCLUDED.language,
+      segments = EXCLUDED.segments,
+      notes = EXCLUDED.notes,
+      notes_status = EXCLUDED.notes_status,
+      notes_error = EXCLUDED.notes_error,
+      version = anticeil_meeting_notes.version + 1,
+      synced_at = NOW()
+    RETURNING *
+    """
+
+    params = [
+      user_id,
+      id,
+      text(body["title"]) || "Meeting",
+      text(body["createdAt"]),
+      text(body["updatedAt"]),
+      integer(body["durationMs"]),
+      text(body["language"]) || "id",
+      encode(body["segments"]),
+      encode(body["notes"]),
+      text(body["notesStatus"]) || "idle",
+      text(body["notesError"])
+    ]
+
+    case Db.query(sql, params) do
+      {:ok, [row | _]} -> {:ok, to_note(row)}
+      {:error, _} -> {:error, "Gagal menyimpan catatan meeting."}
     end
   end
 
@@ -154,7 +172,8 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
       "segments" => decode(row["segments"], []),
       "notes" => decode(row["notes"], nil),
       "notesStatus" => row["notes_status"],
-      "notesError" => row["notes_error"]
+      "notesError" => row["notes_error"],
+      "version" => row["version"] || 1
     }
   end
 

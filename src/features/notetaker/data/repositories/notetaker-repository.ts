@@ -9,6 +9,8 @@ import type {
 import { meetingNotesApi } from '@/features/notetaker/data/services/meeting-notes-api';
 
 const STORAGE_KEY = 'anticeil_notetaker_meetings_v1';
+const SYNCED_IDS_KEY = 'anticeil_notetaker_synced_ids_v1';
+const PENDING_DELETES_KEY = 'anticeil_notetaker_pending_deletes_v1';
 const MAX_STORED_MEETINGS = 40;
 const SYNC_DEBOUNCE_MS = 2000;
 
@@ -20,10 +22,71 @@ function queueUpsert(note: MeetingNote): void {
 
   const timer = window.setTimeout(() => {
     pendingUpserts.delete(note.id);
-    meetingNotesApi.upsert(note).catch(() => undefined);
+    void pushNote(note);
   }, SYNC_DEBOUNCE_MS);
 
   pendingUpserts.set(note.id, timer);
+}
+
+async function pushNote(note: MeetingNote): Promise<void> {
+  try {
+    const saved = await meetingNotesApi.upsert(note);
+    markSynced(saved.id);
+    mergeServerNote(saved);
+  } catch (error) {
+    if (!isConflictError(error)) return;
+
+    try {
+      const serverNote = await meetingNotesApi.get(note.id);
+      markSynced(serverNote.id);
+      mergeServerNote(serverNote);
+    } catch {}
+  }
+}
+
+function mergeServerNote(note: MeetingNote): void {
+  const local = listMeetingNotes();
+  if (!local.some((item) => item.id === note.id)) return;
+  writeMeetingNotes(sortNewestFirst(local.map((item) => (item.id === note.id ? note : item))));
+}
+
+function isConflictError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  if ('status' in error && error.status === 409) return true;
+  const response = 'response' in error ? error.response : undefined;
+  return (
+    typeof response === 'object' &&
+    response !== null &&
+    'status' in response &&
+    response.status === 409
+  );
+}
+
+function readIdSet(key: string): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((entry): entry is string => typeof entry === 'string'));
+  } catch {
+    return new Set();
+  }
+}
+
+function writeIdSet(key: string, ids: Set<string>): void {
+  if (typeof window === 'undefined') return;
+
+  try {
+    window.localStorage.setItem(key, JSON.stringify([...ids]));
+  } catch {}
+}
+
+function markSynced(id: string): void {
+  const ids = readIdSet(SYNCED_IDS_KEY);
+  ids.add(id);
+  writeIdSet(SYNCED_IDS_KEY, ids);
 }
 
 function cancelUpsert(id: string): void {
@@ -118,6 +181,7 @@ function toMeetingNote(value: unknown): MeetingNote | null {
     notes: toMeetingNotes(value.notes),
     notesStatus: toNotesStatus(value.notesStatus),
     notesError: notesError || undefined,
+    version: typeof value.version === 'number' ? value.version : undefined,
   };
 }
 
@@ -178,24 +242,57 @@ export function deleteMeetingNote(id: string): MeetingNote[] {
   const next = listMeetingNotes().filter((meeting) => meeting.id !== id);
   writeMeetingNotes(next);
   cancelUpsert(id);
-  meetingNotesApi.remove(id).catch(() => undefined);
+
+  const synced = readIdSet(SYNCED_IDS_KEY);
+  synced.delete(id);
+  writeIdSet(SYNCED_IDS_KEY, synced);
+
+  meetingNotesApi.remove(id).catch(() => {
+    const pending = readIdSet(PENDING_DELETES_KEY);
+    pending.add(id);
+    writeIdSet(PENDING_DELETES_KEY, pending);
+  });
+
   return next;
 }
 
 export async function syncMeetingNotes(): Promise<MeetingNote[]> {
-  const local = listMeetingNotes();
-  const remote = await meetingNotesApi.list();
-  const byId = new Map<string, MeetingNote>();
+  await flushPendingDeletes();
 
-  for (const note of [...remote, ...local]) byId.set(note.id, note);
+  const pendingDeletes = readIdSet(PENDING_DELETES_KEY);
+  const local = listMeetingNotes();
+  const remote = (await meetingNotesApi.list()).filter((note) => !pendingDeletes.has(note.id));
+  const remoteIds = new Set(remote.map((note) => note.id));
+  const syncedIds = readIdSet(SYNCED_IDS_KEY);
+
+  const kept = local.filter((note) => remoteIds.has(note.id) || !syncedIds.has(note.id));
+  const byId = new Map<string, MeetingNote>();
+  for (const note of [...kept, ...remote]) byId.set(note.id, note);
 
   const merged = sortNewestFirst([...byId.values()]).slice(0, MAX_STORED_MEETINGS);
   writeMeetingNotes(merged);
 
-  const remoteIds = new Set(remote.map((note) => note.id));
-  for (const note of local) {
+  for (const note of kept) {
     if (!remoteIds.has(note.id)) queueUpsert(note);
   }
 
+  writeIdSet(SYNCED_IDS_KEY, new Set([...remoteIds]));
   return merged;
+}
+
+async function flushPendingDeletes(): Promise<void> {
+  const pending = readIdSet(PENDING_DELETES_KEY);
+  if (pending.size === 0) return;
+
+  const remaining = new Set<string>();
+
+  for (const id of pending) {
+    try {
+      await meetingNotesApi.remove(id);
+    } catch {
+      remaining.add(id);
+    }
+  }
+
+  writeIdSet(PENDING_DELETES_KEY, remaining);
 }
