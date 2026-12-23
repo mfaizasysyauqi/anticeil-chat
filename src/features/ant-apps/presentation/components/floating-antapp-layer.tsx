@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Minus, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
+import { Copy, Minus, MoveDiagonal2, RectangleHorizontal, Smartphone, Square, X } from 'lucide-react';
 import { useTranslation } from '@/core/i18n/index';
 import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
 import { resolveValidAppIcon } from '@/shared/utils/app-icons';
@@ -20,6 +20,13 @@ export function FloatingAntAppLayer() {
   );
   const [isPhoneFrame, setIsPhoneFrame] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [customSize, setCustomSize] = useState<{ width: number; height: number } | null>(null);
+  const resizeRef = useRef<{
+    startX: number;
+    startY: number;
+    startWidth: number;
+    startHeight: number;
+  } | null>(null);
   const surfaceSlotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,8 +63,10 @@ export function FloatingAntAppLayer() {
   const wideContentWidth = Math.min(520, maxWidth, Math.round((contentMaxHeight * 16) / 10));
   const wideContentHeight = Math.min(Math.round((wideContentWidth * 10) / 16), contentMaxHeight);
 
-  const width = isPhoneFrame ? phoneContentWidth : wideContentWidth;
-  const height = (isPhoneFrame ? phoneContentHeight : wideContentHeight) + HEADER_HEIGHT;
+  const width = customSize?.width ?? (isPhoneFrame ? phoneContentWidth : wideContentWidth);
+  const height =
+    customSize?.height ??
+    (isPhoneFrame ? phoneContentHeight : wideContentHeight) + HEADER_HEIGHT;
   const origin = {
     x: Math.min(
       Math.max(8, position?.x ?? window.innerWidth - width - 16),
@@ -102,6 +111,37 @@ export function FloatingAntAppLayer() {
     dragRef.current = null;
   };
 
+  const handleResizeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    resizeRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      startWidth: width,
+      startHeight: height,
+    };
+  };
+
+  const handleResizeMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const resize = resizeRef.current;
+    if (!resize) return;
+
+    const nextWidth = Math.min(
+      Math.max(280, resize.startWidth + event.clientX - resize.startX),
+      window.innerWidth - 16,
+    );
+    const nextHeight = Math.min(
+      Math.max(220, resize.startHeight + event.clientY - resize.startY),
+      window.innerHeight - 16,
+    );
+
+    setCustomSize({ width: nextWidth, height: nextHeight });
+  };
+
+  const handleResizeEnd = () => {
+    resizeRef.current = null;
+  };
+
   return (
     <div
       style={isExpanded ? undefined : { left: origin.x, top: origin.y, width, height }}
@@ -131,7 +171,10 @@ export function FloatingAntAppLayer() {
         {!isExpanded && (
           <button
             type="button"
-            onClick={() => setIsPhoneFrame((value) => !value)}
+            onClick={() => {
+              setCustomSize(null);
+              setIsPhoneFrame((value) => !value);
+            }}
             className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title={isPhoneFrame ? t('Rasio Lebar') : t('Rasio HP')}
           >
@@ -171,6 +214,20 @@ export function FloatingAntAppLayer() {
       </div>
 
       <div ref={surfaceSlotRef} data-antapp-surface="floating" className="flex min-h-0 flex-1 flex-col overflow-hidden" />
+
+      {!isExpanded && !isMinimized && (
+        <div
+          role="presentation"
+          onPointerDown={handleResizeStart}
+          onPointerMove={handleResizeMove}
+          onPointerUp={handleResizeEnd}
+          onPointerCancel={handleResizeEnd}
+          className="absolute bottom-0 right-0 z-20 flex size-5 cursor-nwse-resize touch-none items-end justify-end text-muted-foreground/60 transition-colors hover:text-foreground"
+          title={t('Ubah ukuran')}
+        >
+          <MoveDiagonal2 className="size-3.5" />
+        </div>
+      )}
     </div>
   );
 }
