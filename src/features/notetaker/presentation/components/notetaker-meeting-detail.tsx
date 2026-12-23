@@ -258,22 +258,8 @@ export function NotetakerMeetingDetail({
             </div>
           )}
 
-          {!isGenerating && !notes && meeting.notesStatus !== 'error' && (
-            <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-6 text-center">
-              <NotebookPen className="mx-auto size-8 text-muted-foreground/60" />
-              <p className="mt-2 text-sm font-medium">{t('Belum ada catatan AI untuk meeting ini.')}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('Atlas merangkum poin penting, keputusan, action item, dan pertanyaan terbuka dari transkrip.')}
-              </p>
-              <Button size="sm" className="mt-3" onClick={() => onGenerate(meeting.id)}>
-                <Sparkles />
-                {t('Buat catatan AI')}
-              </Button>
-            </div>
-          )}
-
           {notes && !isGenerating && (
-            <div className="space-y-6">
+            <div className="space-y-3">
               {notes.summary && (
                 <NotesSection title={t('Ringkasan')} icon={<Lightbulb />}>
                   <p className="text-sm leading-relaxed text-foreground">{notes.summary}</p>
@@ -294,7 +280,7 @@ export function NotetakerMeetingDetail({
 
               {notes.decisions.length > 0 && (
                 <NotesSection title={t('Keputusan')} icon={<Check />}>
-                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
+                  <ul className="divide-y divide-border/60">
                     {notes.decisions.map((decision) => (
                       <li key={decision} className="flex gap-2.5 px-3.5 py-2.5 text-sm text-foreground">
                         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
@@ -307,7 +293,7 @@ export function NotetakerMeetingDetail({
 
               {notes.actionItems.length > 0 && (
                 <NotesSection title={t('Action Items')} icon={<ListChecks />}>
-                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
+                  <ul className="divide-y divide-border/60">
                     {notes.actionItems.map((item) => (
                       <li
                         key={item.id}
@@ -341,7 +327,7 @@ export function NotetakerMeetingDetail({
 
               {notes.openQuestions.length > 0 && (
                 <NotesSection title={t('Pertanyaan Terbuka')} icon={<HelpCircle />}>
-                  <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
+                  <ul className="divide-y divide-border/60">
                     {notes.openQuestions.map((question) => (
                       <li key={question} className="px-3.5 py-2.5 text-sm text-foreground">
                         {question}

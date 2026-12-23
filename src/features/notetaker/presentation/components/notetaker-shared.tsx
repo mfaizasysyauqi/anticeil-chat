@@ -79,17 +79,15 @@ export function NotesSection({
   actions?: ReactNode;
 }) {
   return (
-    <section className="space-y-2.5">
-      <header className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
-          <span className="flex size-5 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-3">
-            {icon}
-          </span>
-          {title}
+    <section className="overflow-hidden rounded-xl border border-border/70 bg-card">
+      <header className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5">
+        <h3 className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span className="shrink-0 [&_svg]:size-3.5">{icon}</span>
+          <span className="truncate">{title}</span>
         </h3>
         {actions}
       </header>
-      {children}
+      <div className="p-3">{children}</div>
     </section>
   );
 }
