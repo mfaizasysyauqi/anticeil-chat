@@ -66,6 +66,9 @@ jobs:
         working-directory: server_elixir
         run: mix compile --warnings-as-errors
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Run tests
         working-directory: server_elixir
         run: mix test
