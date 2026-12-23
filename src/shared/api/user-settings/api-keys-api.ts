@@ -22,6 +22,8 @@ export interface ApiKeyScopeOption {
 export const API_KEY_SCOPES: ApiKeyScopeOption[] = [
   { value: 'chat:read', label: 'Chat - baca' },
   { value: 'chat:write', label: 'Chat - tulis' },
+  { value: 'dm:read', label: 'DM & group DM - baca' },
+  { value: 'dm:write', label: 'DM & group DM - tulis' },
   { value: 'colonies:read', label: 'Colony - baca' },
   { value: 'notes:read', label: 'Catatan - baca' },
   { value: 'notes:write', label: 'Catatan - tulis' },

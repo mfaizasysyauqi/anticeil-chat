@@ -547,13 +547,13 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_get_me" -> get_me(principal)
       "anticeil_list_colonies" -> list_colonies(user_id)
       "anticeil_list_channels" -> list_channels(user_id, args)
-      "anticeil_get_messages" -> get_messages(user_id, args)
-      "anticeil_list_threads" -> list_threads(user_id, args)
-      "anticeil_get_thread" -> get_thread(user_id, args)
+      "anticeil_get_messages" -> get_messages(user_id, args, principal)
+      "anticeil_list_threads" -> list_threads(user_id, args, principal)
+      "anticeil_get_thread" -> get_thread(user_id, args, principal)
       "anticeil_list_friends" -> list_friends(user_id)
       "anticeil_list_kanban" -> list_kanban(user_id, args)
       "anticeil_search_memories" -> search_memories(user_id, args)
-      "anticeil_search_messages" -> search_messages(user_id, args)
+      "anticeil_search_messages" -> search_messages(user_id, args, principal)
       "anticeil_gmail_search" -> gmail_search(user_id, args)
       "anticeil_gmail_get_message" -> gmail_get_message(user_id, args)
       "anticeil_gmail_list_labels" -> gmail_list_labels(user_id)
@@ -571,8 +571,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_sheets_read_range" -> sheets_read_range(user_id, args)
       "anticeil_docs_get" -> docs_get(user_id, args)
       "anticeil_slides_get" -> slides_get(user_id, args)
-      "anticeil_send_message" -> send_message(user_id, args)
-      "anticeil_send_thread_message" -> send_thread_message(user_id, args)
+      "anticeil_send_message" -> send_message(user_id, args, principal)
+      "anticeil_send_thread_message" -> send_thread_message(user_id, args, principal)
       "anticeil_github_read" -> github_read(user_id, args)
       "anticeil_github_create_issue" -> github_create_issue(user_id, args)
       "anticeil_notes_search" -> notes_search(user_id, args)
@@ -631,10 +631,11 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
-  defp get_messages(user_id, args) do
+  defp get_messages(user_id, args, principal) do
     channel_id = trimmed(args["channelId"])
 
-    with :ok <- require_field(channel_id, "channelId") do
+    with :ok <- require_field(channel_id, "channelId"),
+         :ok <- require_dm_scope(principal, channel_id, "dm:read") do
       query =
         %{}
         |> put_if("limit", clamp_limit(args["limit"]))
@@ -653,10 +654,11 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
-  defp list_threads(user_id, args) do
+  defp list_threads(user_id, args, principal) do
     channel_id = trimmed(args["channelId"])
 
-    with :ok <- require_field(channel_id, "channelId") do
+    with :ok <- require_field(channel_id, "channelId"),
+         :ok <- require_dm_scope(principal, channel_id, "dm:read") do
       case Threads.get_threads(user_id, channel_id, trimmed(args["search"])) do
         {:ok, threads} ->
           ok(%{
@@ -670,10 +672,11 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
-  defp get_thread(user_id, args) do
+  defp get_thread(user_id, args, principal) do
     thread_id = trimmed(args["threadId"])
 
-    with :ok <- require_field(thread_id, "threadId") do
+    with :ok <- require_field(thread_id, "threadId"),
+         :ok <- require_dm_scope(principal, thread_channel_id(thread_id), "dm:read") do
       case Threads.get_thread_messages(user_id, thread_id) do
         {:ok, messages} ->
           ok(%{
@@ -751,12 +754,12 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     ok(%{"memories" => memories})
   end
 
-  defp search_messages(user_id, args) do
+  defp search_messages(user_id, args, principal) do
     query = trimmed(args["query"])
     limit = clamp_limit(args["limit"])
 
     with :ok <- require_field(query, "query"),
-         {:ok, channel_ids} <- resolve_channel_ids(user_id, args) do
+         {:ok, channel_ids} <- resolve_channel_ids(user_id, args, principal) do
       if channel_ids == [] do
         ok(%{"query" => query, "messages" => []})
       else
@@ -793,6 +796,21 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
             {:error, "Gagal mencari pesan."}
         end
       end
+    end
+  end
+
+  defp resolve_channel_ids(user_id, args, principal) do
+    case resolve_channel_ids(user_id, args) do
+      {:ok, ids} -> {:ok, filter_dm_channels(ids, principal)}
+      error -> error
+    end
+  end
+
+  defp filter_dm_channels(ids, principal) do
+    if ApiKeys.has_scope?(principal, "dm:read") do
+      ids
+    else
+      Enum.reject(ids, &String.starts_with?(&1, ["dm-", "gdm-"]))
     end
   end
 
@@ -962,12 +980,13 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
-  defp send_message(user_id, args) do
+  defp send_message(user_id, args, principal) do
     channel_id = trimmed(args["channelId"])
     content = args["content"] |> to_string() |> String.trim()
 
     with :ok <- require_field(channel_id, "channelId"),
-         :ok <- require_field(content, "content") do
+         :ok <- require_field(content, "content"),
+         :ok <- require_dm_scope(principal, channel_id, "dm:write") do
       body = %{"content" => content} |> put_if("replyToId", trimmed(args["replyToId"]))
 
       case MessageCreate.create_message(user_id, channel_id, body, %{"id" => user_id}) do
@@ -984,12 +1003,13 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     end
   end
 
-  defp send_thread_message(user_id, args) do
+  defp send_thread_message(user_id, args, principal) do
     thread_id = trimmed(args["threadId"])
     content = args["content"] |> to_string() |> String.trim()
 
     with :ok <- require_field(thread_id, "threadId"),
-         :ok <- require_field(content, "content") do
+         :ok <- require_field(content, "content"),
+         :ok <- require_dm_scope(principal, thread_channel_id(thread_id), "dm:write") do
       case Threads.send_thread_message(user_id, thread_id, %{"content" => content}) do
         {:ok, message} ->
           ok(%{"threadId" => thread_id, "messageId" => field(message, "id")})
@@ -1201,6 +1221,26 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       :ok
     else
       {:error, "Colony tidak ditemukan atau kamu bukan anggotanya."}
+    end
+  end
+
+  defp require_dm_scope(principal, channel_id, scope) do
+    channel_id = to_string(channel_id || "")
+
+    if String.starts_with?(channel_id, ["dm-", "gdm-"]) and
+         not ApiKeys.has_scope?(principal, scope) do
+      {:error, "API key ini tidak punya akses #{scope} untuk DM."}
+    else
+      :ok
+    end
+  end
+
+  defp thread_channel_id(thread_id) do
+    case Db.query("SELECT channel_id FROM anticeil_community_threads WHERE id = $1 LIMIT 1", [
+           thread_id
+         ]) do
+      {:ok, [row | _]} -> to_string(row["channel_id"] || "")
+      _ -> ""
     end
   end
 

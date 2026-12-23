@@ -260,6 +260,20 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert Enum.any?(found["structuredContent"]["notes"], &(&1["title"] == "Catatan dari MCP"))
   end
 
+  test "DM tools require the dm scope" do
+    session = sign_up("mcp-endpoint-dm@example.com")
+    base_key = create_api_key(session["token"], %{"scopes" => ["chat:read"]})
+    dm_key = create_api_key(session["token"], %{"scopes" => ["chat:read", "dm:read"]})
+
+    blocked = call_tool("anticeil_get_messages", %{"channelId" => "dm-x-y"}, base_key)
+    assert blocked["isError"] == true
+    assert hd(blocked["content"])["text"] =~ "dm:read"
+
+    allowed = call_tool("anticeil_get_messages", %{"channelId" => "dm-x-y"}, dm_key)
+    assert allowed["isError"] == true
+    refute hd(allowed["content"])["text"] =~ "dm:read"
+  end
+
   test "unknown tool returns an MCP tool error" do
     session = sign_up("mcp-endpoint-unknown@example.com")
     raw_key = create_api_key(session["token"])

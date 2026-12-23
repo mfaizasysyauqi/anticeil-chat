@@ -382,6 +382,8 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
   @scope_labels %{
     "chat:read" => "Baca pesan dan thread",
     "chat:write" => "Kirim dan ubah pesan",
+    "dm:read" => "Baca DM dan group DM",
+    "dm:write" => "Kirim pesan DM dan group DM",
     "colonies:read" => "Baca colony dan channel",
     "notes:read" => "Baca catatan meeting",
     "notes:write" => "Membuat dan mengubah catatan meeting",

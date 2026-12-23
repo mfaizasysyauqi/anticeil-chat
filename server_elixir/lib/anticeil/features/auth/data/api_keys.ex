@@ -7,6 +7,7 @@ defmodule Anticeil.Features.Auth.Data.ApiKeys do
 
   @known_scopes ~w(
     chat:read chat:write
+    dm:read dm:write
     colonies:read
     notes:read notes:write
     connectors:read connectors:write
@@ -14,7 +15,7 @@ defmodule Anticeil.Features.Auth.Data.ApiKeys do
     account:read
   )
 
-  @read_scopes ~w(chat:read colonies:read notes:read connectors:read flow:read account:read)
+  @read_scopes ~w(chat:read dm:read colonies:read notes:read connectors:read flow:read account:read)
 
   @create_table """
   CREATE TABLE IF NOT EXISTS anticeil_api_keys (
