@@ -1,4 +1,4 @@
-import { ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { EmptyState } from '@/shared/ui/empty';
@@ -34,30 +34,44 @@ export function ActiveNowSidebar({
   );
 }
 
-export function ActiveNowContent({ onlineFriends, onStartDM, onCollapse }: ActiveNowContentProps) {
+export function ActiveNowContent({
+  onlineFriends,
+  onStartDM,
+  onCollapse,
+  collapsePosition = 'right',
+}: ActiveNowContentProps) {
   const { t } = useTranslation();
   const friendsWithActivity = getFriendsWithActivity(onlineFriends);
+
+  const collapseButton = onCollapse ? (
+    <button
+      type="button"
+      onClick={onCollapse}
+      title={t('Sembunyikan Sedang Aktif')}
+      className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    >
+      {collapsePosition === 'left' ? (
+        <ChevronLeft className="size-3.5" />
+      ) : (
+        <ChevronRight className="size-3.5" />
+      )}
+    </button>
+  ) : null;
 
   return (
     <>
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
-        <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
-          {t('Sedang Aktif')}
-        </h3>
+        <div className="flex min-w-0 items-center gap-1">
+          {collapsePosition === 'left' && collapseButton}
+          <h3 className="label-caps truncate text-xs font-semibold text-muted-foreground">
+            {t('Sedang Aktif')}
+          </h3>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
             {friendsWithActivity.length}
           </span>
-          {onCollapse && (
-            <button
-              type="button"
-              onClick={onCollapse}
-              title={t('Sembunyikan Sedang Aktif')}
-              className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <ChevronRight className="size-3.5" />
-            </button>
-          )}
+          {collapsePosition === 'right' && collapseButton}
         </div>
       </div>
 
@@ -165,6 +179,7 @@ interface ActiveNowContentProps {
   onlineFriends: FriendMember[];
   onStartDM: (member: FriendMember) => void;
   onCollapse?: () => void;
+  collapsePosition?: 'left' | 'right';
 }
 
 interface ActiveNowCardProps {

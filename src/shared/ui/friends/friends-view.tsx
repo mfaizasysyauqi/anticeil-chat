@@ -314,6 +314,7 @@ export function FriendsView({
               onlineFriends={friendsWithActivity}
               onStartDM={onStartDM}
               onCollapse={() => setIsActiveNowOpen(false)}
+              collapsePosition="left"
             />
           </SheetContent>
         </Sheet>
