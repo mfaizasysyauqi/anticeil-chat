@@ -94,7 +94,7 @@ export function FloatingAntAppLayer() {
       <div
         className="flex h-12 shrink-0 touch-none cursor-grab items-center gap-2 border-b border-border/70 bg-card px-2 active:cursor-grabbing"
         onPointerDown={(event) => {
-          if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+          if (event.target instanceof Element && event.target.closest('button')) return;
           handleDragStart(event);
         }}
         onPointerMove={handleDragMove}
