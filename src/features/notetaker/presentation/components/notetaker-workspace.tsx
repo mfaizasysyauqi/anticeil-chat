@@ -112,9 +112,16 @@ function NotetakerWorkspace({
     />
   );
 
+  const recorderOnly = isRecordPanelOpen && !controller.activeMeeting;
+
   const content = (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className={cn('min-h-0 flex-1 flex-col', isRecordPanelOpen ? 'hidden md:flex' : 'flex')}>
+      <div
+        className={cn(
+          'min-h-0 flex-1 flex-col',
+          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden md:flex' : 'flex',
+        )}
+      >
         {detailContent}
       </div>
 
