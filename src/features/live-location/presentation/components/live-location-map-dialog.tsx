@@ -1,5 +1,6 @@
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
+import { useTheme } from '@/core/theme';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -36,6 +37,11 @@ export function LiveLocationMapDialog({
   onOpenChange,
 }: LiveLocationMapDialogProps) {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const isDark =
+    typeof document !== 'undefined'
+      ? document.documentElement.classList.contains('dark')
+      : theme !== 'light';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,6 +69,11 @@ export function LiveLocationMapDialog({
                   title={t('Peta lokasi')}
                   src={osmEmbedUrl(share.latitude, share.longitude)}
                   className="h-full w-full border-0"
+                  style={
+                    isDark
+                      ? { filter: 'invert(1) hue-rotate(180deg) contrast(0.9) brightness(0.95)' }
+                      : undefined
+                  }
                   loading="lazy"
                   referrerPolicy="no-referrer"
                 />
