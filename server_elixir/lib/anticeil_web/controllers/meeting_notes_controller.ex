@@ -97,6 +97,7 @@ defmodule AnticeilWeb.MeetingNotesController do
       if MeetingNotes.can_comment?(user_id, id) do
         case NoteComments.create(user_id, id, body) do
           {:ok, comment} ->
+            notify_comment_mentions(user_id, MeetingNotes.get(user_id, id), comment)
             json(conn, %{success: true, comment: comment})
 
           {:error, message} ->
@@ -174,4 +175,43 @@ defmodule AnticeilWeb.MeetingNotesController do
     |> put_status(404)
     |> json(%{success: false, message: "Catatan meeting tidak ditemukan."})
   end
+
+  defp notify_comment_mentions(commenter_id, note, comment) when is_map(note) do
+    content = to_string(comment["content"] || "")
+
+    mentioned_ids =
+      Regex.scan(~r/@([A-Za-z0-9_.-]{1,32})/, content)
+      |> Enum.map(fn [_, handle] -> handle end)
+      |> Enum.uniq()
+      |> Enum.flat_map(fn handle ->
+        case Anticeil.Features.Community.Engine.Social.find_db_user(handle) do
+          %{"id" => id} -> [id]
+          _ -> []
+        end
+      end)
+      |> Enum.reject(&(&1 == commenter_id))
+      |> Enum.filter(&(MeetingNotes.get(&1, note["id"]) != nil))
+
+    if mentioned_ids != [] do
+      actor = Anticeil.Features.Community.Engine.Users.get_profile(commenter_id)
+      actor_label = actor["username"] || actor["name"] || "Seseorang"
+
+      Anticeil.Features.Community.Notifications.Dispatch.dispatch_user_notifications(%{
+        recipientIds: mentioned_ids,
+        actorId: commenter_id,
+        actorName: actor["name"] || "Anggota",
+        actorUsername: actor["username"],
+        actorAvatar: actor["avatar"],
+        type: "mention",
+        title: "@#{actor_label} menyebut Anda di catatan \"#{note["title"]}\"",
+        summary: String.slice(content, 0, 300),
+        channelId: nil,
+        colonyId: nil
+      })
+    end
+
+    :ok
+  end
+
+  defp notify_comment_mentions(_commenter_id, _note, _comment), do: :ok
 end

@@ -109,4 +109,47 @@ defmodule AnticeilWeb.MeetingNotesApiTest do
 
     assert unshare.status == 200
   end
+
+  test "comment mentions notify the mentioned user" do
+    owner = sign_up("mention-owner@example.com")
+    member = sign_up("mention-member@example.com")
+    token = owner["token"]
+
+    request(
+      :post,
+      "/v1/users/me/meeting-notes",
+      %{"id" => "note_mention_1", "title" => "Rapat"},
+      token
+    )
+
+    request(
+      :post,
+      "/v1/users/me/meeting-notes/note_mention_1/share",
+      %{"colonyId" => "hub_mention", "role" => "comment"},
+      token
+    )
+
+    Repo.query!(
+      ~s|INSERT INTO anticeil_community_members (id, hub_id, user_id, role) VALUES ($1, $2, $3, 'member')|,
+      ["mem_mention_#{member["id"]}", "hub_mention", member["id"]]
+    )
+
+    username =
+      request(:get, "/v1/users/me", nil, member["token"])
+      |> json_body()
+      |> Map.fetch!("username")
+
+    response =
+      request(
+        :post,
+        "/v1/users/me/meeting-notes/note_mention_1/comments",
+        %{"content" => "@#{username} tolong cek", "userName" => "Owner"},
+        token
+      )
+
+    assert response.status == 200
+
+    notifications = Anticeil.Core.Kv.get("community_notifications_#{member["id"]}", [])
+    assert Enum.any?(notifications, &(&1["type"] == "mention"))
+  end
 end
