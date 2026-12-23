@@ -168,12 +168,87 @@ fn trending_items(json: &Value) -> Vec<YoutubeItem> {
 fn video_items(items: &[Value]) -> Vec<YoutubeItem> {
     items
         .iter()
-        .filter_map(|item| {
-            let video = item.get("videoRenderer")?;
-            let id = video.get("videoId").and_then(Value::as_str)?;
-            (!id.is_empty()).then(|| map_video(video, id))
+        .flat_map(|item| {
+            let mut out = Vec::new();
+
+            if let Some(video) = item.get("videoRenderer") {
+                if let Some(id) = video.get("videoId").and_then(Value::as_str) {
+                    if !id.is_empty() {
+                        out.push(map_video(video, id));
+                    }
+                }
+            }
+
+            if let Some(lockup) = item.get("lockupViewModel") {
+                if let Some(mapped) = map_lockup(lockup) {
+                    out.push(mapped);
+                }
+            }
+
+            out
         })
         .collect()
+}
+
+fn map_lockup(lockup: &Value) -> Option<YoutubeItem> {
+    let content_type = lockup.get("contentType").and_then(Value::as_str).unwrap_or("");
+    if content_type != "LOCKUP_CONTENT_TYPE_VIDEO" {
+        return None;
+    }
+
+    let id = lockup.get("contentId").and_then(Value::as_str)?;
+    if id.is_empty() {
+        return None;
+    }
+
+    let meta = dig(lockup, &["metadata", "lockupMetadataViewModel"])?;
+
+    let title = dig(meta, &["title", "content"])
+        .and_then(Value::as_str)
+        .unwrap_or("YouTube Video")
+        .to_string();
+
+    let parts = dig(meta, &["metadata", "contentMetadataViewModel", "metadataRows"])
+        .and_then(Value::as_array)
+        .and_then(|rows| rows.first())
+        .and_then(|row| row.get("metadataParts"))
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+
+    let part_text = |index: usize| {
+        parts
+            .get(index)
+            .and_then(|part| dig(part, &["text", "content"]))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string()
+    };
+
+    let channel = part_text(0);
+    let views = part_text(1);
+
+    let thumbnail = dig(lockup, &["contentImage", "thumbnailViewModel", "image", "sources"])
+        .and_then(Value::as_array)
+        .and_then(|sources| sources.last())
+        .and_then(|source| source.get("url"))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .unwrap_or_else(|| format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg"));
+
+    Some(YoutubeItem {
+        id: id.to_string(),
+        title,
+        channel: if channel.is_empty() {
+            "YouTube".to_string()
+        } else {
+            channel
+        },
+        duration: String::new(),
+        views,
+        uploaded_at: String::new(),
+        thumbnail,
+    })
 }
 
 fn map_video(video: &Value, id: &str) -> YoutubeItem {
@@ -318,6 +393,72 @@ mod tests {
         assert_eq!(items[0].id, "trend1");
         assert_eq!(items[0].channel, "YouTube");
         assert_eq!(items[0].thumbnail, "https://i.ytimg.com/vi/trend1/hqdefault.jpg");
+    }
+
+    #[test]
+    fn extracts_lockup_video_items_and_skips_playlists() {
+        let data = serde_json::json!({
+            "contents": {
+                "twoColumnSearchResultsRenderer": {
+                    "primaryContents": {
+                        "sectionListRenderer": {
+                            "contents": [
+                                {
+                                    "itemSectionRenderer": {
+                                        "contents": [
+                                            {
+                                                "lockupViewModel": {
+                                                    "contentId": "lock1",
+                                                    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                                                    "contentImage": {
+                                                        "thumbnailViewModel": {
+                                                            "image": { "sources": [{ "url": "https://img/lock.jpg" }] }
+                                                        }
+                                                    },
+                                                    "metadata": {
+                                                        "lockupMetadataViewModel": {
+                                                            "title": { "content": "Judul Lockup" },
+                                                            "metadata": {
+                                                                "contentMetadataViewModel": {
+                                                                    "metadataRows": [
+                                                                        { "metadataParts": [
+                                                                            { "text": { "content": "Channel Lockup" } },
+                                                                            { "text": { "content": "10 rb x ditonton" } }
+                                                                        ] }
+                                                                    ]
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "lockupViewModel": {
+                                                    "contentId": "PL123",
+                                                    "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST",
+                                                    "metadata": {
+                                                        "lockupMetadataViewModel": {
+                                                            "title": { "content": "Playlist" }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        });
+
+        let items = extract_items(&html_with(data));
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].id, "lock1");
+        assert_eq!(items[0].title, "Judul Lockup");
+        assert_eq!(items[0].channel, "Channel Lockup");
+        assert_eq!(items[0].thumbnail, "https://img/lock.jpg");
     }
 
     #[test]

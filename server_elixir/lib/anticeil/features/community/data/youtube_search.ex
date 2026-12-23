@@ -60,14 +60,42 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
   end
 
   defp fetch_and_extract(effective_query, page, cache_key, cached) do
+    fallback_items = if is_map(cached), do: cached["items"] || [], else: []
+
+    items =
+      case scrape_items(effective_query) do
+        [] -> fallback_items
+        scraped -> scraped
+      end
+
+    items =
+      if length(items) < 5 and effective_query != "" do
+        merge_unique(items, scrape_items(effective_query <> " official"))
+      else
+        items
+      end
+
+    if items != [] do
+      State.update(:yt_scrape_cache, fn existing ->
+        existing = if is_map(existing), do: existing, else: %{}
+
+        Map.put(existing, cache_key, %{
+          "timestamp" => System.system_time(:millisecond),
+          "items" => items
+        })
+      end)
+    end
+
+    {:ok, %{items: items, page: page, hasMore: items != [] and page < 10}}
+  end
+
+  defp scrape_items(query) do
     search_url =
-      if effective_query != "" do
-        "https://www.youtube.com/results?search_query=#{URI.encode_www_form(effective_query)}"
+      if query != "" do
+        "https://www.youtube.com/results?search_query=#{URI.encode_www_form(query)}"
       else
         "https://www.youtube.com/feed/trending"
       end
-
-    fallback_items = if is_map(cached), do: cached["items"] || [], else: []
 
     case Req.get(search_url,
            headers: [
@@ -76,38 +104,37 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
              {"accept-language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"},
              {"accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
            ],
-           receive_timeout: 6500,
+           receive_timeout: 15_000,
            retry: false
          ) do
       {:ok, %{status: status, body: html}} when status < 400 ->
-        case extract_items(to_string(html)) do
-          nil ->
-            {:ok, %{items: fallback_items, page: page, hasMore: false}}
-
-          items ->
-            if items != [] do
-              State.update(:yt_scrape_cache, fn existing ->
-                existing = if is_map(existing), do: existing, else: %{}
-
-                Map.put(existing, cache_key, %{
-                  "timestamp" => System.system_time(:millisecond),
-                  "items" => items
-                })
-              end)
-            end
-
-            {:ok, %{items: items, page: page, hasMore: items != [] and page < 10}}
-        end
+        extract_items(to_string(html)) || []
 
       _ ->
-        {:ok, %{items: fallback_items, page: page, hasMore: false}}
+        []
     end
   end
 
+  defp merge_unique(primary, extra) do
+    seen = MapSet.new(primary, & &1["id"])
+
+    extra
+    |> Enum.reject(&MapSet.member?(seen, &1["id"]))
+    |> Enum.reduce(primary, fn item, acc -> acc ++ [item] end)
+  end
+
   def extract_items(html) do
-    case RustBridge.compute("community.youtube_extract", %{"html" => to_string(html)}) do
-      {:ok, %{"items" => items}} when is_list(items) -> items
-      _ -> nil
+    try do
+      case RustBridge.compute(
+             "community.youtube_extract",
+             %{"html" => to_string(html)},
+             timeout: 20_000
+           ) do
+        {:ok, %{"items" => items}} when is_list(items) -> items
+        _ -> nil
+      end
+    catch
+      :exit, _ -> nil
     end
   end
 
