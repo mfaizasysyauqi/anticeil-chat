@@ -24,7 +24,7 @@ export function PanelHeader({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="lg:hidden"
+            className="@4xl:hidden"
             onClick={onBack}
             aria-label={t('Kembali')}
           >

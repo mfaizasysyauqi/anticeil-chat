@@ -116,18 +116,18 @@ function NotetakerWorkspace({
   const recorderOnly = isRecordPanelOpen && !controller.activeMeeting;
 
   const content = (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
       <div
         className={cn(
           'min-h-0 flex-1 flex-col',
-          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden lg:flex' : 'flex',
+          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden @4xl:flex' : 'flex',
         )}
       >
         {detailContent}
       </div>
 
       {isRecordPanelOpen && (
-        <div className="flex min-h-0 flex-1 flex-col border-border/70 lg:w-[360px] lg:max-w-[360px] lg:flex-none lg:shrink-0 lg:border-l">
+        <div className="flex min-h-0 flex-1 flex-col border-border/70 @4xl:w-[360px] @4xl:max-w-[360px] @4xl:flex-none @4xl:shrink-0 @4xl:border-l">
           <NotetakerRecordPanel
             controller={controller}
             onDone={() => {
@@ -145,19 +145,24 @@ function NotetakerWorkspace({
   );
 
   const workspaceBody = (
-    <div className="flex min-h-0 flex-1">
-      <aside className="hidden shrink-0 flex-col border-r md:flex md:w-64 lg:w-72">
+    <div className="@container flex min-h-0 flex-1">
+      <aside className="hidden shrink-0 flex-col border-r @3xl:flex @3xl:w-64 @4xl:w-72">
         <NotetakerMeetingList
           meetings={controller.meetings}
           activeId={controller.activeMeetingId}
           onSelect={handleSelect}
           onNew={handleCreateNote}
-            onRecord={handleNew}
+          onRecord={handleNew}
         />
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <div className={cn('min-h-0 flex-1 flex-col md:hidden', isMobileDetailOpen ? 'hidden' : 'flex')}>
+        <div
+          className={cn(
+            'min-h-0 flex-1 flex-col @3xl:hidden',
+            isMobileDetailOpen ? 'hidden' : 'flex',
+          )}
+        >
           <NotetakerMeetingList
             meetings={controller.meetings}
             activeId={controller.activeMeetingId}
@@ -166,7 +171,12 @@ function NotetakerWorkspace({
             onRecord={handleNew}
           />
         </div>
-        <div className={cn('min-h-0 flex-1 flex-col', isMobileDetailOpen ? 'flex' : 'hidden md:flex')}>
+        <div
+          className={cn(
+            'min-h-0 flex-1 flex-col',
+            isMobileDetailOpen ? 'flex' : 'hidden @3xl:flex',
+          )}
+        >
           {content}
         </div>
       </main>

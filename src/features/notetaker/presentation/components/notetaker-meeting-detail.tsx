@@ -163,7 +163,7 @@ export function NotetakerMeetingDetail({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="md:hidden"
+            className="@3xl:hidden"
             onClick={onBack}
             aria-label={t('Kembali')}
           >
