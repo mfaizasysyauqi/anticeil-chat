@@ -20,7 +20,7 @@ export interface LiveLocationStripProps {
 
 export function LiveLocationStrip({ channelId, currentUser, members = [] }: LiveLocationStripProps) {
   const { t } = useTranslation();
-  const { shares, isStarting, start, stop } = useLiveLocations(channelId);
+  const { shares, isStarting, start, stop } = useLiveLocations(channelId, currentUser?.id);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mapShare, setMapShare] = useState<LiveLocationShare | null>(null);
   const now = useNow(1000);

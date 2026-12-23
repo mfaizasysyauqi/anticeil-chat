@@ -7,28 +7,18 @@ import type { LiveLocationShare } from '@/features/live-location/domain/entities
 const POLL_MS = 10000;
 const POSITION_SEND_MS = 10000;
 
-export function useLiveLocations(channelId?: string | null) {
+export function useLiveLocations(channelId?: string | null, currentUserId?: string) {
   const { t } = useTranslation();
   const [shares, setShares] = useState<LiveLocationShare[]>([]);
   const [isStarting, setIsStarting] = useState(false);
   const watchRef = useRef<number | null>(null);
   const ownShareRef = useRef<string | null>(null);
   const lastSentRef = useRef(0);
-
-  const load = useCallback(async () => {
-    if (!channelId) return;
-    try {
-      setShares(await liveLocationApi.list(channelId));
-    } catch {}
-  }, [channelId]);
+  const sharesRef = useRef<LiveLocationShare[]>([]);
 
   useEffect(() => {
-    setShares([]);
-    if (!channelId) return;
-    void load();
-    const timer = window.setInterval(() => void load(), POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [channelId, load]);
+    sharesRef.current = shares;
+  }, [shares]);
 
   const stopWatching = useCallback(() => {
     if (watchRef.current !== null && typeof navigator !== 'undefined') {
@@ -38,7 +28,71 @@ export function useLiveLocations(channelId?: string | null) {
     ownShareRef.current = null;
   }, []);
 
+  const beginWatch = useCallback(
+    (targetChannelId: string, shareId: string) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+      if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
+      ownShareRef.current = shareId;
+      lastSentRef.current = Date.now();
+
+      watchRef.current = navigator.geolocation.watchPosition(
+        (next) => {
+          const id = ownShareRef.current;
+          if (!id) return;
+          if (Date.now() - lastSentRef.current < POSITION_SEND_MS) return;
+          lastSentRef.current = Date.now();
+          liveLocationApi
+            .update(targetChannelId, id, {
+              latitude: next.coords.latitude,
+              longitude: next.coords.longitude,
+            })
+            .then((updated) =>
+              setShares((prev) => prev.map((entry) => (entry.id === updated.id ? updated : entry))),
+            )
+            .catch(() => {});
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 5000 },
+      );
+    },
+    [],
+  );
+
+  const load = useCallback(async () => {
+    if (!channelId) return;
+    try {
+      const next = await liveLocationApi.list(channelId);
+      setShares(next);
+
+      if (!currentUserId) return;
+      const own = next.find((share) => share.userId === currentUserId);
+      if (own && ownShareRef.current !== own.id) {
+        beginWatch(channelId, own.id);
+      } else if (!own && ownShareRef.current) {
+        stopWatching();
+      }
+    } catch {}
+  }, [channelId, currentUserId, beginWatch, stopWatching]);
+
+  useEffect(() => {
+    setShares([]);
+    if (!channelId) return;
+    void load();
+    const timer = window.setInterval(() => void load(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [channelId, load]);
+
   useEffect(() => () => stopWatching(), [stopWatching]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const id = ownShareRef.current;
+      if (!id) return;
+      const share = sharesRef.current.find((entry) => entry.id === id);
+      if (!share || Date.parse(share.expiresAt) <= Date.now()) stopWatching();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [stopWatching]);
 
   const start = useCallback(
     async (durationMinutes: number) => {
@@ -67,29 +121,8 @@ export function useLiveLocations(channelId?: string | null) {
           durationMinutes,
         });
 
-        ownShareRef.current = share.id;
         setShares((prev) => [...prev.filter((entry) => entry.userId !== share.userId), share]);
-        lastSentRef.current = Date.now();
-
-        watchRef.current = navigator.geolocation.watchPosition(
-          (next) => {
-            const id = ownShareRef.current;
-            if (!id) return;
-            if (Date.now() - lastSentRef.current < POSITION_SEND_MS) return;
-            lastSentRef.current = Date.now();
-            liveLocationApi
-              .update(channelId, id, {
-                latitude: next.coords.latitude,
-                longitude: next.coords.longitude,
-              })
-              .then((updated) =>
-                setShares((prev) => prev.map((entry) => (entry.id === updated.id ? updated : entry))),
-              )
-              .catch(() => {});
-          },
-          () => {},
-          { enableHighAccuracy: true, maximumAge: 5000 },
-        );
+        beginWatch(channelId, share.id);
 
         toast.success(t('Lokasi mulai dibagikan.'));
         return true;
@@ -106,7 +139,7 @@ export function useLiveLocations(channelId?: string | null) {
         setIsStarting(false);
       }
     },
-    [channelId, isStarting, t],
+    [channelId, isStarting, t, beginWatch],
   );
 
   const stop = useCallback(
