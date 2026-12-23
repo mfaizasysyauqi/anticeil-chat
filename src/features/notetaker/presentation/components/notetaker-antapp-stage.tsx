@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Loader2, Mic, NotebookPen, Sparkles, Square } from 'lucide-react';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
@@ -15,7 +16,7 @@ import {
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
-import { openNotetaker } from '@/features/notetaker/presentation/stores/notetaker-store';
+import { NotetakerPanel } from '@/features/notetaker/presentation/components/notetaker-workspace';
 import { TranscriptEntry } from '@/features/notetaker/presentation/components/notetaker-shared';
 
 interface NotetakerAntAppStageProps {
@@ -24,6 +25,7 @@ interface NotetakerAntAppStageProps {
 
 export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStageProps) {
   const { t } = useTranslation();
+  const [view, setView] = useState<'record' | 'notes'>('record');
   const hasPeerAudio = participants.some((participant) => participant.stream && participant.hasAudio);
   const controller = useNotetaker({
     participants,
@@ -101,7 +103,11 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
         )}
 
         <div className="ml-auto flex items-center gap-1.5">
-          <Button variant="ghost" size="sm" onClick={() => openNotetaker()}>
+          <Button
+            variant={view === 'notes' ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setView((current) => (current === 'notes' ? 'record' : 'notes'))}
+          >
             <NotebookPen />
             {t('Catatan')}
           </Button>
@@ -124,6 +130,12 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
         </div>
       </div>
 
+      {view === 'notes' ? (
+        <div className="min-h-0 flex-1">
+          <NotetakerPanel />
+        </div>
+      ) : (
+        <>
       <ScrollArea className="min-h-0 flex-1">
         <div className={cn('mx-auto w-full max-w-3xl space-y-3', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
           {segments.length === 0 && (
@@ -142,7 +154,7 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
 
       {!controller.isRecording && segments.length > 0 && (
         <div className="mx-auto flex w-full max-w-3xl flex-wrap justify-end gap-2 border-t border-border/70 px-4 py-2.5">
-          <Button variant="outline" size="sm" onClick={() => openNotetaker()}>
+          <Button variant="outline" size="sm" onClick={() => setView('notes')}>
             {t('Lihat detail')}
           </Button>
           <Button
@@ -156,6 +168,8 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
             {t('Buat catatan AI')}
           </Button>
         </div>
+      )}
+        </>
       )}
     </div>
   );
