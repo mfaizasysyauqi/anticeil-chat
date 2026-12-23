@@ -197,6 +197,8 @@ export function useColonyPageContext({
   const {
     isPinnedPopoverOpen,
     setIsPinnedPopoverOpen,
+    isNotificationDropdownOpen,
+    setIsNotificationDropdownOpen,
     pinnedMessages,
     setPinnedMessages,
     channelNotification,
@@ -231,6 +233,8 @@ export function useColonyPageContext({
     activeDmUsername,
     isPinnedPopoverOpen,
     setIsPinnedPopoverOpen,
+    isNotificationDropdownOpen,
+    setIsNotificationDropdownOpen,
     pinnedMessages,
     setPinnedMessages,
     channelNotification,
