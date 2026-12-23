@@ -149,7 +149,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
         <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
           <div className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
             <Share2 className="size-3.5 text-muted-foreground" />
-            <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-medium text-muted-foreground">
               {t('Bagikan')}
             </h3>
           </div>
@@ -163,7 +163,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
               {shares.map((entry) => (
                 <span
                   key={entry.colonyId}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 py-0.5 pl-2 pr-1 text-2xs font-semibold text-foreground"
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-border/70 bg-muted/40 pl-1.5 pr-0.5 text-2xs font-medium text-foreground"
                 >
                   <span className="max-w-[120px] truncate">{colonyName(entry.colonyId)}</span>
                   <select
@@ -210,27 +210,27 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
 
       <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
         <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
-          <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-medium text-muted-foreground">
             {t('Komentar')}
           </h3>
           <span className="text-2xs text-muted-foreground">{comments.length}</span>
         </div>
         <div className="space-y-3 p-3">
           {comments.length === 0 ? (
-            <p className="text-2xs text-muted-foreground">{t('Belum ada komentar.')}</p>
+            <p className="text-xs text-muted-foreground">{t('Belum ada komentar.')}</p>
           ) : (
             <ul className="space-y-2.5">
               {comments.map((comment) => (
                 <li key={comment.id} className="group flex items-start gap-2">
-                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-3xs font-bold text-foreground">
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-medium text-foreground">
                     {(comment.userName || '?').slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="truncate text-xs font-semibold text-foreground">
+                      <span className="truncate text-xs font-medium text-foreground">
                         {comment.userName || t('Pengguna')}
                       </span>
-                      <span className="shrink-0 text-3xs text-muted-foreground">
+                      <span className="shrink-0 text-2xs text-muted-foreground">
                         {new Date(comment.createdAt).toLocaleString()}
                       </span>
                     </div>
@@ -264,7 +264,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
               }}
               placeholder={t('Tulis komentar...')}
               rows={1}
-              className="min-h-8 flex-1 resize-none rounded-md border border-border bg-input px-2 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/60"
+              className="min-h-8 flex-1 resize-none rounded-md border border-border/60 bg-input px-2 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/50"
             />
             <Button
               size="sm"

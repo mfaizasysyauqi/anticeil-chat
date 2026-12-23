@@ -186,13 +186,11 @@ function NotetakerWorkspace({
           LAYOUT_PAGE_SPACING.HORIZONTAL,
         )}
       >
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <NotebookPen className="size-4" />
-            </div>
-            <div>
-              <h1 className="text-sm font-semibold leading-tight">{t('Notetaker')}</h1>
-              <p className="text-2xs leading-tight text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <NotebookPen className="size-4 text-muted-foreground" />
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold leading-tight">{t('Notetaker')}</h1>
+              <p className="truncate text-2xs leading-tight text-muted-foreground">
                 {t('Catatan meeting otomatis dari suara')}
               </p>
             </div>

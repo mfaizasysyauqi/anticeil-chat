@@ -94,33 +94,33 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
   };
 
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col">
       {blocks.map((block, index) => (
         <div
           key={block.id}
-          className="group relative flex items-start gap-1 rounded-lg px-1 py-0.5 transition-colors hover:bg-muted/20"
+          className="group flex items-start gap-1 rounded-md px-1 py-0.5 transition-colors hover:bg-muted/25 focus-within:bg-muted/25"
         >
-          <div className="flex flex-col items-center pt-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div className="flex w-6 shrink-0 justify-center pt-1">
             <button
               type="button"
               onClick={() => addAfter(index)}
               title={t('Tambah blok')}
-              className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+              className="cursor-pointer rounded p-0.5 text-muted-foreground/50 opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100"
             >
-              <Plus className="size-3" />
+              <Plus className="size-3.5" />
             </button>
           </div>
 
           <div className="min-w-0 flex-1">
             {block.type === 'divider' ? (
-              <hr className="my-3 border-border" />
+              <hr className="my-2.5 border-border/60" />
             ) : block.type === 'checklist' ? (
-              <label className="flex items-start gap-2">
+              <label className="flex items-start gap-2 py-0.5">
                 <input
                   type="checkbox"
                   checked={block.checked === true}
                   onChange={(event) => update(block.id, { checked: event.target.checked })}
-                  className="mt-1.5 accent-primary"
+                  className="mt-1.5 size-3.5 accent-primary"
                 />
                 <AutoTextarea
                   value={block.text}
@@ -137,10 +137,11 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
                 value={block.text}
                 onChange={(text) => update(block.id, { text })}
                 className={cn(
-                  block.type === 'heading' && 'text-base font-bold',
-                  block.type === 'code' && 'font-mono text-xs',
+                  block.type === 'heading' && 'text-sm font-semibold',
+                  block.type === 'code' &&
+                    'rounded bg-muted/40 px-2 font-mono text-xs leading-relaxed',
                   block.type === 'quote' &&
-                    'border-l-2 border-border pl-3 text-sm text-muted-foreground italic',
+                    'border-l-2 border-border pl-3 text-sm text-muted-foreground',
                   block.type === 'paragraph' && 'text-sm',
                 )}
                 placeholder={t('Tulis sesuatu...')}
@@ -148,13 +149,13 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
             )}
           </div>
 
-          <div className="flex flex-col items-end gap-0.5 pt-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div className="flex w-[104px] shrink-0 items-center justify-end gap-0.5 pt-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             <select
               value={block.type}
               onChange={(event) => {
                 if (isBlockType(event.target.value)) changeType(block.id, event.target.value);
               }}
-              className="h-6 rounded border border-border/60 bg-card px-1 text-2xs text-muted-foreground cursor-pointer"
+              className="h-6 cursor-pointer rounded-md border border-border/60 bg-transparent px-1 text-2xs text-muted-foreground outline-none"
               aria-label={t('Tipe blok')}
             >
               {BLOCK_TYPES.map((type) => (
@@ -164,34 +165,32 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
               ))}
             </select>
 
-            <div className="flex items-center">
-              <button
-                type="button"
-                onClick={() => move(index, -1)}
-                disabled={index === 0}
-                title={t('Naik')}
-                className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
-              >
-                <ChevronUp className="size-3" />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(index, 1)}
-                disabled={index === blocks.length - 1}
-                title={t('Turun')}
-                className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 cursor-pointer"
-              >
-                <ChevronDown className="size-3" />
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(block.id)}
-                title={t('Hapus blok')}
-                className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive-text cursor-pointer"
-              >
-                <Trash2 className="size-3" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => move(index, -1)}
+              disabled={index === 0}
+              title={t('Naik')}
+              className="cursor-pointer rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-default disabled:opacity-25"
+            >
+              <ChevronUp className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => move(index, 1)}
+              disabled={index === blocks.length - 1}
+              title={t('Turun')}
+              className="cursor-pointer rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-default disabled:opacity-25"
+            >
+              <ChevronDown className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(block.id)}
+              title={t('Hapus blok')}
+              className="cursor-pointer rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-destructive-text"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
           </div>
         </div>
       ))}
@@ -199,7 +198,7 @@ export function NoteBlockEditor({ blocks: incoming, onChange }: NoteBlockEditorP
       <button
         type="button"
         onClick={() => commit([...blocks, newBlock()])}
-        className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-2xs font-semibold text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground cursor-pointer"
+        className="mt-0.5 flex items-center gap-1.5 rounded-md px-1 py-1.5 text-2xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground cursor-pointer"
       >
         <Plus className="size-3.5" />
         {t('Tambah blok')}
@@ -233,7 +232,7 @@ function AutoTextarea({ value, onChange, className, placeholder }: AutoTextareaP
       rows={1}
       onChange={(event) => onChange(event.target.value)}
       className={cn(
-        'w-full resize-none border-0 bg-transparent p-1 text-foreground outline-none placeholder:text-muted-foreground/60',
+        'w-full resize-none border-0 bg-transparent px-1 py-0.5 text-foreground outline-none placeholder:text-muted-foreground/50',
         className,
       )}
     />
