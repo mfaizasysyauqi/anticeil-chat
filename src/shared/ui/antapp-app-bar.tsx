@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
-import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2 } from 'lucide-react';
+import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2, AppWindow, Minus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AppLogo } from '@/shared/ui/app-logo';
 import {
@@ -30,6 +30,8 @@ export interface AntAppAppBarProps {
   onOpenSplit?: () => void;
   onCopyLink?: () => void;
   onPopOut?: () => void;
+  onFloat?: () => void;
+  onMinimize?: () => void;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
   onOpenMobileChannels?: () => void;
@@ -44,6 +46,8 @@ export function AntAppAppBar({
   onOpenSplit,
   onCopyLink,
   onPopOut,
+  onFloat,
+  onMinimize,
   isChatOpen,
   onToggleChat,
   onOpenMobileChannels,
@@ -201,6 +205,46 @@ export function AntAppAppBar({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
                 {t('Buka Layar Terbelah')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {onMinimize && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onMinimize}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Jalankan di Latar Belakang')}
+                >
+                  <Minus className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Jalankan di Latar Belakang')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {onFloat && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onFloat}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Jendela Mengambang')}
+                >
+                  <AppWindow className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Jendela Mengambang')}
               </TooltipContent>
             </Tooltip>
           )}

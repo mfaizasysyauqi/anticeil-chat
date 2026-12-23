@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import type { ColonyChannel } from '@/core/types';
@@ -12,6 +13,7 @@ import { MagneticFloatingCollapseButton } from '@/shared/ui/magnetic-floating-co
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useBadgeTelemetryHeartbeat } from '@/shared/hooks/use-badge-telemetry';
 import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
+import { resolveValidAppIcon } from '@/shared/utils/app-icons';
 
 export interface StandaloneAntAppStageProps {
   app: AntAppDefinition;
@@ -47,6 +49,67 @@ export function StandaloneAntAppStage({
   const { t } = useTranslation();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isPiP, setIsPiP] = useState(false);
+  const [floatingMode, setFloatingMode] = useState<'docked' | 'minimized' | 'window'>('docked');
+  const [floatPos, setFloatPos] = useState<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
+    null,
+  );
+
+  const FloatingAppIcon = resolveValidAppIcon(app);
+  const isFloating = floatingMode !== 'docked';
+  const isMinimized = floatingMode === 'minimized';
+  const floatingWidth = isMinimized
+    ? 256
+    : Math.min(560, typeof window !== 'undefined' ? window.innerWidth - 32 : 560);
+  const floatingHeight = Math.min(
+    420,
+    typeof window !== 'undefined' ? window.innerHeight - 32 : 420,
+  );
+
+  const resolveOrigin = () => ({
+    x: floatPos?.x ?? Math.max(16, window.innerWidth - floatingWidth - 16),
+    y: floatPos?.y ?? Math.max(16, window.innerHeight - (isMinimized ? 64 : floatingHeight) - 16),
+  });
+
+  const floatingStyle: React.CSSProperties | undefined = isFloating
+    ? {
+        left: resolveOrigin().x,
+        top: resolveOrigin().y,
+        width: floatingWidth,
+        height: isMinimized ? 'auto' : floatingHeight,
+      }
+    : undefined;
+
+  const handleDragStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const origin = resolveOrigin();
+    dragRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: origin.x,
+      originY: origin.y,
+    };
+  };
+
+  const handleDragMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+
+    const x = Math.min(
+      Math.max(8, drag.originX + event.clientX - drag.startX),
+      window.innerWidth - floatingWidth - 8,
+    );
+    const y = Math.min(
+      Math.max(8, drag.originY + event.clientY - drag.startY),
+      window.innerHeight - (isMinimized ? 64 : floatingHeight) - 8,
+    );
+
+    setFloatPos({ x, y });
+  };
+
+  const handleDragEnd = () => {
+    dragRef.current = null;
+  };
 
   const canonicalAppId = resolveInterviewCopilotAlias(app.id).canonicalId || app.id;
   const isVoiceStageStandalone =
@@ -101,9 +164,11 @@ export function StandaloneAntAppStage({
 
   return (
     <div
+      style={floatingStyle}
       className={cn(
         'flex-1 flex flex-col h-full min-h-0 bg-background overflow-hidden select-none relative rounded-none border-0',
         isTheaterMode && 'fixed inset-0 z-50 w-screen h-screen',
+        isFloating && 'fixed z-[80] flex-none rounded-xl border border-border shadow-2xl',
       )}
     >
       {/* Floating magnetic snap-to-edge collapse button when in theater mode */}
@@ -115,7 +180,7 @@ export function StandaloneAntAppStage({
       )}
 
       {/* ── Standalone App Bar (h-12) - Hidden in Theater Mode ────────────────── */}
-      {!isTheaterMode && (
+      {!isTheaterMode && !isFloating && (
         <>
           {focusIndicator}
           <AntAppAppBar
@@ -124,13 +189,69 @@ export function StandaloneAntAppStage({
             onToggleTheaterMode={isSplitMode ? undefined : () => setIsTheaterMode(true)}
             onOpenSplit={onOpenSplit}
             onOpenMobileChannels={onOpenSidebar}
+            onMinimize={() => setFloatingMode('minimized')}
+            onFloat={() => setFloatingMode('window')}
             horizontalPadding={horizontalPadding}
           />
         </>
       )}
 
+      {/* ── Floating header (draggable) ───────────────────── */}
+      {isFloating && (
+        <div
+          className="flex h-12 shrink-0 touch-none cursor-grab items-center gap-2 border-b border-border/70 bg-card px-2 active:cursor-grabbing"
+          onPointerDown={(event) => {
+            if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+            handleDragStart(event);
+          }}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
+        >
+          <FloatingAppIcon className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground">
+            {app.title}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFloatingMode(isMinimized ? 'window' : 'docked')}
+            className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            title={isMinimized ? t('Buka Jendela') : t('Kembalikan ke Layar Penuh')}
+          >
+            {isMinimized ? (
+              <Maximize2 className="size-3.5" />
+            ) : (
+              <Minimize2 className="size-3.5" />
+            )}
+          </button>
+          {!isMinimized && (
+            <button
+              type="button"
+              onClick={() => setFloatingMode('minimized')}
+              className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              title={t('Jalankan di Latar Belakang')}
+            >
+              <Minus className="size-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            title={t('Tutup')}
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* ── Main AntApp Stage Body ────────────────────────── */}
-      <div className="flex-1 min-h-0 w-full h-full flex flex-col overflow-hidden relative rounded-none border-0">
+      <div
+        className={cn(
+          'flex-1 min-h-0 w-full h-full flex flex-col overflow-hidden relative rounded-none border-0',
+          isMinimized && 'hidden',
+        )}
+      >
         <AntAppStage
           activeAppId={app.id}
           currentActiveApp={app as any}
