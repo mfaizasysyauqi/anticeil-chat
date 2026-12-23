@@ -57,7 +57,7 @@ export function StoryStrip({
   const otherGroups = groups.filter((group) => group.userId !== currentUser?.id);
   const viewerGroup = groups.find((group) => group.userId === viewerUserId) ?? null;
   const me = resolveUser(currentUser?.id || '');
-  const itemWidth = compact ? 'w-10' : 'w-16';
+  const itemWidth = compact ? 'w-12' : 'w-16';
   const ringSize = compact ? 32 : 40;
 
   return (
@@ -92,6 +92,11 @@ export function StoryStrip({
               {t('Status saya')}
             </span>
           )}
+          {compact && (
+            <span className="w-full truncate text-center text-3xs text-muted-foreground">
+              {t('Saya')}
+            </span>
+          )}
         </div>
 
         {otherGroups.map((group) => {
@@ -112,6 +117,11 @@ export function StoryStrip({
               />
               {!compact && (
                 <span className="w-full truncate text-center text-2xs text-muted-foreground">
+                  {user.name}
+                </span>
+              )}
+              {compact && (
+                <span className="w-full truncate text-center text-3xs text-muted-foreground">
                   {user.name}
                 </span>
               )}

@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { saveStoredColonies } from '@/features/chat/data/chat-defaults';
 import { useStories } from '@/features/stories/presentation/hooks/use-stories';
-import { StoryStrip } from '@/features/stories/presentation/components/story-strip';
+import { StorySidebarSection } from '@/features/stories/presentation/components/story-sidebar-section';
 import type { Colony, ColonyChannel } from '@/core/types';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 
@@ -139,8 +139,7 @@ export const ChannelsSidebarWrapper: React.FC<ChannelsSidebarWrapperProps> = ({
       storyRingUserIds={storyRingUserIds}
       storyRow={
         currentUser ? (
-          <StoryStrip
-            compact
+          <StorySidebarSection
             currentUser={currentUser}
             members={allKnownMembers}
             friends={friends?.allFriends || []}
