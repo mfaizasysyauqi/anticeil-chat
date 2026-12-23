@@ -20,7 +20,7 @@ export function StoryRing({ name, imageUrl, size = 40, hasUnseen, className }: S
         className,
       )}
     >
-      <div className="rounded-full bg-background p-[2px]">
+      <div className="flex items-center justify-center rounded-full bg-background p-[2px] leading-none">
         <CommunityAvatar name={name} imageUrl={imageUrl} size={size} />
       </div>
     </div>
