@@ -4,7 +4,7 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
-import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
+import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING, MEDIA_QUERIES } from '@/core/constants/layout';
 import { cn, sanitizeHref } from '@/shared/utils/index';
 import { LiveActivityIcon } from '@/shared/ui/live-activity-icon';
 import type { FriendMember } from '@/shared/contracts/friends/index';
@@ -57,7 +57,10 @@ export function ActiveNowSidebar({
 
 export function ActiveNowSection({ onlineFriends, onStartDM }: ActiveNowSectionProps) {
   const { t } = useTranslation();
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia(MEDIA_QUERIES.MOBILE).matches;
+  });
   const friendsWithActivity = getFriendsWithActivity(onlineFriends);
 
   return (
