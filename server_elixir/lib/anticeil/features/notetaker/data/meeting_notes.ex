@@ -31,13 +31,24 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
   ALTER TABLE anticeil_meeting_notes ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1
   """
 
+  @create_shares_table """
+  CREATE TABLE IF NOT EXISTS anticeil_note_shares (
+    note_id TEXT NOT NULL,
+    colony_id VARCHAR(128) NOT NULL,
+    shared_by VARCHAR(128) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (note_id, colony_id)
+  )
+  """
+
   def ensure_table do
     if :persistent_term.get(@table_checked, false) do
       :ok
     else
       with {:ok, _} <- Db.query(@create_table),
            {:ok, _} <- Db.query(@create_index),
-           {:ok, _} <- Db.query(@add_version_column) do
+           {:ok, _} <- Db.query(@add_version_column),
+           {:ok, _} <- Db.query(@create_shares_table) do
         :persistent_term.put(@table_checked, true)
         :ok
       end
@@ -48,7 +59,15 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
     ensure_table()
 
     case Db.query(
-           "SELECT * FROM anticeil_meeting_notes WHERE user_id = $1 ORDER BY created_at DESC NULLS LAST",
+           """
+           SELECT DISTINCT n.* FROM anticeil_meeting_notes n
+           WHERE n.user_id = $1 OR EXISTS (
+             SELECT 1 FROM anticeil_note_shares s
+             JOIN anticeil_community_members m ON m.hub_id = s.colony_id
+             WHERE s.note_id = n.id AND m.user_id = $1
+           )
+           ORDER BY n.created_at DESC NULLS LAST
+           """,
            [user_id]
          ) do
       {:ok, rows} -> Enum.map(rows, &to_note/1)
@@ -60,11 +79,78 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
     ensure_table()
 
     case Db.query(
+           """
+           SELECT DISTINCT n.* FROM anticeil_meeting_notes n
+           WHERE n.id = $2
+             AND (n.user_id = $1 OR EXISTS (
+               SELECT 1 FROM anticeil_note_shares s
+               JOIN anticeil_community_members m ON m.hub_id = s.colony_id
+               WHERE s.note_id = n.id AND m.user_id = $1
+             ))
+           LIMIT 1
+           """,
+           [user_id, to_string(id)]
+         ) do
+      {:ok, [row | _]} -> to_note(row)
+      _ -> nil
+    end
+  end
+
+  def get_owned(user_id, id) do
+    ensure_table()
+
+    case Db.query(
            "SELECT * FROM anticeil_meeting_notes WHERE user_id = $1 AND id = $2 LIMIT 1",
            [user_id, to_string(id)]
          ) do
       {:ok, [row | _]} -> to_note(row)
       _ -> nil
+    end
+  end
+
+  def list_shares(user_id, note_id) do
+    ensure_table()
+
+    if get_owned(user_id, note_id) do
+      case Db.query(
+             "SELECT colony_id FROM anticeil_note_shares WHERE note_id = $1 ORDER BY created_at ASC",
+             [to_string(note_id)]
+           ) do
+        {:ok, rows} -> {:ok, Enum.map(rows, & &1["colony_id"])}
+        _ -> {:ok, []}
+      end
+    else
+      {:error, :not_found}
+    end
+  end
+
+  def share(user_id, note_id, colony_id) do
+    ensure_table()
+
+    if get_owned(user_id, note_id) do
+      Db.query(
+        "INSERT INTO anticeil_note_shares (note_id, colony_id, shared_by) VALUES ($1, $2, $3) ON CONFLICT (note_id, colony_id) DO NOTHING",
+        [to_string(note_id), to_string(colony_id), user_id]
+      )
+
+      {:ok, :shared}
+    else
+      {:error, :not_found}
+    end
+  end
+
+  def unshare(user_id, note_id, colony_id) do
+    ensure_table()
+
+    if get_owned(user_id, note_id) do
+      Db.query("DELETE FROM anticeil_note_shares WHERE note_id = $1 AND colony_id = $2", [
+        to_string(note_id),
+        to_string(colony_id)
+      ])
+
+      {:ok, :unshared}
+    else
+      {:error, :not_found}
     end
   end
 
@@ -95,7 +181,7 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
       {:error, "id catatan wajib diisi."}
     else
       client_version = body["version"]
-      existing = get(user_id, id)
+      existing = get_owned(user_id, id)
 
       if is_integer(client_version) and is_map(existing) and
            (existing["version"] || 1) != client_version do

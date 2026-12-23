@@ -50,4 +50,63 @@ defmodule AnticeilWeb.MeetingNotesApiTest do
     missing = request(:get, "/v1/users/me/meeting-notes/tidak_ada", nil, token)
     assert missing.status == 404
   end
+
+  test "stores comments and shares for a note" do
+    session = sign_up("meeting-notes-share@example.com")
+    token = session["token"]
+
+    request(
+      :post,
+      "/v1/users/me/meeting-notes",
+      %{"id" => "note_share_1", "title" => "Rapat"},
+      token
+    )
+
+    comment =
+      request(
+        :post,
+        "/v1/users/me/meeting-notes/note_share_1/comments",
+        %{"content" => "Bagus", "userName" => "Tester"},
+        token
+      )
+
+    assert comment.status == 200
+    comment_id = json_body(comment)["comment"]["id"]
+
+    listed = request(:get, "/v1/users/me/meeting-notes/note_share_1/comments", nil, token)
+    assert [%{"content" => "Bagus"}] = json_body(listed)["comments"]
+
+    deleted =
+      request(
+        :delete,
+        "/v1/users/me/meeting-notes/note_share_1/comments/#{comment_id}",
+        nil,
+        token
+      )
+
+    assert deleted.status == 200
+
+    share =
+      request(
+        :post,
+        "/v1/users/me/meeting-notes/note_share_1/share",
+        %{"colonyId" => "hub_test"},
+        token
+      )
+
+    assert share.status == 200
+
+    shares = request(:get, "/v1/users/me/meeting-notes/note_share_1/shares", nil, token)
+    assert json_body(shares)["colonyIds"] == ["hub_test"]
+
+    unshare =
+      request(
+        :delete,
+        "/v1/users/me/meeting-notes/note_share_1/share/hub_test",
+        nil,
+        token
+      )
+
+    assert unshare.status == 200
+  end
 end

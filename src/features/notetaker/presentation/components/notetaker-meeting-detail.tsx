@@ -28,6 +28,7 @@ import {
   TranscriptEntry,
 } from '@/features/notetaker/presentation/components/notetaker-shared';
 import { NoteBlockEditor } from '@/features/notetaker/presentation/components/note-block-editor';
+import { NoteCollaborationPanel } from '@/features/notetaker/presentation/components/note-collaboration-panel';
 
 interface NotetakerMeetingDetailProps {
   meeting: MeetingNote;
@@ -338,6 +339,8 @@ export function NotetakerMeetingDetail({
               />
             </div>
           </section>
+
+          <NoteCollaborationPanel noteId={meeting.id} />
 
           <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
             <button
