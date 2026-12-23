@@ -7,6 +7,7 @@ import { ChatInputBar } from '@/shared/ui/chat-input/chat-input-bar';;
 import { useTranslation } from '@/core/i18n/index';
 import { useChatBackground } from '@/shared/hooks/use-chat-background';
 import { chatBackgroundStyle } from '@/shared/utils/chat-background';
+import { LiveLocationStrip } from '@/features/live-location/presentation/components/live-location-strip';
 import type { Colony, ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 
@@ -198,6 +199,12 @@ export function ChatChannelFeed({
           </div>
         </div>
       )}
+
+      <LiveLocationStrip
+        channelId={activeChannel?.id}
+        currentUser={currentUser}
+        members={displayMembers}
+      />
 
       <ChatInputBar
         activeChannel={activeChannel}
