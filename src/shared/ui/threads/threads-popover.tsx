@@ -90,15 +90,8 @@ export function ThreadsPanel({
   );
 
   return (
-    <div className="flex max-h-[min(560px,calc(100svh-6rem))] min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="p-3.5 pr-10 border-b border-border/40 flex items-center gap-2.5 bg-muted/30">
-        <div className="flex items-center gap-2 shrink-0">
-          <svg className="size-5 text-foreground fill-current" viewBox="0 0 24 24">
-            <path d={THREAD_GLYPH} />
-          </svg>
-          <span className="font-bold text-foreground text-sm">{t('Threads')}</span>
-        </div>
-
+    <div className="flex min-h-0 flex-col">
+      <div className="flex items-center gap-2.5 pb-3">
         <div className="relative flex-1">
           <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -119,9 +112,9 @@ export function ThreadsPanel({
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
+      <div className="flex min-h-0 flex-col">
         {filteredThreads.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div className="flex flex-col items-center justify-center p-6 text-center">
             <div className="relative w-44 h-32 mb-4 flex items-center justify-center">
               <div className="absolute left-3 top-3 size-16 rounded-full bg-gradient-to-br from-primary to-accent-indigo border-2 border-primary-300/70 shadow-lg flex items-center justify-center">
                 <div className="size-8 rounded-full border-2 border-dashed border-primary-foreground/75 flex items-center justify-center">

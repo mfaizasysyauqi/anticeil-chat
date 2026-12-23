@@ -103,13 +103,8 @@ export function ChannelNotificationPanel({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-border/50 bg-muted/30 p-3.5 pr-10">
-        <Bell className="size-4 text-muted-foreground" />
-        <span className="text-sm font-bold text-foreground">{t('Notifikasi')}</span>
-      </div>
-
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3.5 custom-scrollbar">
+    <div className="flex min-h-0 flex-col">
+      <div className="space-y-4">
         <section className="space-y-2">
           <h4 className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {channelNotification.isMuted ? t('Saluran Dibisukan') : t('Bisukan Channel')}

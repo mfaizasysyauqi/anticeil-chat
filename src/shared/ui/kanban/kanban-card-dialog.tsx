@@ -111,9 +111,9 @@ export function KanbanCardDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent size="md" className="p-0 bg-background border-border text-foreground shadow-2xl rounded-xl overflow-hidden">
-        <form onSubmit={handleSubmit} className="flex flex-col p-5 gap-3.5">
-          <DialogHeader className="pb-2 border-b border-border/40">
+      <DialogContent size="md">
+        <form onSubmit={handleSubmit} className="flex flex-col h-full min-h-0">
+          <DialogHeader>
             <DialogTitle className="text-sm font-bold text-foreground">
               {t('Tambah Kartu Tugas')}
             </DialogTitle>
@@ -300,7 +300,7 @@ export function KanbanCardDialog({
             </div>
           </DialogBody>
 
-          <DialogFooter className="pt-2.5 mt-2 border-t border-border/40">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"

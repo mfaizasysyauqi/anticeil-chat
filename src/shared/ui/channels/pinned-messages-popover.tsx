@@ -76,24 +76,10 @@ export function PinnedMessagesPanel({
   const { t } = useTranslation();
 
   return (
-    <div className="flex max-h-[min(560px,calc(100svh-6rem))] min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="p-3.5 pr-10 border-b border-border/50 flex items-center justify-between bg-muted/30">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-sidebar-primary/15 text-sidebar-primary">
-            <Pin className="size-3.5" />
-          </div>
-          <span className="font-bold text-foreground text-xs">{t('Pesan Tersemat')}</span>
-        </div>
-        {pinnedMessages.length > 0 && (
-          <span className="text-xss bg-sidebar-primary/10 text-sidebar-primary font-bold px-2 py-0.5 rounded-full border border-sidebar-primary/20">
-            {pinnedMessages.length} {t('tersemat')}
-          </span>
-        )}
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col">
+    <div className="flex min-h-0 flex-col">
+      <div className="flex flex-col">
         {pinnedMessages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
+          <div className="flex flex-col items-center justify-center p-8 text-center space-y-3">
             <div className="relative size-20 rounded-2xl bg-secondary/50 border border-border/60 flex items-center justify-center shadow-inner">
               <Pin className="size-8 text-muted-foreground/40 rotate-12" />
             </div>

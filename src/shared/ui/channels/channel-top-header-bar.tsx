@@ -17,7 +17,7 @@ import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ThreadsPanel, type ChannelThreadItem } from '@/shared/ui/threads/threads-popover';
 import { ChannelNotificationPanel, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
 import { PinnedMessagesPanel } from '@/shared/ui/channels/pinned-messages-popover.tsx';
-import { Dialog, DialogContent } from '@/shared/ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { ChannelHeaderTitle } from '@/shared/ui/channels/channel-header-title';
@@ -152,6 +152,24 @@ export function ChannelTopHeaderBar({
       : isPinnedPopoverOpen
         ? 'pinned'
         : null;
+
+  const overflowTitle =
+    overflowSection === 'threads'
+      ? t('Threads')
+      : overflowSection === 'notifications'
+        ? t('Pengaturan Notifikasi')
+        : overflowSection === 'pinned'
+          ? t('Pesan Tersemat')
+          : '';
+
+  const overflowDescription =
+    overflowSection === 'threads'
+      ? t('Diskusi terfokus per topik di saluran ini.')
+      : overflowSection === 'notifications'
+        ? t('Atur cara kamu menerima notifikasi dari saluran ini.')
+        : overflowSection === 'pinned'
+          ? t('Pesan penting yang disematkan di saluran ini.')
+          : '';
 
   return (
     <div className={`sticky top-0 z-20 h-12 border-b border-sidebar-border ${channelPaddingClass} flex items-center justify-between shrink-0 bg-background overflow-hidden`}>
@@ -315,8 +333,13 @@ export function ChannelTopHeaderBar({
           if (!open) closeOverflowTarget();
         }}
       >
-        <DialogContent size="md" className="p-0 overflow-hidden">
-          {overflowSection === 'threads' && (
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>{overflowTitle}</DialogTitle>
+            <DialogDescription>{overflowDescription}</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            {overflowSection === 'threads' && (
             <ThreadsPanel
               channelThreads={channelThreads}
               threadSearchQuery={threadSearchQuery}
@@ -340,6 +363,7 @@ export function ChannelTopHeaderBar({
               onClose={closeOverflowTarget}
             />
           )}
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </div>
