@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslation } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import { Button } from '@/shared/ui/button';
@@ -11,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LiveLocationShare } from '@/features/live-location/domain/entities/live-location';
 
 export interface LiveLocationMapDialogProps {
@@ -20,15 +23,8 @@ export interface LiveLocationMapDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const SPAN = 0.01;
-
-function osmEmbedUrl(latitude: number, longitude: number): string {
-  const minLon = longitude - SPAN;
-  const maxLon = longitude + SPAN;
-  const minLat = latitude - SPAN / 2;
-  const maxLat = latitude + SPAN / 2;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${minLon},${minLat},${maxLon},${maxLat}&layer=mapnik&marker=${latitude},${longitude}`;
-}
+const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 export function LiveLocationMapDialog({
   share,
@@ -42,6 +38,70 @@ export function LiveLocationMapDialog({
     typeof document !== 'undefined'
       ? document.documentElement.classList.contains('dark')
       : theme !== 'light';
+
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const shareRef = useRef<LiveLocationShare | null>(share);
+  shareRef.current = share;
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markerRef = useRef<Marker | null>(null);
+
+  useEffect(() => {
+    const currentShare = shareRef.current;
+    if (!open || !container || !currentShare) return;
+
+    let cancelled = false;
+    let map: MapLibreMap | null = null;
+    let marker: Marker | null = null;
+
+    const setup = async () => {
+      const maplibregl = await import('maplibre-gl');
+      const workerModule = await import('maplibre-gl/dist/maplibre-gl-worker.mjs?url');
+      maplibregl.setWorkerUrl(workerModule.default);
+      if (cancelled) return;
+
+      const createdMap = new maplibregl.Map({
+        container,
+        style: isDark ? DARK_STYLE_URL : LIGHT_STYLE_URL,
+        center: [currentShare.longitude, currentShare.latitude],
+        zoom: 15,
+        attributionControl: { compact: true },
+      });
+
+      createdMap.addControl(
+        new maplibregl.NavigationControl({ showCompass: false }),
+        'top-right',
+      );
+
+      const createdMarker = new maplibregl.Marker({ color: '#22c55e' })
+        .setLngLat([currentShare.longitude, currentShare.latitude])
+        .addTo(createdMap);
+
+      map = createdMap;
+      marker = createdMarker;
+      mapRef.current = createdMap;
+      markerRef.current = createdMarker;
+    };
+
+    void setup();
+
+    return () => {
+      cancelled = true;
+      marker?.remove();
+      map?.remove();
+      mapRef.current = null;
+      markerRef.current = null;
+    };
+  }, [open, container]);
+
+  useEffect(() => {
+    if (!share) return;
+    markerRef.current?.setLngLat([share.longitude, share.latitude]);
+    mapRef.current?.easeTo({
+      center: [share.longitude, share.latitude],
+      duration: 600,
+      essential: true,
+    });
+  }, [share?.latitude, share?.longitude]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -64,19 +124,7 @@ export function LiveLocationMapDialog({
           {share && (
             <>
               <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted">
-                <iframe
-                  key={`${share.latitude},${share.longitude}`}
-                  title={t('Peta lokasi')}
-                  src={osmEmbedUrl(share.latitude, share.longitude)}
-                  className="h-full w-full border-0"
-                  style={
-                    isDark
-                      ? { filter: 'invert(1) hue-rotate(180deg) contrast(0.9) brightness(0.95)' }
-                      : undefined
-                  }
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
+                <div ref={setContainer} className="h-full w-full" />
               </div>
               <p className="font-mono text-2xs tabular-nums text-muted-foreground">
                 {share.latitude.toFixed(5)}, {share.longitude.toFixed(5)}
