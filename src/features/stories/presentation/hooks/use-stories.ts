@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { storiesApi } from '@/features/stories/data/services/stories-api';
 import type {
   StoryCreatePayload,
@@ -10,12 +10,14 @@ import type {
 export function useStories(enabled = true) {
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(enabled);
+  const hasLoadedRef = useRef(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!enabled) return;
-    setIsLoading(true);
+    if (!silent || !hasLoadedRef.current) setIsLoading(true);
     try {
       setStories(await storiesApi.list());
+      hasLoadedRef.current = true;
     } catch {
       setStories([]);
     } finally {
@@ -25,7 +27,19 @@ export function useStories(enabled = true) {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    if (!enabled) return;
+
+    const timer = window.setInterval(() => void load(true), 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [load, enabled]);
 
   const create = useCallback(async (payload: StoryCreatePayload) => {
     const story = await storiesApi.create(payload);

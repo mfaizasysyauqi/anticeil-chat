@@ -32,6 +32,7 @@ export interface HomeChannelsSidebarProps {
   onOpenDmSearch: () => void;
   onOpenCreateGroupDm?: () => void;
   onToggleCollapseSidebar?: () => void;
+  storyRingUserIds?: string[];
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -56,6 +57,7 @@ export function HomeChannelsSidebar({
   onOpenDmSearch,
   onOpenCreateGroupDm,
   onToggleCollapseSidebar,
+  storyRingUserIds,
   t,
 }: HomeChannelsSidebarProps) {
   const [clearTargetDm, setClearTargetDm] = useState<{ id: string; peerId?: string | null; name: string } | null>(null);
@@ -163,6 +165,7 @@ export function HomeChannelsSidebar({
           onCloseDM={onCloseDM}
           onLeaveGroupDM={onLeaveGroupDM}
           setClearTargetDm={setClearTargetDm}
+          storyRingUserIds={storyRingUserIds}
           t={t}
         />
       </div>

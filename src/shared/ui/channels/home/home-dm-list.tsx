@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Radio } from 'lucide-react';
 import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
@@ -25,7 +25,17 @@ interface HomeDmListProps {
   onCloseDM?: (id: string) => void;
   onLeaveGroupDM?: (id: string) => void;
   setClearTargetDm: Dispatch<SetStateAction<{ id: string; peerId?: string | null; name: string } | null>>;
+  storyRingUserIds?: string[];
   t: (key: string, params?: Record<string, any>) => string;
+}
+
+function StoryRingWrap({ active, children }: { active: boolean; children: ReactNode }) {
+  if (!active) return <>{children}</>;
+  return (
+    <span className="shrink-0 rounded-full bg-gradient-to-tr from-primary via-accent-pink to-accent-cyan p-[1.5px]">
+      <span className="block rounded-full bg-sidebar p-[1.5px]">{children}</span>
+    </span>
+  );
 }
 
 function isSelf(user: any, currentUser: any): boolean {
@@ -69,6 +79,7 @@ export function HomeDmList({
   onCloseDM,
   onLeaveGroupDM,
   setClearTargetDm,
+  storyRingUserIds = [],
   t,
 }: HomeDmListProps) {
   if (!currentUser) {
@@ -277,13 +288,19 @@ export function HomeDmList({
                 isActive={isActiveDm}
               />
             ) : (
-              <CommunityAvatar
-                name={member?.name || member?.username || dm.name || 'Pengguna'}
-                imageUrl={resolvedImageUrl}
-                size={20}
-                status={member?.status || (dm as any).status || (!isSelf(dm, currentUser) ? 'online' : undefined)}
-                showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm, currentUser))}
-              />
+              <StoryRingWrap
+                active={Boolean(
+                  otherUserId && storyRingUserIds.includes(String(otherUserId)),
+                )}
+              >
+                <CommunityAvatar
+                  name={member?.name || member?.username || dm.name || 'Pengguna'}
+                  imageUrl={resolvedImageUrl}
+                  size={20}
+                  status={member?.status || (dm as any).status || (!isSelf(dm, currentUser) ? 'online' : undefined)}
+                  showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm, currentUser))}
+                />
+              </StoryRingWrap>
             )}
             {isGroup ? (
               <span className="truncate flex-1">{dm.name}</span>
