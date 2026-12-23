@@ -38,7 +38,13 @@ export function NotetakerAntAppStage({ participants = [] }: NotetakerAntAppStage
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 border-b border-border/70 px-4 py-2.5">
+      <div
+        className={cn(
+          'mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 border-b border-border/70',
+          LAYOUT_PAGE_SPACING.HORIZONTAL,
+          LAYOUT_PAGE_SPACING.VERTICAL,
+        )}
+      >
         <Select
           value={controller.source}
           onValueChange={(value) => {

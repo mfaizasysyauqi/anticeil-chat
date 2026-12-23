@@ -7,6 +7,7 @@ import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
 import { NotetakerMeetingList } from '@/features/notetaker/presentation/components/notetaker-meeting-list';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { NotetakerMeetingDetail } from '@/features/notetaker/presentation/components/notetaker-meeting-detail';
 import { NotetakerRecordPanel } from '@/features/notetaker/presentation/components/notetaker-record-panel';
 import { useNotetakerStore } from '@/features/notetaker/presentation/stores/notetaker-store';
@@ -178,7 +179,13 @@ function NotetakerWorkspace({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
+      <header
+        className={cn(
+          'flex shrink-0 items-center justify-between border-b border-border/70',
+          LAYOUT_PAGE_SPACING.APP_BAR_HEIGHT,
+          LAYOUT_PAGE_SPACING.HORIZONTAL,
+        )}
+      >
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <NotebookPen className="size-4" />
