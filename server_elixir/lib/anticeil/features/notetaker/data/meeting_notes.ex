@@ -41,6 +41,12 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
   )
   """
 
+  @add_share_role_column """
+  ALTER TABLE anticeil_note_shares ADD COLUMN IF NOT EXISTS role VARCHAR(16) NOT NULL DEFAULT 'view'
+  """
+
+  @share_roles ~w(view comment edit)
+
   def ensure_table do
     if :persistent_term.get(@table_checked, false) do
       :ok
@@ -48,7 +54,8 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
       with {:ok, _} <- Db.query(@create_table),
            {:ok, _} <- Db.query(@create_index),
            {:ok, _} <- Db.query(@add_version_column),
-           {:ok, _} <- Db.query(@create_shares_table) do
+           {:ok, _} <- Db.query(@create_shares_table),
+           {:ok, _} <- Db.query(@add_share_role_column) do
         :persistent_term.put(@table_checked, true)
         :ok
       end
@@ -113,24 +120,32 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
 
     if get_owned(user_id, note_id) do
       case Db.query(
-             "SELECT colony_id FROM anticeil_note_shares WHERE note_id = $1 ORDER BY created_at ASC",
+             "SELECT colony_id, role FROM anticeil_note_shares WHERE note_id = $1 ORDER BY created_at ASC",
              [to_string(note_id)]
            ) do
-        {:ok, rows} -> {:ok, Enum.map(rows, & &1["colony_id"])}
-        _ -> {:ok, []}
+        {:ok, rows} ->
+          {:ok,
+           Enum.map(rows, fn row ->
+             %{"colonyId" => row["colony_id"], "role" => row["role"] || "view"}
+           end)}
+
+        _ ->
+          {:ok, []}
       end
     else
       {:error, :not_found}
     end
   end
 
-  def share(user_id, note_id, colony_id) do
+  def share(user_id, note_id, colony_id, role \\ "view") do
     ensure_table()
+    role = to_string(role || "view")
+    role = if role in @share_roles, do: role, else: "view"
 
     if get_owned(user_id, note_id) do
       Db.query(
-        "INSERT INTO anticeil_note_shares (note_id, colony_id, shared_by) VALUES ($1, $2, $3) ON CONFLICT (note_id, colony_id) DO NOTHING",
-        [to_string(note_id), to_string(colony_id), user_id]
+        "INSERT INTO anticeil_note_shares (note_id, colony_id, shared_by, role) VALUES ($1, $2, $3, $4) ON CONFLICT (note_id, colony_id) DO UPDATE SET role = EXCLUDED.role",
+        [to_string(note_id), to_string(colony_id), user_id, role]
       )
 
       {:ok, :shared}
@@ -152,6 +167,36 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
     else
       {:error, :not_found}
     end
+  end
+
+  def share_role(user_id, note_id) do
+    ensure_table()
+
+    case Db.query(
+           """
+           SELECT s.role FROM anticeil_note_shares s
+           JOIN anticeil_community_members m ON m.hub_id = s.colony_id
+           WHERE s.note_id = $1 AND m.user_id = $2
+           ORDER BY CASE s.role WHEN 'edit' THEN 0 WHEN 'comment' THEN 1 ELSE 2 END
+           LIMIT 1
+           """,
+           [to_string(note_id), user_id]
+         ) do
+      {:ok, [row | _]} -> row["role"] || "view"
+      _ -> nil
+    end
+  end
+
+  def can_comment?(user_id, note_id) do
+    if get_owned(user_id, note_id),
+      do: true,
+      else: share_role(user_id, note_id) in ["comment", "edit"]
+  end
+
+  def can_edit?(user_id, note_id) do
+    if get_owned(user_id, note_id),
+      do: true,
+      else: share_role(user_id, note_id) == "edit"
   end
 
   def search(user_id, query, limit \\ @default_limit) do
@@ -180,15 +225,30 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
     if id == "" do
       {:error, "id catatan wajib diisi."}
     else
-      client_version = body["version"]
-      existing = get_owned(user_id, id)
+      cond do
+        existing = get_owned(user_id, id) ->
+          upsert_checked(user_id, id, body, existing)
 
-      if is_integer(client_version) and is_map(existing) and
-           (existing["version"] || 1) != client_version do
-        {:error, {:conflict, existing}}
-      else
-        do_upsert(user_id, id, body)
+        shared = get(user_id, id) ->
+          if share_role(user_id, id) == "edit" do
+            upsert_checked(shared["ownerId"], id, body, shared)
+          else
+            {:error, {:forbidden, shared}}
+          end
+
+        true ->
+          do_upsert(user_id, id, body)
       end
+    end
+  end
+
+  defp upsert_checked(target_user_id, id, body, existing) do
+    client_version = body["version"]
+
+    if is_integer(client_version) and (existing["version"] || 1) != client_version do
+      {:error, {:conflict, existing}}
+    else
+      do_upsert(target_user_id, id, body)
     end
   end
 
@@ -259,6 +319,7 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
       "notes" => decode(row["notes"], nil),
       "notesStatus" => row["notes_status"],
       "notesError" => row["notes_error"],
+      "ownerId" => row["user_id"],
       "version" => row["version"] || 1
     }
   end

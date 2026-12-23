@@ -8,7 +8,7 @@ defmodule Anticeil.Features.Auth.Data.ApiKeys do
   @known_scopes ~w(
     chat:read chat:write
     colonies:read
-    notes:read
+    notes:read notes:write
     connectors:read connectors:write
     flow:read flow:write
     account:read

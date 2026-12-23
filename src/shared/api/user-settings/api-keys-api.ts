@@ -24,6 +24,7 @@ export const API_KEY_SCOPES: ApiKeyScopeOption[] = [
   { value: 'chat:write', label: 'Chat - tulis' },
   { value: 'colonies:read', label: 'Colony - baca' },
   { value: 'notes:read', label: 'Catatan - baca' },
+  { value: 'notes:write', label: 'Catatan - tulis' },
   { value: 'connectors:read', label: 'Konektor - baca' },
   { value: 'connectors:write', label: 'Konektor - tulis' },
   { value: 'flow:read', label: 'Flow - baca' },

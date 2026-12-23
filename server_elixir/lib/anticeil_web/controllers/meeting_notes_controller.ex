@@ -30,6 +30,14 @@ defmodule AnticeilWeb.MeetingNotesController do
             note: note
           })
 
+        {:error, {:forbidden, _note}} ->
+          conn
+          |> put_status(403)
+          |> json(%{
+            success: false,
+            message: "Kamu hanya punya akses lihat untuk catatan ini."
+          })
+
         {:error, message} ->
           conn
           |> put_status(400)
@@ -86,7 +94,7 @@ defmodule AnticeilWeb.MeetingNotesController do
 
   def add_comment(conn, %{"id" => id} = body) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
-      if MeetingNotes.get(user_id, id) do
+      if MeetingNotes.can_comment?(user_id, id) do
         case NoteComments.create(user_id, id, body) do
           {:ok, comment} ->
             json(conn, %{success: true, comment: comment})
@@ -123,7 +131,7 @@ defmodule AnticeilWeb.MeetingNotesController do
   def shares(conn, %{"id" => id}) do
     with {:ok, user_id, conn} <- require_auth_user_id(conn) do
       case MeetingNotes.list_shares(user_id, id) do
-        {:ok, colony_ids} -> json(conn, %{success: true, colonyIds: colony_ids})
+        {:ok, shares} -> json(conn, %{success: true, shares: shares})
         {:error, :not_found} -> not_found(conn)
       end
     else
@@ -140,7 +148,7 @@ defmodule AnticeilWeb.MeetingNotesController do
         |> put_status(400)
         |> json(%{success: false, message: "colonyId wajib diisi."})
       else
-        case MeetingNotes.share(user_id, id, colony_id) do
+        case MeetingNotes.share(user_id, id, colony_id, body["role"]) do
           {:ok, :shared} -> json(conn, %{success: true})
           {:error, :not_found} -> not_found(conn)
         end

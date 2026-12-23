@@ -90,14 +90,14 @@ defmodule AnticeilWeb.MeetingNotesApiTest do
       request(
         :post,
         "/v1/users/me/meeting-notes/note_share_1/share",
-        %{"colonyId" => "hub_test"},
+        %{"colonyId" => "hub_test", "role" => "edit"},
         token
       )
 
     assert share.status == 200
 
     shares = request(:get, "/v1/users/me/meeting-notes/note_share_1/shares", nil, token)
-    assert json_body(shares)["colonyIds"] == ["hub_test"]
+    assert [%{"colonyId" => "hub_test", "role" => "edit"}] = json_body(shares)["shares"]
 
     unshare =
       request(

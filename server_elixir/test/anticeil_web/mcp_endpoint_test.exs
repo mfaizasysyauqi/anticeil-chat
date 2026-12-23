@@ -209,7 +209,7 @@ defmodule AnticeilWeb.McpEndpointTest do
 
   test "searches meeting notes through the MCP tool" do
     session = sign_up("mcp-endpoint-notes@example.com")
-    raw_key = create_api_key(session["token"])
+    raw_key = create_api_key(session["token"], %{"scopes" => ["notes:read", "notes:write"]})
 
     created =
       request(
@@ -241,6 +241,23 @@ defmodule AnticeilWeb.McpEndpointTest do
     assert detail["isError"] == false
     assert detail["structuredContent"]["summary"] == "Kesepakatan anggaran kopi"
     assert [%{"text" => "kita bahas kopi"}] = detail["structuredContent"]["transcript"]
+
+    created_note =
+      call_tool(
+        "anticeil_notes_create",
+        %{
+          "title" => "Catatan dari MCP",
+          "summary" => "dibuat lewat tool",
+          "blocks" => [%{"type" => "heading", "text" => "Agenda rapat"}]
+        },
+        raw_key
+      )
+
+    assert created_note["isError"] == false
+    assert is_binary(created_note["structuredContent"]["id"])
+
+    found = call_tool("anticeil_notes_search", %{"query" => "Agenda rapat"}, raw_key)
+    assert Enum.any?(found["structuredContent"]["notes"], &(&1["title"] == "Catatan dari MCP"))
   end
 
   test "unknown tool returns an MCP tool error" do

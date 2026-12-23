@@ -462,4 +462,8 @@ export const enPart022: Record<string, string> = {
   "Gagal mengirim komentar.": "Failed to send the comment.",
   "Gagal menghapus komentar.": "Failed to delete the comment.",
   "{{count}} orang melihat": "{{count}} people viewing",
+  "Lihat": "View",
+  "Beri komentar": "Comment",
+  "Izin": "Permission",
+  "Gagal mengubah izin.": "Failed to change the permission.",
 };

@@ -384,6 +384,7 @@ defmodule Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController do
     "chat:write" => "Kirim dan ubah pesan",
     "colonies:read" => "Baca colony dan channel",
     "notes:read" => "Baca catatan meeting",
+    "notes:write" => "Membuat dan mengubah catatan meeting",
     "connectors:read" => "Baca data konektor (Gmail, Drive, dan lainnya)",
     "connectors:write" => "Mengubah data konektor",
     "flow:read" => "Baca Flow",

@@ -7,6 +7,7 @@ import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import {
   meetingNotesApi,
   type NoteCommentDto,
+  type NoteShareDto,
 } from '@/features/notetaker/data/services/meeting-notes-api';
 import type { Colony } from '@/core/types';
 
@@ -37,7 +38,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
   const [comments, setComments] = useState<NoteCommentDto[]>([]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [shares, setShares] = useState<string[] | null>(null);
+  const [shares, setShares] = useState<NoteShareDto[] | null>(null);
   const [colonies, setColonies] = useState<Colony[]>([]);
   const [isSharing, setIsSharing] = useState(false);
 
@@ -101,14 +102,17 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
     }
   };
 
-  const shareTo = async (colonyId: string) => {
+  const shareTo = async (colonyId: string, role = 'view') => {
     if (!colonyId || isSharing) return;
 
     setIsSharing(true);
 
     try {
-      await meetingNotesApi.share(noteId, colonyId);
-      setShares((prev) => [...new Set([...(prev || []), colonyId])]);
+      await meetingNotesApi.share(noteId, colonyId, role);
+      setShares((prev) => [
+        ...(prev || []).filter((entry) => entry.colonyId !== colonyId),
+        { colonyId, role },
+      ]);
       toast.success(t('Catatan dibagikan ke colony.'));
     } catch {
       toast.error(t('Gagal membagikan catatan.'));
@@ -117,10 +121,21 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
     }
   };
 
+  const changeRole = async (colonyId: string, role: string) => {
+    try {
+      await meetingNotesApi.share(noteId, colonyId, role);
+      setShares((prev) =>
+        (prev || []).map((entry) => (entry.colonyId === colonyId ? { ...entry, role } : entry)),
+      );
+    } catch {
+      toast.error(t('Gagal mengubah izin.'));
+    }
+  };
+
   const unshareFrom = async (colonyId: string) => {
     try {
       await meetingNotesApi.unshare(noteId, colonyId);
-      setShares((prev) => (prev || []).filter((id) => id !== colonyId));
+      setShares((prev) => (prev || []).filter((entry) => entry.colonyId !== colonyId));
     } catch {
       toast.error(t('Gagal menghentikan berbagi.'));
     }
@@ -145,15 +160,25 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
                   {t('Belum dibagikan ke colony mana pun.')}
                 </span>
               )}
-              {shares.map((id) => (
+              {shares.map((entry) => (
                 <span
-                  key={id}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-2xs font-semibold text-foreground"
+                  key={entry.colonyId}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 py-0.5 pl-2 pr-1 text-2xs font-semibold text-foreground"
                 >
-                  {colonyName(id)}
+                  <span className="max-w-[120px] truncate">{colonyName(entry.colonyId)}</span>
+                  <select
+                    value={entry.role}
+                    onChange={(event) => void changeRole(entry.colonyId, event.target.value)}
+                    className="cursor-pointer bg-transparent text-2xs text-muted-foreground outline-none"
+                    aria-label={t('Izin')}
+                  >
+                    <option value="view">{t('Lihat')}</option>
+                    <option value="comment">{t('Beri komentar')}</option>
+                    <option value="edit">{t('Edit')}</option>
+                  </select>
                   <button
                     type="button"
-                    onClick={() => void unshareFrom(id)}
+                    onClick={() => void unshareFrom(entry.colonyId)}
                     className="text-muted-foreground transition-colors hover:text-destructive cursor-pointer"
                   >
                     <X className="size-3" />
@@ -172,7 +197,7 @@ export function NoteCollaborationPanel({ noteId }: NoteCollaborationPanelProps) 
             >
               <option value="">{t('Bagikan ke colony...')}</option>
               {colonies
-                .filter((colony) => !(shares || []).includes(colony.id))
+                .filter((colony) => !(shares || []).some((entry) => entry.colonyId === colony.id))
                 .map((colony) => (
                   <option key={colony.id} value={colony.id}>
                     {colony.name}

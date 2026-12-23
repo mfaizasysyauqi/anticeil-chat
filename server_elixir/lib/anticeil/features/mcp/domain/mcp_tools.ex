@@ -67,7 +67,8 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
     "anticeil_github_read" => "connectors:read",
     "anticeil_github_create_issue" => "connectors:write",
     "anticeil_notes_search" => "notes:read",
-    "anticeil_notes_get" => "notes:read"
+    "anticeil_notes_get" => "notes:read",
+    "anticeil_notes_create" => "notes:write"
   }
 
   def tools do
@@ -484,7 +485,38 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
           }
         },
         ["meetingId"]
-      )
+      ),
+      %{
+        "name" => "anticeil_notes_create",
+        "title" => "Create meeting note",
+        "description" =>
+          "Create a meeting note in the connected account. Use blocks for free-form content (paragraph, heading, checklist, code, quote, divider).",
+        "inputSchema" =>
+          schema(
+            %{
+              "title" => %{"type" => "string", "description" => "Note title."},
+              "summary" => %{"type" => "string", "description" => "Short summary."},
+              "blocks" => %{
+                "type" => "array",
+                "description" => "Optional content blocks.",
+                "items" => %{
+                  "type" => "object",
+                  "properties" => %{
+                    "type" => %{
+                      "type" => "string",
+                      "enum" => ["paragraph", "heading", "checklist", "code", "quote", "divider"]
+                    },
+                    "text" => %{"type" => "string"},
+                    "checked" => %{"type" => "boolean"}
+                  },
+                  "required" => ["text"]
+                }
+              }
+            },
+            ["title"]
+          ),
+        "annotations" => write_annotations()
+      }
     ]
     |> Enum.map(&Map.put(&1, "requiredScope", required_scope(&1["name"])))
   end
@@ -545,6 +577,7 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
       "anticeil_github_create_issue" -> github_create_issue(user_id, args)
       "anticeil_notes_search" -> notes_search(user_id, args)
       "anticeil_notes_get" -> notes_get(user_id, args)
+      "anticeil_notes_create" -> notes_create(user_id, args)
       other -> {:error, "Unknown tool: #{other}"}
     end
   end
@@ -1043,6 +1076,58 @@ defmodule Anticeil.Features.Mcp.Domain.McpTools do
 
     ok(%{"notes" => notes})
   end
+
+  defp notes_create(user_id, args) do
+    title = trimmed(args["title"])
+
+    with :ok <- require_field(title, "title") do
+      id =
+        "note_#{System.system_time(:millisecond)}_#{:crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower)}"
+
+      notes = %{
+        "summary" => to_string(args["summary"] || ""),
+        "topics" => [],
+        "decisions" => [],
+        "actionItems" => [],
+        "openQuestions" => [],
+        "blocks" => normalize_blocks(args["blocks"])
+      }
+
+      case MeetingNotes.upsert(user_id, %{
+             "id" => id,
+             "title" => title,
+             "notes" => notes,
+             "notesStatus" => "idle"
+           }) do
+        {:ok, note} ->
+          ok(%{"id" => note["id"], "title" => note["title"], "version" => note["version"]})
+
+        {:error, message} ->
+          {:error, to_string(message)}
+      end
+    end
+  end
+
+  defp normalize_blocks(raw) when is_list(raw) do
+    allowed = ~w(paragraph heading checklist code quote divider)
+
+    raw
+    |> Enum.filter(&is_map/1)
+    |> Enum.take(50)
+    |> Enum.with_index()
+    |> Enum.map(fn {block, index} ->
+      type = to_string(block["type"] || "paragraph")
+
+      %{
+        "id" => "blk_#{index}_#{:crypto.strong_rand_bytes(3) |> Base.encode16(case: :lower)}",
+        "type" => if(type in allowed, do: type, else: "paragraph"),
+        "text" => to_string(block["text"] || ""),
+        "checked" => block["checked"] == true
+      }
+    end)
+  end
+
+  defp normalize_blocks(_raw), do: []
 
   defp notes_get(user_id, args) do
     meeting_id = trimmed(args["meetingId"])

@@ -10,6 +10,11 @@ export interface NoteCommentDto {
   createdAt: string;
 }
 
+export interface NoteShareDto {
+  colonyId: string;
+  role: string;
+}
+
 export const meetingNotesApi = {
   list: async (): Promise<MeetingNote[]> => {
     const res = await api.request<{ success: boolean; notes: MeetingNote[] }>(
@@ -64,17 +69,18 @@ export const meetingNotesApi = {
     );
   },
 
-  listShares: async (id: string): Promise<string[]> => {
-    const res = await api.request<{ success: boolean; colonyIds: string[] }>(
+  listShares: async (id: string): Promise<NoteShareDto[]> => {
+    const res = await api.request<{ success: boolean; shares: NoteShareDto[] }>(
       'GET',
       `/v1/users/me/meeting-notes/${encodeURIComponent(id)}/shares`,
     );
-    return Array.isArray(res?.colonyIds) ? res.colonyIds : [];
+    return Array.isArray(res?.shares) ? res.shares : [];
   },
 
-  share: async (id: string, colonyId: string): Promise<void> => {
+  share: async (id: string, colonyId: string, role: string): Promise<void> => {
     await api.request('POST', `/v1/users/me/meeting-notes/${encodeURIComponent(id)}/share`, {
       colonyId,
+      role,
     });
   },
 
