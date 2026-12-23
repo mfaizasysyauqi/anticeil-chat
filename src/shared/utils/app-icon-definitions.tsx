@@ -14,7 +14,7 @@ export interface AnticeilAppIconProps {
  * AnticeilAppIcon
  *
  * Renders the Anticeil insect/geometric logo (ANTICEIL_LOGO_PATH) styled
- * across 22+ Discord-parity aesthetic themes.
+ * across 30+ Discord-parity aesthetic themes.
  */
 export function AnticeilAppIcon({
   iconId = 'default',
@@ -45,6 +45,11 @@ export function AnticeilAppIcon({
     case 'crt':
     case 'camo':
     case 'sakura':
+    case 'ocean':
+    case 'sunset':
+    case 'forest':
+    case 'noir':
+    case 'paper':
       return renderPollenAppIcon(normalizedId, rounded, className);
 
     case 'vice_city':
@@ -58,6 +63,11 @@ export function AnticeilAppIcon({
     case 'swirl':
     case 'cotton_candy':
     case 'pirate':
+    case 'aurora':
+    case 'neon_rose':
+    case 'terminal':
+    case 'frost':
+    case 'lunar':
       return renderNectarAppIcon(normalizedId, rounded, className);
 
     case 'gold':
@@ -94,6 +104,44 @@ export function AnticeilAppIcon({
             className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_0_10px_rgba(239,68,68,1)]"
           >
             <path d={ANTICEIL_LOGO_PATH} fill="#ef4444" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'phantom':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#0d0117] border border-violet-500/60 shadow-[0_0_14px_rgba(139,92,246,0.45)]',
+            rounded,
+            className,
+          )}
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(139,92,246,0.5)_0%,transparent_60%)] pointer-events-none" />
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_0_10px_rgba(196,181,253,0.9)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#ddd6fe" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'emerald':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-linear-to-br from-emerald-950 via-emerald-800 to-teal-900 border-2 border-emerald-300/70 shadow-[0_0_12px_rgba(16,185,129,0.4)]',
+            rounded,
+            className,
+          )}
+        >
+          <div className="absolute inset-0 bg-linear-to-tr from-transparent via-emerald-200/15 to-transparent pointer-events-none" />
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#ecfdf5" fillRule="evenodd" />
           </svg>
         </div>
       );

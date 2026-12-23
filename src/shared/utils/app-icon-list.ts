@@ -16,6 +16,11 @@ export const APP_ICON_LIST: AppIconDefinition[] = [
   { id: 'manga', name: 'Manga Speed Lines', tier: 'pollen' },
   { id: 'camo', name: 'Tactical Camo', tier: 'pollen' },
   { id: 'sakura', name: 'Sakura Blossom', tier: 'pollen' },
+  { id: 'ocean', name: 'Deep Ocean', tier: 'pollen' },
+  { id: 'sunset', name: 'Sunset Horizon', tier: 'pollen' },
+  { id: 'forest', name: 'Forest Moss', tier: 'pollen' },
+  { id: 'noir', name: 'Film Noir', tier: 'pollen' },
+  { id: 'paper', name: 'Warm Paper', tier: 'pollen' },
 
   { id: 'vice_city', name: 'Vice City 2026', tier: 'nectar', badge: '20D LEFT', isLimitedTime: true },
   { id: 'synthwave', name: '80s Synthwave', tier: 'nectar' },
@@ -28,9 +33,16 @@ export const APP_ICON_LIST: AppIconDefinition[] = [
   { id: 'swirl', name: 'Psychedelic Swirl', tier: 'nectar' },
   { id: 'cotton_candy', name: 'Cotton Candy Dream', tier: 'nectar' },
   { id: 'pirate', name: 'Pirate Deck', tier: 'nectar' },
+  { id: 'aurora', name: 'Aurora Borealis', tier: 'nectar' },
+  { id: 'neon_rose', name: 'Neon Rose', tier: 'nectar' },
+  { id: 'terminal', name: 'Amber Terminal', tier: 'nectar' },
+  { id: 'frost', name: 'Arctic Frost', tier: 'nectar' },
+  { id: 'lunar', name: 'Lunar Silver', tier: 'nectar' },
 
   { id: 'gold', name: 'Gold Prestige 👑', tier: 'royal' },
   { id: 'demon', name: 'Crimson Demon 👑', tier: 'royal' },
+  { id: 'phantom', name: 'Phantom Violet 👑', tier: 'royal' },
+  { id: 'emerald', name: 'Emerald Crown 👑', tier: 'royal' },
 ];
 
 export function getAppIconConfig(id: string): AppIconDefinition {
