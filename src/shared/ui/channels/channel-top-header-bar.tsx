@@ -124,6 +124,12 @@ export function ChannelTopHeaderBar({
     activeChannel?.id?.startsWith('gdm-')
   );
 
+  const openOverflowTarget = (target: 'threads' | 'notifications' | 'pinned') => {
+    setIsThreadsPopoverOpen(target === 'threads');
+    setIsNotificationDropdownOpen(target === 'notifications');
+    setIsPinnedPopoverOpen(target === 'pinned');
+  };
+
   return (
     <div className={`sticky top-0 z-20 h-12 border-b border-sidebar-border ${channelPaddingClass} flex items-center justify-between shrink-0 bg-background overflow-hidden`}>
       <ChannelHeaderTitle
@@ -154,7 +160,8 @@ export function ChannelTopHeaderBar({
             <DropdownMenuContent align="end" className="w-52">
               {!isDmMode && (
                 <DropdownMenuItem
-                  onSelect={() => setIsThreadsPopoverOpen(true)}
+                  onSelect={() => openOverflowTarget('threads')}
+                  onPointerEnter={() => openOverflowTarget('threads')}
                   className="gap-2 cursor-pointer"
                 >
                   <MessagesSquare className="size-3.5 text-muted-foreground" />
@@ -168,7 +175,8 @@ export function ChannelTopHeaderBar({
               )}
               {!isDmMode && (
                 <DropdownMenuItem
-                  onSelect={() => setIsNotificationDropdownOpen(true)}
+                  onSelect={() => openOverflowTarget('notifications')}
+                  onPointerEnter={() => openOverflowTarget('notifications')}
                   className="gap-2 cursor-pointer"
                 >
                   <Bell className="size-3.5 text-muted-foreground" />
@@ -176,7 +184,8 @@ export function ChannelTopHeaderBar({
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
-                onSelect={() => setIsPinnedPopoverOpen(true)}
+                onSelect={() => openOverflowTarget('pinned')}
+                onPointerEnter={() => openOverflowTarget('pinned')}
                 className="gap-2 cursor-pointer"
               >
                 <Pin className="size-3.5 text-muted-foreground" />
