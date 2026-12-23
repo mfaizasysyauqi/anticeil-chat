@@ -38,15 +38,21 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
     else
       effective_query =
         cond do
-          query == "" and page > 1 ->
-            Enum.at(@discovery_queries, rem(page - 2, length(@discovery_queries)))
-
           query != "" and page > 1 ->
             suffix = Enum.at(@search_page_suffixes, rem(page - 1, length(@search_page_suffixes)))
             if suffix == "", do: query, else: "#{query} #{suffix}"
 
-          true ->
+          query != "" ->
             query
+
+          page > 1 ->
+            Enum.at(@discovery_queries, rem(page - 2, length(@discovery_queries)))
+
+          category != "" ->
+            category
+
+          true ->
+            ""
         end
 
       fetch_and_extract(effective_query, page, cache_key, cached)
