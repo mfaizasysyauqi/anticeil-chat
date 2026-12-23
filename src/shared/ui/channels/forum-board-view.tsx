@@ -20,6 +20,8 @@ import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
+import { chatBackgroundStyle } from '@/shared/utils/chat-background';
 import type { ForumChannelViewProps } from '@/shared/ui/channels/forum-channel-view-types';
 
 export function ForumBoardView({
@@ -42,6 +44,7 @@ export function ForumBoardView({
   t,
 }: ForumChannelViewProps) {
   const { t: tx, locale } = useTranslation();
+  const chatBackground = useChatBackground();
   const filteredForumPosts = (() => {
     let list = [...channelThreadsList];
     if (forumSearchQuery.trim()) {
@@ -70,34 +73,37 @@ export function ForumBoardView({
 
   // 2. Forum Board List View
   return (
-    <div className="flex-1 min-h-0 flex flex-col w-full h-full bg-background text-foreground">
+    <div
+      style={chatBackgroundStyle(chatBackground)}
+      className="flex-1 min-h-0 flex flex-col w-full h-full bg-background text-foreground"
+    >
       {/* Top Search & Actions Bar */}
-      <div className={`${channelPaddingClass} py-3 border-b border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card/40 shrink-0`}>
+      <div className={cn('flex h-12 items-center justify-between gap-2 border-b border-sidebar-border bg-background shrink-0', channelPaddingClass)}>
         {/* Search or create a post input */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 min-w-0 max-w-md">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
             value={forumSearchQuery}
             onChange={(e) => setForumSearchQuery(e.target.value)}
             placeholder={t('Search or create a post...')}
-            className="pl-9 text-xs h-9 bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
+            className="h-8 pl-9 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
           />
         </div>
 
         {/* Right actions: Sort & View, + New Post */}
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex items-center gap-2 shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 text-xs gap-1.5 bg-muted border-border text-foreground hover:bg-accent cursor-pointer"
+                className="h-8 text-xs gap-1.5 bg-muted border-border text-foreground hover:bg-accent cursor-pointer"
               >
                 <TrendingUp className="size-3.5 text-muted-foreground" />
-                <span>
+                <span className="hidden sm:inline">
                   {forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
                 </span>
-                <ChevronDown className="size-3 text-muted-foreground" />
+                <ChevronDown className="size-3 text-muted-foreground hidden sm:block" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="text-xs bg-background border-border text-foreground">
@@ -118,10 +124,10 @@ export function ForumBoardView({
 
           <Button
             onClick={() => setIsForumComposerOpen((prev) => !prev)}
-            className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
+            className="h-8 px-3 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
           >
             <Plus className="size-4" />
-            <span>{t('New Post')}</span>
+            <span className="hidden sm:inline">{t('New Post')}</span>
           </Button>
         </div>
       </div>
