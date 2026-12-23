@@ -422,6 +422,11 @@ export const enPart022: Record<string, string> = {
     "Drag the image to reposition it, then save.",
   "Pembaruan aplikasi tersedia": "App update available",
   "Mode offline: menampilkan pesan tersimpan.": "Offline mode: showing saved messages.",
+  "Tidak ada koneksi. Pesan disimpan dan akan dikirim saat online.":
+    "No connection. The message is saved and will be sent when you are online.",
+  "Pesan tertunda terkirim.": "Pending message sent.",
+  "Hapus data offline": "Clear offline data",
+  "Data offline dihapus.": "Offline data cleared.",
   "Versi {{version}} sudah tersedia untuk aplikasi {{platform}}. Perbarui untuk mendapatkan perbaikan terbaru.":
     "Version {{version}} is available for the {{platform}} app. Update to get the latest fixes.",
   "Nanti": "Later",

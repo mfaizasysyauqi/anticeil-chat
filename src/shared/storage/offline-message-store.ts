@@ -1,6 +1,7 @@
 const DB_NAME = 'anticeil-offline-v1';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const MESSAGES_STORE = 'messages';
+const OUTBOX_STORE = 'outbox';
 const CHANNEL_INDEX = 'channelId';
 const SAVED_INDEX = 'savedAt';
 const MAX_MESSAGES_PER_CHANNEL = 200;
@@ -13,6 +14,13 @@ interface OfflineMessageRow {
   createdAt: string;
   payload: unknown;
   savedAt: number;
+}
+
+export interface OutboxMessage<Payload = unknown> {
+  id: string;
+  channelId: string;
+  payload: Payload;
+  createdAt: number;
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -34,6 +42,9 @@ function openDb(): Promise<IDBDatabase> {
         const store = db.createObjectStore(MESSAGES_STORE, { keyPath: 'id' });
         store.createIndex(CHANNEL_INDEX, 'channelId');
         store.createIndex(SAVED_INDEX, 'savedAt');
+      }
+      if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
+        db.createObjectStore(OUTBOX_STORE, { keyPath: 'id' });
       }
     };
 
@@ -120,8 +131,69 @@ export async function clearOfflineMessages(): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(MESSAGES_STORE, 'readwrite');
+      const tx = db.transaction([MESSAGES_STORE, OUTBOX_STORE], 'readwrite');
       tx.objectStore(MESSAGES_STORE).clear();
+      tx.objectStore(OUTBOX_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+export async function enqueueOutboxMessage({
+  channelId,
+  payload,
+}: {
+  channelId: string;
+  payload: unknown;
+}): Promise<string | null> {
+  if (!channelId) return null;
+
+  try {
+    const db = await openDb();
+    const id = `outbox_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const row: OutboxMessage = { id, channelId, payload, createdAt: Date.now() };
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(OUTBOX_STORE, 'readwrite');
+      tx.objectStore(OUTBOX_STORE).put(row);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+export async function listOutboxMessages<Payload = unknown>(): Promise<OutboxMessage<Payload>[]> {
+  try {
+    const db = await openDb();
+
+    return await new Promise<OutboxMessage<Payload>[]>((resolve) => {
+      const tx = db.transaction(OUTBOX_STORE, 'readonly');
+      const request = tx.objectStore(OUTBOX_STORE).getAll();
+
+      request.onsuccess = () => {
+        const rows = (request.result || []) as OutboxMessage<Payload>[];
+        rows.sort((a, b) => a.createdAt - b.createdAt);
+        resolve(rows);
+      };
+
+      request.onerror = () => resolve([]);
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function deleteOutboxMessage(id: string): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(OUTBOX_STORE, 'readwrite');
+      tx.objectStore(OUTBOX_STORE).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

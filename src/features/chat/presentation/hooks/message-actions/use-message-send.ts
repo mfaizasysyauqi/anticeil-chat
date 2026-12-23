@@ -4,6 +4,7 @@ import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/sh
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/shared/hooks/permissions-evaluator';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
+import { enqueueOutboxMessage } from '@/shared/storage/offline-message-store';
 import type { ColonyMessage } from '@/core/types';
 import { dispatchMentionNotifications } from '@/features/chat/presentation/hooks/message-actions/dispatch-mention-notifications';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
@@ -191,6 +192,18 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       });
     } catch (err: any) {
       console.error('Failed to send message', err);
+      const status = err?.status ?? err?.response?.status;
+      const isNetworkError = !status;
+
+      if (isNetworkError && (!finalAttachments || finalAttachments.length === 0)) {
+        const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload });
+
+        if (queued) {
+          toast.info(t('Tidak ada koneksi. Pesan disimpan dan akan dikirim saat online.'));
+          return;
+        }
+      }
+
       if (!customContent) {
         setInputText((prev) => prev || contentToSend);
       }

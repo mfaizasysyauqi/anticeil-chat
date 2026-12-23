@@ -4,6 +4,7 @@ import { renderFormattedMessage } from '@/shared/utils/format-message';;
 import type { ChatPageContentProps } from '@/features/chat/presentation/components/chat-page-content';
 import { buildChatPageProps } from '@/features/chat/presentation/hooks/use-colony-props-builder';
 import { useOlderMessagesPaging } from '@/features/chat/presentation/hooks/use-older-messages';
+import { useOfflineOutbox } from '@/features/chat/presentation/hooks/use-offline-outbox';
 import { useFeedAutoScroll } from '@/features/chat/presentation/hooks/use-feed-auto-scroll';
 import { useFileAttachments } from '@/features/chat/presentation/hooks/use-file-attachments';
 import { useMessageActions } from '@/features/chat/presentation/hooks/use-message-actions';
@@ -87,6 +88,8 @@ export function useColonyPageState(): ChatPageContentProps {
     endRef: shell.messagesEndRef,
     unreadCount: shell.activeUnreadCount,
   });
+
+  useOfflineOutbox({ setMessagesMap: shell.setMessagesMap, t: shell.t });
 
   const messageActions = useMessageActions({
     currentUser: shell.currentUser,

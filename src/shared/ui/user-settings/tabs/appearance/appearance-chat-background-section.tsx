@@ -13,6 +13,7 @@ import {
 } from '@/shared/api/user-settings/user-settings-storage';
 import type { UserSettings } from '@/shared/api/user-settings/user-settings-types';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
+import { clearOfflineMessages } from '@/shared/storage/offline-message-store';
 import {
   DEFAULT_CHAT_BACKGROUND_OPACITY,
   MAX_CHAT_BACKGROUND_OPACITY,
@@ -330,6 +331,17 @@ export function AppearanceChatBackgroundSection() {
           onChange={(event) => handleFile(event.target.files?.[0])}
         />
       </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          void clearOfflineMessages().then(() => toast.success(t('Data offline dihapus.')));
+        }}
+        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-2xs font-semibold text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-colors cursor-pointer"
+      >
+        <Trash2 className="size-3" />
+        {t('Hapus data offline')}
+      </button>
 
       {isDirty && (
         <div className="fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4 pointer-events-none">

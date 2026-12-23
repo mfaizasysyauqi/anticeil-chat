@@ -8,7 +8,7 @@ import {
 } from '@/shared/native/native-notifications';
 import { speakWithTtsEngine } from '@/shared/api/voice/tts-service';
 import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/shared/media/media-vault';
-import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
+import { mirrorChannelMessages } from '@/shared/storage/offline-message-store';import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 
 export function createMessageHandlers(ctx: ColonySocketContext) {
   const {
@@ -43,6 +43,7 @@ export function createMessageHandlers(ctx: ColonySocketContext) {
 
   const handleIncomingMessage = (newMsg: ColonyMessage) => {
     if (!newMsg?.channelId) return;
+    void mirrorChannelMessages(newMsg.channelId, [newMsg]);
     if (newMsg.attachments && newMsg.attachments.length > 0) {
       autoDownloadChannelMedia([newMsg]);
     }
