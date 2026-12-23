@@ -57,6 +57,7 @@ export const messagesApi = {
       isAgeRestrictedCommand?: boolean;
       isSpam?: boolean;
       sensitivity?: 'mature' | 'graphic';
+      clientMessageId?: string;
     },
   ): Promise<ColonyMessage> {
     const res = await api.request<any>('POST', `/v1/colony/channels/${channelId}/messages`, {

@@ -8,7 +8,7 @@ import {
 } from '@/shared/native/native-notifications';
 import { speakWithTtsEngine } from '@/shared/api/voice/tts-service';
 import { autoDownloadChannelMedia, getCanonicalMediaKey, markMediaKeyExpired } from '@/shared/media/media-vault';
-import { mirrorChannelMessages } from '@/shared/storage/offline-message-store';import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
+import { deleteOfflineMessage, mirrorChannelMessages } from '@/shared/storage/offline-message-store';import type { ColonySocketContext } from '@/features/chat/presentation/hooks/colony-socket/colony-socket-context';
 
 export function createMessageHandlers(ctx: ColonySocketContext) {
   const {
@@ -176,6 +176,7 @@ export function createMessageHandlers(ctx: ColonySocketContext) {
     if (deletedForUserId && currentUser?.id && String(deletedForUserId) !== String(currentUser.id)) {
       return;
     }
+    void deleteOfflineMessage(id);
     setMessagesMap((prev) => {
       const ch = channelId || activeChannelId;
       const list = prev[ch] || [];
@@ -278,6 +279,7 @@ export function createMessageHandlers(ctx: ColonySocketContext) {
         const index = list.findIndex((m) => m.id === updatedMsg.id);
         if (index < 0) continue;
         const merged = { ...list[index], ...updatedMsg };
+        void mirrorChannelMessages(key, [merged]);
         next[key] = [...list.slice(0, index), merged, ...list.slice(index + 1)];
         changed = true;
       }

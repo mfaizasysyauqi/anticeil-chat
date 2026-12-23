@@ -1,7 +1,8 @@
 const DB_NAME = 'anticeil-offline-v1';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const MESSAGES_STORE = 'messages';
 const OUTBOX_STORE = 'outbox';
+const META_STORE = 'meta';
 const CHANNEL_INDEX = 'channelId';
 const SAVED_INDEX = 'savedAt';
 const MAX_MESSAGES_PER_CHANNEL = 200;
@@ -47,6 +48,9 @@ function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
         db.createObjectStore(OUTBOX_STORE, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(META_STORE)) {
+        db.createObjectStore(META_STORE, { keyPath: 'key' });
       }
     };
 
@@ -222,6 +226,116 @@ export async function updateOutboxMessage(
       tx.onerror = () => reject(tx.error);
     });
   } catch {}
+}
+
+export async function deleteOfflineMessage(id: string): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(MESSAGES_STORE, 'readwrite');
+      tx.objectStore(MESSAGES_STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+export async function reconcileChannelMessages(
+  channelId: string,
+  serverMessages: unknown[],
+): Promise<void> {
+  if (!channelId || !Array.isArray(serverMessages) || serverMessages.length === 0) return;
+
+  try {
+    const db = await openDb();
+    const existing = await readChannelRows(db, channelId);
+
+    const serverIds = new Set<string>();
+    const createdAtValues: string[] = [];
+
+    for (const message of serverMessages) {
+      const id = readStringField(message, 'id');
+      if (!id) continue;
+      serverIds.add(id);
+      const createdAt = readStringField(message, 'createdAt');
+      if (createdAt) createdAtValues.push(createdAt);
+    }
+
+    createdAtValues.sort();
+    const windowStart = createdAtValues[0] || '';
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(MESSAGES_STORE, 'readwrite');
+      const store = tx.objectStore(MESSAGES_STORE);
+      const savedAt = Date.now();
+
+      for (const message of serverMessages) {
+        const id = readStringField(message, 'id');
+        if (!id) continue;
+
+        store.put({
+          id,
+          channelId,
+          createdAt: readStringField(message, 'createdAt'),
+          payload: message,
+          savedAt,
+        } satisfies OfflineMessageRow);
+      }
+
+      for (const row of existing) {
+        if (serverIds.has(row.id)) continue;
+        if (windowStart !== '' && row.createdAt < windowStart) continue;
+        store.delete(row.id);
+      }
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+export async function setChannelSyncedAt(channelId: string, value: number): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(META_STORE, 'readwrite');
+      tx.objectStore(META_STORE).put({ key: `syncedAt:${channelId}`, value });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {}
+}
+
+export async function getChannelSyncedAt(channelId: string): Promise<number | null> {
+  try {
+    const db = await openDb();
+
+    return await new Promise<number | null>((resolve) => {
+      const tx = db.transaction(META_STORE, 'readonly');
+      const request = tx.objectStore(META_STORE).get(`syncedAt:${channelId}`);
+
+      request.onsuccess = () => {
+        const row = request.result as { value?: unknown } | undefined;
+        resolve(typeof row?.value === 'number' ? row.value : null);
+      };
+
+      request.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+}
+
+function readChannelRows(db: IDBDatabase, channelId: string): Promise<OfflineMessageRow[]> {
+  return new Promise((resolve) => {
+    const tx = db.transaction(MESSAGES_STORE, 'readonly');
+    const index = tx.objectStore(MESSAGES_STORE).index(CHANNEL_INDEX);
+    const request = index.getAll(IDBKeyRange.only(channelId));
+
+    request.onsuccess = () => resolve((request.result || []) as OfflineMessageRow[]);
+    request.onerror = () => resolve([]);
+  });
 }
 
 async function prune(db: IDBDatabase): Promise<void> {

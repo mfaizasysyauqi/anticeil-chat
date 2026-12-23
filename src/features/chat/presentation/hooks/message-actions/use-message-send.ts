@@ -121,6 +121,8 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       (payload as any).isAgeRestrictedCommand = true;
     }
 
+    const outbound = { ...payload, clientMessageId: newClientMessageId() };
+
     if (!customContent) {
       setInputText('');
     }
@@ -129,7 +131,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
     setReplyingToMessage?.(null);
 
     try {
-      const saved = await sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, outbound);
       if ((saved as any)?.queuedAsMessageRequest) {
         toast.info(
           (saved as any).message ||
@@ -197,7 +199,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       const isNetworkError = !status;
 
       if (isNetworkError) {
-        const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload });
+        const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload: outbound });
 
         if (queued) {
           notifyOutboxChanged();
@@ -224,4 +226,8 @@ export function useMessageSend(options: UseMessageActionsOptions) {
   };
 
   return handleSendMessage;
+}
+
+function newClientMessageId(): string {
+  return `cmsg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }

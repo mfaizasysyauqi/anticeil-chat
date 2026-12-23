@@ -24,10 +24,75 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
 
       access ->
         case slowmode_block(caller_id, channel_id, access) do
-          nil -> do_create(caller_id, channel_id, body, principal)
-          error -> error
+          nil ->
+            case replay_idempotent(caller_id, channel_id, body) do
+              {:ok, message} ->
+                {:ok, message}
+
+              :miss ->
+                result = do_create(caller_id, channel_id, body, principal)
+                remember_idempotent(caller_id, channel_id, body, result)
+                result
+            end
+
+          error ->
+            error
         end
     end
+  end
+
+  @idempotency_ttl_ms 10 * 60 * 1000
+
+  defp replay_idempotent(caller_id, channel_id, body) do
+    case client_message_id(body) do
+      "" ->
+        :miss
+
+      client_id ->
+        case Anticeil.Core.Kv.get(idempotency_key(caller_id, channel_id, client_id), nil) do
+          %{"message" => message, "storedAt" => stored_at}
+          when is_map(message) and is_number(stored_at) ->
+            if System.system_time(:millisecond) - stored_at <= @idempotency_ttl_ms do
+              {:ok, message}
+            else
+              :miss
+            end
+
+          _ ->
+            :miss
+        end
+    end
+  end
+
+  defp remember_idempotent(caller_id, channel_id, body, {:ok, message}) when is_map(message) do
+    case client_message_id(body) do
+      "" ->
+        :ok
+
+      client_id ->
+        Anticeil.Core.Kv.set(idempotency_key(caller_id, channel_id, client_id), %{
+          "message" => message,
+          "storedAt" => System.system_time(:millisecond)
+        })
+    end
+  end
+
+  defp remember_idempotent(_caller_id, _channel_id, _body, _result), do: :ok
+
+  defp client_message_id(body) when is_map(body) do
+    value = body["clientMessageId"] || body["client_message_id"]
+
+    if is_binary(value) do
+      value |> String.trim() |> String.slice(0, 80)
+    else
+      ""
+    end
+  end
+
+  defp client_message_id(_body), do: ""
+
+  defp idempotency_key(caller_id, channel_id, client_id) do
+    "message_idem_#{caller_id}_#{channel_id}_#{client_id}"
   end
 
   defp slowmode_block(caller_id, channel_id, access) do
