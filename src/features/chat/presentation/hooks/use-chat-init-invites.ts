@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useEffect } from 'react';
 import { extractInviteCode, getSafeStoredPendingInvite } from '@/shared/api/colonies/colonies-api';
 import { authenticationSession } from '@/shared/hooks/chat-init.shared';
@@ -49,7 +50,7 @@ export function useChatInitInvites({
       const urlParams = new URLSearchParams(window.location.search);
       const urlFamilyCode =
         urlParams.get('family_code') ||
-        (window.location.pathname.toLowerCase().startsWith('/family-pair') ? urlParams.get('code') : null);
+        (appPathname().toLowerCase().startsWith('/family-pair') ? urlParams.get('code') : null);
       const pendingFamilyCode = (
         urlFamilyCode ||
         sessionStorage.getItem('anticeil_pending_family_code') ||
@@ -60,10 +61,10 @@ export function useChatInitInvites({
 
       if (pendingFamilyCode) {
         sessionStorage.setItem('anticeil_pending_family_code', pendingFamilyCode);
-        if (urlFamilyCode || window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+        if (urlFamilyCode || appPathname().toLowerCase().startsWith('/family-pair')) {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete('family_code');
-          if (window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+          if (appPathname().toLowerCase().startsWith('/family-pair')) {
             cleanUrl.searchParams.delete('code');
             cleanUrl.pathname = '/antapps';
           }

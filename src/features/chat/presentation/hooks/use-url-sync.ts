@@ -1,3 +1,4 @@
+import { appPathname, withAppBase } from '@/shared/utils/app-base';
 import { useEffect } from 'react';
 import { isAtlasAddonsPath } from '@/shared/utils/atlas/atlas-addons-route';
 
@@ -51,7 +52,7 @@ export function useUrlSync({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const rawPathname = window.location.pathname;
+      const rawPathname = appPathname();
       const pathname = rawPathname.toLowerCase();
 
       if (isAtlasPathname(pathname)) {
@@ -140,7 +141,7 @@ export function useUrlSync({
   useEffect(() => {
     const handlePopState = () => {
       try {
-        const rawPathname = window.location.pathname;
+        const rawPathname = appPathname();
       const pathname = rawPathname.toLowerCase();
         if (isAtlasPathname(pathname)) {
           setHomeView?.('ai');
@@ -245,8 +246,8 @@ export function useUrlSync({
       } else if (homeView) {
         switch (homeView) {
           case 'ai':
-            targetPath = isAtlasAddonsPath(window.location.pathname)
-              ? window.location.pathname
+            targetPath = isAtlasAddonsPath(appPathname())
+              ? appPathname()
               : '/atlas';
             break;
           case 'apps':
@@ -271,10 +272,10 @@ export function useUrlSync({
             targetPath = '/colonies';
             break;
           case 'friends': {
-            const currentPath = window.location.pathname.toLowerCase();
+            const currentPath = appPathname().toLowerCase();
             targetPath =
               currentPath === '/messages' || currentPath === '/channels/@me'
-                ? window.location.pathname
+                ? appPathname()
                 : '/friends';
             break;
           }
@@ -290,7 +291,7 @@ export function useUrlSync({
         }
       }
 
-      const currentPath = window.location.pathname;
+      const currentPath = appPathname();
       const url = new URL(window.location.href);
 
       if (
@@ -327,7 +328,7 @@ export function useUrlSync({
       const newSearch = url.search ? url.search : '';
       const currentSearch = window.location.search;
       if (currentPath !== targetPath || currentSearch !== newSearch) {
-        window.history.replaceState(null, '', targetPath + newSearch);
+        window.history.replaceState(null, '', withAppBase(targetPath) + newSearch);
       }
     } catch {}
   }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedAntAppId, channelsCount, isAntAppOpen]);

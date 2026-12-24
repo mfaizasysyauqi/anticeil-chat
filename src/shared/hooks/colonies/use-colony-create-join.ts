@@ -1,3 +1,4 @@
+import { appPathname, withAppBase } from '@/shared/utils/app-base';
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
@@ -185,7 +186,7 @@ export function useColonyCreateJoin({
       const colonyChannels = await getChannels(joinedHub.id);
       if (colonyChannels && colonyChannels.length > 0) {
         setChannels((prev) => [...prev.filter((c) => c.colonyId !== joinedHub.id), ...colonyChannels]);
-        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const pathParts = appPathname().split('/').filter(Boolean);
         const pathChannel = pathParts[0] === 'channels' && pathParts[2] && pathParts[2] !== '@me' ? pathParts[2] : null;
         const targetChannelParam = new URLSearchParams(window.location.search).get('channel') || pathChannel;
         const targetActivityParam = new URLSearchParams(window.location.search).get('activity');
@@ -222,7 +223,7 @@ export function useColonyCreateJoin({
         url.searchParams.delete('hub');
         url.searchParams.delete('colony');
         const nextPath = `/channels/${joinedHub.id}${targetChannelId ? `/${targetChannelId}` : ''}`;
-        window.history.replaceState({}, '', nextPath + (url.search ? url.search : ''));
+        window.history.replaceState({}, '', withAppBase(nextPath) + (url.search ? url.search : ''));
       }
     } catch (err: any) {
       if ((err?.code === 'CAPTCHA_REQUIRED' || err?.data?.error === 'CAPTCHA_REQUIRED') && err?.data?.challenge) {

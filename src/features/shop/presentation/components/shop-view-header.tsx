@@ -1,3 +1,4 @@
+import { withAppBase } from '@/shared/utils/app-base';
 import { Heart, ChevronDown, Target, Plus } from 'lucide-react';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import { DewBalancePopover } from '@/shared/ui/dew-balance-popover';
@@ -234,7 +235,7 @@ export function ShopViewHeader({
             if (onNavigateSection) {
               onNavigateSection('quests');
             } else {
-              window.location.pathname = '/quests';
+              window.location.assign(withAppBase('/quests'));
             }
           }}
         />

@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useState, useEffect } from 'react';
 import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
 
@@ -14,7 +15,7 @@ export function useVoiceCallState({ socket }: UseVoiceCallStateOptions = {}) {
       if (chParam && (chParam.includes('voice') || p.get('activity'))) {
         return chParam;
       }
-      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      const pathParts = appPathname().split('/').filter(Boolean);
       const pathChannel =
         pathParts[0] === 'channels' && pathParts[2] && pathParts[2] !== '@me'
           ? pathParts[2]

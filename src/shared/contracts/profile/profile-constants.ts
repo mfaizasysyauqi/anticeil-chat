@@ -1,3 +1,4 @@
+import { withAppBase } from '@/shared/utils/app-base';
 import type React from 'react';
 import {
   getContrastCssVars,
@@ -199,7 +200,7 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
 
 export function getProfileEffectThumbUrl(id?: string | null): string | null {
   if (!id || id === 'none') return null;
-  return `/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`;
+  return withAppBase(`/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`);
 }
 
 export function getProfileEffectPreviewUrl(

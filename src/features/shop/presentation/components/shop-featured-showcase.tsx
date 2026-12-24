@@ -1,3 +1,4 @@
+import { withAppBase } from '@/shared/utils/app-base';
 import { useMemo, useState } from 'react';
 import { ArrowRight, Shuffle, Sparkles } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
@@ -14,20 +15,20 @@ export interface ShopFeaturedShowcaseProps {
   currentUser?: any;
 }
 
-const HERO_BANNER_URL = '/shop/banners/originals-hero.jpg';
+const HERO_BANNER_URL = withAppBase('/shop/banners/originals-hero.jpg');
 const PROMO_BANNERS = [
   {
     id: 'obsidian_frames',
     title: 'Bingkai & Obsidian',
     subtitle: 'Bingkai profil 3D bertepi tajam dan ornamen cyber neon.',
-    imageUrl: '/shop/banners/promo-obsidian-frames.jpg',
+    imageUrl: withAppBase('/shop/banners/promo-obsidian-frames.jpg'),
     category: 'profile_frame',
   },
   {
     id: 'crimson_lanterns',
     title: 'Lentera & Efek Senja',
     subtitle: 'Efek profil animasi dan dekorasi bernuansa hangat senja.',
-    imageUrl: '/shop/banners/promo-crimson-lanterns.jpg',
+    imageUrl: withAppBase('/shop/banners/promo-crimson-lanterns.jpg'),
     category: 'profile_effect',
   },
 ] as const;

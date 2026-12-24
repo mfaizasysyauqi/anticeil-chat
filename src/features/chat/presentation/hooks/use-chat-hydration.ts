@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useEffect, useRef } from 'react';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
@@ -131,7 +132,7 @@ export function useChatHydration(props: UseChatInitLoaderProps) {
             const mergedAllChannels = [...storedDms, ...serverChannels];
             setChannels(mergedAllChannels);
 
-            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            const pathParts = appPathname().split('/').filter(Boolean);
             const pathChannelId =
               pathParts[0] === 'channels'
                 ? pathParts[1] === '@me'

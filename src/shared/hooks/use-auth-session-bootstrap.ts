@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
 import { api, clearMemoryToken, getAuthToken, hasSessionHint, persistAuthToken } from '@/core/network/api';
@@ -70,7 +71,7 @@ export function useAuthSessionBootstrap({
     const activityParam = params.get('activity');
     const familyCodeParam =
       params.get('family_code') ||
-      (window.location.pathname.toLowerCase().startsWith('/family-pair') ? params.get('code') : null);
+      (appPathname().toLowerCase().startsWith('/family-pair') ? params.get('code') : null);
 
     if (inviteParam) {
       try {

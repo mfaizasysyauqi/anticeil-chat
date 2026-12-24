@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useEffect, useRef } from 'react';
 import type { ColonyChannel } from '@/core/types';
 import { hasHydratedUnreadCounts } from '@/shared/utils/rail-utils';
@@ -80,10 +81,10 @@ function resolveUnreadEntry(): UnreadEntry | null {
   const params = new URLSearchParams(window.location.search);
   if (params.get('channel') || params.has('invite') || params.has('family_code')) return null;
 
-  const pathname = window.location.pathname.toLowerCase();
+  const pathname = appPathname().toLowerCase();
   if (pathname === '/messages') return { scope: 'all' };
 
-  const parts = window.location.pathname.split('/').filter(Boolean);
+  const parts = appPathname().split('/').filter(Boolean);
   if (parts[0] !== 'channels') return null;
   if (parts[1] === '@me' && !parts[2]) return { scope: 'home' };
   if (parts[1] && parts[1] !== '@me' && !parts[2]) {

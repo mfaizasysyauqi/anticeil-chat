@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
@@ -81,7 +82,7 @@ export function StandaloneAntAppStage({
   ) : null;
 
   const sendToFloating = useCallback(() => {
-    openFloatingAntApp(app, 'window', `${window.location.pathname}${window.location.search}`);
+    openFloatingAntApp(app, 'window', `${appPathname()}${window.location.search}`);
     onClose();
   }, [app, onClose]);
 

@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
@@ -45,7 +46,7 @@ export function useChatViewModes({
   >(() => {
     try {
       if (typeof window !== 'undefined') {
-        const p = window.location.pathname.toLowerCase();
+        const p = appPathname().toLowerCase();
         if (p === '/atlas' || p.startsWith('/atlas/') || p === '/ai' || p.startsWith('/ai/') || p === '/ai-center' || p === '/command-center') return 'ai';
         if (p === '/quests' || p === '/quest') return 'quests';
         if (p === '/shop') return 'shop';

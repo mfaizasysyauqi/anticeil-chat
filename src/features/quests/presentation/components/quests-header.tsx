@@ -1,3 +1,4 @@
+import { withAppBase } from '@/shared/utils/app-base';
 import { Plus, Store } from 'lucide-react';
 import { DewBalancePopover } from '@/shared/ui/dew-balance-popover';
 import { TopBarTabButton } from '@/shared/ui/top-bar-tab-button';
@@ -108,7 +109,7 @@ export function QuestsHeader({
             if (onNavigateShop) {
               onNavigateShop();
             } else {
-              window.location.pathname = '/shop';
+              window.location.assign(withAppBase('/shop'));
             }
           }}
         />

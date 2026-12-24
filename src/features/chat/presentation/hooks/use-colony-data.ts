@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { hasSessionHint } from '@/core/network/auth-token';
 import { useState, useEffect, useMemo } from 'react';
 import { Colony, ColonyChannel, ColonyId, ColonyMember } from '@/core/types';
@@ -16,7 +17,7 @@ export function useColonyData(options?: UseColonyDataOptions) {
 
   const [activeColonyId, setActiveColonyId] = useState<ColonyId>(() => {
     if (typeof window !== 'undefined') {
-      const pathname = window.location.pathname.toLowerCase();
+      const pathname = appPathname().toLowerCase();
       if (pathname.startsWith('/channels/') && !pathname.startsWith('/channels/@me')) {
         const parts = pathname.split('/').filter(Boolean);
         if (parts[1]) return parts[1];
@@ -42,7 +43,7 @@ export function useColonyData(options?: UseColonyDataOptions) {
     if (typeof window !== 'undefined') {
       const fromQuery = new URLSearchParams(window.location.search).get('channel');
       if (fromQuery) return fromQuery;
-      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      const pathParts = appPathname().split('/').filter(Boolean);
       if (pathParts[0] === 'channels') {
         if (pathParts[1] === '@me' && pathParts[2]) return pathParts[2];
         if (pathParts[2]) return pathParts[2];

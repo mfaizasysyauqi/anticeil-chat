@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom';
+import { appBase } from '@/shared/utils/app-base';
 import { QueryProvider } from '@/core/providers/query-provider';
 import { SocketProvider } from '@/core/providers/socket-provider';
 import { ThemeProvider } from '@/core/theme';
@@ -20,6 +21,7 @@ export default function App() {
             <EventBridge />
             <StudioDesktopAgent />
             <BrowserRouter
+              basename={appBase || '/'}
               future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
             >
               <div className="app-shell w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">

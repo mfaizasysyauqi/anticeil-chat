@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react';
 import { shopNavigation, type ShopTab } from '@/shared/utils/shop-navigation';
 
@@ -117,8 +118,8 @@ export function useShopTabs() {
       appId: activeTab === 'app_shops' ? shopNavigation.appIdForName(selectedApp) : null,
       category: activeTab === 'browse' ? browseCategory : null,
     });
-    const nextUrl = `${window.location.pathname}${search ? `?${search}` : ''}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    const nextUrl = `${appPathname()}${search ? `?${search}` : ''}`;
+    const currentUrl = `${appPathname()}${window.location.search}`;
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }

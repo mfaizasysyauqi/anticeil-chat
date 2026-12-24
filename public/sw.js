@@ -1,5 +1,6 @@
-const CACHE_NAME = 'anticeil-shell-v1';
-const SHELL_URL = '/';
+const CACHE_PREFIX = 'anticeil-shell:' + self.registration.scope + ':';
+const CACHE_NAME = CACHE_PREFIX + 'v1';
+const SHELL_URL = self.registration.scope;
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -10,17 +11,19 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+        Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key))),
       )
       .then(() => self.clients.claim()),
   );
 });
 
 function isCacheableAsset(url) {
+  const scope = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+  const path = url.pathname.startsWith(scope + '/') ? url.pathname.slice(scope.length) : url.pathname;
   return (
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/images/') ||
-    url.pathname.startsWith('/shop/')
+    path.startsWith('/assets/') ||
+    path.startsWith('/images/') ||
+    path.startsWith('/shop/')
   );
 }
 

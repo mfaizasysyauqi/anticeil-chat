@@ -1,3 +1,4 @@
+import { appPathname } from '@/shared/utils/app-base';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -24,7 +25,7 @@ export function useChatInitColonySync({
   const getThreads = (channelId: string) => getThreadsAsync(channelId);
   const initialTargetChannelRef = useRef<string | null>(null);
   if (initialTargetChannelRef.current === null && typeof window !== 'undefined') {
-    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const pathParts = appPathname().split('/').filter(Boolean);
     const pathChannel =
       pathParts[0] === 'channels'
         ? pathParts[1] === '@me'
@@ -101,7 +102,7 @@ export function useChatInitColonySync({
             const fresh = validColonyChannels.filter((c) => !seenIds.has(c.id));
             return [...others, ...fresh];
           });
-          const pathParts = window.location.pathname.split('/').filter(Boolean);
+          const pathParts = appPathname().split('/').filter(Boolean);
           const pathChannel =
             pathParts[0] === 'channels' && pathParts[2] && pathParts[2] !== '@me'
               ? pathParts[2]

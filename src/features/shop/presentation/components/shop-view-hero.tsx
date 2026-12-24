@@ -1,3 +1,4 @@
+import { withAppBase } from '@/shared/utils/app-base';
 import { Sparkles, Droplet, Droplets, ArrowRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
@@ -103,7 +104,7 @@ export function ShopDewHero({
             if (onNavigateSection) {
               onNavigateSection('quests');
             } else {
-              window.location.pathname = '/quests';
+              window.location.assign(withAppBase('/quests'));
             }
           }}
           className="w-full sm:w-auto font-semibold h-9 px-4 gap-1.5 cursor-pointer border-border bg-background/70 hover:bg-accent justify-center"
