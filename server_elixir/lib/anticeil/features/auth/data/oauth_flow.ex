@@ -17,7 +17,8 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
             true -> origin_redirect(origin) || Env.google_redirect_uri()
           end
 
-        {state, state_nonce} = OAuthState.sign(provider_name, native: native)
+        {state, state_nonce} =
+          OAuthState.sign(provider_name, native: native, redirect_uri: resolved_redirect)
 
         case provider_login_url(provider_name, resolved_redirect, state) do
           {:ok, login_url} -> {:ok, login_url, state_nonce}
@@ -37,7 +38,8 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
         with {:ok, state_data} <- OAuthState.verify(params["state"]),
              true <- OAuthState.matches_cookie?(params["cookieNonce"], state_data.nonce),
              provider_name = state_data.provider,
-             checked when is_binary(checked) <- validate_redirect_uri(params["redirectUri"]) do
+             redirect_uri = state_data.redirect_uri || params["redirectUri"],
+             checked when is_binary(checked) <- validate_redirect_uri(redirect_uri) do
           try do
             profile = exchange_profile(provider_name, code, checked, params["origin"])
 

@@ -15,6 +15,7 @@ defmodule Anticeil.Features.Auth.OAuthState do
         "iat" => System.system_time(:second)
       }
       |> maybe_put_native(Keyword.get(opts, :native, false))
+      |> maybe_put_redirect_uri(Keyword.get(opts, :redirect_uri))
       |> Jason.encode!()
       |> Base.url_encode64(padding: false)
 
@@ -23,6 +24,11 @@ defmodule Anticeil.Features.Auth.OAuthState do
 
   defp maybe_put_native(payload, true), do: Map.put(payload, "native", true)
   defp maybe_put_native(payload, _native), do: payload
+
+  defp maybe_put_redirect_uri(payload, uri) when is_binary(uri) and uri != "",
+    do: Map.put(payload, "r", uri)
+
+  defp maybe_put_redirect_uri(payload, _uri), do: payload
 
   def verify(state) when is_binary(state) do
     case String.split(state, ".", parts: 2) do
@@ -33,7 +39,13 @@ defmodule Anticeil.Features.Auth.OAuthState do
                Jason.decode(raw),
              true <- is_integer(issued_at),
              true <- System.system_time(:second) - issued_at <= @max_age_seconds do
-          {:ok, %{provider: provider, nonce: nonce, native: data["native"] == true}}
+          {:ok,
+           %{
+             provider: provider,
+             nonce: nonce,
+             native: data["native"] == true,
+             redirect_uri: data["r"]
+           }}
         else
           _ -> :error
         end
