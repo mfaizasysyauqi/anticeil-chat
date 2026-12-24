@@ -65,6 +65,13 @@ function resolveAppIcon(appId: string, iconName?: string): any {
   return Sparkles;
 }
 
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+function resolveAppAssetUrl(url?: string): string | undefined {
+  if (!url || !APP_BASE_PATH || !url.startsWith('/images/')) return url;
+  return `${APP_BASE_PATH}${url}`;
+}
+
 export const antAppsApi = {
   async getApps(): Promise<AntAppDefinition[]> {
     try {
@@ -76,6 +83,8 @@ export const antAppsApi = {
         const mapped = filtered.map((item) => {
           const defaultApp = getAntApp(item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
+          const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
+          const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
 
           return {
             ...(defaultApp || {}),
@@ -85,7 +94,7 @@ export const antAppsApi = {
             developer: item.developer || defaultApp?.developer || 'Pengembang Anticeil',
             category: item.category || defaultApp?.category || 'productivity',
             bannerGradient: item.bannerGradient || defaultApp?.bannerGradient || 'from-primary to-surface-elevated',
-            bannerImage: item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage,
+            bannerImage: resolveAppAssetUrl(rawBanner),
             iconBg: item.iconBg || defaultApp?.iconBg || 'bg-primary',
             iconColor: item.iconColor || defaultApp?.iconColor || 'text-primary-foreground',
             icon: resolvedIcon,
@@ -95,7 +104,7 @@ export const antAppsApi = {
             buttonClass: item.buttonClass || defaultApp?.buttonClass,
             serverCount: item.serverCount || defaultApp?.serverCount || '0 Colony',
             supportedLanguages: item.supportedLanguages || defaultApp?.supportedLanguages || ['Bahasa Indonesia', 'English (US)'],
-            screenshots: item.screenshots || defaultApp?.screenshots || [],
+            screenshots: Array.isArray(rawScreenshots) ? rawScreenshots.map((s) => resolveAppAssetUrl(s) || s) : [],
             overviewLong: item.overviewLong || defaultApp?.overviewLong || item.description || defaultApp?.description,
             howToPlay: item.howToPlay || defaultApp?.howToPlay || '',
           };
@@ -118,9 +127,13 @@ export const antAppsApi = {
         const hasResolvedIcon = Boolean(
           (item.iconName && ICON_MAP[item.iconName]) || ICON_MAP[item.id] || defaultApp?.icon
         );
+        const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
+        const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
         return {
           ...(defaultApp || {}),
           ...item,
+          bannerImage: resolveAppAssetUrl(rawBanner),
+          screenshots: Array.isArray(rawScreenshots) ? rawScreenshots.map((s) => resolveAppAssetUrl(s) || s) : [],
           ...(hasResolvedIcon ? { icon: resolveAppIcon(item.id, item.iconName) } : {}),
         };
       }
