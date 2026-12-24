@@ -84,22 +84,26 @@ defmodule Anticeil.Features.Notetaker.Data.MeetingNotes do
 
   def get(user_id, id) do
     ensure_table()
+    id = to_string(id)
 
-    case Db.query(
-           """
-           SELECT DISTINCT n.* FROM anticeil_meeting_notes n
-           WHERE n.id = $2
-             AND (n.user_id = $1 OR EXISTS (
-               SELECT 1 FROM anticeil_note_shares s
+    case get_owned(user_id, id) do
+      nil ->
+        case Db.query(
+               """
+               SELECT DISTINCT n.* FROM anticeil_meeting_notes n
+               JOIN anticeil_note_shares s ON s.note_id = n.id
                JOIN anticeil_community_members m ON m.hub_id = s.colony_id
-               WHERE s.note_id = n.id AND m.user_id = $1
-             ))
-           LIMIT 1
-           """,
-           [user_id, to_string(id)]
-         ) do
-      {:ok, [row | _]} -> to_note(row)
-      _ -> nil
+               WHERE n.id = $2 AND m.user_id = $1
+               LIMIT 1
+               """,
+               [user_id, id]
+             ) do
+          {:ok, [row | _]} -> to_note(row)
+          _ -> nil
+        end
+
+      note ->
+        note
     end
   end
 

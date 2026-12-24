@@ -3,6 +3,11 @@ defmodule AnticeilWeb.MeetingNotesApiTest do
 
   @moduletag :db
 
+  setup do
+    Anticeil.Features.Community.Engine.Schema.ensure_schema()
+    :ok
+  end
+
   test "creates, fetches and rejects stale updates" do
     session = sign_up("meeting-notes@example.com")
     token = session["token"]
