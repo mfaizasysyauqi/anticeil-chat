@@ -1,6 +1,19 @@
 import { useEffect } from 'react';
 import { isAtlasAddonsPath } from '@/shared/utils/atlas/atlas-addons-route';
 
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+function toAppPath(pathname: string): string {
+  if (!APP_BASE_PATH) return pathname || '/';
+  if (pathname === APP_BASE_PATH) return '/';
+  return pathname.startsWith(`${APP_BASE_PATH}/`) ? pathname.slice(APP_BASE_PATH.length) || '/' : pathname;
+}
+
+function toBrowserPath(pathname: string): string {
+  if (!APP_BASE_PATH) return pathname;
+  return `${APP_BASE_PATH}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+}
+
 interface UseUrlSyncOptions {
   activeColonyId: string;
   activeChannelId: string;
@@ -51,7 +64,7 @@ export function useUrlSync({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const rawPathname = window.location.pathname;
+      const rawPathname = toAppPath(window.location.pathname);
       const pathname = rawPathname.toLowerCase();
 
       if (isAtlasPathname(pathname)) {
@@ -140,7 +153,7 @@ export function useUrlSync({
   useEffect(() => {
     const handlePopState = () => {
       try {
-        const rawPathname = window.location.pathname;
+        const rawPathname = toAppPath(window.location.pathname);
       const pathname = rawPathname.toLowerCase();
         if (isAtlasPathname(pathname)) {
           setHomeView?.('ai');
@@ -245,8 +258,8 @@ export function useUrlSync({
       } else if (homeView) {
         switch (homeView) {
           case 'ai':
-            targetPath = isAtlasAddonsPath(window.location.pathname)
-              ? window.location.pathname
+            targetPath = isAtlasAddonsPath(toAppPath(window.location.pathname))
+              ? toAppPath(window.location.pathname)
               : '/atlas';
             break;
           case 'apps':
@@ -271,10 +284,10 @@ export function useUrlSync({
             targetPath = '/colonies';
             break;
           case 'friends': {
-            const currentPath = window.location.pathname.toLowerCase();
+            const currentPath = toAppPath(window.location.pathname).toLowerCase();
             targetPath =
               currentPath === '/messages' || currentPath === '/channels/@me'
-                ? window.location.pathname
+                ? toAppPath(window.location.pathname)
                 : '/friends';
             break;
           }
@@ -290,7 +303,7 @@ export function useUrlSync({
         }
       }
 
-      const currentPath = window.location.pathname;
+      const currentPath = toAppPath(window.location.pathname);
       const url = new URL(window.location.href);
 
       if (
@@ -327,7 +340,7 @@ export function useUrlSync({
       const newSearch = url.search ? url.search : '';
       const currentSearch = window.location.search;
       if (currentPath !== targetPath || currentSearch !== newSearch) {
-        window.history.replaceState(null, '', targetPath + newSearch);
+        window.history.replaceState(null, '', toBrowserPath(targetPath) + newSearch);
       }
     } catch {}
   }, [activeColonyId, activeChannelId, activeDmUsername, homeView, selectedAntAppId, channelsCount, isAntAppOpen]);
@@ -343,3 +356,4 @@ function isAtlasPathname(pathname: string): boolean {
     pathname === '/command-center'
   );
 }
+
