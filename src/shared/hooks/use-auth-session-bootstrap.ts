@@ -10,6 +10,7 @@ import { colonyApi, extractInviteCode } from '@/shared/api/colonies/colonies-api
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { isDevLoginEnabled } from '@/shared/hooks/auth-session-config';
 import { pendingTopup } from '@/shared/utils/pending-topup';
+import { getOAuthRedirectUri } from '@/shared/utils/oauth-redirect-uri';
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -285,10 +286,7 @@ export function useAuthSessionBootstrap({
           const claimRes: any = await api.request('POST', '/v1/authn/federated/claim', {
             code: codeFromUrl,
             state: stateParam,
-            redirectUri: new URL(
-              `${import.meta.env.BASE_URL.replace(/\/$/, '')}/redirect`,
-              window.location.origin
-            ).toString(),
+            redirectUri: getOAuthRedirectUri(),
           });
 
           if (claimRes?.nativeHandoff) {

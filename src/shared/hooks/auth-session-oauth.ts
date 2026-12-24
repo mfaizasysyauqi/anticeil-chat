@@ -1,14 +1,10 @@
 import { toast } from 'sonner';
 import { Capacitor } from '@capacitor/core';
 import { api } from '@/core/network/api';
-
-function oauthRedirectUri(): string {
-  const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return new URL(`${appBase}/redirect`, window.location.origin).toString();
-}
+import { getOAuthRedirectUri } from '@/shared/utils/oauth-redirect-uri';
 
 function federatedLoginUrl(providerName: string): string {
-  const params = new URLSearchParams({ providerName, redirectUri: oauthRedirectUri() });
+  const params = new URLSearchParams({ providerName, redirectUri: getOAuthRedirectUri() });
   if (Capacitor.isNativePlatform()) params.set('native', '1');
   return `/v1/authn/federated/login?${params.toString()}`;
 }
@@ -38,7 +34,7 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
         return;
       }
 
-      const redirectUri = oauthRedirectUri();
+      const redirectUri = getOAuthRedirectUri();
       const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
       googleUrl.searchParams.set('client_id', googleClientId);
       googleUrl.searchParams.set('redirect_uri', redirectUri);
@@ -76,7 +72,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
       const msClientId =
         (import.meta.env.VITE_MICROSOFT_CLIENT_ID as string) ||
         'a2531019-87ff-46b9-84fd-129b08c5c1a2';
-      const redirectUri = oauthRedirectUri();
+      const redirectUri = getOAuthRedirectUri();
       const msUrl = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
       msUrl.searchParams.set('client_id', msClientId);
       msUrl.searchParams.set('redirect_uri', redirectUri);
@@ -114,7 +110,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
       const oktaClientId = (import.meta.env.VITE_OKTA_CLIENT_ID as string) || '63rIvt3mhC9iym9CAGZsHQG4p9P03B5u';
       const oktaDomain = (import.meta.env.VITE_OKTA_DOMAIN as string) || 'dev-g1k4gi85svoq1dhj.us.auth0.com';
       const cleanDomain = oktaDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '');
-      const redirectUri = oauthRedirectUri();
+      const redirectUri = getOAuthRedirectUri();
       const oktaUrl = new URL(`https://${cleanDomain}/authorize`);
       oktaUrl.searchParams.set('client_id', oktaClientId);
       oktaUrl.searchParams.set('redirect_uri', redirectUri);
