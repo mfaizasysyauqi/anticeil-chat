@@ -11,7 +11,11 @@ const POLL_MS = 60_000;
 let stories: StoryItem[] = [];
 let isLoading = true;
 let started = false;
-let socketBound = false;
+let generation = 0;
+let pollTimer: number | null = null;
+let debounceTimer: number | null = null;
+let visibilityHandler: (() => void) | null = null;
+let socketHandler: (() => void) | null = null;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -19,48 +23,78 @@ function emit(): void {
 }
 
 async function load(silent = false): Promise<void> {
+  const current = generation;
   if (!silent) {
     isLoading = true;
     emit();
   }
 
   try {
-    stories = await storiesApi.list();
+    const next = await storiesApi.list();
+    if (current !== generation) return;
+    stories = next;
   } catch {
+    if (current !== generation) return;
     stories = [];
   } finally {
-    isLoading = false;
-    emit();
+    if (current === generation) {
+      isLoading = false;
+      emit();
+    }
   }
 }
 
 function bindSocket(): void {
-  if (socketBound) return;
-  const socket = getSocket();
-  if (!socket) return;
+  if (socketHandler) return;
 
-  socketBound = true;
-  let timer: number | null = null;
-
-  socket.on('STORY_UPDATED', () => {
-    if (timer !== null) return;
-    timer = window.setTimeout(() => {
-      timer = null;
+  socketHandler = () => {
+    if (debounceTimer !== null) return;
+    debounceTimer = window.setTimeout(() => {
+      debounceTimer = null;
       void load(true);
     }, 400);
-  });
+  };
+  getSocket().on('STORY_UPDATED', socketHandler);
 }
 
 function start(): void {
   if (started || typeof window === 'undefined') return;
   started = true;
+  generation += 1;
 
   void load();
-  window.setInterval(() => void load(true), POLL_MS);
-  document.addEventListener('visibilitychange', () => {
+  pollTimer = window.setInterval(() => void load(true), POLL_MS);
+  visibilityHandler = () => {
     if (document.visibilityState === 'visible') void load(true);
-  });
+  };
+  document.addEventListener('visibilitychange', visibilityHandler);
   bindSocket();
+}
+
+function stop(): void {
+  if (!started) return;
+  started = false;
+  generation += 1;
+
+  if (pollTimer !== null) {
+    window.clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  if (debounceTimer !== null) {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
+  if (visibilityHandler) {
+    document.removeEventListener('visibilitychange', visibilityHandler);
+    visibilityHandler = null;
+  }
+  if (socketHandler) {
+    getSocket().off('STORY_UPDATED', socketHandler);
+    socketHandler = null;
+  }
+
+  stories = [];
+  isLoading = true;
 }
 
 export const storiesFeed = {
@@ -69,6 +103,7 @@ export const storiesFeed = {
     listeners.add(listener);
     return () => {
       listeners.delete(listener);
+      if (listeners.size === 0) stop();
     };
   },
 
