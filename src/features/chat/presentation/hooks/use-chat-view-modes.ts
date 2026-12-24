@@ -45,7 +45,13 @@ export function useChatViewModes({
   >(() => {
     try {
       if (typeof window !== 'undefined') {
-        const p = window.location.pathname.toLowerCase();
+        const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
+        const rawPath = window.location.pathname;
+        const p = (
+          basePath && (rawPath === basePath || rawPath.startsWith(`${basePath}/`))
+            ? rawPath.slice(basePath.length) || '/'
+            : rawPath
+        ).toLowerCase();
         if (p === '/atlas' || p.startsWith('/atlas/') || p === '/ai' || p.startsWith('/ai/') || p === '/ai-center' || p === '/command-center') return 'ai';
         if (p === '/quests' || p === '/quest') return 'quests';
         if (p === '/shop') return 'shop';
