@@ -17,6 +17,10 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
 
 import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade } from 'lucide-react';
 
+function appBanner(filename: string): string {
+  return `${import.meta.env.BASE_URL}images/apps/${filename}`;
+}
+
 export interface AntAppDefinition {
   id: string;
   title: string;
@@ -78,8 +82,8 @@ export const ANT_APPS: AntAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'Notetaker merekam suara meeting dari panggilan Anticeil, tab meeting eksternal, atau mikrofon. Setiap potongan ditranskrip otomatis, lalu Atlas menyusun ringkasan, topik, keputusan, action items, dan pertanyaan terbuka yang tersimpan sebagai catatan meeting.',
     howToPlay: 'Buka Notetaker dari daftar aplikasi atau panggilan suara, pilih sumber audio dan bahasa, lalu mulai merekam. Setelah berhenti, klik Buat catatan AI untuk menyusun ringkasan.',
-    bannerImage: '/images/apps/notetaker-banner.svg',
-    screenshots: ['/images/apps/notetaker-banner.svg'],
+    bannerImage: appBanner('notetaker-banner.svg'),
+    screenshots: [appBanner('notetaker-banner.svg')],
   },
   {
     id: 'pdf-toolkit',
@@ -103,8 +107,8 @@ export const ANT_APPS: AntAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'PDF Toolkit memproses dokumen langsung di perangkat: menggabungkan beberapa PDF, mengambil atau menghapus rentang halaman, memecah dokumen per halaman menjadi ZIP, memutar halaman, dan mengubah gambar PNG/JPG menjadi PDF. File tidak diunggah ke server.',
     howToPlay: 'Pilih operasi, masukkan file (bisa drag & drop), atur rentang halaman bila perlu, lalu klik Proses dan unduh hasilnya.',
-    bannerImage: '/images/apps/pdf-toolkit-banner.svg',
-    screenshots: ['/images/apps/pdf-toolkit-banner.svg'],
+    bannerImage: appBanner('pdf-toolkit-banner.svg'),
+    screenshots: [appBanner('pdf-toolkit-banner.svg')],
   },
   {
     id: 'interview-copilot',
@@ -113,7 +117,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-accent-cyan to-surface-elevated',
-    bannerImage: '/images/apps/interview-copilot-banner.svg',
+    bannerImage: appBanner('interview-copilot-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Sparkles,
@@ -128,7 +132,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     buttonClass: 'bg-accent-cyan hover:opacity-90 text-accent-cyan-foreground shadow-md shadow-accent-cyan/25 border-0',
     serverCount: 'Built-in AI App',
     supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
-    screenshots: ['/images/apps/interview-copilot-banner.svg'],
+    screenshots: [appBanner('interview-copilot-banner.svg')],
     overviewLong: 'Menggabungkan Atlas Interview dan Atlas Live Dub dalam satu panggung adaptif 4-preset: Warm-up lokal (gratis 15 mnt/hari), Interview (0.5 Dew/mnt), Live Dub Kokoro-82M (1.0 Dew/mnt), dan Full Assist.',
     howToPlay: 'Buka Interview Copilot untuk memilih salah satu dari 4 mode (Warm-up, Interview, Live Dub, Full Assist), unggah CV opsional, dan pilih aplikasi audio target.',
   },
@@ -139,7 +143,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: '/images/apps/live-dub-banner.svg',
+    bannerImage: appBanner('live-dub-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Languages,
@@ -153,7 +157,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
     serverCount: 'Built-in AI App',
     supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
-    screenshots: ['/images/apps/live-dub-banner.svg'],
+    screenshots: [appBanner('live-dub-banner.svg')],
     overviewLong: 'Live Dub adalah panggung khusus dubbing: transkripsi audio masuk, terjemahan ke bahasa target, dan suara keluar via Kokoro TTS - tanpa panel tanya-jawab wawancara.',
     howToPlay: 'Buka Live Dub saat panggilan berlangsung, pilih bahasa target, lalu atur aplikasi audio yang ingin didubbing.',
   },
@@ -165,7 +169,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: '/images/apps/anticeil-flow-banner.svg',
+    bannerImage: appBanner('anticeil-flow-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Workflow,
@@ -193,7 +197,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'YouTube',
     category: 'entertainment',
     bannerGradient: 'from-destructive-solid to-surface-elevated',
-    bannerImage: '/images/apps/watch-together-banner.svg',
+    bannerImage: appBanner('watch-together-banner.svg'),
     iconBg: 'bg-destructive/10 border border-destructive/20',
     iconColor: 'text-brand-youtube',
     icon: YouTubeIcon,
@@ -221,7 +225,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'game',
     bannerGradient: 'from-warning-solid to-surface-elevated',
-    bannerImage: '/images/apps/anticeil-chess-banner.svg',
+    bannerImage: appBanner('anticeil-chess-banner.svg'),
     iconBg: 'bg-warning/10 border border-warning/20',
     iconColor: 'text-warning-text',
     icon: Crown,
@@ -248,7 +252,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'game',
     bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: '/images/apps/color-cards-banner.svg',
+    bannerImage: appBanner('color-cards-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Spade,
@@ -260,7 +264,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
     serverCount: 'Built-in Game',
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
-    screenshots: ['/images/apps/color-cards-banner.svg'],
+    screenshots: [appBanner('color-cards-banner.svg')],
     overviewLong: 'Color Cards adalah game kartu turn-based bergaya UNO: cocokkan warna atau angka, gunakan kartu skip, reverse, +2, dan wild, lalu habiskan tanganmu lebih dulu. Dimainkan melawan Bot cerdas atau teman di voice channel.',
     howToPlay: 'Pilih kartu yang warnanya atau angkanya sama dengan kartu teratas. Kalau tidak ada, tarik kartu lalu lewati. Tekan UNO! saat tinggal satu kartu.',
   },
@@ -271,7 +275,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-info-solid to-surface-elevated',
-    bannerImage: '/images/apps/jamspace-whiteboard-banner.svg',
+    bannerImage: appBanner('jamspace-whiteboard-banner.svg'),
     iconBg: 'bg-info/10 border border-info/20',
     iconColor: 'text-info-text',
     icon: Palette,
@@ -298,7 +302,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-accent-purple to-surface-elevated',
-    bannerImage: '/images/apps/share-screen-banner.svg',
+    bannerImage: appBanner('share-screen-banner.svg'),
     iconBg: 'bg-accent-purple/10 border border-accent-purple/20',
     iconColor: 'text-accent-purple-text',
     icon: ScreenShare,
@@ -325,7 +329,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: '/images/apps/clip-studio-banner.svg',
+    bannerImage: appBanner('clip-studio-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Clapperboard,
@@ -356,3 +360,4 @@ export function resolveInterviewCopilotAlias(appId?: string | null): {
   }
   return { canonicalId: String(appId || '') };
 }
+
