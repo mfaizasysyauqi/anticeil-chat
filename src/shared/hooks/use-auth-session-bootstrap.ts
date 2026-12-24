@@ -285,6 +285,10 @@ export function useAuthSessionBootstrap({
           const claimRes: any = await api.request('POST', '/v1/authn/federated/claim', {
             code: codeFromUrl,
             state: stateParam,
+            redirectUri: new URL(
+              `${import.meta.env.BASE_URL.replace(/\/$/, '')}/redirect`,
+              window.location.origin
+            ).toString(),
           });
 
           if (claimRes?.nativeHandoff) {
@@ -341,7 +345,7 @@ export function useAuthSessionBootstrap({
             cleanUrl.searchParams.delete('code');
             cleanUrl.searchParams.delete('state');
             window.history.replaceState({}, document.title, cleanUrl.toString());
-            window.location.replace('/antapps');
+            window.location.replace(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/antapps`);
           }
         } catch (err: any) {
           console.error('Failed to claim auth code:', err);
