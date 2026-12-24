@@ -20,6 +20,7 @@ export default function App() {
             <EventBridge />
             <StudioDesktopAgent />
             <BrowserRouter
+              basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}
               future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
             >
               <div className="app-shell w-full h-full h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-row font-sans antialiased bg-background text-foreground">
