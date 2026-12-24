@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
@@ -44,6 +44,10 @@ export function useShopAdmin({
   const [productImagePreview, setProductImagePreview] = useState<string>('');
   const [extraMediaFiles, setExtraMediaFiles] = useState<Record<ShopExtraMediaSlot, File | null>>(EMPTY_EXTRA_MEDIA_FILES);
   const [extraMediaPreviews, setExtraMediaPreviews] = useState<Record<ShopExtraMediaSlot, string>>(EMPTY_EXTRA_MEDIA_PREVIEWS);
+  usePreviewUrlCleanup(productImagePreview);
+  usePreviewUrlCleanup(extraMediaPreviews.webp);
+  usePreviewUrlCleanup(extraMediaPreviews.staticPng);
+  usePreviewUrlCleanup(extraMediaPreviews.video);
   const productFileInputRef = useRef<HTMLInputElement>(null);
 
   const [newProductForm, setNewProductForm] = useState(DEFAULT_PRODUCT_FORM);
@@ -145,7 +149,8 @@ export function useShopAdmin({
       void extractStaticFrameFile(file).then((staticFile) => {
         if (!staticFile) return;
         setExtraMediaFiles((prev) => (prev.staticPng ? prev : { ...prev, staticPng: staticFile }));
-        setExtraMediaPreviews((prev) => (prev.staticPng ? prev : { ...prev, staticPng: URL.createObjectURL(staticFile) }));
+        const url = URL.createObjectURL(staticFile);
+        setExtraMediaPreviews((prev) => ({ ...prev, staticPng: url }));
       });
     }
   };
@@ -173,7 +178,8 @@ export function useShopAdmin({
       return;
     }
     setExtraMediaFiles((prev) => ({ ...prev, [slot]: file }));
-    setExtraMediaPreviews((prev) => ({ ...prev, [slot]: URL.createObjectURL(file) }));
+    const url = URL.createObjectURL(file);
+    setExtraMediaPreviews((prev) => ({ ...prev, [slot]: url }));
   };
 
   const handleRemoveExtraMedia = (slot: ShopExtraMediaSlot) => {
@@ -316,4 +322,12 @@ export function useShopAdmin({
     handleSaveProduct,
     handleDeleteProduct,
   };
+}
+
+function usePreviewUrlCleanup(url: string): void {
+  useEffect(() => {
+    return () => {
+      if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+    };
+  }, [url]);
 }

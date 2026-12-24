@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { uploadMediaToR2 } from '@/shared/utils/upload';
@@ -19,6 +19,11 @@ export function useQuestsAdmin({ currentUser, requireAuth, isAdmin, setQuests }:
   const [isSubmittingQuest, setIsSubmittingQuest] = useState(false);
   const [questCoverFile, setQuestCoverFile] = useState<File | null>(null);
   const [questCoverPreview, setQuestCoverPreview] = useState<string>('');
+  useEffect(() => {
+    return () => {
+      if (questCoverPreview.startsWith('blob:')) URL.revokeObjectURL(questCoverPreview);
+    };
+  }, [questCoverPreview]);
   const questFileInputRef = useRef<HTMLInputElement>(null);
 
   const [questForm, setQuestForm] = useState(() => ({

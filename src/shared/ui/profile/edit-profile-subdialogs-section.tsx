@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { EditProfileSubDialogs } from '@/shared/ui/profile/edit-profile-subdialogs.tsx';
 import type { EditProfileLoaderModel } from '@/shared/ui/profile/use-edit-profile-loader.ts';
 import type { EditProfileUiModel } from '@/shared/ui/profile/use-edit-profile-ui.ts';
@@ -22,6 +23,7 @@ export function EditProfileSubDialogsSection({
   activeAvatar,
   activeName,
 }: EditProfileSubDialogsSectionProps) {
+  const ownedPreviewUrls = useRef(new Set<string>());
   const {
     profileAvatarUrl,
     profileBannerColor,
@@ -47,6 +49,25 @@ export function EditProfileSubDialogsSection({
     profileFrame,
     setProfileFrame,
   } = profile;
+
+  useEffect(() => {
+    const keep = new Set([profileAvatarUrl, profileBannerUrl]);
+    for (const url of ownedPreviewUrls.current) {
+      if (!keep.has(url)) {
+        URL.revokeObjectURL(url);
+        ownedPreviewUrls.current.delete(url);
+      }
+    }
+  }, [profileAvatarUrl, profileBannerUrl]);
+
+  useEffect(() => {
+    const owned = ownedPreviewUrls.current;
+    return () => {
+      for (const url of owned) URL.revokeObjectURL(url);
+      owned.clear();
+    };
+  }, []);
+
   const {
     isNameStyleDialogOpen,
     setIsNameStyleDialogOpen,
@@ -109,6 +130,7 @@ export function EditProfileSubDialogsSection({
               }))
               .filter((it) => Boolean(it.imageUrl)),
             onSelectImage: (url, file) => {
+              if (file && url.startsWith('blob:')) ownedPreviewUrls.current.add(url);
               if (selectImageMode === 'avatar') {
                 setProfileAvatarUrl(url);
                 setPendingAvatarFile(file || null);
