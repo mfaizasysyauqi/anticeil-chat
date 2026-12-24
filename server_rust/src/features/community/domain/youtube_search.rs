@@ -170,8 +170,12 @@ fn video_items(items: &[Value]) -> Vec<YoutubeItem> {
         .iter()
         .flat_map(|item| {
             let mut out = Vec::new();
+            let content = item
+                .get("richItemRenderer")
+                .and_then(|rich| rich.get("content"))
+                .unwrap_or(item);
 
-            if let Some(video) = item.get("videoRenderer") {
+            if let Some(video) = content.get("videoRenderer") {
                 if let Some(id) = video.get("videoId").and_then(Value::as_str) {
                     if !id.is_empty() {
                         out.push(map_video(video, id));
@@ -179,9 +183,20 @@ fn video_items(items: &[Value]) -> Vec<YoutubeItem> {
                 }
             }
 
-            if let Some(lockup) = item.get("lockupViewModel") {
+            if let Some(lockup) = content.get("lockupViewModel") {
                 if let Some(mapped) = map_lockup(lockup) {
                     out.push(mapped);
+                }
+            }
+
+            // Legacy/alternate shape: compact/search video renderers nested differently.
+            if out.is_empty() {
+                if let Some(video) = item.get("videoWithContextRenderer") {
+                    if let Some(id) = video.get("videoId").and_then(Value::as_str) {
+                        if !id.is_empty() {
+                            out.push(map_video(video, id));
+                        }
+                    }
                 }
             }
 
@@ -208,25 +223,29 @@ fn map_lockup(lockup: &Value) -> Option<YoutubeItem> {
         .unwrap_or("YouTube Video")
         .to_string();
 
-    let parts = dig(meta, &["metadata", "contentMetadataViewModel", "metadataRows"])
-        .and_then(Value::as_array)
-        .and_then(|rows| rows.first())
-        .and_then(|row| row.get("metadataParts"))
+    let rows = dig(meta, &["metadata", "contentMetadataViewModel", "metadataRows"])
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
 
-    let part_text = |index: usize| {
-        parts
-            .get(index)
-            .and_then(|part| dig(part, &["text", "content"]))
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string()
-    };
+    let mut parts: Vec<String> = Vec::new();
+    for row in &rows {
+        if let Some(row_parts) = row.get("metadataParts").and_then(Value::as_array) {
+            for part in row_parts {
+                if let Some(text) = dig(part, &["text", "content"]).and_then(Value::as_str) {
+                    let trimmed = text.trim();
+                    if !trimmed.is_empty() {
+                        parts.push(trimmed.to_string());
+                    }
+                }
+            }
+        }
+    }
 
-    let channel = part_text(0);
-    let views = part_text(1);
+    let channel = parts.first().cloned().unwrap_or_default();
+    let (views, uploaded_at) = classify_lockup_meta(&parts);
+
+    let duration = lockup_duration(lockup).unwrap_or_default();
 
     let thumbnail = dig(lockup, &["contentImage", "thumbnailViewModel", "image", "sources"])
         .and_then(Value::as_array)
@@ -244,11 +263,113 @@ fn map_lockup(lockup: &Value) -> Option<YoutubeItem> {
         } else {
             channel
         },
-        duration: String::new(),
+        duration,
         views,
-        uploaded_at: String::new(),
+        uploaded_at,
         thumbnail,
     })
+}
+
+fn classify_lockup_meta(parts: &[String]) -> (String, String) {
+    let mut views = String::new();
+    let mut uploaded_at = String::new();
+
+    for part in parts.iter().skip(1) {
+        let lower = part.to_ascii_lowercase();
+        let is_view = lower.contains("view")
+            || lower.contains("ditonton")
+            || lower.contains("x tontonan")
+            || lower.contains("watching");
+        let is_time = lower.contains("ago")
+            || lower.contains("lalu")
+            || lower.contains("streamed")
+            || lower.contains("diputar")
+            || lower.contains("premier")
+            || lower.contains("live")
+            || lower.contains("baru");
+
+        if is_view && views.is_empty() {
+            views = part.clone();
+        } else if is_time && uploaded_at.is_empty() {
+            uploaded_at = part.clone();
+        } else if views.is_empty() {
+            views = part.clone();
+        } else if uploaded_at.is_empty() {
+            uploaded_at = part.clone();
+        }
+    }
+
+    (views, uploaded_at)
+}
+
+fn lockup_duration(lockup: &Value) -> Option<String> {
+    let overlays = dig(lockup, &["contentImage", "thumbnailViewModel", "overlays"])
+        .and_then(Value::as_array)?;
+
+    for overlay in overlays {
+        let candidates = [
+            dig(
+                overlay,
+                &[
+                    "thumbnailOverlayBadgeViewModel",
+                    "thumbnailBadges",
+                    "0",
+                    "thumbnailBadgeViewModel",
+                    "text",
+                ],
+            ),
+            dig(
+                overlay,
+                &[
+                    "thumbnailBottomOverlayViewModel",
+                    "badges",
+                    "0",
+                    "thumbnailBadgeViewModel",
+                    "text",
+                ],
+            ),
+        ];
+
+        for candidate in candidates {
+            if let Some(text) = candidate.and_then(Value::as_str) {
+                let trimmed = text.trim();
+                if looks_like_duration(trimmed) {
+                    return Some(trimmed.to_string());
+                }
+            }
+        }
+
+        // Some shapes expose badge arrays with more than one item.
+        if let Some(badges) = dig(overlay, &["thumbnailOverlayBadgeViewModel", "thumbnailBadges"])
+            .and_then(Value::as_array)
+        {
+            for badge in badges {
+                if let Some(text) = dig(badge, &["thumbnailBadgeViewModel", "text"]).and_then(Value::as_str) {
+                    let trimmed = text.trim();
+                    if looks_like_duration(trimmed) {
+                        return Some(trimmed.to_string());
+                    }
+                }
+            }
+        }
+    }
+
+    None
+}
+
+fn looks_like_duration(value: &str) -> bool {
+    let parts: Vec<&str> = value.split(':').collect();
+    if parts.len() < 2 || parts.len() > 3 {
+        return false;
+    }
+    if !parts
+        .iter()
+        .all(|p| !p.is_empty() && p.len() <= 2 && p.chars().all(|c| c.is_ascii_digit()))
+    {
+        return false;
+    }
+    // minutes/seconds segments should be 2 digits when present after the first segment.
+    parts.iter().skip(1).all(|p| p.len() == 2)
 }
 
 fn map_video(video: &Value, id: &str) -> YoutubeItem {
@@ -412,7 +533,20 @@ mod tests {
                                                     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
                                                     "contentImage": {
                                                         "thumbnailViewModel": {
-                                                            "image": { "sources": [{ "url": "https://img/lock.jpg" }] }
+                                                            "image": { "sources": [{ "url": "https://img/lock.jpg" }] },
+                                                            "overlays": [
+                                                                {
+                                                                    "thumbnailOverlayBadgeViewModel": {
+                                                                        "thumbnailBadges": [
+                                                                            {
+                                                                                "thumbnailBadgeViewModel": {
+                                                                                    "text": "12:34"
+                                                                                }
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            ]
                                                         }
                                                     },
                                                     "metadata": {
@@ -423,7 +557,8 @@ mod tests {
                                                                     "metadataRows": [
                                                                         { "metadataParts": [
                                                                             { "text": { "content": "Channel Lockup" } },
-                                                                            { "text": { "content": "10 rb x ditonton" } }
+                                                                            { "text": { "content": "10 rb x ditonton" } },
+                                                                            { "text": { "content": "2 hari lalu" } }
                                                                         ] }
                                                                     ]
                                                                 }
@@ -458,7 +593,53 @@ mod tests {
         assert_eq!(items[0].id, "lock1");
         assert_eq!(items[0].title, "Judul Lockup");
         assert_eq!(items[0].channel, "Channel Lockup");
+        assert_eq!(items[0].views, "10 rb x ditonton");
+        assert_eq!(items[0].uploaded_at, "2 hari lalu");
+        assert_eq!(items[0].duration, "12:34");
         assert_eq!(items[0].thumbnail, "https://img/lock.jpg");
+    }
+
+    #[test]
+    fn extracts_rich_item_wrapped_video_renderers() {
+        let data = serde_json::json!({
+            "contents": {
+                "twoColumnSearchResultsRenderer": {
+                    "primaryContents": {
+                        "sectionListRenderer": {
+                            "contents": [
+                                {
+                                    "itemSectionRenderer": {
+                                        "contents": [
+                                            {
+                                                "richItemRenderer": {
+                                                    "content": {
+                                                        "videoRenderer": {
+                                                            "videoId": "rich1",
+                                                            "title": { "runs": [{ "text": "Rich Result" }] },
+                                                            "ownerText": { "runs": [{ "text": "Rich Channel" }] },
+                                                            "lengthText": { "simpleText": "4:05" },
+                                                            "viewCountText": { "simpleText": "99 views" },
+                                                            "publishedTimeText": { "simpleText": "1 day ago" }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        });
+
+        let items = extract_items(&html_with(data));
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].id, "rich1");
+        assert_eq!(items[0].title, "Rich Result");
+        assert_eq!(items[0].channel, "Rich Channel");
+        assert_eq!(items[0].duration, "4:05");
     }
 
     #[test]

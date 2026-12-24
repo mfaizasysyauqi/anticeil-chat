@@ -60,10 +60,10 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
   end
 
   defp fetch_and_extract(effective_query, page, cache_key, cached) do
-    fallback_items = if is_map(cached), do: cached["items"] || [], else: []
+    fallback_items = if is_map(cached), do: sanitize_items(cached["items"] || []), else: []
 
     items =
-      case scrape_items(effective_query) do
+      case sanitize_items(scrape_items(effective_query)) do
         [] -> fallback_items
         scraped -> scraped
       end
@@ -72,17 +72,19 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
       if length(items) < 5 and effective_query != "" do
         merge_unique(items, scrape_items(effective_query <> " official"))
       else
-        items
+        sanitize_items(items)
       end
 
     if items != [] do
       State.update(:yt_scrape_cache, fn existing ->
         existing = if is_map(existing), do: existing, else: %{}
 
-        Map.put(existing, cache_key, %{
+        existing
+        |> Map.put(cache_key, %{
           "timestamp" => System.system_time(:millisecond),
           "items" => items
         })
+        |> prune_cache()
       end)
     end
 
@@ -116,6 +118,8 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
   end
 
   defp merge_unique(primary, extra) do
+    primary = sanitize_items(primary)
+    extra = sanitize_items(extra)
     seen = MapSet.new(primary, & &1["id"])
 
     extra
@@ -130,11 +134,38 @@ defmodule Anticeil.Features.Community.YouTubeSearch do
              %{"html" => to_string(html)},
              timeout: 20_000
            ) do
-        {:ok, %{"items" => items}} when is_list(items) -> items
+        {:ok, %{"items" => items}} when is_list(items) -> sanitize_items(items)
         _ -> nil
       end
     catch
       :exit, _ -> nil
+    end
+  end
+
+  defp sanitize_items(items) when is_list(items) do
+    items
+    |> Enum.filter(fn
+      %{"id" => id, "title" => title} when is_binary(id) and is_binary(title) ->
+        String.trim(id) != "" and String.trim(title) != ""
+
+      _ ->
+        false
+    end)
+    |> Enum.uniq_by(& &1["id"])
+  end
+
+  defp sanitize_items(_), do: []
+
+  defp prune_cache(cache) when is_map(cache) do
+    max_entries = 80
+
+    if map_size(cache) <= max_entries do
+      cache
+    else
+      cache
+      |> Enum.sort_by(fn {_k, v} -> to_int((v || %{})["timestamp"], 0) end, :desc)
+      |> Enum.take(max_entries)
+      |> Map.new()
     end
   end
 
