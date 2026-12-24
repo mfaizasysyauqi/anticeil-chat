@@ -81,7 +81,20 @@ scratch/
 
 
 # environment variables
-.env*
+.env
+.env.*
+!.env.example
+
+# secrets / keys
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets*.json
 
 # chat-eval CLI cache + decision log
 .chat-eval/

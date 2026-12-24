@@ -1,2 +1,13 @@
+# Secrets - blocked from agent reads
 .env
 .env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets*.json
