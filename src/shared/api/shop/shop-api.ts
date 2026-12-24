@@ -128,6 +128,32 @@ const shopUserCache = createTtlCache<ShopItem[]>({
   maxEntries: 10,
 });
 
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const SHOP_MEDIA_FIELDS = [
+  'animatedUrl',
+  'gifUrl',
+  'webpUrl',
+  'staticFrameSrc',
+  'staticImageUrl',
+  'previewIcon',
+  'imageUrl',
+  'bannerImage',
+] as const;
+
+function normalizeShopAssetUrl(url: unknown): unknown {
+  if (typeof url !== 'string' || !APP_BASE_PATH || !url.startsWith('/shop/')) return url;
+  return `${APP_BASE_PATH}${url}`;
+}
+
+function normalizeShopItem<T extends Record<string, any>>(item: T): T {
+  if (!item || typeof item !== 'object' || !APP_BASE_PATH) return item;
+  const next: Record<string, any> = { ...item };
+  for (const field of SHOP_MEDIA_FIELDS) {
+    if (field in next) next[field] = normalizeShopAssetUrl(next[field]);
+  }
+  return next as T;
+}
+
 export function resetShopUserCache(): void {
   shopUserCache.clear();
 }
@@ -143,7 +169,7 @@ export const shopApi = {
         if (query) params.q = query;
         const res = await api.get<any>('/v1/community/shop/items', { params });
         if (Array.isArray(res) && (res.length > 0 || hasFilter)) {
-          return res;
+          return res.map(normalizeShopItem);
         }
         throw new Error('empty shop catalog response');
       });
@@ -164,14 +190,16 @@ export const shopApi = {
           throw new Error('empty featured response');
         }
         return {
-          heroCollection: res.heroCollection || FALLBACK_HERO_COLLECTION,
+          heroCollection: res.heroCollection
+            ? normalizeShopItem(res.heroCollection)
+            : FALLBACK_HERO_COLLECTION,
           collections:
             Array.isArray(res.collections) && res.collections.length > 0
-              ? res.collections
+              ? res.collections.map(normalizeShopItem)
               : [FALLBACK_HERO_COLLECTION],
           featuredItems:
             Array.isArray(res.featuredItems) && res.featuredItems.length > 0
-              ? res.featuredItems
+              ? res.featuredItems.map(normalizeShopItem)
               : FALLBACK_SHOP_ITEMS.filter((i) => i.featured),
         };
       });
@@ -239,7 +267,7 @@ export const shopApi = {
       return await shopUserCache.getOrLoad('inventory', async () => {
         const res = await api.get<any>('/v1/community/shop/inventory');
         if (!Array.isArray(res)) throw new Error('invalid inventory response');
-        return res;
+        return res.map(normalizeShopItem);
       });
     } catch {}
     return [];
@@ -250,7 +278,7 @@ export const shopApi = {
       return await shopUserCache.getOrLoad('wishlist', async () => {
         const res = await api.get<any>('/v1/community/shop/wishlist');
         if (!Array.isArray(res)) throw new Error('invalid wishlist response');
-        return res;
+        return res.map(normalizeShopItem);
       });
     } catch {}
     return [];
