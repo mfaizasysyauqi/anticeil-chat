@@ -8,6 +8,7 @@ defmodule AnticeilWeb.StudioApiTest do
 
   setup do
     Tables.ensure_studio_tables()
+    File.mkdir_p!(Media.work_dir())
 
     Anticeil.Repo.query!(
       ~s|TRUNCATE studio_template, studio_template_version, studio_run, studio_step_run, studio_artifact, studio_step_log CASCADE|
