@@ -83,7 +83,19 @@ defmodule Anticeil.Core.Jwt do
   end
 
   defp public_key do
-    decode_pem(Anticeil.Config.Env.jwt_public_key())
+    case decode_pem(Anticeil.Config.Env.jwt_public_key()) do
+      nil ->
+        case private_key() do
+          {:RSAPrivateKey, _, modulus, public_exponent, _, _, _, _, _, _, _} ->
+            {:RSAPublicKey, modulus, public_exponent}
+
+          _ ->
+            nil
+        end
+
+      key ->
+        key
+    end
   end
 
   defp decode_pem(""), do: nil

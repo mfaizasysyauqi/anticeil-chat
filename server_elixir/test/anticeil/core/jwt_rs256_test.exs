@@ -52,9 +52,18 @@ defmodule Anticeil.Core.JwtRs256Test do
     assert Jwt.verify("#{header}.#{tampered_payload}.#{Enum.at(String.split(token, "."), 2)}") == nil
   end
 
+  test "memverifikasi token RS256 dengan menurunkan public key dari private key" do
+    token = Jwt.sign(%{"id" => "user_1"})
+    System.delete_env("AP_JWT_PUBLIC_KEY")
+
+    claims = Jwt.verify(token)
+    assert claims["id"] == "user_1"
+  end
+
   test "menolak token RS256 bila public key tidak dikonfigurasi" do
     token = Jwt.sign(%{"id" => "user_1"})
     System.delete_env("AP_JWT_PUBLIC_KEY")
+    System.delete_env("AP_JWT_PRIVATE_KEY")
 
     assert Jwt.verify(token) == nil
   end
