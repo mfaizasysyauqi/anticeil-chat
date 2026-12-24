@@ -67,9 +67,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
           socket.connect();
         }
       } else {
-        if (socket.connected) {
-          socket.disconnect();
-        }
+        socket.disconnect();
         setIsConnected(false);
       }
     };
@@ -90,6 +88,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      socket.disconnect();
       unsubscribeSession();
       window.removeEventListener('storage', syncConnection);
       window.removeEventListener('focus', handleFocusOrOnline);

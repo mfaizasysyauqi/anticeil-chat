@@ -34,5 +34,9 @@ export function claimActivity(owner: string, activity: ActivityPayload): void {
 
 export function releaseActivity(owner: string): void {
   if (!owners.delete(owner)) return;
+  if (owners.size === 0 && heartbeat !== null) {
+    window.clearInterval(heartbeat);
+    heartbeat = null;
+  }
   sync();
 }

@@ -13,6 +13,22 @@ export interface VaultMediaRecord {
 export const objectUrlCache = new Map<string, string>();
 export const remoteGoneKeys = new Set<string>();
 const vaultSubscribers = new Map<string, Set<() => void>>();
+const objectUrlSizes = new Map<string, number>();
+const MAX_CACHED_URLS = 128;
+const MAX_CACHED_BYTES = 64 * 1024 * 1024;
+let cachedBytes = 0;
+
+// Keep URLs alive while a mounted consumer is subscribed to their key.
+function trimObjectUrlCache(protectedKey?: string): void {
+  for (const [key, url] of objectUrlCache) {
+    if (objectUrlCache.size <= MAX_CACHED_URLS && cachedBytes <= MAX_CACHED_BYTES) break;
+    if (key === protectedKey || vaultSubscribers.has(key)) continue;
+    URL.revokeObjectURL(url);
+    objectUrlCache.delete(key);
+    cachedBytes -= objectUrlSizes.get(key) ?? 0;
+    objectUrlSizes.delete(key);
+  }
+}
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -41,6 +57,7 @@ export function subscribeVaultKey(key: string, cb: () => void): () => void {
     current.delete(cb);
     if (current.size === 0) {
       vaultSubscribers.delete(key);
+      trimObjectUrlCache();
     }
   };
 }
@@ -81,8 +98,15 @@ export function safeDecodeURIComponent(value: string): string {
 
 export function getOrCreateObjectUrl(key: string, blob: Blob): string {
   const existing = objectUrlCache.get(key);
-  if (existing) return existing;
+  if (existing) {
+    objectUrlCache.delete(key);
+    objectUrlCache.set(key, existing);
+    return existing;
+  }
   const blobUrl = URL.createObjectURL(blob);
   objectUrlCache.set(key, blobUrl);
+  objectUrlSizes.set(key, blob.size);
+  cachedBytes += blob.size;
+  trimObjectUrlCache(key);
   return blobUrl;
 }
