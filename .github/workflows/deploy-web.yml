@@ -100,17 +100,26 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          IMAGE_TAG: ${{ needs.build.outputs.sha_tag }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER
+          envs: GHCR_TOKEN,GHCR_USER,IMAGE_TAG
           script: |
             set -e
             cd ${{ secrets.DEPLOY_DIR }}
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
+            image="ghcr.io/${{ github.repository_owner }}/anticeil-chat:$IMAGE_TAG"
+            docker pull "$image"
+            docker tag "$image" ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
             docker compose up -d --no-build --force-recreate chat
+            expected_image_id=$(docker image inspect "$image" --format '{{.Id}}')
+            running_image_id=$(docker inspect anticeil-chat --format '{{.Image}}')
+            if [ "$running_image_id" != "$expected_image_id" ]; then
+              echo "Production container is not running the image built by this workflow"
+              exit 1
+            fi
             docker image prune -af --filter "until=168h" || true
             docker builder prune -f --keep-storage 8GB || docker builder prune -f --filter "until=168h" || true
             for i in $(seq 1 15); do
