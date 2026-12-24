@@ -1,0 +1,7 @@
+{
+  "name": "anticeil-dev-domain-gateway",
+  "main": "./index.mjs",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "preview_urls": false
+}
