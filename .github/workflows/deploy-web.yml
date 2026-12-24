@@ -45,9 +45,11 @@ jobs:
           if [ "${{ github.ref_name }}" = "main" ]; then
             echo "tag=latest" >> "$GITHUB_OUTPUT"
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
+            echo "base_path=/chat/" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "dev_login=true" >> "$GITHUB_OUTPUT"
+            echo "base_path=/" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
@@ -76,6 +78,7 @@ jobs:
           build-args: |
             VITE_ENABLE_DEV_LOGIN=${{ steps.vars.outputs.dev_login }}
             VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+            VITE_BASE_PATH=${{ steps.vars.outputs.base_path }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_tag }}

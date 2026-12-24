@@ -6,6 +6,7 @@ export default defineConfig(async () => {
   const { default: tailwindcss } = await import('@tailwindcss/vite')
 
   return {
+    base: process.env.VITE_BASE_PATH || '/',
     plugins: [react(), tailwindcss()],
     define: {
       'process.env.IS_PREACT': JSON.stringify('true'),
