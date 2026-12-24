@@ -10,7 +10,8 @@ defmodule AnticeilWeb.NoteRealtimeHandlersTest do
     session = sign_up("note-realtime@example.com")
     token = session["token"]
     decoded = Anticeil.Core.Jwt.verify(token)
-    user_id = to_string(decoded["id"] || decoded["sub"])
+    principal = Anticeil.Core.Principal.verify_principal_active(decoded)
+    user_id = to_string(principal["id"] || principal["sub"])
 
     created =
       request(
