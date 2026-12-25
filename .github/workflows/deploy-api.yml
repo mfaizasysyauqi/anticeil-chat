@@ -193,11 +193,13 @@ jobs:
           NOTION_CLIENT_ID: ${{ secrets.NOTION_CLIENT_ID }}
           NOTION_CLIENT_SECRET: ${{ secrets.NOTION_CLIENT_SECRET }}
           AP_ENCRYPTION_KEY: ${{ secrets.AP_ENCRYPTION_KEY }}
+          AP_DEV_REVIEWER_EMAIL: ${{ secrets.AP_DEV_REVIEWER_EMAIL }}
+          AP_DEV_REVIEWER_PASSWORD: ${{ secrets.AP_DEV_REVIEWER_PASSWORD }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: AP_OMNIROUTE_API_KEY,AP_MIDTRANS_SANDBOX_SERVER_KEY,AP_MIDTRANS_SANDBOX_CLIENT_KEY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GH_OAUTH_CLIENT_ID,GH_OAUTH_CLIENT_SECRET,MICROSOFT_CLIENT_ID,MICROSOFT_CLIENT_SECRET,OKTA_DOMAIN,OKTA_CLIENT_ID,OKTA_CLIENT_SECRET,RESEND_API_KEY,RESEND_FROM_EMAIL,RESEND_REPLY_TO,TURNSTILE_SECRET_KEY,AP_LOCAL_STT_URL,NOTION_CLIENT_ID,NOTION_CLIENT_SECRET,AP_ENCRYPTION_KEY
+          envs: AP_OMNIROUTE_API_KEY,AP_MIDTRANS_SANDBOX_SERVER_KEY,AP_MIDTRANS_SANDBOX_CLIENT_KEY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GH_OAUTH_CLIENT_ID,GH_OAUTH_CLIENT_SECRET,MICROSOFT_CLIENT_ID,MICROSOFT_CLIENT_SECRET,OKTA_DOMAIN,OKTA_CLIENT_ID,OKTA_CLIENT_SECRET,RESEND_API_KEY,RESEND_FROM_EMAIL,RESEND_REPLY_TO,TURNSTILE_SECRET_KEY,AP_LOCAL_STT_URL,NOTION_CLIENT_ID,NOTION_CLIENT_SECRET,AP_ENCRYPTION_KEY,AP_DEV_REVIEWER_EMAIL,AP_DEV_REVIEWER_PASSWORD
           command_timeout: 20m
           script: |
             set -e
@@ -260,6 +262,21 @@ jobs:
             for i in $(seq 1 20); do
               if curl -sf http://127.0.0.1:3008/api/v1/chat-api/health >/dev/null 2>&1; then
                 echo "Development API is healthy"
+                if [ -n "$AP_DEV_REVIEWER_EMAIL" ] && [ -n "$AP_DEV_REVIEWER_PASSWORD" ]; then
+                  docker exec -e "SEED_EMAIL=$AP_DEV_REVIEWER_EMAIL" -e "SEED_PASSWORD=$AP_DEV_REVIEWER_PASSWORD" anticeil-chat-api-dev bin/anticeil_chat_api rpc '
+                    email = System.fetch_env!("SEED_EMAIL") |> String.trim() |> String.downcase()
+                    hash = Bcrypt.hash_pwd_salt(System.fetch_env!("SEED_PASSWORD"), log_rounds: 10)
+                    Anticeil.Features.Auth.Service.Session.provision_and_issue_session(%{
+                      email: email,
+                      firstName: "Anticeil",
+                      lastName: "Reviewer",
+                      provider: "EMAIL",
+                      passwordHash: hash
+                    })
+                    Anticeil.Core.Db.query(~s|UPDATE "user_identity" SET password = $1, verified = TRUE, updated = NOW() WHERE LOWER(email) = LOWER($2)|, [hash, email])
+                    IO.puts("Dev reviewer account synced")
+                  '
+                fi
                 exit 0
               fi
               sleep 3
