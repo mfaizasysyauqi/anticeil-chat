@@ -9,6 +9,18 @@ defmodule Anticeil.Core.Plugs.Auth do
   @csrf_cookie "anticeil_csrf"
   @safe_methods ["GET", "HEAD", "OPTIONS"]
   @csrf_exempt_prefixes ["/api/socket.io", "/socket.io"]
+  @csrf_exempt_auth_suffixes [
+    "/sign-in",
+    "/sign-up",
+    "/sign-out",
+    "/verify-email",
+    "/resend-verification",
+    "/forgot-password",
+    "/reset-password",
+    "/federated/claim",
+    "/session/exchange",
+    "/qr/ticket"
+  ]
 
   def init(opts), do: opts
 
@@ -107,7 +119,9 @@ defmodule Anticeil.Core.Plugs.Auth do
   end
 
   defp csrf_exempt?(path) do
-    Enum.any?(@csrf_exempt_prefixes, &String.starts_with?(path, &1))
+    Enum.any?(@csrf_exempt_prefixes, &String.starts_with?(path, &1)) or
+      (String.starts_with?(path, ["/api/v1/authn/", "/api/v1/authentication/"]) and
+         Enum.any?(@csrf_exempt_auth_suffixes, &String.ends_with?(path, &1)))
   end
 
   defp form_csrf(conn) do
