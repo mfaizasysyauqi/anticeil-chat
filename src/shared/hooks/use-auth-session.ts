@@ -47,6 +47,16 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
 
   const [currentUser, setCurrentUser] = useState<any>(getInitialCurrentUser);
 
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setCurrentUser(getInitialCurrentUser());
+    };
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener('storage', syncFromStorage);
+    };
+  }, []);
+
   const requireAuth = (action: () => void, title?: string, desc?: string) => {
     if (!currentUser) {
       setAuthFeatureInfo({ title, desc });
