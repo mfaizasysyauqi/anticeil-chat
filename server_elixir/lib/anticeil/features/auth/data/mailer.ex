@@ -1,6 +1,8 @@
 defmodule Anticeil.Features.Auth.Service.Mailer do
   @moduledoc "Email transaksional autentikasi (verifikasi email & reset password) via Resend."
 
+  require Logger
+
   alias Anticeil.Config.Env
 
   def configured? do
@@ -74,8 +76,16 @@ defmodule Anticeil.Features.Auth.Service.Mailer do
              headers: [{"authorization", "Bearer #{key}"}],
              retry: false
            ) do
-        {:ok, %{status: status}} when status < 400 -> :ok
-        _ -> :error
+        {:ok, %{status: status}} when status < 400 ->
+          :ok
+
+        {:ok, %{status: status, body: body}} ->
+          Logger.warning("[Mailer] Resend rejected email (status=#{status}): #{inspect(body)}")
+          :error
+
+        {:error, reason} ->
+          Logger.warning("[Mailer] Resend request failed: #{inspect(reason)}")
+          :error
       end
     end
   end
