@@ -47,7 +47,7 @@ jobs:
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
-            echo "dev_login=true" >> "$GITHUB_OUTPUT"
+            echo "dev_login=false" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 

@@ -2,10 +2,8 @@ export const isDevLoginEnabled =
   import.meta.env.VITE_ENABLE_DEV_LOGIN === 'true' ||
   import.meta.env.DEV ||
   (typeof window !== 'undefined' &&
-    (window.location.hostname.startsWith('dev.') ||
-      window.location.hostname.startsWith('dev-') ||
-      window.location.hostname.includes('localhost') ||
-      window.location.hostname.includes('127.0.0.1')));
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1'));
 
 export const MOCK_DEV_USERS = [
   {
