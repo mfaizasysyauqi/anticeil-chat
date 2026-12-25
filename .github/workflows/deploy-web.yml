@@ -85,6 +85,7 @@ jobs:
             VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
             VITE_BASE_PATH=${{ steps.vars.outputs.base_path }}
             VITE_APP_ORIGIN=${{ steps.vars.outputs.app_origin }}
+            VITE_PLATFORM_URL=https://flow.anticeil.com
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_tag }}

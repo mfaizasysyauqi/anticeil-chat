@@ -5,7 +5,7 @@ import { api, getAuthToken } from '@/core/network/api';
  * Uses ?token=... to seamlessly authenticate the user on the target platform.
  */
 export function getPlatformSsoUrl(path: string = '/', token?: string): string {
-  const baseUrl = (import.meta.env.VITE_PLATFORM_URL as string) || 'https://anticeil.com';
+  const baseUrl = (import.meta.env.VITE_PLATFORM_URL as string) || 'https://flow.anticeil.com';
   const handoffToken =
     token ??
     (typeof window !== 'undefined'
