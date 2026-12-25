@@ -115,7 +115,7 @@ export function VoiceStageHeader({
                   <span>{t('Mode Standalone (Non-Channel)')}</span>
                 </div>
                 <p className="text-2xs text-muted-foreground leading-relaxed">
-                  {t('Anda menggunakan panggung voice secara standalone tanpa bergabung ke voice channel Colony mana pun. Kamera, mikrofon, screen share, dan Atlas Copilot tetap aktif secara lokal.')}
+                  {t('Anda menggunakan panggung voice secara standalone tanpa bergabung ke voice channel Colony mana pun. Kamera, mikrofon, screen share, dan Interview Copilot tetap aktif secara lokal.')}
                 </p>
               </>
             ) : (

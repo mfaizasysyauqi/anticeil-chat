@@ -26,7 +26,7 @@ export function readJsonError(payload: unknown): string | undefined {
   return undefined;
 }
 
-const BYOK_FETCH_TIMEOUT_MS = 45_000;
+const DEFAULT_BYOK_FETCH_TIMEOUT_MS = 45_000;
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -40,8 +40,9 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 export async function byokFetch(
   url: string,
-  init: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal } = {}
+  init: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal; timeoutMs?: number } = {}
 ): Promise<ByokResponse> {
+  const timeoutMs = init.timeoutMs ?? DEFAULT_BYOK_FETCH_TIMEOUT_MS;
   if (isTauriRuntime()) {
     const { invoke } = await import('@tauri-apps/api/core');
     const res = await Promise.race([
@@ -52,7 +53,7 @@ export async function byokFetch(
         body: init.body ?? null,
       }),
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Permintaan AI melebihi batas waktu (timeout).')), BYOK_FETCH_TIMEOUT_MS),
+        setTimeout(() => reject(new Error('Permintaan AI melebihi batas waktu (timeout).')), timeoutMs),
       ),
     ]);
     return {
@@ -65,12 +66,12 @@ export async function byokFetch(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), BYOK_FETCH_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   const onExternalAbort = () => controller.abort();
   init.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
   try {
-    const res = await fetch(url, { ...init, signal: controller.signal });
+    const res = await fetch(url, { credentials: 'include', ...init, signal: controller.signal });
     return {
       ok: res.ok,
       status: res.status,

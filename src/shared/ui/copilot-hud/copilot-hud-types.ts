@@ -58,3 +58,11 @@ export interface CopilotFloatingHudProps {
   onClose?: () => void;
   isFloating?: boolean;
 }
+
+export const TARGET_APP_LABELS: Record<CopilotTargetApp, string> = {
+  colony_voice: 'Anticeil',
+  google_meet: 'Google Meet',
+  zoom: 'Zoom',
+  microsoft_teams: 'MS Teams',
+  discord: 'Discord',
+};

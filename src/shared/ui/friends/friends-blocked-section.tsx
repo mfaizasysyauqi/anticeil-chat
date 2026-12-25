@@ -35,7 +35,7 @@ export function FriendsBlockedSection({
       ) : (
         <div className="divide-y divide-border/40 border border-border/50 rounded-xl bg-card/40 overflow-hidden">
           {blockedUsers.map((u) => (
-            <div key={u.id} className="flex items-center justify-between px-4 py-3 hover:bg-accent/30 transition-colors">
+            <div key={u.id} className="w-full flex items-center justify-between px-4 py-3 hover:bg-accent/30 transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar className="size-9 shrink-0 border border-border/50">
                   {u.avatar ? <AvatarImage src={u.avatar} alt={u.name} /> : null}

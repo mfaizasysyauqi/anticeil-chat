@@ -15,7 +15,10 @@ defmodule AnticeilWeb.Endpoint do
 
   plug(Anticeil.Core.Plugs.AuthRateLimit)
 
+  plug(Anticeil.Core.Plugs.AuthTurnstile)
+
   plug(Anticeil.Core.Plugs.Auth)
+  plug(Anticeil.Core.Plugs.ApiKeyScope)
 
   plug(AnticeilWeb.Router)
 end

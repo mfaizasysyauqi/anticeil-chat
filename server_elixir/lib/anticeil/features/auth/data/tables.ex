@@ -22,6 +22,18 @@ defmodule Anticeil.Features.Auth.Service.Tables do
   )
   """
 
+  @create_auth_action_token """
+  CREATE TABLE IF NOT EXISTS "auth_action_token" (
+    id VARCHAR(21) PRIMARY KEY,
+    created TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    "identityId" VARCHAR(21) NOT NULL,
+    type VARCHAR NOT NULL,
+    "tokenHash" VARCHAR NOT NULL UNIQUE,
+    "expiresAt" TIMESTAMP WITH TIME ZONE NOT NULL,
+    "usedAt" TIMESTAMP WITH TIME ZONE
+  )
+  """
+
   @create_user """
   CREATE TABLE IF NOT EXISTS "user" (
     id VARCHAR(21) PRIMARY KEY,
@@ -97,6 +109,7 @@ defmodule Anticeil.Features.Auth.Service.Tables do
 
   defp setup_core_tables do
     with {:ok, _} <- Anticeil.Core.Db.exec_script(@create_user_identity),
+         {:ok, _} <- Anticeil.Core.Db.exec_script(@create_auth_action_token),
          {:ok, _} <- Anticeil.Core.Db.exec_script(@create_user),
          {:ok, _} <- Anticeil.Core.Db.exec_script(@create_platform),
          {:ok, _} <- Anticeil.Core.Db.exec_script(@create_project) do
@@ -114,6 +127,7 @@ defmodule Anticeil.Features.Auth.Service.Tables do
       ~s|ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "usernameUpdatedAt" TIMESTAMP WITH TIME ZONE|,
       ~s|ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "lastLoggedInPlatformId" VARCHAR(21)|,
       ~s|ALTER TABLE "user_identity" ADD COLUMN IF NOT EXISTS "tokenVersion" VARCHAR|,
+      ~s|CREATE INDEX IF NOT EXISTS "idx_auth_action_token_identity" ON "auth_action_token" ("identityId", type)|,
       ~s|ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "externalId" VARCHAR|,
       ~s|ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "lastActiveDate" TIMESTAMP WITH TIME ZONE|,
       """

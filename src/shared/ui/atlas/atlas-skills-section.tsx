@@ -44,7 +44,7 @@ const SKILL_META: Partial<Record<AiToolName, Omit<AtlasSkillEntry, 'id' | 'toolN
     icon: AppWindow,
     title: 'Buka Aplikasi',
     description:
-      'Membuka aplikasi Anticeil seperti Whiteboard, Watch Together, Chess, Share Screen, Atlas Copilot, Flow, atau halaman Aplikasi.',
+      'Membuka aplikasi Anticeil seperti Whiteboard, Watch Together, Chess, Share Screen, Interview Copilot, Flow, atau halaman Aplikasi.',
     example: 'buka chess',
     badges: ['navigate'],
   },

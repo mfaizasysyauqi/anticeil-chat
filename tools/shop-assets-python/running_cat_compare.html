@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Cat - Python vs Canvas</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; background: #0f172a; color: #e2e8f0; font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; color: #94a3b8; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .panel {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px;
+  }
+  .panel span { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #7dd3fc; }
+  .panel img, .panel canvas { width: 320px; height: 320px; border-radius: 10px; background: #0f172a; }
+  .note { font-size: 12px; color: #64748b; max-width: 680px; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>Running Cat &mdash; bandingkan hasil</h1>
+<div class="row">
+  <div class="panel"><span>Python (Pillow) &middot; running_cat.webp</span><img src="../../public/shop/blender/running_cat.webp" alt="Python render"></div>
+  <div class="panel"><span>HTML Canvas (JS)</span><canvas id="screen" width="640" height="640"></canvas></div>
+</div>
+<p class="note">Kiri: aset yang dihasilkan generate_running_cat.py. Kanan: port canvas dari matematika yang sama. Kalau versi kanan lebih jelek, file ini bisa dihapus.</p>
+<script>
+const ctx = document.getElementById("screen").getContext("2d");
+ctx.scale(2, 2);
+
+const SIZE = 320;
+const GROUND_Y = 246;
+const FUR = [246, 166, 98, 255];
+const FUR_DARK = [205, 123, 56, 255];
+const FUR_LIGHT = [253, 214, 168, 255];
+const BELLY = [255, 240, 222, 255];
+const STRIPE = [188, 102, 44, 255];
+const EAR_INNER = [246, 178, 186, 255];
+const EYE = [44, 27, 18, 255];
+const NOSE = [232, 130, 140, 255];
+const SHADOW = [10, 14, 25, 70];
+
+const rgba = (color) => `rgba(${color[0]},${color[1]},${color[2]},${(color[3] ?? 255) / 255})`;
+const wave = (phase, offset = 0) => Math.sin(2 * Math.PI * (phase + offset));
+const boxCenter = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+const boxRadius = (box) => [(box[2] - box[0]) / 2, (box[3] - box[1]) / 2];
+
+function ellipse(box, fill) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, 0, Math.PI * 2);
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function line(points, fill, width) {
+  ctx.beginPath();
+  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.strokeStyle = rgba(fill);
+  ctx.lineWidth = width;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function polygon(points, fill) {
+  ctx.beginPath();
+  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function pieslice(box, start, end, fill) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, (start * Math.PI) / 180, (end * Math.PI) / 180);
+  ctx.closePath();
+  ctx.fillStyle = rgba(fill);
+  ctx.fill();
+}
+
+function arc(box, start, end, fill, width) {
+  const [cx, cy] = boxCenter(box);
+  const [rx, ry] = boxRadius(box);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(rx, 0.1), Math.max(ry, 0.1), 0, (start * Math.PI) / 180, (end * Math.PI) / 180);
+  ctx.strokeStyle = rgba(fill);
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawLeg(hip, length, angle, lift, width, color, pawColor) {
+  const foot = [hip[0] + Math.sin(angle) * length, hip[1] + Math.cos(angle) * length - lift];
+  const knee = [(hip[0] + foot[0]) / 2 + Math.cos(angle) * 9, (hip[1] + foot[1]) / 2];
+  line([hip, knee, foot], color, width);
+  ellipse([foot[0] - width, foot[1] - width * 0.5, foot[0] + width, foot[1] + width * 0.75], pawColor);
+}
+
+function drawTail(phase, root) {
+  const points = [];
+  for (let step = 0; step < 9; step += 1) {
+    const u = step / 8;
+    points.push([root[0] - u * 54, root[1] - u * 30 + wave(phase, u * 0.35) * 12 * u]);
+  }
+  for (let index = 0; index < points.length - 1; index += 1) {
+    line([points[index], points[index + 1]], FUR_DARK, 14 - index * 1.2);
+  }
+  const tip = points[points.length - 1];
+  ellipse([tip[0] - 7, tip[1] - 7, tip[0] + 7, tip[1] + 7], FUR_LIGHT);
+}
+
+function drawHead(center, tilt) {
+  const [hx, hy] = center;
+  polygon([[hx - 26, hy - 18], [hx - 34, hy - 44], [hx - 8, hy - 32]], FUR_DARK);
+  polygon([[hx + 6, hy - 30], [hx - 2, hy - 58], [hx + 26, hy - 38]], FUR);
+  polygon([[hx - 1, hy - 33], [hx - 2, hy - 51], [hx + 16, hy - 38]], EAR_INNER);
+  ellipse([hx - 34, hy - 34, hx + 34, hy + 34], FUR);
+  pieslice([hx - 36, hy - 12, hx - 8, hy + 16], 90, 270, FUR_LIGHT);
+  pieslice([hx + 8, hy - 12, hx + 36, hy + 16], 270, 90, FUR_LIGHT);
+  ellipse([hx + 4, hy - 8, hx + 16, hy + 6], EYE);
+  ellipse([hx + 8, hy - 6, hx + 12, hy - 1], [255, 255, 255, 255]);
+  polygon([[hx + 24, hy + 4], [hx + 18, hy + 10], [hx + 28, hy + 12]], NOSE);
+  arc([hx + 12, hy + 12, hx + 24, hy + 22], 20, 170, EYE, 2);
+  for (const side of [-1, 1]) {
+    line([[hx + 20, hy + 12], [hx + 20 + side * 26, hy + 6 + side * 8]], [120, 90, 70, 200], 1.4);
+    line([[hx + 20, hy + 14], [hx + 20 + side * 26, hy + 16 + side * 8]], [120, 90, 70, 200], 1.4);
+  }
+  arc([hx - 12, hy - 26, hx + 12, hy - 14], 210, 330, STRIPE, 4);
+  line([[hx - 2, hy - 30], [hx + 2 + tilt * 2, hy - 20]], STRIPE, 4);
+}
+
+function drawFrame(phase) {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  const bob = wave(phase) * 4;
+  const stretch = wave(phase, 0.25) * 6;
+
+  const shadowW = 66 + wave(phase) * 5;
+  ellipse([160 - shadowW, GROUND_Y - 7, 160 + shadowW, GROUND_Y + 7], SHADOW);
+
+  const frontAngle = wave(phase) * 0.55;
+  const backAngle = -frontAngle;
+  const frontLift = Math.max(0, Math.cos(2 * Math.PI * phase)) * 13;
+  const backLift = Math.max(0, -Math.cos(2 * Math.PI * phase)) * 13;
+
+  drawLeg([118, 196 + bob], 46, backAngle * 0.85, backLift * 0.8, 9, FUR_DARK, [122, 78, 49, 255]);
+  drawLeg([206, 196 + bob], 46, frontAngle * 0.85, frontLift * 0.8, 9, FUR_DARK, [122, 78, 49, 255]);
+
+  drawTail(phase, [96 - stretch, 172 + bob]);
+
+  const bodyTop = 146 + bob;
+  const bodyBottom = 210 + bob;
+  const frontX = 232 + stretch;
+  const backX = 90 - stretch;
+  ellipse([backX, bodyTop, frontX, bodyBottom], FUR);
+  ellipse([backX + 22, bodyBottom - 30, frontX - 28, bodyBottom - 2], BELLY);
+  [122, 150, 178].forEach((x, index) => {
+    arc([x, bodyTop + 2 + (index % 2) * 6, x + 40, bodyTop + 40], 210, 330, STRIPE, 6);
+  });
+
+  drawHead([240 + stretch * 0.7, 148 + bob * 0.8], wave(phase, 0.1));
+
+  drawLeg([124, 200 + bob], 46, backAngle, backLift, 10, FUR, [141, 90, 56, 255]);
+  drawLeg([212, 200 + bob], 46, frontAngle, frontLift, 10, FUR, [141, 90, 56, 255]);
+}
+
+const LOOP_MS = 1200;
+function tick(now) {
+  drawFrame(((now % LOOP_MS) / LOOP_MS + 0.25) % 1);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

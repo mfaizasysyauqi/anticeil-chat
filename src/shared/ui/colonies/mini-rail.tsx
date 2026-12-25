@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Download } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { useTranslation } from '@/core/i18n';
 import { type Colony } from '@/shared/contracts/colonies/colony';
 import { RailFriendItem } from '@/shared/ui/colonies/rail-friend-item';
 import { ColonyNotificationsDialog } from '@/shared/ui/colonies/colony-notifications-dialog';
 import { ServerIcon } from '@/shared/ui/colony-icon';
 import { MiniRailTopButtons } from '@/shared/ui/colonies/mini-rail-top-buttons';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { MiniRailSwitcher } from '@/shared/ui/colonies/mini-rail-switcher';
 import { RailServerItem } from '@/shared/ui/colonies/rail-server-item';
 import { MiniRailFolderItem } from '@/shared/ui/colonies/mini-rail-folder-item';
 import { RailDivider } from '@/shared/ui/separator';
 import { useMiniRail } from '@/shared/hooks/colonies/use-mini-rail';
+import { DownloadAppDialog } from '@/shared/ui/download-app-dialog';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter';
 
 export type { RailFolder } from '@/shared/hooks/colonies/use-rail-folders';
 
@@ -78,6 +83,8 @@ export function MiniRail({
   messageRequestsCount = 0,
 }: ColonyRailProps) {
   const { t } = useTranslation();
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+  const showDownloadButton = !isTauriRuntime() && !Capacitor.isNativePlatform();
 
   const {
     isFriendsMode,
@@ -256,6 +263,28 @@ export function MiniRail({
           );
         })}
       </div>
+
+      {showDownloadButton && (
+        <div className="relative group w-full flex items-center justify-center pb-2 pt-1 shrink-0">
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setIsDownloadOpen(true)}
+                aria-label={t('Unduh Aplikasi')}
+                className="group relative size-10 rounded-panel bg-sidebar-accent hover:bg-sidebar-accent/80 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 font-bold text-muted-foreground hover:text-foreground shadow-xs"
+              >
+                <Download className="size-5 transition-transform duration-200 group-hover:scale-110" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10} className="font-semibold text-xs">
+              {t('Unduh Aplikasi')}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      )}
+
+      <DownloadAppDialog open={isDownloadOpen} onOpenChange={setIsDownloadOpen} />
 
       <ColonyNotificationsDialog
         colonyNotifForm={colonyNotifForm}

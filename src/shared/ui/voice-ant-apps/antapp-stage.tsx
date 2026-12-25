@@ -6,9 +6,11 @@ import { WhiteboardCanvas } from '@/shared/ui/voice-ant-apps/whiteboard-canvas';
 import { ChessGame } from '@/shared/ui/voice-ant-apps/chess-game';
 import { ScreenShareView } from '@/shared/ui/voice-ant-apps/screen-share-view';
 import { AnticeilPlatformStage } from '@/shared/ui/voice-ant-apps/anticeil-platform-stage';
-import { AtlasCopilotStage } from '@/shared/ui/voice-ant-apps/atlas-copilot-stage';
+import { InterviewCopilotStage } from '@/shared/ui/voice-ant-apps/interview-copilot-stage';
 import { NotetakerAntAppStage } from '@/features/notetaker/presentation/components/notetaker-antapp-stage';
+import { ColorCardsAntAppStage } from '@/features/color-cards/presentation/components/color-cards-antapp-stage';
 import { PdfToolkitStage } from '@/features/pdf-toolkit/presentation/components/pdf-toolkit-stage';
+import { StudioPage } from '@/features/studio/presentation/pages/studio-page';
 import { InstalledAntAppStage } from '@/shared/ui/voice-ant-apps/installed-antapp-stage';
 
 export interface AntAppStageProps {
@@ -95,14 +97,25 @@ export function AntAppStage({
         />
       )}
 
-      {(activeAppId === 'atlas-copilot' ||
-        activeAppId === 'atlas-interview' ||
-        activeAppId === 'atlas-live-dub') && (
-        <AtlasCopilotStage
+      {(activeAppId === 'interview-copilot' || activeAppId === 'atlas-interview') && (
+        <InterviewCopilotStage
           channel={channel}
           participants={participants}
-          initialPreset={activeAppId === 'atlas-live-dub' ? 'live_dub' : 'interview'}
+          initialPreset="interview"
         />
+      )}
+
+      {(activeAppId === 'live-dub' || activeAppId === 'atlas-live-dub') && (
+        <InterviewCopilotStage
+          channel={channel}
+          participants={participants}
+          initialPreset="live_dub"
+          variant="live_dub"
+        />
+      )}
+
+      {activeAppId === 'color-cards' && (
+        <ColorCardsAntAppStage channel={channel} socket={socket} currentUser={currentUser} />
       )}
 
       {activeAppId === 'notetaker' && (
@@ -110,6 +123,8 @@ export function AntAppStage({
       )}
 
       {activeAppId === 'pdf-toolkit' && <PdfToolkitStage />}
+
+      {activeAppId === 'anticeil-studio' && <StudioPage />}
 
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
@@ -121,10 +136,13 @@ export function AntAppStage({
         activeAppId !== 'flow' &&
         activeAppId !== 'anticeil-platform' &&
         activeAppId !== 'platform' &&
-        activeAppId !== 'atlas-copilot' &&
+        activeAppId !== 'interview-copilot' &&
         activeAppId !== 'atlas-interview' &&
+        activeAppId !== 'live-dub' &&
         activeAppId !== 'atlas-live-dub' &&
         activeAppId !== 'notetaker' &&
+        activeAppId !== 'color-cards' &&
+        activeAppId !== 'anticeil-studio' &&
         activeAppId !== 'pdf-toolkit' && (
           <InstalledAntAppStage
             appId={activeAppId}

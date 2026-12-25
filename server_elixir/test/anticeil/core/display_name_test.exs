@@ -26,7 +26,8 @@ defmodule Anticeil.Core.DisplayNameTest do
   end
 
   test "trims a trailing space left by the cut" do
-    raw = String.duplicate("a", 63) <> " tail"
-    assert DisplayName.clamp(raw) == String.duplicate("a", 63)
+    keep = DisplayName.max_length() - 1
+    raw = String.duplicate("a", keep) <> " tail"
+    assert DisplayName.clamp(raw) == String.duplicate("a", keep)
   end
 end

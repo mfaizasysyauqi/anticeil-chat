@@ -1,5 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { UserBottomDock } from '@/shared/ui/profile/user-bottom-dock';
+import {
+  restoreFloatingAntApp,
+  useFloatingAntAppStore,
+} from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import type { Colony, ColonyChannel } from '@/core/types';
 
 export interface UserBottomDockWrapperProps {
@@ -62,6 +67,26 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
   const activeCallChannel =
     (activeCallChannelId ? channels.find((c) => c.id === activeCallChannelId) : null) ||
     activeChannel;
+  const floatingApp = useFloatingAntAppStore((state) => state.app);
+  const floatingMode = useFloatingAntAppStore((state) => state.mode);
+  const navigate = useNavigate();
+  const effectiveAntAppId = selectedAntAppId ?? floatingApp?.id ?? null;
+  const isAntAppActive = Boolean(isAntAppOpen) || Boolean(floatingApp);
+
+  const handleToggleFloating = () => {
+    const state = useFloatingAntAppStore.getState();
+    if (state.app) {
+      state.setMode(state.mode === 'window' ? 'minimized' : 'window');
+      return;
+    }
+    if (effectiveAntAppId) {
+      state.requestFloat(effectiveAntAppId);
+      window.setTimeout(() => {
+        useFloatingAntAppStore.getState().consumeFloatRequest(effectiveAntAppId);
+      }, 8000);
+    }
+  };
+
   return (
     <UserBottomDock
       currentUser={currentUser}
@@ -79,15 +104,23 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
       activeCallChannelName={activeCallChannel?.name}
       activeColonyName={activeColony?.name}
       isAntAppChannel={
-        Boolean(selectedAntAppId) ||
+        Boolean(effectiveAntAppId) ||
         (!!activeCallChannelId && activeCallChannel?.type !== 'voice' && activeCallChannel?.type !== 'stage')
       }
       isStageChannel={activeCallChannel?.type === 'stage'}
-      selectedAntAppId={selectedAntAppId}
-      isAntAppOpen={isAntAppOpen}
+      selectedAntAppId={effectiveAntAppId}
+      isAntAppOpen={isAntAppActive}
       isCallPiP={isCallPiP}
+      isFloatingAntApp={Boolean(floatingApp)}
+      isFloatingMinimized={floatingMode === 'minimized'}
+      onToggleFloating={handleToggleFloating}
       colonies={colonies}
       onReturnToCall={() => {
+        if (floatingApp) {
+          const href = restoreFloatingAntApp();
+          if (href) navigate(href);
+          return;
+        }
         const destId = activeCallChannelId || activeChannel?.id;
         if (destId) {
           const matchingChannel = channels.find((c) => c.id === destId);
@@ -109,6 +142,10 @@ export const UserBottomDockWrapper: React.FC<UserBottomDockWrapperProps> = ({
         }
       }}
       onDisconnectCall={() => {
+        if (floatingApp) {
+          useFloatingAntAppStore.getState().close();
+          return;
+        }
         if (onDisconnectCall) {
           onDisconnectCall();
         } else {

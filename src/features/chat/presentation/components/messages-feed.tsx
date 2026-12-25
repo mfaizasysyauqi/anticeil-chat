@@ -1,5 +1,5 @@
 import React from 'react';
-import { Hash, Plus, ChevronUp, Loader2 } from 'lucide-react';
+import { Hash, Plus, ChevronUp, Clock, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Separator } from '@/shared/ui/separator';
 import { cn } from '@/shared/utils/index';
@@ -11,6 +11,11 @@ import { ChannelHero } from '@/features/chat/presentation/components/feed/channe
 import type { MessageTranslationViewState } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { useDmPeer } from '@/features/chat/presentation/components/feed/use-dm-peer';
 import { ClearDmHistoryDialog, GroupDmInviteDialog } from '@/features/chat/presentation/components/feed/messages-feed-dialogs';
+import {
+  discardOutboxMessage,
+  retryOutboxMessage,
+  useOutboxMessages,
+} from '@/features/chat/presentation/hooks/use-offline-outbox';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -68,6 +73,7 @@ export interface MessagesFeedProps {
   translatingIds?: Record<string, boolean>;
   onTranslateMessage?: (msg: ColonyMessage) => void;
   onHideTranslation?: (messageId: string) => void;
+  trailingContent?: React.ReactNode;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -103,6 +109,7 @@ export function MessagesFeed({
   translatingIds = {},
   onTranslateMessage,
   onHideTranslation,
+  trailingContent,
   t,
 }: MessagesFeedProps) {
   const { locale } = useTranslation();
@@ -164,172 +171,244 @@ export function MessagesFeed({
     );
   }, [colonies]);
 
+  const pendingOutbox = useOutboxMessages(activeChannel?.id);
+
   return (
-    <div
-      ref={feedRef}
-      className={cn(
-        'flex-1 min-h-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
-        channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
-          ? 'pl-3.5 sm:pl-4 md:pl-5 lg:pl-6 pr-3.5 sm:pr-4 md:pr-5 lg:pr-[18px]'
-          : channelPaddingClass
-      )}
-    >
-      {!activeChannel ? (
-        <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
-          <div className="size-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
-            <Hash className="size-8 opacity-60" />
+    <div className="relative flex-1 min-h-0">
+      <div
+        ref={feedRef}
+        className={cn(
+          'absolute inset-0 overflow-y-auto py-4 space-y-4 custom-scrollbar',
+          channelPaddingClass === CHANNEL_HORIZONTAL_PADDING
+            ? 'pl-3.5 sm:pl-4 md:pl-5 lg:pl-6 pr-3.5 sm:pr-4 md:pr-5 lg:pr-[18px]'
+            : channelPaddingClass
+        )}
+      >
+        {!activeChannel ? (
+          <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
+            <div className="size-16 rounded-2xl bg-muted/50 border border-border/60 flex items-center justify-center text-muted-foreground mb-4">
+              <Hash className="size-8 opacity-60" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">
+              {t('Belum Ada Channel')}
+            </h3>
+            <p className="text-xs text-muted-foreground max-w-sm mb-5 leading-relaxed">
+              {t('Workspace ini belum memiliki channel. Buat channel pertama untuk mulai berkolaborasi dan berkomunikasi dengan tim.')}
+            </p>
+            <Button onClick={onOpenCreateChannel} size="sm" className="gap-1.5 shadow-2xs">
+              <Plus className="size-4" />
+              {t('Buat Channel Baru')}
+            </Button>
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-1">
-            {t('Belum Ada Channel')}
-          </h3>
-          <p className="text-xs text-muted-foreground max-w-sm mb-5 leading-relaxed">
-            {t('Workspace ini belum memiliki channel. Buat channel pertama untuk mulai berkolaborasi dan berkomunikasi dengan tim.')}
-          </p>
-          <Button onClick={onOpenCreateChannel} size="sm" className="gap-1.5 shadow-2xs">
-            <Plus className="size-4" />
-            {t('Buat Channel Baru')}
-          </Button>
-        </div>
-      ) : (
-        <>
-          <ChannelHero
-            activeChannel={activeChannel}
-            isGroupDm={isGroupDm}
-            isDm={isDm}
-            dmFriend={dmFriend}
-            mutualColonies={mutualColonies}
-            isFriend={isFriend}
-            isBlocked={isBlocked}
-            onOpenEditChannel={onOpenEditChannel}
-            onInviteGroupDm={() => setIsInviteGroupDmOpen(true)}
-            onClearDmHistory={() => setIsClearDmDialogOpen(true)}
-            onAddFriend={handleAddFriend}
-            onRemoveFriend={handleRemoveFriend}
-            onToggleBlock={handleToggleBlock}
-            t={t}
-          />
+        ) : (
+          <>
+            <ChannelHero
+              activeChannel={activeChannel}
+              isGroupDm={isGroupDm}
+              isDm={isDm}
+              dmFriend={dmFriend}
+              mutualColonies={mutualColonies}
+              isFriend={isFriend}
+              isBlocked={isBlocked}
+              onOpenEditChannel={onOpenEditChannel}
+              onInviteGroupDm={() => setIsInviteGroupDmOpen(true)}
+              onClearDmHistory={() => setIsClearDmDialogOpen(true)}
+              onAddFriend={handleAddFriend}
+              onRemoveFriend={handleRemoveFriend}
+              onToggleBlock={handleToggleBlock}
+              t={t}
+            />
 
-          <Separator className="my-4 bg-border/40" />
+            <Separator className="my-4 bg-border/40" />
 
-          {filteredMessages.length > 0 && hasMoreOlderMessages && (
-            <div className="flex justify-center pb-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={isLoadingOlderMessages}
-                onClick={handleLoadOlderClick}
-                className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
-              >
-                {isLoadingOlderMessages ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <ChevronUp className="size-3.5" />
-                )}
-                {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
-              </Button>
-            </div>
-          )}
+            {filteredMessages.length > 0 && hasMoreOlderMessages && (
+              <div className="flex justify-center pb-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isLoadingOlderMessages}
+                  onClick={handleLoadOlderClick}
+                  className="text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+                >
+                  {isLoadingOlderMessages ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <ChevronUp className="size-3.5" />
+                  )}
+                  {isLoadingOlderMessages ? t('Memuat pesan lama...') : t('Muat pesan lama')}
+                </Button>
+              </div>
+            )}
 
-          {filteredMessages.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              {t('Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!')}
-            </div>
-          ) : (
-            (() => {
-              const effectiveUnreadCount = Math.max(0, Number(unreadCount) || 0);
-              const unreadStartIndex =
-                effectiveUnreadCount > 0
-                  ? Math.max(0, filteredMessages.length - effectiveUnreadCount)
-                  : -1;
+            {filteredMessages.length === 0 ? (
+              <div className="py-12 text-center text-sm text-muted-foreground">
+                {t('Belum ada pesan di channel ini. Jadilah yang pertama mengirim pesan!')}
+              </div>
+            ) : (
+              (() => {
+                const effectiveUnreadCount = Math.max(0, Number(unreadCount) || 0);
+                const unreadStartIndex =
+                  effectiveUnreadCount > 0
+                    ? Math.max(0, filteredMessages.length - effectiveUnreadCount)
+                    : -1;
 
-              return filteredMessages.map((msg, index) => {
-                const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
-                const isNewDay =
-                  !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');
-                const isUnreadDivider = index === unreadStartIndex && unreadStartIndex >= 0;
+                return filteredMessages.map((msg, index) => {
+                  const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
+                  const isNewDay =
+                    !prevMsg || !dayjs(msg.createdAt).isSame(dayjs(prevMsg.createdAt), 'day');
+                  const isUnreadDivider = index === unreadStartIndex && unreadStartIndex >= 0;
 
-                return (
-                  <React.Fragment key={msg.id}>
-                    {isNewDay && (
-                      <div className="relative my-5 flex items-center justify-center select-none">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-border/40" />
+                  return (
+                    <React.Fragment key={msg.id}>
+                      {isNewDay && (
+                        <div className="relative my-5 flex items-center justify-center select-none">
+                          <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-border/40" />
+                          </div>
+                          <span className="relative px-3 py-0.5 text-2xs font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
+                            {formatDateDivider(msg.createdAt, t, locale)}
+                          </span>
                         </div>
-                        <span className="relative px-3 py-0.5 text-2xs font-bold text-muted-foreground/80 bg-background rounded-full border border-border/40 shadow-2xs">
-                          {formatDateDivider(msg.createdAt, t, locale)}
-                        </span>
-                      </div>
-                    )}
+                      )}
 
-                    {isUnreadDivider && (
-                      <div
-                        className="relative my-4 flex items-center select-none"
-                        id="anticeil-unread-divider"
-                      >
-                        <div className="w-full border-t border-destructive/80" />
-                        <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black label-caps text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
-                          {t('BARU')}
-                        </span>
-                      </div>
-                    )}
+                      {isUnreadDivider && (
+                        <div
+                          className="relative my-4 flex items-center select-none"
+                          id="anticeil-unread-divider"
+                        >
+                          <div className="w-full border-t border-destructive/80" />
+                          <span className="absolute right-4 px-2.5 py-0.5 text-xss font-black label-caps text-destructive-foreground bg-destructive-solid rounded-full shadow-xs leading-none">
+                            {t('BARU')}
+                          </span>
+                        </div>
+                      )}
 
-                    <MessageItem
-                      msg={msg}
-                      currentUser={currentUser}
-                      activeChannel={activeChannel}
-                      activeColony={colonies?.find((c) => c.id === activeChannel?.colonyId) || null}
-                      friendsList={friends?.allFriends || []}
-                      claimedGifts={claimedGifts}
-                      setClaimedGifts={setClaimedGifts}
-                      onToggleReaction={onToggleReaction}
-                      onTogglePin={onTogglePin}
-                      onReply={onReply}
-                      onStartThread={onStartThread}
-                      onEditMessage={onEditMessage}
-                      onDeleteMessage={onDeleteMessage}
-                      onJoinAntApp={onJoinAntApp}
-                      onJumpToMessage={onJumpToMessage}
-                      activeAntAppId={activeAntAppId}
-                      activeCallChannelId={activeCallChannelId}
-                      members={members}
-                      allMessages={filteredMessages}
-                      translationEntry={translations[msg.id]}
-                      isTranslating={Boolean(translatingIds[msg.id])}
-                      onTranslateMessage={onTranslateMessage}
-                      onHideTranslation={onHideTranslation}
-                      t={t}
-                    />
-                  </React.Fragment>
-                );
-              });
-            })()
-          )}
-        </>
-      )}
+                      <MessageItem
+                        msg={msg}
+                        currentUser={currentUser}
+                        activeChannel={activeChannel}
+                        activeColony={colonies?.find((c) => c.id === activeChannel?.colonyId) || null}
+                        friendsList={friends?.allFriends || []}
+                        claimedGifts={claimedGifts}
+                        setClaimedGifts={setClaimedGifts}
+                        onToggleReaction={onToggleReaction}
+                        onTogglePin={onTogglePin}
+                        onReply={onReply}
+                        onStartThread={onStartThread}
+                        onEditMessage={onEditMessage}
+                        onDeleteMessage={onDeleteMessage}
+                        onJoinAntApp={onJoinAntApp}
+                        onJumpToMessage={onJumpToMessage}
+                        activeAntAppId={activeAntAppId}
+                        activeCallChannelId={activeCallChannelId}
+                        members={members}
+                        allMessages={filteredMessages}
+                        translationEntry={translations[msg.id]}
+                        isTranslating={Boolean(translatingIds[msg.id])}
+                        onTranslateMessage={onTranslateMessage}
+                        onHideTranslation={onHideTranslation}
+                        t={t}
+                      />
+                    </React.Fragment>
+                  );
+                });
+              })()
+            )}
 
-      <GroupDmInviteDialog
-        open={isInviteGroupDmOpen}
-        onOpenChange={setIsInviteGroupDmOpen}
-        activeChannel={activeChannel}
-        friends={friends}
-        members={members}
-        currentUser={currentUser}
-        onAddMemberToGroup={onAddMemberToGroup}
-        t={t}
-      />
+            {trailingContent}
+          </>
+        )}
 
-      <ClearDmHistoryDialog
-        open={isClearDmDialogOpen}
-        onOpenChange={setIsClearDmDialogOpen}
-        activeChannel={activeChannel}
-        dmFriend={dmFriend}
-        t={t}
-      />
+        <GroupDmInviteDialog
+          open={isInviteGroupDmOpen}
+          onOpenChange={setIsInviteGroupDmOpen}
+          activeChannel={activeChannel}
+          friends={friends}
+          members={members}
+          currentUser={currentUser}
+          onAddMemberToGroup={onAddMemberToGroup}
+          t={t}
+        />
 
-      <div ref={messagesEndRef} />
+        <ClearDmHistoryDialog
+          open={isClearDmDialogOpen}
+          onOpenChange={setIsClearDmDialogOpen}
+          activeChannel={activeChannel}
+          dmFriend={dmFriend}
+          t={t}
+        />
+
+        {pendingOutbox
+          .filter((item) => item.op === 'edit' || item.op === 'delete' || item.failed === true)
+          .map((item) => {
+          const isPendingDelete = item.op === 'delete';
+          const isPendingEdit = item.op === 'edit';
+          const content = isPendingDelete ? '' : readOutboxContent(item.payload);
+          if (!content && !isPendingDelete) return null;
+          const failed = item.failed === true;
+
+          const label = failed
+            ? t('Gagal dikirim')
+            : isPendingEdit
+              ? t('Perubahan tertunda')
+              : t('Menunggu koneksi');
+
+          return (
+            <div
+              key={item.id}
+              className={
+                failed ? 'flex flex-col gap-0.5 px-1' : 'flex flex-col gap-0.5 px-1 opacity-70'
+              }
+            >
+              <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground">
+                <Clock className="size-3" />
+                <span className={failed ? 'text-destructive-text' : undefined}>{label}</span>
+                {failed ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => retryOutboxMessage(item.id)}
+                      className="text-primary hover:underline cursor-pointer"
+                    >
+                      {t('Coba lagi')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => discardOutboxMessage(item.id)}
+                      className="text-muted-foreground hover:text-destructive hover:underline cursor-pointer"
+                    >
+                      {t('Hapus')}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event('anticeil_outbox_retry'))}
+                    className="text-primary hover:underline cursor-pointer"
+                  >
+                    {t('Kirim sekarang')}
+                  </button>
+                )}
+              </div>
+              {item.error && <div className="text-2xs text-destructive-text">{item.error}</div>}
+              <div className="text-sm text-foreground whitespace-pre-wrap break-words">
+                {isPendingDelete ? t('Menghapus pesan') : content}
+              </div>
+            </div>
+          );
+        })}
+
+        <div ref={messagesEndRef} />
+      </div>
     </div>
   );
+}
+
+function readOutboxContent(payload: unknown): string {
+  if (typeof payload !== 'object' || payload === null || !('content' in payload)) return '';
+  const content = (payload as Record<string, unknown>).content;
+  return typeof content === 'string' ? content.trim() : '';
 }
 
 export const ChatFeed = MessagesFeed;

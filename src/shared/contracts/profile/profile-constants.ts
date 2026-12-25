@@ -107,13 +107,14 @@ export interface BuiltinBlenderMediaSet {
 }
 
 const COSMETIC_ASSET_VERSION = '20261218_r60';
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
 function blenderMediaSet(id: string): BuiltinBlenderMediaSet {
   const q = `?v=${COSMETIC_ASSET_VERSION}`;
   return {
-    apng: `/shop/blender/${id}.apng${q}`,
-    webp: `/shop/blender/${id}.webp${q}`,
-    png: `/shop/blender/${id}.png${q}`,
+    apng: `${APP_BASE_PATH}/shop/blender/${id}.apng${q}`,
+    webp: `${APP_BASE_PATH}/shop/blender/${id}.webp${q}`,
+    png: `${APP_BASE_PATH}/shop/blender/${id}.png${q}`,
   };
 }
 
@@ -199,7 +200,17 @@ export const BLENDER_COSMETIC_MEDIA: Record<string, BuiltinBlenderMediaSet> = {
 
 export function getProfileEffectThumbUrl(id?: string | null): string | null {
   if (!id || id === 'none') return null;
-  return `/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`;
+  return `${APP_BASE_PATH}/shop/blender/thumbs/${id}.png?v=${COSMETIC_ASSET_VERSION}`;
+}
+
+export function getProfileEffectPreviewUrl(
+  id?: string | null,
+  fallback?: string | null,
+): string | undefined {
+  if (id && id !== 'none' && getBuiltinBlenderMedia(id)) {
+    return getProfileEffectThumbUrl(id) || fallback || undefined;
+  }
+  return fallback || undefined;
 }
 
 export function getBuiltinBlenderMedia(id?: string | null): BuiltinBlenderMediaSet | null {

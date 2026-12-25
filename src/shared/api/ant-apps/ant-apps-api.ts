@@ -18,6 +18,9 @@ import {
   ScreenShare,
   Briefcase,
   Languages,
+  Clapperboard,
+  Workflow,
+  Spade,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -31,26 +34,42 @@ const ICON_MAP: Record<string, any> = {
   ScreenShare,
   screenshare: ScreenShare,
   AnticeilLogo,
-  flow: AnticeilLogo,
-  'anticeil-flow': AnticeilLogo,
-  'atlas-copilot': Sparkles,
+  flow: Workflow,
+  'anticeil-flow': Workflow,
+  'interview-copilot': Sparkles,
   Briefcase,
   'atlas-interview': Sparkles,
   Languages,
+  'live-dub': Languages,
   'atlas-live-dub': Sparkles,
+  Spade,
+  'color-cards': Spade,
   Sparkles,
   Gamepad2,
   Tv,
+  Clapperboard,
+  'anticeil-studio': Clapperboard,
 };
 
 function resolveAppIcon(appId: string, iconName?: string): any {
   const normalized =
-    appId === 'atlas-interview' || appId === 'atlas-live-dub' ? 'atlas-copilot' : appId;
+    appId === 'atlas-interview'
+      ? 'interview-copilot'
+      : appId === 'atlas-live-dub'
+        ? 'live-dub'
+        : appId;
   if (iconName && ICON_MAP[iconName]) return ICON_MAP[iconName];
   if (ICON_MAP[normalized]) return ICON_MAP[normalized];
   const foundDef = getAntApp(normalized);
   if (foundDef?.icon) return foundDef.icon;
   return Sparkles;
+}
+
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+function resolveAppAssetUrl(url?: string): string | undefined {
+  if (!url || !APP_BASE_PATH || !url.startsWith('/images/')) return url;
+  return `${APP_BASE_PATH}${url}`;
 }
 
 export const antAppsApi = {
@@ -64,6 +83,8 @@ export const antAppsApi = {
         const mapped = filtered.map((item) => {
           const defaultApp = getAntApp(item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
+          const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
+          const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
 
           return {
             ...(defaultApp || {}),
@@ -73,7 +94,7 @@ export const antAppsApi = {
             developer: item.developer || defaultApp?.developer || 'Pengembang Anticeil',
             category: item.category || defaultApp?.category || 'productivity',
             bannerGradient: item.bannerGradient || defaultApp?.bannerGradient || 'from-primary to-surface-elevated',
-            bannerImage: item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage,
+            bannerImage: resolveAppAssetUrl(rawBanner),
             iconBg: item.iconBg || defaultApp?.iconBg || 'bg-primary',
             iconColor: item.iconColor || defaultApp?.iconColor || 'text-primary-foreground',
             icon: resolvedIcon,
@@ -83,7 +104,7 @@ export const antAppsApi = {
             buttonClass: item.buttonClass || defaultApp?.buttonClass,
             serverCount: item.serverCount || defaultApp?.serverCount || '0 Colony',
             supportedLanguages: item.supportedLanguages || defaultApp?.supportedLanguages || ['Bahasa Indonesia', 'English (US)'],
-            screenshots: item.screenshots || defaultApp?.screenshots || [],
+            screenshots: Array.isArray(rawScreenshots) ? rawScreenshots.map((s) => resolveAppAssetUrl(s) || s) : [],
             overviewLong: item.overviewLong || defaultApp?.overviewLong || item.description || defaultApp?.description,
             howToPlay: item.howToPlay || defaultApp?.howToPlay || '',
           };
@@ -106,9 +127,13 @@ export const antAppsApi = {
         const hasResolvedIcon = Boolean(
           (item.iconName && ICON_MAP[item.iconName]) || ICON_MAP[item.id] || defaultApp?.icon
         );
+        const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
+        const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
         return {
           ...(defaultApp || {}),
           ...item,
+          bannerImage: resolveAppAssetUrl(rawBanner),
+          screenshots: Array.isArray(rawScreenshots) ? rawScreenshots.map((s) => resolveAppAssetUrl(s) || s) : [],
           ...(hasResolvedIcon ? { icon: resolveAppIcon(item.id, item.iconName) } : {}),
         };
       }

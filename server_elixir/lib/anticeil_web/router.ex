@@ -8,6 +8,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   require Anticeil.Features.Connectors.Presentation.Routes.ConnectorsRoutes
   alias Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  alias Anticeil.Features.Studio.Presentation.Routes.StudioRoutes
   alias Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
   alias Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   alias Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
@@ -18,6 +19,7 @@ defmodule AnticeilWeb.Router do
   alias Anticeil.Features.Family.Presentation.Routes.FamilyRoutes
   alias Anticeil.Features.Chat.Presentation.Routes.TranslationRoutes
   require Anticeil.Features.Auth.Presentation.Routes.AuthRoutes
+  require Anticeil.Features.Studio.Presentation.Routes.StudioRoutes
   require Anticeil.Features.Billing.Presentation.Routes.BillingRoutes
   require Anticeil.Features.Community.Presentation.Routes.CommunityAccountRoutes
   require Anticeil.Features.Copilot.Presentation.Routes.CopilotRoutes
@@ -38,12 +40,102 @@ defmodule AnticeilWeb.Router do
 
     get("/api/v1/chat-api/health", HealthController, :show)
     get("/v1/chat-api/health", HealthController, :show)
+    get("/v1/app/versions", AppVersionController, :show)
+    get("/api/v1/app/versions", AppVersionController, :show)
     get("/api/guilds/:id/widget.json", CommunityWidgetController, :widget_json)
     get("/widget", CommunityWidgetController, :widget_html)
     get("/api/socket.io", SocketIOController, :handle)
     post("/api/socket.io", SocketIOController, :handle)
     get("/ws/copilot", CopilotWebsocketController, :upgrade)
     get("/api/ws/copilot", CopilotWebsocketController, :upgrade)
+  end
+
+  scope "/.well-known" do
+    get(
+      "/oauth-protected-resource",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :protected_resource_metadata
+    )
+
+    get(
+      "/oauth-protected-resource/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :protected_resource_metadata
+    )
+
+    get(
+      "/oauth-authorization-server",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
+    )
+
+    get(
+      "/oauth-authorization-server/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
+    )
+
+    get(
+      "/openid-configuration",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
+    )
+
+    get(
+      "/openid-configuration/*rest",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorization_server_metadata
+    )
+  end
+
+  scope "/api/v1/mcp/oauth" do
+    post(
+      "/register",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :register
+    )
+
+    get(
+      "/authorize",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorize
+    )
+
+    post(
+      "/authorize",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController,
+      :authorize
+    )
+
+    post("/token", Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController, :token)
+
+    post("/revoke", Anticeil.Features.Mcp.Presentation.Controllers.McpOAuthController, :revoke)
+  end
+
+  scope "/mcp" do
+    pipe_through(:api)
+
+    post("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :handle)
+    get("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :method_not_allowed)
+
+    delete(
+      "/",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :method_not_allowed
+    )
+  end
+
+  scope "/api/mcp" do
+    pipe_through(:api)
+
+    post("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :handle)
+    get("/", Anticeil.Features.Mcp.Presentation.Controllers.McpController, :method_not_allowed)
+
+    delete(
+      "/",
+      Anticeil.Features.Mcp.Presentation.Controllers.McpController,
+      :method_not_allowed
+    )
   end
 
   scope "/v1/users", AnticeilWeb do
@@ -66,6 +158,28 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-schedules/:id", ScheduleController, :update)
     delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
+    get("/me/api-keys", ApiKeysController, :index)
+    post("/me/api-keys", ApiKeysController, :create)
+    delete("/me/api-keys/:id", ApiKeysController, :revoke)
+    get("/me/stories", StoriesController, :index)
+    post("/me/stories", StoriesController, :create)
+    post("/me/stories/:id/view", StoriesController, :view)
+    post("/me/stories/:id/reactions", StoriesController, :react)
+    delete("/me/stories/:id/reactions/:emoji", StoriesController, :unreact)
+    get("/me/stories/:id/viewers", StoriesController, :viewers)
+    put("/me/stories/:id", StoriesController, :update)
+    delete("/me/stories/:id", StoriesController, :delete)
+    get("/me/meeting-notes", MeetingNotesController, :index)
+    get("/me/meeting-notes/:id", MeetingNotesController, :show)
+    get("/me/meeting-notes/:id/comments", MeetingNotesController, :comments)
+    post("/me/meeting-notes/:id/comments", MeetingNotesController, :add_comment)
+    put("/me/meeting-notes/:id/comments/:commentId", MeetingNotesController, :update_comment)
+    delete("/me/meeting-notes/:id/comments/:commentId", MeetingNotesController, :delete_comment)
+    get("/me/meeting-notes/:id/shares", MeetingNotesController, :shares)
+    post("/me/meeting-notes/:id/share", MeetingNotesController, :share)
+    delete("/me/meeting-notes/:id/share/:colonyId", MeetingNotesController, :unshare)
+    post("/me/meeting-notes", MeetingNotesController, :upsert)
+    delete("/me/meeting-notes/:id", MeetingNotesController, :delete)
   end
 
   scope "/api/v1/users", AnticeilWeb do
@@ -88,6 +202,28 @@ defmodule AnticeilWeb.Router do
     post("/me/atlas-schedules/:id", ScheduleController, :update)
     delete("/me/atlas-schedules/:id", ScheduleController, :delete)
     CommunityAccountRoutes.routes()
+    get("/me/api-keys", ApiKeysController, :index)
+    post("/me/api-keys", ApiKeysController, :create)
+    delete("/me/api-keys/:id", ApiKeysController, :revoke)
+    get("/me/stories", StoriesController, :index)
+    post("/me/stories", StoriesController, :create)
+    post("/me/stories/:id/view", StoriesController, :view)
+    post("/me/stories/:id/reactions", StoriesController, :react)
+    delete("/me/stories/:id/reactions/:emoji", StoriesController, :unreact)
+    get("/me/stories/:id/viewers", StoriesController, :viewers)
+    put("/me/stories/:id", StoriesController, :update)
+    delete("/me/stories/:id", StoriesController, :delete)
+    get("/me/meeting-notes", MeetingNotesController, :index)
+    get("/me/meeting-notes/:id", MeetingNotesController, :show)
+    get("/me/meeting-notes/:id/comments", MeetingNotesController, :comments)
+    post("/me/meeting-notes/:id/comments", MeetingNotesController, :add_comment)
+    put("/me/meeting-notes/:id/comments/:commentId", MeetingNotesController, :update_comment)
+    delete("/me/meeting-notes/:id/comments/:commentId", MeetingNotesController, :delete_comment)
+    get("/me/meeting-notes/:id/shares", MeetingNotesController, :shares)
+    post("/me/meeting-notes/:id/share", MeetingNotesController, :share)
+    delete("/me/meeting-notes/:id/share/:colonyId", MeetingNotesController, :unshare)
+    post("/me/meeting-notes", MeetingNotesController, :upsert)
+    delete("/me/meeting-notes/:id", MeetingNotesController, :delete)
   end
 
   scope "/v1/connectors/github" do
@@ -216,6 +352,24 @@ defmodule AnticeilWeb.Router do
       Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
       :call_tool
     )
+
+    post(
+      "/servers/:id/oauth/start",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_start
+    )
+
+    post(
+      "/servers/:id/oauth/disconnect",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_disconnect
+    )
+
+    get(
+      "/oauth/callback",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_callback
+    )
   end
 
   scope "/api/v1/connectors/mcp" do
@@ -249,6 +403,24 @@ defmodule AnticeilWeb.Router do
       "/servers/:id/call",
       Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
       :call_tool
+    )
+
+    post(
+      "/servers/:id/oauth/start",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_start
+    )
+
+    post(
+      "/servers/:id/oauth/disconnect",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_disconnect
+    )
+
+    get(
+      "/oauth/callback",
+      Anticeil.Features.Connectors.Presentation.Controllers.McpServersController,
+      :oauth_callback
     )
   end
 
@@ -416,6 +588,18 @@ defmodule AnticeilWeb.Router do
     pipe_through(:api)
 
     AuthRoutes.routes()
+  end
+
+  scope "/v1", AnticeilWeb do
+    pipe_through(:api)
+
+    StudioRoutes.routes()
+  end
+
+  scope "/api/v1", AnticeilWeb do
+    pipe_through(:api)
+
+    StudioRoutes.routes()
   end
 
   scope "/v1/users" do

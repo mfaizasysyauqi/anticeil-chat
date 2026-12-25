@@ -20,6 +20,7 @@ import { useAtlasToolExecution } from '@/shared/hooks/atlas/use-atlas-tool-execu
 import { useArtifactPanelResize } from '@/shared/hooks/atlas/use-artifact-panel-resize.ts';
 import { useAutoResizeTextarea } from '@/shared/hooks/atlas/use-auto-resize-textarea.ts';
 import { AtlasAgentOverlays } from '@/shared/ui/atlas/atlas-agent-overlays.tsx';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { useLatestArtifact } from '@/shared/hooks/atlas/use-latest-artifact.ts';
 import { collectRecentFiles } from '@/shared/utils/atlas/collect-recent-files.ts';
 import {
@@ -326,6 +327,24 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
     t,
   });
 
+  const [pendingRevertId, setPendingRevertId] = useState<string | null>(null);
+
+  const handleRevertMessage = (messageId: string) => setPendingRevertId(messageId);
+
+  const confirmRevertMessage = () => {
+    if (!pendingRevertId || !activeSession) return;
+    const index = messages.findIndex((message) => message.id === pendingRevertId);
+    if (index !== -1) {
+      const target = messages[index];
+      onUpdateSessionMessages(activeSession.id, messages.slice(0, index));
+      if (target.role === 'user') setInputPrompt(target.content);
+      setActiveArtifact(null);
+      setIsLoading(false);
+      requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+    setPendingRevertId(null);
+  };
+
   const { handleExecuteTool, updateToolCallStatus, applyFolderPlan, undoFolderPlan } =
     useAtlasToolExecution({
       activeSession,
@@ -416,6 +435,7 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
             applyFolderPlan={applyFolderPlan}
             undoFolderPlan={undoFolderPlan}
             handleSendMessage={handleSendMessage}
+            onRevertMessage={handleRevertMessage}
             horizontalPadding={horizontalPadding}
             t={t}
             inputPrompt={inputPrompt}
@@ -474,6 +494,19 @@ export function AtlasAgentView(props: AtlasAgentViewProps) {
         projects={projects}
         setLocalProjects={setLocalProjects}
         setActiveProjectId={setActiveProjectId}
+      />
+
+      <ConfirmDialog
+        open={pendingRevertId !== null}
+        onClose={() => setPendingRevertId(null)}
+        onConfirm={confirmRevertMessage}
+        title={t('Kembalikan Percakapan?')}
+        description={t(
+          'Apakah Anda yakin ingin mengembalikan percakapan ke pesan ini? Semua pesan setelahnya akan dihapus dari chat ini, dan teks pesan akan masuk ke kolom input untuk diedit ulang.'
+        )}
+        confirmLabel={t('Ya, Kembalikan')}
+        cancelLabel={t('Batal')}
+        variant="destructive"
       />
     </div>
   );

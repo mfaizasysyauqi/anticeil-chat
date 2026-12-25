@@ -42,9 +42,6 @@ export const atlasVoiceApi = {
     mimeType?: string;
     fileName?: string;
     language?: string;
-    provider?: string;
-    apiKey?: string;
-    baseUrl?: string;
   }): Promise<{ text: string; model?: string }> {
     const res = await api.request<{ text: string; model?: string }>('POST', '/v1/atlas-voice/transcribe', payload);
     return assertObjectResponse<{ text: string; model?: string }>(res);

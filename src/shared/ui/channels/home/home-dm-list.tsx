@@ -3,6 +3,7 @@ import { Radio } from 'lucide-react';
 import { CountBadge } from '@/shared/ui/badge';
 import { cn } from '@/shared/utils/index';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
+import { StoryRingWrap } from '@/shared/ui/story-ring-wrap';
 import { GroupDmAvatar } from '@/shared/ui/colony-icon';;
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import type { ColonyChannel, ColonyMember } from '@/core/types';
@@ -25,6 +26,7 @@ interface HomeDmListProps {
   onCloseDM?: (id: string) => void;
   onLeaveGroupDM?: (id: string) => void;
   setClearTargetDm: Dispatch<SetStateAction<{ id: string; peerId?: string | null; name: string } | null>>;
+  storyRingUserIds?: string[];
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -69,6 +71,7 @@ export function HomeDmList({
   onCloseDM,
   onLeaveGroupDM,
   setClearTargetDm,
+  storyRingUserIds = [],
   t,
 }: HomeDmListProps) {
   if (!currentUser) {
@@ -277,13 +280,19 @@ export function HomeDmList({
                 isActive={isActiveDm}
               />
             ) : (
-              <CommunityAvatar
-                name={member?.name || member?.username || dm.name || 'Pengguna'}
-                imageUrl={resolvedImageUrl}
-                size={20}
-                status={member?.status || (dm as any).status || (!isSelf(dm, currentUser) ? 'online' : undefined)}
-                showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm, currentUser))}
-              />
+              <StoryRingWrap
+                active={Boolean(
+                  otherUserId && storyRingUserIds.includes(String(otherUserId)),
+                )}
+              >
+                <CommunityAvatar
+                  name={member?.name || member?.username || dm.name || 'Pengguna'}
+                  imageUrl={resolvedImageUrl}
+                  size={20}
+                  status={member?.status || (dm as any).status || (!isSelf(dm, currentUser) ? 'online' : undefined)}
+                  showStatus={Boolean(member?.status || (dm as any).status || !isSelf(dm, currentUser))}
+                />
+              </StoryRingWrap>
             )}
             {isGroup ? (
               <span className="truncate flex-1">{dm.name}</span>

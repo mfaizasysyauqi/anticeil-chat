@@ -1,4 +1,4 @@
-import { degrees, PDFDocument } from 'pdf-lib';
+import { degrees, PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import JSZip from 'jszip';
 import { translate } from '@/core/i18n';
 
@@ -20,6 +20,25 @@ function parsePageRange(range: string, pageCount: number): number[] {
     }
   }
   return [...indices].sort((a, b) => a - b);
+}
+
+function parsePageOrder(order: string, pageCount: number): number[] {
+  const trimmed = order.trim();
+  if (!trimmed) return Array.from({ length: pageCount }, (_, index) => index);
+  const result: number[] = [];
+  for (const part of trimmed.split(',')) {
+    const section = part.trim();
+    if (!section) continue;
+    const [rawStart, rawEnd] = section.split('-');
+    const start = Number.parseInt(rawStart, 10);
+    const end = rawEnd === undefined ? start : Number.parseInt(rawEnd, 10);
+    if (Number.isNaN(start) || Number.isNaN(end)) continue;
+    const step = start <= end ? 1 : -1;
+    for (let page = start; step > 0 ? page <= end : page >= end; page += step) {
+      if (page >= 1 && page <= pageCount) result.push(page - 1);
+    }
+  }
+  return result;
 }
 
 async function loadPdf(file: File): Promise<PDFDocument> {
@@ -112,4 +131,80 @@ export async function imagesToPdf({ files }: { files: File[] }): Promise<Blob> {
     page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
   }
   return toPdfBlob(output);
+}
+
+export async function reorderPages({ file, order }: { file: File; order: string }): Promise<Blob> {
+  const source = await loadPdf(file);
+  const indices = parsePageOrder(order, source.getPageCount());
+  if (indices.length === 0) throw new Error(translate('Urutan halaman tidak valid.'));
+  const output = await PDFDocument.create();
+  const pages = await output.copyPages(source, indices);
+  pages.forEach((page) => output.addPage(page));
+  return toPdfBlob(output);
+}
+
+export async function addPageNumbers({
+  file,
+  start,
+  position,
+}: {
+  file: File;
+  start: number;
+  position: 'bottom' | 'top';
+}): Promise<Blob> {
+  const document = await loadPdf(file);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  const total = document.getPageCount();
+
+  document.getPages().forEach((page, index) => {
+    const { width, height } = page.getSize();
+    const label = `${start + index} / ${start + total - 1}`;
+    const textWidth = font.widthOfTextAtSize(label, 11);
+    page.drawText(label, {
+      x: (width - textWidth) / 2,
+      y: position === 'top' ? height - 22 : 12,
+      size: 11,
+      font,
+      color: rgb(0.2, 0.22, 0.28),
+    });
+  });
+
+  return toPdfBlob(document);
+}
+
+export async function addWatermark({
+  file,
+  text,
+  opacity,
+}: {
+  file: File;
+  text: string;
+  opacity: number;
+}): Promise<Blob> {
+  const document = await loadPdf(file);
+  const font = await document.embedFont(StandardFonts.HelveticaBold);
+  const label = text.trim() || 'ANTICEIL';
+
+  for (const page of document.getPages()) {
+    const { width, height } = page.getSize();
+    const size = Math.max(20, Math.min(width, height) / 9);
+    const textWidth = font.widthOfTextAtSize(label, size);
+    page.drawText(label, {
+      x: width / 2 - textWidth / 2,
+      y: height / 2 - size / 2,
+      size,
+      font,
+      color: rgb(0.35, 0.2, 0.6),
+      opacity: Math.min(0.6, Math.max(0.05, opacity)),
+      rotate: degrees(30),
+    });
+  }
+
+  return toPdfBlob(document);
+}
+
+export async function optimizePdf({ file }: { file: File }): Promise<Blob> {
+  const document = await loadPdf(file);
+  const bytes = await document.save({ useObjectStreams: true, addDefaultPage: false });
+  return new Blob([toBlobPart(bytes)], { type: 'application/pdf' });
 }

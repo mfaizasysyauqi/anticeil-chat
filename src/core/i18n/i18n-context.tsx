@@ -76,8 +76,25 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
 export function useTranslation() {
   const context = useContext(I18nContext);
+
   if (!context) {
+    if (import.meta.env.DEV) {
+      const locale = getActiveLocale();
+
+      return {
+        locale,
+        setLocale: () => undefined,
+        t: (text: string, params?: Record<string, any>) =>
+          translateWithLocale(locale, text, params),
+      };
+    }
+
     throw new Error('useTranslation must be used within an I18nProvider');
   }
+
   return context;
+}
+
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
 }

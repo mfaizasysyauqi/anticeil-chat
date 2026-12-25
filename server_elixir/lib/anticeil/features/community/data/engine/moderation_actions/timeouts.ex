@@ -54,6 +54,12 @@ defmodule Anticeil.Features.Community.Engine.ModerationActions.Timeouts do
     end
   end
 
+  def apply_system_timeout(hub_id, user_id, duration_seconds, reason) do
+    Bootstrap.ensure_tables()
+    seconds = duration_seconds |> Support.to_int() |> max(60)
+    set_timeout(hub_id, user_id, seconds, to_string(reason), "automod")
+  end
+
   defp list_active_timeouts(hub_id) do
     from_db =
       case Db.query(

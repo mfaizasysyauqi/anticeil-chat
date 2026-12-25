@@ -53,11 +53,31 @@ jobs:
         uses: appleboy/ssh-action@v1
         env:
           AP_OMNIROUTE_API_KEY: ${{ secrets.AP_OMNIROUTE_API_KEY }}
+          AP_MIDTRANS_PRODUCTION_SERVER_KEY: ${{ secrets.AP_MIDTRANS_PRODUCTION_SERVER_KEY }}
+          AP_MIDTRANS_PRODUCTION_CLIENT_KEY: ${{ secrets.AP_MIDTRANS_PRODUCTION_CLIENT_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          OKTA_DOMAIN: ${{ secrets.OKTA_DOMAIN }}
+          OKTA_CLIENT_ID: ${{ secrets.OKTA_CLIENT_ID }}
+          OKTA_CLIENT_SECRET: ${{ secrets.OKTA_CLIENT_SECRET }}
+          AP_JWT_PRIVATE_KEY: ${{ secrets.AP_JWT_PRIVATE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          RESEND_REPLY_TO: ${{ secrets.RESEND_REPLY_TO }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          AP_LOCAL_STT_URL: ${{ secrets.AP_LOCAL_STT_URL }}
+          NOTION_CLIENT_ID: ${{ secrets.NOTION_CLIENT_ID }}
+          NOTION_CLIENT_SECRET: ${{ secrets.NOTION_CLIENT_SECRET }}
+          AP_ENCRYPTION_KEY: ${{ secrets.AP_ENCRYPTION_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: AP_OMNIROUTE_API_KEY
+          envs: AP_OMNIROUTE_API_KEY,AP_MIDTRANS_PRODUCTION_SERVER_KEY,AP_MIDTRANS_PRODUCTION_CLIENT_KEY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GH_OAUTH_CLIENT_ID,GH_OAUTH_CLIENT_SECRET,MICROSOFT_CLIENT_ID,MICROSOFT_CLIENT_SECRET,OKTA_DOMAIN,OKTA_CLIENT_ID,OKTA_CLIENT_SECRET,AP_JWT_PRIVATE_KEY,RESEND_API_KEY,RESEND_FROM_EMAIL,RESEND_REPLY_TO,TURNSTILE_SECRET_KEY,AP_LOCAL_STT_URL,NOTION_CLIENT_ID,NOTION_CLIENT_SECRET,AP_ENCRYPTION_KEY
           command_timeout: 20m
           script: |
             set -e
@@ -77,16 +97,32 @@ jobs:
             upsert_env_file ".env.chat-api" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
             upsert_env_file ".env.chat-api" "KOKORO_TTS_URL" "http://anticeil-kokoro-tts:8880"
             upsert_env_file ".env.chat-api" "AP_MIDTRANS_IS_PRODUCTION" "true"
-            upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_SERVER_KEY }}'
-            upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_PRODUCTION_CLIENT_KEY }}'
-            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_ID" '${{ secrets.GOOGLE_CLIENT_ID }}'
-            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
-            upsert_env_file ".env.chat-api" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
-            upsert_env_file ".env.chat-api" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
-            upsert_env_file ".env.chat-api" "AP_FRONTEND_URL" "https://app.anticeil.com"
-            upsert_env_file ".env.chat-api" "GOOGLE_REDIRECT_URI" "https://app.anticeil.com/redirect"
-            if [ -n '${{ secrets.AP_ENCRYPTION_KEY }}' ]; then
-              upsert_env_file ".env.chat-api" "AP_ENCRYPTION_KEY" '${{ secrets.AP_ENCRYPTION_KEY }}'
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_SERVER_KEY" "$AP_MIDTRANS_PRODUCTION_SERVER_KEY"
+            upsert_env_file ".env.chat-api" "AP_MIDTRANS_CLIENT_KEY" "$AP_MIDTRANS_PRODUCTION_CLIENT_KEY"
+            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_ID"
+            upsert_env_file ".env.chat-api" "GOOGLE_CLIENT_SECRET" "$GOOGLE_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api" "GITHUB_CLIENT_ID" "$GH_OAUTH_CLIENT_ID"
+            upsert_env_file ".env.chat-api" "GITHUB_CLIENT_SECRET" "$GH_OAUTH_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api" "MICROSOFT_CLIENT_ID" "$MICROSOFT_CLIENT_ID"
+            upsert_env_file ".env.chat-api" "MICROSOFT_CLIENT_SECRET" "$MICROSOFT_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api" "OKTA_DOMAIN" "$OKTA_DOMAIN"
+            JWT_PRIVATE_KEY_VAL="$AP_JWT_PRIVATE_KEY"
+            JWT_PRIVATE_KEY_VAL="$(printf '%s' "$JWT_PRIVATE_KEY_VAL" | awk 'BEGIN{ORS=""} {gsub(/\r/,""); if (NR>1) print "\\n"; print}')"
+            upsert_env_file ".env.chat-api" "AP_JWT_PRIVATE_KEY" "$JWT_PRIVATE_KEY_VAL"
+            upsert_env_file ".env.chat-api" "OKTA_CLIENT_ID" "$OKTA_CLIENT_ID"
+            upsert_env_file ".env.chat-api" "OKTA_CLIENT_SECRET" "$OKTA_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api" "RESEND_API_KEY" "$RESEND_API_KEY"
+            upsert_env_file ".env.chat-api" "RESEND_FROM_EMAIL" "$RESEND_FROM_EMAIL"
+            upsert_env_file ".env.chat-api" "RESEND_REPLY_TO" "$RESEND_REPLY_TO"
+            upsert_env_file ".env.chat-api" "TURNSTILE_SECRET_KEY" "$TURNSTILE_SECRET_KEY"
+            upsert_env_file ".env.chat-api" "AP_LOCAL_STT_URL" "$AP_LOCAL_STT_URL"
+            upsert_env_file ".env.chat-api" "AP_LOCAL_STT_MODEL" 'small'
+            upsert_env_file ".env.chat-api" "NOTION_CLIENT_ID" "$NOTION_CLIENT_ID"
+            upsert_env_file ".env.chat-api" "NOTION_CLIENT_SECRET" "$NOTION_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api" "AP_FRONTEND_URL" "https://anticeil.com/chat"
+            upsert_env_file ".env.chat-api" "GOOGLE_REDIRECT_URI" "https://anticeil.com/chat/redirect"
+            if [ -n "$AP_ENCRYPTION_KEY" ]; then
+              upsert_env_file ".env.chat-api" "AP_ENCRYPTION_KEY" "$AP_ENCRYPTION_KEY"
             fi
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
@@ -137,11 +173,30 @@ jobs:
         uses: appleboy/ssh-action@v1
         env:
           AP_OMNIROUTE_API_KEY: ${{ secrets.AP_OMNIROUTE_API_KEY }}
+          AP_MIDTRANS_SANDBOX_SERVER_KEY: ${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}
+          AP_MIDTRANS_SANDBOX_CLIENT_KEY: ${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          OKTA_DOMAIN: ${{ secrets.OKTA_DOMAIN }}
+          OKTA_CLIENT_ID: ${{ secrets.OKTA_CLIENT_ID }}
+          OKTA_CLIENT_SECRET: ${{ secrets.OKTA_CLIENT_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          RESEND_REPLY_TO: ${{ secrets.RESEND_REPLY_TO }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          AP_LOCAL_STT_URL: ${{ secrets.AP_LOCAL_STT_URL }}
+          NOTION_CLIENT_ID: ${{ secrets.NOTION_CLIENT_ID }}
+          NOTION_CLIENT_SECRET: ${{ secrets.NOTION_CLIENT_SECRET }}
+          AP_ENCRYPTION_KEY: ${{ secrets.AP_ENCRYPTION_KEY }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: AP_OMNIROUTE_API_KEY
+          envs: AP_OMNIROUTE_API_KEY,AP_MIDTRANS_SANDBOX_SERVER_KEY,AP_MIDTRANS_SANDBOX_CLIENT_KEY,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GH_OAUTH_CLIENT_ID,GH_OAUTH_CLIENT_SECRET,MICROSOFT_CLIENT_ID,MICROSOFT_CLIENT_SECRET,OKTA_DOMAIN,OKTA_CLIENT_ID,OKTA_CLIENT_SECRET,RESEND_API_KEY,RESEND_FROM_EMAIL,RESEND_REPLY_TO,TURNSTILE_SECRET_KEY,AP_LOCAL_STT_URL,NOTION_CLIENT_ID,NOTION_CLIENT_SECRET,AP_ENCRYPTION_KEY
           command_timeout: 20m
           script: |
             set -e
@@ -162,17 +217,30 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "AP_OMNIROUTE_BASE_URL" "http://${GW}:20129/v1"
             upsert_env_file ".env.chat-api.dev" "KOKORO_TTS_URL" "http://${GW}:8880"
             upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_IS_PRODUCTION" "false"
-            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_SERVER_KEY }}'
-            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" '${{ secrets.AP_MIDTRANS_SANDBOX_CLIENT_KEY }}'
-            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_ID" '${{ secrets.GOOGLE_CLIENT_ID }}'
-            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_SECRET" '${{ secrets.GOOGLE_CLIENT_SECRET }}'
-            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" '${{ secrets.NOTION_CLIENT_ID }}'
-            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" '${{ secrets.NOTION_CLIENT_SECRET }}'
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_SERVER_KEY" "$AP_MIDTRANS_SANDBOX_SERVER_KEY"
+            upsert_env_file ".env.chat-api.dev" "AP_MIDTRANS_CLIENT_KEY" "$AP_MIDTRANS_SANDBOX_CLIENT_KEY"
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_ID"
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_CLIENT_SECRET" "$GOOGLE_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api.dev" "GITHUB_CLIENT_ID" "$GH_OAUTH_CLIENT_ID"
+            upsert_env_file ".env.chat-api.dev" "GITHUB_CLIENT_SECRET" "$GH_OAUTH_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api.dev" "MICROSOFT_CLIENT_ID" "$MICROSOFT_CLIENT_ID"
+            upsert_env_file ".env.chat-api.dev" "MICROSOFT_CLIENT_SECRET" "$MICROSOFT_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api.dev" "OKTA_DOMAIN" "$OKTA_DOMAIN"
+            upsert_env_file ".env.chat-api.dev" "OKTA_CLIENT_ID" "$OKTA_CLIENT_ID"
+            upsert_env_file ".env.chat-api.dev" "OKTA_CLIENT_SECRET" "$OKTA_CLIENT_SECRET"
+            upsert_env_file ".env.chat-api.dev" "RESEND_API_KEY" "$RESEND_API_KEY"
+            upsert_env_file ".env.chat-api.dev" "RESEND_FROM_EMAIL" "$RESEND_FROM_EMAIL"
+            upsert_env_file ".env.chat-api.dev" "RESEND_REPLY_TO" "$RESEND_REPLY_TO"
+            upsert_env_file ".env.chat-api.dev" "TURNSTILE_SECRET_KEY" "$TURNSTILE_SECRET_KEY"
+            upsert_env_file ".env.chat-api.dev" "AP_LOCAL_STT_URL" "$AP_LOCAL_STT_URL"
+            upsert_env_file ".env.chat-api.dev" "AP_LOCAL_STT_MODEL" 'small'
+            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" "$NOTION_CLIENT_ID"
+            upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" "$NOTION_CLIENT_SECRET"
             upsert_env_file ".env.chat-api.dev" "AP_FRONTEND_URL" "https://dev-app.anticeil.com"
             upsert_env_file ".env.chat-api.dev" "GOOGLE_REDIRECT_URI" "https://dev-app.anticeil.com/redirect"
             upsert_env_file ".env.chat-api.dev" "AP_DEBUG_TOOLS" "true"
-            if [ -n '${{ secrets.AP_ENCRYPTION_KEY }}' ]; then
-              upsert_env_file ".env.chat-api.dev" "AP_ENCRYPTION_KEY" '${{ secrets.AP_ENCRYPTION_KEY }}'
+            if [ -n "$AP_ENCRYPTION_KEY" ]; then
+              upsert_env_file ".env.chat-api.dev" "AP_ENCRYPTION_KEY" "$AP_ENCRYPTION_KEY"
             fi
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true

@@ -9,7 +9,7 @@ const MAX_CHUNK_CHARS = 14000;
 const EMPTY_CONTEXT: AiSystemContext = { colonies: [], channels: [], friends: [], apps: [] };
 
 const NOTES_SYSTEM_PROMPT = [
-  'Kamu adalah Atlas Notetaker, pencatat rapat yang teliti.',
+  'Kamu adalah Notetaker, pencatat rapat yang teliti.',
   'Ubah transkrip rapat menjadi catatan terstruktur.',
   'Aturan:',
   '- Gunakan hanya informasi dari transkrip. Jangan menambah fakta baru.',
@@ -22,7 +22,7 @@ const NOTES_SYSTEM_PROMPT = [
 ].join('\n');
 
 const CHUNK_SYSTEM_PROMPT = [
-  'Kamu adalah Atlas Notetaker, pencatat rapat yang teliti.',
+  'Kamu adalah Notetaker, pencatat rapat yang teliti.',
   'Ringkas bagian transkrip rapat ini secara padat, maksimal 250 kata.',
   'Pertahankan: topik, keputusan, action item (beserta owner/deadline bila disebut), pertanyaan terbuka, nama orang, angka, dan timestamp.',
   'Gunakan hanya isi transkrip. Jangan mengarang.',

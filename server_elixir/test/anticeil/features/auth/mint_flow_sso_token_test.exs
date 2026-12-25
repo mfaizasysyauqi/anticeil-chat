@@ -19,6 +19,9 @@ defmodule Anticeil.Features.Auth.MintFlowSsoTokenTest do
     assert %{} = claims = Jwt.verify(token)
 
     assert claims["id"] == "user_1"
+    assert claims["sub"] == "user_1"
+    assert claims["aud"] == "anticeil-flow"
+    assert is_binary(claims["jti"]) and claims["jti"] != ""
     assert claims["type"] == "USER"
     assert claims["platform"] == %{"id" => "platform_1"}
     assert claims["projectId"] == "project_1"

@@ -3,6 +3,7 @@ import { YouTubeBadgeIcon } from '@/shared/ui/youtube-badge-icon';
 import { Share2, Maximize2, X, Check, Menu, MessageSquare, ExternalLink, Columns2 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { AppLogo } from '@/shared/ui/app-logo';
+import { WindowRestoreIcon } from '@/shared/ui/window-restore-icon';
 import {
   Tooltip,
   TooltipContent,
@@ -30,6 +31,7 @@ export interface AntAppAppBarProps {
   onOpenSplit?: () => void;
   onCopyLink?: () => void;
   onPopOut?: () => void;
+  onFloat?: () => void;
   isChatOpen?: boolean;
   onToggleChat?: () => void;
   onOpenMobileChannels?: () => void;
@@ -44,6 +46,7 @@ export function AntAppAppBar({
   onOpenSplit,
   onCopyLink,
   onPopOut,
+  onFloat,
   isChatOpen,
   onToggleChat,
   onOpenMobileChannels,
@@ -77,7 +80,7 @@ export function AntAppAppBar({
     app.id === 'platform' ||
     app.id === 'flow' ||
     app.title === 'Anticeil Platform'
-      ? 'Anticeil Flow'
+      ? 'Flow Builder'
       : app.title;
 
   return (
@@ -185,6 +188,26 @@ export function AntAppAppBar({
             </Tooltip>
           )}
 
+          {onToggleTheaterMode && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onToggleTheaterMode}
+                  className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                  aria-label={t('Mode Sinematik (Layar Penuh)')}
+                >
+                  <Maximize2 className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs font-semibold">
+                {t('Mode Sinematik (Layar Penuh)')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
           {onOpenSplit && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -205,22 +228,22 @@ export function AntAppAppBar({
             </Tooltip>
           )}
 
-          {onToggleTheaterMode && (
+          {onFloat && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={onToggleTheaterMode}
+                  onClick={onFloat}
                   className="size-8 p-0 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-                  aria-label={t('Mode Sinematik (Layar Penuh)')}
+                  aria-label={t('Jendela Mengambang')}
                 >
-                  <Maximize2 className="size-4" />
+                  <WindowRestoreIcon className="size-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs font-semibold">
-                {t('Mode Sinematik (Layar Penuh)')}
+                {t('Jendela Mengambang')}
               </TooltipContent>
             </Tooltip>
           )}

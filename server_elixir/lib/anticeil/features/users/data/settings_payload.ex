@@ -24,7 +24,13 @@ defmodule Anticeil.Features.Users.SettingsPayload do
         "hideMutedChannels" => false,
         "railFolders" => [],
         "recentColonies" => [],
-        "isAgeNoticeDismissed" => false
+        "isAgeNoticeDismissed" => false,
+        "chatBackground" => %{
+          "imageUrl" => nil,
+          "overlayOpacity" => 60,
+          "positionX" => 50,
+          "positionY" => 50
+        }
       },
       "accessibility" => %{
         "saturation" => 100,

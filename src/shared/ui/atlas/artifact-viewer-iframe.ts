@@ -51,6 +51,26 @@ export function getIframeThemeColors() {
 
 export type IframeThemeColors = ReturnType<typeof getIframeThemeColors>;
 
+const RESPONSIVE_BASE_CSS = `
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, picture, video { max-width: 100%; height: auto; }
+  svg, iframe { max-width: 100%; }
+  table { max-width: 100%; }
+  pre { overflow-x: auto; }
+`;
+
+export function buildResponsiveBaseStyle(): string {
+  return `<style id="anticeil-responsive-base">${RESPONSIVE_BASE_CSS}</style>`;
+}
+
+export function viewportMetaTagIfMissing(html: string): string {
+  if (/<meta[^>]+name=["']viewport["']/i.test(html)) {
+    return '';
+  }
+  return '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+}
+
 export function buildIframeThemeVarsStyle(c: IframeThemeColors) {
   return `<style id="anticeil-theme-vars">
     :root {
@@ -82,13 +102,22 @@ export function getSanitizedHtml(rawHtml: string): string {
   const colors = getIframeThemeColors();
   const { bg, fg, thumb } = colors;
   const themeVarsStyle = buildIframeThemeVarsStyle(colors);
+  const responsiveBaseStyle = buildResponsiveBaseStyle();
+  const viewportTag = viewportMetaTagIfMissing(rawHtml);
 
   if (rawHtml.includes('<!DOCTYPE html>') || rawHtml.includes('<html')) {
     const tailwindTag = rawHtml.includes('cdn.tailwindcss.com') ? '' : '<script src="https://cdn.tailwindcss.com"></script>';
-    if (/<head([^>]*)>/i.test(rawHtml)) {
-      return rawHtml.replace(/<head([^>]*)>/i, `<head$1>${tailwindTag}${themeVarsStyle}`);
+    const gsapTag = rawHtml.includes('gsap') ? '' : '<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>';
+    const headEnd = `${themeVarsStyle}${viewportTag}${responsiveBaseStyle}`;
+    if (/<\/head>/i.test(rawHtml)) {
+      return rawHtml
+        .replace(/<head([^>]*)>/i, `<head$1>${tailwindTag}${gsapTag}`)
+        .replace(/<\/head>/i, `${headEnd}</head>`);
     }
-    return `${themeVarsStyle}${rawHtml}`;
+    if (/<head([^>]*)>/i.test(rawHtml)) {
+      return rawHtml.replace(/<head([^>]*)>/i, `<head$1>${tailwindTag}${gsapTag}${headEnd}`);
+    }
+    return `${tailwindTag}${gsapTag}${headEnd}${rawHtml}`;
   }
 
   // Wrap fragment in complete HTML5 template
@@ -98,7 +127,9 @@ export function getSanitizedHtml(rawHtml: string): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   ${themeVarsStyle}
+  ${responsiveBaseStyle}
   <style>
     body {
       margin: 0;

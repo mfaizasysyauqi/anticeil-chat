@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
+import { cn } from '@/shared/utils/index';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
@@ -32,6 +33,8 @@ export interface HomeChannelsSidebarProps {
   onOpenDmSearch: () => void;
   onOpenCreateGroupDm?: () => void;
   onToggleCollapseSidebar?: () => void;
+  storyRow?: React.ReactNode;
+  storyRingUserIds?: string[];
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -56,11 +59,31 @@ export function HomeChannelsSidebar({
   onOpenDmSearch,
   onOpenCreateGroupDm,
   onToggleCollapseSidebar,
+  storyRow,
+  storyRingUserIds,
   t,
 }: HomeChannelsSidebarProps) {
   const [clearTargetDm, setClearTargetDm] = useState<{ id: string; peerId?: string | null; name: string } | null>(null);
   const [isClearingDm, setIsClearingDm] = useState(false);
   const [pinnedFriendIds, setPinnedFriendIds] = useState<string[]>([]);
+  const [isDmCollapsed, setIsDmCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('anticeil_dm_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleDmSection = () => {
+    setIsDmCollapsed((value) => {
+      const next = !value;
+      try {
+        window.localStorage.setItem('anticeil_dm_sidebar_collapsed', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -131,8 +154,23 @@ export function HomeChannelsSidebar({
           t={t}
         />
 
- <div className="px-2 mb-1.5 flex items-center justify-between text-2xs font-bold text-muted-foreground/80 label-caps">
-          <span>{t('Pesan Langsung')}</span>
+        {storyRow && <div className="mb-1.5">{storyRow}</div>}
+
+ <div className="px-2 mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+          <button
+            type="button"
+            onClick={toggleDmSection}
+            aria-expanded={!isDmCollapsed}
+            className="flex min-w-0 cursor-pointer items-center gap-1 transition-colors select-none hover:text-foreground"
+          >
+            <ChevronDown
+              className={cn(
+                'size-3 shrink-0 transition-transform duration-200',
+                isDmCollapsed && '-rotate-90',
+              )}
+            />
+            <span className="truncate">{t('Pesan Langsung')}</span>
+          </button>
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
               <button
@@ -148,8 +186,9 @@ export function HomeChannelsSidebar({
           </Tooltip>
         </div>
 
-        <HomeDmList
-          currentUser={currentUser}
+        {!isDmCollapsed && (
+          <HomeDmList
+            currentUser={currentUser}
           activeChannelId={activeChannelId}
           setActiveChannelId={setActiveChannelId}
           setFriendsTab={setFriendsTab}
@@ -163,8 +202,10 @@ export function HomeChannelsSidebar({
           onCloseDM={onCloseDM}
           onLeaveGroupDM={onLeaveGroupDM}
           setClearTargetDm={setClearTargetDm}
+          storyRingUserIds={storyRingUserIds}
           t={t}
         />
+        )}
       </div>
 
       <ClearDmHistoryDialog

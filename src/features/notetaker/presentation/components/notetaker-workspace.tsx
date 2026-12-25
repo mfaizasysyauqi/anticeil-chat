@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mic, NotebookPen, X } from 'lucide-react';
 import { translate, useTranslation } from '@/core/i18n';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty';
 import { cn } from '@/shared/utils';
 import { useNotetaker } from '@/features/notetaker/presentation/hooks/use-notetaker';
 import { NotetakerMeetingList } from '@/features/notetaker/presentation/components/notetaker-meeting-list';
+import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { NotetakerMeetingDetail } from '@/features/notetaker/presentation/components/notetaker-meeting-detail';
 import { NotetakerRecordPanel } from '@/features/notetaker/presentation/components/notetaker-record-panel';
 import { useNotetakerStore } from '@/features/notetaker/presentation/stores/notetaker-store';
@@ -40,7 +42,6 @@ function NotetakerWorkspace({
 
   useEffect(() => {
     if (pendingRecordOpen) {
-      if (!controller.isRecording) controller.setActiveMeetingId(null);
       setIsRecordPanelOpen(true);
       setIsMobileDetailOpen(true);
       clearPendingAction();
@@ -58,20 +59,6 @@ function NotetakerWorkspace({
     if (controller.isRecording) controller.stopRecording();
     onClose?.();
   };
-  const closeRef = useRef(handleClose);
-  closeRef.current = handleClose;
-
-  useEffect(() => {
-    if (isInline) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeRef.current();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isInline]);
 
   const handleSelect = (id: string) => {
     if (controller.isRecording) {
@@ -84,69 +71,112 @@ function NotetakerWorkspace({
   };
 
   const handleNew = () => {
-    if (!controller.isRecording) controller.setActiveMeetingId(null);
     setIsRecordPanelOpen(true);
     setIsMobileDetailOpen(true);
   };
 
-  const content = isRecordPanelOpen ? (
-    <NotetakerRecordPanel
-      controller={controller}
-      onDone={() => {
-        setIsRecordPanelOpen(false);
-        setIsMobileDetailOpen(true);
-      }}
-      onBack={() => {
-        setIsRecordPanelOpen(false);
-        setIsMobileDetailOpen(false);
-      }}
-    />
-  ) : controller.activeMeeting ? (
+  const handleCreateNote = () => {
+    if (controller.isRecording) controller.stopRecording();
+    controller.createBlankMeeting();
+    setIsRecordPanelOpen(false);
+    setIsMobileDetailOpen(true);
+  };
+
+  const detailContent = controller.activeMeeting ? (
     <NotetakerMeetingDetail
       meeting={controller.activeMeeting}
       onGenerate={(id) => void controller.generateNotes(id)}
       onDelete={(id) => controller.deleteMeeting(id)}
       onRename={(id, title) => controller.renameMeeting(id, title)}
       onToggleAction={(meetingId, actionId) => controller.toggleActionItem(meetingId, actionId)}
+      onUpdateBlocks={(meetingId, blocks) => controller.updateNoteBlocks(meetingId, blocks)}
+      onRemoteNote={(note) => controller.applyServerNote(note)}
       onBack={() => setIsMobileDetailOpen(false)}
     />
   ) : (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <div className="flex size-16 items-center justify-center rounded-3xl bg-muted/40">
-        <NotebookPen className="size-8 text-muted-foreground" />
+    <EmptyState
+      icon={<NotebookPen />}
+      title={t('Belum ada meeting dipilih')}
+      description={t('Buat catatan baru atau rekam meeting, lalu pilih catatan di daftar untuk melihat ringkasannya.')}
+      action={
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button onClick={handleCreateNote}>
+            <NotebookPen />
+            {t('Catatan baru')}
+          </Button>
+          <Button variant="outline" onClick={handleNew}>
+            <Mic />
+            {t('Rekam meeting')}
+          </Button>
+        </div>
+      }
+    />
+  );
+
+  const recorderOnly = isRecordPanelOpen && !controller.activeMeeting;
+
+  const content = (
+    <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+      <div
+        className={cn(
+          'min-h-0 flex-1 flex-col',
+          recorderOnly ? 'hidden' : isRecordPanelOpen ? 'hidden @4xl:flex' : 'flex',
+        )}
+      >
+        {detailContent}
       </div>
-      <h2 className="text-base font-semibold">{t('Belum ada meeting dipilih')}</h2>
-      <p className="max-w-sm text-xs text-muted-foreground">
-        {t('Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.')}
-      </p>
-      <Button onClick={handleNew}>
-        <Mic />
-        {t('Rekam meeting baru')}
-      </Button>
+
+      {isRecordPanelOpen && (
+        <div className="flex min-h-0 flex-1 flex-col border-border/70 @4xl:w-[360px] @4xl:max-w-[360px] @4xl:flex-none @4xl:shrink-0 @4xl:border-l">
+          <NotetakerRecordPanel
+            controller={controller}
+            onDone={() => {
+              setIsRecordPanelOpen(false);
+              setIsMobileDetailOpen(true);
+            }}
+            onBack={() => {
+              setIsRecordPanelOpen(false);
+              setIsMobileDetailOpen(false);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 
   const workspaceBody = (
-    <div className="flex min-h-0 flex-1">
-      <aside className="hidden w-72 shrink-0 flex-col border-r md:flex">
+    <div className="@container flex min-h-0 flex-1">
+      <aside className="hidden shrink-0 flex-col border-r @3xl:flex @3xl:w-64 @4xl:w-72">
         <NotetakerMeetingList
           meetings={controller.meetings}
           activeId={controller.activeMeetingId}
           onSelect={handleSelect}
-          onNew={handleNew}
+          onNew={handleCreateNote}
+          onRecord={handleNew}
         />
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <div className={cn('min-h-0 flex-1 flex-col md:hidden', isMobileDetailOpen ? 'hidden' : 'flex')}>
+        <div
+          className={cn(
+            'min-h-0 flex-1 flex-col @3xl:hidden',
+            isMobileDetailOpen ? 'hidden' : 'flex',
+          )}
+        >
           <NotetakerMeetingList
             meetings={controller.meetings}
             activeId={controller.activeMeetingId}
             onSelect={handleSelect}
-            onNew={handleNew}
+            onNew={handleCreateNote}
+            onRecord={handleNew}
           />
         </div>
-        <div className={cn('min-h-0 flex-1 flex-col', isMobileDetailOpen ? 'flex' : 'hidden md:flex')}>
+        <div
+          className={cn(
+            'min-h-0 flex-1 flex-col',
+            isMobileDetailOpen ? 'flex' : 'hidden @3xl:flex',
+          )}
+        >
           {content}
         </div>
       </main>
@@ -158,16 +188,19 @@ function NotetakerWorkspace({
   }
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-stretch justify-center overflow-hidden bg-background/80 backdrop-blur-sm md:p-6">
-      <div className="flex h-full w-full max-w-6xl flex-col overflow-hidden border bg-background shadow-2xl md:rounded-2xl">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b px-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <NotebookPen className="size-4" />
-            </div>
-            <div>
-              <h1 className="text-sm font-semibold leading-tight">{t('Atlas Notetaker')}</h1>
-              <p className="text-[11px] leading-tight text-muted-foreground">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+      <header
+        className={cn(
+          'flex shrink-0 items-center justify-between border-b border-border/70',
+          LAYOUT_PAGE_SPACING.APP_BAR_HEIGHT,
+          LAYOUT_PAGE_SPACING.HORIZONTAL,
+        )}
+      >
+          <div className="flex items-center gap-2">
+            <NotebookPen className="size-4 text-muted-foreground" />
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold leading-tight">{t('Notetaker')}</h1>
+              <p className="truncate text-2xs leading-tight text-muted-foreground">
                 {t('Catatan meeting otomatis dari suara')}
               </p>
             </div>
@@ -183,10 +216,9 @@ function NotetakerWorkspace({
               <X />
             </Button>
           </div>
-        </header>
+      </header>
 
-        {workspaceBody}
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{workspaceBody}</div>
     </div>
   );
 }

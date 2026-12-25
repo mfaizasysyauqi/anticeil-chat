@@ -10,6 +10,16 @@ import {
 
 export type CosmeticPlayMode = 'idle' | 'on-active' | 'always-once' | 'loop';
 
+function canCaptureFrame(src: string): boolean {
+  if (src.startsWith('data:') || src.startsWith('blob:')) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URL(src, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 export interface CosmeticMediaProps {
   src?: string | null;
   webpSrc?: string | null;
@@ -99,6 +109,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
 
   useEffect(() => {
     if (!captureSrc) return;
+    if (!canCaptureFrame(captureSrc)) return;
     if (stillCandidate && !preferAnimatedStill) return;
     if (frameZeroCache.has(captureSrc)) return;
 
@@ -107,6 +118,7 @@ export const CosmeticMedia: React.FC<CosmeticMediaProps> = ({
     if (!captureSrc.startsWith('data:') && !captureSrc.startsWith('blob:')) {
       probe.crossOrigin = 'anonymous';
     }
+    probe.referrerPolicy = 'no-referrer';
     probe.onload = () => {
       if (cancelled || !probe.naturalWidth || !probe.naturalHeight) return;
       try {

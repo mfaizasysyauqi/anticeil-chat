@@ -16,6 +16,7 @@ export interface SelectImageDialogProps {
   mode: 'avatar' | 'banner';
   currentImageUrl?: string | null;
   onSelectImage: (previewUrl: string, file?: File) => void;
+  onRemoveImage?: () => void;
   onOpenNectarUpgrade?: () => void;
   onOpenShop?: (category?: string) => void;
   ownedAnimatedItems?: OwnedAnimatedItem[];
@@ -29,6 +30,7 @@ export function SelectImageDialog({
   mode,
   currentImageUrl,
   onSelectImage,
+  onRemoveImage,
   onOpenNectarUpgrade,
   onOpenShop,
   ownedAnimatedItems = [],
@@ -190,6 +192,14 @@ export function SelectImageDialog({
               fileInputRef={fileInputRef}
               handleSelectRecent={handleSelectRecent}
               onOpenGifTab={() => setActiveTab('gif')}
+              onRemoveImage={
+                onRemoveImage
+                  ? () => {
+                      onRemoveImage();
+                      onOpenChange(false);
+                    }
+                  : undefined
+              }
             />
           )}
 

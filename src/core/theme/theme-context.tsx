@@ -234,3 +234,7 @@ export function useTheme() {
   }
   return context;
 }
+
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
+}

@@ -49,7 +49,7 @@ export function NectarRewardDialog({
 
         <div className="space-y-2.5 pt-1">
           {(currentSub?.rewardChoice?.choices || [
-            { id: 'extra_dew_80', title: '+80 Bonus Dew Ekstra', description: 'Tambahan 80 Dew Permanen langsung untuk Toko Dew, Atlas Copilot, atau Atlas Agent.', badge: 'Dew' },
+            { id: 'extra_dew_80', title: '+80 Bonus Dew Ekstra', description: 'Tambahan 80 Dew Permanen langsung untuk Toko Dew, Interview Copilot, atau Atlas Agent.', badge: 'Dew' },
             { id: 'extra_boost_1', title: '+1 Slot Colony Boost Gratis', description: 'Tambahkan 1 slot Boost ekstra untuk meningkatkan level Colony.', badge: 'Boost' },
             { id: 'gold_bee_frame', title: 'Bingkai Profil Botanical Gold', description: 'Buka bingkai profil eksklusif Botanical Filigree permanen di inventaris Anda.', badge: 'Kosmetik' },
           ]).map((choice) => {

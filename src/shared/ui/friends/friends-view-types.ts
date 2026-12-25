@@ -31,5 +31,6 @@ export interface FriendsViewProps {
   onOpenSidebar?: () => void;
   horizontalPadding?: string;
   verticalPadding?: string;
+  storyRingUserIds?: string[];
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }

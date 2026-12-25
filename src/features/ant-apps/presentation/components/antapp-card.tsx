@@ -40,7 +40,7 @@ export function AntAppCard({
   return (
     <div
       onClick={() => onOpenDetail(app)}
-      className="rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
+      className="w-full rounded-2xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden shadow-xs group cursor-pointer"
     >
       {/* Banner / Cover Artwork (Aspect 16:9) */}
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-elevated shrink-0">

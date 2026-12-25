@@ -3,11 +3,15 @@ defmodule Anticeil.Features.Auth.Domain.UseCases.MintFlowSsoToken do
   Menerbitkan token SSO berumur pendek untuk Anticeil Flow dengan payload
   `Principal` yang sama seperti yang diverifikasi Flow (`id`, `type`,
   `platform.id`, `projectId`, `tokenVersion`), ditandatangani `AP_JWT_SECRET`.
+
+  Token juga membawa klaim standar tambahan: `sub` (id user), `aud`
+  (`anticeil-flow`) dan `jti` unik untuk audit/revocation.
   """
 
   alias Anticeil.Core.Jwt
 
   @ttl_seconds 300
+  @audience "anticeil-flow"
 
   def execute(principal) when is_map(principal) do
     user_id = to_string(principal["id"] || principal["sub"] || "")
@@ -21,20 +25,19 @@ defmodule Anticeil.Features.Auth.Domain.UseCases.MintFlowSsoToken do
         {:error, :platform_required}
 
       true ->
-        token =
-          Jwt.sign(
-            %{
-              "id" => user_id,
-              "type" => principal["type"] || "USER",
-              "platform" => %{"id" => platform_id},
-              "projectId" => principal["projectId"],
-              "tokenVersion" => principal["tokenVersion"],
-              "email" => principal["email"]
-            },
-            @ttl_seconds
-          )
+        claims = %{
+          "id" => user_id,
+          "sub" => user_id,
+          "type" => principal["type"] || "USER",
+          "platform" => %{"id" => platform_id},
+          "projectId" => principal["projectId"],
+          "tokenVersion" => principal["tokenVersion"],
+          "email" => principal["email"],
+          "aud" => @audience,
+          "jti" => :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)
+        }
 
-        {:ok, %{token: token, expiresIn: @ttl_seconds}}
+        {:ok, %{token: Jwt.sign(claims, @ttl_seconds), expiresIn: @ttl_seconds}}
     end
   end
 

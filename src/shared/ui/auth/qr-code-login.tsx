@@ -59,10 +59,10 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
     });
 
     QRCode.toDataURL(payload, {
-      width: 256,
-      margin: 1.5,
+      width: 320,
+      margin: 4,
       color: {
-        dark: resolveCssVarHex('--qr-fg', '#030712'),
+        dark: resolveCssVarHex('--qr-fg', '#000000'),
         light: resolveCssVarHex('--qr-bg', '#ffffff'),
       },
       errorCorrectionLevel: 'H',
@@ -167,17 +167,15 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
                 className="size-full object-contain rounded-lg"
               />
 
-              {/* Center Anticeil Logo Badge */}
+              {/* Center Anticeil Logo Badge (monochrome, bordered) */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="size-11 rounded-xl bg-card border-2 border-primary/50 shadow-md flex items-center justify-center p-1.5 backdrop-blur-md">
-                  <AnticeilLogo className="size-full text-primary" />
+                <div className="size-11 rounded-xl bg-qr-bg border-2 border-qr-fg shadow-md flex items-center justify-center p-1.5">
+                  <AnticeilLogo
+                    useGradient={false}
+                    className="size-full text-qr-fg drop-shadow-none"
+                  />
                 </div>
               </div>
-
-              {/* Laser Scanning Line Animation */}
-              {status === 'waiting' && (
-                <div className="absolute inset-x-2 top-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_hsl(var(--primary))] animate-[pulse_1.5s_ease-in-out_infinite] animate-bounce pointer-events-none" />
-              )}
             </>
           ) : (
             <div className="flex items-center justify-center size-full">
@@ -253,15 +251,17 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
           <span>{status === 'expired' ? t('Kedaluwarsa') : `${t('Kedaluwarsa dalam')} ${timeFormatted}`}</span>
         </Badge>
         {status !== 'expired' && status !== 'success' && (
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={generateNewTicket}
-            className="text-2xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-0 text-muted-foreground hover:text-foreground"
             title={t('Segarkan Kode QR')}
           >
-            <RefreshCw className="size-3" />
+            <RefreshCw />
             <span>{t('Segarkan')}</span>
-          </button>
+          </Button>
         )}
       </div>
 
@@ -308,13 +308,15 @@ export function QrCodeLogin({ onLoginSuccess, onSwitchToSso }: QrCodeLoginProps)
         </Button>
 
         {onSwitchToSso && (
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={onSwitchToSso}
-            className="text-2xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer underline underline-offset-4"
+            className="px-0 text-muted-foreground hover:text-foreground"
           >
             {t('Atau masuk menggunakan Google / SSO Perusahaan →')}
-          </button>
+          </Button>
         )}
       </div>
     </div>

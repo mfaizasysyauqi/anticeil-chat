@@ -3,7 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as React from 'react';
 
 import { Button } from '@/shared/ui/button';
-import { cn } from '@/shared/utils';
+import { cn, containsElement } from '@/shared/utils';
 import { useTranslation } from '@/core/i18n';
 import { LAYOUT_DIALOG_SPACING } from '@/core/constants/layout';
 import { DIALOG_STYLES } from '@/core/theme/design-tokens';
@@ -50,22 +50,22 @@ function DialogClose({
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
-  return (
-    <DialogPrimitive.Overlay
-      data-slot="dialog-overlay"
-      tabIndex={-1}
-      className={cn(
-        'fixed inset-0 z-50 bg-backdrop outline-hidden data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+const DialogOverlay = React.forwardRef<
+  React.ComponentRef<typeof DialogPrimitive.Overlay>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Overlay
+    ref={ref}
+    data-slot="dialog-overlay"
+    tabIndex={-1}
+    className={cn(
+      'fixed inset-0 z-50 bg-backdrop outline-hidden data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+      className,
+    )}
+    {...props}
+  />
+));
+DialogOverlay.displayName = 'DialogOverlay';
 
 function DialogContent({
   className,
@@ -102,8 +102,12 @@ function DialogContent({
         {...props}
       >
         {/* Fallback hidden title and description to satisfy Radix accessibility requirements */}
-        <DialogPrimitive.Title className="sr-only">{t('Dialog')}</DialogPrimitive.Title>
-        <DialogPrimitive.Description className="sr-only">{t('Dialog description')}</DialogPrimitive.Description>
+        {!containsElement(children, [DialogTitle, DialogPrimitive.Title]) && (
+          <DialogPrimitive.Title className="sr-only">{t('Dialog')}</DialogPrimitive.Title>
+        )}
+        {!containsElement(children, [DialogDescription, DialogPrimitive.Description]) && (
+          <DialogPrimitive.Description className="sr-only">{t('Dialog description')}</DialogPrimitive.Description>
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

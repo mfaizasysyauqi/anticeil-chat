@@ -4,6 +4,8 @@ import { checkTextRateLimit, recordTextMessage, validateTextMessage } from '@/sh
 import { getPermissionsFromSettings, isAgeRestrictedAppOrCommand } from '@/shared/hooks/permissions-evaluator';
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
+import { enqueueOutboxMessage } from '@/shared/storage/offline-message-store';
+import { notifyOutboxChanged } from '@/features/chat/presentation/hooks/use-offline-outbox';
 import type { ColonyMessage } from '@/core/types';
 import { dispatchMentionNotifications } from '@/features/chat/presentation/hooks/message-actions/dispatch-mention-notifications';
 import type { UseMessageActionsOptions } from '@/features/chat/presentation/hooks/message-actions/types';
@@ -89,7 +91,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
 
     recordTextMessage();
 
-    const { currentUserId, currentUserName, contentToSend, chosenAttachment, finalAttachments, payload } =
+    const { currentUserId, currentUserName, myRole, contentToSend, chosenAttachment, finalAttachments, payload } =
       buildMessageSendPayload({
         currentUser,
         activeChannel,
@@ -119,6 +121,8 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       (payload as any).isAgeRestrictedCommand = true;
     }
 
+    const outbound = { ...payload, clientMessageId: newClientMessageId() };
+
     if (!customContent) {
       setInputText('');
     }
@@ -127,7 +131,7 @@ export function useMessageSend(options: UseMessageActionsOptions) {
     setReplyingToMessage?.(null);
 
     try {
-      const saved = await sendMessage(activeChannel.id, payload);
+      const saved = await sendMessage(activeChannel.id, outbound);
       if ((saved as any)?.queuedAsMessageRequest) {
         toast.info(
           (saved as any).message ||
@@ -191,6 +195,46 @@ export function useMessageSend(options: UseMessageActionsOptions) {
       });
     } catch (err: any) {
       console.error('Failed to send message', err);
+      const status = err?.status ?? err?.response?.status;
+      const isNetworkError = !status;
+
+      if (isNetworkError) {
+        const queued = await enqueueOutboxMessage({ channelId: activeChannel.id, payload: outbound });
+
+        if (queued) {
+          const pendingId = `pending_${queued}`;
+
+          setMessagesMap((prev) => {
+            const list = prev[activeChannel.id] || [];
+            if (list.some((message) => message.id === pendingId)) return prev;
+
+            return {
+              ...prev,
+              [activeChannel.id]: [
+                ...list,
+                {
+                  id: pendingId,
+                  channelId: activeChannel.id,
+                  senderId: currentUserId,
+                  senderName: currentUserName,
+                  senderEmail: currentUser?.email || 'user@anticeil.com',
+                  senderAvatar: currentUser?.imageUrl ?? null,
+                  senderRole: myRole,
+                  content: contentToSend,
+                  createdAt: new Date().toISOString(),
+                  attachments: finalAttachments,
+                  pending: true,
+                },
+              ],
+            };
+          });
+
+          notifyOutboxChanged();
+          toast.info(t('Tidak ada koneksi. Pesan disimpan dan akan dikirim saat online.'));
+          return;
+        }
+      }
+
       if (!customContent) {
         setInputText((prev) => prev || contentToSend);
       }
@@ -209,4 +253,8 @@ export function useMessageSend(options: UseMessageActionsOptions) {
   };
 
   return handleSendMessage;
+}
+
+function newClientMessageId(): string {
+  return `cmsg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }

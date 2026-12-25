@@ -6,6 +6,18 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
   alias Anticeil.Features.AntApps.Presentation.AntApps
   alias Anticeil.Core.Kv
 
+  setup do
+    catalog = Kv.get("community_ant_apps_catalog")
+    colonies = Kv.get("community_colonies")
+
+    on_exit(fn ->
+      Kv.set("community_ant_apps_catalog", catalog || [])
+      Kv.set("community_colonies", colonies || [])
+    end)
+
+    :ok
+  end
+
   test "og raster url conversion handles svg, data and relative paths" do
     assert AntApps.to_og_raster_url("https://cdn.example/a.png") == "https://cdn.example/a.png"
     assert AntApps.to_og_raster_url("data:image/png;base64,abc") == nil
@@ -54,6 +66,36 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
     missing_builtin = AntApps.get_catalog_by_id("whiteboard")
     assert missing_builtin["bannerImage"] == "/images/apps/jamspace-whiteboard-banner.svg"
     assert missing_builtin["colonyCount"] == 0
+  end
+
+  test "builtin Studio item is always present in the catalog" do
+    Kv.set("community_ant_apps_catalog", [])
+
+    studio =
+      Anticeil.Features.AntApps.Presentation.AntApps.get_catalog()
+      |> Enum.find(&(&1["id"] == "anticeil-studio"))
+
+    assert studio["title"] == "Clip Studio"
+    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.svg"
+  end
+
+  test "builtin Studio metadata overrides a stale catalog entry" do
+    Kv.set("community_ant_apps_catalog", [
+      %{
+        "id" => "anticeil-studio",
+        "title" => "Anticeil Studio",
+        "bannerImage" => "/images/apps/anticeil-studio-banner.svg",
+        "fieldTambahan" => "dibiarkan"
+      }
+    ])
+
+    studio =
+      Anticeil.Features.AntApps.Presentation.AntApps.get_catalog()
+      |> Enum.find(&(&1["id"] == "anticeil-studio"))
+
+    assert studio["title"] == "Clip Studio"
+    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.svg"
+    assert studio["fieldTambahan"] == "dibiarkan"
   end
 
   test "catalog items can be created by authenticated users" do

@@ -24,7 +24,18 @@ export const frameZeroCache = new BoundedMap<string, string>(20);
 export const cosmeticBlobCache = new BoundedMap<string, Blob>(40);
 const cosmeticBlobInflight = new Map<string, Promise<Blob | null>>();
 
+function isFetchableCosmeticUrl(url: string): boolean {
+  if (url.startsWith('data:') || url.startsWith('blob:')) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URL(url, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 export function fetchCosmeticBlob(url: string): Promise<Blob | null> {
+  if (!isFetchableCosmeticUrl(url)) return Promise.resolve(null);
   const hit = cosmeticBlobCache.get(url);
   if (hit) return Promise.resolve(hit);
   const inflight = cosmeticBlobInflight.get(url);

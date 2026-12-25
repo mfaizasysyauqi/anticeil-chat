@@ -63,11 +63,12 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     aiCreditsTag: '100 Kredit / Hari',
     summaryShort: 'Upload 50MB, HD 720p, Auto-Translate DM, +50 Honey Dew & Warm-up Unlimited',
     summaryDescription:
-      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, semua suara Kokoro & +50 Honey Dew.',
+      'Upload file hingga 50MB & Streaming HD 720p 60fps, Translate unlimited & Auto-Translate DM/Group DM, Media & arsip tersimpan 90 hari (dijeda saat aktif), Emoji kustom & Super Reactions, Badge Pollen, 100 Kredit AI Atlas/hari, Warm-up Unlimited, semua suara Kokoro & +50 Honey Dew.',
     perks: [
       { icon: 'upload', text: 'Upload file hingga 50MB & Streaming HD 720p 60fps', emphasis: 'pollen' },
       { icon: 'globe', text: 'Translate pesan unlimited & Auto-Translate DM / Group DM', emphasis: 'pollen' },
-      { icon: 'hourglass', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: 'hourglass', text: 'Media Chat gratis: tersimpan 90 hari, dijeda selama aktif' },
+      { icon: 'hourglass', text: '10 GB Antapps Storage · kuota untuk hasil Studio & arsip' },
       { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
       { icon: 'star', text: 'Tema warna & ikon aplikasi eksklusif tier Pollen' },
       { icon: 'orbit', text: 'Memori Atlas 150 item (40K token) & 10 jadwal otomatis' },
@@ -99,11 +100,12 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     aiCreditsTag: '500 Kredit / Hari',
     summaryShort: '500 Kredit AI, 4K 60fps, Auto-Translate DM, 2 Boost & +200 Honey Dew',
     summaryDescription:
-      'Upload 1GB & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 2 Boost Colony, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Banner/Avatar/GIF, 500 Kredit AI/hari, Warm-up Unlimited, Full Kokoro + diskon 15% Honey Dew & +200 Honey Dew.',
+      'Upload 1GB & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 2 Boost Colony, Media & arsip tersimpan 90 hari (dijeda saat aktif), Emoji kustom & Super Reactions, Banner/Avatar/GIF, 500 Kredit AI/hari, Warm-up Unlimited, Full Kokoro + diskon 15% Honey Dew & +200 Honey Dew.',
     perks: [
       { icon: 'upload', text: 'Upload file hingga 1GB & Streaming HD 4K 60fps', emphasis: 'nectar' },
       { icon: 'globe', text: 'Translate unlimited, Auto-Translate DM + 2 Boost Colony (Auto-Translate Colony)', emphasis: 'nectar' },
-      { icon: 'hourglass', text: 'Media DM aman selama aktif (+90 hari setelah berakhir)' },
+      { icon: 'hourglass', text: 'Media Chat gratis: tersimpan 90 hari, dijeda selama aktif' },
+      { icon: 'hourglass', text: '50 GB Antapps Storage · kuota untuk hasil Studio & arsip' },
       { icon: 'smile', text: 'Emoji kustom lintas Colony & Super Reactions tanpa batas' },
       { icon: 'gem', text: '2 Free Colony Boosts & Free Reward Choice (3 pilihan bonus)' },
       { icon: 'user', text: 'Banner, avatar & animasi GIF profil kustom + Badge Nectar' },
@@ -138,12 +140,13 @@ export const PAID_PLAN_CATALOG: readonly PaidPlanDefinition[] = [
     aiCreditsTag: '1.000 Kredit AI / hari',
     summaryShort: '1.000 Kredit AI, Auto-Translate DM + 10 Boost, SSO & +1.000 Honey Dew',
     summaryDescription:
-      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload tanpa batas & Streaming HD 4K 60fps, Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media DM aman (+90 hari), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, 1.000 Kredit AI Atlas/hari + Dew & +1.000 Honey Dew.',
+      'Corporate SSO (SAML/OIDC) & JIT Domain, Upload hingga 10GB & Streaming HD 4K 60fps (fair use), Translate unlimited + Auto-Translate DM + 10 Colony Boosts, Media & arsip tersimpan 90 hari (dijeda saat aktif), Emoji kustom & Super Reactions, Audit Log 365 hari, SLA 99.9%, 1.000 Kredit AI Atlas/hari + Dew & +1.000 Honey Dew.',
     perks: [
       { icon: 'star', text: 'Corporate SSO (SAML/OIDC), JIT Domain & Sovereign Team Access', emphasis: 'royal' },
-      { icon: 'upload', text: 'Upload file tanpa batas & Streaming HD 4K 60fps', emphasis: 'royal' },
+      { icon: 'upload', text: 'Upload file hingga 10GB & Streaming HD 4K 60fps (fair use)', emphasis: 'royal' },
       { icon: 'globe', text: 'Translate unlimited, Auto-Translate DM + 10 Boost Colony', emphasis: 'royal' },
-      { icon: 'hourglass', text: 'Media DM aman (+90 hari), Emoji kustom & Super Reactions' },
+      { icon: 'hourglass', text: 'Media Chat 90 hari (dijeda saat aktif), Emoji kustom & Super Reactions' },
+      { icon: 'hourglass', text: '200 GB Antapps Storage · kuota untuk hasil Studio & arsip' },
       { icon: 'gem', text: '10 Free Colony Boosts & Custom Banner / Avatar / GIF' },
       { icon: 'clipboard', text: 'Retensi Audit Log 365 hari, Dedicated SLA 99.9% & Badge Sovereign Crown' },
       { icon: 'star', text: 'Semua tema warna & ikon aplikasi Sovereign' },

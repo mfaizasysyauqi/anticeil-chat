@@ -30,6 +30,35 @@ pub fn decode(input: &str) -> Option<Vec<u8>> {
     Some(output)
 }
 
+/// Encoder base64 standar dengan padding.
+pub fn encode(input: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    let mut output = String::with_capacity(input.len().div_ceil(3) * 4);
+
+    for chunk in input.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
+        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+
+        output.push(ALPHABET[(triple >> 18) as usize & 63] as char);
+        output.push(ALPHABET[(triple >> 12) as usize & 63] as char);
+        output.push(if chunk.len() > 1 {
+            ALPHABET[(triple >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        output.push(if chunk.len() > 2 {
+            ALPHABET[triple as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+
+    output
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -42,5 +71,16 @@ mod tests {
     #[test]
     fn rejects_invalid_characters() {
         assert_eq!(decode("SGVs*bG8="), None);
+    }
+
+    #[test]
+    fn encodes_with_padding_and_roundtrips() {
+        assert_eq!(encode(b"Hello"), "SGVsbG8=");
+        assert_eq!(encode(b"H"), "SA==");
+        assert_eq!(encode(b"Hi"), "SGk=");
+        assert_eq!(
+            decode(&encode(b"data biner \x00\xff")).as_deref(),
+            Some(&b"data biner \x00\xff"[..])
+        );
     }
 }

@@ -37,7 +37,7 @@ jobs:
       sha_tag: ${{ steps.vars.outputs.sha_tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Resolve image tag
         id: vars
@@ -45,9 +45,15 @@ jobs:
           if [ "${{ github.ref_name }}" = "main" ]; then
             echo "tag=latest" >> "$GITHUB_OUTPUT"
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
+            echo "auth_email_only=false" >> "$GITHUB_OUTPUT"
+            echo "base_path=/chat/" >> "$GITHUB_OUTPUT"
+            echo "app_origin=https://anticeil.com" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
+            echo "auth_email_only=true" >> "$GITHUB_OUTPUT"
+            echo "base_path=/" >> "$GITHUB_OUTPUT"
+            echo "app_origin=https://dev-app.anticeil.com" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
@@ -75,6 +81,10 @@ jobs:
           sbom: false
           build-args: |
             VITE_ENABLE_DEV_LOGIN=${{ steps.vars.outputs.dev_login }}
+            VITE_AUTH_EMAIL_ONLY=${{ steps.vars.outputs.auth_email_only }}
+            VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+            VITE_BASE_PATH=${{ steps.vars.outputs.base_path }}
+            VITE_APP_ORIGIN=${{ steps.vars.outputs.app_origin }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_tag }}
@@ -93,17 +103,26 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          IMAGE_TAG: ${{ needs.build.outputs.sha_tag }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ${{ secrets.ORACLE_USER }}
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER
+          envs: GHCR_TOKEN,GHCR_USER,IMAGE_TAG
           script: |
             set -e
             cd ${{ secrets.DEPLOY_DIR }}
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            docker pull ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
+            image="ghcr.io/${{ github.repository_owner }}/anticeil-chat:$IMAGE_TAG"
+            docker pull "$image"
+            docker tag "$image" ghcr.io/${{ github.repository_owner }}/anticeil-chat:latest
             docker compose up -d --no-build --force-recreate chat
+            expected_image_id=$(docker image inspect "$image" --format '{{.Id}}')
+            running_image_id=$(docker inspect anticeil-chat --format '{{.Image}}')
+            if [ "$running_image_id" != "$expected_image_id" ]; then
+              echo "Production container is not running the image built by this workflow"
+              exit 1
+            fi
             docker image prune -af --filter "until=168h" || true
             docker builder prune -f --keep-storage 8GB || docker builder prune -f --filter "until=168h" || true
             for i in $(seq 1 15); do

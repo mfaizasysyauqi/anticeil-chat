@@ -4,9 +4,8 @@
   "version": "1.0.0",
   "identifier": "com.anticeil.chat",
   "build": {
-    "frontendDist": "../dist",
-    "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "frontendDist": "./fallback-dist",
+    "beforeDevCommand": "npm run dev"
   },
   "app": {
     "withGlobalTauri": true,
@@ -17,8 +16,8 @@
         "title": "Anticeil Chat",
         "width": 1280,
         "height": 800,
-        "minWidth": 860,
-        "minHeight": 560,
+        "minWidth": 360,
+        "minHeight": 640,
         "resizable": true,
         "fullscreen": false,
         "decorations": false,

@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
+import { PanelRight } from 'lucide-react';
 import { ChatListFilterBar, type ChatListFilter } from '@/shared/ui/chat-list-filter-bar';
 import { CreateChatListDialog } from '@/shared/ui/create-chat-list-dialog';
 import { useChatPrefs } from '@/shared/hooks/chat-prefs-api';
@@ -13,7 +14,8 @@ import { FriendsList } from '@/shared/ui/friends/friends-list.tsx';
 import { AddFriendTab } from '@/shared/ui/friends/add-friend-tab.tsx';
 import { AddFriendDialog } from '@/shared/ui/friends/add-friend-dialog';
 import { PendingRequestsTab } from '@/shared/ui/friends/pending-requests-tab.tsx';
-import { ActiveNowSection, ActiveNowSidebar } from '@/shared/ui/friends/active-now-sidebar.tsx';
+import { ActiveNowContent, ActiveNowSidebar } from '@/shared/ui/friends/active-now-sidebar.tsx';
+import { Sheet, SheetContent } from '@/shared/ui/sheet';
 import { useFriendActivities } from '@/shared/hooks/friends/use-friend-activities.ts';
 import { FriendsGroupDmSection } from '@/shared/ui/friends/friends-group-dm-section.tsx';
 import { FriendsBlockedSection } from '@/shared/ui/friends/friends-blocked-section.tsx';
@@ -52,10 +54,22 @@ export function FriendsView({
   onOpenSidebar,
   horizontalPadding = CHANNEL_HORIZONTAL_PADDING,
   verticalPadding = CHANNEL_VERTICAL_PADDING,
+  storyRingUserIds,
   requireAuth,
 }: FriendsViewProps) {
   const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches,
+  );
+  const [isActiveNowOpen, setIsActiveNowOpen] = useState(isDesktop);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1280px)');
+    const onChange = () => setIsDesktop(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
   const { prefs, performAction, createList, toggleListItem, deleteList } = useChatPrefs(currentUser?.id);
   const [activeListFilter, setActiveListFilter] = useState<ChatListFilter>('all');
   const [isNewListOpen, setIsNewListOpen] = useState(false);
@@ -201,9 +215,6 @@ export function FriendsView({
         {/* Main Friends Column */}
         <ScrollArea className="flex-1 min-h-0">
           <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, verticalPadding)}>
-            {showActiveNowSection && (
-              <ActiveNowSection onlineFriends={friendsWithActivity} onStartDM={onStartDM} />
-            )}
             {friendsTab === 'add' ? (
               <AddFriendTab
                 onAddFriend={onAddFriend}
@@ -254,6 +265,20 @@ export function FriendsView({
                   setIsNewListOpen(true);
                 }}
                 onClearChat={(member) => clearFriendChat({ member, currentUser, t })}
+                storyRingUserIds={storyRingUserIds}
+                headerAction={
+                  showActiveNowSection && !isActiveNowOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsActiveNowOpen(true)}
+                      className="flex cursor-pointer items-center gap-1 text-2xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <PanelRight className="size-3.5" />
+                      {t('Sedang Aktif')}
+                      <span className="tabular-nums">({friendsWithActivity.length})</span>
+                    </button>
+                  ) : null
+                }
                 onSwitchToAddTab={() => {
                   if (!currentUser && requireAuth) {
                     requireAuth(
@@ -271,13 +296,29 @@ export function FriendsView({
         </ScrollArea>
 
         {/* Right Column: Discord Desktop "Sedang Aktif" (Active Now) */}
-        <ActiveNowSidebar
-          onlineFriends={friendsWithActivity}
-          onStartDM={onStartDM}
-          horizontalPadding={horizontalPadding}
-          verticalPadding={verticalPadding}
-        />
+        {isActiveNowOpen && (
+          <ActiveNowSidebar
+            onlineFriends={friendsWithActivity}
+            onStartDM={onStartDM}
+            onCollapse={() => setIsActiveNowOpen(false)}
+            horizontalPadding={horizontalPadding}
+            verticalPadding={verticalPadding}
+          />
+        )}
       </div>
+
+      {!isDesktop && (
+        <Sheet open={isActiveNowOpen} onOpenChange={setIsActiveNowOpen}>
+          <SheetContent side="right" hideCloseButton className="w-80 gap-0 p-3">
+            <ActiveNowContent
+              onlineFriends={friendsWithActivity}
+              onStartDM={onStartDM}
+              onCollapse={() => setIsActiveNowOpen(false)}
+              collapsePosition="left"
+            />
+          </SheetContent>
+        </Sheet>
+      )}
 
       {/* Add Friend Modal Dialog */}
       <AddFriendDialog

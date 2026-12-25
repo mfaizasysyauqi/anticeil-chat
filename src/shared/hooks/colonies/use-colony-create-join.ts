@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { Colony, ColonyChannel, ColonyMember } from '@/core/types';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -72,9 +72,13 @@ export function useColonyCreateJoin({
   const [pendingInvitePreviewCode, setPendingInvitePreviewCode] = useState<string | null>(null);
 
   // Create Server Submit
+  const isCreatingHubRef = useRef(false);
+
   const handleCreateHubSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newHubName.trim()) return;
+    if (!newHubName.trim() || isCreatingHubRef.current) return;
+
+    isCreatingHubRef.current = true;
 
     try {
       const createdHub = await createColony({
@@ -123,6 +127,8 @@ export function useColonyCreateJoin({
     } catch (err) {
       console.warn('createColony failed', err);
       toast.error(t('Gagal membuat colony. Coba lagi.'));
+    } finally {
+      isCreatingHubRef.current = false;
     }
   };
 

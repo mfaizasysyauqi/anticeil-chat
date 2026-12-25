@@ -32,7 +32,7 @@ RUN mix deps.compile && mix compile && mix release
 
 FROM alpine:3.21 AS app
 
-RUN apk add --no-cache libstdc++ openssl ncurses-libs
+RUN apk add --no-cache libstdc++ openssl ncurses-libs ffmpeg
 
 WORKDIR /app
 

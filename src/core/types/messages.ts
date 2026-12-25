@@ -99,6 +99,7 @@ export type ColonyMessage = {
   pinnedAt?: string | null;
   pinnedBy?: string | null;
   threadId?: string | null;
+  pending?: boolean;
   crosspostSource?: {
     sourceChannelId: string;
     sourceChannelName: string;

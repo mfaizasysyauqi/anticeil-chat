@@ -26,10 +26,8 @@ export function useLatestArtifact({
   const [activeArtifact, setActiveArtifact] = useState<AiArtifact | null>(null);
 
   useEffect(() => {
-    if (latestArtifact) {
-      setActiveArtifact(latestArtifact);
-    }
-  }, [activeSessionId, latestArtifact]);
+    setActiveArtifact(null);
+  }, [activeSessionId]);
 
   return { latestArtifact, activeArtifact, setActiveArtifact };
 }

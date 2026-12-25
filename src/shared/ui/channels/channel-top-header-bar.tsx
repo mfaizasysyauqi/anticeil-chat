@@ -1,6 +1,12 @@
 import React from 'react';
-import { Settings, Phone, Video } from 'lucide-react';
+import { Bell, MessagesSquare, MoreVertical, Pin, Settings, Phone, Video } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import {
   Tooltip,
   TooltipTrigger,
@@ -8,9 +14,10 @@ import {
 } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import { ThreadsPopover, type ChannelThreadItem } from '@/shared/ui/threads/threads-popover';
-import { ChannelNotificationDropdown, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
-import { PinnedMessagesPopover } from '@/shared/ui/channels/pinned-messages-popover.tsx';
+import { ThreadsPanel, type ChannelThreadItem } from '@/shared/ui/threads/threads-popover';
+import { ChannelNotificationPanel, type ChannelNotificationSettings } from '@/shared/ui/channels/channel-notification-dropdown.tsx';
+import { PinnedMessagesPanel } from '@/shared/ui/channels/pinned-messages-popover.tsx';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import { ChannelHeaderTitle } from '@/shared/ui/channels/channel-header-title';
@@ -118,6 +125,52 @@ export function ChannelTopHeaderBar({
     activeChannel?.id?.startsWith('gdm-')
   );
 
+  const [isOverflowOpen, setIsOverflowOpen] = React.useState(false);
+
+  const openOverflowTarget = (target: 'threads' | 'notifications' | 'pinned') => {
+    setIsOverflowOpen(false);
+    setIsThreadsPopoverOpen(target === 'threads');
+    setIsNotificationDropdownOpen(target === 'notifications');
+    setIsPinnedPopoverOpen(target === 'pinned');
+  };
+
+  const closeOverflowTarget = () => {
+    setIsThreadsPopoverOpen(false);
+    setIsNotificationDropdownOpen(false);
+    setIsPinnedPopoverOpen(false);
+  };
+
+  const handleOverflowOpenChange = (open: boolean) => {
+    setIsOverflowOpen(open);
+    if (open) closeOverflowTarget();
+  };
+
+  const overflowSection = isThreadsPopoverOpen
+    ? 'threads'
+    : isNotificationDropdownOpen
+      ? 'notifications'
+      : isPinnedPopoverOpen
+        ? 'pinned'
+        : null;
+
+  const overflowTitle =
+    overflowSection === 'threads'
+      ? t('Threads')
+      : overflowSection === 'notifications'
+        ? t('Pengaturan Notifikasi')
+        : overflowSection === 'pinned'
+          ? t('Pesan Tersemat')
+          : '';
+
+  const overflowDescription =
+    overflowSection === 'threads'
+      ? t('Diskusi terfokus per topik di saluran ini.')
+      : overflowSection === 'notifications'
+        ? t('Atur cara kamu menerima notifikasi dari saluran ini.')
+        : overflowSection === 'pinned'
+          ? t('Pesan penting yang disematkan di saluran ini.')
+          : '';
+
   return (
     <div className={`sticky top-0 z-20 h-12 border-b border-sidebar-border ${channelPaddingClass} flex items-center justify-between shrink-0 bg-background overflow-hidden`}>
       <ChannelHeaderTitle
@@ -131,6 +184,60 @@ export function ChannelTopHeaderBar({
 
       {/* Top Bar Actions: Exactly Discord Signature (Calls, E2EE, Threads, Bell, Pin, Member List / User Profile, Search) */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
+        <div className="relative inline-flex items-center">
+          <DropdownMenu open={isOverflowOpen} onOpenChange={handleOverflowOpenChange}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+                title={t('Opsi lainnya')}
+                aria-label={t('Opsi lainnya')}
+              >
+                <MoreVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {!isDmMode && (
+                <DropdownMenuItem
+                  onSelect={() => openOverflowTarget('threads')}
+                  className="gap-2 cursor-pointer"
+                >
+                  <MessagesSquare className="size-3.5 text-muted-foreground" />
+                  <span>{t('Thread')}</span>
+                  {channelThreads.length > 0 && (
+                    <span className="ml-auto text-2xs text-muted-foreground">
+                      {channelThreads.length}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              )}
+              {!isDmMode && (
+                <DropdownMenuItem
+                  onSelect={() => openOverflowTarget('notifications')}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Bell className="size-3.5 text-muted-foreground" />
+                  <span>{t('Pengaturan Notifikasi')}</span>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                onSelect={() => openOverflowTarget('pinned')}
+                className="gap-2 cursor-pointer"
+              >
+                <Pin className="size-3.5 text-muted-foreground" />
+                <span>{t('Pesan Tersemat')}</span>
+                {pinnedMessages.length > 0 && (
+                  <span className="ml-auto text-2xs text-muted-foreground">
+                    {pinnedMessages.length}
+                  </span>
+                )}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
         {/* Channel Settings Button (Server channels) */}
         {!isDmMode && activeChannel && onOpenEditChannel && (
           <Tooltip delayDuration={150}>
@@ -197,44 +304,6 @@ export function ChannelTopHeaderBar({
           </Tooltip>
         )}
 
-        {/* 1. Threads Popover (Server channels only) */}
-        {!isDmMode && (
-          <div className="hidden sm:inline-flex">
-            <ThreadsPopover
-              open={isThreadsPopoverOpen}
-              onOpenChange={setIsThreadsPopoverOpen}
-              channelThreads={channelThreads}
-              threadSearchQuery={threadSearchQuery}
-              setThreadSearchQuery={setThreadSearchQuery}
-              onOpenCreateThreadModal={onOpenCreateThreadModal}
-              onSelectThread={onSelectThread}
-            />
-          </div>
-        )}
-
-        {/* 2. Notification Settings Dropdown (Server channels only) */}
-        {!isDmMode && (
-          <div className="hidden sm:inline-flex">
-            <ChannelNotificationDropdown
-              open={isNotificationDropdownOpen}
-              onOpenChange={setIsNotificationDropdownOpen}
-              channelNotification={channelNotification}
-              onUpdateNotification={onUpdateNotification}
-            />
-          </div>
-        )}
-
-        {/* 3. Pinned Messages Popover */}
-        <div className="hidden sm:inline-flex">
-          <PinnedMessagesPopover
-            isOpen={isPinnedPopoverOpen}
-            onOpenChange={setIsPinnedPopoverOpen}
-            pinnedMessages={pinnedMessages}
-            onJumpToMessage={onJumpToMessage}
-            onTogglePin={onTogglePin}
-          />
-        </div>
-
         {/* 4. Member List Toggle (Server) / Show User Profile Pop-up Toggle (DM mode) */}
         <ChannelMemberListToggle
           activeChannel={activeChannel}
@@ -257,6 +326,46 @@ export function ChannelTopHeaderBar({
           inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
         />
       </div>
+
+      <Dialog
+        open={overflowSection !== null}
+        onOpenChange={(open) => {
+          if (!open) closeOverflowTarget();
+        }}
+      >
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>{overflowTitle}</DialogTitle>
+            <DialogDescription>{overflowDescription}</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            {overflowSection === 'threads' && (
+            <ThreadsPanel
+              channelThreads={channelThreads}
+              threadSearchQuery={threadSearchQuery}
+              setThreadSearchQuery={setThreadSearchQuery}
+              onOpenCreateThreadModal={onOpenCreateThreadModal}
+              onSelectThread={onSelectThread}
+              onClose={closeOverflowTarget}
+            />
+          )}
+          {overflowSection === 'notifications' && (
+            <ChannelNotificationPanel
+              channelNotification={channelNotification}
+              onUpdateNotification={onUpdateNotification}
+            />
+          )}
+          {overflowSection === 'pinned' && (
+            <PinnedMessagesPanel
+              pinnedMessages={pinnedMessages}
+              onJumpToMessage={onJumpToMessage}
+              onTogglePin={onTogglePin}
+              onClose={closeOverflowTarget}
+            />
+          )}
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

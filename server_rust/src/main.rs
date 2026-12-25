@@ -23,6 +23,12 @@ fn main() {
         ));
     }
 
+    if args.first().map(String::as_str) == Some("render-shop-video") {
+        std::process::exit(
+            anticeil_compute::features::media::presentation::shop_video_cli::run(&args[1..]),
+        );
+    }
+
     let bus = EventBus::new(256);
     let mut router = bus.subscribe();
     let mut results = bus.subscribe();

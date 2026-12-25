@@ -53,6 +53,26 @@ defmodule Anticeil.Config.Env do
     end
   end
 
+  def jwt_private_key do
+    read_pem("AP_JWT_PRIVATE_KEY")
+  end
+
+  def jwt_public_key do
+    read_pem("AP_JWT_PUBLIC_KEY")
+  end
+
+  defp read_pem(name) do
+    case System.get_env(name) do
+      nil ->
+        ""
+
+      value ->
+        value
+        |> String.replace("\\n", "\n")
+        |> String.trim()
+    end
+  end
+
   def dew_requests_per_day do
     case Integer.parse(String.trim(System.get_env("AP_DEW_REQUESTS_PER_DAY") || "")) do
       {value, _} when value > 0 -> value
@@ -172,6 +192,36 @@ defmodule Anticeil.Config.Env do
     )
   end
 
+  def microsoft_client_id do
+    String.trim(
+      System.get_env("MICROSOFT_CLIENT_ID") || System.get_env("AP_MICROSOFT_CLIENT_ID") || ""
+    )
+  end
+
+  def microsoft_client_secret do
+    String.trim(
+      System.get_env("MICROSOFT_CLIENT_SECRET") || System.get_env("AP_MICROSOFT_CLIENT_SECRET") ||
+        ""
+    )
+  end
+
+  def okta_client_id do
+    String.trim(System.get_env("OKTA_CLIENT_ID") || System.get_env("AP_OKTA_CLIENT_ID") || "")
+  end
+
+  def okta_client_secret do
+    String.trim(
+      System.get_env("OKTA_CLIENT_SECRET") || System.get_env("AP_OKTA_CLIENT_SECRET") || ""
+    )
+  end
+
+  def okta_domain do
+    (System.get_env("OKTA_DOMAIN") || System.get_env("AP_OKTA_DOMAIN") || "")
+    |> String.trim()
+    |> String.replace(~r{^https?://}, "")
+    |> String.trim_trailing("/")
+  end
+
   def notion_client_id do
     String.trim(System.get_env("NOTION_CLIENT_ID") || System.get_env("AP_NOTION_CLIENT_ID") || "")
   end
@@ -196,6 +246,16 @@ defmodule Anticeil.Config.Env do
       configured
     else
       "#{frontend_url()}/api/v1/connectors/github/callback"
+    end
+  end
+
+  def mcp_oauth_callback_url do
+    configured = String.trim(System.get_env("MCP_OAUTH_CALLBACK_URL") || "")
+
+    if configured != "" do
+      configured
+    else
+      "#{oauth_redirect_base_url()}/api/v1/connectors/mcp/oauth/callback"
     end
   end
 
@@ -281,6 +341,18 @@ defmodule Anticeil.Config.Env do
   def groq_api_key,
     do: String.trim(System.get_env("GROQ_API_KEY") || System.get_env("AP_GROQ_API_KEY") || "")
 
+  def local_stt_url do
+    strip_trailing_slashes(
+      String.trim(System.get_env("AP_LOCAL_STT_URL") || System.get_env("LOCAL_STT_URL") || "")
+    )
+  end
+
+  def local_stt_model do
+    String.trim(
+      System.get_env("AP_LOCAL_STT_MODEL") || System.get_env("LOCAL_STT_MODEL") || "small"
+    )
+  end
+
   def openai_api_key,
     do: String.trim(System.get_env("OPENAI_API_KEY") || System.get_env("AP_OPENAI_API_KEY") || "")
 
@@ -315,6 +387,14 @@ defmodule Anticeil.Config.Env do
     String.trim(
       System.get_env("AP_OMNIROUTE_TEXT_MODEL") || "openrouter/nvidia/nemotron-3.5-super-vl:free"
     )
+  end
+
+  def omniroute_stt_model do
+    String.trim(System.get_env("AP_OMNIROUTE_STT_MODEL") || "groq/whisper-large-v3-turbo")
+  end
+
+  def studio_clip_model do
+    String.trim(System.get_env("AP_STUDIO_CLIP_MODEL") || omniroute_text_model())
   end
 
   def kokoro_tts_url do

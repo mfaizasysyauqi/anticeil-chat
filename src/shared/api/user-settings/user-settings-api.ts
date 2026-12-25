@@ -16,6 +16,7 @@ import type {
   UserSettings,
   VoiceVideoSettings,
 } from '@/shared/api/user-settings/user-settings-types';
+import type { AppearanceSettings } from '@/shared/contracts/user-settings/user-settings';
 
 let draftSessionActive = false;
 let draftUserEdited = false;
@@ -134,6 +135,7 @@ export const userSettingsApi = {
       bootstrapSettings = null;
       const merged = mergeUserSettings(cached, primed);
       safeSetOrRemoveStorage(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+      emitUserSettingsUpdated(merged);
       return merged;
     }
 
@@ -180,8 +182,9 @@ export const userSettingsApi = {
   },
 
   updateSettings: async (
-    updates: Omit<Partial<UserSettings>, 'voiceVideo'> & {
+    updates: Omit<Partial<UserSettings>, 'voiceVideo' | 'appearance'> & {
       voiceVideo?: Partial<VoiceVideoSettings>;
+      appearance?: Partial<AppearanceSettings>;
     },
   ): Promise<UserSettings> => {
     const current = readCachedUserSettings();

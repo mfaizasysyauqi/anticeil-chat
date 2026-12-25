@@ -1,4 +1,6 @@
 defmodule Anticeil.Features.Auth.Service.Session do
+  alias Anticeil.Features.Auth.Data.AvatarCache
+
   def resolve_unique_username(email, preferred \\ nil) do
     base_raw =
       (preferred || String.split(to_string(email), "@") |> List.first() || "user")
@@ -28,6 +30,34 @@ defmodule Anticeil.Features.Auth.Service.Session do
         candidate
       end
     end) || "u_" <> String.downcase(Anticeil.Core.Ids.generate_ap_id(8))
+  end
+
+  def create_pending_identity(params) do
+    Anticeil.Features.Auth.Service.Tables.ensure_core_auth_tables()
+
+    email = params.email |> to_string() |> String.downcase() |> String.trim()
+
+    first_name =
+      case params[:first_name] || params["firstName"] do
+        value when is_binary(value) and value != "" -> String.trim(value)
+        _ -> email |> String.split("@") |> List.first() |> Kernel.||("User")
+      end
+
+    last_name =
+      case params[:last_name] || params["lastName"] do
+        value when is_binary(value) and value != "" -> String.trim(value)
+        _ -> first_name
+      end
+
+    create_identity(%{
+      email: email,
+      first_name: first_name,
+      last_name: last_name,
+      image_url: nil,
+      provider: params[:provider] || params["provider"] || "EMAIL",
+      password_hash: params[:password_hash] || params["passwordHash"],
+      verified: false
+    })
   end
 
   def provision_and_issue_session(params) do
@@ -131,15 +161,17 @@ defmodule Anticeil.Features.Auth.Service.Session do
 
   defp maybe_update_image(identity, image_url) do
     if image_url && identity["imageUrl"] != image_url do
+      stored_url = AvatarCache.mirror(identity["id"], image_url)
+
       Anticeil.Core.Db.query(
         ~s|UPDATE "user_identity" SET "imageUrl" = $1, updated = NOW() WHERE id = $2|,
         [
-          image_url,
+          stored_url,
           identity["id"]
         ]
       )
 
-      Map.put(identity, "imageUrl", image_url)
+      Map.put(identity, "imageUrl", stored_url)
     else
       identity
     end
@@ -184,6 +216,7 @@ defmodule Anticeil.Features.Auth.Service.Session do
     id = Anticeil.Core.Ids.generate_ap_id()
     token_version = Anticeil.Core.Ids.generate_ap_id()
     username = resolve_unique_username(params.email, "#{params.first_name}#{params.last_name}")
+    verified = Map.get(params, :verified, true)
 
     password_hash =
       params.password_hash ||
@@ -197,7 +230,7 @@ defmodule Anticeil.Features.Auth.Service.Session do
         """
         INSERT INTO "user_identity"
           (id, email, password, "trackEvents", "newsLetter", verified, "firstName", "lastName", "tokenVersion", provider, "imageUrl", username)
-        VALUES ($1, $2, $3, TRUE, FALSE, TRUE, $4, $5, $6, $7, $8, $9)
+        VALUES ($1, $2, $3, TRUE, FALSE, $10, $4, $5, $6, $7, $8, $9)
         """,
         [
           id,
@@ -208,7 +241,8 @@ defmodule Anticeil.Features.Auth.Service.Session do
           token_version,
           params.provider,
           params.image_url,
-          username
+          username,
+          verified
         ]
       )
 
@@ -220,7 +254,8 @@ defmodule Anticeil.Features.Auth.Service.Session do
       "tokenVersion" => token_version,
       "provider" => params.provider,
       "imageUrl" => params.image_url,
-      "username" => username
+      "username" => username,
+      "verified" => verified
     }
   end
 

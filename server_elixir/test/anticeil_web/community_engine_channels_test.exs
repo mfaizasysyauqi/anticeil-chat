@@ -80,12 +80,25 @@ defmodule AnticeilWeb.CommunityEngineChannelsTest do
     )
     """)
 
+    Repo.query!("DROP TABLE IF EXISTS anticeil_notifications CASCADE")
+
     Repo.query!("""
-    CREATE TABLE IF NOT EXISTS anticeil_notifications (
+    CREATE TABLE anticeil_notifications (
       id VARCHAR(128) PRIMARY KEY,
-      user_id VARCHAR(128),
-      actor_name VARCHAR,
-      title VARCHAR,
+      user_id VARCHAR(128) NOT NULL,
+      actor_id VARCHAR(128),
+      actor_name VARCHAR(256) NOT NULL,
+      actor_avatar TEXT,
+      type VARCHAR(64) DEFAULT 'mention',
+      title VARCHAR(256) NOT NULL,
+      summary TEXT DEFAULT '',
+      channel_id VARCHAR(128),
+      channel_name VARCHAR(128),
+      hub_id VARCHAR(128),
+      hub_name VARCHAR(256),
+      message_id VARCHAR(128),
+      target_user_ids TEXT,
+      is_read BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
     """)

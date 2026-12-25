@@ -3,7 +3,7 @@ export const searchMeetingNotes = {
     function: {
       name: 'search_meeting_notes',
       description:
-        'Cari catatan meeting milik pengguna yang tersimpan di Atlas Notetaker berdasarkan kata kunci (judul, ringkasan, topik, keputusan, action item, atau isi transkrip).',
+        'Cari catatan meeting milik pengguna yang tersimpan di Notetaker berdasarkan kata kunci (judul, ringkasan, topik, keputusan, action item, atau isi transkrip).',
       parameters: {
         type: 'object',
         properties: {

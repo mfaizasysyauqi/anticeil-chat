@@ -1,5 +1,6 @@
 import { Pin, BellOff, Heart } from 'lucide-react';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
+import { StoryRingWrap } from '@/shared/ui/story-ring-wrap';
 import { ChatItemContextMenu } from '@/shared/ui/chat-item-context-menu';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import {
@@ -25,6 +26,7 @@ interface FriendItemProps {
   onToggleListItem?: (listId: string, targetId: string) => void;
   onOpenNewList?: (targetId: string) => void;
   onClearChat?: (member: FriendMember) => void;
+  hasStory?: boolean;
 }
 
 export function FriendItem({
@@ -39,6 +41,7 @@ export function FriendItem({
   onToggleListItem,
   onOpenNewList,
   onClearChat,
+  hasStory = false,
 }: FriendItemProps) {
   const { t } = useTranslation();
   const isMuted = Boolean(isItemMuted(prefs, member.id));
@@ -48,16 +51,18 @@ export function FriendItem({
   return (
     <div
       onClick={() => onStartDM(member)}
-      className="flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
+      className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <CommunityAvatar
-          name={member.name}
-          imageUrl={member.avatar || member.imageUrl}
-          size={40}
-          status={member.status as any}
-          showStatus
-        />
+        <StoryRingWrap active={hasStory}>
+          <CommunityAvatar
+            name={member.name}
+            imageUrl={member.avatar || member.imageUrl}
+            size={40}
+            status={member.status as any}
+            showStatus
+          />
+        </StoryRingWrap>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
             <DisplayNameText

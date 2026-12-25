@@ -10,11 +10,12 @@ defmodule Anticeil.Features.Billing.Plans do
       boostSlots: 0,
       dewBonus: 0,
       perks: [
-        "Akses chat standar, 20 Terjemahan Pesan/hari & retensi Media DM 90 hari",
+        "Akses chat standar, 20 Terjemahan Pesan/hari & media tersimpan 90 hari",
         "Upload file hingga 25MB",
         "Streaming HD 720p 30fps",
+        "1 GB Antapps Storage",
         "20 Kredit AI Atlas / hari",
-        "Atlas Copilot: 15 mnt/hari Warm-up & semua suara Kokoro"
+        "Interview Copilot: 15 mnt/hari Warm-up & semua suara Kokoro"
       ]
     },
     "nectar_basic" => %{
@@ -25,12 +26,13 @@ defmodule Anticeil.Features.Billing.Plans do
       boostSlots: 0,
       dewBonus: 50,
       perks: [
-        "Upload file hingga 50MB, Media DM aman & Translate unlimited + Auto-Translate DM/Group DM",
+        "Media Chat 90 hari (dijeda saat aktif), Translate unlimited + Auto-Translate DM/Group DM",
+        "10 GB Antapps Storage (retensi 90 hari, dijeda selama plan aktif)",
         "Custom Emojis di semua colony & Super Reactions tanpa batas",
         "Streaming HD 720p 60fps",
         "Tema & ikon aplikasi tier Pollen, memori Atlas 150 item (40K token) & 10 jadwal otomatis",
         "100 Kredit AI Atlas / hari & Badge Pollen",
-        "Atlas Copilot: Warm-up Unlimited & +50 Honey Dew per pembelian (hingga 100 mnt)"
+        "Interview Copilot: Warm-up Unlimited & +50 Honey Dew per pembelian (hingga 100 mnt)"
       ]
     },
     "nectar_boost" => %{
@@ -42,12 +44,13 @@ defmodule Anticeil.Features.Billing.Plans do
       dewBonus: 200,
       perks: [
         "Upload 1GB, Streaming 4K 60fps & Auto-Translate DM/Group DM",
+        "50 GB Antapps Storage (retensi 90 hari, dijeda selama plan aktif)",
         "Custom Emojis lintas colony, Super Reactions, Custom Banner & GIF",
-        "2x Colony Boost gratis (buka Auto-Translate Colony), Media DM aman & Free Reward Choice",
+        "2x Colony Boost gratis (buka Auto-Translate Colony), Media Chat 90 hari (dijeda saat aktif) & Free Reward Choice",
         "1 slot Voice Cloning, tema & ikon Pollen+Nectar, 500 memori (150K token) & 50 jadwal otomatis",
         "500 Kredit AI Atlas / hari & pesan hingga 4.000 karakter",
         "BYOK: API key provider sendiri (disimpan lokal di perangkat)",
-        "Atlas Copilot: Warm-up Unlimited, +200 Honey Dew per pembelian & diskon 15% Honey Dew"
+        "Interview Copilot: Warm-up Unlimited, +200 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     },
     "royal_enterprise" => %{
@@ -59,12 +62,13 @@ defmodule Anticeil.Features.Billing.Plans do
       dewBonus: 1000,
       perks: [
         "Corporate SSO (SAML/OIDC) & JIT Domain + Audit Log 365 Hari",
-        "Unlimited Upload, Streaming 4K 60fps, Auto-Translate DM & Dedicated SLA 99.9%",
-        "10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media DM aman & Badge Sovereign Crown",
+        "200 GB Antapps Storage (retensi 90 hari, dijeda selama plan aktif)",
+        "Upload hingga 10GB per file, Streaming 4K 60fps (fair use, hingga 8 Mbps), Auto-Translate DM & Dedicated SLA 99.9%",
+        "10x Colony Boosts gratis (buka Auto-Translate semua Colony), Media Chat 90 hari (dijeda saat aktif) & Badge Sovereign Crown",
         "Semua tema & ikon, 2.000 memori (600K token), 200 jadwal & pesan 4.000 karakter",
         "BYOK, Free Reward Choice bulanan & aktivasi Royal Colony Tier",
         "1.000 Kredit AI Atlas / hari + Saldo Dew",
-        "Atlas Copilot: Custom Voice Cloning (2 slot), +1.000 Honey Dew per pembelian & diskon 15% Honey Dew"
+        "Interview Copilot: Custom Voice Cloning (2 slot), +1.000 Honey Dew per pembelian & diskon 15% Honey Dew"
       ]
     }
   }
@@ -88,6 +92,13 @@ defmodule Anticeil.Features.Billing.Plans do
     "nectar_basic" => %{maxItems: 150, maxTokens: 40_000},
     "nectar_boost" => %{maxItems: 500, maxTokens: 150_000},
     "royal_enterprise" => %{maxItems: 2_000, maxTokens: 600_000}
+  }
+
+  @storage_limits %{
+    "free" => %{quotaBytes: 1_073_741_824, retentionDays: 90},
+    "nectar_basic" => %{quotaBytes: 10_737_418_240, retentionDays: 90},
+    "nectar_boost" => %{quotaBytes: 53_687_091_200, retentionDays: 90},
+    "royal_enterprise" => %{quotaBytes: 214_748_364_800, retentionDays: 90}
   }
 
   @schedule_limits %{
@@ -157,6 +168,12 @@ defmodule Anticeil.Features.Billing.Plans do
     Map.get(@memory_limits, get_subscription_plan_meta(plan_id).planId, @memory_limits["free"])
   end
 
+  def get_storage_limits_for_plan(plan_id) do
+    Map.get(@storage_limits, get_subscription_plan_meta(plan_id).planId, @storage_limits["free"])
+  end
+
+  def storage_limits, do: @storage_limits
+
   def get_schedule_limits_for_plan(plan_id) do
     Map.get(
       @schedule_limits,
@@ -176,7 +193,7 @@ defmodule Anticeil.Features.Billing.Plans do
       end
 
     if normalized == "royal_enterprise" do
-      9_007_199_254_740_991
+      10 * 1024 * 1024 * 1024
     else
       personal_limit =
         case normalized do

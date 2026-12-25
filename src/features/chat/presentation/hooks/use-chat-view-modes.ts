@@ -8,6 +8,25 @@ interface UseChatViewModesOptions {
   setActiveColonyId: (id: string) => void;
   setActiveChannelId: (id: string) => void;
   t: (key: string, params?: Record<string, any>) => string;
+  isAntAppOpen?: boolean;
+}
+
+const CHAT_SIDEBAR_COLLAPSED_KEY = 'anticeil_desktop_sidebar_collapsed';
+const ANTAPP_SIDEBAR_COLLAPSED_KEY = 'anticeil_antapp_sidebar_collapsed';
+
+function readSidebarCollapsed(key: string, fallback: boolean): boolean {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved === null ? fallback : saved === 'true';
+  } catch {
+    return fallback;
+  }
+}
+
+function persistSidebarCollapsed(key: string, value: boolean) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {}
 }
 
 export function useChatViewModes({
@@ -17,6 +36,7 @@ export function useChatViewModes({
   setActiveColonyId,
   setActiveChannelId,
   t,
+  isAntAppOpen,
 }: UseChatViewModesOptions) {
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number | string>>(() => ({}));
 
@@ -25,7 +45,13 @@ export function useChatViewModes({
   >(() => {
     try {
       if (typeof window !== 'undefined') {
-        const p = window.location.pathname.toLowerCase();
+        const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
+        const rawPath = window.location.pathname;
+        const p = (
+          basePath && (rawPath === basePath || rawPath.startsWith(`${basePath}/`))
+            ? rawPath.slice(basePath.length) || '/'
+            : rawPath
+        ).toLowerCase();
         if (p === '/atlas' || p.startsWith('/atlas/') || p === '/ai' || p.startsWith('/ai/') || p === '/ai-center' || p === '/command-center') return 'ai';
         if (p === '/quests' || p === '/quest') return 'quests';
         if (p === '/shop') return 'shop';
@@ -62,24 +88,36 @@ export function useChatViewModes({
   const [isMobileChannelsOpen, setIsMobileChannelsOpen] = useState(false);
   const [isMobileMembersOpen, setIsMobileMembersOpen] = useState(false);
 
-  // Desktop sidebar full collapse state
-  const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('anticeil_desktop_sidebar_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // Desktop sidebar collapse state: chat and AntApp contexts remember their own choice
+  const [isChatSidebarCollapsed, setIsChatSidebarCollapsed] = useState(() =>
+    readSidebarCollapsed(CHAT_SIDEBAR_COLLAPSED_KEY, false)
+  );
+
+  const [isAntAppSidebarCollapsed, setIsAntAppSidebarCollapsed] = useState(() =>
+    readSidebarCollapsed(ANTAPP_SIDEBAR_COLLAPSED_KEY, true)
+  );
+
+  const inAntApp = Boolean(isAntAppOpen);
+  const isDesktopSidebarCollapsed = inAntApp
+    ? isAntAppSidebarCollapsed
+    : isChatSidebarCollapsed;
+
+  const setIsDesktopSidebarCollapsed = useCallback(
+    (next: boolean) => {
+      if (inAntApp) {
+        setIsAntAppSidebarCollapsed(next);
+        persistSidebarCollapsed(ANTAPP_SIDEBAR_COLLAPSED_KEY, next);
+      } else {
+        setIsChatSidebarCollapsed(next);
+        persistSidebarCollapsed(CHAT_SIDEBAR_COLLAPSED_KEY, next);
+      }
+    },
+    [inAntApp]
+  );
 
   const toggleDesktopSidebarCollapsed = useCallback(() => {
-    setIsDesktopSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('anticeil_desktop_sidebar_collapsed', String(next));
-      } catch {}
-      return next;
-    });
-  }, []);
+    setIsDesktopSidebarCollapsed(!isDesktopSidebarCollapsed);
+  }, [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed]);
 
   // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar collapse
   useEffect(() => {

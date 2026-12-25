@@ -10,3 +10,4 @@ config :anticeil_chat_api, AnticeilWeb.Endpoint,
 config :logger, level: :debug
 
 config :anticeil_chat_api, mcp_allow_private_hosts: true
+config :anticeil_chat_api, turnstile_enforce: false

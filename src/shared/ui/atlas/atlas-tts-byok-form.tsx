@@ -130,6 +130,31 @@ export function AtlasTtsByokForm() {
             </div>
           )}
 
+          <div className="space-y-1">
+            <label className="text-2xs font-bold text-muted-foreground">{t('Base URL')}</label>
+            <Input
+              value={config.provider === 'google' ? config.googleBaseUrl : config.microsoftBaseUrl}
+              disabled={readOnly}
+              onChange={(e) =>
+                update(
+                  config.provider === 'google'
+                    ? { googleBaseUrl: e.target.value }
+                    : { microsoftBaseUrl: e.target.value },
+                )
+              }
+              placeholder={
+                config.provider === 'google'
+                  ? ttsByok.DEFAULT_BASE_URLS.google
+                  : ttsByok.DEFAULT_BASE_URLS.microsoft
+              }
+              className="h-8 text-xs"
+              autoComplete="off"
+            />
+            <p className="text-2xs text-muted-foreground">
+              {t('Opsional - kosongkan untuk memakai endpoint resmi provider.')}
+            </p>
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <label className="text-2xs font-bold text-muted-foreground">{t('Kode Bahasa')}</label>

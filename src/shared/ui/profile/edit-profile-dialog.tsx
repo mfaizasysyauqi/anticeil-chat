@@ -80,7 +80,7 @@ export function EditProfileDialog({
   });
 
   const { activeViewMode, setActiveViewMode } = ui;
-  const activeAvatar = profile.profileAvatarUrl || defaultAvatar;
+  const activeAvatar = profile.profileAvatarUrl === null ? null : profile.profileAvatarUrl || defaultAvatar;
   const activeName = currentUserName;
 
   const persistWidgets = async (updatedWidgets: UserProfileWidgets) => {

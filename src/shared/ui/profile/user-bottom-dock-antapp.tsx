@@ -1,5 +1,6 @@
-import { LogOut, Maximize2, PhoneOff, Radio } from 'lucide-react';
+import { LogOut, Maximize2, Minus, PhoneOff, Radio } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
+import { WindowRestoreIcon } from '@/shared/ui/window-restore-icon';
 import { getAppBrand } from '@/shared/ui/profile/user-bottom-dock-app-brand.tsx';
 
 interface UserBottomDockAntAppProps {
@@ -11,6 +12,9 @@ interface UserBottomDockAntAppProps {
   activeColonyName?: string;
   isAntAppChannel: boolean;
   isStageChannel?: boolean;
+  isFloating?: boolean;
+  isFloatingMinimized?: boolean;
+  onToggleFloating?: () => void;
   onReturnToCall?: () => void;
   onDisconnectCall?: () => void;
   t: (key: string, params?: Record<string, any>) => string;
@@ -25,6 +29,9 @@ export function UserBottomDockAntApp({
   activeColonyName,
   isAntAppChannel,
   isStageChannel = false,
+  isFloating = false,
+  isFloatingMinimized = false,
+  onToggleFloating,
   onReturnToCall,
   onDisconnectCall,
   t,
@@ -55,19 +62,43 @@ export function UserBottomDockAntApp({
             </div>
           </div>
 
-          {/* Right: Disconnect / Leave Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDisconnectCall?.();
-            }}
-            className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
-            title={t('Tinggalkan Aktivitas')}
-          >
-            <LogOut className="size-4" />
-          </Button>
+          {/* Right: Floating Toggle / Leave Button */}
+          <div className="flex shrink-0 items-center gap-0.5">
+            {onToggleFloating && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleFloating();
+                }}
+                className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors"
+                title={
+                  isFloating && !isFloatingMinimized
+                    ? t('Jalankan di Latar Belakang')
+                    : t('Jendela Mengambang')
+                }
+              >
+                {isFloating && !isFloatingMinimized ? (
+                  <Minus className="size-4" />
+                ) : (
+                  <WindowRestoreIcon className="size-4" />
+                )}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDisconnectCall?.();
+              }}
+              className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
+              title={t('Tinggalkan Aktivitas')}
+            >
+              <LogOut className="size-4" />
+            </Button>
+          </div>
         </div>
       </div>
     );

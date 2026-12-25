@@ -1,5 +1,4 @@
 import React from 'react';
-import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 
 export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   return React.createElement(
@@ -16,7 +15,11 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade } from 'lucide-react';
+
+function appBanner(filename: string): string {
+  return `${import.meta.env.BASE_URL}images/apps/${filename}`;
+}
 
 export interface AntAppDefinition {
   id: string;
@@ -59,8 +62,8 @@ export interface AntAppDefinition {
 export const ANT_APPS: AntAppDefinition[] = [
   {
     id: 'notetaker',
-    title: 'Atlas Notetaker',
-    bannerTitle: 'ATLAS NOTETAKER',
+    title: 'Notetaker',
+    bannerTitle: 'NOTETAKER',
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-primary to-surface-elevated',
@@ -77,10 +80,10 @@ export const ANT_APPS: AntAppDefinition[] = [
     buttonClass: 'bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shadow-md shadow-primary/25 border-0',
     serverCount: 'Built-in AI App',
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
-    overviewLong: 'Atlas Notetaker merekam suara meeting dari panggilan Anticeil, tab meeting eksternal, atau mikrofon. Setiap potongan ditranskrip otomatis, lalu Atlas menyusun ringkasan, topik, keputusan, action items, dan pertanyaan terbuka yang tersimpan sebagai catatan meeting.',
-    howToPlay: 'Buka Atlas Notetaker dari daftar aplikasi atau panggilan suara, pilih sumber audio dan bahasa, lalu mulai merekam. Setelah berhenti, klik Buat catatan AI untuk menyusun ringkasan.',
-    bannerImage: '/images/apps/atlas-notetaker-banner.svg',
-    screenshots: ['/images/apps/atlas-notetaker-banner.svg'],
+    overviewLong: 'Notetaker merekam suara meeting dari panggilan Anticeil, tab meeting eksternal, atau mikrofon. Setiap potongan ditranskrip otomatis, lalu Atlas menyusun ringkasan, topik, keputusan, action items, dan pertanyaan terbuka yang tersimpan sebagai catatan meeting.',
+    howToPlay: 'Buka Notetaker dari daftar aplikasi atau panggilan suara, pilih sumber audio dan bahasa, lalu mulai merekam. Setelah berhenti, klik Buat catatan AI untuk menyusun ringkasan.',
+    bannerImage: appBanner('notetaker-banner.svg'),
+    screenshots: [appBanner('notetaker-banner.svg')],
   },
   {
     id: 'pdf-toolkit',
@@ -104,19 +107,19 @@ export const ANT_APPS: AntAppDefinition[] = [
     supportedLanguages: ['Bahasa Indonesia', 'English, US'],
     overviewLong: 'PDF Toolkit memproses dokumen langsung di perangkat: menggabungkan beberapa PDF, mengambil atau menghapus rentang halaman, memecah dokumen per halaman menjadi ZIP, memutar halaman, dan mengubah gambar PNG/JPG menjadi PDF. File tidak diunggah ke server.',
     howToPlay: 'Pilih operasi, masukkan file (bisa drag & drop), atur rentang halaman bila perlu, lalu klik Proses dan unduh hasilnya.',
-    bannerImage: '/images/apps/pdf-toolkit-banner.svg',
-    screenshots: ['/images/apps/pdf-toolkit-banner.svg'],
+    bannerImage: appBanner('pdf-toolkit-banner.svg'),
+    screenshots: [appBanner('pdf-toolkit-banner.svg')],
   },
   {
-    id: 'atlas-copilot',
-    title: 'Atlas Copilot',
-    bannerTitle: 'ATLAS COPILOT',
+    id: 'interview-copilot',
+    title: 'Interview Copilot',
+    bannerTitle: 'INTERVIEW COPILOT',
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-accent-cyan to-surface-elevated',
-    bannerImage: '/images/apps/atlas-copilot-banner.svg',
-    iconBg: 'bg-accent-cyan/10 border border-accent-cyan/25',
-    iconColor: 'text-accent-cyan-text',
+    bannerImage: appBanner('interview-copilot-banner.svg'),
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
     icon: Sparkles,
     tagline: 'Suite AI 4-in-1: Warm-up, Interview Copilot, Live Dub, & Full Assist...',
     description: 'Satu asisten terpadu untuk latihan wawancara, poin jawaban berbasis CV (<400ms), dan dubbing suara real-time ke bahasa target.',
@@ -129,22 +132,47 @@ export const ANT_APPS: AntAppDefinition[] = [
     buttonClass: 'bg-accent-cyan hover:opacity-90 text-accent-cyan-foreground shadow-md shadow-accent-cyan/25 border-0',
     serverCount: 'Built-in AI App',
     supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
-    screenshots: ['/images/apps/atlas-copilot-banner.svg'],
+    screenshots: [appBanner('interview-copilot-banner.svg')],
     overviewLong: 'Menggabungkan Atlas Interview dan Atlas Live Dub dalam satu panggung adaptif 4-preset: Warm-up lokal (gratis 15 mnt/hari), Interview (0.5 Dew/mnt), Live Dub Kokoro-82M (1.0 Dew/mnt), dan Full Assist.',
-    howToPlay: 'Buka Atlas Copilot untuk memilih salah satu dari 4 mode (Warm-up, Interview, Live Dub, Full Assist), unggah CV opsional, dan pilih aplikasi audio target.',
+    howToPlay: 'Buka Interview Copilot untuk memilih salah satu dari 4 mode (Warm-up, Interview, Live Dub, Full Assist), unggah CV opsional, dan pilih aplikasi audio target.',
   },
   {
-    id: 'anticeil-flow',
-    title: 'Anticeil Flow',
-    manageSection: 'subscriptions',
-    bannerTitle: 'ANTICEIL FLOW',
+    id: 'live-dub',
+    title: 'Live Dub',
+    bannerTitle: 'LIVE DUB',
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: '/images/apps/anticeil-flow-banner.svg',
+    bannerImage: appBanner('live-dub-banner.svg'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
-    icon: AnticeilLogo,
+    icon: Languages,
+    tagline: 'Dubbing suara real-time ke bahasa target saat panggilan berlangsung.',
+    description: 'Mendengarkan audio panggilan, menerjemahkannya, lalu membacakan hasilnya dengan TTS Kokoro secara langsung.',
+    isRecent: true,
+    voiceOnly: true,
+    supportsStandalone: true,
+    badge: 'AI',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'Built-in AI App',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US', 'Japanese', 'French'],
+    screenshots: [appBanner('live-dub-banner.svg')],
+    overviewLong: 'Live Dub adalah panggung khusus dubbing: transkripsi audio masuk, terjemahan ke bahasa target, dan suara keluar via Kokoro TTS - tanpa panel tanya-jawab wawancara.',
+    howToPlay: 'Buka Live Dub saat panggilan berlangsung, pilih bahasa target, lalu atur aplikasi audio yang ingin didubbing.',
+  },
+  {
+    id: 'anticeil-flow',
+    title: 'Flow Builder',
+    manageSection: 'subscriptions',
+    bannerTitle: 'FLOW BUILDER',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-primary to-surface-elevated',
+    bannerImage: appBanner('anticeil-flow-banner.svg'),
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: Workflow,
     tagline: 'Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil...',
     description: 'Bangun dan orkestrasi otomasi alur kerja visual seperti n8n dengan trigger, action, dan webhook terintegrasi SSO Anticeil.',
     isRecent: true,
@@ -159,7 +187,7 @@ export const ANT_APPS: AntAppDefinition[] = [
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80',
     ],
-    overviewLong: 'Anticeil Flow adalah sistem orkestrasi alur kerja visual (workflow automation) mirip n8n. Hubungkan berbagai webhook, pemicu (trigger), API eksternal, dan aksi (actions) secara otomatis dalam diagram alur visual node-based tanpa koding rumit, terhubung langsung melalui Single Sign-On (SSO) akun Anticeil Anda.',
+    overviewLong: 'Flow Builder adalah sistem orkestrasi alur kerja visual (workflow automation) mirip n8n. Hubungkan berbagai webhook, pemicu (trigger), API eksternal, dan aksi (actions) secara otomatis dalam diagram alur visual node-based tanpa koding rumit, terhubung langsung melalui Single Sign-On (SSO) akun Anticeil Anda.',
     howToPlay: 'Klik Luncurkan atau Buka Flow untuk masuk ke canvas otomasi. Tambahkan node trigger, hubungkan dengan node action atau webhook, lalu aktifkan flow untuk mengeksekusi otomasi secara real-time.',
   },
   {
@@ -169,7 +197,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'YouTube',
     category: 'entertainment',
     bannerGradient: 'from-destructive-solid to-surface-elevated',
-    bannerImage: '/images/apps/watch-together-banner.svg',
+    bannerImage: appBanner('watch-together-banner.svg'),
     iconBg: 'bg-destructive/10 border border-destructive/20',
     iconColor: 'text-brand-youtube',
     icon: YouTubeIcon,
@@ -192,12 +220,12 @@ export const ANT_APPS: AntAppDefinition[] = [
   },
   {
     id: 'chess',
-    title: 'Anticeil Chess',
-    bannerTitle: 'ANTICEIL CHESS',
+    title: 'Chess',
+    bannerTitle: 'CHESS',
     developer: 'Anticeil Official',
     category: 'game',
     bannerGradient: 'from-warning-solid to-surface-elevated',
-    bannerImage: '/images/apps/anticeil-chess-banner.svg',
+    bannerImage: appBanner('anticeil-chess-banner.svg'),
     iconBg: 'bg-warning/10 border border-warning/20',
     iconColor: 'text-warning-text',
     icon: Crown,
@@ -218,13 +246,36 @@ export const ANT_APPS: AntAppDefinition[] = [
     howToPlay: 'Geser bidak catur di atas papan sesuai aturan legal. Aktifkan Mode Bot AI untuk bermain solo atau bertanding dengan teman dalam room suara.',
   },
   {
+    id: 'color-cards',
+    title: 'Color Cards',
+    bannerTitle: 'COLOR CARDS',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-primary to-surface-elevated',
+    bannerImage: appBanner('color-cards-banner.svg'),
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: Spade,
+    tagline: 'Game kartu cocokkan warna melawan Bot atau teman...',
+    description: 'Mainkan kartu dengan warna atau angka yang cocok, pakai kartu spesial, dan habiskan tanganmu lebih dulu.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'Built-in Game',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    screenshots: [appBanner('color-cards-banner.svg')],
+    overviewLong: 'Color Cards adalah game kartu turn-based bergaya UNO: cocokkan warna atau angka, gunakan kartu skip, reverse, +2, dan wild, lalu habiskan tanganmu lebih dulu. Dimainkan melawan Bot cerdas atau teman di voice channel.',
+    howToPlay: 'Pilih kartu yang warnanya atau angkanya sama dengan kartu teratas. Kalau tidak ada, tarik kartu lalu lewati. Tekan UNO! saat tinggal satu kartu.',
+  },
+  {
     id: 'whiteboard',
     title: 'Jamspace Whiteboard',
     bannerTitle: 'JAMSPACE',
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-info-solid to-surface-elevated',
-    bannerImage: '/images/apps/jamspace-whiteboard-banner.svg',
+    bannerImage: appBanner('jamspace-whiteboard-banner.svg'),
     iconBg: 'bg-info/10 border border-info/20',
     iconColor: 'text-info-text',
     icon: Palette,
@@ -251,7 +302,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-accent-purple to-surface-elevated',
-    bannerImage: '/images/apps/share-screen-banner.svg',
+    bannerImage: appBanner('share-screen-banner.svg'),
     iconBg: 'bg-accent-purple/10 border border-accent-purple/20',
     iconColor: 'text-accent-purple-text',
     icon: ScreenShare,
@@ -271,20 +322,42 @@ export const ANT_APPS: AntAppDefinition[] = [
     overviewLong: 'Fitur berbagi layar bawaan beresolusi tinggi dengan dukungan transmisi audio jernih dan frame rate lancar untuk demonstrasi produk, presentasi slide, atau kerja kolaboratif.',
     howToPlay: 'Pilih jendela atau layar yang ingin Anda presentasikan, atur resolusi dan frame rate, lalu mulai sesi siaran langsung kepada semua partisipan.',
   },
+  {
+    id: 'anticeil-studio',
+    title: 'Clip Studio',
+    bannerTitle: 'CLIP STUDIO',
+    developer: 'Anticeil Official',
+    category: 'productivity',
+    bannerGradient: 'from-primary to-surface-elevated',
+    bannerImage: appBanner('clip-studio-banner.svg'),
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: Clapperboard,
+    tagline: 'Template otomasi konten kreator: transkrip, pilih momen, subtitle, render klip...',
+    description: 'Buat dan jalankan template otomasi: transkripsi video, pilih momen klip terbaik, buat subtitle, lalu render klip pendek siap unggah.',
+    isRecent: true,
+    isPromoted: true,
+    supportsStandalone: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'Official Core',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    overviewLong: 'Clip Studio menjalankan template otomasi berbasis DAG. Setiap langkah bisa berupa agent Atlas, connector, render media (ffmpeg), step desktop (Blender di Anticeil Desktop), atau approval manusia. Hasil render bisa diputar langsung dari timeline run.',
+    howToPlay: 'Buka Studio, buat template Clip Studio, unggah video, lalu jalankan. Pantau timeline langkah dan setujui langkah yang menunggu approval.',
+  },
 ];
 
-export function resolveAtlasCopilotAlias(appId?: string | null): {
+export function resolveInterviewCopilotAlias(appId?: string | null): {
   canonicalId: string;
   initialPreset?: 'warm_up' | 'interview' | 'live_dub' | 'full_assist';
 } {
-  if (appId === 'atlas-interview') {
-    return { canonicalId: 'atlas-copilot', initialPreset: 'interview' };
+  if (appId === 'atlas-interview' || appId === 'interview-copilot') {
+    return { canonicalId: 'interview-copilot', initialPreset: 'interview' };
   }
-  if (appId === 'atlas-live-dub') {
-    return { canonicalId: 'atlas-copilot', initialPreset: 'live_dub' };
-  }
-  if (appId === 'atlas-copilot') {
-    return { canonicalId: 'atlas-copilot', initialPreset: 'interview' };
+  if (appId === 'atlas-live-dub' || appId === 'live-dub') {
+    return { canonicalId: 'live-dub', initialPreset: 'live_dub' };
   }
   return { canonicalId: String(appId || '') };
 }
+

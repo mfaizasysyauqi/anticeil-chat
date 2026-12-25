@@ -7,9 +7,11 @@ export interface TtsByokConfig {
   languageCode: string;
   googleKey: string;
   googleVoice: string;
+  googleBaseUrl: string;
   microsoftKey: string;
   microsoftRegion: string;
   microsoftVoice: string;
+  microsoftBaseUrl: string;
 }
 
 export interface TtsByokResult {
@@ -27,10 +29,17 @@ const DEFAULT_CONFIG: TtsByokConfig = {
   languageCode: 'id-ID',
   googleKey: '',
   googleVoice: 'id-ID-Standard-A',
+  googleBaseUrl: '',
   microsoftKey: '',
   microsoftRegion: 'southeastasia',
   microsoftVoice: 'id-ID-GadisNeural',
+  microsoftBaseUrl: '',
 };
+
+export const TTS_DEFAULT_BASE_URLS = {
+  google: 'https://texttospeech.googleapis.com',
+  microsoft: 'https://{region}.tts.speech.microsoft.com',
+} as const;
 
 const PROVIDERS = [
   { id: 'kokoro', name: 'Kokoro (default Anticeil)' },
@@ -57,9 +66,11 @@ function read(): TtsByokConfig {
       languageCode: text(parsed.languageCode, DEFAULT_CONFIG.languageCode),
       googleKey: text(parsed.googleKey, ''),
       googleVoice: text(parsed.googleVoice, DEFAULT_CONFIG.googleVoice),
+      googleBaseUrl: text(parsed.googleBaseUrl, ''),
       microsoftKey: text(parsed.microsoftKey, ''),
       microsoftRegion: text(parsed.microsoftRegion, DEFAULT_CONFIG.microsoftRegion),
       microsoftVoice: text(parsed.microsoftVoice, DEFAULT_CONFIG.microsoftVoice),
+      microsoftBaseUrl: text(parsed.microsoftBaseUrl, ''),
     };
   } catch {
     return DEFAULT_CONFIG;
@@ -136,8 +147,9 @@ async function requestProvider(
 async function synthesizeGoogle(text: string, config: TtsByokConfig): Promise<TtsByokResult> {
   const languageCode = config.languageCode.trim() || 'id-ID';
   const voiceName = config.googleVoice.trim();
+  const base = (config.googleBaseUrl.trim() || TTS_DEFAULT_BASE_URLS.google).replace(/\/+$/, '');
   const res = await requestProvider(
-    `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(config.googleKey.trim())}`,
+    `${base}/v1/text:synthesize?key=${encodeURIComponent(config.googleKey.trim())}`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -168,8 +180,12 @@ async function synthesizeMicrosoft(text: string, config: TtsByokConfig): Promise
     text,
   )}</voice></speak>`;
 
+  const base = (
+    config.microsoftBaseUrl.trim() || `https://${region}.tts.speech.microsoft.com`
+  ).replace(/\/+$/, '');
+
   const res = await requestProvider(
-    `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,
+    `${base}/cognitiveservices/v1`,
     {
       method: 'POST',
       headers: {
@@ -211,6 +227,7 @@ export const ttsByok = {
   CHANGE_EVENT,
   PROVIDERS,
   DEFAULT_CONFIG,
+  DEFAULT_BASE_URLS: TTS_DEFAULT_BASE_URLS,
   VOICE_ID,
   read,
   save,

@@ -6,6 +6,7 @@ export default defineConfig(async () => {
   const { default: tailwindcss } = await import('@tailwindcss/vite')
 
   return {
+    base: process.env.VITE_BASE_PATH || '/',
     plugins: [react(), tailwindcss()],
     define: {
       'process.env.IS_PREACT': JSON.stringify('true'),
@@ -21,12 +22,20 @@ export default defineConfig(async () => {
     },
     server: {
       port: 5173,
+      proxy: {
+        '/api': {
+          target: 'http://localhost:3000',
+          changeOrigin: false,
+          ws: true,
+        },
+      },
       watch: {
         ignored: [
           '**/src-tauri/**',
           '**/server_elixir/**',
           '**/server_rust/**',
           '**/dist/**',
+          '**/asw-*',
         ],
       },
     },

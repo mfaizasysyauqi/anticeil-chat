@@ -3,9 +3,10 @@ import { Users, UserPlus } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty';
 import { useTranslation } from '@/core/i18n/index';
-import { formatUsername } from '@/shared/utils/index';
+import { cn, formatUsername } from '@/shared/utils/index';
 import { PageSectionHeader } from '@/shared/ui/page-section-header';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
+import { StoryRingWrap } from '@/shared/ui/story-ring-wrap';
 import {
   useRailFolders,
   useRecentItemIds,
@@ -26,6 +27,7 @@ interface FriendsListProps {
   currentUserId?: string;
   pinnedFriendIds?: string[];
   prefs?: ChatPrefs;
+  headerAction?: React.ReactNode;
   onStartDM: (member: FriendMember) => void;
   onSwitchToAddTab: () => void;
   onTogglePinFriend?: (friendId: string) => void;
@@ -35,6 +37,7 @@ interface FriendsListProps {
   onToggleListItem?: (listId: string, targetId: string) => void;
   onOpenNewList?: (targetId: string) => void;
   onClearChat?: (member: FriendMember) => void;
+  storyRingUserIds?: string[];
 }
 
 export function FriendsList({
@@ -54,6 +57,8 @@ export function FriendsList({
   onToggleListItem,
   onOpenNewList,
   onClearChat,
+  storyRingUserIds = [],
+  headerAction,
 }: FriendsListProps) {
   const { t } = useTranslation();
   const uid = currentUserId || 'guest';
@@ -87,16 +92,18 @@ export function FriendsList({
         tooltip: f.username ? `${f.name} (${formatUsername(f.username)})` : f.name,
         data: f,
         renderIcon: () => (
-          <CommunityAvatar
-            name={f.name}
-            imageUrl={f.avatar}
-            size={44}
-            status={f.status as 'online' | 'idle' | 'dnd' | 'offline' | undefined}
-            showStatus={true}
-          />
+          <StoryRingWrap active={storyRingUserIds.includes(f.id)}>
+            <CommunityAvatar
+              name={f.name}
+              imageUrl={f.avatar}
+              size={44}
+              status={f.status as 'online' | 'idle' | 'dnd' | 'offline' | undefined}
+              showStatus={true}
+            />
+          </StoryRingWrap>
         ),
       }));
-  }, [recentIds, allFriends, filteredFriends]);
+  }, [recentIds, allFriends, filteredFriends, storyRingUserIds]);
 
   const isSearching = Boolean(friendsSearchQuery.trim());
   const folderSections = !isSearching
@@ -128,6 +135,7 @@ export function FriendsList({
           onToggleListItem={onToggleListItem}
           onOpenNewList={onOpenNewList}
           onClearChat={onClearChat}
+          hasStory={storyRingUserIds.includes(member.id)}
         />
       ))}
     </div>
@@ -152,8 +160,10 @@ export function FriendsList({
             icon={Users}
             title={friendsTab === 'online' ? t('Online') : t('Semua Teman')}
             count={0}
-            className="mb-3"
-          />
+            className={cn('mb-3', headerAction && 'flex-row items-center')}
+          >
+            {headerAction}
+          </PageSectionHeader>
           <EmptyState
             icon={<Users className="size-8 stroke-[1.8] text-primary/80" />}
             title={
@@ -210,8 +220,10 @@ export function FriendsList({
                     : t('Semua Teman')
                 }
                 count={unfolderedFriends.length}
-                className="mb-3"
-              />
+                className={cn('mb-3', headerAction && 'flex-row items-center')}
+              >
+                {headerAction}
+              </PageSectionHeader>
               {renderFriendItems(unfolderedFriends)}
             </div>
           )}

@@ -2,6 +2,7 @@ defmodule Anticeil.Features.AntApps.Runtime.CallAntApps do
   use GenServer
 
   alias Anticeil.Features.Community.Runtime.LiveActivity
+  alias Anticeil.Features.ColorCards.Domain.Game
   alias Anticeil.Features.Users.Permissions.Policy.Relationship
   alias Anticeil.Features.Users.Permissions.Settings
 
@@ -472,9 +473,147 @@ defmodule Anticeil.Features.AntApps.Runtime.CallAntApps do
     {:reply, replies, antapp, false}
   end
 
+  defp run_action("COLOR_CARDS_JOIN", _payload, antapp, _engine, _channel_id, sender) do
+    user_id = to_string(sender.user_id || "")
+    players = antapp["colorCardsPlayers"] || []
+
+    players =
+      if user_id in ["", "nil"] or user_id in players, do: players, else: players ++ [user_id]
+
+    antapp = Map.put(antapp, "colorCardsPlayers", players)
+    {:reply, color_cards_ack(antapp, user_id), antapp, false}
+  end
+
+  defp run_action("COLOR_CARDS_QUERY_STATE", _payload, antapp, _engine, _channel_id, sender) do
+    {:reply, color_cards_ack(antapp, to_string(sender.user_id || "")), antapp, false}
+  end
+
+  defp run_action("COLOR_CARDS_START", _payload, antapp, _engine, channel_id, sender) do
+    players = antapp["colorCardsPlayers"] || []
+
+    if length(players) < 2 do
+      {:reply, [{:ack, %{"colorCards" => %{"error" => "min_two_players"}}}], antapp, false}
+    else
+      state = Game.new_game(players)
+      antapp = Map.put(antapp, "colorCards", state)
+      color_cards_broadcast(channel_id, sender, antapp)
+      {:reply, color_cards_ack(antapp, to_string(sender.user_id || "")), antapp, false}
+    end
+  end
+
+  defp run_action("COLOR_CARDS_PLAY", payload, antapp, _engine, channel_id, sender) do
+    index = payload["index"] |> to_number() |> trunc()
+    color = parse_color(payload["color"])
+
+    color_cards_apply(antapp, channel_id, sender, fn state, user_id ->
+      Game.play(state, user_id, index, color)
+    end)
+  end
+
+  defp run_action("COLOR_CARDS_DRAW", _payload, antapp, _engine, channel_id, sender) do
+    color_cards_apply(antapp, channel_id, sender, fn state, user_id -> Game.draw(state, user_id) end)
+  end
+
+  defp run_action("COLOR_CARDS_PASS", _payload, antapp, _engine, channel_id, sender) do
+    color_cards_apply(antapp, channel_id, sender, fn state, user_id -> Game.pass(state, user_id) end)
+  end
+
+  defp run_action("COLOR_CARDS_UNO", _payload, antapp, _engine, channel_id, sender) do
+    color_cards_apply(antapp, channel_id, sender, fn state, user_id ->
+      Game.call_uno(state, user_id)
+    end)
+  end
+
+  defp run_action("COLOR_CARDS_CATCH_UNO", payload, antapp, _engine, channel_id, sender) do
+    accused = to_string(payload["accused"] || "")
+
+    color_cards_apply(antapp, channel_id, sender, fn state, user_id ->
+      Game.catch_uno(state, user_id, accused)
+    end)
+  end
+
   defp run_action(_action, _payload, antapp, _engine, _channel_id, _sender) do
     {:reply, [], antapp, false}
   end
+
+  defp color_cards_apply(antapp, channel_id, sender, fun) do
+    user_id = to_string(sender.user_id || "")
+
+    case antapp["colorCards"] do
+      nil ->
+        {:reply, [{:ack, %{"colorCards" => %{"error" => "game_not_started"}}}], antapp, false}
+
+      state ->
+        result =
+          case fun.(state, user_id) do
+            {:ok, next} -> {:ok, next}
+            {:ok, next, _card} -> {:ok, next}
+            {:error, reason} -> {:error, reason}
+          end
+
+        case result do
+          {:ok, next} ->
+            next =
+              case Game.call_uno(next, user_id) do
+                {:ok, called} -> called
+                _ -> next
+              end
+
+            antapp =
+              antapp
+              |> Map.put("colorCards", next)
+              |> Map.put("colorCardsLastActor", user_id)
+
+            color_cards_broadcast(channel_id, sender, antapp)
+            {:reply, color_cards_ack(antapp, user_id), antapp, false}
+
+          {:error, reason} ->
+            {:reply, [{:ack, %{"colorCards" => %{"error" => to_string(reason)}}}], antapp, false}
+        end
+    end
+  end
+
+  defp color_cards_broadcast(channel_id, sender, antapp) do
+    state = antapp["colorCards"]
+
+    Anticeil.Realtime.Broadcast.broadcast_from(
+      sender.sid,
+      "call:#{channel_id}",
+      "COMMUNITY_CALL_ACTIVITY_EVENT",
+      %{
+        "channelId" => channel_id,
+        "fromSocketId" => "server",
+        "fromUserId" => "server",
+        "action" => "COLOR_CARDS_STATE",
+        "payload" =>
+          state
+          |> Game.public_state("server")
+          |> Map.put(:last_actor, antapp["colorCardsLastActor"])
+      }
+    )
+  end
+
+  defp color_cards_ack(antapp, user_id) do
+    case antapp["colorCards"] do
+      nil ->
+        [{:ack, %{"colorCards" => %{"players" => antapp["colorCardsPlayers"] || []}}}]
+
+      state ->
+        snapshot =
+          state
+          |> Game.public_state(user_id)
+          |> Map.put(:joined, antapp["colorCardsPlayers"] || [])
+          |> Map.put(:last_actor, antapp["colorCardsLastActor"])
+
+        [{:ack, %{"colorCards" => snapshot}}]
+    end
+  end
+
+  defp parse_color("red"), do: :red
+  defp parse_color("yellow"), do: :yellow
+  defp parse_color("green"), do: :green
+  defp parse_color("blue"), do: :blue
+  defp parse_color(_value), do: nil
 
   defp to_number(nil), do: 0
   defp to_number(value) when is_number(value), do: value

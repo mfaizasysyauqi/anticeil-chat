@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ChevronLeft, Loader2, Mic, Sparkles, Square } from 'lucide-react';
+import { Loader2, Mic, Sparkles, Square } from 'lucide-react';
 import { useTranslation } from '@/core/i18n';
 import { Button } from '@/shared/ui/button';
 import { ScrollArea } from '@/shared/ui/scroll-area';
@@ -12,6 +12,10 @@ import {
 } from '@/shared/ui/select';
 import { notetakerTime } from '@/features/notetaker/domain/utils/notetaker-time';
 import type { NotetakerController } from '@/features/notetaker/presentation/hooks/use-notetaker';
+import {
+  PanelHeader,
+  TranscriptEntry,
+} from '@/features/notetaker/presentation/components/notetaker-shared';
 
 interface NotetakerRecordPanelProps {
   controller: NotetakerController;
@@ -40,22 +44,16 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b p-4 md:p-6">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={onBack} aria-label={t('Kembali')}>
-            <ChevronLeft />
-          </Button>
-          <div>
-            <h2 className="text-base font-semibold">{t('Rekam meeting baru')}</h2>
-            <p className="text-xs text-muted-foreground">
-              {t('Pilih sumber audio dan bahasa, lalu mulai merekam.')}
-            </p>
-          </div>
-        </div>
+      <PanelHeader
+        title={t('Rekam meeting baru')}
+        subtitle={t('Pilih sumber audio dan bahasa, lalu mulai merekam.')}
+        onBack={onBack}
+      />
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="border-b border-border/70 px-3 py-3 sm:px-4">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-foreground">{t('Sumber audio')}</span>
+            <span className="text-2xs font-medium text-foreground">{t('Sumber audio')}</span>
             <Select
               value={controller.source}
               onValueChange={(value) => {
@@ -74,7 +72,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-foreground">{t('Bahasa transkrip')}</span>
+            <span className="text-2xs font-medium text-foreground">{t('Bahasa transkrip')}</span>
             <Select
               value={controller.language}
               onValueChange={(value) => {
@@ -95,25 +93,35 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
         </div>
 
         {controller.source === 'tab' && (
-          <p className="mt-3 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <p className="mt-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-2xs leading-relaxed text-muted-foreground">
             {t('Saat memilih tab meeting, centang opsi bagikan audio tab agar suara meeting ikut terekam.')}
           </p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-2xl font-semibold tabular-nums">
+          <span
+            className={`font-mono text-xl font-semibold tabular-nums ${
+              controller.isRecording ? 'text-destructive-text' : 'text-foreground'
+            }`}
+          >
             {notetakerTime.formatDuration(displayMs)}
           </span>
-          <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div
               className="h-full rounded-full bg-primary transition-[width] duration-150"
               style={{ width: `${controller.audioLevel}%` }}
             />
           </div>
+          {controller.isRecording && (
+            <span className="flex items-center gap-1.5 text-2xs font-medium text-destructive-text">
+              <span className="size-1.5 animate-pulse rounded-full bg-destructive" />
+              {t('Merekam')}
+            </span>
+          )}
           {controller.pendingSegments > 0 && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1 text-2xs text-muted-foreground">
               <Loader2 className="size-3 animate-spin" />
               {t('Mentranskrip {{count}} potongan...', { count: controller.pendingSegments })}
             </span>
@@ -124,6 +132,7 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
           variant={controller.isRecording ? 'destructive' : 'default'}
           loading={controller.isStarting}
           disabled={controller.isStarting}
+          className="w-full sm:w-auto"
           onClick={() => {
             if (controller.isRecording) {
               controller.stopRecording();
@@ -138,26 +147,21 @@ export function NotetakerRecordPanel({ controller, onDone, onBack }: NotetakerRe
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-3 p-4 md:p-6">
+        <div className="w-full space-y-3 p-3 sm:p-4">
           {segments.length === 0 && (
             <p className="py-10 text-center text-xs text-muted-foreground">
               {t('Transkrip akan muncul di sini saat meeting berjalan.')}
             </p>
           )}
           {segments.map((segment) => (
-            <div key={segment.id} className="flex gap-3 text-sm">
-              <span className="shrink-0 font-mono text-xs leading-5 text-muted-foreground">
-                {notetakerTime.formatTimestamp(segment.offsetMs)}
-              </span>
-              <p className="leading-relaxed text-foreground">{segment.text}</p>
-            </div>
+            <TranscriptEntry key={segment.id} offsetMs={segment.offsetMs} text={segment.text} />
           ))}
           <div ref={transcriptEndRef} />
         </div>
       </ScrollArea>
 
       {!controller.isRecording && segments.length > 0 && (
-        <div className="flex flex-wrap justify-end gap-2 border-t p-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border/70 px-3 py-3 sm:px-4">
           <Button variant="outline" onClick={onDone}>
             {t('Lihat detail')}
           </Button>

@@ -32,7 +32,7 @@ export function RecentAntAppsStrip({ recentApps, onOpenDetail, onRemove }: Recen
                 <TooltipTrigger asChild>
                   <div
                     onClick={() => onOpenDetail(app)}
-                    className="group relative flex flex-col items-center cursor-pointer shrink-0"
+                    className="group relative flex w-[72px] shrink-0 cursor-pointer flex-col items-center"
                   >
                     <div className="relative">
                       <AppLogo
@@ -40,7 +40,7 @@ export function RecentAntAppsStrip({ recentApps, onOpenDetail, onRemove }: Recen
                         logoUrl={app.logoUrl}
                         title={app.title}
                         iconColor={app.iconColor}
-                        className="size-9 sm:size-12 rounded-lg sm:rounded-2xl shadow-xs transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg"
+                        className="size-9 sm:size-10 rounded-lg sm:rounded-xl shadow-xs transition-all duration-200 group-hover:scale-105 active:scale-95 group-hover:border-primary/50 group-hover:shadow-lg"
                         borderClassName="border-2"
                         paddingClassName={app.logoUrl ? 'p-0' : 'p-1.5 sm:p-2'}
                       />
@@ -56,7 +56,7 @@ export function RecentAntAppsStrip({ recentApps, onOpenDetail, onRemove }: Recen
                       </button>
                     </div>
 
-                    <span className="text-2xs font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[68px] sm:max-w-[74px] text-center mt-1.5 drop-shadow-2xs">
+                    <span className="mt-1.5 w-full truncate text-center text-2xs font-semibold text-foreground/90 drop-shadow-2xs transition-colors group-hover:text-primary">
                       {app.title}
                     </span>
                   </div>

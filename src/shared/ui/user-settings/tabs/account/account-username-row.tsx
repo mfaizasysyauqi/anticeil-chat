@@ -129,7 +129,7 @@ export function AccountUsernameRow({
               }
               placeholder="username_anda"
               disabled={isUsernameCooldownActive && !canRevertUsername}
-              maxLength={32}
+              maxLength={24}
               className="pl-7 text-xs font-mono h-9 bg-input border-border text-foreground"
               autoFocus
             />

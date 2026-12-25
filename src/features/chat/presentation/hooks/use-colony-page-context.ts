@@ -126,6 +126,7 @@ export function useColonyPageContext({
     setActiveColonyId,
     setActiveChannelId,
     t,
+    isAntAppOpen,
   });
   const { homeView, setHomeView, unreadCounts, setUnreadCounts } = viewModes;
 
@@ -196,6 +197,8 @@ export function useColonyPageContext({
   const {
     isPinnedPopoverOpen,
     setIsPinnedPopoverOpen,
+    isNotificationDropdownOpen,
+    setIsNotificationDropdownOpen,
     pinnedMessages,
     setPinnedMessages,
     channelNotification,
@@ -230,6 +233,8 @@ export function useColonyPageContext({
     activeDmUsername,
     isPinnedPopoverOpen,
     setIsPinnedPopoverOpen,
+    isNotificationDropdownOpen,
+    setIsNotificationDropdownOpen,
     pinnedMessages,
     setPinnedMessages,
     channelNotification,

@@ -14,20 +14,21 @@ export interface ShopFeaturedShowcaseProps {
   currentUser?: any;
 }
 
-const HERO_BANNER_URL = '/shop/banners/originals-hero.jpg';
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const HERO_BANNER_URL = `${APP_BASE_PATH}/shop/banners/originals-hero.jpg`;
 const PROMO_BANNERS = [
   {
     id: 'obsidian_frames',
     title: 'Bingkai & Obsidian',
     subtitle: 'Bingkai profil 3D bertepi tajam dan ornamen cyber neon.',
-    imageUrl: '/shop/banners/promo-obsidian-frames.jpg',
+    imageUrl: `${APP_BASE_PATH}/shop/banners/promo-obsidian-frames.jpg`,
     category: 'profile_frame',
   },
   {
     id: 'crimson_lanterns',
     title: 'Lentera & Efek Senja',
     subtitle: 'Efek profil animasi dan dekorasi bernuansa hangat senja.',
-    imageUrl: '/shop/banners/promo-crimson-lanterns.jpg',
+    imageUrl: `${APP_BASE_PATH}/shop/banners/promo-crimson-lanterns.jpg`,
     category: 'profile_effect',
   },
 ] as const;

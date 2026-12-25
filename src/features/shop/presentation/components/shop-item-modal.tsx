@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { cn, isOfficialDeveloperUser } from '@/shared/utils/index';
 import { useTranslation } from '@/core/i18n/index';
 import { ITEM_TYPE_OPTIONS, SHOP_BUNDLE_CHILDREN } from '@/shared/contracts/shop/shop-constants';
+import { getProfileEffectPreviewUrl } from '@/shared/contracts/profile/profile-constants';
 import { getBuiltinBlenderMedia } from '@/shared/contracts/profile/profile-constants';
 import type { ShopItem, ShopBalance } from '@/shared/api/shop/shop-api';
 import { ShopItemPricing } from '@/features/shop/presentation/components/shop-item-pricing';
@@ -255,7 +256,7 @@ export function ShopItemModal({
             effectWebpUrl={target.category === 'profile_effect' ? target.webpUrl : undefined}
             effectStaticUrl={
               target.category === 'profile_effect'
-                ? target.staticFrameSrc || target.staticImageUrl
+                ? getProfileEffectPreviewUrl(target.id, target.staticFrameSrc || target.staticImageUrl)
                 : undefined
             }
             preferWebp={false}

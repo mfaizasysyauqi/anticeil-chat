@@ -83,7 +83,7 @@ export function CopilotFloatingHud({
       />
 
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-3 space-y-2.5">
+        <div className="mx-auto w-full max-w-3xl space-y-2.5 p-3">
           <CopilotHudQuestionZone
             activeTab={activeTab}
             latestQuestion={latestQuestion}

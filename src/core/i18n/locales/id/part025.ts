@@ -30,7 +30,7 @@ export const idPart025: Record<string, string> = {
   "Stop rekaman dulu sebelum membuka catatan lain.": "Stop rekaman dulu sebelum membuka catatan lain.",
   "Belum ada meeting dipilih": "Belum ada meeting dipilih",
   "Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.": "Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.",
-  "Atlas Notetaker": "Atlas Notetaker",
+  "Notetaker": "Notetaker",
   "Catatan meeting otomatis dari suara": "Catatan meeting otomatis dari suara",
   "Merekam": "Merekam",
   "Tutup": "Tutup",

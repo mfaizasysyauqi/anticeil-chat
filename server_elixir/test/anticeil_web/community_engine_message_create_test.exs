@@ -21,6 +21,7 @@ defmodule AnticeilWeb.CommunityEngineMessageCreateTest do
       is_direct_message BOOLEAN DEFAULT FALSE,
       participants JSONB,
       permission_overwrites TEXT DEFAULT '[]',
+      slowmode INT DEFAULT 0,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     )
     """)
@@ -169,6 +170,40 @@ defmodule AnticeilWeb.CommunityEngineMessageCreateTest do
 
     notifications = Anticeil.Core.Kv.get("community_notifications_#{member["id"]}", [])
     assert Enum.any?(notifications, &(&1["type"] == "mention"))
+  end
+
+  test "slowmode blocks rapid messages for members but not for owners" do
+    owner = sign_up("mc-slow-owner@example.com")
+    member = sign_up("mc-slow-member@example.com")
+    setup_colony("hub_mc_slow", owner, member, "ch_mc_slow")
+
+    Repo.query!("UPDATE anticeil_community_channels SET slowmode = 60 WHERE id = 'ch_mc_slow'")
+
+    assert {:ok, _} =
+             MessageCreate.create_message(member["id"], "ch_mc_slow", %{"content" => "pertama"})
+
+    assert {:error, 429, %{error: "SLOWMODE_ACTIVE"}} =
+             MessageCreate.create_message(member["id"], "ch_mc_slow", %{"content" => "kedua"})
+
+    assert {:ok, _} =
+             MessageCreate.create_message(owner["id"], "ch_mc_slow", %{"content" => "owner lolos"})
+  end
+
+  test "replays an identical client message id instead of duplicating" do
+    owner = sign_up("mc-idem-owner@example.com")
+    member = sign_up("mc-idem-member@example.com")
+    setup_colony("hub_mc_idem", owner, member, "ch_mc_idem")
+
+    body = %{"content" => "sekali saja", "clientMessageId" => "cmsg_test_1"}
+
+    assert {:ok, first} = MessageCreate.create_message(member["id"], "ch_mc_idem", body)
+    assert {:ok, second} = MessageCreate.create_message(member["id"], "ch_mc_idem", body)
+    assert first["id"] == second["id"]
+
+    [[count]] =
+      Repo.query!("SELECT COUNT(*) FROM anticeil_community_messages WHERE channel_id = 'ch_mc_idem'").rows
+
+    assert count == 1
   end
 
   defp setup_colony(hub_id, owner, member, channel_id) do

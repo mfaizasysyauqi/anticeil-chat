@@ -169,7 +169,7 @@ export function ColonyBoostSubtab({
               onClick={() =>
                 toast.info(
                   t(
-                    'Colony Boost memberikan peningkatan kapasitas file, kualitas stream, dan ratusan slot emoji.',
+                    'Colony Boost memberikan peningkatan kapasitas file, kualitas stream, ratusan slot emoji, dan menjeda penghapusan media Colony selama Level 1 aktif (minimal 2 Boost).',
                   ),
                 )
               }

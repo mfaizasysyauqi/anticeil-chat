@@ -1,0 +1,10 @@
+{
+  "appId": "com.anticeil.chat",
+  "appName": "Anticeil Chat",
+  "webDir": "dist",
+  "server": {
+    "url": "https://app.anticeil.com",
+    "cleartext": false,
+    "errorPath": "index.html"
+  }
+}

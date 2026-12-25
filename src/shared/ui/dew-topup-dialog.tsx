@@ -458,7 +458,7 @@ export function DewTopupDialog({
             <span>{t('Isi Saldo Dew')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {t('Top up Dew Permanen (tidak kedaluwarsa) untuk Toko Dew, Atlas Copilot, maupun Atlas Agent. Nectar & Royal mendapat diskon 15%.')}
+            {t('Top up Dew Permanen (tidak kedaluwarsa) untuk Toko Dew, Interview Copilot, maupun Atlas Agent. Nectar & Royal mendapat diskon 15%.')}
           </DialogDescription>
         </DialogHeader>
 

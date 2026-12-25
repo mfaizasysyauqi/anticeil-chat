@@ -47,9 +47,16 @@ export function useChatInitInvites({
       }
 
       const urlParams = new URLSearchParams(window.location.search);
+      const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
+      const rawPath = window.location.pathname;
+      const appPath = (
+        basePath && (rawPath === basePath || rawPath.startsWith(`${basePath}/`))
+          ? rawPath.slice(basePath.length) || '/'
+          : rawPath
+      ).toLowerCase();
       const urlFamilyCode =
         urlParams.get('family_code') ||
-        (window.location.pathname.toLowerCase().startsWith('/family-pair') ? urlParams.get('code') : null);
+        (appPath.startsWith('/family-pair') ? urlParams.get('code') : null);
       const pendingFamilyCode = (
         urlFamilyCode ||
         sessionStorage.getItem('anticeil_pending_family_code') ||
@@ -60,12 +67,12 @@ export function useChatInitInvites({
 
       if (pendingFamilyCode) {
         sessionStorage.setItem('anticeil_pending_family_code', pendingFamilyCode);
-        if (urlFamilyCode || window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+        if (urlFamilyCode || appPath.startsWith('/family-pair')) {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete('family_code');
-          if (window.location.pathname.toLowerCase().startsWith('/family-pair')) {
+          if (appPath.startsWith('/family-pair')) {
             cleanUrl.searchParams.delete('code');
-            cleanUrl.pathname = '/antapps';
+            cleanUrl.pathname = `${basePath}/antapps`;
           }
           window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
         }

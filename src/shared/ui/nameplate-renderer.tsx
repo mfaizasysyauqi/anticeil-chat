@@ -45,8 +45,11 @@ export const NameplateRenderer: React.FC<NameplateRendererProps> = ({
   );
 
   const builtin = getBuiltinBlenderMedia(nameplateId);
+  const appBase = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  const isBuiltinBlenderUrl = (url: string) =>
+    url.startsWith('/shop/blender/') || (Boolean(appBase) && url.startsWith(`${appBase}/shop/blender/`));
   const preferBuiltin = (url?: string | null, fallback?: string) =>
-    url && !(builtin && url.startsWith('/shop/blender/')) ? url : fallback || url;
+    url && !(builtin && isBuiltinBlenderUrl(url)) ? url : fallback || url;
   const effectiveImageUrl = preferBuiltin(imageUrl, builtin?.apng) || (isUrl ? nameplateId : null) || null;
 
   return (

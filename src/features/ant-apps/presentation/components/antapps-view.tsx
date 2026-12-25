@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CHANNEL_HORIZONTAL_PADDING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n/index';
 import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
@@ -16,6 +16,7 @@ import { useAntAppsCatalog } from '@/features/ant-apps/presentation/hooks/use-an
 import { useStandaloneAntApp } from '@/features/ant-apps/presentation/hooks/use-standalone-antapp';
 import type { AppPaneId } from '@/features/ant-apps/presentation/hooks/use-standalone-antapp';
 import { useAntAppLaunch } from '@/features/ant-apps/presentation/hooks/use-antapp-launch';
+import { useFloatingAntAppStore } from '@/features/ant-apps/presentation/stores/floating-antapp-store';
 import { AntAppsViewHeader } from '@/features/ant-apps/presentation/components/antapps-view-header';
 import { AntAppsViewContent } from '@/features/ant-apps/presentation/components/antapps-view-content';
 
@@ -131,6 +132,19 @@ export function AntAppsView({
     setIsLaunchDialogOpen,
     trackRecentApp,
   });
+
+  useEffect(() => {
+    const tryRestore = () => {
+      const pending = useFloatingAntAppStore.getState().consumeRestore();
+      if (!pending) return;
+      trackRecentApp(pending.id);
+      standalone.openApp(pending);
+      setSelectedAntAppId?.(pending.id);
+      setIsAntAppOpen?.(true);
+    };
+    tryRestore();
+    return useFloatingAntAppStore.subscribe(tryRestore);
+  }, [standalone.openApp, setSelectedAntAppId, setIsAntAppOpen, trackRecentApp]);
 
   const handleCloseStandalonePane = (pane: AppPaneId) => {
     const remainingApp = pane === 'primary' ? standalone.secondaryApp : standalone.primaryApp;

@@ -30,7 +30,7 @@ export const enPart025: Record<string, string> = {
   "Stop rekaman dulu sebelum membuka catatan lain.": "Stop the recording before opening another note.",
   "Belum ada meeting dipilih": "No meeting selected",
   "Rekam meeting baru atau pilih catatan di daftar untuk melihat ringkasannya.": "Record a new meeting or pick a note from the list to see its summary.",
-  "Atlas Notetaker": "Atlas Notetaker",
+  "Notetaker": "Notetaker",
   "Catatan meeting otomatis dari suara": "Automatic meeting notes from audio",
   "Merekam": "Recording",
   "Tutup": "Close",

@@ -115,7 +115,7 @@ export const FREE_TIER_LIMIT = 25 * 1024 * 1024;
 export const POLLEN_TIER_LIMIT = 50 * 1024 * 1024;
 export const BOOST_LV3_LIMIT = 100 * 1024 * 1024;
 export const NECTAR_TIER_LIMIT = 1024 * 1024 * 1024; // 1 GB
-export const ROYAL_TIER_LIMIT = Number.MAX_SAFE_INTEGER;
+export const ROYAL_TIER_LIMIT = 10 * 1024 * 1024 * 1024; // 10 GB
 
 export function isSubscriptionEntitled(sub?: CachedSubscriptionSnapshot | null): boolean {
   if (!sub) return false;

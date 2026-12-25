@@ -1,19 +1,9 @@
 import { useEffect, useRef, useState, type ElementType } from 'react';
-import {
-  Download,
-  FileUp,
-  Files,
-  Images,
-  Merge,
-  Play,
-  RotateCw,
-  Scissors,
-  Trash2,
-} from 'lucide-react';
+import { Files, Hash, Images, Merge, Minimize2, Play, RotateCw, Scissors, Stamp, Trash2, ArrowUpDown } from 'lucide-react';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import { useTranslation } from '@/core/i18n';
 import { cn } from '@/shared/utils/index';
-import { Button, buttonVariants } from '@/shared/ui/button';
+import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import {
@@ -23,17 +13,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/select';
-import { formatFileSize } from '@/shared/utils/atlas/format-file-size';
 import {
+  FileDropzone,
+  OperationPicker,
+  ProcessingResult,
+  SelectedFileList,
+  ToolSection,
+} from '@/features/pdf-toolkit/presentation/components/pdf-toolkit-parts';
+import {
+  addPageNumbers,
+  addWatermark,
   extractPages,
   imagesToPdf,
   mergePdfs,
+  optimizePdf,
   removePages,
+  reorderPages,
   rotatePdf,
   splitPdf,
 } from '@/features/pdf-toolkit/data/services/pdf-toolkit-service';
 
-type PdfOperation = 'merge' | 'extract' | 'split' | 'rotate' | 'remove' | 'images';
+type PdfOperation =
+  | 'merge'
+  | 'extract'
+  | 'split'
+  | 'rotate'
+  | 'remove'
+  | 'images'
+  | 'organize'
+  | 'page_numbers'
+  | 'watermark'
+  | 'optimize';
 
 interface OperationConfig {
   id: PdfOperation;
@@ -43,6 +53,9 @@ interface OperationConfig {
   accept: string;
   needsRange: boolean;
   needsRotation: boolean;
+  needsOrder?: boolean;
+  needsWatermark?: boolean;
+  needsStartNumber?: boolean;
 }
 
 const OPERATIONS: OperationConfig[] = [
@@ -51,6 +64,10 @@ const OPERATIONS: OperationConfig[] = [
   { id: 'split', label: 'Pecah per Halaman', icon: Files, multiple: false, accept: 'application/pdf', needsRange: false, needsRotation: false },
   { id: 'rotate', label: 'Rotasi Halaman', icon: RotateCw, multiple: false, accept: 'application/pdf', needsRange: true, needsRotation: true },
   { id: 'remove', label: 'Hapus Halaman', icon: Trash2, multiple: false, accept: 'application/pdf', needsRange: true, needsRotation: false },
+  { id: 'organize', label: 'Urutkan Halaman', icon: ArrowUpDown, multiple: false, accept: 'application/pdf', needsRange: false, needsRotation: false, needsOrder: true },
+  { id: 'page_numbers', label: 'Nomor Halaman', icon: Hash, multiple: false, accept: 'application/pdf', needsRange: false, needsRotation: false, needsStartNumber: true },
+  { id: 'watermark', label: 'Watermark', icon: Stamp, multiple: false, accept: 'application/pdf', needsRange: false, needsRotation: false, needsWatermark: true },
+  { id: 'optimize', label: 'Optimalkan', icon: Minimize2, multiple: false, accept: 'application/pdf', needsRange: false, needsRotation: false },
   { id: 'images', label: 'Gambar ke PDF', icon: Images, multiple: true, accept: 'image/png,image/jpeg', needsRange: false, needsRotation: false },
 ];
 
@@ -63,11 +80,17 @@ async function runOperation({
   files,
   range,
   rotation,
+  order,
+  watermarkText,
+  startNumber,
 }: {
   operation: PdfOperation;
   files: File[];
   range: string;
   rotation: number;
+  order: string;
+  watermarkText: string;
+  startNumber: number;
 }): Promise<{ blob: Blob; name: string }> {
   const first = files[0];
   if (operation === 'merge') {
@@ -85,6 +108,24 @@ async function runOperation({
   if (operation === 'rotate') {
     return { blob: await rotatePdf({ file: first, rotation, range }), name: `${baseName(first)}-rotasi.pdf` };
   }
+  if (operation === 'organize') {
+    return { blob: await reorderPages({ file: first, order }), name: `${baseName(first)}-urut.pdf` };
+  }
+  if (operation === 'page_numbers') {
+    return {
+      blob: await addPageNumbers({ file: first, start: startNumber, position: 'bottom' }),
+      name: `${baseName(first)}-nomor.pdf`,
+    };
+  }
+  if (operation === 'watermark') {
+    return {
+      blob: await addWatermark({ file: first, text: watermarkText, opacity: 0.25 }),
+      name: `${baseName(first)}-watermark.pdf`,
+    };
+  }
+  if (operation === 'optimize') {
+    return { blob: await optimizePdf({ file: first }), name: `${baseName(first)}-optim.pdf` };
+  }
   return { blob: await removePages({ file: first, range }), name: `${baseName(first)}-hasil.pdf` };
 }
 
@@ -94,10 +135,12 @@ export function PdfToolkitStage() {
   const [files, setFiles] = useState<File[]>([]);
   const [range, setRange] = useState('1-3');
   const [rotation, setRotation] = useState(90);
+  const [pageOrder, setPageOrder] = useState('');
+  const [watermarkText, setWatermarkText] = useState('ANTICEIL');
+  const [startNumber, setStartNumber] = useState('1');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<{ url: string; name: string; size: number } | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const resultUrlRef = useRef<string | null>(null);
 
   const config = OPERATIONS.find((item) => item.id === operation) ?? OPERATIONS[0];
@@ -114,6 +157,9 @@ export function PdfToolkitStage() {
     setFiles([]);
     setRange('1-3');
     setRotation(90);
+    setPageOrder('');
+    setWatermarkText('ANTICEIL');
+    setStartNumber('1');
     setError('');
     clearResult();
   }, [operation]);
@@ -142,7 +188,15 @@ export function PdfToolkitStage() {
     setError('');
     clearResult();
     try {
-      const { blob, name } = await runOperation({ operation, files, range, rotation });
+      const { blob, name } = await runOperation({
+        operation,
+        files,
+        range,
+        rotation,
+        order: pageOrder,
+        watermarkText,
+        startNumber: Number(startNumber) || 1,
+      });
       const url = URL.createObjectURL(blob);
       resultUrlRef.current = url;
       setResult({ url, name, size: blob.size });
@@ -156,87 +210,55 @@ export function PdfToolkitStage() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <ScrollArea className="min-h-0 flex-1">
-        <div className={cn('w-full space-y-4', LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.VERTICAL)}>
-          <div className="flex flex-wrap gap-1.5">
-            {OPERATIONS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Button
-                  key={item.id}
-                  variant={operation === item.id ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setOperation(item.id)}
-                >
-                  <Icon />
-                  {t(item.label)}
-                </Button>
-              );
-            })}
-          </div>
-
-          <div
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              handleFiles(event.dataTransfer.files);
-            }}
-            className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 py-8 text-center"
-          >
-            <FileUp className="size-8 text-muted-foreground/60" />
-            <p className="text-sm font-medium">{t('Tarik file ke sini atau pilih manual')}</p>
-            <p className="text-xs text-muted-foreground">
-              {operation === 'images' ? t('Format: PNG atau JPG') : t('Format: PDF')}
-              {config.multiple ? ` · ${t('Bisa beberapa file')}` : ''}
-            </p>
-            <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-              {t('Pilih file')}
-            </Button>
-            <input
-              ref={inputRef}
-              type="file"
-              className="hidden"
-              accept={config.accept}
-              multiple={config.multiple}
-              onChange={(event) => {
-                handleFiles(event.target.files);
-                event.target.value = '';
-              }}
-            />
-          </div>
-
-          {files.length > 0 && (
-            <div className="space-y-1.5">
-              {files.map((file, index) => (
-                <div
-                  key={`${file.name}-${index}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs"
-                >
-                  <span className="truncate text-foreground">{file.name}</span>
-                  <span className="shrink-0 text-muted-foreground">{formatFileSize(file.size)}</span>
-                </div>
-              ))}
-            </div>
+        <div
+          className={cn(
+            'mx-auto w-full max-w-3xl space-y-4',
+            LAYOUT_PAGE_SPACING.BODY_HORIZONTAL,
+            LAYOUT_PAGE_SPACING.VERTICAL,
           )}
+        >
+          <OperationPicker
+            operations={OPERATIONS.map(({ id, label, icon }) => ({ id, label, icon }))}
+            value={operation}
+            onChange={(id) => setOperation(id as PdfOperation)}
+          />
 
-          {(config.needsRange || config.needsRotation) && (
+          <FileDropzone
+            accept={config.accept}
+            multiple={config.multiple}
+            onFiles={handleFiles}
+            formatLabel={operation === 'images' ? t('Format: PNG atau JPG') : t('Format: PDF')}
+          />
+
+          <SelectedFileList
+            files={files}
+            onRemove={(index) => setFiles((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
+          />
+
+          {(config.needsRange ||
+            config.needsRotation ||
+            config.needsOrder ||
+            config.needsWatermark ||
+            config.needsStartNumber) && (
             <div className="grid gap-3 sm:grid-cols-2">
               {config.needsRange && (
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-foreground">{t('Rentang halaman')}</span>
+                <ToolSection
+                  title={t('Rentang halaman')}
+                  hint={t('Contoh: 1-3,5. Kosongkan untuk semua halaman.')}
+                >
                   <Input
                     value={range}
                     onChange={(event) => setRange(event.target.value)}
                     placeholder="1-3,5"
                   />
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('Contoh: 1-3,5. Kosongkan untuk semua halaman.')}
-                  </p>
-                </div>
+                </ToolSection>
               )}
               {config.needsRotation && (
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-foreground">{t('Rotasi')}</span>
-                  <Select value={String(rotation)} onValueChange={(value) => setRotation(Number(value))}>
+                <ToolSection title={t('Rotasi')}>
+                  <Select
+                    value={String(rotation)}
+                    onValueChange={(value) => setRotation(Number(value))}
+                  >
                     <SelectTrigger size="sm">
                       <SelectValue />
                     </SelectTrigger>
@@ -246,7 +268,38 @@ export function PdfToolkitStage() {
                       <SelectItem value="270">270°</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </ToolSection>
+              )}
+              {config.needsOrder && (
+                <ToolSection
+                  title={t('Urutan halaman baru')}
+                  hint={t('Contoh: 3,1,2,5-7. Boleh mengulang halaman. Kosongkan untuk urutan asli.')}
+                >
+                  <Input
+                    value={pageOrder}
+                    onChange={(event) => setPageOrder(event.target.value)}
+                    placeholder="3,1,2,5-7"
+                  />
+                </ToolSection>
+              )}
+              {config.needsWatermark && (
+                <ToolSection title={t('Teks watermark')} hint={t('Ditulis diagonal di tengah halaman.')}>
+                  <Input
+                    value={watermarkText}
+                    onChange={(event) => setWatermarkText(event.target.value)}
+                    placeholder="ANTICEIL"
+                  />
+                </ToolSection>
+              )}
+              {config.needsStartNumber && (
+                <ToolSection title={t('Mulai nomor dari')}>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={startNumber}
+                    onChange={(event) => setStartNumber(event.target.value)}
+                  />
+                </ToolSection>
               )}
             </div>
           )}
@@ -262,13 +315,9 @@ export function PdfToolkitStage() {
               {!isProcessing && <Play />}
               {t('Proses')}
             </Button>
-            {result && (
-              <a href={result.url} download={result.name} className={buttonVariants({ variant: 'outline' })}>
-                <Download />
-                {t('Unduh hasil')} · {formatFileSize(result.size)}
-              </a>
-            )}
           </div>
+
+          <ProcessingResult result={result} />
         </div>
       </ScrollArea>
     </div>

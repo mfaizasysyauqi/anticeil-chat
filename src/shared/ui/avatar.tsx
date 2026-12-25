@@ -1,5 +1,6 @@
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import * as React from 'react';
+import { UserRound } from 'lucide-react';
 
 import { cn } from '@/shared/utils';
 
@@ -38,17 +39,23 @@ function AvatarImage({
 
 function AvatarFallback({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        'flex size-full items-center justify-center rounded-full border-none bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs',
+        'relative flex size-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-muted via-muted/60 to-muted/20 text-muted-foreground',
+        'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border-2 after:border-white/80 after:shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]',
+        '[&>svg]:size-[55%] [&>svg]:stroke-[1.75] [&>svg]:opacity-80',
+        'group-data-[size=sm]/avatar:text-xs group-data-[size=sm]/avatar:[&>svg]:size-[60%]',
         className,
       )}
       {...props}
-    />
+    >
+      {children ?? <UserRound />}
+    </AvatarPrimitive.Fallback>
   );
 }
 

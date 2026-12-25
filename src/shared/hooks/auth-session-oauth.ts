@@ -1,5 +1,13 @@
 import { toast } from 'sonner';
+import { Capacitor } from '@capacitor/core';
 import { api } from '@/core/network/api';
+import { getOAuthRedirectUri } from '@/shared/utils/oauth-redirect-uri';
+
+function federatedLoginUrl(providerName: string): string {
+  const params = new URLSearchParams({ providerName, redirectUri: getOAuthRedirectUri() });
+  if (Capacitor.isNativePlatform()) params.set('native', '1');
+  return `/v1/authn/federated/login?${params.toString()}`;
+}
 
 type Translate = (text: string, params?: Record<string, any>) => string;
 
@@ -8,7 +16,7 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     toast.loading(t('Menghubungkan ke Google OAuth...'), { id: 'google-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=google');
+      const res: any = await api.get(federatedLoginUrl('google'));
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }
@@ -17,10 +25,16 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     }
 
     if (!loginUrlStr) {
-      const googleClientId =
-        (import.meta.env.VITE_GOOGLE_CLIENT_ID as string) ||
-        '672254808015-pqt0dkasvp8s0tfadtbde5esuv6kalvi.apps.googleusercontent.com';
-      const redirectUri = `${window.location.origin}/redirect`;
+      const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+      if (!googleClientId) {
+        toast.error(t('Google OAuth belum aktif di colony atau gagal terhubung.'), {
+          id: 'google-oauth',
+        });
+        return;
+      }
+
+      const redirectUri = getOAuthRedirectUri();
       const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
       googleUrl.searchParams.set('client_id', googleClientId);
       googleUrl.searchParams.set('redirect_uri', redirectUri);
@@ -46,7 +60,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
     toast.loading(t('Menghubungkan ke Microsoft 365...'), { id: 'ms-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=microsoft');
+      const res: any = await api.get(federatedLoginUrl('microsoft'));
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }
@@ -58,7 +72,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
       const msClientId =
         (import.meta.env.VITE_MICROSOFT_CLIENT_ID as string) ||
         'a2531019-87ff-46b9-84fd-129b08c5c1a2';
-      const redirectUri = `${window.location.origin}/redirect`;
+      const redirectUri = getOAuthRedirectUri();
       const msUrl = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
       msUrl.searchParams.set('client_id', msClientId);
       msUrl.searchParams.set('redirect_uri', redirectUri);
@@ -84,7 +98,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
     toast.loading(t('Menghubungkan ke Okta / Auth0...'), { id: 'okta-oauth' });
     let loginUrlStr = '';
     try {
-      const res: any = await api.get('/v1/authn/federated/login?providerName=okta');
+      const res: any = await api.get(federatedLoginUrl('okta'));
       if (res && res.loginUrl) {
         loginUrlStr = res.loginUrl;
       }
@@ -96,7 +110,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
       const oktaClientId = (import.meta.env.VITE_OKTA_CLIENT_ID as string) || '63rIvt3mhC9iym9CAGZsHQG4p9P03B5u';
       const oktaDomain = (import.meta.env.VITE_OKTA_DOMAIN as string) || 'dev-g1k4gi85svoq1dhj.us.auth0.com';
       const cleanDomain = oktaDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '');
-      const redirectUri = `${window.location.origin}/redirect`;
+      const redirectUri = getOAuthRedirectUri();
       const oktaUrl = new URL(`https://${cleanDomain}/authorize`);
       oktaUrl.searchParams.set('client_id', oktaClientId);
       oktaUrl.searchParams.set('redirect_uri', redirectUri);

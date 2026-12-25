@@ -13,6 +13,7 @@ import { getProviderMeta } from './ai-provider-catalog';
 const STORAGE_KEY_SESSIONS = 'anticeil_ai_sessions_v1';
 const STORAGE_KEY_ACTIVE_SESSION = 'anticeil_active_ai_session_id';
 const STORAGE_KEY_AI_MODEL = 'anticeil_groq_model';
+const LEGACY_DEFAULT_AI_MODELS = new Set(['openrouter/nvidia/nemotron-3.5-super-vl:free']);
 
 export function getStoredSessions(): AiSession[] {
   if (typeof window === 'undefined') return [];
@@ -82,6 +83,7 @@ export function getStoredAiConfig(): AiEngineConfig {
   let storedModel = '';
   if (typeof window !== 'undefined') {
     storedModel = localStorage.getItem(STORAGE_KEY_AI_MODEL) || '';
+    if (LEGACY_DEFAULT_AI_MODELS.has(storedModel)) storedModel = '';
   }
   const resolved = allowed.find((m) => m.id === storedModel) || allowed[0];
   const provider = resolved?.provider || DEFAULT_AI_PROVIDER;

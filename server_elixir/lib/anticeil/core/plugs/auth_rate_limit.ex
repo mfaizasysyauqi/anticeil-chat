@@ -11,7 +11,10 @@ defmodule Anticeil.Core.Plugs.AuthRateLimit do
     "/sign-up",
     "/federated/claim",
     "/qr/ticket",
-    "/qr/authorize"
+    "/qr/authorize",
+    "/resend-verification",
+    "/forgot-password",
+    "/reset-password"
   ]
 
   def init(opts), do: opts

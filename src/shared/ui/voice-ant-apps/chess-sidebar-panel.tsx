@@ -73,7 +73,7 @@ export function ChessSidebarPanel({
             <Trophy className="size-4" />
           </div>
           <div>
-            <h3 className="font-bold text-sm tracking-tight text-foreground">{t('Anticeil Chess')}</h3>
+            <h3 className="font-bold text-sm tracking-tight text-foreground">{t('Chess')}</h3>
             <p className="text-xss text-muted-foreground">{t('Multiplayer Voice AntApp')}</p>
           </div>
         </div>

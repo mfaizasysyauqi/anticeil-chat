@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Undo2 } from 'lucide-react';
 import { cn } from '@/shared/utils/index';
 import { LAYOUT_PAGE_SPACING } from '@/core/constants/layout';
 import type { AiArtifact, AiMessage, AiToolCall } from '@/shared/contracts/atlas-agent/index';
@@ -22,6 +22,7 @@ export function AtlasAgentChatFeed({
   setActiveArtifact,
   activeArtifact,
   onSendPrompt,
+  onRevertMessage,
   horizontalPadding,
   modelLabel,
   t,
@@ -37,6 +38,7 @@ export function AtlasAgentChatFeed({
   setActiveArtifact: (artifact: AiArtifact | null) => void;
   activeArtifact: AiArtifact | null;
   onSendPrompt: (prompt: string) => void;
+  onRevertMessage: (messageId: string) => void;
   horizontalPadding?: string;
   modelLabel: string;
   t: Translator;
@@ -164,12 +166,25 @@ export function AtlasAgentChatFeed({
                   </div>
                 )}
 
-                <span className="text-xss text-muted-foreground px-1">
-                  {new Date(msg.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
+                <div className="flex items-center gap-2 px-1">
+                  <span className="text-xss text-muted-foreground">
+                    {new Date(msg.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                  {msg.role === 'user' && !isLoading && (
+                    <button
+                      type="button"
+                      onClick={() => onRevertMessage(msg.id)}
+                      title={t('Kembalikan ke pesan ini dan edit ulang')}
+                      aria-label={t('Kembalikan ke pesan ini dan edit ulang')}
+                      className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <Undo2 className="size-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {msg.role === 'user' && (

@@ -22,8 +22,153 @@ defmodule Anticeil.Features.Community.Engine.MessageCreate do
       %{ok: false} = access ->
         {:error, access[:status] || 403, %{error: access[:error], message: access[:message]}}
 
-      _ ->
-        do_create(caller_id, channel_id, body, principal)
+      access ->
+        case slowmode_block(caller_id, channel_id, access) do
+          nil ->
+            case replay_idempotent(caller_id, channel_id, body) do
+              {:ok, message} ->
+                {:ok, message}
+
+              :miss ->
+                result = do_create(caller_id, channel_id, body, principal)
+                remember_idempotent(caller_id, channel_id, body, result)
+                result
+            end
+
+          error ->
+            error
+        end
+    end
+  end
+
+  @idempotency_ttl_ms 10 * 60 * 1000
+
+  defp replay_idempotent(caller_id, channel_id, body) do
+    case client_message_id(body) do
+      "" ->
+        :miss
+
+      client_id ->
+        case Anticeil.Core.Kv.get(idempotency_key(caller_id, channel_id, client_id), nil) do
+          %{"message" => message, "storedAt" => stored_at}
+          when is_map(message) and is_number(stored_at) ->
+            if System.system_time(:millisecond) - stored_at <= @idempotency_ttl_ms do
+              {:ok, message}
+            else
+              :miss
+            end
+
+          _ ->
+            :miss
+        end
+    end
+  end
+
+  defp remember_idempotent(caller_id, channel_id, body, {:ok, message}) when is_map(message) do
+    case client_message_id(body) do
+      "" ->
+        :ok
+
+      client_id ->
+        Anticeil.Core.Kv.set(idempotency_key(caller_id, channel_id, client_id), %{
+          "message" => message,
+          "storedAt" => System.system_time(:millisecond)
+        })
+    end
+  end
+
+  defp remember_idempotent(_caller_id, _channel_id, _body, _result), do: :ok
+
+  defp client_message_id(body) when is_map(body) do
+    value = body["clientMessageId"] || body["client_message_id"]
+
+    if is_binary(value) do
+      value |> String.trim() |> String.slice(0, 80)
+    else
+      ""
+    end
+  end
+
+  defp client_message_id(_body), do: ""
+
+  defp idempotency_key(caller_id, channel_id, client_id) do
+    "message_idem_#{caller_id}_#{channel_id}_#{client_id}"
+  end
+
+  defp slowmode_block(caller_id, channel_id, access) do
+    channel = if is_map(access[:channel]), do: access[:channel], else: %{}
+    slowmode = slowmode_seconds(channel["slowmode"])
+    hub_id = access[:hubId]
+
+    cond do
+      slowmode <= 0 ->
+        nil
+
+      caller_id in [nil, "", "default-user"] ->
+        nil
+
+      moderator?(hub_id, caller_id) ->
+        nil
+
+      true ->
+        case last_message_age_ms(caller_id, channel_id) do
+          nil ->
+            nil
+
+          age_ms ->
+            remaining_ms = slowmode * 1000 - age_ms
+
+            if remaining_ms > 0 do
+              {:error, 429,
+               %{
+                 error: "SLOWMODE_ACTIVE",
+                 message: "Slowmode aktif. Tunggu #{ceil(remaining_ms / 1000)} detik lagi."
+               }}
+            end
+        end
+    end
+  end
+
+  defp last_message_age_ms(caller_id, channel_id) do
+    case Db.query(
+           """
+           SELECT (EXTRACT(EPOCH FROM (NOW() - created_at)) * 1000)::bigint AS age_ms
+           FROM anticeil_community_messages
+           WHERE channel_id = $1 AND sender_id = $2
+           ORDER BY created_at DESC
+           LIMIT 1
+           """,
+           [channel_id, caller_id]
+         ) do
+      {:ok, [%{"age_ms" => age_ms} | _]} when is_integer(age_ms) -> age_ms
+      _ -> nil
+    end
+  end
+
+  defp moderator?(nil, _user_id), do: false
+
+  defp moderator?(hub_id, user_id) do
+    match?(
+      {:ok, [_ | _]},
+      Db.query(
+        """
+        SELECT 1 FROM anticeil_community_hubs WHERE id = $1 AND owner_id = $2
+        UNION
+        SELECT 1 FROM anticeil_community_members
+        WHERE hub_id = $1 AND user_id = $2 AND lower(role) IN ('owner', 'admin', 'moderator')
+        LIMIT 1
+        """,
+        [hub_id, user_id]
+      )
+    )
+  end
+
+  defp slowmode_seconds(value) when is_integer(value), do: value
+
+  defp slowmode_seconds(value) do
+    case Integer.parse(to_string(value || "")) do
+      {seconds, _} when seconds > 0 -> seconds
+      _ -> 0
     end
   end
 

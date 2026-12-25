@@ -63,7 +63,7 @@ export function FriendsGroupDmSection({
               <div
                 key={dm.id}
                 onClick={() => onSelectDmChannel?.(dm.id)}
-                className="flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
+                className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/60 border-t border-border/40 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <CommunityAvatar

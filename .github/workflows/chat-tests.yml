@@ -31,7 +31,7 @@ jobs:
       MIX_ENV: test
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/anticeil_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: erlef/setup-beam@v1
         with:
@@ -40,7 +40,8 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
+        continue-on-error: true
         with:
           path: |
             server_elixir/deps
@@ -65,6 +66,9 @@ jobs:
       - name: Compile
         working-directory: server_elixir
         run: mix compile --warnings-as-errors
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Run tests
         working-directory: server_elixir

@@ -56,7 +56,7 @@ export function useCallAntAppSync({
             (data.fromSocketId && data.fromSocketId === socket.id) ||
             (data.fromUserId && data.fromUserId === currentUserId);
           const isPersonalFloatingAi =
-            appId === 'atlas-copilot' ||
+            appId === 'interview-copilot' ||
             appId === 'atlas-interview' ||
             appId === 'atlas-live-dub';
           if (!isLocal && isPersonalFloatingAi) {

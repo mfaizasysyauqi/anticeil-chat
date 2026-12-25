@@ -14,6 +14,8 @@ import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { renderFormattedMessage } from '@/shared/utils/format-message';;
 import dayjs from 'dayjs';
 import { useTranslation } from '@/core/i18n/index';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
+import { chatBackgroundStyle } from '@/shared/utils/chat-background';
 import type { ForumChannelViewProps } from '@/shared/ui/channels/forum-channel-view-types';
 
 export function ForumThreadView({
@@ -28,12 +30,16 @@ export function ForumThreadView({
   t,
 }: ForumChannelViewProps) {
   const { locale } = useTranslation();
+  const chatBackground = useChatBackground();
   if (!activeThread) return null;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col w-full h-full bg-background text-foreground">
+    <div
+      style={chatBackgroundStyle(chatBackground)}
+      className="flex-1 min-h-0 flex flex-col w-full h-full bg-background text-foreground"
+    >
       {/* Subheader with back button */}
-      <div className={`${channelPaddingClass} py-3 border-b border-border flex items-center justify-between bg-card/40 shrink-0`}>
+      <div className={cn('flex h-12 items-center justify-between gap-2 border-b border-sidebar-border bg-background shrink-0', channelPaddingClass)}>
         <div className="flex items-center gap-3 min-w-0">
           <Button
             variant="ghost"

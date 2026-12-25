@@ -73,7 +73,7 @@ export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): A
   }
   if (raw.includes('chess') || raw.includes('catur') || raw.includes('👑') || raw.includes('♟')) {
     return {
-      name: 'Anticeil Chess',
+      name: 'Chess',
       bg: 'bg-card',
       gradient: 'from-warning-solid to-surface-elevated border-warning/35',
       icon: Crown,
@@ -93,7 +93,7 @@ export function getAppVisualInfo(appId?: string, fallbackIdentifier?: string): A
   }
   if (raw.includes('flow') || raw.includes('platform') || raw.includes('anticeil') || raw.includes('✨')) {
     return {
-      name: 'Anticeil Flow',
+      name: 'Flow Builder',
       bg: 'bg-card',
       gradient: 'from-primary to-surface-elevated border-primary/35',
       icon: Sparkles,

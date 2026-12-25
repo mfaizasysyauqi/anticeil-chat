@@ -1,10 +1,14 @@
 import { ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { MessagesFeed } from '@/features/chat/presentation/components/messages-feed';;
 import type { useChatTranslations } from '@/features/chat/presentation/hooks/use-chat-translations';
 import { ChatInputBar } from '@/shared/ui/chat-input/chat-input-bar';;
 import { useTranslation } from '@/core/i18n/index';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
+import { chatBackgroundStyle } from '@/shared/utils/chat-background';
+import { LiveLocationStrip } from '@/features/live-location/presentation/components/live-location-strip';
 import type { Colony, ColonyCustomRole } from '@/core/types';
 import type { ChatChannelViewProps } from '@/features/chat/presentation/components/main-view/chat-channel-view-props';
 
@@ -120,8 +124,11 @@ export function ChatChannelFeed({
     );
   }
 
+  const chatBackground = useChatBackground();
+  const [isShareLocationOpen, setIsShareLocationOpen] = useState(false);
+
   return (
-    <>
+    <div style={chatBackgroundStyle(chatBackground)} className="flex min-h-0 flex-1 flex-col">
       <MessagesFeed
         activeChannel={activeChannel}
         channelPaddingClass={isSplit ? 'px-3 sm:px-4' : CHANNEL_HORIZONTAL_PADDING}
@@ -158,6 +165,7 @@ export function ChatChannelFeed({
         onTranslateMessage={handleTranslateMessage}
         onHideTranslation={handleHideTranslation}
         onAddMemberToGroup={onAddMemberToGroup}
+        trailingContent={<LiveLocationStrip channelId={activeChannel?.id} currentUser={currentUser} members={displayMembers} isShareDialogOpen={isShareLocationOpen} onShareDialogOpenChange={setIsShareLocationOpen} />}
         t={t}
       />
 
@@ -238,9 +246,10 @@ export function ChatChannelFeed({
         onScheduleMessage={handleScheduleMessage}
         onSubmitPoll={handleCreatePoll}
         hideGifsAndStickers={isStage || activeChannel?.type === 'stage'}
+        onShareLocation={() => setIsShareLocationOpen(true)}
         requireAuth={requireAuth}
         t={t}
       />
-    </>
+    </div>
   );
 }

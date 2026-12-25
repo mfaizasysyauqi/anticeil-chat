@@ -17,6 +17,7 @@ import { useChannelTyping } from '@/shared/hooks/chat-input/use-channel-typing.t
 import { ChatInputComposer } from '@/shared/ui/chat-input/chat-input-composer.tsx';
 import { ChatInputBarDialogs } from '@/shared/ui/chat-input/chat-input-bar-dialogs.tsx';
 import { TypingIndicator } from '@/shared/ui/chat-input/typing-indicator.tsx';
+import { useChatBackground } from '@/shared/hooks/use-chat-background';
 
 export function ChatInputBar(props: ChatInputBarProps) {
   const {
@@ -41,6 +42,8 @@ export function ChatInputBar(props: ChatInputBarProps) {
     t,
   } = props;
   const { t: tx } = useTranslation();
+  const chatBackground = useChatBackground();
+  const hasChatBackgroundImage = Boolean(chatBackground.imageUrl?.trim());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
@@ -135,7 +138,8 @@ export function ChatInputBar(props: ChatInputBarProps) {
   return (
     <div
       className={cn(
-        'sticky bottom-0 z-20 shrink-0 bg-background flex flex-col gap-1.5',
+        'sticky bottom-0 z-20 shrink-0 flex flex-col gap-1.5',
+        hasChatBackgroundImage ? 'bg-transparent' : 'bg-background',
         channelPaddingClass,
         LAYOUT_PAGE_SPACING.INPUT_DOCK_PADDING,
       )}

@@ -1,5 +1,6 @@
 import { AccountStandingView } from '@/shared/ui/user-settings/tabs/account/account-standing-view.tsx';
 import { AccountSecuritySection } from '@/shared/ui/user-settings/tabs/account/account-security-section.tsx';
+import { AccountApiKeysSection } from '@/shared/ui/user-settings/tabs/account/account-api-keys-section.tsx';
 import { AccountDevicesView } from '@/shared/ui/user-settings/tabs/account/account-devices-view.tsx';
 import { AccountTwoFactorModal } from '@/shared/ui/user-settings/tabs/account/account-two-factor-modal.tsx';
 import { AccountInfoSection } from '@/shared/ui/user-settings/tabs/account/account-info-section.tsx';
@@ -184,6 +185,9 @@ export function AccountTab({
             twoFactorEnabled={twoFactorEnabled}
             sessionCount={sessionCount}
           />
+
+          {/* 2b. API Keys Section */}
+          <AccountApiKeysSection />
 
           {/* 3. Account Status Section (Screenshot 2) */}
           <AccountStatusSection

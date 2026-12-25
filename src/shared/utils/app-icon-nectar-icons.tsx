@@ -127,20 +127,30 @@ export function renderNectarAppIcon(
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#0d1117] border border-emerald-500/50 shadow-md',
+            'relative overflow-hidden flex items-center justify-center bg-[#0a0412] border border-fuchsia-500/50 shadow-[0_0_14px_rgba(217,70,239,0.35)]',
             rounded,
             className,
           )}
         >
-          {/* Neon Headset frame arc */}
-          <div className="absolute top-1 inset-x-2 h-4 border-t-2 border-emerald-400 rounded-t-full pointer-events-none drop-shadow-[0_0_4px_#34d399]" />
-          <div className="absolute top-3 left-1 size-2 rounded-full bg-emerald-400 drop-shadow-[0_0_4px_#34d399]" />
-          <div className="absolute top-3 right-1 size-2 rounded-full bg-emerald-400 drop-shadow-[0_0_4px_#34d399]" />
+          <div
+            className="absolute inset-x-0 bottom-0 h-2/5 pointer-events-none opacity-40"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(34,211,238,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.55) 1px, transparent 1px)',
+              backgroundSize: '10px 8px',
+              transform: 'perspective(60px) rotateX(48deg)',
+              transformOrigin: 'bottom',
+            }}
+          />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_30%,rgba(217,70,239,0.35)_0%,transparent_60%)]" />
+          <div className="absolute top-1 inset-x-2 h-4 rounded-t-full border-t-2 border-fuchsia-400 pointer-events-none drop-shadow-[0_0_5px_#e879f9]" />
+          <div className="absolute top-3 left-1 size-2 rounded-full bg-fuchsia-400 drop-shadow-[0_0_5px_#e879f9]" />
+          <div className="absolute top-3 right-1 size-2 rounded-full bg-fuchsia-400 drop-shadow-[0_0_5px_#e879f9]" />
           <svg
             viewBox="0 0 516 756"
-            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]"
           >
-            <path d={ANTICEIL_LOGO_PATH} fill="#a7f3d0" fillRule="evenodd" />
+            <path d={ANTICEIL_LOGO_PATH} fill="#cffafe" fillRule="evenodd" />
           </svg>
         </div>
       );
@@ -205,22 +215,6 @@ export function renderNectarAppIcon(
         </div>
       );
 
-    case 'pride':
-      return (
-        <div
-          className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-linear-to-b from-red-500 via-yellow-400 via-emerald-500 to-violet-600 shadow-md',
-            rounded,
-            className,
-          )}
-        >
-          <div className="absolute inset-0 bg-radial from-black/45 via-black/20 to-transparent pointer-events-none" />
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-            <path d={ANTICEIL_LOGO_PATH} fill="#ffffff" fillRule="evenodd" />
-          </svg>
-        </div>
-      );
-
     case 'cotton_candy':
       return (
         <div
@@ -240,19 +234,143 @@ export function renderNectarAppIcon(
       return (
         <div
           className={cn(
-            'relative overflow-hidden flex items-center justify-center bg-[#451a03] border border-[#78350f] shadow-sm',
+            'relative overflow-hidden flex items-center justify-center bg-[#0d1b2a] border border-amber-500/40 shadow-md',
             rounded,
             className,
           )}
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, #291002, #291002 6px, #451a03 7px, #451a03 14px)',
-          }}
         >
-          {/* Eyepatch strap on logo */}
-          <div className="absolute top-[38%] left-1 right-1 h-0.5 bg-black rotate-[-15deg] pointer-events-none z-20" />
-          <svg viewBox="0 0 516 756" className="w-[62%] h-[62%] select-none relative z-10 drop-shadow-md">
-            <path d={ANTICEIL_LOGO_PATH} fill="#fef3c7" fillRule="evenodd" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.22)_0%,transparent_65%)]" />
+          <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="17" fill="none" stroke="#fbbf24" strokeWidth="0.5" strokeDasharray="2 3" />
+            <path d="M30,11 L33,27 L30,30 L27,27 Z" fill="#fbbf24" />
+            <path d="M30,49 L33,33 L30,30 L27,33 Z" fill="#f59e0b" opacity="0.6" />
+            <path d="M11,30 L27,33 L30,30 L27,27 Z" fill="#f59e0b" opacity="0.6" />
+            <path d="M49,30 L33,27 L30,30 L33,33 Z" fill="#fbbf24" />
+          </svg>
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[58%] h-[58%] select-none relative z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#fde68a" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'aurora':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#020617] border border-emerald-400/40 shadow-[0_0_14px_rgba(52,211,153,0.25)]',
+            rounded,
+            className,
+          )}
+        >
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(52,211,153,0.45)_0%,transparent_55%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_bottom_right,rgba(167,139,250,0.4)_0%,transparent_60%)]" />
+          <div className="absolute inset-x-0 top-0 h-1/2 pointer-events-none opacity-40 bg-[linear-gradient(115deg,transparent_20%,rgba(110,231,183,0.7)_35%,transparent_50%,rgba(196,181,253,0.6)_65%,transparent_80%)] blur-sm" />
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_0_12px_rgba(110,231,183,0.8)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#d1fae5" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'neon_rose':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#1a0216] border border-pink-500/60 shadow-[0_0_14px_rgba(236,72,153,0.35)]',
+            rounded,
+            className,
+          )}
+        >
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.35)_0%,transparent_65%)]" />
+          <div
+            className="absolute inset-0 pointer-events-none opacity-20"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(0deg, transparent 0 3px, rgba(251,113,133,0.6) 3px 4px)',
+            }}
+          />
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_0_12px_rgba(251,113,133,0.9)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#fda4af" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'terminal':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#1a1206] border border-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.2)]',
+            rounded,
+            className,
+          )}
+        >
+          <div
+            className="absolute inset-0 pointer-events-none opacity-30"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(251,191,36,0.35) 3px)',
+            }}
+          />
+          <span className="absolute left-2 bottom-1.5 font-mono text-3xs text-amber-400/70 pointer-events-none">
+            {">_"}
+          </span>
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#fbbf24" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'frost':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-linear-to-b from-[#e0f2fe] via-[#bae6fd] to-[#7dd3fc] border border-white/70 shadow-sm',
+            rounded,
+            className,
+          )}
+        >
+          <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40" viewBox="0 0 60 60">
+            <path d="M10,0 L10,20 M4,6 L16,14 M16,6 L4,14" stroke="#0c4a6e" strokeWidth="0.6" />
+            <path d="M50,40 L50,60 M44,46 L56,54 M56,46 L44,54" stroke="#0c4a6e" strokeWidth="0.6" />
+            <path d="M48,2 L48,16 M42,6 L54,12 M54,6 L42,12" stroke="#0c4a6e" strokeWidth="0.5" />
+          </svg>
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_1px_3px_rgba(255,255,255,0.9)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#0c4a6e" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+
+    case 'lunar':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#0b0f1a] border border-slate-500/40 shadow-md',
+            rounded,
+            className,
+          )}
+        >
+          <div className="absolute -top-1/4 -right-1/4 size-2/3 rounded-full bg-slate-200/10 pointer-events-none" />
+          <div className="absolute top-[12%] right-[16%] size-1 rounded-full bg-slate-300/40 pointer-events-none" />
+          <div className="absolute top-[26%] right-[30%] size-1.5 rounded-full bg-slate-300/20 pointer-events-none" />
+          <svg
+            viewBox="0 0 516 756"
+            className="w-[62%] h-[62%] relative z-10 select-none drop-shadow-[0_0_8px_rgba(226,232,240,0.5)]"
+          >
+            <path d={ANTICEIL_LOGO_PATH} fill="#e2e8f0" fillRule="evenodd" />
           </svg>
         </div>
       );

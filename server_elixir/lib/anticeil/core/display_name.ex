@@ -1,5 +1,5 @@
 defmodule Anticeil.Core.DisplayName do
-  @max_length 64
+  @max_length 32
 
   def max_length, do: @max_length
 

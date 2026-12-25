@@ -6,15 +6,18 @@ import type { AudioCaptureSource } from '@/shared/contracts/voice/audio-capture'
 import type { CallParticipant } from '@/shared/contracts/voice/index';
 import { transcribeAudioWithActiveProvider } from '@/features/voice/data/services/whisper-service';
 import {
+  applyServerMeetingNote,
   createMeetingNote,
   deleteMeetingNote,
   listMeetingNotes,
   saveMeetingNote,
+  syncMeetingNotes,
 } from '@/features/notetaker/data/repositories/notetaker-repository';
 import { generateMeetingNotes } from '@/features/notetaker/data/services/meeting-notes-service';
 import type {
   MeetingNote,
   NotetakerLanguage,
+  NoteBlock,
   TranscriptSegment,
 } from '@/features/notetaker/domain/entities/meeting-note';
 
@@ -40,6 +43,20 @@ export function useNotetaker({
   const startedAtRef = useRef(0);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const isStartingRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    syncMeetingNotes()
+      .then((merged) => {
+        if (!cancelled) setMeetings(merged);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const persistMeeting = useCallback((meeting: MeetingNote) => {
     setMeetings(saveMeetingNote(meeting));
@@ -135,6 +152,13 @@ export function useNotetaker({
     return () => window.clearInterval(interval);
   }, [isRecording]);
 
+  const createBlankMeeting = useCallback(() => {
+    const meeting = createMeetingNote({ language });
+    persistMeeting(meeting);
+    setActiveMeetingId(meeting.id);
+    return meeting;
+  }, [language, persistMeeting]);
+
   const startRecording = useCallback(async () => {
     if (isRecording || isStartingRef.current) return;
     isStartingRef.current = true;
@@ -213,6 +237,31 @@ export function useNotetaker({
     [persistMeeting],
   );
 
+  const updateNoteBlocks = useCallback(
+    (meetingId: string, blocks: NoteBlock[]) => {
+      const meeting = meetingsRef.current.find((item) => item.id === meetingId);
+      if (!meeting) return;
+      const notes = meeting.notes;
+      persistMeeting({
+        ...meeting,
+        notes: {
+          summary: notes?.summary || '',
+          topics: notes?.topics || [],
+          decisions: notes?.decisions || [],
+          actionItems: notes?.actionItems || [],
+          openQuestions: notes?.openQuestions || [],
+          blocks,
+        },
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [persistMeeting],
+  );
+
+  const applyServerNote = useCallback((note: MeetingNote) => {
+    setMeetings(applyServerMeetingNote(note));
+  }, []);
+
   const deleteMeeting = useCallback(
     (meetingId: string) => {
       if (meetingId === activeMeetingIdRef.current && isRecording) {
@@ -244,11 +293,14 @@ export function useNotetaker({
     audioLevel,
     elapsedMs,
     pendingSegments,
+    createBlankMeeting,
     startRecording,
     stopRecording,
     generateNotes,
     renameMeeting,
     toggleActionItem,
+    updateNoteBlocks,
+    applyServerNote,
     deleteMeeting,
   };
 }

@@ -119,6 +119,10 @@ export function NectarPlanGrid({
         </div>
       </div>
 
+      <div className="mt-3 rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-2xs leading-relaxed text-muted-foreground">
+        {t('Media Chat gratis di semua plan: file tersimpan 90 hari lalu dihapus otomatis - unduh untuk permanen. Antapps Storage adalah kuota untuk hasil Studio & arsip sesuai plan Anda. Countdown 90 hari dijeda selama plan aktif atau Colony Boost Level 1 (minimal 2 Boost).')}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
         {isDevLoginEnabled && (
           <div className="md:col-span-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-warning/50 bg-warning/5 px-3 py-2">

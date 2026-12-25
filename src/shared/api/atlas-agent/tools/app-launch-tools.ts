@@ -3,7 +3,7 @@ export const launchApplication = {
     function: {
       name: 'launch_application',
       description:
-        'Buka atau luncurkan aplikasi Anticeil (Atlas Copilot, YouTube Watch Together, Jamspace Whiteboard, Anticeil Chess, Share Screen) atau buka halaman daftar Aplikasi.',
+        'Buka atau luncurkan aplikasi Anticeil (Interview Copilot, YouTube Watch Together, Jamspace Whiteboard, Chess, Share Screen) atau buka halaman daftar Aplikasi.',
       parameters: {
         type: 'object',
         properties: {
@@ -11,7 +11,7 @@ export const launchApplication = {
             type: 'string',
             enum: ['watch-together', 'jamspace-whiteboard', 'whiteboard', 'anticeil-chess', 'chess', 'share-screen', 'screenshare', 'anticeil-flow', 'anticeil-platform', 'antapps-view'],
             description:
-              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Anticeil Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "anticeil-flow" untuk Anticeil Flow, "antapps-view" untuk membuka halaman daftar Aplikasi.',
+              'ID aplikasi: "watch-together" untuk YouTube Watch Together, "whiteboard" atau "jamspace-whiteboard" untuk Jamspace Whiteboard, "chess" atau "anticeil-chess" untuk Chess, "screenshare" atau "share-screen" untuk Berbagi Layar, "anticeil-flow" untuk Flow Builder, "antapps-view" untuk membuka halaman daftar Aplikasi.',
           },
           appName: {
             type: 'string',

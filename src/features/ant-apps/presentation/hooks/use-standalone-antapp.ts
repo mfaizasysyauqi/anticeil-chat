@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSplitPercent } from '@/shared/hooks/use-split-resize';
-import { gamesAppsApi } from '@/shared/api/user-settings/games-apps-api';
+import { claimActivity, releaseActivity } from '@/shared/api/user-settings/activity-presence';
 import {
   ANT_APPS,
-  resolveAtlasCopilotAlias,
+  resolveInterviewCopilotAlias,
   type AntAppDefinition,
 } from '@/shared/contracts/voice/voice-ant-apps';
 
@@ -119,19 +119,11 @@ export function useStandaloneAntApp({
   }, [appList]);
 
   const focusedApp = panes.focusedPane === 'secondary' ? secondaryApp : primaryApp;
-  const hasSharedActivityRef = useRef(false);
 
   useEffect(() => {
-    if (!focusedApp) {
-      if (hasSharedActivityRef.current) {
-        hasSharedActivityRef.current = false;
-        void gamesAppsApi.clearActiveActivity();
-      }
-      return;
-    }
+    if (!focusedApp) return;
 
-    hasSharedActivityRef.current = true;
-    void gamesAppsApi.setActiveActivity({
+    claimActivity('page-antapp', {
       appId: focusedApp.id,
       title: focusedApp.title,
       subtitle: activitySubtitle || '',
@@ -139,11 +131,7 @@ export function useStandaloneAntApp({
       type: 'app',
     });
 
-    const timer = window.setInterval(() => {
-      gamesAppsApi.touchActiveActivity();
-    }, 60_000);
-
-    return () => window.clearInterval(timer);
+    return () => releaseActivity('page-antapp');
   }, [focusedApp, activitySubtitle]);
 
   useEffect(() => {
@@ -178,7 +166,7 @@ export function useStandaloneAntApp({
 
 function resolveApp(appList: AntAppDefinition[], appId: string | null): AntAppDefinition | null {
   if (!appId) return null;
-  const canonicalId = resolveAtlasCopilotAlias(appId).canonicalId || appId;
+  const canonicalId = resolveInterviewCopilotAlias(appId).canonicalId || appId;
   return (
     appList.find((app) => app.id === appId) ??
     appList.find((app) => app.id === canonicalId) ??
@@ -192,7 +180,7 @@ function readAntAppParam(param: string): string | null {
   if (typeof window === 'undefined') return null;
   const value = new URLSearchParams(window.location.search).get(param);
   if (!value) return null;
-  return resolveAtlasCopilotAlias(value).canonicalId || value;
+  return resolveInterviewCopilotAlias(value).canonicalId || value;
 }
 
 function readInitialPanes(): StandalonePanesState {

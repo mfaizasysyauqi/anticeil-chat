@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { channelsApi as channelApi } from '@/shared/api/channels/channels-api';
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
@@ -7,7 +8,11 @@ import { threadsApi as threadApi } from '@/shared/api/threads/threads-repository
 import { translate as t } from '@/core/i18n/index';
 import { autoDownloadChannelMedia } from '@/shared/media/media-vault';
 import { getDmChannelId, saveStoredDmChannels } from '@/features/chat/data/chat-defaults';
-import type { ColonyChannel } from '@/core/types';
+import {
+  mirrorChannelMessages,
+  readCachedChannelMessages,
+} from '@/shared/storage/offline-message-store';
+import type { ColonyChannel, ColonyMessage } from '@/core/types';
 import type { UseChatInitLoaderProps } from '@/features/chat/presentation/hooks/chat-init-loader-types';
 
 export function useChatInitChannelData({
@@ -42,6 +47,7 @@ export function useChatInitChannelData({
     if (!data || !activeChannelId) return;
 
     if (data.msgs) {
+      void mirrorChannelMessages(activeChannelId, data.msgs);
       setMessagesMap((prev) => ({
         ...prev,
         [activeChannelId]: data.msgs,
@@ -59,6 +65,21 @@ export function useChatInitChannelData({
       setThreadsMap((prev) => ({ ...prev, [activeChannelId]: data.ths }));
     }
   }, [channelQuery.data, activeChannelId]);
+
+  // 2b. Offline fallback: read mirrored messages when the API is unreachable
+  useEffect(() => {
+    if (!activeChannelId || !channelQuery.isError) return;
+
+    void readCachedChannelMessages<ColonyMessage>(activeChannelId).then((cached) => {
+      if (cached.length === 0) return;
+
+      setMessagesMap((prev) =>
+        prev[activeChannelId]?.length ? prev : { ...prev, [activeChannelId]: cached },
+      );
+
+      toast.info(t('Mode offline: menampilkan pesan tersimpan.'), { id: 'offline-cache' });
+    });
+  }, [activeChannelId, channelQuery.isError]);
 
   // 3. Canonicalize DM channel ID when opened with legacy single-user id (e.g. ?channel=dm-userId)
   useEffect(() => {

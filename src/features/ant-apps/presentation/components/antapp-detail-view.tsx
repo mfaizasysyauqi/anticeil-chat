@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react';
-import { X, Share2, MoreHorizontal, Users, ShieldCheck, Check, Gamepad2, Globe, Edit3, Radio, CreditCard, Sparkles } from 'lucide-react';
+import { X, Share2, Users, ShieldCheck, Check, Gamepad2, Globe } from 'lucide-react';
 import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { AppLogo } from '@/shared/ui/app-logo';
 import { ScrollArea } from '@/shared/ui/scroll-area';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from '@/shared/ui/dropdown-menu';
-import { toast } from 'sonner';
 import { cn } from '@/shared/utils/index';
 import { YouTubeBadgeIcon } from '@/shared/ui/antapp-app-bar';
 import { LAYOUT_PAGE_SPACING, CHANNEL_VERTICAL_PADDING } from '@/core/constants/layout';
@@ -22,7 +14,7 @@ import { AntAppDetailOverview } from '@/features/ant-apps/presentation/component
 import { AntAppDetailSidebar } from '@/features/ant-apps/presentation/components/antapp-detail-sidebar';
 import { AntAppDetailEditDialog } from '@/features/ant-apps/presentation/components/antapp-detail-edit-dialog';
 import { AntAppPlansDialog } from '@/features/ant-apps/presentation/components/ant-app-plans-dialog';
-import { catalogForApp, isAntAppPlanTier, type AntAppPlanTier } from '@/shared/contracts/ant-apps/app-plans';
+import { isAntAppPlanTier, type AntAppPlanTier } from '@/shared/contracts/ant-apps/app-plans';
 import { flowBillingApi } from '@/shared/api/ant-apps/flow-billing-api';
 
 export interface AntAppDetailViewProps {
@@ -122,62 +114,6 @@ export function AntAppDetailView({
               <Share2 className="size-4" />
             )}
           </TopBarIconButton>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <TopBarIconButton title={t('Opsi lainnya')} aria-label={t('Opsi lainnya')}>
-                <MoreHorizontal className="size-4" />
-              </TopBarIconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              {canEdit && (
-                <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)} className="gap-2 cursor-pointer text-xs">
-                  <Edit3 className="size-3.5 text-primary" />
-                  <span>{t('Edit Deskripsi & Info (DB)')}</span>
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={handleShare} className="gap-2 cursor-pointer text-xs">
-                <Share2 className="size-3.5 text-muted-foreground" />
-                <span>{t('Salin Tautan Aktivitas')}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onOpenSendToChannel(currentApp)} className="gap-2 cursor-pointer text-xs">
-                <Radio className="size-3.5 text-muted-foreground" />
-                <span>{t('Buka di Saluran Lain')}</span>
-              </DropdownMenuItem>
-              {catalogForApp(currentApp.id) && (
-                <DropdownMenuItem
-                  onClick={() => setIsPlansOpen(true)}
-                  className="gap-2 cursor-pointer text-xs"
-                >
-                  <Sparkles className="size-3.5 text-primary" />
-                  <span>{t('Jelajahi paket')}</span>
-                </DropdownMenuItem>
-              )}
-              {currentApp.manageSection && (
-                <DropdownMenuItem
-                  onClick={() => {
-                    window.dispatchEvent(
-                      new CustomEvent('anticeil_open_user_settings', {
-                        detail: { section: currentApp.manageSection },
-                      })
-                    );
-                  }}
-                  className="gap-2 cursor-pointer text-xs"
-                >
-                  <CreditCard className="size-3.5 text-primary" />
-                  <span>{t('Kelola Langganan')}</span>
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => toast.info(t('AntApp ini terhubung langsung ke database aktif Anticeil.'))}
-                className="gap-2 cursor-pointer text-xs"
-              >
-                <ShieldCheck className="size-3.5 text-success-text" />
-                <span>{t('Status Keamanan: Terverifikasi')}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
 
           <TopBarIconButton
             onClick={onBack}

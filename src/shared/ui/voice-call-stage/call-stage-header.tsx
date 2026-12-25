@@ -2,7 +2,7 @@ import type { ColonyChannel } from '@/core/types';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { AntAppAppBar } from '@/shared/ui/antapp-app-bar';
 import { VoiceStageHeader } from '@/shared/ui/voice/voice-stage-header.tsx';
-import { resolveAtlasCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
+import { resolveInterviewCopilotAlias } from '@/shared/contracts/voice/voice-ant-apps';
 import type { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import type { useCallWebRTC } from '@/shared/hooks/use-call-webrtc';
 
@@ -52,13 +52,13 @@ export function CallStageHeader({
   call,
 }: CallStageHeaderProps) {
   const { participants, isVoiceE2eeActive, voiceTransportMode, voiceVerificationCode } = call;
-  const isAtlasCopilotApp =
-    resolveAtlasCopilotAlias(stageActiveApp?.id).canonicalId === 'atlas-copilot';
+  const isInterviewCopilotApp =
+    resolveInterviewCopilotAlias(stageActiveApp?.id).canonicalId === 'interview-copilot';
 
   const handleOpenStandaloneTab = () => {
     if (typeof window === 'undefined') return;
     const url = new URL('/antapps', window.location.origin);
-    url.searchParams.set('activity', 'atlas-copilot');
+    url.searchParams.set('activity', 'interview-copilot');
     window.open(url.toString(), '_blank', 'noopener,noreferrer');
   };
 
@@ -76,7 +76,7 @@ export function CallStageHeader({
           onToggleTheaterMode={() => setIsTheaterMode(true)}
           onCopyLink={handleExecuteCopyCallLink}
           onPopOut={
-            isAtlasCopilotApp && !isStandaloneChannel ? handleOpenStandaloneTab : undefined
+            isInterviewCopilotApp && !isStandaloneChannel ? handleOpenStandaloneTab : undefined
           }
           isChatOpen={isChatOpen}
           onToggleChat={onToggleChat}

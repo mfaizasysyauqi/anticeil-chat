@@ -5,13 +5,13 @@ defmodule Anticeil.Features.Users.Identity.Mutations do
   def update_my_username(user_id, raw_username) do
     clean_next = Utils.normalize_username_input(raw_username)
 
-    if not Regex.match?(~r/^[a-z0-9_]{3,32}$/, clean_next) do
+    if not Regex.match?(~r/^[a-z0-9_]{3,24}$/, clean_next) do
       {:error,
        %{
          status: 400,
          error: "INVALID_USERNAME",
          message:
-           "Username harus 3–32 karakter dan hanya boleh huruf kecil, angka, atau underscore (_)."
+           "Username harus 3–24 karakter dan hanya boleh huruf kecil, angka, atau underscore (_)."
        }}
     else
       do_update_username(user_id, clean_next)

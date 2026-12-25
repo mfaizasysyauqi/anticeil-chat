@@ -2,6 +2,7 @@ import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
 import { FormDropdown } from '@/shared/ui/form-dropdown';
 import { useTranslation } from '@/core/i18n/index';
+import { AppearanceChatBackgroundSection } from '@/shared/ui/user-settings/tabs/appearance/appearance-chat-background-section';
 import type { AppearanceSettings } from '@/shared/api/user-settings/user-settings-api';
 
 export interface AppearanceMessagesSectionProps {
@@ -179,6 +180,8 @@ export function AppearanceMessagesSection({
       </div>
 
       {/* Related Settings card */}
+      <AppearanceChatBackgroundSection />
+
       <div className="space-y-2 pt-1">
         <div className="text-2xs font-bold label-caps text-muted-foreground">
           {t('Related Settings')}

@@ -6,7 +6,7 @@ import { useTranslation } from '@/core/i18n/index';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import { formatCooldownLabel } from '@/shared/ui/user-settings/tabs/account/account-cooldown.ts';
 
-const DISPLAY_NAME_MAX_LENGTH = 64;
+const DISPLAY_NAME_MAX_LENGTH = 32;
 
 interface AccountDisplayNameRowProps {
   currentUserId?: string;
