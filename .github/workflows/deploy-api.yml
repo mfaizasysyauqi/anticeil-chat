@@ -239,8 +239,8 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "AP_LOCAL_STT_MODEL" 'small'
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" "$NOTION_CLIENT_ID"
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_SECRET" "$NOTION_CLIENT_SECRET"
-            upsert_env_file ".env.chat-api.dev" "AP_FRONTEND_URL" "https://dev-app.anticeil.com"
-            upsert_env_file ".env.chat-api.dev" "GOOGLE_REDIRECT_URI" "https://dev-app.anticeil.com/redirect"
+            upsert_env_file ".env.chat-api.dev" "AP_FRONTEND_URL" "https://dev.anticeil.com"
+            upsert_env_file ".env.chat-api.dev" "GOOGLE_REDIRECT_URI" "https://dev.anticeil.com/redirect"
             upsert_env_file ".env.chat-api.dev" "AP_DEBUG_TOOLS" "true"
             upsert_env_file ".env.chat-api.dev" "AP_DISABLE_SIGNUP" "true"
             if [ -n "$AP_ENCRYPTION_KEY" ]; then

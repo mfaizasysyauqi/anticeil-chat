@@ -2,8 +2,8 @@ const DEV_HOSTNAME_PREFIXES = ['dev.', 'dev-'];
 const DEV_HOSTNAME_PARTS = ['localhost', '127.0.0.1'];
 
 const ANT_APPS_DIRECTORY_URL = {
-  development: 'https://dev-app.anticeil.com/antapps',
-  production: 'https://app.anticeil.com/antapps',
+  development: 'https://dev.anticeil.com/antapps',
+  production: 'https://anticeil.com/chat/antapps',
 };
 
 function isDevHostname(hostname: string): boolean {
