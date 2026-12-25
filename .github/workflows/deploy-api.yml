@@ -263,19 +263,22 @@ jobs:
               if curl -sf http://127.0.0.1:3008/api/v1/chat-api/health >/dev/null 2>&1; then
                 echo "Development API is healthy"
                 if [ -n "$AP_DEV_REVIEWER_EMAIL" ] && [ -n "$AP_DEV_REVIEWER_PASSWORD" ]; then
-                  docker exec -e "SEED_EMAIL=$AP_DEV_REVIEWER_EMAIL" -e "SEED_PASSWORD=$AP_DEV_REVIEWER_PASSWORD" anticeil-chat-api-dev bin/anticeil_chat_api rpc '
-                    email = System.fetch_env!("SEED_EMAIL") |> String.trim() |> String.downcase()
-                    hash = Bcrypt.hash_pwd_salt(System.fetch_env!("SEED_PASSWORD"), log_rounds: 10)
+                  EMAIL_B64=$(printf '%s' "$AP_DEV_REVIEWER_EMAIL" | base64 -w0)
+                  PASS_B64=$(printf '%s' "$AP_DEV_REVIEWER_PASSWORD" | base64 -w0)
+                  docker exec anticeil-chat-api-dev bin/anticeil_chat_api rpc "
+                    email = Base.decode64!(\"${EMAIL_B64}\") |> String.trim() |> String.downcase()
+                    password = Base.decode64!(\"${PASS_B64}\")
+                    hash = Bcrypt.hash_pwd_salt(password, log_rounds: 10)
                     Anticeil.Features.Auth.Service.Session.provision_and_issue_session(%{
                       email: email,
-                      firstName: "Anticeil",
-                      lastName: "Reviewer",
-                      provider: "EMAIL",
+                      firstName: \"Anticeil\",
+                      lastName: \"Reviewer\",
+                      provider: \"EMAIL\",
                       passwordHash: hash
                     })
-                    Anticeil.Core.Db.query(~s|UPDATE "user_identity" SET password = $1, verified = TRUE, updated = NOW() WHERE LOWER(email) = LOWER($2)|, [hash, email])
-                    IO.puts("Dev reviewer account synced")
-                  '
+                    Anticeil.Core.Db.query(~s|UPDATE \"user_identity\" SET password = \$1, verified = TRUE, updated = NOW() WHERE LOWER(email) = LOWER(\$2)|, [hash, email])
+                    IO.puts(\"Dev reviewer account synced\")
+                  "
                 fi
                 exit 0
               fi
