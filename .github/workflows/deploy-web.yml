@@ -53,7 +53,7 @@ jobs:
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
             echo "auth_email_only=true" >> "$GITHUB_OUTPUT"
             echo "base_path=/" >> "$GITHUB_OUTPUT"
-            echo "app_origin=https://dev-app.anticeil.com" >> "$GITHUB_OUTPUT"
+            echo "app_origin=https://dev.anticeil.com" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
@@ -93,7 +93,7 @@ jobs:
           cache-to: type=gha,mode=min,scope=web-arm64
 
   deploy-production:
-    name: Deploy Production (app.anticeil.com)
+    name: Deploy Production (anticeil.com/chat)
     needs: build
     if: github.ref_name == 'main'
     runs-on: ${{ inputs.runner || vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
@@ -137,7 +137,7 @@ jobs:
             exit 1
 
   deploy-development:
-    name: Deploy Development (dev-app.anticeil.com)
+    name: Deploy Development (dev.anticeil.com)
     needs: build
     if: github.ref_name != 'main'
     runs-on: ${{ inputs.runner || vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
