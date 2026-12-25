@@ -1,5 +1,5 @@
 const FLOW_API_BASE = (
-  (import.meta.env.VITE_ANTICEIL_FLOW_API_URL as string | undefined) || 'https://anticeil.com/api'
+  (import.meta.env.VITE_ANTICEIL_FLOW_API_URL as string | undefined) || 'https://flow.anticeil.com/api'
 ).replace(/\/+$/, '');
 
 export interface FlowBillingInfo {
