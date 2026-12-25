@@ -80,7 +80,7 @@ export function useAuthSession({ t, onResetAppState }: UseAuthSessionOptions) {
 
   const handleLogout = () => {
     const finishLogout = () => {
-      window.location.href = `${window.location.origin}/ai`;
+      window.location.href = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString();
     };
 
     const fallbackTimer = setTimeout(finishLogout, 5000);
