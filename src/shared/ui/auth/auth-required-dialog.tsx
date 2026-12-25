@@ -137,14 +137,14 @@ export function AuthRequiredDialog({
         className="p-0 bg-background overflow-y-auto custom-scrollbar select-none"
       >
         {/* Banner with colorful Anticeil colony mascots */}
-        <div className="auth-banner-gradient relative w-full h-32 sm:h-36 bg-gradient-to-br from-warning/15 via-primary/20 to-accent-purple/15 flex items-end justify-center overflow-hidden border-b border-border/60 shrink-0">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent pointer-events-none" />
+        <div className="auth-banner-gradient relative w-full h-44 sm:h-48 bg-background flex items-center justify-center overflow-hidden border-b border-border/60 shrink-0">
           <img
             src={`${import.meta.env.BASE_URL}images/auth-colony-banner.webp`}
             alt={t('Maskot Anticeil Colony')}
-            className="relative z-10 w-full h-full object-contain object-bottom px-2 pt-2 select-none pointer-events-none"
+            className="w-full h-full object-cover object-center select-none pointer-events-none"
             draggable={false}
           />
+          <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background/60 to-transparent pointer-events-none" />
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col items-center text-center space-y-3.5">
