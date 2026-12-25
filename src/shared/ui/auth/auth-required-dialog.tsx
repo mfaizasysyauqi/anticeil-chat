@@ -13,7 +13,6 @@ import { Badge } from '@/shared/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { useTranslation } from '@/core/i18n';
 import { Sparkles, Bot, QrCode, KeyRound, Mail } from 'lucide-react';
-import { AnticeilLogo } from '@/shared/ui/anticeil-logo';
 import { isDevLoginEnabled, MOCK_DEV_USERS } from '@/shared/hooks/use-auth-session';
 import { QrCodeLogin } from './qr-code-login';
 import { EmailAuthForm } from './email-auth-form';
@@ -137,12 +136,15 @@ export function AuthRequiredDialog({
         size="md"
         className="p-0 bg-background overflow-y-auto custom-scrollbar select-none"
       >
-        {/* Banner with gradient & Anticeil branding */}
-        <div className="auth-banner-gradient relative w-full h-20 sm:h-22 bg-gradient-to-br from-warning/15 via-primary/20 to-accent-purple/15 flex flex-col items-center justify-center border-b border-border/60 shrink-0">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/15 via-transparent to-transparent pointer-events-none" />
-          <div className="auth-banner-logo size-11 rounded-2xl bg-background/95 p-2 shadow-lg border border-border/80 flex items-center justify-center relative z-10">
-            <AnticeilLogo className="size-full text-foreground" />
-          </div>
+        {/* Banner with colorful Anticeil colony mascots */}
+        <div className="auth-banner-gradient relative w-full h-32 sm:h-36 bg-gradient-to-br from-warning/15 via-primary/20 to-accent-purple/15 flex items-end justify-center overflow-hidden border-b border-border/60 shrink-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent pointer-events-none" />
+          <img
+            src={`${import.meta.env.BASE_URL}images/auth-colony-banner.webp`}
+            alt={t('Maskot Anticeil Colony')}
+            className="relative z-10 w-full h-full object-contain object-bottom px-2 pt-2 select-none pointer-events-none"
+            draggable={false}
+          />
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col items-center text-center space-y-3.5">
