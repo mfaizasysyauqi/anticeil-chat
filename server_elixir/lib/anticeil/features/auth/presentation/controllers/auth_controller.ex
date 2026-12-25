@@ -95,6 +95,14 @@ defmodule Anticeil.Features.Auth.Presentation.Controllers.AuthController do
   end
 
   def sign_up(conn, params) do
+    if System.get_env("AP_DISABLE_SIGNUP") in ["true", "1"] do
+      conn |> put_status(403) |> json(%{message: "Registrasi dinonaktifkan pada lingkungan ini."})
+    else
+      do_sign_up(conn, params)
+    end
+  end
+
+  defp do_sign_up(conn, params) do
     params =
       Anticeil.Features.Auth.Presentation.Validators.AuthRequestValidator.validate_credentials(
         params
