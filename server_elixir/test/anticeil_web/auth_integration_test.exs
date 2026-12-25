@@ -138,6 +138,9 @@ defmodule AnticeilWeb.AuthIntegrationTest do
   end
 
   test "federated login builds provider URLs" do
+    System.put_env("GOOGLE_CLIENT_ID", "test-google-client")
+    on_exit(fn -> System.delete_env("GOOGLE_CLIENT_ID") end)
+
     google = request(:get, "/v1/authn/federated/login?providerName=google")
     assert google.status == 200
     assert Jason.decode!(google.resp_body)["loginUrl"] =~ "accounts.google.com"
