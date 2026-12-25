@@ -11,6 +11,8 @@ import { cn, getPasswordStrength } from '@/shared/utils';
 
 type EmailAuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify-notice';
 
+const isEmailOnlyAuth = import.meta.env.VITE_AUTH_EMAIL_ONLY === 'true';
+
 const PASSWORD_STRENGTH_META = {
   weak: { bars: 1, label: 'Lemah', barClass: 'bg-destructive', textClass: 'text-destructive' },
   medium: { bars: 2, label: 'Sedang', barClass: 'bg-warning', textClass: 'text-warning-text' },
@@ -186,6 +188,7 @@ export function EmailAuthForm({ onSuccess, onClose }: EmailAuthFormProps) {
   const strengthMeta = PASSWORD_STRENGTH_META[strength];
 
   const switchMode = (next: EmailAuthMode) => {
+    if (isEmailOnlyAuth && next === 'signup') return;
     setMode(next);
     setError(null);
     setNotice(null);
@@ -427,15 +430,19 @@ export function EmailAuthForm({ onSuccess, onClose }: EmailAuthFormProps) {
       <div className="flex items-center justify-between pt-0.5">
         {mode === 'signin' && (
           <>
-            <Button
-              type="button"
-              variant="link"
-              size="xs"
-              className="px-0 text-muted-foreground hover:text-foreground"
-              onClick={() => switchMode('signup')}
-            >
-              {t('Belum punya akun? Daftar')}
-            </Button>
+            {!isEmailOnlyAuth ? (
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="px-0 text-muted-foreground hover:text-foreground"
+                onClick={() => switchMode('signup')}
+              >
+                {t('Belum punya akun? Daftar')}
+              </Button>
+            ) : (
+              <span />
+            )}
             <Button
               type="button"
               variant="link"
