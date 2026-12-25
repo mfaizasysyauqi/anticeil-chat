@@ -19,6 +19,7 @@ import { QrCodeLogin } from './qr-code-login';
 import { EmailAuthForm } from './email-auth-form';
 
 type AuthTab = 'email' | 'sso' | 'qr';
+const isEmailOnlyAuth = import.meta.env.VITE_AUTH_EMAIL_ONLY === 'true';
 
 export interface AuthRequiredDialogProps {
   isOpen: boolean;
@@ -155,91 +156,97 @@ export function AuthRequiredDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <Tabs
-            value={authTab}
-            onValueChange={(value) => setAuthTab(value as AuthTab)}
-            className="w-full flex flex-col items-center gap-3"
-          >
-            <TabsList className="grid w-full max-w-xs grid-cols-3">
-              <TabsTrigger value="email" className="text-xs gap-1.5">
-                <Mail className="size-3.5 text-primary" />
-                <span>{t('Email')}</span>
-              </TabsTrigger>
-              <TabsTrigger value="sso" className="text-xs gap-1.5">
-                <KeyRound className="size-3.5 text-warning-text" />
-                <span>{t('SSO')}</span>
-              </TabsTrigger>
-              <TabsTrigger value="qr" className="text-xs gap-1.5">
-                <QrCode className="size-3.5 text-primary" />
-                <span>{t('QR')}</span>
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="email" className="mt-0 w-full">
+          {isEmailOnlyAuth ? (
+            <div className="w-full">
               <EmailAuthForm onClose={onClose} />
-            </TabsContent>
-
-            <TabsContent value="qr" className="mt-0 w-full animate-in fade-in duration-200">
-              <QrCodeLogin
-                onLoginSuccess={handleQrSuccess}
-                onSwitchToSso={() => setAuthTab('sso')}
-              />
-            </TabsContent>
-
-            <TabsContent
-              value="sso"
-              className="mt-0 w-full space-y-2 animate-in fade-in duration-200"
+            </div>
+          ) : (
+            <Tabs
+              value={authTab}
+              onValueChange={(value) => setAuthTab(value as AuthTab)}
+              className="w-full flex flex-col items-center gap-3"
             >
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => {
-                  onClose();
-                  onGoogleSignIn();
-                }}
-                className="w-full text-xs font-semibold"
-                title={t('Lanjutkan dengan Akun Google')}
-              >
-                <GoogleIcon />
-                <span className="truncate">{t('Lanjutkan dengan Google')}</span>
-              </Button>
+              <TabsList className="grid w-full max-w-xs grid-cols-3">
+                <TabsTrigger value="email" className="text-xs gap-1.5">
+                  <Mail className="size-3.5 text-primary" />
+                  <span>{t('Email')}</span>
+                </TabsTrigger>
+                <TabsTrigger value="sso" className="text-xs gap-1.5">
+                  <KeyRound className="size-3.5 text-warning-text" />
+                  <span>{t('SSO')}</span>
+                </TabsTrigger>
+                <TabsTrigger value="qr" className="text-xs gap-1.5">
+                  <QrCode className="size-3.5 text-primary" />
+                  <span>{t('QR')}</span>
+                </TabsTrigger>
+              </TabsList>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={handleMicrosoftClick}
-                className="w-full text-xs font-semibold"
-                title={t('Lanjutkan dengan Microsoft 365 / Entra ID')}
-              >
-                <MicrosoftIcon />
-                <span className="truncate">{t('Lanjutkan dengan Microsoft')}</span>
-              </Button>
+              <TabsContent value="email" className="mt-0 w-full">
+                <EmailAuthForm onClose={onClose} />
+              </TabsContent>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={handleOktaClick}
-                className="w-full text-xs font-semibold"
-                title={t('Lanjutkan dengan Okta / Auth0')}
-              >
-                <OktaIcon className="size-4 shrink-0 text-info-text" />
-                <span className="truncate">{t('Lanjutkan dengan Okta')}</span>
-              </Button>
+              <TabsContent value="qr" className="mt-0 w-full animate-in fade-in duration-200">
+                <QrCodeLogin
+                  onLoginSuccess={handleQrSuccess}
+                  onSwitchToSso={() => setAuthTab('sso')}
+                />
+              </TabsContent>
 
-              <Button
-                type="button"
-                variant="link"
-                size="xs"
-                onClick={() => setAuthTab('qr')}
-                className="w-full"
+              <TabsContent
+                value="sso"
+                className="mt-0 w-full space-y-2 animate-in fade-in duration-200"
               >
-                {t('Atau masuk dengan Scan Kode QR →')}
-              </Button>
-            </TabsContent>
-          </Tabs>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => {
+                    onClose();
+                    onGoogleSignIn();
+                  }}
+                  className="w-full text-xs font-semibold"
+                  title={t('Lanjutkan dengan Akun Google')}
+                >
+                  <GoogleIcon />
+                  <span className="truncate">{t('Lanjutkan dengan Google')}</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={handleMicrosoftClick}
+                  className="w-full text-xs font-semibold"
+                  title={t('Lanjutkan dengan Microsoft 365 / Entra ID')}
+                >
+                  <MicrosoftIcon />
+                  <span className="truncate">{t('Lanjutkan dengan Microsoft')}</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={handleOktaClick}
+                  className="w-full text-xs font-semibold"
+                  title={t('Lanjutkan dengan Okta / Auth0')}
+                >
+                  <OktaIcon className="size-4 shrink-0 text-info-text" />
+                  <span className="truncate">{t('Lanjutkan dengan Okta')}</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={() => setAuthTab('qr')}
+                  className="w-full"
+                >
+                  {t('Atau masuk dengan Scan Kode QR →')}
+                </Button>
+              </TabsContent>
+            </Tabs>
+          )}
 
           {/* Close / Later Button */}
           <Button
