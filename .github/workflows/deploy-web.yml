@@ -37,7 +37,7 @@ jobs:
       sha_tag: ${{ steps.vars.outputs.sha_tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Resolve image tag
         id: vars
@@ -49,7 +49,7 @@ jobs:
             echo "app_origin=https://anticeil.com" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
-            echo "dev_login=true" >> "$GITHUB_OUTPUT"
+            echo "dev_login=false" >> "$GITHUB_OUTPUT"
             echo "base_path=/" >> "$GITHUB_OUTPUT"
             echo "app_origin=https://dev-app.anticeil.com" >> "$GITHUB_OUTPUT"
           fi
