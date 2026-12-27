@@ -48,12 +48,14 @@ jobs:
             echo "auth_email_only=false" >> "$GITHUB_OUTPUT"
             echo "base_path=/chat/" >> "$GITHUB_OUTPUT"
             echo "app_origin=https://anticeil.com" >> "$GITHUB_OUTPUT"
+            echo "platform_url=https://flow.anticeil.com" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
             echo "auth_email_only=true" >> "$GITHUB_OUTPUT"
             echo "base_path=/" >> "$GITHUB_OUTPUT"
             echo "app_origin=https://dev.anticeil.com" >> "$GITHUB_OUTPUT"
+            echo "platform_url=https://dev-flow.anticeil.com" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
@@ -85,7 +87,7 @@ jobs:
             VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
             VITE_BASE_PATH=${{ steps.vars.outputs.base_path }}
             VITE_APP_ORIGIN=${{ steps.vars.outputs.app_origin }}
-            VITE_PLATFORM_URL=https://flow.anticeil.com
+            VITE_PLATFORM_URL=${{ steps.vars.outputs.platform_url }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_tag }}
