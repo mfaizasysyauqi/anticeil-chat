@@ -84,7 +84,7 @@ export function NectarHeroBanner({
             size="default"
             onClick={onSubscribe}
             disabled={subscribing !== null || isCurrentPlan}
-            className="bg-tier-nectar-foreground hover:bg-tier-nectar-foreground/90 text-tier-nectar font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
+            className="bg-tier-nectar-foreground enabled:hover:bg-tier-nectar-foreground/90 text-tier-nectar enabled:hover:text-tier-nectar font-black text-xs sm:text-sm h-9 px-5 rounded-xl shadow-lg cursor-pointer flex items-center gap-2"
           >
             <Zap className="size-4 fill-current text-tier-nectar-end" />
             <span>
