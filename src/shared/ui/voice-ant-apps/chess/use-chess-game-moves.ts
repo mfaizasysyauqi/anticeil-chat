@@ -2,7 +2,6 @@ import { useCallback, type ComponentProps } from 'react';
 import { Socket } from 'socket.io-client';
 import { Chess, Square } from 'chess.js';
 import type { Chessboard } from 'react-chessboard';
-import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import type { PlayerSeat } from '@/shared/ui/voice-ant-apps/chess-sidebar-panel';
@@ -67,7 +66,6 @@ export function useChessGameMoves({
         setSelectedSquare(null);
 
         if (gameCopy.isCheckmate()) {
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
           toast.success(t('Skakmat! Anda menang!'));
         }
 

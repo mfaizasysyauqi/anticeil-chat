@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import confetti from 'canvas-confetti';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import {
@@ -152,7 +151,6 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
       const resolvedDew =
         bonusDew ??
         (plan === 'royal_enterprise' ? 1000 : plan === 'nectar_boost' ? 200 : 50);
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       toast.success(
         plan === 'royal_enterprise'
           ? t('Selamat! Anda sekarang berlangganan Royal (+{{amount}} Bonus Dew)!', { amount: resolvedDew })
@@ -224,7 +222,6 @@ export function NectarSubtab({ theme: _theme }: NectarSubtabProps) {
     setSubscribing(subKey);
 
     const onGiftPaid = (code?: string) => {
-      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       toast.success(
         code
           ? t('Hadiah berhasil dibuat! Kode Voucher: {{code}} (tersimpan di Gift Inventory)', { code })

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import confetti from 'canvas-confetti';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -94,7 +93,6 @@ export function NectarRewardDialog({
                       if (res?.newBalance) {
                         window.dispatchEvent(new CustomEvent('anticeil_balance_changed', { detail: res.newBalance }));
                       }
-                      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
                       toast.success(t(res?.message || 'Hadiah pilihan berhasil diklaim!'));
                       onOpenChange(false);
                     } catch (err: any) {

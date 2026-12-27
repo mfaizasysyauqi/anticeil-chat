@@ -1,4 +1,3 @@
-import confetti from 'canvas-confetti';
 import { cn } from '@/shared/utils/index';
 import type { ColonyAttachment } from '@/core/types';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
@@ -92,7 +91,6 @@ export function AntAppInviteCard({
       <button
         type="button"
         onClick={() => {
-          confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
           onJoinAntApp?.(itemAct.appId, itemAct.channelId);
         }}
         className={cn(
