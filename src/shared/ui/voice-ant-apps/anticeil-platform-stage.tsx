@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import type { ColonyChannel } from '@/core/types';
-import { getFlowSsoUrl, getPlatformSsoUrl } from '@/shared/utils/platform-sso.ts';
+import { getFlowSsoUrl } from '@/shared/utils/platform-sso.ts';
 import { useTranslation } from '@/core/i18n/index';
 import { ExternalLink, AlertTriangle } from 'lucide-react';
 
@@ -23,10 +23,11 @@ export function AnticeilPlatformStage({
   const { t } = useTranslation();
   const [hasError, setHasError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
-  const [ssoUrl, setSsoUrl] = useState(() => getPlatformSsoUrl());
+  const [ssoUrl, setSsoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    setSsoUrl(null);
     void getFlowSsoUrl().then((url) => {
       if (active) setSsoUrl(url);
     });
@@ -36,7 +37,9 @@ export function AnticeilPlatformStage({
   }, [iframeKey]);
 
   const handleOpenNewTab = () => {
-    window.open(ssoUrl, '_blank', 'noopener,noreferrer');
+    if (ssoUrl) {
+      window.open(ssoUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleReload = () => {
@@ -73,7 +76,7 @@ export function AnticeilPlatformStage({
               </button>
             </div>
           </div>
-        ) : (
+        ) : ssoUrl ? (
           <iframe
             key={iframeKey}
             src={ssoUrl}
@@ -83,6 +86,10 @@ export function AnticeilPlatformStage({
             allow="clipboard-read; clipboard-write; fullscreen"
             onError={() => setHasError(true)}
           />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
+            {t('Menghubungkan ke Anticeil Flow...')}
+          </div>
         )}
       </div>
     </div>
