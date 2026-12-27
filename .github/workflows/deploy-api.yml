@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Copy API sources to the VM
         uses: appleboy/scp-action@v0.1.7
@@ -127,6 +127,10 @@ jobs:
             if [ -n "$AP_ENCRYPTION_KEY" ]; then
               upsert_env_file ".env.chat-api" "AP_ENCRYPTION_KEY" "$AP_ENCRYPTION_KEY"
             fi
+            if [ -f .env ]; then
+              FLOW_JWT_SECRET=$(grep -E '^(AP_JWT_SECRET|JWT_SECRET)=' .env | head -n1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")
+              [ -n "$FLOW_JWT_SECRET" ] && upsert_env_file ".env.chat-api" "AP_JWT_SECRET" "$FLOW_JWT_SECRET"
+            fi
             docker stop anticeil-chat-api 2>/dev/null || true
             docker rm anticeil-chat-api 2>/dev/null || true
             docker run -d \
@@ -177,7 +181,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Copy API sources to the VM
         uses: appleboy/scp-action@v0.1.7
@@ -265,6 +269,10 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "AP_DISABLE_SIGNUP" "true"
             if [ -n "$AP_ENCRYPTION_KEY" ]; then
               upsert_env_file ".env.chat-api.dev" "AP_ENCRYPTION_KEY" "$AP_ENCRYPTION_KEY"
+            fi
+            if [ -f .env ]; then
+              FLOW_JWT_SECRET=$(grep -E '^(AP_JWT_SECRET|JWT_SECRET)=' .env | head -n1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")
+              [ -n "$FLOW_JWT_SECRET" ] && upsert_env_file ".env.chat-api.dev" "AP_JWT_SECRET" "$FLOW_JWT_SECRET"
             fi
             docker stop anticeil-chat-api-dev 2>/dev/null || true
             docker rm anticeil-chat-api-dev 2>/dev/null || true
