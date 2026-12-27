@@ -74,11 +74,11 @@ export const openMidtransRedirectModal = (
 
   const card = document.createElement('div');
   card.style.cssText =
-    'width:min(460px,100%);height:min(680px,calc(100vh - 32px));display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#111318;border:1px solid rgba(255,255,255,0.12);box-shadow:0 24px 64px rgba(0,0,0,0.65);';
+    'width:min(460px,100%);height:min(680px,calc(100vh - 32px));display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,0.14);box-shadow:0 24px 64px rgba(0,0,0,0.65);';
 
   const header = document.createElement('div');
   header.style.cssText =
-    'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161922;border-bottom:1px solid rgba(255,255,255,0.08);color:#f3f4f6;font-family:inherit;font-size:13px;font-weight:600;';
+    'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#000;color:#f3f4f6;font-family:inherit;font-size:13px;font-weight:600;';
 
   const title = document.createElement('span');
   title.textContent = 'Checkout';
