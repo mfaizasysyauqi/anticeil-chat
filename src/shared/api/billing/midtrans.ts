@@ -81,7 +81,7 @@ export const openMidtransRedirectModal = (
     'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161922;border-bottom:1px solid rgba(255,255,255,0.08);color:#f3f4f6;font-family:inherit;font-size:13px;font-weight:600;';
 
   const title = document.createElement('span');
-  title.textContent = 'Anticeil Checkout';
+  title.textContent = 'Checkout';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
