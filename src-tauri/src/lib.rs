@@ -1513,7 +1513,7 @@ pub fn run() {
       if std::env::args().any(|arg| arg == "--minimized") {
         let _ = window.minimize();
       }
-      let _ = window.navigate("https://app.anticeil.com".parse().unwrap());
+      let _ = window.navigate("https://anticeil.com/chat".parse().unwrap());
 
       #[cfg(desktop)]
       {

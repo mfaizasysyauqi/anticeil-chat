@@ -5,9 +5,9 @@
   "local": true,
   "remote": {
     "urls": [
-      "https://app.anticeil.com",
-      "https://app.anticeil.com/*",
-      "https://app.anticeil.com/**"
+      "https://anticeil.com",
+      "https://anticeil.com/*",
+      "https://anticeil.com/**"
     ]
   },
   "windows": [
