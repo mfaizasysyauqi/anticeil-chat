@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import confetti from 'canvas-confetti';
 import { checkTextRateLimit, recordTextMessage } from '@/shared/utils/text-limit';;
 
 import { messagesApi as messageApi } from '@/shared/api/chat/messages-api';
@@ -184,7 +183,6 @@ export function useMessageMedia(options: UseMessageActionsOptions) {
         if (list.some((m) => m.id === saved.id)) return prev;
         return { ...prev, [activeChannel.id]: [...list, saved] };
       });
-      confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
       toast.success(t('Hadiah {{name}} berhasil dibayar via {{gateway}} dan terkirim! 🎉', { name: giftTitle, gateway: gatewayName }));
     };
 

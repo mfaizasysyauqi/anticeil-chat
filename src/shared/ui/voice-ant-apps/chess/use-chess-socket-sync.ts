@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Socket } from 'socket.io-client';
 import { Chess, Square } from 'chess.js';
-import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { useTranslation } from '@/core/i18n/index';
 import type { PlayerSeat } from '@/shared/ui/voice-ant-apps/chess-sidebar-panel';
@@ -67,7 +66,6 @@ export function useChessSocketSync({
           }
 
           if (newGame.isCheckmate()) {
-            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
             toast.success(t('Skakmat! Permainan selesai.'));
           }
         } catch (err) {

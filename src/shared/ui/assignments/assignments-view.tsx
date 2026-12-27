@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Backpack, CheckCircle2, AlertCircle } from 'lucide-react';
 import dayjs from 'dayjs';
-import confetti from 'canvas-confetti';
 import { EmptyState } from '@/shared/ui/empty';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { cn } from '@/shared/utils';
@@ -110,13 +109,6 @@ export function AssignmentsView({
     const willBeDone = !isCurrentlyDone;
 
     if (willBeDone) {
-      try {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-        });
-      } catch {}
       toast.success(t('Tugas ditandai selesai!'));
     }
 

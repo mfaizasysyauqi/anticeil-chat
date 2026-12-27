@@ -1,6 +1,5 @@
 import { Check, ExternalLink, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -156,7 +155,6 @@ export function GiftAttachmentCard({
           disabled={claimed}
           onClick={async () => {
             onClaimed(true);
-            confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
             toast.success(`🎉 ${t('Hadiah berhasil diklaim ke akun Anda!')}`);
             await messageApi.claimGift(
               messageId,

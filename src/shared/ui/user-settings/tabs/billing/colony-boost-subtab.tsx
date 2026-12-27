@@ -3,7 +3,6 @@ import { Gem, Zap, Sparkles, ShoppingBag } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
-import confetti from 'canvas-confetti';
 import { coloniesApi } from '@/shared/api/colonies/colonies-api';
 import {
   subscriptionsApi,
@@ -71,7 +70,6 @@ export function ColonyBoostSubtab({
     }
     try {
       const res = await coloniesApi.boostHub(colony.id);
-      confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
       setBoostedColonies((prev) => ({
         ...prev,
         [colony.id]:
@@ -135,7 +133,6 @@ export function ColonyBoostSubtab({
           }
           const latestSub = await subscriptionsApi.getSubscription();
           setUserSub(latestSub);
-          confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
           toast.success(t('Pembayaran berhasil! {{name}} telah aktif!', { name: pack.name }));
           setIsBuyBoostDialogOpen(false);
         },

@@ -1,6 +1,5 @@
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import confetti from 'canvas-confetti';
 import { uploadMediaToR2, isAnimatedGifUrl } from '@/shared/utils/upload';
 import { toast } from 'sonner';
 import { coloniesApi as colonyApi } from '@/shared/api/colonies/colonies-api';
@@ -129,7 +128,6 @@ export function useBoostTab({
     setIsBoostingServer(true);
     try {
       const { res, status } = await boostMutation.mutateAsync();
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       setBoostsCount(res.boostsCount);
       setBoostTier(res.boostTier);
       if (status) setBoostStatus(status as ColonyBoostStatus);
