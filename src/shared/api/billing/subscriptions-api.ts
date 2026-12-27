@@ -11,7 +11,7 @@ import type {
   MidtransTokenResponse,
   MidtransVerifyResponse,
 } from '@/shared/api/billing/subscriptions-types';
-import { DEFAULT_MIDTRANS_CLIENT_KEY, getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
+import { DEFAULT_MIDTRANS_CLIENT_KEY, openMidtransSnap } from '@/shared/api/billing/midtrans';
 
 export type {
   SubscriptionCredit,
@@ -198,23 +198,7 @@ export const subscriptionsApi = {
           opts.checkoutPayload?.cycle ?? 'month',
         );
 
-    await loadMidtransSnap(token.clientKey, token.isProduction);
-    const snap = getSnap();
-
-    if (!snap || !token.snapToken || !token.clientKey) {
-      opts.onDone?.();
-      if (token.redirectUrl) {
-        toast.info(
-          opts.redirectMessage ||
-            t('Selesaikan pembayaran di tab baru, lalu cek status transaksi di tab Tagihan.'),
-        );
-        window.location.assign(token.redirectUrl);
-        return;
-      }
-      throw new Error(t('Gagal membuka pembayaran Midtrans.'));
-    }
-
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       let settled = false;
       const finish = () => {
         if (settled) return;
@@ -240,28 +224,45 @@ export const subscriptionsApi = {
         }
       };
 
-      snap.pay(token.snapToken, {
-        onSuccess: () => {
+      void openMidtransSnap({
+        snapToken: token.snapToken,
+        redirectUrl: token.redirectUrl,
+        clientKey: token.clientKey,
+        isProduction: token.isProduction,
+        callbacks: {
+          onSuccess: () => {
+            void verify();
+          },
+          onPending: () => {
+            toast.info(
+              opts.pendingMessage ||
+                t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
+            );
+            finish();
+          },
+          onError: () => {
+            toast.error(opts.errorMessage || t('Pembayaran gagal atau dibatalkan.'));
+            finish();
+          },
+          onClose: () => {
+            toast.info(
+              opts.openMessage ||
+                t('Jendela pembayaran ditutup. Cek status transaksi di tab Tagihan.'),
+            );
+            finish();
+          },
+        },
+        onIframeClose: () => {
           void verify();
         },
-        onPending: () => {
-          toast.info(
-            opts.pendingMessage ||
-              t('Pembayaran pending. Silakan selesaikan pembayaran di QRIS atau Virtual Account Anda.'),
-          );
-          finish();
-        },
-        onError: () => {
-          toast.error(opts.errorMessage || t('Pembayaran gagal atau dibatalkan.'));
-          finish();
-        },
-        onClose: () => {
-          toast.info(
-            opts.openMessage ||
-              t('Jendela pembayaran ditutup. Cek status transaksi di tab Tagihan.'),
-          );
-          finish();
-        },
+      }).then((mode) => {
+        if (mode === 'none') {
+          opts.onDone?.();
+          if (!settled) {
+            settled = true;
+            reject(new Error(t('Gagal membuka pembayaran Midtrans.')));
+          }
+        }
       });
     });
   },

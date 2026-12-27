@@ -225,7 +225,18 @@ export function BillingTransactionsSection({
                           variant="default"
                           onClick={() => {
                             const safeUrl = sanitizeHref(tx.paymentUrl);
-                            if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                            if (safeUrl) {
+                              void import('@/shared/api/billing/midtrans').then(({ openMidtransSnap }) =>
+                                openMidtransSnap({
+                                  snapToken: tx.snapToken ?? undefined,
+                                  redirectUrl: safeUrl,
+                                  onIframeClose: () => onVerify(tx),
+                                  callbacks: {
+                                    onSuccess: () => onVerify(tx),
+                                  },
+                                }),
+                              );
+                            }
                           }}
                           className="text-xs h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
                         >

@@ -15,7 +15,7 @@ import {
   type CopilotEntitlementStateDto,
   type DewTopupPackDto,
 } from '@/shared/api/copilot/copilot-api';
-import { getSnap, loadMidtransSnap } from '@/shared/api/billing/midtrans';
+import { openMidtransSnap } from '@/shared/api/billing/midtrans';
 import { subscriptionsApi } from '@/shared/api/billing/subscriptions-api';
 import { shopApi } from '@/shared/api/shop/shop-api';
 import { pendingTopup } from '@/shared/utils/pending-topup';
@@ -201,14 +201,6 @@ export function DewTopupPanel({
     }
   };
 
-  const openRedirect = (redirectUrl?: string) => {
-    if (redirectUrl) {
-      window.location.assign(redirectUrl);
-    } else {
-      toast.error(t('Gagal membuka pembayaran Midtrans.'));
-    }
-  };
-
   const handleTopupCheckout = async (packId: string) => {
     setTopupBusyPack(packId);
     try {
@@ -224,23 +216,22 @@ export function DewTopupPanel({
       setPendingOrder({ orderId: res.orderId, redirectUrl: res.redirectUrl });
       pendingTopup.save({ orderId: res.orderId, redirectUrl: res.redirectUrl });
 
-      await loadMidtransSnap(res.clientKey, res.isProduction);
-      const snap = getSnap();
-
-      if (snap && res.snapToken && res.clientKey) {
-        try {
-          snap.pay(res.snapToken, {
-            onSuccess: () => void verifyTopup(res.orderId),
-            onPending: () => toast.info(t('Pembayaran pending. Selesaikan lalu klik Verifikasi.')),
-            onError: () => toast.error(t('Pembayaran gagal atau dibatalkan.')),
-            onClose: () =>
-              toast.info(t('Jendela pembayaran ditutup. Klik Verifikasi setelah membayar.')),
-          });
-        } catch {
-          openRedirect(res.redirectUrl);
-        }
-      } else {
-        openRedirect(res.redirectUrl);
+      const mode = await openMidtransSnap({
+        snapToken: res.snapToken,
+        redirectUrl: res.redirectUrl,
+        clientKey: res.clientKey,
+        isProduction: res.isProduction,
+        callbacks: {
+          onSuccess: () => void verifyTopup(res.orderId),
+          onPending: () => toast.info(t('Pembayaran pending. Selesaikan lalu klik Verifikasi.')),
+          onError: () => toast.error(t('Pembayaran gagal atau dibatalkan.')),
+          onClose: () =>
+            toast.info(t('Jendela pembayaran ditutup. Klik Verifikasi setelah membayar.')),
+        },
+        onIframeClose: () => void verifyTopup(res.orderId),
+      });
+      if (mode === 'none') {
+        toast.error(t('Gagal membuka pembayaran Midtrans.'));
       }
     } catch (err: any) {
       toast.error(err?.message || t('Gagal memulai checkout top-up Dew.'));
