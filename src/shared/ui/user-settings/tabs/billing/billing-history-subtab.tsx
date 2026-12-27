@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/utils/index';
@@ -6,32 +6,17 @@ import { useTranslation } from '@/core/i18n/index';
 import { toast } from 'sonner';
 import {
   billingApi,
-  type PaymentMethodItem,
   type TransactionItem,
 } from '@/shared/api/billing/billing-api';
 import { shopApi } from '@/shared/api/shop/shop-api';
-import { billingHistoryUtils } from '@/shared/ui/user-settings/tabs/billing/billing-history-utils.tsx';
-import { BillingPaymentMethodsSection } from '@/shared/ui/user-settings/tabs/billing/billing-payment-methods-section.tsx';
 import { BillingTransactionsSection } from '@/shared/ui/user-settings/tabs/billing/billing-transactions-section.tsx';
-import { BillingAddMethodDialog } from '@/shared/ui/user-settings/tabs/billing/billing-add-method-dialog.tsx';
 import { BillingReceiptDialog } from '@/shared/ui/user-settings/tabs/billing/billing-receipt-dialog.tsx';
 
 export function BillingHistorySubtab() {
   const { t, locale } = useTranslation();
-  const [savedPaymentMethods, setSavedPaymentMethods] = useState<PaymentMethodItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  // Add payment method modal state
-  const [isAddMethodOpen, setIsAddMethodOpen] = useState(false);
-  const [methodType, setMethodType] = useState<PaymentMethodItem['type']>('e-wallet');
-  const [methodProvider, setMethodProvider] = useState('QRIS');
-  const [methodAccount, setMethodAccount] = useState('');
-  const [methodLabel, setMethodLabel] = useState('');
-  const [methodSetDefault, setMethodSetDefault] = useState(true);
-  const [isAdding, setIsAdding] = useState(false);
-  const [updatingPmId, setUpdatingPmId] = useState<string | null>(null);
 
   // Transactions filter & action states
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,11 +30,7 @@ export function BillingHistorySubtab() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const [pms, txs] = await Promise.all([
-        billingApi.getPaymentMethods(),
-        billingApi.getTransactions(),
-      ]);
-      setSavedPaymentMethods(pms);
+      const txs = await billingApi.getTransactions();
       setTransactions(txs);
     } catch (err: any) {
       setLoadError(err?.message || 'Gagal memuat data tagihan dari server');
@@ -61,75 +42,6 @@ export function BillingHistorySubtab() {
   useEffect(() => {
     void loadBillingData();
   }, [loadBillingData]);
-
-  const openAddMethodModal = () => {
-    setMethodType('e-wallet');
-    setMethodProvider('QRIS');
-    setMethodAccount('');
-    setMethodLabel('');
-    setMethodSetDefault(savedPaymentMethods.length === 0);
-    setIsAddMethodOpen(true);
-  };
-
-  const handleMethodTypeChange = (nextType: PaymentMethodItem['type']) => {
-    setMethodType(nextType);
-    setMethodProvider(billingHistoryUtils.PROVIDERS_BY_TYPE[nextType][0]);
-  };
-
-  const handleSavePaymentMethod = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (methodType === 'card') return;
-    if (!methodAccount.trim()) {
-      toast.error(t('Masukkan nomor akun, VA, atau 4 digit terakhir kartu.'));
-      return;
-    }
-    setIsAdding(true);
-    try {
-      await billingApi.addPaymentMethod({
-        type: methodType,
-        provider: methodProvider,
-        accountNumber: methodAccount.trim(),
-        name: methodLabel.trim() || methodProvider,
-        isDefault: methodSetDefault,
-      });
-      const updated = await billingApi.getPaymentMethods();
-      setSavedPaymentMethods(updated);
-      setIsAddMethodOpen(false);
-      toast.success(t('Metode pembayaran berhasil disimpan!'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menambahkan metode pembayaran'));
-    } finally {
-      setIsAdding(false);
-    }
-  };
-
-  const handleSetDefaultPaymentMethod = async (id: string) => {
-    setUpdatingPmId(id);
-    try {
-      await billingApi.updatePaymentMethod(id, { isDefault: true });
-      const updated = await billingApi.getPaymentMethods();
-      setSavedPaymentMethods(updated);
-      toast.success(t('Metode pembayaran utama diperbarui.'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal mengubah metode pembayaran utama'));
-    } finally {
-      setUpdatingPmId(null);
-    }
-  };
-
-  const handleDeletePaymentMethod = async (id: string) => {
-    setUpdatingPmId(id);
-    try {
-      await billingApi.deletePaymentMethod(id);
-      const updated = await billingApi.getPaymentMethods();
-      setSavedPaymentMethods(updated);
-      toast.success(t('Metode pembayaran dihapus'));
-    } catch (err: any) {
-      toast.error(err?.message || t('Gagal menghapus metode pembayaran'));
-    } finally {
-      setUpdatingPmId(null);
-    }
-  };
 
   const handleVerifyTransaction = async (tx: TransactionItem) => {
     setVerifyingTxId(tx.id);
@@ -223,7 +135,7 @@ export function BillingHistorySubtab() {
         <div>
           <h2 className="text-xl font-bold text-foreground">{t('Billing & Transactions')}</h2>
           <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-            {t('Kelola metode pembayaran, tagihan langganan Nectar, Colony Boost, dan kuitansi transaksi resmi.')}
+            {t('Kelola tagihan langganan Nectar, Colony Boost, dan kuitansi transaksi resmi.')}
           </p>
         </div>
         <Button
@@ -254,20 +166,7 @@ export function BillingHistorySubtab() {
         </div>
       )}
 
-      {/* ── 1. PAYMENT METHODS ── */}
-      <BillingPaymentMethodsSection
-        isLoading={isLoading}
-        savedPaymentMethods={savedPaymentMethods}
-        updatingPmId={updatingPmId}
-        onSetDefault={handleSetDefaultPaymentMethod}
-        onDelete={handleDeletePaymentMethod}
-        onAdd={openAddMethodModal}
-      />
-
-      {/* Divider */}
-      <div className="border-t border-border/50" />
-
-      {/* ── 2. TRANSACTION HISTORY ── */}
+      {/* ── TRANSACTION HISTORY ── */}
       <BillingTransactionsSection
         isLoading={isLoading}
         filteredTransactions={filteredTransactions}
@@ -285,25 +184,7 @@ export function BillingHistorySubtab() {
         onOpenReceipt={setSelectedTxForReceipt}
       />
 
-      {/* ── ADD PAYMENT METHOD MODAL DIALOG ── */}
-      <BillingAddMethodDialog
-        open={isAddMethodOpen}
-        onOpenChange={setIsAddMethodOpen}
-        methodType={methodType}
-        onMethodTypeChange={handleMethodTypeChange}
-        methodProvider={methodProvider}
-        setMethodProvider={setMethodProvider}
-        methodAccount={methodAccount}
-        setMethodAccount={setMethodAccount}
-        methodLabel={methodLabel}
-        setMethodLabel={setMethodLabel}
-        methodSetDefault={methodSetDefault}
-        setMethodSetDefault={setMethodSetDefault}
-        isAdding={isAdding}
-        onSubmit={handleSavePaymentMethod}
-      />
-
-      {/* ── 3. INVOICE / RECEIPT MODAL DIALOG ── */}
+      {/* ── INVOICE / RECEIPT MODAL DIALOG ── */}
       <BillingReceiptDialog
         selectedTxForReceipt={selectedTxForReceipt}
         onClose={() => setSelectedTxForReceipt(null)}

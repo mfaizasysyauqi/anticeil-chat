@@ -106,7 +106,6 @@ export function buildUserSettingsNavGroups({
             label: t('Billing'),
             icon: <Receipt className="size-4" />,
             subItems: [
-              { id: 'billing-payment-methods', label: t('Payment Methods') },
               { id: 'billing-transaction-history', label: t('Transaction History') },
             ],
           },
