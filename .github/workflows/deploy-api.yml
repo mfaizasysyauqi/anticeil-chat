@@ -258,7 +258,8 @@ jobs:
             upsert_env_file ".env.chat-api.dev" "RESEND_API_KEY" "$RESEND_API_KEY"
             upsert_env_file ".env.chat-api.dev" "RESEND_FROM_EMAIL" "$RESEND_FROM_EMAIL"
             upsert_env_file ".env.chat-api.dev" "RESEND_REPLY_TO" "$RESEND_REPLY_TO"
-            upsert_env_file ".env.chat-api.dev" "TURNSTILE_SECRET_KEY" "$TURNSTILE_SECRET_KEY"
+            grep -v "^TURNSTILE_SECRET_KEY=" .env.chat-api.dev > .env.chat-api.dev.tmp || true
+            mv .env.chat-api.dev.tmp .env.chat-api.dev
             upsert_env_file ".env.chat-api.dev" "AP_LOCAL_STT_URL" "$AP_LOCAL_STT_URL"
             upsert_env_file ".env.chat-api.dev" "AP_LOCAL_STT_MODEL" 'small'
             upsert_env_file ".env.chat-api.dev" "NOTION_CLIENT_ID" "$NOTION_CLIENT_ID"

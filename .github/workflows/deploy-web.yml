@@ -49,6 +49,7 @@ jobs:
             echo "base_path=/chat/" >> "$GITHUB_OUTPUT"
             echo "app_origin=https://anticeil.com" >> "$GITHUB_OUTPUT"
             echo "platform_url=https://flow.anticeil.com" >> "$GITHUB_OUTPUT"
+            echo "turnstile_site_key=${{ secrets.VITE_TURNSTILE_SITE_KEY }}" >> "$GITHUB_OUTPUT"
           else
             echo "tag=dev" >> "$GITHUB_OUTPUT"
             echo "dev_login=false" >> "$GITHUB_OUTPUT"
@@ -56,6 +57,7 @@ jobs:
             echo "base_path=/" >> "$GITHUB_OUTPUT"
             echo "app_origin=https://dev.anticeil.com" >> "$GITHUB_OUTPUT"
             echo "platform_url=https://dev-flow.anticeil.com" >> "$GITHUB_OUTPUT"
+            echo "turnstile_site_key=" >> "$GITHUB_OUTPUT"
           fi
           echo "sha_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
@@ -84,7 +86,7 @@ jobs:
           build-args: |
             VITE_ENABLE_DEV_LOGIN=${{ steps.vars.outputs.dev_login }}
             VITE_AUTH_EMAIL_ONLY=${{ steps.vars.outputs.auth_email_only }}
-            VITE_TURNSTILE_SITE_KEY=${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+            VITE_TURNSTILE_SITE_KEY=${{ steps.vars.outputs.turnstile_site_key }}
             VITE_BASE_PATH=${{ steps.vars.outputs.base_path }}
             VITE_APP_ORIGIN=${{ steps.vars.outputs.app_origin }}
             VITE_PLATFORM_URL=${{ steps.vars.outputs.platform_url }}
