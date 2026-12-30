@@ -6,12 +6,33 @@ import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        View contentView = findViewById(android.R.id.content);
+        if (contentView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
+                Insets insets = windowInsets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                                | WindowInsetsCompat.Type.displayCutout()
+                                | WindowInsetsCompat.Type.ime()
+                );
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(contentView);
+        }
 
         bridge.getWebView().addJavascriptInterface(new ThemeBridge(), "AnticeilNativeTheme");
         bridge.getWebView().addJavascriptInterface(new AppInfoBridge(), "AnticeilNativeApp");
@@ -61,6 +82,18 @@ public class MainActivity extends BridgeActivity {
             getWindow().setNavigationBarColor(parsed);
 
             View decor = getWindow().getDecorView();
+            decor.setBackgroundColor(parsed);
+            View contentView = findViewById(android.R.id.content);
+            if (contentView != null) {
+                contentView.setBackgroundColor(parsed);
+            }
+
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), decor);
+            if (controller != null) {
+                controller.setAppearanceLightStatusBars(lightIcons);
+                controller.setAppearanceLightNavigationBars(lightIcons);
+            }
+
             int flags = decor.getSystemUiVisibility();
 
             if (lightIcons) {
