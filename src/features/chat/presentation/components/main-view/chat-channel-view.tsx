@@ -177,16 +177,6 @@ export function ChatChannelView(props: ChatChannelViewProps) {
     </>
   ) : isForumChannel ? (
     <>
-      <div className="relative min-w-0 flex-1 max-w-xs">
-        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-        <Input
-          value={forumSearchQuery}
-          onChange={(e) => setForumSearchQuery(e.target.value)}
-          placeholder={t('Search or create a post...')}
-          className="h-8 pl-8 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
-        />
-      </div>
-
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -225,6 +215,16 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         <Plus className="size-4" />
         <span className="hidden sm:inline">{t('New Post')}</span>
       </Button>
+
+      <div className="relative min-w-0 flex-1 max-w-xs">
+        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Input
+          value={forumSearchQuery}
+          onChange={(e) => setForumSearchQuery(e.target.value)}
+          placeholder={t('Search or create a post...')}
+          className="h-8 pl-8 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
+        />
+      </div>
     </>
   ) : undefined;
 
