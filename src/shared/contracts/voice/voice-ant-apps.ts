@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -244,6 +244,30 @@ export const ANT_APPS: AntAppDefinition[] = [
     ],
     overviewLong: 'Papan catur interaktif realtime yang dapat dimainkan baik di dalam voice channel bersama rekan tim maupun secara mandiri. Dilengkapi sistem validasi langkah akurat dan mode tanding bot cerdas.',
     howToPlay: 'Geser bidak catur di atas papan sesuai aturan legal. Aktifkan Mode Bot AI untuk bermain solo atau bertanding dengan teman dalam room suara.',
+  },
+  {
+    id: 'color-cards',
+    title: 'Color Cards',
+    bannerTitle: 'COLOR CARDS',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-primary to-surface-elevated',
+    bannerImage: appBanner('color-cards-banner.svg'),
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: Spade,
+    tagline: 'Game kartu 3D di meja kayu kenari bersama 3 bot AI...',
+    description: 'Habiskan seluruh kartu Anda lebih dulu melawan 3 semut AI di meja kayu kenari.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'External AntApp',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    screenshots: [appBanner('color-cards-banner.svg')],
+    launchUrl: 'https://color-cards.m-faizasysyauqi.workers.dev',
+    overviewLong: 'Color Cards adalah game kartu 3D bergaya UNO di atas meja kayu kenari melawan 3 karakter semut AI, terhubung ke channel Anticeil melalui AntApps Bridge.',
+    howToPlay: 'Pilih karakter semut, cocokkan warna atau angka kartu teratas, tekan SATU! saat tersisa 1 kartu, dan tangkap bot yang lupa berteriak SATU!.',
   },
   {
     id: 'whiteboard',

@@ -3,6 +3,7 @@ import { Sparkles, Terminal } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { ColonyChannel, Colony } from '@/core/types';
+import { getAntApp } from '@/shared/contracts/ant-apps/ant-apps-registry';
 import { useTranslation } from '@/core/i18n/index';
 
 interface ActivitySocket {
@@ -45,7 +46,10 @@ export function InstalledAntAppStage({
     }
   })();
 
-  const launchUrl = (installedApp as { launchUrl?: string } | undefined)?.launchUrl || customApp?.launchUrl;
+  const launchUrl =
+    (installedApp as { launchUrl?: string } | undefined)?.launchUrl ||
+    customApp?.launchUrl ||
+    getAntApp(appId)?.launchUrl;
 
   const targetOrigin = useMemo(() => {
     if (!launchUrl || typeof window === 'undefined') return null;
