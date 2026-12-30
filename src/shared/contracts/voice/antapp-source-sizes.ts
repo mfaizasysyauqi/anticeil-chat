@@ -6,7 +6,6 @@ export const ANTAPP_SOURCE_SIZES: Record<string, number> = {
   'notetaker': 68983,
   'chess': 57599,
   'interview-copilot': 53319,
-  'color-cards': 35172,
   'pdf-toolkit': 25220,
   'whiteboard': 12474,
   'screenshare': 11302,
