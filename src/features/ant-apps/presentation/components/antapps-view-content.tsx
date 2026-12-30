@@ -43,7 +43,8 @@ export function AntAppsViewContent({
       {!searchQuery && activeCategory === 'all' && (
         <AntAppsViewFeaturedHero
           featuredApp={catalog.featuredApp}
-          onOpen={() => catalog.handleOpenDetail(catalog.featuredApp)}
+          heroApps={catalog.filteredApps.slice(0, 4)}
+          onOpenApp={catalog.handleOpenDetail}
         />
       )}
 
