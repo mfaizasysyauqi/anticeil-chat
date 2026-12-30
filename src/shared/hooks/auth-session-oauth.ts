@@ -3,6 +3,21 @@ import { Capacitor } from '@capacitor/core';
 import { api } from '@/core/network/api';
 import { getOAuthRedirectUri } from '@/shared/utils/oauth-redirect-uri';
 
+function openOAuthUrl(url: string): void {
+  if (Capacitor.isNativePlatform()) {
+    const bridge = (window as unknown as {
+      AnticeilNativeApp?: { openExternalUrl?: (target: string) => void };
+    }).AnticeilNativeApp;
+    if (typeof bridge?.openExternalUrl === 'function') {
+      bridge.openExternalUrl(url);
+      return;
+    }
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (opened) return;
+  }
+  window.location.href = url;
+}
+
 function federatedLoginUrl(providerName: string): string {
   const params = new URLSearchParams({ providerName, redirectUri: getOAuthRedirectUri() });
   if (Capacitor.isNativePlatform()) params.set('native', '1');
@@ -47,7 +62,7 @@ export async function startGoogleSignIn({ t }: { t: Translate }): Promise<void> 
     const finalUrl = new URL(loginUrlStr);
     finalUrl.searchParams.set('prompt', 'select_account');
 
-    window.location.href = finalUrl.toString();
+    openOAuthUrl(finalUrl.toString());
     return;
   } catch (err: any) {
     console.error('Google OAuth initiation failed:', err);
@@ -85,7 +100,7 @@ export async function startMicrosoftSignIn({ t }: { t: Translate }): Promise<voi
     toast.success(t('Membuka Microsoft Sign-In...'), { id: 'ms-oauth' });
     const finalUrl = new URL(loginUrlStr);
     finalUrl.searchParams.set('prompt', 'select_account');
-    window.location.href = finalUrl.toString();
+    openOAuthUrl(finalUrl.toString());
     return;
   } catch (err: any) {
     console.error('Microsoft OAuth initiation failed:', err);
@@ -121,7 +136,7 @@ export async function startOktaSignIn({ t }: { t: Translate }): Promise<void> {
     }
 
     toast.success(t('Membuka Okta Sign-In...'), { id: 'okta-oauth' });
-    window.location.href = loginUrlStr;
+    openOAuthUrl(loginUrlStr);
     return;
   } catch (err: any) {
     console.error('Okta OAuth initiation failed:', err);

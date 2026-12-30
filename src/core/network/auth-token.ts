@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 let memoryToken: string | null = null;
 
 export function setMemoryToken(token: string | null): void {
@@ -25,7 +27,7 @@ export function persistAuthToken(token: string): void {
   setMemoryToken(token);
 
   try {
-    if (isDesktopRuntime()) {
+    if (isPersistentNativeRuntime()) {
       localStorage.setItem('token', token);
       localStorage.setItem('ap_token', token);
     } else {
@@ -36,7 +38,7 @@ export function persistAuthToken(token: string): void {
 }
 
 export function cleanupLegacyTokenStorage(): void {
-  if (typeof localStorage === 'undefined' || isDesktopRuntime()) return;
+  if (typeof localStorage === 'undefined' || isPersistentNativeRuntime()) return;
 
   try {
     localStorage.removeItem('token');
@@ -44,8 +46,9 @@ export function cleanupLegacyTokenStorage(): void {
   } catch {}
 }
 
-function isDesktopRuntime(): boolean {
+function isPersistentNativeRuntime(): boolean {
   if (typeof window === 'undefined') return false;
+  if (Capacitor.isNativePlatform()) return true;
   const w = window as typeof window & { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown };
   return Boolean(w.__TAURI_INTERNALS__ || w.__TAURI__);
 }
