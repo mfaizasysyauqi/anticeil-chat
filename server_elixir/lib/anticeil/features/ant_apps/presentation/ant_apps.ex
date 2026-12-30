@@ -41,6 +41,60 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
       svg: "/images/apps/gilded-chess-banner.png",
       png: "/images/apps/gilded-chess-banner.png"
     },
+    "color-cards" => %{
+      title: "Color Cards – Anticeil Chat",
+      description: "Habiskan seluruh kartu Anda lebih dulu melawan 3 semut AI di meja kayu kenari.",
+      svg: "/images/apps/color-cards-banner.png",
+      png: "/images/apps/color-cards-banner.png"
+    },
+    "orb-feast" => %{
+      title: "Orb Feast – Anticeil Chat",
+      description: "Arena pertarungan orb: makan pelet & orb lebih kecil, belah diri untuk mengejar lawan.",
+      svg: "/images/apps/orb-feast-banner.png",
+      png: "/images/apps/orb-feast-banner.png"
+    },
+    "ludo-portal" => %{
+      title: "Ludo Portal – Anticeil Chat",
+      description: "Game papan Ludo 3D di meja kayu dengan kotak misteri dan pintu rahasia.",
+      svg: "/images/apps/ludo-portal-banner.png",
+      png: "/images/apps/ludo-portal-banner.png"
+    },
+    "worm-coil" => %{
+      title: "Worm Coil – Anticeil Chat",
+      description: "Kendalikan cacing neon di arena gelap, kumpulkan orb energi, dan jebak lawan.",
+      svg: "/images/apps/worm-coil-banner.png",
+      png: "/images/apps/worm-coil-banner.png"
+    },
+    "jolly-tycoon" => %{
+      title: "Jolly Tycoon – Anticeil Chat",
+      description: "Game papan taipan properti 3D: beli tanah, bangun hotel, dan menangkan Pelelangan Kilat.",
+      svg: "/images/apps/jolly-tycoon-banner.png",
+      png: "/images/apps/jolly-tycoon-banner.png"
+    },
+    "wonder-ladders" => %{
+      title: "Wonder Ladders – Anticeil Chat",
+      description: "Game papan ular tangga 3D interaktif menuju petak 100 dengan Kejutan Ajaib.",
+      svg: "/images/apps/wonder-ladders-banner.png",
+      png: "/images/apps/wonder-ladders-banner.png"
+    },
+    "arcane-hockey" => %{
+      title: "Arcane Hockey – Anticeil Chat",
+      description: "Duel hoki meja 3D berkecepatan tinggi dengan rintangan tiang tengah.",
+      svg: "/images/apps/arcane-hockey-banner.png",
+      png: "/images/apps/arcane-hockey-banner.png"
+    },
+    "monarch-billiards" => %{
+      title: "Monarch Billiards – Anticeil Chat",
+      description: "Game biliar meja klasik dengan mode Lawan Bot bertingkat level dan PvP Lokal 2P.",
+      svg: "/images/apps/monarch-billiards-banner.png",
+      png: "/images/apps/monarch-billiards-banner.png"
+    },
+    "lawn-barrage" => %{
+      title: "Lawn Barrage – Anticeil Chat",
+      description: "Duel artileri tim semut Merah vs Hitam di halaman rumput.",
+      svg: "/images/apps/lawn-barrage-banner.png",
+      png: "/images/apps/lawn-barrage-banner.png"
+    },
     "whiteboard" => %{
       title: "Jamspace Whiteboard – Anticeil Chat",
       description: "Papan tulis kolaboratif realtime untuk brainstorming dan menggambar bersama.",
