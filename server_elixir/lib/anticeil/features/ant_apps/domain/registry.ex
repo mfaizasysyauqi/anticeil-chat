@@ -18,6 +18,7 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
     %{id: "worm-coil", name: "Worm Coil", category: "game"},
     %{id: "jolly-tycoon", name: "Jolly Tycoon", category: "game"},
     %{id: "wonder-ladders", name: "Wonder Ladders", category: "game"},
+    %{id: "gilded-chess", name: "Gilded Chess", category: "game"},
     %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
     %{id: "chess", name: "Chess", category: "game"},
