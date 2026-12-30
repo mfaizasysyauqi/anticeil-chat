@@ -23,7 +23,11 @@ defmodule Anticeil.DbCase do
     )
 
     Anticeil.Repo.query!(
-      ~s|CREATE TABLE IF NOT EXISTS anticeil_user_profiles (user_id VARCHAR(128) PRIMARY KEY, widgets JSONB)|
+      ~s|CREATE TABLE IF NOT EXISTS anticeil_user_profiles (user_id VARCHAR(128) PRIMARY KEY, avatar_url TEXT, widgets JSONB)|
+    )
+
+    Anticeil.Repo.query!(
+      ~s|ALTER TABLE anticeil_user_profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT|
     )
 
     Anticeil.Repo.query!(
