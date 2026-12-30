@@ -243,7 +243,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     overlayAvatarSize: 'Large',
     overlayDisplayNames: 'Always',
     overlayDisplayUsers: 'Always',
-    isVoiceWidgetPinned: true,
+    isVoiceWidgetPinned: false,
     overlayNotifMessages: true,
     overlayNotifWelcome: true,
     overlayNotifGoLive: true,

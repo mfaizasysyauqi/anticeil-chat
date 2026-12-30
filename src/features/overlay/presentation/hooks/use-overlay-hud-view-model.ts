@@ -9,6 +9,7 @@ import type {
   OverlayWidgetPosition,
 } from '@/features/overlay/presentation/components/overlay-hud-types';
 import { resolveOverlayWidgetPosition } from '@/features/overlay/domain/usecases/resolve-overlay-widget-position';
+import { isOverlayWindowMode } from '@/shared/utils/overlay-window';
 import type { OverlayChatMessage } from '@/shared/contracts/overlay/overlay';
 
 export interface UseOverlayHudViewModelParams {
@@ -162,7 +163,7 @@ export function useOverlayHudViewModel({
     overlay.widgetVoice &&
     (isUnlocked
       ? Boolean(openWidgets.voice)
-      : overlay.isVoiceWidgetPinned && Boolean(activeCallChannelId));
+      : isOverlayWindowMode() && overlay.isVoiceWidgetPinned && Boolean(activeCallChannelId));
   const showQuickActionsWidget =
     overlay.widgetQuickActions && isUnlocked && Boolean(openWidgets.quickActions);
   const showChatWidget = overlay.widgetChat && isUnlocked && Boolean(openWidgets.chat);
