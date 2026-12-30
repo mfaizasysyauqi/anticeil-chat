@@ -93,7 +93,7 @@ export function getSafeStoredPendingInvite(): string | null {
 }
 
 export function buildInviteUrl(code: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.anticeil.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com/chat';
   return `${origin}/invite/${encodeURIComponent(code)}`;
 }
 
