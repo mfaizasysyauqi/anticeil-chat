@@ -27,7 +27,7 @@ const ICON_MAP: Record<string, any> = {
   youtube: YouTubeIcon,
   'watch-together': YouTubeIcon,
   Crown,
-  chess: Crown,
+  'gilded-chess': Crown,
   Palette,
   whiteboard: Palette,
   ScreenShare,

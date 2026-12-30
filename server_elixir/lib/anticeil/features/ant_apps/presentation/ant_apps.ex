@@ -35,11 +35,11 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
       svg: "/images/apps/watch-together-banner.svg",
       png: "/images/apps/watch-together-banner.png"
     },
-    "chess" => %{
-      title: "Anticeil Chess – Anticeil Chat",
-      description: "Main catur multiplayer bersama lawan Bot atau teman di Anticeil Chat.",
-      svg: "/images/apps/anticeil-chess-banner.svg",
-      png: "/images/apps/anticeil-chess-banner.png"
+    "gilded-chess" => %{
+      title: "Gilded Chess – Anticeil Chat",
+      description: "Main catur taktis di papan kayu klasik beraksen emas melawan Bot atau 2 pemain.",
+      svg: "/images/apps/gilded-chess-banner.png",
+      png: "/images/apps/gilded-chess-banner.png"
     },
     "whiteboard" => %{
       title: "Jamspace Whiteboard – Anticeil Chat",

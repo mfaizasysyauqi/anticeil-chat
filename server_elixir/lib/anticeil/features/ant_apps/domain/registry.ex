@@ -21,7 +21,6 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
     %{id: "gilded-chess", name: "Gilded Chess", category: "game"},
     %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
-    %{id: "chess", name: "Chess", category: "game"},
     %{id: "whiteboard", name: "Whiteboard", category: "productivity"},
     %{id: "screenshare", name: "Share Screen", category: "productivity"}
   ]

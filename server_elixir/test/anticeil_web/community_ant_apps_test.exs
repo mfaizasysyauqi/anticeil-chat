@@ -35,8 +35,8 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
   test "catalog items are normalized with colony counts" do
     Kv.set("community_ant_apps_catalog", [
       %{
-        "id" => "chess",
-        "title" => "Chess",
+        "id" => "gilded-chess",
+        "title" => "Gilded Chess",
         "developer" => "Anticeil Native",
         "bannerImage" => "https://images.unsplash.com/photo.jpg"
       },
@@ -54,11 +54,11 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
     ])
 
     catalog = AntApps.get_catalog()
-    chess = Enum.find(catalog, &(&1["id"] == "chess"))
+    chess = Enum.find(catalog, &(&1["id"] == "gilded-chess"))
     myapp = Enum.find(catalog, &(&1["id"] == "myapp"))
 
     assert chess["developer"] == "Anticeil Official"
-    assert chess["bannerImage"] == "/images/apps/anticeil-chess-banner.svg"
+    assert chess["bannerImage"] == "/images/apps/gilded-chess-banner.png"
     assert myapp["colonyCount"] == 1
     assert myapp["serverCount"] == "1 Colony"
     assert myapp["developer"] == "Someone"
@@ -126,11 +126,11 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
   end
 
   test "og page injects antapp metadata into the template" do
-    html = AntApps.render_og_page("https://app.anticeil.com", "/antapps?app=chess", "chess")
+    html = AntApps.render_og_page("https://app.anticeil.com", "/antapps?app=gilded-chess", "gilded-chess")
 
     assert html =~ "<title>"
-    assert html =~ "Anticeil Chess"
+    assert html =~ "Gilded Chess"
     assert html =~ "og:title"
-    assert html =~ "https://app.anticeil.com/antapps?app=chess"
+    assert html =~ "https://app.anticeil.com/antapps?app=gilded-chess"
   end
 end

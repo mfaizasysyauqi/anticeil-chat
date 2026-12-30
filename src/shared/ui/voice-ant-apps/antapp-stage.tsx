@@ -3,7 +3,6 @@ import { ColonyChannel, Colony } from '@/core/types';
 import { AntAppDefinition } from '@/shared/contracts/voice/voice-ant-apps';
 import { YouTubeWatchTogether } from '@/shared/ui/voice-ant-apps/youtube-watch-together';
 import { WhiteboardCanvas } from '@/shared/ui/voice-ant-apps/whiteboard-canvas';
-import { ChessGame } from '@/shared/ui/voice-ant-apps/chess-game';
 import { ScreenShareView } from '@/shared/ui/voice-ant-apps/screen-share-view';
 import { AnticeilPlatformStage } from '@/shared/ui/voice-ant-apps/anticeil-platform-stage';
 import { InterviewCopilotStage } from '@/shared/ui/voice-ant-apps/interview-copilot-stage';
@@ -65,16 +64,6 @@ export function AntAppStage({
         />
       )}
 
-      {(activeAppId === 'chess' || activeAppId === 'anticeil-chess') && (
-        <ChessGame
-          channel={channel}
-          socket={socket}
-          currentUserName={currentUserName}
-          currentUser={currentUser}
-          participants={participants}
-        />
-      )}
-
       {activeAppId === 'screenshare' && (
         <ScreenShareView
           channel={channel}
@@ -124,8 +113,6 @@ export function AntAppStage({
       {activeAppId !== 'watch-together' &&
         activeAppId !== 'youtube' &&
         activeAppId !== 'whiteboard' &&
-        activeAppId !== 'chess' &&
-        activeAppId !== 'anticeil-chess' &&
         activeAppId !== 'screenshare' &&
         activeAppId !== 'anticeil-flow' &&
         activeAppId !== 'flow' &&
