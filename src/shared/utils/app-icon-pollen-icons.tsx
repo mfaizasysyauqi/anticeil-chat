@@ -1,4 +1,4 @@
-import { ANTICEIL_LOGO_PATH } from '@/shared/ui/anticeil-logo';
+import { AnticeilLogo, ANTICEIL_LOGO_PATH } from '@/shared/ui/anticeil-logo';
 import { cn } from '@/shared/utils';
 import type { ReactElement } from 'react';
 
@@ -8,6 +8,19 @@ export function renderPollenAppIcon(
   className?: string,
 ): ReactElement | null {
   switch (iconId) {
+    case 'classic_cyan':
+      return (
+        <div
+          className={cn(
+            'relative overflow-hidden flex items-center justify-center bg-[#0B0C0F] border border-white/10 shadow-sm',
+            rounded,
+            className,
+          )}
+        >
+          <AnticeilLogo useGradient className="w-[62%] h-[62%]" />
+        </div>
+      );
+
     case 'blurple':
       return (
         <div

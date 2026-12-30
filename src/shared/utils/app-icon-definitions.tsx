@@ -38,6 +38,7 @@ export function AnticeilAppIcon({
         </div>
       );
 
+    case 'classic_cyan':
     case 'blurple':
     case 'monochrome':
     case 'stealth':
