@@ -1,12 +1,11 @@
 import { Users, UserRound } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { isDesktopViewport } from '@/core/constants/layout';
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
 } from '@/shared/ui/tooltip';
-import { cn } from '@/shared/utils/index';
 import type { ColonyChannel } from '@/core/types';
 
 type ChannelMemberListToggleProps = {
@@ -31,9 +30,8 @@ export function ChannelMemberListToggle({
   return (
     <Tooltip delayDuration={150}>
       <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
+        <TopBarIconButton
+          active={Boolean(isDmMode && !activeChannel?.isGroupDm ? isDmProfilePopupOpen : showMemberList)}
           onClick={() => {
             if (isDmMode && !activeChannel?.isGroupDm) {
               window.dispatchEvent(new CustomEvent('anticeil:toggle-dm-profile'));
@@ -45,12 +43,6 @@ export function ChannelMemberListToggle({
               setShowMemberList(!showMemberList);
             }
           }}
-          className={cn(
-            'size-8 transition-colors cursor-pointer',
-            (isDmMode && !activeChannel?.isGroupDm ? isDmProfilePopupOpen : showMemberList)
-              ? 'text-foreground bg-accent'
-              : 'text-foreground/70 hover:text-foreground hover:bg-accent/60',
-          )}
           title={
             activeChannel?.isGroupDm
               ? showMemberList
@@ -79,11 +71,11 @@ export function ChannelMemberListToggle({
           }
         >
           {isDmMode && !activeChannel?.isGroupDm ? (
-            <UserRound className="size-5" />
+            <UserRound className="size-3.5" />
           ) : (
-            <Users className="size-5" />
+            <Users className="size-3.5" />
           )}
-        </Button>
+        </TopBarIconButton>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
         {activeChannel?.isGroupDm

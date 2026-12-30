@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, MessagesSquare, MoreVertical, Pin, Settings, Phone, Video } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -191,16 +191,13 @@ export function ChannelTopHeaderBar({
           {!isDmMode && activeChannel && onOpenEditChannel && (
             <Tooltip delayDuration={150}>
               <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <TopBarIconButton
                   onClick={() => onOpenEditChannel(activeChannel)}
-                  className="size-8 shrink-0 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
                   title={t('Pengaturan Channel')}
                   aria-label={t('Pengaturan Channel')}
                 >
-                  <Settings className="size-4" />
-                </Button>
+                  <Settings className="size-3.5" />
+                </TopBarIconButton>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
                 {t('Pengaturan Channel')}
@@ -210,20 +207,17 @@ export function ChannelTopHeaderBar({
           {rightSlot}
         </div>
       ) : (
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
         <div className="relative inline-flex items-center">
           <DropdownMenu open={isOverflowOpen} onOpenChange={handleOverflowOpenChange}>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+              <TopBarIconButton
                 title={t('Opsi lainnya')}
                 aria-label={t('Opsi lainnya')}
               >
-                <MoreVertical className="size-4" />
-              </Button>
+                <MoreVertical className="size-3.5" />
+              </TopBarIconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               {!isDmMode && (
@@ -269,16 +263,13 @@ export function ChannelTopHeaderBar({
         {!isDmMode && activeChannel && onOpenEditChannel && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+              <TopBarIconButton
                 onClick={() => onOpenEditChannel(activeChannel)}
-                className="size-8 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
                 title={t('Pengaturan Channel')}
                 aria-label={t('Pengaturan Channel')}
               >
-                <Settings className="size-4" />
-              </Button>
+                <Settings className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Pengaturan Channel')}
@@ -289,18 +280,14 @@ export function ChannelTopHeaderBar({
         {isDmMode && onStartVoiceCall && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+              <TopBarIconButton
                 onClick={onStartVoiceCall}
-                className={cn(
-                  'size-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
-                )}
+                active={isCallActive}
+                className={cn(isCallActive && 'border-success/50 text-success-text bg-success/15 hover:bg-success/20')}
                 aria-label={t('Mulai Panggilan Suara')}
               >
-                <Phone className="size-4" />
-              </Button>
+                <Phone className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Mulai Panggilan Suara')}
@@ -312,18 +299,14 @@ export function ChannelTopHeaderBar({
         {isDmMode && onStartVideoCall && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+              <TopBarIconButton
                 onClick={onStartVideoCall}
-                className={cn(
-                  'size-8 transition-colors cursor-pointer',
-                  isCallActive ? 'text-success-text bg-success/15' : 'text-foreground/70 hover:text-foreground hover:bg-accent/60'
-                )}
+                active={isCallActive}
+                className={cn(isCallActive && 'border-success/50 text-success-text bg-success/15 hover:bg-success/20')}
                 aria-label={t('Mulai Panggilan Video')}
               >
-                <Video className="size-4" />
-              </Button>
+                <Video className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Mulai Panggilan Video')}

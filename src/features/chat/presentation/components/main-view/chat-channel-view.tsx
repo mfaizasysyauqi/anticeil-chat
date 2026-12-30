@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Plus, TrendingUp } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { TopBarActionButton } from '@/shared/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import {
   DropdownMenu,
@@ -142,10 +142,10 @@ export function ChatChannelView(props: ChatChannelViewProps) {
             type="button"
             onClick={() => setKanbanPriorityFilter(p.id)}
             className={cn(
-              'px-2.5 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer border',
+              'h-7 px-2.5 rounded-md text-xs font-semibold transition-colors shrink-0 cursor-pointer border',
               kanbanPriorityFilter === p.id
-                ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                : 'bg-card text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground',
+                ? 'bg-primary text-primary-foreground border-primary'
+                : 'bg-transparent text-muted-foreground border-border hover:bg-muted/60 hover:text-foreground',
             )}
           >
             {p.label}
@@ -153,17 +153,16 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         ))}
       </div>
 
-      <Button
-        size="sm"
+      <TopBarActionButton
+        icon={<Plus className="size-3.5" />}
+        label={t('Tambah Kartu')}
+        iconOnlyMobile
         onClick={() => {
           setKanbanTargetColumnId('todo');
           setIsKanbanAddCardOpen(true);
         }}
-        className="h-8 shrink-0 gap-1.5 text-xs font-semibold shadow-xs cursor-pointer"
-      >
-        <Plus className="size-3.5" />
-        <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
-      </Button>
+        className="border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+      />
 
       <ResponsiveSearchBar
         value={kanbanSearchQuery}
@@ -176,17 +175,13 @@ export function ChatChannelView(props: ChatChannelViewProps) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 shrink-0 text-xs gap-1.5 bg-muted border-border text-foreground hover:bg-accent cursor-pointer"
+          <TopBarActionButton
+            icon={<TrendingUp className="size-3.5 text-muted-foreground" />}
+            label={forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
+            iconOnlyMobile
           >
-            <TrendingUp className="size-3.5 text-muted-foreground" />
-            <span className="hidden sm:inline">
-              {forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
-            </span>
             <ChevronDown className="size-3 text-muted-foreground hidden sm:block" />
-          </Button>
+          </TopBarActionButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="text-xs bg-background border-border text-foreground">
           <DropdownMenuItem
@@ -204,14 +199,13 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Button
-        size="sm"
+      <TopBarActionButton
+        icon={<Plus className="size-3.5" />}
+        label={t('New Post')}
+        iconOnlyMobile
         onClick={() => setIsForumComposerOpen((prev) => !prev)}
-        className="h-8 shrink-0 px-3 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
-      >
-        <Plus className="size-4" />
-        <span className="hidden sm:inline">{t('New Post')}</span>
-      </Button>
+        className="border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+      />
 
       <ResponsiveSearchBar
         value={forumSearchQuery}

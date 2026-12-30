@@ -10,7 +10,7 @@ import {
   SUPPORTED_TRANSLATE_LANGUAGES,
   type SupportedTranslateLang,
 } from '@/shared/services/translation-service';
-import { Button } from '@/shared/ui/button';
+import { TopBarActionButton } from '@/shared/ui/top-bar-action-button';
 import {
   Tooltip,
   TooltipTrigger,
@@ -41,27 +41,26 @@ export function ChannelTranslateMenu({
       <Tooltip delayDuration={150}>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
+            <TopBarActionButton
+              icon={<Languages className="size-3.5 shrink-0" />}
+              label={
+                <span className="hidden lg:inline text-2xs font-bold">
+                  {translationState.enabled
+                    ? `Auto ${translationState.targetLang.toUpperCase()}`
+                    : translationState.targetLang.toUpperCase()}
+                </span>
+              }
               className={cn(
-                'h-8 px-2 gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0',
                 translationState.enabled
-                  ? 'text-primary bg-primary/15 hover:bg-primary/20'
-                  : 'text-foreground/70 hover:text-foreground hover:bg-accent/60',
+                  ? 'border-primary/50 text-primary bg-primary/15 hover:bg-primary/20'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
               aria-label={t('Terjemahan Otomatis')}
             >
-              <Languages className="size-4 shrink-0" />
-              <span className="hidden lg:inline text-2xs font-bold">
-                {translationState.enabled
-                  ? `Auto ${translationState.targetLang.toUpperCase()}`
-                  : translationState.targetLang.toUpperCase()}
-              </span>
               {!translationState.canAutoTranslate && (
                 <Lock className="size-3 opacity-70 shrink-0" />
               )}
-            </Button>
+            </TopBarActionButton>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
