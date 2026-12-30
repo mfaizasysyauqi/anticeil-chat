@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { persistAuthToken } from '@/core/network/auth-token';
 
@@ -30,9 +31,11 @@ export function installNativeDeepLinkHandler(): void {
 
       if (session?.token) {
         persistAuthToken(session.token);
-        window.location.replace('/');
+        window.location.replace(import.meta.env.BASE_URL || '/');
       }
-    } catch {}
+    } catch (err: any) {
+      toast.error(err?.message || 'Gagal menyelesaikan login.');
+    }
   };
 
   const handle = (rawUrl: string) => {
