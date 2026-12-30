@@ -80,8 +80,12 @@ export const antAppsApi = {
         const mapped = filtered.map((item) => {
           const defaultApp = getAntApp(item.id);
           const resolvedIcon = resolveAppIcon(item.id, item.iconName);
-          const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
-          const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
+          const rawBanner = item.bannerImage || defaultApp?.bannerImage;
+          const rawLogo = item.logoUrl || defaultApp?.logoUrl;
+          const rawScreenshots: string[] =
+            Array.isArray(item.screenshots) && item.screenshots.length > 0
+              ? item.screenshots
+              : defaultApp?.screenshots || [];
 
           return {
             ...(defaultApp || {}),
@@ -92,6 +96,7 @@ export const antAppsApi = {
             category: item.category || defaultApp?.category || 'productivity',
             bannerGradient: item.bannerGradient || defaultApp?.bannerGradient || 'from-primary to-surface-elevated',
             bannerImage: resolveAppAssetUrl(rawBanner),
+            logoUrl: resolveAppAssetUrl(rawLogo),
             iconBg: item.iconBg || defaultApp?.iconBg || 'bg-primary',
             iconColor: item.iconColor || defaultApp?.iconColor || 'text-primary-foreground',
             icon: resolvedIcon,
@@ -124,12 +129,17 @@ export const antAppsApi = {
         const hasResolvedIcon = Boolean(
           (item.iconName && ICON_MAP[item.iconName]) || ICON_MAP[item.id] || defaultApp?.icon
         );
-        const rawBanner = item.bannerImage !== undefined ? item.bannerImage : defaultApp?.bannerImage;
-        const rawScreenshots: string[] = item.screenshots || defaultApp?.screenshots || [];
+        const rawBanner = item.bannerImage || defaultApp?.bannerImage;
+        const rawLogo = item.logoUrl || defaultApp?.logoUrl;
+        const rawScreenshots: string[] =
+          Array.isArray(item.screenshots) && item.screenshots.length > 0
+            ? item.screenshots
+            : defaultApp?.screenshots || [];
         return {
           ...(defaultApp || {}),
           ...item,
           bannerImage: resolveAppAssetUrl(rawBanner),
+          logoUrl: resolveAppAssetUrl(rawLogo),
           screenshots: Array.isArray(rawScreenshots) ? rawScreenshots.map((s) => resolveAppAssetUrl(s) || s) : [],
           ...(hasResolvedIcon ? { icon: resolveAppIcon(item.id, item.iconName) } : {}),
         };
