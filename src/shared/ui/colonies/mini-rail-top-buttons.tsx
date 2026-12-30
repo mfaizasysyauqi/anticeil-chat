@@ -61,7 +61,7 @@ export function MiniRailTopButtons({
                   )}
                 >
                   {isDefaultIcon ? (
-                    <AnticeilLogo className="size-6 transition-transform duration-200 group-hover/logo:scale-110" />
+                    <AnticeilLogo className="size-6 text-foreground transition-transform duration-200 group-hover/logo:scale-110" />
                   ) : (
                     <AnticeilAppIcon
                       iconId={currentAppIcon}

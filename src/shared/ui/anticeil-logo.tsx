@@ -11,14 +11,14 @@ export const ANTICEIL_LOGO_PATH =
   'M 258.0 116.6 L 376.0 1.0 L 376.0 46.0 L 281.0 140.0 L 309.0 169.0 L 309.0 347.5 L 514.5 147.0 L 514.5 191.0 L 309.0 394.0 L 309.0 438.0 L 514.5 233.0 L 514.5 280.0 L 327.4 467.0 L 514.5 654.0 L 514.5 701.0 L 310.0 498.0 L 310.0 718.0 L 274.0 753.0 L 274.0 180.0 L 258.0 163.1 L 242.0 180.0 L 242.0 753.0 L 206.0 718.0 L 206.0 498.0 L 1.5 701.0 L 1.5 654.0 L 188.6 467.0 L 1.5 280.0 L 1.5 233.0 L 207.0 438.0 L 207.0 394.0 L 1.5 191.0 L 1.5 147.0 L 207.0 347.5 L 207.0 169.0 L 235.0 140.0 L 140.0 46.0 L 140.0 1.0 Z';
 
 /**
- * Anticeil Cyberpunk Geometric Logo
+ * Anticeil Geometric Logo
  * - Fully transparent background
- * - Features the signature Electric Blue -> Vibrant Cyan vertical gradient
+ * - Adapts to theme via currentColor (white in dark mode, black in light mode) by default
  */
 export function AnticeilLogo({
   className,
   size,
-  useGradient = true,
+  useGradient = false,
   fill,
   ...props
 }: AnticeilLogoProps) {
@@ -31,7 +31,8 @@ export function AnticeilLogo({
       xmlns="http://www.w3.org/2000/svg"
       style={size ? { width: size, height: size } : undefined}
       className={cn(
-        'shrink-0 select-none pointer-events-none drop-shadow-[0_2px_10px_hsl(var(--primary)/0.3)]',
+        'shrink-0 select-none pointer-events-none text-foreground',
+        useGradient && 'drop-shadow-[0_2px_10px_hsl(var(--primary)/0.3)]',
         className,
       )}
       aria-label="Anticeil Logo"
