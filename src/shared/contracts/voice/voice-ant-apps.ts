@@ -557,7 +557,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'productivity',
     bannerGradient: 'from-accent-purple to-surface-elevated',
-    bannerImage: appBanner('share-screen-banner.png'),
+    bannerImage: `${appBanner('share-screen-banner.png')}?v=20261231`,
     logoUrl: appBanner('share-screen-logo.png'),
     iconBg: 'bg-accent-purple/10 border border-accent-purple/20',
     iconColor: 'text-accent-purple-text',
