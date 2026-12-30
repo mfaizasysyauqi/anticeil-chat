@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot, Dices } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -290,6 +290,28 @@ export const ANT_APPS: AntAppDefinition[] = [
     launchUrl: 'https://orb-feast.m-faizasysyauqi.workers.dev',
     overviewLong: 'Orb Feast adalah game arena 2D serba cepat tempat Anda mengendalikan orb untuk melahap pelet serta lawan yang lebih kecil sambil menghindari ranjau paku hijau.',
     howToPlay: 'Arahkan orb dengan mouse atau sentuhan untuk memakan pelet. Gunakan Split untuk menyergap lawan lebih kecil dan Eject untuk menembakkan massa.',
+  },
+  {
+    id: 'ludo-portal',
+    title: 'Ludo Portal',
+    bannerTitle: 'LUDO PORTAL',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-warning-solid to-surface-elevated',
+    iconBg: 'bg-warning/10 border border-warning/20',
+    iconColor: 'text-warning-text',
+    icon: Dices,
+    tagline: 'Balapan bidak Ludo 3D dengan Kotak Misteri & Pintu Rahasia...',
+    description: 'Game papan Ludo 3D di meja kayu dengan kotak misteri, pintu rahasia, dan lemparan dadu interaktif.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--warning))',
+    buttonClass: 'bg-warning-solid hover:bg-warning-solid/90 text-warning-foreground shadow-md shadow-warning/25 border-0',
+    serverCount: 'External AntApp',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    launchUrl: 'https://ludo-portal.m-faizasysyauqi.workers.dev',
+    overviewLong: 'Ludo Portal adalah game Ludo 3D interaktif dengan mekanik Kotak Misteri dan Pintu Rahasia untuk memotong jalur menuju garis finis.',
+    howToPlay: 'Lempar dadu, gerakkan bidak melewati kotak misteri dan pintu rahasia, lalu masukkan semua bidak ke mahkota tengah lebih dulu.',
   },
   {
     id: 'whiteboard',

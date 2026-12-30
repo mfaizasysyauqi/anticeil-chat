@@ -14,6 +14,7 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
     %{id: "live-dub", name: "Live Dub", category: "productivity"},
     %{id: "color-cards", name: "Color Cards", category: "game"},
     %{id: "orb-feast", name: "Orb Feast", category: "game"},
+    %{id: "ludo-portal", name: "Ludo Portal", category: "game"},
     %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
     %{id: "chess", name: "Chess", category: "game"},
