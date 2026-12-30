@@ -84,7 +84,7 @@ export function MessageCommandSpine({
         logoUrl={actInfo.logoUrl}
         title={act.name || actInfo.name}
         iconColor={actInfo.iconColor}
-        className="size-4 rounded-full shadow-2xs"
+        className="size-4 rounded-[5px] shadow-2xs"
         borderClassName="border"
         paddingClassName={actInfo.logoUrl ? 'p-0' : 'p-0.5'}
       />
@@ -128,7 +128,7 @@ export function MessageSenderAvatar({
           logoUrl={actInfo.logoUrl}
           title={act.name || actInfo.name}
           iconColor={actInfo.iconColor}
-          className="w-[38px] h-[38px] rounded-full shadow-md"
+          className="w-[38px] h-[38px] rounded-xl shadow-md"
           borderClassName="border"
           paddingClassName={actInfo.logoUrl ? 'p-0' : 'p-2'}
         />
