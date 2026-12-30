@@ -240,27 +240,41 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
           if is_number(body["bitrate"]), do: Map.put(map, "bitrate", body["bitrate"]), else: map
         end)
 
-      insert_channel_row(new_channel, platform_id, clamped_user_limit, body)
+      case insert_channel_row(new_channel, platform_id, clamped_user_limit, body) do
+        {:error, reason} ->
+          require Logger
+          Logger.error("Failed to insert channel row #{id} (#{type}): #{inspect(reason)}")
 
-      State.update(:memory_channels, &(&1 ++ [new_channel]))
-      Kv.set("colony_channels_kv", State.get(:memory_channels))
+          {:error, 500,
+           %{error: "DB_ERROR", message: "Gagal menyimpan channel ke database."}}
 
-      if target_hub_id not in [nil, "", "anticeil"] do
-        Audit.record_colony_audit_log(%{
-          hubId: target_hub_id,
-          action: "CHANNEL_CREATED",
-          targetName: "##{clean_name}",
-          targetId: id,
-          details: %{
-            "type" => type,
-            "isPrivate" => is_private,
-            "categoryName" => body["categoryName"] || category
-          }
-        })
+        _ ->
+          State.update(:memory_channels, &(List.wrap(&1) ++ [new_channel]))
+          Kv.set("colony_channels_kv", State.get(:memory_channels))
+
+          if target_hub_id not in [nil, "", "anticeil"] do
+            try do
+              Audit.record_colony_audit_log(%{
+                hubId: target_hub_id,
+                action: "CHANNEL_CREATED",
+                targetName: "##{clean_name}",
+                targetId: id,
+                details: %{
+                  "type" => type,
+                  "isPrivate" => is_private,
+                  "categoryName" => body["categoryName"] || category
+                }
+              })
+            rescue
+              e ->
+                require Logger
+                Logger.warning("Failed to record CHANNEL_CREATED audit log: #{inspect(e)}")
+            end
+          end
+
+          Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_CREATED", new_channel)
+          {:ok, new_channel}
       end
-
-      Anticeil.Realtime.Broadcast.emit_global("COMMUNITY_CHANNEL_CREATED", new_channel)
-      {:ok, new_channel}
     end
   end
 

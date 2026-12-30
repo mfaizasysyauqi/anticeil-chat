@@ -66,56 +66,37 @@ export const channelsApi = {
       customOverwrites,
     });
 
-    try {
-      const targetColonyId = payload.colonyId || 'anticeil';
-      const body = {
-        ...payload,
-        isAnnouncement,
-        permissionOverwrites: defaultOverwrites,
-        hubId: targetColonyId,
-        colonyId: targetColonyId,
-      };
-      const res = await api.post<ColonyChannel>('/v1/colony/channels', body);
-      if (res && res.id) {
-        if (defaultOverwrites.length > 0) {
-          for (const ow of defaultOverwrites) {
-            channelsApi.updateChannelPermission(res.id, ow).catch(() => {});
-          }
-        }
-        const stored = loadStoredChannels();
-        const resAny = res as any;
-        const merged: ColonyChannel = {
-          ...res,
-          isAnnouncement,
-          permissionOverwrites: res.permissionOverwrites?.length ? res.permissionOverwrites : defaultOverwrites,
-          colonyId: res.colonyId || resAny.hubId || targetColonyId,
-          hubId: resAny.hubId || res.colonyId || targetColonyId,
-          categoryId: payload.categoryId || res.categoryId,
-          categoryName: payload.categoryName || res.categoryName,
-        };
-        const updated = [...stored.filter((c) => c.id !== res.id), merged];
-        saveStoredChannels(updated);
-        return merged;
-      }
-    } catch {}
-    const newChannel: ColonyChannel = {
-      id: `ch_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      name: payload.name,
-      description: payload.description,
-      category: payload.category,
-      colonyId: payload.colonyId || 'anticeil',
-      type: payload.type || 'text',
-      isPrivate: payload.isPrivate || false,
-      categoryId: payload.categoryId,
-      categoryName: payload.categoryName,
+    const targetColonyId = payload.colonyId || 'anticeil';
+    const body = {
+      ...payload,
       isAnnouncement,
-      defaultAutoArchiveDuration: payload.defaultAutoArchiveDuration,
       permissionOverwrites: defaultOverwrites,
+      hubId: targetColonyId,
+      colonyId: targetColonyId,
     };
+    const res = await api.post<ColonyChannel>('/v1/colony/channels', body);
+    if (!res || !res.id) {
+      throw new Error('Gagal membuat channel di server.');
+    }
+    if (defaultOverwrites.length > 0) {
+      for (const ow of defaultOverwrites) {
+        channelsApi.updateChannelPermission(res.id, ow).catch(() => {});
+      }
+    }
     const stored = loadStoredChannels();
-    const updated = [...stored.filter((c) => c.id !== newChannel.id), newChannel];
+    const resAny = res as any;
+    const merged: ColonyChannel = {
+      ...res,
+      isAnnouncement,
+      permissionOverwrites: res.permissionOverwrites?.length ? res.permissionOverwrites : defaultOverwrites,
+      colonyId: res.colonyId || resAny.hubId || targetColonyId,
+      hubId: resAny.hubId || res.colonyId || targetColonyId,
+      categoryId: payload.categoryId || res.categoryId,
+      categoryName: payload.categoryName || res.categoryName,
+    };
+    const updated = [...stored.filter((c) => c.id !== res.id), merged];
     saveStoredChannels(updated);
-    return newChannel;
+    return merged;
   },
 
   async updateChannel(
