@@ -61,7 +61,7 @@ export function NectarHeroBanner({
         <img
           src={`${baseUrl}mascots/ant-pink.png`}
           alt={t('Pink Ant Mascot')}
-          className="h-[90%] w-auto object-contain -rotate-3"
+          className="h-[90%] w-auto object-contain -scale-x-100 -rotate-3"
         />
         <img
           src={`${baseUrl}atlas-nectar.png`}
@@ -71,7 +71,7 @@ export function NectarHeroBanner({
         <img
           src={`${baseUrl}mascots/ant-obsidian.png`}
           alt={t('Obsidian Ant Mascot')}
-          className="h-[92%] w-auto object-contain rotate-3"
+          className="h-[92%] w-auto object-contain -scale-x-100 rotate-3"
         />
       </div>
 
