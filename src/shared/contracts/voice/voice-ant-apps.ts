@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot, Dices } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot, Dices, Waves } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -312,6 +312,28 @@ export const ANT_APPS: AntAppDefinition[] = [
     launchUrl: 'https://ludo-portal.m-faizasysyauqi.workers.dev',
     overviewLong: 'Ludo Portal adalah game Ludo 3D interaktif dengan mekanik Kotak Misteri dan Pintu Rahasia untuk memotong jalur menuju garis finis.',
     howToPlay: 'Lempar dadu, gerakkan bidak melewati kotak misteri dan pintu rahasia, lalu masukkan semua bidak ke mahkota tengah lebih dulu.',
+  },
+  {
+    id: 'worm-coil',
+    title: 'Worm Coil',
+    bannerTitle: 'WORM COIL',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-info-solid to-surface-elevated',
+    iconBg: 'bg-info/10 border border-info/20',
+    iconColor: 'text-info-text',
+    icon: Waves,
+    tagline: 'Arena cacing neon serba cepat: kumpulkan energi & jebak lawan...',
+    description: 'Kendalikan cacing neon di arena gelap, kumpulkan orb energi, aktifkan boost, dan potong jalur cacing lawan.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--info))',
+    buttonClass: 'bg-info-solid hover:bg-info-solid/90 text-info-foreground shadow-md shadow-info/25 border-0',
+    serverCount: 'External AntApp',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    launchUrl: 'https://worm-coil.m-faizasysyauqi.workers.dev',
+    overviewLong: 'Worm Coil adalah game arena cacing neon bergaya slither: kumpulkan energi bercahaya untuk memanjang, gunakan boost, dan jebak lawan agar menabrak tubuhmu.',
+    howToPlay: 'Arahkan cacing dengan mouse atau sentuhan, tahan klik/spasi untuk boost, dan potong kepala cacing lawan.',
   },
   {
     id: 'whiteboard',
