@@ -4,7 +4,6 @@ export const ANTAPP_SOURCE_SIZES: Record<string, number> = {
   'watch-together': 175125,
   'anticeil-studio': 75852,
   'notetaker': 68983,
-  'chess': 57599,
   'interview-copilot': 53319,
   'pdf-toolkit': 25220,
   'whiteboard': 12474,
