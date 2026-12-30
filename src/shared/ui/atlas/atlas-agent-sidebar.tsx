@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LayoutGrid, PanelLeftClose, Plus, Search, X } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { useTranslation } from '@/core/i18n/index';
 import type { AiSession, AtlasProject } from '@/shared/contracts/atlas-agent/index';
@@ -37,9 +38,6 @@ export interface AtlasAgentSidebarProps {
   currentUser?: any;
   requireAuth?: (action: () => void, title?: string, desc?: string) => void;
 }
-
-const SIDEBAR_QUICK_ACTION_CLASS =
-  'flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-sidebar-accent text-foreground text-xs font-medium transition-colors cursor-pointer border border-border min-w-0';
 
 export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   const contextValue = useOptionalAtlasAgentContext();
@@ -109,20 +107,20 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-sidebar select-none overflow-hidden">
       <div className="h-12 border-b border-sidebar-border px-2 flex items-center justify-between gap-1.5 font-semibold shadow-2xs shrink-0 bg-sidebar z-10">
-        <div className="flex-1 min-w-0 h-7 px-2 flex items-center gap-1.5 rounded-chip bg-muted/60 focus-within:bg-muted text-foreground text-2xs transition-colors border border-border">
-          <Search className="size-3 shrink-0 opacity-60 text-muted-foreground" />
-          <input
+        <div className="relative flex-1 min-w-0 flex items-center">
+          <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('Cari riwayat perintah...')}
-            className="w-full bg-transparent border-0 outline-none p-0 text-foreground placeholder:text-muted-foreground text-2xs"
+            className="h-7 w-full pl-7 pr-7 text-xs bg-muted/40 border-border hover:bg-muted/60 focus:bg-background transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title={t('Hapus pencarian')}
             >
               <X className="size-3" />
@@ -133,15 +131,13 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
         {onToggleCollapseSidebar && (
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+              <TopBarIconButton
                 onClick={onToggleCollapseSidebar}
-                className="hidden md:flex size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
+                className="hidden md:flex"
                 title={t('Tutup Sidebar (Ctrl+B)')}
               >
-                <PanelLeftClose className="size-4" />
-              </Button>
+                <PanelLeftClose className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
               {t('Tutup Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
@@ -152,21 +148,17 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
 
       <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 pb-16 custom-scrollbar space-y-2">
         <div className="mb-2 flex items-center gap-1.5">
-          <button
+          <TopBarActionButton
             type="button"
+            icon={<Plus className="size-3.5 text-primary shrink-0" />}
+            label={t('Obrolan Baru')}
             onClick={handleCreateNewClick}
-            className={`flex-1 ${SIDEBAR_QUICK_ACTION_CLASS}`}
-          >
-            <Plus className="size-3.5 text-primary shrink-0" />
-            <span className="truncate">{t('Obrolan Baru')}</span>
-          </button>
+            className="flex-1 min-w-0 justify-start bg-muted/40"
+          />
 
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
+              <TopBarIconButton
                 aria-label={t('Atlas Add-Ons')}
                 onClick={() => {
                   const ev = new CustomEvent('anticeil_open_atlas_addons_dialog', {
@@ -178,10 +170,9 @@ export function AtlasAgentSidebar(props: AtlasAgentSidebarProps) {
                     props.onOpenAddonsModal?.('connectors');
                   }
                 }}
-                className="size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0"
               >
-                <LayoutGrid className="size-4" />
-              </Button>
+                <LayoutGrid className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-xs">
               {t('Atlas Add-Ons')}
