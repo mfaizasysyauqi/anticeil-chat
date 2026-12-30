@@ -9,6 +9,7 @@ export interface AppIconDefinition {
 export const APP_ICON_LIST: AppIconDefinition[] = [
   { id: 'default', name: 'Default Anticeil', tier: 'free' },
 
+  { id: 'classic_cyan', name: 'Classic Cyan Gradient', tier: 'pollen' },
   { id: 'blurple', name: 'Blurple Heritage', tier: 'pollen' },
   { id: 'monochrome', name: 'Clean Minimalist', tier: 'pollen' },
   { id: 'stealth', name: 'Stealth Obsidian', tier: 'pollen' },
