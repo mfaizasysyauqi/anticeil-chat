@@ -72,10 +72,13 @@ export function StoryViewerDialog({
   }, [story?.id]);
 
   useEffect(() => {
-    if (stories.length === 0) return;
+    if (stories.length === 0) {
+      if (open) onOpenChange(false);
+      return;
+    }
     if (index <= stories.length - 1) return;
     setIndex(stories.length - 1);
-  }, [index, stories.length]);
+  }, [open, index, stories.length, onOpenChange]);
 
   useEffect(() => {
     if (!open || !story || isOwn || story.viewed) return;
@@ -135,8 +138,13 @@ export function StoryViewerDialog({
 
   const handleDelete = async (id: string) => {
     try {
+      const wasLastStory = stories.length <= 1;
       await onDeleteStory(id);
-      if (index > 0) setIndex(index - 1);
+      if (wasLastStory) {
+        onOpenChange(false);
+      } else if (index > 0) {
+        setIndex(index - 1);
+      }
     } catch {
       toast.error(t('Gagal menghapus status.'));
     }
@@ -189,7 +197,7 @@ export function StoryViewerDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open && Boolean(story && group)} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         size="md"
