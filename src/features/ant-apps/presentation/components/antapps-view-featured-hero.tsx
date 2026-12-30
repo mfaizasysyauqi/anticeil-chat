@@ -11,7 +11,7 @@ export interface AppsViewFeaturedHeroProps {
 }
 
 const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
-const FALLBACK_HERO_URL = `${APP_BASE_PATH}/shop/banners/originals-hero.jpg`;
+const FALLBACK_HERO_URL = `${APP_BASE_PATH}/images/apps/antapps-hero.png`;
 
 export function AntAppsViewFeaturedHero({
   featuredApp: _featuredApp,
