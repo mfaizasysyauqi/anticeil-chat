@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot, Dices, Waves } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot, Dices, Waves, Building2 } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -334,6 +334,28 @@ export const ANT_APPS: AntAppDefinition[] = [
     launchUrl: 'https://worm-coil.m-faizasysyauqi.workers.dev',
     overviewLong: 'Worm Coil adalah game arena cacing neon bergaya slither: kumpulkan energi bercahaya untuk memanjang, gunakan boost, dan jebak lawan agar menabrak tubuhmu.',
     howToPlay: 'Arahkan cacing dengan mouse atau sentuhan, tahan klik/spasi untuk boost, dan potong kepala cacing lawan.',
+  },
+  {
+    id: 'jolly-tycoon',
+    title: 'Jolly Tycoon',
+    bannerTitle: 'JOLLY TYCOON',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-primary to-surface-elevated',
+    iconBg: 'bg-primary/10 border border-primary/20',
+    iconColor: 'text-primary',
+    icon: Building2,
+    tagline: 'Beli properti, bangun hotel, & menangkan Pelelangan Kilat...',
+    description: 'Game papan taipan properti 3D: beli tanah, bangun hotel, buka Kartu Takdir, dan menangkan Pelelangan Kilat.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--primary))',
+    buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
+    serverCount: 'External AntApp',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    launchUrl: 'https://jolly-tycoon.m-faizasysyauqi.workers.dev',
+    overviewLong: 'Jolly Tycoon adalah game papan 3D strategi properti: lempar dadu, beli tanah dan bangun hotel, hadapi Kartu Takdir, serta menangkan Pelelangan Kilat.',
+    howToPlay: 'Lempar dadu untuk bergerak di papan 3D, beli properti kosong, bangun rumah/hotel saat punya set lengkap, dan buat lawan bangkrut.',
   },
   {
     id: 'whiteboard',
