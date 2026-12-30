@@ -1,8 +1,5 @@
 import {
   MessagesSquare,
-  Search,
-  TrendingUp,
-  ChevronDown,
   Plus,
   X,
 } from 'lucide-react';
@@ -10,12 +7,6 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/shared/ui/dropdown-menu';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
 import { DisplayNameText } from '@/shared/ui/display-name-text';
 import dayjs from 'dayjs';
@@ -29,9 +20,7 @@ export function ForumBoardView({
   setActiveThread,
   channelThreadsList,
   forumSearchQuery,
-  setForumSearchQuery,
   forumSort,
-  setForumSort,
   isForumComposerOpen,
   setIsForumComposerOpen,
   forumNewTitle,
@@ -71,67 +60,12 @@ export function ForumBoardView({
     return list;
   })();
 
-  // 2. Forum Board List View
+  // 2. Forum Board List View (search/sort/new-post live inside the single top ChannelTopHeaderBar)
   return (
     <div
       style={chatBackgroundStyle(chatBackground)}
       className="flex-1 min-h-0 flex flex-col w-full h-full bg-background text-foreground"
     >
-      {/* Top Search & Actions Bar */}
-      <div className={cn('flex h-12 items-center justify-between gap-2 border-b border-sidebar-border bg-background shrink-0', channelPaddingClass)}>
-        {/* Search or create a post input */}
-        <div className="relative flex-1 min-w-0 max-w-md">
-          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          <Input
-            value={forumSearchQuery}
-            onChange={(e) => setForumSearchQuery(e.target.value)}
-            placeholder={t('Search or create a post...')}
-            className="h-8 pl-9 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
-          />
-        </div>
-
-        {/* Right actions: Sort & View, + New Post */}
-        <div className="flex items-center gap-2 shrink-0">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 text-xs gap-1.5 bg-muted border-border text-foreground hover:bg-accent cursor-pointer"
-              >
-                <TrendingUp className="size-3.5 text-muted-foreground" />
-                <span className="hidden sm:inline">
-                  {forumSort === 'newest' ? t('Sort & View') : t('Aktivitas Terakhir')}
-                </span>
-                <ChevronDown className="size-3 text-muted-foreground hidden sm:block" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-xs bg-background border-border text-foreground">
-              <DropdownMenuItem
-                onClick={() => setForumSort('newest')}
-                className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
-              >
-                {t('Terbaru (Waktu Dibuat)')}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => setForumSort('active')}
-                className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
-              >
-                {t('Aktivitas Terakhir (Balasan Baru)')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
-            onClick={() => setIsForumComposerOpen((prev) => !prev)}
-            className="h-8 px-3 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-md cursor-pointer"
-          >
-            <Plus className="size-4" />
-            <span className="hidden sm:inline">{t('New Post')}</span>
-          </Button>
-        </div>
-      </div>
-
       {/* Inline Post Composer (when user clicks New Post) */}
       {isForumComposerOpen && (
         <div className={`${channelPaddingClass} py-3 border-b border-border bg-card/80 animate-in fade-in-50 duration-150`}>

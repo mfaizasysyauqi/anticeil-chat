@@ -66,6 +66,8 @@ export interface ChannelTopHeaderBarProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   translationState?: ChannelTranslationState;
+  /** Optional custom right-side controls (used by Kanban and Forum channels to keep a single top bar). */
+  rightSlot?: React.ReactNode;
   t: (key: string, params?: Record<string, any>) => string;
 }
 
@@ -101,6 +103,7 @@ export function ChannelTopHeaderBar({
   searchQuery,
   setSearchQuery,
   translationState,
+  rightSlot,
   t,
 }: ChannelTopHeaderBarProps) {
   const [isDmProfilePopupOpen, setIsDmProfilePopupOpen] = React.useState(false);
@@ -182,7 +185,31 @@ export function ChannelTopHeaderBar({
         t={t}
       />
 
-      {/* Top Bar Actions: Exactly Discord Signature (Calls, E2EE, Threads, Bell, Pin, Member List / User Profile, Search) */}
+      {/* Top Bar Actions */}
+      {rightSlot !== undefined ? (
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 pl-3">
+          {rightSlot}
+          {!isDmMode && activeChannel && onOpenEditChannel && (
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onOpenEditChannel(activeChannel)}
+                  className="size-8 shrink-0 text-foreground/70 hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer"
+                  title={t('Pengaturan Channel')}
+                  aria-label={t('Pengaturan Channel')}
+                >
+                  <Settings className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
+                {t('Pengaturan Channel')}
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+      ) : (
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* 1-3. Overflow menu: Threads, Notifikasi, Pesan Tersemat */}
         <div className="relative inline-flex items-center">
@@ -326,6 +353,7 @@ export function ChannelTopHeaderBar({
           inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
         />
       </div>
+      )}
 
       <Dialog
         open={overflowSection !== null}
