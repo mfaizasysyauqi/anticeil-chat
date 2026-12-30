@@ -3,7 +3,7 @@ import {
   ChevronDown,
   PanelLeftClose,
 } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/shared/ui/tooltip';
 import { SmartGifImage } from '@/shared/ui/smart-gif-image';
 import {
@@ -150,19 +150,17 @@ export const SidebarColonyHeader: React.FC<SidebarColonyHeaderProps> = ({
       {onToggleCollapseSidebar && (
         <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
+            <TopBarIconButton
               onClick={onToggleCollapseSidebar}
               className={
                 hasBanner
-                  ? 'relative z-10 hidden md:flex size-7 text-scrim-muted hover:text-scrim-foreground hover:bg-scrim/45 cursor-pointer shrink-0 ml-0.5'
-                  : 'hidden md:flex size-7 text-muted-foreground hover:text-foreground hover:bg-sidebar-accent cursor-pointer shrink-0 ml-0.5'
+                  ? 'relative z-10 hidden md:flex ml-0.5 border-scrim-border bg-scrim/40 text-scrim-muted hover:text-scrim-foreground hover:bg-scrim/60'
+                  : 'hidden md:flex ml-0.5'
               }
               title={t('Tutup Sidebar (Ctrl+B)')}
             >
-              <PanelLeftClose className="size-4" />
-            </Button>
+              <PanelLeftClose className="size-3.5" />
+            </TopBarIconButton>
           </TooltipTrigger>
           <TooltipContent side="right" className="text-xs">
             {t('Tutup Sidebar')} <kbd className="ml-1 text-xss text-muted-foreground font-mono">Ctrl+B</kbd>
