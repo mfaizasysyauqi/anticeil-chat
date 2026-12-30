@@ -14,12 +14,12 @@ const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const FALLBACK_HERO_URL = `${APP_BASE_PATH}/shop/banners/originals-hero.jpg`;
 
 export function AntAppsViewFeaturedHero({
-  featuredApp,
+  featuredApp: _featuredApp,
   heroApps,
   onOpenApp,
 }: AppsViewFeaturedHeroProps) {
   const { t } = useTranslation();
-  const backgroundUrl = featuredApp.bannerImage || FALLBACK_HERO_URL;
+  const backgroundUrl = FALLBACK_HERO_URL;
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xl">
