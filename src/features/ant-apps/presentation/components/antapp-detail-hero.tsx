@@ -51,7 +51,7 @@ export function AntAppDetailHero({
             logoUrl={currentApp.logoUrl}
             title={currentApp.title}
             iconColor={currentApp.iconColor}
-            className="size-16 sm:size-20 md:size-24 rounded-xl sm:rounded-2xl shadow-2xl"
+            className="size-16 sm:size-20 md:size-24 rounded-[21px] sm:rounded-[26px] md:rounded-[32px] shadow-2xl"
             borderClassName="border-4"
             paddingClassName={currentApp.logoUrl ? 'p-0' : 'p-3 sm:p-4'}
           />
