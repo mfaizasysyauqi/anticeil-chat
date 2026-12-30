@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, Plus, Search, TrendingUp } from 'lucide-react';
+import { ChevronDown, Plus, TrendingUp } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
+import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -165,15 +165,12 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
       </Button>
 
-      <div className="relative hidden min-w-0 flex-1 max-w-[220px] md:block">
-        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-        <Input
-          value={kanbanSearchQuery}
-          onChange={(e) => setKanbanSearchQuery(e.target.value)}
-          placeholder={t('Cari kartu tugas atau tag...')}
-          className="h-8 pl-8 text-xs bg-card border-border"
-        />
-      </div>
+      <ResponsiveSearchBar
+        value={kanbanSearchQuery}
+        onChange={setKanbanSearchQuery}
+        placeholder={t('Cari kartu tugas atau tag...')}
+        inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
+      />
     </>
   ) : isForumChannel ? (
     <>
@@ -216,15 +213,12 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         <span className="hidden sm:inline">{t('New Post')}</span>
       </Button>
 
-      <div className="relative min-w-0 flex-1 max-w-xs">
-        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-        <Input
-          value={forumSearchQuery}
-          onChange={(e) => setForumSearchQuery(e.target.value)}
-          placeholder={t('Search or create a post...')}
-          className="h-8 pl-8 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
-        />
-      </div>
+      <ResponsiveSearchBar
+        value={forumSearchQuery}
+        onChange={setForumSearchQuery}
+        placeholder={t('Search or create a post...')}
+        inputWidth="w-32 sm:w-40 md:w-48 transition-all duration-200 focus-within:w-56"
+      />
     </>
   ) : undefined;
 
