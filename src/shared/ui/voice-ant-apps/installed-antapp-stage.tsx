@@ -1,8 +1,15 @@
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Sparkles, Terminal } from 'lucide-react';
 import { Badge } from '@/shared/ui/badge';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { ColonyChannel, Colony } from '@/core/types';
 import { useTranslation } from '@/core/i18n/index';
+
+interface ActivitySocket {
+  emit: (event: string, data: unknown) => void;
+  on: (event: string, cb: (data: any) => void) => void;
+  off: (event: string, cb: (data: any) => void) => void;
+}
 
 export interface InstalledAntAppStageProps {
   appId: string;
@@ -18,9 +25,13 @@ export function InstalledAntAppStage({
   appId,
   channel,
   activeColony,
+  socket,
+  currentUserName,
+  currentUser,
   participants = [],
 }: InstalledAntAppStageProps) {
   const { t } = useTranslation();
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const installedApp = activeColony?.installedAntApps?.find((a) => a.id === appId);
   const appTitle = installedApp?.name || appId;
@@ -34,12 +45,106 @@ export function InstalledAntAppStage({
     }
   })();
 
-  if (customApp?.launchUrl) {
+  const launchUrl = (installedApp as { launchUrl?: string } | undefined)?.launchUrl || customApp?.launchUrl;
+
+  const targetOrigin = useMemo(() => {
+    if (!launchUrl || typeof window === 'undefined') return null;
+    try {
+      return new URL(launchUrl, window.location.href).origin;
+    } catch {
+      return null;
+    }
+  }, [launchUrl]);
+
+  const contextPayload = useMemo(() => {
+    const userObj = (currentUser && typeof currentUser === 'object' ? currentUser : {}) as Record<string, unknown>;
+    return {
+      appId,
+      channelId: channel.id,
+      channelName: channel.name,
+      colonyId: activeColony?.id ?? null,
+      colonyName: activeColony?.name ?? null,
+      currentUser: {
+        id: (userObj.id as string) || null,
+        name:
+          (userObj.displayName as string) ||
+          (userObj.name as string) ||
+          currentUserName ||
+          'Player',
+        avatar: (userObj.avatarUrl as string) || (userObj.avatar as string) || null,
+      },
+      participants: Array.isArray(participants) ? participants : [],
+    };
+  }, [appId, channel.id, channel.name, activeColony?.id, activeColony?.name, currentUser, currentUserName, participants]);
+
+  const postContextToIframe = useCallback(() => {
+    if (!targetOrigin) return;
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'anticeil:activity:context', payload: contextPayload },
+      targetOrigin,
+    );
+  }, [contextPayload, targetOrigin]);
+
+  useEffect(() => {
+    postContextToIframe();
+  }, [postContextToIframe]);
+
+  useEffect(() => {
+    if (!launchUrl || !targetOrigin) return;
+    const sock = socket as ActivitySocket | undefined;
+
+    const handleWindowMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.origin !== targetOrigin) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'anticeil:activity:ready') {
+        postContextToIframe();
+        return;
+      }
+
+      if (data.type === 'anticeil:activity:emit' && sock?.emit) {
+        sock.emit('COMMUNITY_CALL_ACTIVITY_EVENT', {
+          channelId: channel.id,
+          appId,
+          action: typeof data.action === 'string' ? data.action : 'CUSTOM_EVENT',
+          payload: data.payload ?? {},
+        });
+      }
+    };
+
+    const handleRemoteEvent = (data: any) => {
+      if (!data || data.appId !== appId) return;
+      if (data.channelId && data.channelId !== channel.id) return;
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          type: 'anticeil:activity:event',
+          action: data.action,
+          payload: data.payload,
+          senderId: data.senderId ?? null,
+        },
+        targetOrigin,
+      );
+    };
+
+    window.addEventListener('message', handleWindowMessage);
+    sock?.on?.('COMMUNITY_CALL_ACTIVITY_EVENT', handleRemoteEvent);
+
+    return () => {
+      window.removeEventListener('message', handleWindowMessage);
+      sock?.off?.('COMMUNITY_CALL_ACTIVITY_EVENT', handleRemoteEvent);
+    };
+  }, [launchUrl, targetOrigin, socket, channel.id, appId, postContextToIframe]);
+
+  if (launchUrl) {
     return (
       <div className="w-full h-full flex flex-col bg-background text-foreground select-none overflow-hidden relative rounded-none border-0">
         <iframe
-          src={customApp.launchUrl}
-          title={customApp.title || appTitle}
+          ref={iframeRef}
+          src={launchUrl}
+          title={customApp?.title || appTitle}
+          onLoad={postContextToIframe}
           className="w-full h-full border-0 bg-background"
           allow="camera; microphone; display-capture; autoplay; clipboard-write; encrypted-media; fullscreen"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
