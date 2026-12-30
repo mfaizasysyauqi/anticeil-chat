@@ -150,7 +150,7 @@ export function PlatformLogo({ platformId, className }: PlatformLogoProps) {
   }
 
   if (id === 'anticeil-flow') {
-    return <AnticeilLogo useGradient={false} className={cn('size-4 text-primary shrink-0', className)} />;
+    return <AnticeilLogo useGradient={false} className={cn('size-4 text-foreground shrink-0', className)} />;
   }
 
   return null;
