@@ -12,7 +12,6 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
   @apps [
     %{id: "interview-copilot", name: "Interview Copilot", category: "productivity"},
     %{id: "live-dub", name: "Live Dub", category: "productivity"},
-    %{id: "color-cards", name: "Color Cards", category: "game"},
     %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
     %{id: "chess", name: "Chess", category: "game"},

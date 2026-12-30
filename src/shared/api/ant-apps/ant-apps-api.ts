@@ -20,7 +20,6 @@ import {
   Languages,
   Clapperboard,
   Workflow,
-  Spade,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -42,8 +41,6 @@ const ICON_MAP: Record<string, any> = {
   Languages,
   'live-dub': Languages,
   'atlas-live-dub': Sparkles,
-  Spade,
-  'color-cards': Spade,
   Sparkles,
   Gamepad2,
   Tv,

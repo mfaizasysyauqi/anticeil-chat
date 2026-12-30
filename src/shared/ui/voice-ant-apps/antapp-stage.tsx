@@ -8,7 +8,6 @@ import { ScreenShareView } from '@/shared/ui/voice-ant-apps/screen-share-view';
 import { AnticeilPlatformStage } from '@/shared/ui/voice-ant-apps/anticeil-platform-stage';
 import { InterviewCopilotStage } from '@/shared/ui/voice-ant-apps/interview-copilot-stage';
 import { NotetakerAntAppStage } from '@/features/notetaker/presentation/components/notetaker-antapp-stage';
-import { ColorCardsAntAppStage } from '@/features/color-cards/presentation/components/color-cards-antapp-stage';
 import { PdfToolkitStage } from '@/features/pdf-toolkit/presentation/components/pdf-toolkit-stage';
 import { StudioPage } from '@/features/studio/presentation/pages/studio-page';
 import { InstalledAntAppStage } from '@/shared/ui/voice-ant-apps/installed-antapp-stage';
@@ -114,10 +113,6 @@ export function AntAppStage({
         />
       )}
 
-      {activeAppId === 'color-cards' && (
-        <ColorCardsAntAppStage channel={channel} socket={socket} currentUser={currentUser} />
-      )}
-
       {activeAppId === 'notetaker' && (
         <NotetakerAntAppStage participants={participants} />
       )}
@@ -141,7 +136,6 @@ export function AntAppStage({
         activeAppId !== 'live-dub' &&
         activeAppId !== 'atlas-live-dub' &&
         activeAppId !== 'notetaker' &&
-        activeAppId !== 'color-cards' &&
         activeAppId !== 'anticeil-studio' &&
         activeAppId !== 'pdf-toolkit' && (
           <InstalledAntAppStage

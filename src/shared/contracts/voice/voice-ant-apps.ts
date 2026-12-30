@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -244,29 +244,6 @@ export const ANT_APPS: AntAppDefinition[] = [
     ],
     overviewLong: 'Papan catur interaktif realtime yang dapat dimainkan baik di dalam voice channel bersama rekan tim maupun secara mandiri. Dilengkapi sistem validasi langkah akurat dan mode tanding bot cerdas.',
     howToPlay: 'Geser bidak catur di atas papan sesuai aturan legal. Aktifkan Mode Bot AI untuk bermain solo atau bertanding dengan teman dalam room suara.',
-  },
-  {
-    id: 'color-cards',
-    title: 'Color Cards',
-    bannerTitle: 'COLOR CARDS',
-    developer: 'Anticeil Official',
-    category: 'game',
-    bannerGradient: 'from-primary to-surface-elevated',
-    bannerImage: appBanner('color-cards-banner.svg'),
-    iconBg: 'bg-primary/10 border border-primary/20',
-    iconColor: 'text-primary',
-    icon: Spade,
-    tagline: 'Game kartu cocokkan warna melawan Bot atau teman...',
-    description: 'Mainkan kartu dengan warna atau angka yang cocok, pakai kartu spesial, dan habiskan tanganmu lebih dulu.',
-    isRecent: true,
-    badge: 'OFFICIAL',
-    accentColor: 'hsl(var(--primary))',
-    buttonClass: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 border-0',
-    serverCount: 'Built-in Game',
-    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
-    screenshots: [appBanner('color-cards-banner.svg')],
-    overviewLong: 'Color Cards adalah game kartu turn-based bergaya UNO: cocokkan warna atau angka, gunakan kartu skip, reverse, +2, dan wild, lalu habiskan tanganmu lebih dulu. Dimainkan melawan Bot cerdas atau teman di voice channel.',
-    howToPlay: 'Pilih kartu yang warnanya atau angkanya sama dengan kartu teratas. Kalau tidak ada, tarik kartu lalu lewati. Tekan UNO! saat tinggal satu kartu.',
   },
   {
     id: 'whiteboard',
