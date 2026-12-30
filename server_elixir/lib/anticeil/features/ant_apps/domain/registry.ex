@@ -23,6 +23,7 @@ defmodule Anticeil.Features.AntApps.Domain.Registry do
     %{id: "monarch-billiards", name: "Monarch Billiards", category: "game"},
     %{id: "lawn-barrage", name: "Lawn Barrage", category: "game"},
     %{id: "piece-harmony", name: "Piece Harmony", category: "game"},
+    %{id: "wild-putt", name: "Wild Putt", category: "game"},
     %{id: "anticeil-flow", name: "Flow Builder", category: "productivity"},
     %{id: "watch-together", name: "Watch Together", category: "entertainment"},
     %{id: "whiteboard", name: "Whiteboard", category: "productivity"},

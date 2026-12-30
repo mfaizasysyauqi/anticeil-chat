@@ -101,6 +101,12 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
       svg: "/images/apps/piece-harmony-banner.png",
       png: "/images/apps/piece-harmony-banner.png"
     },
+    "wild-putt" => %{
+      title: "Wild Putt – Anticeil Chat",
+      description: "Game mini-golf 3D bergaya clay/diorama dengan rintangan dapur yang seru.",
+      svg: "/images/apps/wild-putt-banner.png",
+      png: "/images/apps/wild-putt-banner.png"
+    },
     "whiteboard" => %{
       title: "Jamspace Whiteboard – Anticeil Chat",
       description: "Papan tulis kolaboratif realtime untuk brainstorming dan menggambar bersama.",
