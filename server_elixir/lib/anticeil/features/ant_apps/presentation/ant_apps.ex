@@ -193,10 +193,15 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
 
     builtin = @builtin_antapp_meta[Registry.normalize_id(item["id"])]
 
+    raw_banner = to_string(item["bannerImage"] || "")
+
     banner_image =
       if builtin != nil and
-           (item["bannerImage"] in [nil, ""] or
-              String.contains?(to_string(item["bannerImage"]), "unsplash.com")) do
+           (raw_banner == "" or
+              String.contains?(raw_banner, "unsplash.com") or
+              String.ends_with?(raw_banner, "-banner.svg") or
+              (String.ends_with?(raw_banner, "-logo.png") and
+                 not String.ends_with?(builtin.svg, "-logo.png"))) do
         builtin.svg
       else
         item["bannerImage"]
