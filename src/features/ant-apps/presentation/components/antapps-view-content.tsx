@@ -23,6 +23,8 @@ export interface AppsViewContentProps {
   verticalPadding: string;
 }
 
+const HERO_FEATURED_APP_IDS = ['watch-together', 'color-cards', 'orb-feast', 'anticeil-studio'] as const;
+
 export function AntAppsViewContent({
   catalog,
   searchQuery,
@@ -37,13 +39,17 @@ export function AntAppsViewContent({
   handleOpenSendToChannel,
   verticalPadding,
 }: AppsViewContentProps) {
+  const heroApps = HERO_FEATURED_APP_IDS
+    .map((id) => catalog.allCombinedApps.find((app) => app.id === id))
+    .filter((app): app is AntAppDefinition => Boolean(app));
+
   return (
     <ScrollArea className="flex-1 min-h-0">
       <div className={cn(LAYOUT_PAGE_SPACING.BODY_HORIZONTAL, LAYOUT_PAGE_SPACING.SECTION_SPACING, verticalPadding)}>
       {!searchQuery && activeCategory === 'all' && (
         <AntAppsViewFeaturedHero
           featuredApp={catalog.featuredApp}
-          heroApps={catalog.filteredApps.slice(0, 4)}
+          heroApps={heroApps.length > 0 ? heroApps : catalog.filteredApps.slice(0, 4)}
           onOpenApp={catalog.handleOpenDetail}
         />
       )}
