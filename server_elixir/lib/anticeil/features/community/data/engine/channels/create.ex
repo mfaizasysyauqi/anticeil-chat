@@ -161,8 +161,8 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
       State.get(:memory_channels)
       |> List.wrap()
       |> Enum.count(
-        &((&1["hubId"] == target_hub_id or &1["colonyId"] == target_hub_id) and
-            not &1["isDirectMessage"] and not &1["isGroupDm"])
+        &(is_map(&1) and (&1["hubId"] == target_hub_id or &1["colonyId"] == target_hub_id) and
+            &1["isDirectMessage"] != true and &1["isGroupDm"] != true)
       )
 
     db_count =
@@ -221,6 +221,7 @@ defmodule Anticeil.Features.Community.Engine.Channels.Create do
           "type" => type,
           "isPrivate" => is_private,
           "isDirectMessage" => false,
+          "isGroupDm" => false,
           "slowmode" => if(is_number(body["slowmode"]), do: body["slowmode"], else: 0),
           "contentVisibility" => body["contentVisibility"] || "default",
           "isAnnouncement" => body["isAnnouncement"] == true or type == "announcement",
