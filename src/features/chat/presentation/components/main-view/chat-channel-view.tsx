@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Plus, TrendingUp } from 'lucide-react';
+import { Check, ChevronDown, Filter, Plus, TrendingUp } from 'lucide-react';
 import { TopBarActionButton } from '@/shared/ui/top-bar-action-button';
 import { ResponsiveSearchBar } from '@/shared/ui/responsive-search-bar';
 import {
@@ -8,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
-import { cn } from '@/shared/utils/index';
 import { CHANNEL_HORIZONTAL_PADDING } from '@/core/constants/layout';
 import { ChannelTopHeaderBar } from '@/shared/ui/channels/channel-top-header-bar';
 import { ForumChannelView } from '@/shared/ui/channels/forum-channel-view';;
@@ -124,34 +123,41 @@ export function ChatChannelView(props: ChatChannelViewProps) {
     activeChannel?.type !== 'stage' &&
     !(isForumChannel && activeThread);
 
+  const kanbanPriorities = [
+    { id: 'all', label: t('Semua') },
+    { id: 'urgent', label: t('Urgent') },
+    { id: 'high', label: t('High') },
+    { id: 'medium', label: t('Medium') },
+    { id: 'low', label: t('Low') },
+  ];
+  const activePriorityLabel =
+    kanbanPriorities.find((p) => p.id === kanbanPriorityFilter)?.label || t('Semua');
+
   const headerRightSlot = isKanbanChannel ? (
     <>
-      <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none">
-        <span className="text-2xs font-semibold text-muted-foreground mr-0.5 hidden xl:inline">
-          {t('Prioritas:')}
-        </span>
-        {[
-          { id: 'all', label: t('Semua') },
-          { id: 'urgent', label: t('Urgent') },
-          { id: 'high', label: t('High') },
-          { id: 'medium', label: t('Medium') },
-          { id: 'low', label: t('Low') },
-        ].map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => setKanbanPriorityFilter(p.id)}
-            className={cn(
-              'h-7 px-2.5 rounded-md text-xs font-semibold transition-colors shrink-0 cursor-pointer border',
-              kanbanPriorityFilter === p.id
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-transparent text-muted-foreground border-border hover:bg-muted/60 hover:text-foreground',
-            )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <TopBarActionButton
+            icon={<Filter className="size-3.5 text-muted-foreground" />}
+            label={kanbanPriorityFilter === 'all' ? t('Prioritas') : activePriorityLabel}
+            iconOnlyMobile
           >
-            {p.label}
-          </button>
-        ))}
-      </div>
+            <ChevronDown className="size-3 text-muted-foreground hidden sm:block" />
+          </TopBarActionButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40 text-xs bg-background border-border text-foreground">
+          {kanbanPriorities.map((p) => (
+            <DropdownMenuItem
+              key={p.id}
+              onClick={() => setKanbanPriorityFilter(p.id)}
+              className="flex items-center justify-between cursor-pointer"
+            >
+              <span>{p.label}</span>
+              {kanbanPriorityFilter === p.id && <Check className="size-3.5 text-primary" />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <TopBarActionButton
         icon={<Plus className="size-3.5" />}
