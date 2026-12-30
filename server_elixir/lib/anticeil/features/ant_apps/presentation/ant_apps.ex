@@ -17,7 +17,7 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
       "developer" => "Anticeil Official",
       "category" => "productivity",
       "badge" => "OFFICIAL",
-      "bannerImage" => "/images/apps/clip-studio-banner.svg",
+      "bannerImage" => "/images/apps/clip-studio-banner.png",
       "serverCount" => "Official Core"
     }
   ]
@@ -26,13 +26,13 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
     "anticeil-flow" => %{
       title: "Flow Builder – Visual Workflow & AI Automation",
       description: "Sistem otomasi alur kerja visual (n8n-style) & integrasi cerdas Anticeil.",
-      svg: "/images/apps/anticeil-flow-banner.svg",
+      svg: "/images/apps/anticeil-flow-banner.png",
       png: "/images/apps/anticeil-flow-banner.png"
     },
     "watch-together" => %{
       title: "Watch Together – Anticeil Chat",
       description: "Tonton video YouTube bersama secara sinkron di dalam saluran suara Anticeil.",
-      svg: "/images/apps/watch-together-banner.svg",
+      svg: "/images/apps/watch-together-banner.png",
       png: "/images/apps/watch-together-banner.png"
     },
     "gilded-chess" => %{
@@ -98,47 +98,47 @@ defmodule Anticeil.Features.AntApps.Presentation.AntApps do
     "piece-harmony" => %{
       title: "Piece Harmony – Anticeil Chat",
       description: "Susun kepingan puzzle 3D di atas meja diorama hidup dengan musik yang menenangkan.",
-      svg: "/images/apps/piece-harmony-logo.png",
-      png: "/images/apps/piece-harmony-logo.png"
+      svg: "/images/apps/piece-harmony-banner.png",
+      png: "/images/apps/piece-harmony-banner.png"
     },
     "whiteboard" => %{
       title: "Jamspace Whiteboard – Anticeil Chat",
       description: "Papan tulis kolaboratif realtime untuk brainstorming dan menggambar bersama.",
-      svg: "/images/apps/jamspace-whiteboard-banner.svg",
+      svg: "/images/apps/jamspace-whiteboard-banner.png",
       png: "/images/apps/jamspace-whiteboard-banner.png"
     },
     "screenshare" => %{
       title: "Share Screen – Anticeil Chat",
       description: "Berbagi layar komputer & presentasi beresolusi tinggi secara langsung.",
-      svg: "/images/apps/share-screen-banner.svg",
+      svg: "/images/apps/share-screen-banner.png",
       png: "/images/apps/share-screen-banner.png"
     },
     "interview-copilot" => %{
       title: "Interview Copilot – Anticeil Chat",
       description:
         "Asisten wawancara AI dengan ringkasan CV, poin jawaban, dan mode Warm-up, Interview, serta Full Assist.",
-      svg: "/images/apps/interview-copilot-banner.svg",
+      svg: "/images/apps/interview-copilot-banner.png",
       png: "/images/apps/interview-copilot-banner.png"
     },
     "live-dub" => %{
       title: "Live Dub – Anticeil Chat",
       description:
         "Dubbing suara real-time ke bahasa target saat panggilan, dengan transkripsi dan TTS Kokoro.",
-      svg: "/images/apps/live-dub-banner.svg",
+      svg: "/images/apps/live-dub-banner.png",
       png: "/images/apps/live-dub-banner.png"
     },
     "notetaker" => %{
       title: "Notetaker – Anticeil Chat",
       description:
         "Rekam audio rapat atau panggilan suara, transkripsikan secara otomatis, dan susun ringkasan serta action items dengan AI.",
-      svg: "/images/apps/notetaker-banner.svg",
+      svg: "/images/apps/notetaker-banner.png",
       png: "/images/apps/notetaker-banner.png"
     },
     "pdf-toolkit" => %{
       title: "PDF Toolkit – Anticeil Chat",
       description:
         "Gabungkan, pisahkan, kompres, dan kelola dokumen PDF langsung di browser dengan cepat dan privat.",
-      svg: "/images/apps/pdf-toolkit-banner.svg",
+      svg: "/images/apps/pdf-toolkit-banner.png",
       png: "/images/apps/pdf-toolkit-banner.png"
     }
   }

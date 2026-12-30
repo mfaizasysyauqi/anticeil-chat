@@ -481,6 +481,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     developer: 'Anticeil Official',
     category: 'game',
     bannerGradient: 'from-info-solid to-surface-elevated',
+    bannerImage: appBanner('piece-harmony-banner.png'),
     logoUrl: appBanner('piece-harmony-logo.png'),
     iconBg: 'bg-info/10 border border-info/20',
     iconColor: 'text-info-text',
