@@ -15,7 +15,7 @@ export function YouTubeIcon({ className = 'size-4' }: { className?: string }) {
   );
 }
 
-import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade } from 'lucide-react';
+import { Palette, Crown, ScreenShare, Sparkles, NotebookPen, FileText, Clapperboard, Languages, Workflow, Spade, CircleDot } from 'lucide-react';
 
 function appBanner(filename: string): string {
   return `${import.meta.env.BASE_URL}images/apps/${filename}`;
@@ -268,6 +268,28 @@ export const ANT_APPS: AntAppDefinition[] = [
     launchUrl: 'https://color-cards.m-faizasysyauqi.workers.dev',
     overviewLong: 'Color Cards adalah game kartu 3D bergaya UNO di atas meja kayu kenari melawan 3 karakter semut AI, terhubung ke channel Anticeil melalui AntApps Bridge.',
     howToPlay: 'Pilih karakter semut, cocokkan warna atau angka kartu teratas, tekan SATU! saat tersisa 1 kartu, dan tangkap bot yang lupa berteriak SATU!.',
+  },
+  {
+    id: 'orb-feast',
+    title: 'Orb Feast',
+    bannerTitle: 'ORB FEAST',
+    developer: 'Anticeil Official',
+    category: 'game',
+    bannerGradient: 'from-success-solid to-surface-elevated',
+    iconBg: 'bg-success/10 border border-success/20',
+    iconColor: 'text-success-text',
+    icon: CircleDot,
+    tagline: 'Lahap orb lebih kecil, hindari paku hijau, jadi yang terbesar...',
+    description: 'Arena pertarungan orb: makan pelet & orb lebih kecil, belah diri untuk mengejar lawan, dan hindari paku hijau.',
+    isRecent: true,
+    badge: 'OFFICIAL',
+    accentColor: 'hsl(var(--success))',
+    buttonClass: 'bg-success-solid hover:bg-success-solid/90 text-success-foreground shadow-md shadow-success/25 border-0',
+    serverCount: 'External AntApp',
+    supportedLanguages: ['Bahasa Indonesia', 'English, US'],
+    launchUrl: 'https://orb-feast.m-faizasysyauqi.workers.dev',
+    overviewLong: 'Orb Feast adalah game arena 2D serba cepat tempat Anda mengendalikan orb untuk melahap pelet serta lawan yang lebih kecil sambil menghindari ranjau paku hijau.',
+    howToPlay: 'Arahkan orb dengan mouse atau sentuhan untuk memakan pelet. Gunakan Split untuk menyergap lawan lebih kecil dan Eject untuk menembakkan massa.',
   },
   {
     id: 'whiteboard',
