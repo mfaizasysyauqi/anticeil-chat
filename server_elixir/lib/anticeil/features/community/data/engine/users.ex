@@ -120,7 +120,8 @@ defmodule Anticeil.Features.Community.Engine.Users do
                |> String.split("@")
                |> List.first()
                |> String.downcase()
-               |> String.replace(~r/[^a-z0-9_]/, ""))
+               |> String.replace(~r/[^a-z0-9_]/, "_")
+               |> String.replace(~r/^_+|_+$/, ""))
 
         %{
           "id" => row["id"],
