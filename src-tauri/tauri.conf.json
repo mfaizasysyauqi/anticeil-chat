@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Anticeil Chat",
-  "version": "1.0.0",
+  "productName": "Anticeil",
+  "version": "1.1.0",
   "identifier": "com.anticeil.chat",
   "build": {
     "frontendDist": "./fallback-dist",
@@ -13,7 +13,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "Anticeil Chat",
+        "title": "Anticeil",
         "width": 1280,
         "height": 800,
         "minWidth": 360,
