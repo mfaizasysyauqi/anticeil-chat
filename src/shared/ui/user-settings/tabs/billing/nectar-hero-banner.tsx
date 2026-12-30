@@ -24,6 +24,7 @@ export function NectarHeroBanner({
   onOpenGift,
 }: NectarHeroBannerProps) {
   const { t } = useTranslation();
+  const baseUrl = import.meta.env.BASE_URL;
 
   return (
     <div className="rounded-2xl p-5 sm:p-6 bg-linear-to-r from-tier-nectar via-tier-nectar-mid to-tier-nectar-end text-tier-nectar-foreground relative overflow-visible shadow-xl">
@@ -39,17 +40,17 @@ export function NectarHeroBanner({
       {/* Left Mascot colony group */}
       <div className="hidden lg:flex items-end -space-x-6 absolute left-3 bottom-1 h-28 xl:h-32 pointer-events-none drop-shadow-[0_10px_20px_var(--backdrop)] z-20 select-none">
         <img
-          src="/mascots/ant-emerald.png"
+          src={`${baseUrl}mascots/ant-emerald.png`}
           alt={t('Emerald Ant Mascot')}
           className="h-[88%] w-auto object-contain -rotate-3"
         />
         <img
-          src="/mascots/ant-coral.png"
+          src={`${baseUrl}mascots/ant-coral.png`}
           alt={t('Coral Ant Mascot')}
           className="h-full w-auto object-contain relative z-10"
         />
         <img
-          src="/mascots/ant-amber.png"
+          src={`${baseUrl}mascots/ant-amber.png`}
           alt={t('Amber Ant Mascot')}
           className="h-[92%] w-auto object-contain rotate-3"
         />
@@ -58,17 +59,17 @@ export function NectarHeroBanner({
       {/* Right Mascot colony group */}
       <div className="hidden lg:flex items-end -space-x-6 absolute right-3 bottom-1 h-28 xl:h-32 pointer-events-none drop-shadow-[0_10px_20px_var(--backdrop)] z-20 select-none">
         <img
-          src="/mascots/ant-pink.png"
+          src={`${baseUrl}mascots/ant-pink.png`}
           alt={t('Pink Ant Mascot')}
           className="h-[90%] w-auto object-contain -rotate-3"
         />
         <img
-          src="/atlas-nectar.png"
+          src={`${baseUrl}atlas-nectar.png`}
           alt={t('Atlas Mascot')}
           className="h-full w-auto object-contain relative z-10"
         />
         <img
-          src="/mascots/ant-obsidian.png"
+          src={`${baseUrl}mascots/ant-obsidian.png`}
           alt={t('Obsidian Ant Mascot')}
           className="h-[92%] w-auto object-contain rotate-3"
         />
@@ -77,14 +78,14 @@ export function NectarHeroBanner({
       {/* Compact single-mascot fallback on medium screens */}
       <div className="hidden md:block lg:hidden absolute left-6 bottom-1 h-28 w-auto pointer-events-none drop-shadow-[0_10px_20px_var(--backdrop)] z-20 select-none">
         <img
-          src="/mascots/ant-coral.png"
+          src={`${baseUrl}mascots/ant-coral.png`}
           alt={t('Coral Ant Mascot')}
           className="h-full w-auto object-contain"
         />
       </div>
       <div className="hidden md:block lg:hidden absolute right-6 bottom-1 h-28 w-auto pointer-events-none drop-shadow-[0_10px_20px_var(--backdrop)] z-20 select-none">
         <img
-          src="/atlas-nectar.png"
+          src={`${baseUrl}atlas-nectar.png`}
           alt={t('Atlas Mascot')}
           className="h-full w-auto object-contain"
         />

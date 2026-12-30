@@ -322,6 +322,7 @@ export const ANT_APPS: AntAppDefinition[] = [
     category: 'game',
     bannerGradient: 'from-primary to-surface-elevated',
     bannerImage: appBanner('jolly-tycoon-banner.png'),
+    logoUrl: appBanner('jolly-tycoon-logo.png'),
     iconBg: 'bg-primary/10 border border-primary/20',
     iconColor: 'text-primary',
     icon: Building2,
