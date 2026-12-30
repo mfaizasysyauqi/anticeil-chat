@@ -290,6 +290,7 @@ export function useAuthSessionBootstrap({
           });
 
           if (claimRes?.nativeHandoff) {
+            toast.success(t('Membuka aplikasi Anticeil...'), { id: 'oauth-claim' });
             window.location.href = `anticeil://auth?handoff=${encodeURIComponent(claimRes.nativeHandoff)}`;
             return;
           }

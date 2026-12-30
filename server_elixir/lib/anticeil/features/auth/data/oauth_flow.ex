@@ -36,7 +36,9 @@ defmodule Anticeil.Features.Auth.Service.OAuthFlow do
 
       true ->
         with {:ok, state_data} <- OAuthState.verify(params["state"]),
-             true <- OAuthState.matches_cookie?(params["cookieNonce"], state_data.nonce),
+             true <-
+               state_data.native or
+                 OAuthState.matches_cookie?(params["cookieNonce"], state_data.nonce),
              provider_name = state_data.provider,
              redirect_uri = state_data.redirect_uri || params["redirectUri"],
              checked when is_binary(checked) <- validate_redirect_uri(redirect_uri) do
