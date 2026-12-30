@@ -228,8 +228,8 @@ export const LAYOUT_DIALOG_SPACING = {
 
   /**
    * Single-pane large modal (Dialog Besar: Send a Gift, Full Showcase, etc.):
-   * Uses the same symmetric 4-side viewport inset as TWO_PANE_CONTAINER
-   * (top === bottom === left === right: 0px mobile, 16px sm, 20px md, 28px lg matching the top bar).
+   * Uses the same viewport inset as TWO_PANE_CONTAINER:
+   * vertical 28px top/bottom (matching the top bar) and horizontal 56px left/right (matching the mini rail) on desktop.
    */
   LARGE_CONTAINER:
     'p-0 w-auto max-w-none h-auto max-h-none overflow-hidden bg-background border-0 sm:border sm:border-border flex flex-col md:flex-col rounded-none sm:rounded-2xl shadow-2xl gap-0 select-none',
