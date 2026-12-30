@@ -188,7 +188,6 @@ export function ChannelTopHeaderBar({
       {/* Top Bar Actions */}
       {rightSlot !== undefined ? (
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 pl-3">
-          {rightSlot}
           {!isDmMode && activeChannel && onOpenEditChannel && (
             <Tooltip delayDuration={150}>
               <TooltipTrigger asChild>
@@ -208,6 +207,7 @@ export function ChannelTopHeaderBar({
               </TooltipContent>
             </Tooltip>
           )}
+          {rightSlot}
         </div>
       ) : (
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">

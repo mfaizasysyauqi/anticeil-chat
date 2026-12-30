@@ -126,16 +126,6 @@ export function ChatChannelView(props: ChatChannelViewProps) {
 
   const headerRightSlot = isKanbanChannel ? (
     <>
-      <div className="relative hidden min-w-0 flex-1 max-w-[220px] md:block">
-        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-        <Input
-          value={kanbanSearchQuery}
-          onChange={(e) => setKanbanSearchQuery(e.target.value)}
-          placeholder={t('Cari kartu tugas atau tag...')}
-          className="h-8 pl-8 text-xs bg-card border-border"
-        />
-      </div>
-
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none">
         <span className="text-2xs font-semibold text-muted-foreground mr-0.5 hidden xl:inline">
           {t('Prioritas:')}
@@ -174,6 +164,16 @@ export function ChatChannelView(props: ChatChannelViewProps) {
         <Plus className="size-3.5" />
         <span className="hidden sm:inline">{t('Tambah Kartu')}</span>
       </Button>
+
+      <div className="relative hidden min-w-0 flex-1 max-w-[220px] md:block">
+        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Input
+          value={kanbanSearchQuery}
+          onChange={(e) => setKanbanSearchQuery(e.target.value)}
+          placeholder={t('Cari kartu tugas atau tag...')}
+          className="h-8 pl-8 text-xs bg-card border-border"
+        />
+      </div>
     </>
   ) : isForumChannel ? (
     <>
