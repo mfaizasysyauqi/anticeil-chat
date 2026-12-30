@@ -224,15 +224,15 @@ export const LAYOUT_DIALOG_SPACING = {
    * - Tablet & Desktop (>=768px): w-[90vw] max-w-[90vw] h-[90vh] max-h-[90vh] rounded-2xl
    */
   TWO_PANE_CONTAINER:
-    'p-0 w-full max-w-full h-[calc(100dvh-28px)] max-h-[calc(100dvh-28px)] lg:w-[calc(100vw-56px)] lg:max-w-[calc(100vw-56px)] overflow-hidden bg-background border-0 border-t border-border lg:border-l flex flex-col md:flex-row rounded-none lg:rounded-tl-xl shadow-2xl gap-0 select-none',
+    'p-0 w-auto max-w-none h-auto max-h-none overflow-hidden bg-background border-0 sm:border sm:border-border flex flex-col md:flex-row rounded-none sm:rounded-2xl shadow-2xl gap-0 select-none',
 
   /**
    * Single-pane large modal (Dialog Besar: Send a Gift, Full Showcase, etc.):
-   * Matches TWO_PANE_CONTAINER — stretches vertically up to the 28px top bar (Inbox/Help)
-   * and horizontally up to the 56px mini rail on desktop with zero wasted space.
+   * Uses the same symmetric 4-side viewport inset as TWO_PANE_CONTAINER
+   * (top === bottom === left === right: 0px mobile, 16px sm, 20px md, 28px lg matching the top bar).
    */
   LARGE_CONTAINER:
-    'p-0 w-full max-w-full h-[calc(100dvh-28px)] max-h-[calc(100dvh-28px)] lg:w-[calc(100vw-56px)] lg:max-w-[calc(100vw-56px)] overflow-hidden bg-background border-0 border-t border-border lg:border-l flex flex-col md:flex-col rounded-none lg:rounded-tl-xl shadow-2xl gap-0 select-none',
+    'p-0 w-auto max-w-none h-auto max-h-none overflow-hidden bg-background border-0 sm:border sm:border-border flex flex-col md:flex-col rounded-none sm:rounded-2xl shadow-2xl gap-0 select-none',
 
   /**
    * Single-pane dialog standard container (Dialog Sedang: e.g. Colony Komunitas, Create Channel, Schedule, etc.)
