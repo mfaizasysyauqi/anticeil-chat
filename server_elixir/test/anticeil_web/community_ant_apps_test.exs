@@ -64,7 +64,7 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
     assert myapp["developer"] == "Someone"
 
     missing_builtin = AntApps.get_catalog_by_id("whiteboard")
-    assert missing_builtin["bannerImage"] == "/images/apps/jamspace-whiteboard-banner.svg"
+    assert missing_builtin["bannerImage"] == "/images/apps/jamspace-whiteboard-banner.png"
     assert missing_builtin["colonyCount"] == 0
   end
 
@@ -76,7 +76,7 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
       |> Enum.find(&(&1["id"] == "anticeil-studio"))
 
     assert studio["title"] == "Clip Studio"
-    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.svg"
+    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.png"
   end
 
   test "builtin Studio metadata overrides a stale catalog entry" do
@@ -94,7 +94,7 @@ defmodule AnticeilWeb.CommunityAntAppsTest do
       |> Enum.find(&(&1["id"] == "anticeil-studio"))
 
     assert studio["title"] == "Clip Studio"
-    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.svg"
+    assert studio["bannerImage"] == "/images/apps/clip-studio-banner.png"
     assert studio["fieldTambahan"] == "dibiarkan"
   end
 
