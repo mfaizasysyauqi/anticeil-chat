@@ -9,7 +9,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { Button } from '@/shared/ui/button';
+import { TopBarActionButton, TopBarIconButton } from '@/shared/ui/top-bar-action-button';
 import { SidebarNavToggle } from '@/shared/ui/sidebar-nav-toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
@@ -144,16 +144,14 @@ export function AtlasAgentHeader({
         {hasActiveArtifact && onToggleArtifactPanel && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
+              <TopBarActionButton
+                icon={<Code2 className="size-3.5" />}
+                label={t('Artifact')}
+                iconOnlyMobile
                 onClick={onToggleArtifactPanel}
-                className="h-8 px-2.5 text-xs text-primary font-semibold hover:bg-primary/10 gap-1.5 cursor-pointer rounded-lg border border-primary/20"
+                className="text-primary border-primary/30 bg-primary/10 hover:bg-primary/20 hover:text-primary"
                 title={t('Tampilkan / Sembunyikan Panel Artifact')}
-              >
-                <Code2 className="size-3.5" />
-                <span className="hidden sm:inline">{t('Artifact')}</span>
-              </Button>
+              />
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Toggle Panel Artifact')}
@@ -165,20 +163,13 @@ export function AtlasAgentHeader({
         {onTogglePin && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
+              <TopBarIconButton
+                active={isPinned}
                 onClick={onTogglePin}
-                className={cn(
-                  "size-8 rounded-lg border transition-colors cursor-pointer",
-                  isPinned
-                    ? "text-primary hover:text-primary/80 bg-primary/10 border-primary/30"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50 border-border"
-                )}
                 title={isPinned ? t('Lepas Sematan Percakapan') : t('Sematkan Percakapan')}
               >
-                {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-              </Button>
+                {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {isPinned ? t('Lepas Sematan Percakapan') : t('Sematkan Percakapan')}
@@ -190,21 +181,16 @@ export function AtlasAgentHeader({
         {onRename && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
+              <TopBarIconButton
+                active={isEditingTitle}
                 onClick={() => {
                   setEditTitleInput(activeSessionTitle || '');
                   setIsEditingTitle((prev) => !prev);
                 }}
-                className={cn(
-                  "size-8 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-accent/50 cursor-pointer",
-                  isEditingTitle && "text-primary bg-primary/10 border-primary/30"
-                )}
                 title={t('Ubah Judul Percakapan')}
               >
-                <Pencil className="size-4" />
-              </Button>
+                <Pencil className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Ubah Judul Percakapan')}
@@ -216,15 +202,13 @@ export function AtlasAgentHeader({
         {canDelete && handleDelete && (
           <Tooltip delayDuration={150}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
+              <TopBarIconButton
                 onClick={handleDelete}
-                className="size-8 rounded-lg border border-border text-muted-foreground hover:text-destructive-text hover:border-destructive/40 hover:bg-accent/50 cursor-pointer"
+                className="hover:text-destructive-text hover:border-destructive/40"
                 title={t('Hapus Percakapan Ini')}
               >
-                <Trash2 className="size-4" />
-              </Button>
+                <Trash2 className="size-3.5" />
+              </TopBarIconButton>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6} className="font-semibold text-xs">
               {t('Hapus Percakapan')}
