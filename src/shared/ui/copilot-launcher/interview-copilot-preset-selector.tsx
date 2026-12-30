@@ -13,7 +13,7 @@ import { useTranslation } from '@/core/i18n';
 import type { CopilotMode, CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 
 const DESKTOP_DOWNLOAD_URL =
-  (import.meta.env?.VITE_DESKTOP_DOWNLOAD_URL as string | undefined) || 'https://app.anticeil.com/desktop';
+  (import.meta.env?.VITE_DESKTOP_DOWNLOAD_URL as string | undefined) || 'https://anticeil.com/downloads/Anticeil-Desktop-x64.exe';
 
 interface InterviewCopilotPresetSelectorProps {
   selectedMode: CopilotMode;

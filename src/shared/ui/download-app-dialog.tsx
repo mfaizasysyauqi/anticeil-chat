@@ -9,9 +9,8 @@ import {
 } from '@/shared/ui/dialog';
 import { cn } from '@/shared/utils/index';
 
-const DESKTOP_DOWNLOAD_URL =
-  'https://github.com/mfaizasysyauqi/anticeil-chat/releases/latest/download/Anticeil-Desktop-x64.exe';
-const ANDROID_DOWNLOAD_URL = '/downloads/Anticeil-Mobile.apk';
+const DESKTOP_DOWNLOAD_URL = 'https://anticeil.com/downloads/Anticeil-Desktop-x64.exe';
+const ANDROID_DOWNLOAD_URL = 'https://anticeil.com/downloads/Anticeil-Mobile.apk';
 
 type PlatformId = 'windows' | 'android';
 

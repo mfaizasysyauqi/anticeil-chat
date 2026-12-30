@@ -404,7 +404,7 @@ export async function executeAtlasAgentCommand({
       headers.Authorization = `Bearer ${cleanKey}`;
     }
     if (!useServerProxy && provider === 'openrouter') {
-      headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://app.anticeil.com';
+      headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://anticeil.com/chat';
       headers['X-Title'] = 'Anticeil Atlas Agent';
     }
 

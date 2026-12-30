@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/dialog';
 import type { CopilotTargetApp } from '@/shared/api/copilot/copilot-api';
 
-const DESKTOP_DOWNLOAD_URL = 'https://chat.anticeil.com/downloads/Anticeil-Desktop-x64.exe';
+const DESKTOP_DOWNLOAD_URL = 'https://anticeil.com/downloads/Anticeil-Desktop-x64.exe';
 
 interface CopilotPlatformGuideProps {
   isTauriDesktop: boolean;
