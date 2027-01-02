@@ -10,6 +10,10 @@ import {
   disconnectCreatorPlatform,
   isCreatorOAuthProvider,
 } from '@/shared/api/auth/creator-oauth';
+import {
+  connectLocalChrome,
+  disconnectLocalChrome,
+} from '@/shared/api/atlas-agent/chrome-browser-desktop';
 
 const CONNECTORS_STORAGE_KEY = 'anticeil_atlas_connectors';
 
@@ -73,14 +77,35 @@ export function useAtlasConnectorActions({
     );
   };
 
+  const handleToggleChromeBrowser = async () => {
+    const isCurrentlyConnected = connectedApps.includes('chrome_browser');
+    if (isCurrentlyConnected) {
+      await disconnectLocalChrome();
+      persistApps(connectedApps.filter((id) => id !== 'chrome_browser'));
+      toast.success(t('Koneksi Chrome Browser lokal diputus'));
+      return;
+    }
+
+    const info = await connectLocalChrome();
+    persistApps([...connectedApps.filter((id) => id !== 'chrome_browser'), 'chrome_browser']);
+    toast.success(
+      t('{{browser}} lokal terhubung (port {{port}})! Siap untuk otomatisasi browser.', {
+        browser: info.browserName,
+        port: info.port,
+      }),
+    );
+  };
+
   const handleToggleConnector = async (appId: string) => {
     if (connectingAppId) return;
-    if (appId !== 'github' && !isCreatorOAuthProvider(appId)) return;
+    if (appId !== 'github' && appId !== 'chrome_browser' && !isCreatorOAuthProvider(appId)) return;
     setConnectingAppId(appId);
 
     try {
       if (appId === 'github') {
         await handleToggleGitHub();
+      } else if (appId === 'chrome_browser') {
+        await handleToggleChromeBrowser();
       } else {
         await handleToggleCreator(appId);
       }

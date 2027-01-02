@@ -1,4 +1,5 @@
 mod copilot_bridge;
+mod chrome_browser;
 
 #[cfg(desktop)]
 use tauri::Emitter;
@@ -1477,7 +1478,11 @@ pub fn run() {
       copilot_bridge::route_tts_to_virtual_mic,
       copilot_bridge::stop_virtual_mic,
       copilot_bridge::set_physical_mic_muted,
-      copilot_bridge::byok_http_request
+      copilot_bridge::byok_http_request,
+      chrome_browser::chrome_browser_connect,
+      chrome_browser::chrome_browser_disconnect,
+      chrome_browser::chrome_browser_set_paused,
+      chrome_browser::chrome_browser_action
     ])
     .setup(|app| {
       #[cfg(desktop)]

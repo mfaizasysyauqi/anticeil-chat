@@ -2,6 +2,7 @@ import {
   CalendarDays,
   FileText,
   GitBranch,
+  Globe,
   HardDrive,
   Mail,
   Megaphone,
@@ -124,6 +125,25 @@ export function ToolExecutionCard({
         onCancel={onCancel}
         onApplyFolderPlan={onApplyFolderPlan}
         onUndoFolderPlan={onUndoFolderPlan}
+      />
+    );
+  }
+
+  if (name === 'chrome_browser_action') {
+    const args = (toolCall.parsedArgs || {}) as Record<string, any>;
+    const detail = [args.action, args.url, args.selector, args.text].filter(Boolean).join(' • ');
+    return (
+      <IntegrationToolCard
+        icon={<Globe className="size-4 shrink-0" />}
+        title={t('Chrome Browser (Lokal): {{action}}', { action: args.action || 'action' })}
+        detail={detail}
+        message={message}
+        executedLabel={t('Selesai')}
+        executeLabel={t('Jalankan di Chrome Lokal')}
+        isExecuted={isExecuted}
+        isCancelled={isCancelled}
+        onExecute={onExecute}
+        onCancel={onCancel}
       />
     );
   }

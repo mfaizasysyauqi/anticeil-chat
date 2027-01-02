@@ -362,3 +362,47 @@ export const slidesAction = {
       },
     },
   };
+
+export const chromeBrowserAction = {
+    type: 'function',
+    function: {
+      name: 'chrome_browser_action',
+      description:
+        'Otomatisasi browser Chrome lokal di Anticeil Desktop dengan live preview & kursor virtual: buka URL, klik elemen/koordinat, ketik teks, scroll, baca teks halaman, atau ambil screenshot.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['open_url', 'click', 'type', 'scroll', 'read_page', 'screenshot'],
+            description: 'Aksi browser Chrome lokal yang ingin dijalankan.',
+          },
+          url: {
+            type: 'string',
+            description: 'URL tujuan untuk open_url (contoh: https://google.com).',
+          },
+          selector: {
+            type: 'string',
+            description: 'CSS selector elemen target untuk click atau type.',
+          },
+          text: {
+            type: 'string',
+            description: 'Teks yang diketik untuk action type.',
+          },
+          x: {
+            type: 'number',
+            description: 'Koordinat X (opsional jika tidak memakai selector).',
+          },
+          y: {
+            type: 'number',
+            description: 'Koordinat Y (opsional jika tidak memakai selector).',
+          },
+          deltaY: {
+            type: 'number',
+            description: 'Jarak scroll vertikal dalam piksel untuk action scroll.',
+          },
+        },
+        required: ['action'],
+      },
+    },
+  };

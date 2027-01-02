@@ -1,11 +1,13 @@
 import type React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/shared/utils/index';
 import type { AiArtifact, AiEffortLevel, AiMessage, AiModelOption, AiToolCall, AtlasProject } from '@/shared/contracts/atlas-agent/index';
 import type { AtlasAddonsSection } from '@/shared/utils/atlas/atlas-addons-route';
 import { AtlasAgentChatFeed } from '@/shared/ui/atlas/atlas-agent-chat-feed.tsx';
 import { AtlasAgentCommandDock } from '@/shared/ui/atlas/atlas-agent-command-dock.tsx';
 import { ArtifactPanel } from '@/shared/ui/atlas/artifact-panel.tsx';
+import { ChromeLivePreviewPanel, useChromeLivePreview } from '@/shared/ui/atlas/chrome-live-preview-panel.tsx';
 import {
   DEFAULT_STANDARD_AI_MODEL,
   getEffortDisplayName,
@@ -114,16 +116,24 @@ export function AtlasAgentWorkspace({
   handleArtifactResizeStart,
   handleArtifactResizeReset,
 }: AtlasAgentWorkspaceProps) {
+  const chromePreview = useChromeLivePreview();
+  const [hideChromePreview, setHideChromePreview] = useState(false);
+  useEffect(() => {
+    if (chromePreview?.updatedAt) setHideChromePreview(false);
+  }, [chromePreview?.updatedAt]);
+  const showChromePreview = Boolean(!activeArtifact && chromePreview && !hideChromePreview);
+  const hasRightPane = Boolean(activeArtifact || showChromePreview);
+
   return (
     <div ref={workspaceRef} className="flex flex-1 min-h-0 w-full overflow-hidden relative">
       <div
         className={cn(
           'flex flex-col min-h-0 min-w-0 bg-background overflow-hidden',
           !isResizingArtifact && 'transition-all duration-150',
-          activeArtifact
+          hasRightPane
             ? 'hidden md:flex border-r border-border/80'
             : 'flex-1 w-full',
-          activeArtifact && (artifactWidth ? 'flex-1' : 'md:basis-1/2 md:w-1/2 md:flex-1')
+          hasRightPane && (artifactWidth && activeArtifact ? 'flex-1' : 'md:basis-1/2 md:w-1/2 md:flex-1')
         )}
       >
         <AtlasAgentChatFeed
@@ -179,7 +189,7 @@ export function AtlasAgentWorkspace({
         />
       </div>
 
-      {activeArtifact && (
+      {activeArtifact ? (
         <ArtifactPanel
           artifact={activeArtifact}
           artifactWidth={artifactWidth}
@@ -190,7 +200,12 @@ export function AtlasAgentWorkspace({
           onResizeReset={handleArtifactResizeReset}
           t={t}
         />
-      )}
+      ) : showChromePreview && chromePreview ? (
+        <ChromeLivePreviewPanel
+          preview={chromePreview}
+          onClose={() => setHideChromePreview(true)}
+        />
+      ) : null}
     </div>
   );
 }

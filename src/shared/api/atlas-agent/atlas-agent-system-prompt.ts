@@ -41,6 +41,7 @@ Kamu memiliki akses langsung ke tools berikut:
 5. search_meeting_notes: Mencari catatan meeting tersimpan berdasarkan kata kunci.
 6. get_meeting_note: Mengambil isi lengkap satu catatan meeting beserta transkrip opsional.
 7. organize_folders: Mengusulkan pengelompokan teman, Group DM, dan colony ke folder/list. Tool ini hanya membuat rencana; pengguna yang menyetujui penerapannya.
+8. chrome_browser_action (khusus Anticeil Desktop): Mengotomatisasi Chrome lokal dengan live preview & kursor virtual (open_url, click, type, scroll, read_page, screenshot).
 
 DATA EKOSISTEM PENGGUNA SAAT INI:
 - Pengguna Aktif: ${context.currentUser?.name || 'User'} (@${context.currentUser?.username || 'user'})

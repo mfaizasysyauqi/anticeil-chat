@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { api } from '@/core/network/api';
 import { getActiveUserId } from '@/shared/api/auth/github-oauth';
+import { runLocalChromeAction, type ChromeActionInput } from '@/shared/api/atlas-agent/chrome-browser-desktop';
 import type { AiMessage, AiToolCall } from '@/shared/contracts/atlas-agent/index';
 import {
   formatCalendarResult,
@@ -38,6 +39,7 @@ const INTEGRATION_TOOL_NAMES = new Set([
   'sheets_action',
   'docs_action',
   'slides_action',
+  'chrome_browser_action',
 ]);
 
 export function isIntegrationTool(name: string): boolean {
@@ -230,6 +232,29 @@ export async function runIntegrationTool(params: {
           err?.response?.data?.message ||
             err?.message ||
             t('Gagal menjalankan aksi Google Slides. Pastikan Drive/Slides sudah terhubung.'),
+        );
+      }
+    } else if (toolCall.function.name === 'chrome_browser_action') {
+      const args = (toolCall.parsedArgs || {}) as ChromeActionInput;
+      try {
+        const res = await runLocalChromeAction({
+          action: args.action || 'screenshot',
+          url: args.url,
+          selector: args.selector,
+          text: args.text,
+          x: args.x,
+          y: args.y,
+          deltaY: args.deltaY,
+        });
+        toast.success(t('Chrome Browser: {{summary}}', { summary: res.summary || res.action }));
+        updateToolCallStatus(messageId, toolCall.id, 'executed', {
+          success: true,
+          message: `${res.summary}${res.url ? `\nURL: ${res.url}` : ''}`,
+        });
+      } catch (err: any) {
+        toast.error(
+          err?.message ||
+            t('Gagal menjalankan otomatisasi Chrome Browser lokal.'),
         );
       }
     }

@@ -1,4 +1,4 @@
-﻿export type ConnectMode = 'oauth_github' | 'oauth_creator' | 'token';
+export type ConnectMode = 'oauth_github' | 'oauth_creator' | 'token' | 'desktop_browser';
 
 export interface ConnectedPlatformItem {
   id: string;
@@ -9,6 +9,7 @@ export interface ConnectedPlatformItem {
   placeholder: string;
   description: string;
   connectMode: ConnectMode;
+  desktopOnly?: boolean;
   tokenLabel?: string;
   tokenPlaceholder?: string;
   supportsBaseUrl?: boolean;
@@ -98,6 +99,17 @@ export const availablePlatforms: ConnectedPlatformItem[] = [
     connectMode: 'token',
     tokenLabel: 'Bot token',
     tokenPlaceholder: 'MTIz...',
+  },
+  {
+    id: 'chrome_browser',
+    name: 'Chrome Browser (Lokal)',
+    icon: 'globe',
+    bg: 'bg-[#0273EA]',
+    text: 'text-scrim-foreground',
+    placeholder: 'Hubungkan Chrome lokal di Anticeil Desktop',
+    description: 'Otomatisasi browser Chrome lokal dengan live preview & kursor virtual (khusus Anticeil Desktop).',
+    connectMode: 'desktop_browser',
+    desktopOnly: true,
   },
   {
     id: 'anticeil-flow',

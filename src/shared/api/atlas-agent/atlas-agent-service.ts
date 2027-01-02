@@ -13,6 +13,7 @@ import { imageAttachments } from '@/shared/utils/atlas/image-attachment';
 import { ATLAS_AGENT_TOOLS } from './atlas-agent-tools';
 import { buildSystemPrompt } from './atlas-agent-system-prompt';
 import { byokFetch, isRecord, readJsonError } from './byok-http';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter-utils';
 
 export { ATLAS_AGENT_TOOLS };
 
@@ -197,6 +198,25 @@ function toAiToolCall(
         status: 'pending',
       };
     }
+    case 'chrome_browser_action': {
+      const action = text(args.action);
+      if (!action) return null;
+      return {
+        id,
+        type: 'function',
+        function: { name: rawName, arguments: argumentText },
+        parsedArgs: {
+          action,
+          url: text(args.url),
+          selector: text(args.selector),
+          text: text(args.text),
+          x: typeof args.x === 'number' ? args.x : undefined,
+          y: typeof args.y === 'number' ? args.y : undefined,
+          deltaY: typeof args.deltaY === 'number' ? args.deltaY : undefined,
+        },
+        status: 'pending',
+      };
+    }
     default:
       return null;
   }
@@ -263,7 +283,9 @@ export async function executeAtlasAgentCommand({
   const userPrompt = lastUserMsg?.content || '';
   const activeTools = [
     ...ATLAS_AGENT_TOOLS.filter(
-      (tool) => !(isCreationRequest(userPrompt, messages) && tool.function.name === 'launch_application'),
+      (tool) =>
+        !(isCreationRequest(userPrompt, messages) && tool.function.name === 'launch_application') &&
+        !(tool.function.name === 'chrome_browser_action' && !isTauriRuntime()),
     ),
     ...(context.mcpTools ?? []),
   ];

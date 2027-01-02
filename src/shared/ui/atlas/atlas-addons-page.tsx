@@ -27,6 +27,7 @@ import {
   availablePlatforms,
   type ConnectedPlatformItem,
 } from '@/shared/contracts/user-settings/platforms';
+import { isTauriRuntime } from '@/shared/api/voice/speech-adapter-utils';
 
 export function AtlasAddonsPage({
   section,
@@ -172,6 +173,10 @@ function ConnectorsSection({
 }) {
   const { t } = useTranslation();
 
+  const visiblePlatforms = availablePlatforms.filter(
+    (app) => !app.desktopOnly || isTauriRuntime(),
+  );
+
   return (
     <section className="space-y-4">
       <div className="space-y-1">
@@ -189,7 +194,7 @@ function ConnectorsSection({
       </div>
 
       <AppConnectorGrid
-        entries={availablePlatforms.map((app) => {
+        entries={visiblePlatforms.map((app) => {
           const isConnected = connectedApps.includes(app.id);
           const isBusy = connectingAppId === app.id;
 
@@ -214,7 +219,7 @@ function ConnectorsSection({
           };
         })}
         onAction={(appId) => {
-          const app = availablePlatforms.find((item) => item.id === appId);
+          const app = visiblePlatforms.find((item) => item.id === appId);
           if (!app) return;
           if (app.connectMode === 'token') {
             onConnectToken?.(app);
