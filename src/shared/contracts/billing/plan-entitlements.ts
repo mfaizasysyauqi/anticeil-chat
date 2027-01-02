@@ -30,8 +30,8 @@ export function hasSuperReactionAccess(planId: SubscriptionPlanId = getEffective
   return planId !== 'free';
 }
 
-export function hasByokAccess(planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
-  return planId === 'nectar_boost' || planId === 'royal_enterprise';
+export function hasByokAccess(_planId: SubscriptionPlanId = getEffectivePlanId()): boolean {
+  return true;
 }
 
 export const FREE_DAILY_MANUAL_TRANSLATE_LIMIT = 20;

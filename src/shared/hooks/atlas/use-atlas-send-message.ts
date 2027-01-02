@@ -6,6 +6,7 @@ import { formatFileSize } from '@/shared/utils/atlas/format-file-size.ts';
 import { imageAttachments } from '@/shared/utils/atlas/image-attachment.ts';
 import { parseArtifactsFromMessage } from '@/shared/utils/atlas/artifact-parser.ts';
 import { executeAtlasAgentCommand } from '@/shared/api/atlas-agent/atlas-agent-service';
+import { DEFAULT_STANDARD_AI_MODEL } from '@/shared/api/atlas-agent/ai-storage';
 import { copilotApi } from '@/shared/api/copilot/copilot-api';
 import { ttsByok } from '@/shared/api/voice/tts-byok';
 import { selectRelevantMemories } from '@/shared/utils/atlas/atlas-memory-retrieval.ts';
@@ -77,10 +78,15 @@ export function useAtlasSendMessage({
     const rawText = (promptToSend || inputPrompt).trim();
     if ((!rawText && attachedFiles.length === 0) || isLoading) return;
 
+    const isUsingCustomByok =
+      generationMode === 'llm' &&
+      selectedModel !== DEFAULT_STANDARD_AI_MODEL &&
+      Boolean(aiConfig.apiKey?.trim());
+
     const currentCredits = getAiCreditsStatus();
-    if (!currentCredits.canSend) {
+    if (!currentCredits.canSend && !isUsingCustomByok) {
       onOpenCredits();
-      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew atau upgrade paket untuk melanjutkan.'));
+      toast.error(t('Kredit AI harian dan saldo Dew Anda habis. Isi saldo Dew, upgrade paket, atau pakai API key BYOK untuk melanjutkan.'));
       return;
     }
 
