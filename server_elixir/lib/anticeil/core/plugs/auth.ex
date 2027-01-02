@@ -18,6 +18,7 @@ defmodule Anticeil.Core.Plugs.Auth do
     "/forgot-password",
     "/reset-password",
     "/federated/claim",
+    "/native-handoff",
     "/session/exchange",
     "/qr/ticket"
   ]

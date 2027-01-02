@@ -15,6 +15,7 @@ const AUTH_SCHEME = 'anticeil:';
 const AUTH_HOST = 'auth';
 
 let installed = false;
+const handledHandoffs = new Set<string>();
 
 export function installNativeDeepLinkHandler(): void {
   if (installed || typeof window === 'undefined') return;
@@ -24,6 +25,8 @@ export function installNativeDeepLinkHandler(): void {
   bridgeWindow.__anticeilDeepLinkReady = true;
 
   const redeem = async (handoff: string) => {
+    if (handledHandoffs.has(handoff)) return;
+    handledHandoffs.add(handoff);
     try {
       const session = await api.request<HandoffSession>('POST', '/v1/authn/native-handoff', {
         code: handoff,
@@ -34,6 +37,7 @@ export function installNativeDeepLinkHandler(): void {
         window.location.replace(import.meta.env.BASE_URL || '/');
       }
     } catch (err: any) {
+      handledHandoffs.delete(handoff);
       toast.error(err?.message || 'Gagal menyelesaikan login.');
     }
   };

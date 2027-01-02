@@ -290,8 +290,18 @@ export function useAuthSessionBootstrap({
           });
 
           if (claimRes?.nativeHandoff) {
-            toast.success(t('Membuka aplikasi Anticeil...'), { id: 'oauth-claim' });
-            window.location.href = `anticeil://auth?handoff=${encodeURIComponent(claimRes.nativeHandoff)}`;
+            const deepLinkUrl = `anticeil://auth?handoff=${encodeURIComponent(claimRes.nativeHandoff)}`;
+            toast.success(t('Membuka aplikasi Anticeil...'), {
+              id: 'oauth-claim',
+              duration: 30000,
+              action: {
+                label: t('Buka Aplikasi'),
+                onClick: () => {
+                  window.location.href = deepLinkUrl;
+                },
+              },
+            });
+            window.location.href = deepLinkUrl;
             return;
           }
 
