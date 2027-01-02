@@ -1,4 +1,4 @@
-import { Share2, Music, Users, Hand } from 'lucide-react';
+import { Monitor, MonitorOff, Music, Users, Hand } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/utils/index';
 import { toast } from 'sonner';
@@ -47,7 +47,7 @@ export function StageControlDockTools({
 
   return (
     <>
-      {/* Share Screen */}
+      {/* Share Screen (matches Voice Channel) */}
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -56,10 +56,12 @@ export function StageControlDockTools({
             className={cn(
               VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
               'hidden md:flex',
-              isScreenSharing && 'text-primary bg-primary/20',
+              isScreenSharing
+                ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                : 'text-foreground hover:bg-muted/60',
             )}
           >
-            <Share2 className="size-5" />
+            {isScreenSharing ? <MonitorOff className="size-5" /> : <Monitor className="size-5" />}
           </button>
         </TooltipTrigger>
         <TooltipContent side="top" className="text-xs font-semibold">
@@ -76,7 +78,7 @@ export function StageControlDockTools({
         />
       )}
 
-      {/* Ambient Music Button */}
+      {/* Ambient Music Button (matches Voice Channel active state) */}
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -86,7 +88,7 @@ export function StageControlDockTools({
               VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
               'hidden md:flex',
               isMusicPlaying
-                ? 'bg-success-solid text-success-foreground hover:bg-success-solid/90'
+                ? 'bg-primary/20 text-primary hover:bg-primary/30'
                 : 'text-foreground hover:bg-muted/60',
             )}
           >
@@ -116,12 +118,18 @@ export function StageControlDockTools({
                 handleToggleHandRaise();
               }
             }}
-            className={cn(VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON, 'hidden sm:flex')}
+            className={cn(
+              VOICE_BOTTOM_BAR_STYLES.BUTTON_ICON,
+              'hidden sm:flex',
+              userRole === 'audience' && isHandRaised
+                ? 'bg-primary/20 text-primary hover:bg-primary/30'
+                : 'text-foreground hover:bg-muted/60',
+            )}
           >
             {userRole === 'moderator' || userRole === 'speaker' ? (
               <Users className="size-5" />
             ) : (
-              <Hand className={cn('size-5', isHandRaised && 'text-warning-text')} />
+              <Hand className="size-5" />
             )}
           </button>
         </TooltipTrigger>
