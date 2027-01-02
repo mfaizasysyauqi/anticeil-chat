@@ -43,21 +43,16 @@ export function useShopTabs() {
     const hysteresis = 4;
     const wFeatured = tabWidthsRef.current.featured || 78;
     const wBrowse = tabWidthsRef.current.browse || 88;
-    const wDew = tabWidthsRef.current.dew || 88;
-    const wAppShops = tabWidthsRef.current.app_shops || 110;
     const wMore = tabWidthsRef.current.more || 74;
 
-    const widthAll = wFeatured + gap + wBrowse + gap + wDew + gap + wAppShops + hysteresis;
-    const widthKeepAppShops = wFeatured + gap + wBrowse + gap + wAppShops + gap + wMore + hysteresis;
-    const widthKeepAppShopsOnly = wFeatured + gap + wAppShops + gap + wMore + hysteresis;
+    const widthAll = wFeatured + gap + wBrowse + hysteresis;
+    const widthCompact = wFeatured + gap + wMore + hysteresis;
 
     let targetCollapsed = 0;
     if (availableWidth >= widthAll) {
       targetCollapsed = 0;
-    } else if (availableWidth >= widthKeepAppShops) {
+    } else if (availableWidth >= widthCompact) {
       targetCollapsed = 1;
-    } else if (availableWidth >= widthKeepAppShopsOnly) {
-      targetCollapsed = 2;
     } else {
       targetCollapsed = 3;
     }
@@ -124,14 +119,12 @@ export function useShopTabs() {
     }
   }, [activeTab, selectedApp, browseCategory]);
 
-  const showAppShops = collapsedCount < 2;
+  const showAppShops = false;
   const showBrowse = collapsedCount < 1;
   const showDewShop = false;
   const hasOverflow = collapsedCount > 0;
 
-  const isMoreActive =
-    (!showAppShops && activeTab === 'app_shops') ||
-    (!showBrowse && (activeTab === 'browse' || activeTab === 'all'));
+  const isMoreActive = !showBrowse && (activeTab === 'browse' || activeTab === 'all');
 
   return {
     activeTab,

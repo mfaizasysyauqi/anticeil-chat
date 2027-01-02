@@ -95,8 +95,8 @@ export function ShopViewHeaderMoreMenu({ shop }: ShopViewHeaderMoreMenuProps) {
         </div>
       )}
 
-      {/* B. Collapsed App Shops Submenu (Accordion to prevent mobile flyout horizontal overflow) */}
-      {!showAppShops && (
+      {/* B. Collapsed App Shops Submenu hidden — each AntApp manages its own in-app payments */}
+      {false && !showAppShops && (
         <div className="space-y-0.5">
           <button
             type="button"
