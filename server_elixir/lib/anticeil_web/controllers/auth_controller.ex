@@ -7,6 +7,7 @@ defmodule AnticeilWeb.AuthController do
 
   def federated_login(conn, params), do: Impl.federated_login(conn, params)
   def federated_claim(conn, params), do: Impl.federated_claim(conn, params)
+  def native_handoff(conn, params), do: Impl.native_handoff(conn, params)
   def sign_in(conn, params), do: Impl.sign_in(conn, params)
   def sign_up(conn, params), do: Impl.sign_up(conn, params)
   def verify_email(conn, params), do: Impl.verify_email(conn, params)
