@@ -34,7 +34,7 @@ export const enPart016: Record<string, string> = {
   "Your Widgets": "Your Widgets",
   "YouTube": "YouTube",
   "Zero-friction JIT Domain Auto-Provisioning": "Zero-friction JIT Domain Auto-Provisioning",
-  "Zero-friction JIT onboarding via email kantor": "Zero-friction JIT onboarding via email kantor",
+  "Zero-friction JIT onboarding via email kantor": "Zero-friction JIT onboarding via work email",
   "Zoom level": "Zoom level",
   "Add Color": "Add Color",
   "Apply Theme": "Apply Theme",

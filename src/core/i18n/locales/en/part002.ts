@@ -193,7 +193,7 @@ export const enPart002: Record<string, string> = {
   "Batalkan": "Cancel",
   "Batalkan Langganan?": "Cancel Subscription?",
   "Batalkan tagihan": "Cancel pending invoice",
-  "Batalkan Tier Royal": "Batalkan Tier Royal",
+  "Batalkan Tier Royal": "Cancel Royal Tier",
   "Batalkan Undangan (Revoke)": "Revoke Invite",
   "Batas maksimal 50 emoji telah tercapai.": "Maximum limit of 50 emojis reached.",
   "Batas maksimal 8 remaja terhubung telah tercapai.": "Maximum limit of 8 connected teens reached.",

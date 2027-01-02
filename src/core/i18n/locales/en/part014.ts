@@ -218,7 +218,7 @@ export const enPart014: Record<string, string> = {
   "Tip Emails": "Tip Emails",
   "Tipe Agenda": "Tipe Agenda",
   "Tipe Channel": "Tipe Channel",
-  "Tipe Record": "Tipe Record",
+  "Tipe Record": "Record Type",
   "Tips: Anggota dengan izin moderasi dapat menyematkan pesan langsung dari menu aksi.": "Tip: Members with moderation permissions can pin messages directly from the action menu.",
   "to add apps to your colony": "to add apps to your colony.",
   "To follow a channel, navigate to any Announcement channel across Anticeil colonies and click the \"Follow\" button.": "To follow a channel, navigate to any Announcement channel across Anticeil colonies and click the \"Follow\" button.",

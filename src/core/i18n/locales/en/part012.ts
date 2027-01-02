@@ -163,7 +163,7 @@ export const enPart012: Record<string, string> = {
   "Sedang online di Anticeil": "Currently online on Anticeil",
   "See all Quests": "See all Quests",
   "See What's in Shop": "See What's in Shop",
-  "Segarkan": "Segarkan",
+  "Segarkan": "Refresh",
   "Segarkan Analitik": "Segarkan Analitik",
   "Segarkan data": "Segarkan data",
   "Segarkan Kode QR": "Refresh QR Code",

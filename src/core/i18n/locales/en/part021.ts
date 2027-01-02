@@ -321,4 +321,6 @@ export const enPart021: Record<string, string> = {
   "Diperbarui {{time}} - peta diperbarui selama orang ini membagikan lokasinya.": "Updated {{time}} - map updates live while this person shares their location.",
   "Buka di Google Maps": "Open in Google Maps",
   "Tutup": "Close",
+  "Maskot Anticeil Colony": "Anticeil Colony Mascots",
+  "Belum ada domain perusahaan yang didaftarkan. Tambahkan domain seperti \"tokopedia.com\".": "No company domains registered yet. Add a domain like \"tokopedia.com\".",
 };
