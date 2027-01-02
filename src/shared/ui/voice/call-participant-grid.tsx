@@ -5,9 +5,6 @@ import {
   MicOff,
   UserPlus,
   Shapes,
-  Turtle,
-  Trophy,
-  Gem,
 } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { CommunityAvatar } from '@/shared/ui/chat-avatar';
@@ -227,15 +224,13 @@ export function CallParticipantGrid({
 
         {/* SOLO PROMPT CARD */}
         {participants.length === 0 && (
-          <div className="relative flex-1 min-h-0 w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl bg-card border border-border/60 overflow-hidden flex flex-col items-center justify-center p-6 text-center shadow-xl">
-            {/* Discord Activity Illustration: Purple Turtle, Star Trophy, Green Polyhedron */}
-            <div className="relative mb-5 flex items-center justify-center">
-              <div className="size-28 rounded-full bg-primary/10 blur-2xl absolute -inset-2" />
-              <div className="relative flex items-center justify-center gap-3">
-                <Turtle className="size-12 sm:size-14 text-primary drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
-                <Trophy className="size-12 sm:size-14 text-tier-royal-text -mt-4 drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
-                <Gem className="size-12 sm:size-14 text-tier-nectar-text drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
-              </div>
+          <div className="relative flex-1 min-h-0 w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl bg-card border border-border/60 overflow-hidden flex flex-col items-center justify-center p-5 sm:p-6 text-center shadow-xl">
+            <div className="relative mb-4 w-full max-w-[300px] sm:max-w-[340px] aspect-video rounded-xl overflow-hidden border border-border/60 shadow-lg">
+              <img
+                src="/images/voice-empty-banner.jpg"
+                alt={t('Anda satu-satunya di sini')}
+                className="h-full w-full object-cover"
+              />
             </div>
 
             <h3 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight mb-1.5">
