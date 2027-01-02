@@ -125,7 +125,7 @@ export function AntAppCard({
           </span>
 
           <p className="text-xss sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-0.5 sm:mt-1">
-            {app.description}
+            {t(app.description)}
           </p>
 
           {showLaunchUrl && app.launchUrl && (
