@@ -163,7 +163,7 @@ export const enPart005: Record<string, string> = {
   "Family Center diaktifkan": "Family Center diaktifkan",
   "Family Center dinonaktifkan": "Family Center dinonaktifkan",
   "Fantasy": "Fantasy",
-  "Favorit": "Favorit",
+  "Favorit": "Favorites",
   "Favorite": "Favorite",
   "Featured": "Featured",
   "Featured / Unggulan": "Featured",

@@ -149,7 +149,7 @@ export const enPart002: Record<string, string> = {
   "Badges": "Badges",
   "Bagaimana Anticeil Menggunakan Data Saya": "How Anticeil Uses My Data",
   "Bagaimana Cara Kerja Izin Channel?": "How Do Channel Permissions Work?",
-  "Bagikan": "Bagikan",
+  "Bagikan": "Share",
   "Bagikan apa yang sedang Anda kerjakan (seperti coding, riset, atau mendengarkan audio) kepada kawan satu komunitas.": "Share what you're currently working on (such as coding, research, or listening to audio) with community friends.",
   "Bagikan Layar": "Share Screen",
   "Bagikan Pengguna": "Share User",
