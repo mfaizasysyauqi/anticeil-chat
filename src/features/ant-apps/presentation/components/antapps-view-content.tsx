@@ -23,7 +23,16 @@ export interface AppsViewContentProps {
   verticalPadding: string;
 }
 
-const HERO_FEATURED_APP_IDS = ['watch-together', 'color-cards', 'orb-feast', 'anticeil-studio'] as const;
+const HERO_FEATURED_APP_IDS = [
+  'watch-together',
+  'color-cards',
+  'orb-feast',
+  'anticeil-studio',
+  'interview-copilot',
+  'anticeil-flow',
+  'whiteboard',
+  'gilded-chess',
+] as const;
 
 export function AntAppsViewContent({
   catalog,
@@ -49,7 +58,7 @@ export function AntAppsViewContent({
       {!searchQuery && activeCategory === 'all' && (
         <AntAppsViewFeaturedHero
           featuredApp={catalog.featuredApp}
-          heroApps={heroApps.length > 0 ? heroApps : catalog.filteredApps.slice(0, 4)}
+          heroApps={heroApps.length > 0 ? heroApps : catalog.filteredApps.slice(0, 8)}
           onOpenApp={catalog.handleOpenDetail}
         />
       )}

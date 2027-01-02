@@ -48,7 +48,7 @@ export function AntAppsViewFeaturedHero({
 
         {heroApps.length > 0 && (
           <div className={SURFACE_STYLES.CARD_GRID}>
-            {heroApps.slice(0, 4).map((app) => (
+            {heroApps.slice(0, 8).map((app) => (
               <AntAppCard key={app.id} app={app} onOpenDetail={onOpenApp} />
             ))}
           </div>
