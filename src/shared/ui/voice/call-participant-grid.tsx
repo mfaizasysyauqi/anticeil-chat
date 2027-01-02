@@ -175,18 +175,18 @@ export function CallParticipantGrid({
 
   // Normal Participant Grid View (Case B2)
   return (
-    <div className={cn('flex-1 min-h-0 flex items-center justify-center overflow-hidden w-full h-full py-2 sm:py-3', CHANNEL_HORIZONTAL_PADDING)}>
+    <div className={cn('flex-1 min-h-0 flex items-center justify-center overflow-y-auto overflow-x-hidden w-full h-full py-2 sm:py-3', CHANNEL_HORIZONTAL_PADDING)}>
       <div
         className={cn(
-          'w-full h-full max-h-full flex flex-col md:grid items-center justify-center gap-2.5 sm:gap-4 transition-all duration-300',
+          'w-full my-auto flex flex-col md:grid items-stretch justify-center gap-2.5 sm:gap-4 transition-all duration-300',
           participants.length <= 1 && 'md:grid-cols-2 w-full',
-          (participants.length === 2 || participants.length === 3) && 'grid-cols-2 w-full',
-          participants.length >= 4 && 'grid-cols-2 md:grid-cols-3 w-full',
+          (participants.length === 2 || participants.length === 3) && 'sm:grid-cols-2 w-full',
+          participants.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-3 w-full',
         )}
       >
         {/* LOCAL PARTICIPANT TILE */}
         <div
-          className="relative flex-1 min-h-0 w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl overflow-hidden flex items-center justify-center transition-all bg-card border border-border/60 shadow-xl group"
+          className="relative flex-1 min-h-[200px] md:min-h-[240px] w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl overflow-hidden flex items-center justify-center transition-all bg-card border border-border/60 shadow-xl group"
         >
           {!isVideoOff && localStream && localStream.getVideoTracks().some((t) => t.readyState === 'live' && t.enabled) ? (
             <LocalVideoView stream={localStream} />
@@ -227,28 +227,28 @@ export function CallParticipantGrid({
 
         {/* SOLO PROMPT CARD */}
         {participants.length === 0 && (
-          <div className="relative flex-1 min-h-0 w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl bg-card border border-border/60 overflow-hidden flex flex-col items-center justify-center p-6 text-center shadow-xl">
+          <div className="relative flex-1 min-h-[220px] md:min-h-[240px] w-full md:aspect-video md:max-h-[calc(100vh-180px)] rounded-2xl bg-card border border-border/60 overflow-hidden flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-xl">
             {/* Discord Activity Illustration: Purple Turtle, Star Trophy, Green Polyhedron */}
-            <div className="relative mb-5 flex items-center justify-center">
-              <div className="size-28 rounded-full bg-primary/10 blur-2xl absolute -inset-2" />
-              <div className="relative flex items-center justify-center gap-3">
-                <Turtle className="size-12 sm:size-14 text-primary drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
-                <Trophy className="size-12 sm:size-14 text-tier-royal-text -mt-4 drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
-                <Gem className="size-12 sm:size-14 text-tier-nectar-text drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
+            <div className="relative mb-3 sm:mb-4 flex items-center justify-center shrink-0">
+              <div className="size-24 sm:size-28 rounded-full bg-primary/10 blur-2xl absolute -inset-2" />
+              <div className="relative flex items-center justify-center gap-2.5 sm:gap-3 pt-2">
+                <Turtle className="size-9 sm:size-11 lg:size-13 text-primary drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
+                <Trophy className="size-9 sm:size-11 lg:size-13 text-tier-royal-text -mt-3 drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
+                <Gem className="size-9 sm:size-11 lg:size-13 text-tier-nectar-text drop-shadow-2xl hover:scale-110 transition-transform cursor-default" />
               </div>
             </div>
 
-            <h3 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight mb-1.5">
+            <h3 className="text-sm sm:text-base lg:text-lg font-extrabold text-foreground tracking-tight mb-1">
               {t('Anda satu-satunya di sini')}
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mb-5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mb-3.5 sm:mb-5 leading-relaxed">
               {t('Undang teman atau mulai aktivitas game & streaming bersama untuk meramaikan panggilan ini!')}
             </p>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
               <Button
                 onClick={() => setIsInviteVoiceOpen(true)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-3.5 py-2 sm:px-4 rounded-xl text-xs sm:text-sm gap-1.5 sm:gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <UserPlus className="size-4" />
                 <span>{t('Undang Teman')}</span>
@@ -256,7 +256,7 @@ export function CallParticipantGrid({
               <Button
                 variant="outline"
                 onClick={() => setIsAppLauncherOpen(true)}
-                className="border-border hover:bg-muted text-foreground font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="border-border hover:bg-muted text-foreground font-semibold px-3.5 py-2 sm:px-4 rounded-xl text-xs sm:text-sm gap-1.5 sm:gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <Shapes className="size-4 text-success-text" />
                 <span>{t('Mulai Aktivitas')}</span>
