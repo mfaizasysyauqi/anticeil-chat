@@ -13,6 +13,7 @@ const KNOWN_PLATFORM_IDS = new Set([
   'discord',
   'calendar',
   'anticeil-flow',
+  'chrome_browser',
 ]);
 
 export function hasPlatformLogo(platformId?: string): boolean {
@@ -151,6 +152,19 @@ export function PlatformLogo({ platformId, className }: PlatformLogoProps) {
 
   if (id === 'anticeil-flow') {
     return <AnticeilLogo useGradient={false} className={cn('size-4 text-foreground shrink-0', className)} />;
+  }
+
+  if (id === 'chrome_browser') {
+    return (
+      <svg viewBox="0 0 24 24" aria-label="Chrome Browser" className={cn('size-4 shrink-0', className)}>
+        <circle cx="12" cy="12" r="10" fill="#4285F4" />
+        <path d="M12 2a10 10 0 0 1 8.66 5H12a5 5 0 0 0-4.33 2.5L3.34 5.5A9.97 9.97 0 0 1 12 2Z" fill="#EA4335" />
+        <path d="M3.34 5.5 7.67 9.5A5 5 0 0 0 12 17l-2.5 4.33A10 10 0 0 1 3.34 5.5Z" fill="#34A853" />
+        <path d="M20.66 7A10 10 0 0 1 9.5 21.33L12 17a5 5 0 0 0 0-10h8.66Z" fill="#FBBC05" />
+        <circle cx="12" cy="12" r="4.2" fill="#ffffff" />
+        <circle cx="12" cy="12" r="3.1" fill="#4285F4" />
+      </svg>
+    );
   }
 
   return null;

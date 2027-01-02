@@ -173,9 +173,7 @@ function ConnectorsSection({
 }) {
   const { t } = useTranslation();
 
-  const visiblePlatforms = availablePlatforms.filter(
-    (app) => !app.desktopOnly || isTauriRuntime(),
-  );
+  const isDesktop = isTauriRuntime();
 
   return (
     <section className="space-y-4">
@@ -194,9 +192,10 @@ function ConnectorsSection({
       </div>
 
       <AppConnectorGrid
-        entries={visiblePlatforms.map((app) => {
+        entries={availablePlatforms.map((app) => {
           const isConnected = connectedApps.includes(app.id);
           const isBusy = connectingAppId === app.id;
+          const needsDesktopInstall = Boolean(app.desktopOnly && !isDesktop);
 
           return {
             id: app.id,
@@ -207,20 +206,30 @@ function ConnectorsSection({
                 : t(app.description),
             connected: isConnected,
             busy: isBusy,
-            actionLabel: isBusy
-              ? t('Menyambung...')
-              : app.connectMode === 'token'
-                ? isConnected
-                  ? t('Kelola')
-                  : t('Hubungkan')
-                : isConnected
-                  ? t('Putuskan')
-                  : t('Hubungkan'),
+            actionLabel: needsDesktopInstall
+              ? t('Install di Desktop')
+              : isBusy
+                ? t('Menyambung...')
+                : app.desktopOnly
+                  ? isConnected
+                    ? t('Putuskan')
+                    : t('Install')
+                  : app.connectMode === 'token'
+                    ? isConnected
+                      ? t('Kelola')
+                      : t('Hubungkan')
+                    : isConnected
+                      ? t('Putuskan')
+                      : t('Hubungkan'),
           };
         })}
         onAction={(appId) => {
-          const app = visiblePlatforms.find((item) => item.id === appId);
+          const app = availablePlatforms.find((item) => item.id === appId);
           if (!app) return;
+          if (app.desktopOnly && !isDesktop) {
+            window.open('https://anticeil.com/downloads/Anticeil-Desktop-x64.exe', '_blank', 'noopener,noreferrer');
+            return;
+          }
           if (app.connectMode === 'token') {
             onConnectToken?.(app);
           } else {
